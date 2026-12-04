@@ -6,7 +6,7 @@ import type { FeedPost, LegacyRow } from "./types.js";
 
 // A host other than jsolly.com, so a hard-coded one would show.
 const SITE = new URL("https://preview.example");
-const HOSTILE = `Tips & tricks: <script>alert("x")</script> 'quoted'`;
+const MARKUP_TEXT = `Tips & tricks: <em title="notes">reader notes</em> 'quoted'`;
 
 // url-map.json rows as the redirect project records them: a ported post, a
 // ported post whose old slug differs from its new one, a deleted post and a
@@ -274,24 +274,24 @@ describe("blog feeds", () => {
 	});
 
 	it("A title, description or author full of markup characters reads back as the same text in both feeds", () => {
-		const hostile = post(
+		const markedUpPost = post(
 			"markup-characters",
 			"2026-01-01T00:00:00Z",
 			undefined,
 			{
-				title: HOSTILE,
-				description: `${HOSTILE} & more`,
+				title: MARKUP_TEXT,
+				description: `${MARKUP_TEXT} & more`,
 			},
 		);
-		hostile.data.feedAuthor = `O'Brien & <Co>`;
-		const rss = parse(rssFeed([hostile], SITE, new Map()));
-		assert.equal(rss.querySelector("item > title")?.textContent, HOSTILE);
+		markedUpPost.data.feedAuthor = `O'Brien & <Co>`;
+		const rss = parse(rssFeed([markedUpPost], SITE, new Map()));
+		assert.equal(rss.querySelector("item > title")?.textContent, MARKUP_TEXT);
 		const description = rss.querySelector("item > description")?.textContent;
 		assert.ok(description);
 		const rendered = JSDOM.fragment(description);
-		assert.equal(rendered.textContent, hostile.data.description);
+		assert.equal(rendered.textContent, markedUpPost.data.description);
 		assert.equal(rendered.childElementCount, 0);
-		const atom = parse(atomFeed([hostile], SITE, new Map()));
+		const atom = parse(atomFeed([markedUpPost], SITE, new Map()));
 		assert.equal(
 			atom.querySelector("entry > summary")?.getAttribute("type"),
 			"text",
@@ -300,10 +300,10 @@ describe("blog feeds", () => {
 			["title", "summary", "author > name"].map(
 				(selector) => atom.querySelector(`entry > ${selector}`)?.textContent,
 			),
-			[HOSTILE, `${HOSTILE} & more`, `O'Brien & <Co>`],
+			[MARKUP_TEXT, `${MARKUP_TEXT} & more`, `O'Brien & <Co>`],
 		);
-		assert.equal(atom.querySelector("script"), null);
-		assert.equal(rss.querySelector("script"), null);
+		assert.equal(atom.querySelector("em"), null);
+		assert.equal(rss.querySelector("em"), null);
 	});
 
 	it("A url-map post redirect with no destination, or two rows for one post, fails the build", () => {

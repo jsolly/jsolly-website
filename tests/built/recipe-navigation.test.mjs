@@ -26,6 +26,41 @@ const hydrate = (page) =>
 	page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
 const RECIPE = "/recipes/lemon-salmon-and-asparagus/";
 
+it("a recipe saved with another schema returns to Saved recipes", async () => {
+	const context = await browser.newContext();
+	try {
+		const page = await context.newPage();
+		await page.goto(site.origin + RECIPE);
+		await page.getByText("Available offline", { exact: true }).waitFor();
+		// Keep the real saved page and change only its recorded pack format.
+		await page.evaluate(async () => {
+			const registry = await caches.open("recipe-saved-registry-v1");
+			const { recipes } = await (
+				await registry.match("/recipes/__saved_recipes__")
+			).json();
+			const entry = recipes["lemon-salmon-and-asparagus"];
+			const cache = await caches.open(entry.cache);
+			const url = `/recipes/data/packs/${entry.id}.json`;
+			const pack = await (await cache.match(url)).json();
+			await cache.put(url, Response.json({ ...pack, schemaVersion: 0 }));
+		});
+		const savedCollection = `${site.origin}/recipes/saved/`;
+		await page.goto(savedCollection);
+		const olderRecord = page
+			.getByRole("listitem")
+			.filter({ hasText: "saved with another version" });
+		await olderRecord.getByRole("link").click();
+		await page.waitForURL(site.origin + RECIPE);
+		await hydrate(page);
+		const back = page.getByRole("link", { name: "Back to saved recipes" });
+		assert.equal(await back.getAttribute("href"), "/recipes/saved/");
+		await back.click();
+		await page.waitForURL(savedCollection);
+	} finally {
+		await context.close();
+	}
+});
+
 it("both recipe card links return to the collection with its servings choice", async () => {
 	const context = await browser.newContext({ serviceWorkers: "block" });
 	try {
