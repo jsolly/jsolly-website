@@ -1,7 +1,7 @@
 // The RSS and Atom feeds, built from the published posts. Pure: the endpoints
 // (src/pages/blog/{rss,atom}.xml.ts) pass the posts, the Astro site and the
 // legacy ids from legacy/blogthedata/url-map.json.
-import { escapeUTF8 as xml } from "entities";
+import { escapeText, escapeUTF8 as xml } from "entities";
 import {
 	ATOM_FEED_ID,
 	FEED_DESCRIPTION,
@@ -77,7 +77,8 @@ export function rssFeed(
 			legacyId === undefined
 				? `<guid isPermaLink="true">${link}</guid>`
 				: `<guid isPermaLink="false">${legacyId}</guid>`;
-		return `<item><title>${xml(data.title)}</title><link>${link}</link><description>${xml(data.description)}</description>${guid}<pubDate>${data.published.toUTCString()}</pubDate></item>`;
+		// RSS readers parse the XML field as HTML before displaying the description.
+		return `<item><title>${xml(data.title)}</title><link>${link}</link><description>${xml(escapeText(data.description))}</description>${guid}<pubDate>${data.published.toUTCString()}</pubDate></item>`;
 	});
 	const feedUrl = new URL(FEEDS.rss.path, site).href;
 	const updated = (feed[0]?.data.updated ?? new Date(0)).toUTCString();
@@ -92,7 +93,7 @@ export function atomFeed(
 	const items = feedItems(posts, site, legacyIds);
 	const entries = items.map(
 		({ data, link, legacyId }) =>
-			`<entry><title>${xml(data.title)}</title><link href="${link}" rel="alternate"/><id>${legacyId ?? link}</id><summary type="html">${xml(data.description)}</summary><author><name>${xml(data.feedAuthor)}</name></author><published>${data.published.toISOString()}</published><updated>${data.updated.toISOString()}</updated></entry>`,
+			`<entry><title>${xml(data.title)}</title><link href="${link}" rel="alternate"/><id>${legacyId ?? link}</id><summary type="text">${xml(data.description)}</summary><author><name>${xml(data.feedAuthor)}</name></author><published>${data.published.toISOString()}</published><updated>${data.updated.toISOString()}</updated></entry>`,
 	);
 	const feedUrl = new URL(FEEDS.atom.path, site).href;
 	const updated = (items[0]?.data.updated ?? new Date(0)).toISOString();

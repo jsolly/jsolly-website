@@ -285,13 +285,17 @@ describe("blog feeds", () => {
 		);
 		hostile.data.feedAuthor = `O'Brien & <Co>`;
 		const rss = parse(rssFeed([hostile], SITE, new Map()));
-		assert.deepEqual(
-			["title", "description"].map(
-				(tag) => rss.querySelector(`item > ${tag}`)?.textContent,
-			),
-			[HOSTILE, `${HOSTILE} & more`],
-		);
+		assert.equal(rss.querySelector("item > title")?.textContent, HOSTILE);
+		const description = rss.querySelector("item > description")?.textContent;
+		assert.ok(description);
+		const rendered = JSDOM.fragment(description);
+		assert.equal(rendered.textContent, hostile.data.description);
+		assert.equal(rendered.childElementCount, 0);
 		const atom = parse(atomFeed([hostile], SITE, new Map()));
+		assert.equal(
+			atom.querySelector("entry > summary")?.getAttribute("type"),
+			"text",
+		);
 		assert.deepEqual(
 			["title", "summary", "author > name"].map(
 				(selector) => atom.querySelector(`entry > ${selector}`)?.textContent,

@@ -24,7 +24,11 @@ a local network probe or skip path.
   installed snapshot code, with no source-tree copy or scanner-service requests.
   `Security / security` runs required Semgrep and OSV, full-history gitleaks,
   zizmor and cfn-lint. Findings and scanner errors fail that check.
-- Cursor's `beforeShellExecution` hook scans tracked and unignored working
+- Cursor's project registration resolves the installed bundle from the clone's
+  local Git configuration. Its launcher and trust check run from that bundle
+  before reading the current branch's helpers. The registration itself belongs
+  to the trusted workspace described in [development](development.md#hook-trust).
+  The `beforeShellExecution` hook scans tracked and unignored working
   files with gitleaks before shell commands. `failClosed: true` blocks crashes,
   timeouts and invalid responses; a scanner finding returns `permission: deny`.
   Git hooks independently check actual commits. This is a development guard,

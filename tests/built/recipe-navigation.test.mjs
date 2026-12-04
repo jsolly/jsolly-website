@@ -2,13 +2,20 @@
 
 import assert from "node:assert/strict";
 import { afterAll as after, beforeAll as before, it } from "vitest";
+import {
+	rootVercelRoutes,
+	routePath,
+} from "../../build/blogthedata-redirects.mjs";
 import { launchTestBrowser } from "../network/browser.ts";
 import { collectErrors, serveStatic } from "./pages.mjs";
 
 let site;
 let browser;
 before(async () => {
-	site = await serveStatic("dist");
+	site = await serveStatic(
+		"dist",
+		routePath(rootVercelRoutes(), "/recipes/").headers,
+	);
 	browser = await launchTestBrowser();
 });
 after(async () => {
@@ -18,6 +25,28 @@ after(async () => {
 const hydrate = (page) =>
 	page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
 const RECIPE = "/recipes/lemon-salmon-and-asparagus/";
+
+it("both recipe card links return to the collection with its servings choice", async () => {
+	const context = await browser.newContext({ serviceWorkers: "block" });
+	try {
+		const page = await context.newPage();
+		const collection = "/recipes/?servings=6";
+		await page.goto(site.origin + collection);
+		for (const selector of ["a.title-button", "a.open-button"]) {
+			await hydrate(page);
+			await page.locator(".recipe-card").first().locator(selector).click();
+			await page.locator(".recipe-detail").waitFor();
+			await hydrate(page);
+			const back = page.getByRole("link", { name: "Back to recipes" });
+			assert.equal(await back.getAttribute("href"), collection);
+			await back.click();
+			await page.waitForURL(site.origin + collection);
+		}
+	} finally {
+		await context.close();
+	}
+});
+
 function verifyNavigation(width) {
 	it(`Back restores collection history at ${width}px`, {
 		timeout: 120_000,

@@ -220,6 +220,52 @@ it("The production smoke passes on the built site under the runner's failure rul
 	}
 });
 
+it("Speed Insights receives only the origin as referrer and a clean search page address", async () => {
+	const context = await browser.newContext({ serviceWorkers: "block" });
+	try {
+		await stubOffOrigin(context, productionUrl);
+		// Serve the built page with deployed headers. The stand-in consumes the
+		// callback registered with the real SDK and sends its event to a local stub.
+		await context.route(
+			(url) => url.origin === productionUrl,
+			async (route) => {
+				const url = new URL(route.request().url());
+				if (url.pathname === "/_vercel/speed-insights/script.js") {
+					return route.fulfill({
+						contentType: "application/javascript",
+						body: `const [, beforeSend] = window.siq.find(([name]) => name === "beforeSend");
+						fetch("/_vercel/speed-insights/vitals", { method: "POST",
+							body: JSON.stringify(beforeSend({ url: location.href })) });`,
+					});
+				}
+				if (url.pathname === "/_vercel/speed-insights/vitals")
+					return route.fulfill({ status: 204 });
+				const response = await vercel(url, {
+					accept: route.request().headers().accept,
+				});
+				return route.fulfill({
+					status: response.status,
+					headers: Object.fromEntries(response.headers),
+					body: Buffer.from(await response.arrayBuffer()),
+				});
+			},
+		);
+		const page = await context.newPage();
+		const [script, event] = await Promise.all([
+			page.waitForRequest(`${productionUrl}/_vercel/speed-insights/script.js`),
+			page.waitForRequest(`${productionUrl}/_vercel/speed-insights/vitals`),
+			page.goto(`${productionUrl}/blog/search/?searched=family-meals#results`),
+		]);
+		assert.equal(await script.headerValue("referer"), `${productionUrl}/`);
+		assert.equal(await event.headerValue("referer"), `${productionUrl}/`);
+		assert.deepEqual(event.postDataJSON(), {
+			url: `${productionUrl}/blog/search/`,
+		});
+	} finally {
+		await context.close();
+	}
+});
+
 it("An offline production-origin recipe opens without requesting optional telemetry", async () => {
 	const context = await browser.newContext({ serviceWorkers: "block" });
 	const telemetry = [];

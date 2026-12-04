@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import stat
 import subprocess
@@ -114,6 +115,33 @@ fi
         result = self.dispatch(linked)
         assert result.returncode == 0, result.stderr
         assert 'fixture-root=' + str(linked) in result.stdout
+
+    def test_cursor_checks_both_worktree_helpers_from_the_installed_bundle(self):
+        registration = json.loads((SOURCE / '.cursor/hooks.json').read_text())
+        hook, = registration['hooks']['beforeShellExecution']
+        assert hook['failClosed'] is True
+        command = shlex.split(hook['command'])
+        def cursor(root, **overrides):
+            return subprocess.run(command, cwd=root, env={**self.env, **overrides}, input='{"command":"git status"}',
+                                  text=True, capture_output=True)
+        linked = self.scratch / 'linked worktree'
+        self.git('worktree', 'add', '-qb', 'linked', str(linked))
+        other = self.scratch / 'other.git'
+        self.git('init', '-q', '--bare', str(other))
+        result = cursor(linked, GIT_DIR=str(other))
+        assert result.returncode == 0, result.stderr
+        assert 'fixture-security-phase=cursor' in result.stdout
+        for name in ('gate/repo-python.sh', 'gate/repo-hooks.py'):
+            helper = linked / name
+            original = helper.read_bytes()
+            helper.write_bytes(b'not valid shell or Python source\n')
+            result = cursor(linked)
+            assert result.returncode != 0
+            assert 'Trust implementation changed' in result.stderr
+            assert 'fixture-security-phase=cursor' not in result.stdout
+            helper.write_bytes(original)
+        self.git('config', '--local', 'core.hooksPath', '.git-hooks')
+        assert cursor(linked).returncode != 0
 
     def test_unreviewed_library_is_not_executed_or_installed(self):
         lib = self.root / 'gate/gate-lib.sh'

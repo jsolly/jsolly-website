@@ -1,4 +1,5 @@
 ---
+import { RECIPE_PRIVACY_PARAGRAPHS } from "../content/constants.js";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -12,7 +13,7 @@ import Layout from "../layouts/Layout.astro";
 		>
 			Privacy Policy
 		</h1>
-		<p class="text-text-muted mb-8 text-sm">Last updated: November 2026</p>
+		<p class="text-text-muted mb-8 text-sm">Last updated: December 2026</p>
 
 		<div class="space-y-6 text-lg leading-relaxed">
 			<p>
@@ -90,18 +91,7 @@ import Layout from "../layouts/Layout.astro";
 				<h2 id="recipe-settings-&-offline-use" class="text-text-primary mb-2 text-xl font-bold">
 					Recipe settings &amp; offline use
 				</h2>
-				<p>
-					The recipe library remembers your settings (servings, filters,
-					appliances on hand and family sides) in your browser's local storage.
-					To work offline, the recipe pages also install a service worker, which
-					runs only on pages under /recipes/. It downloads copies of the recipe
-					pages, their images, the app icons, the scripts, styles and fonts those
-					pages use, and the recipe library's two data files from this site into
-					your browser's cache. Your settings and those copies stay on your device
-					and are never sent to the site; clearing this site's data in your
-					browser removes them. A recipe link you open or share does carry its
-					servings and family side in its address.
-				</p>
+				{RECIPE_PRIVACY_PARAGRAPHS.map((paragraph) => <p>{paragraph}</p>)}
 			</div>
 
 			<div>

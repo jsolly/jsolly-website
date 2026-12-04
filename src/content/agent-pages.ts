@@ -1,5 +1,6 @@
 import {
 	BLOG_DESCRIPTION,
+	RECIPE_PRIVACY_PARAGRAPHS,
 	RECIPES_DESCRIPTION,
 	ROLE,
 	ROLE_STRATEGY,
@@ -144,7 +145,7 @@ This site does not publish a public inbox address. Use Say Hello on the HTML con
 function privacyMarkdown(origin: string): string {
 	return `# Privacy Policy & Data Practices
 
-Last updated: November 2026
+Last updated: December 2026
 
 jsolly.com is the personal website of John Solly, including his blog and recipes. It uses Vercel Speed Insights to measure page performance, and receives limited operational error reports as described below. It sets no advertising or first-party tracking cookies.
 
@@ -174,7 +175,7 @@ Some blog posts embed YouTube videos using youtube-nocookie.com or diagrams.net 
 
 ## Recipe settings & offline use
 
-The recipe library remembers your settings (servings, filters, appliances on hand and family sides) in your browser's local storage. To work offline, the recipe pages also install a service worker, which runs only on pages under /recipes/. It downloads copies of the recipe pages, their images, the app icons, the scripts, styles and fonts those pages use, and the recipe library's two data files from this site into your browser's cache. Your settings and those copies stay on your device and are never sent to the site; clearing this site's data in your browser removes them. A recipe link you open or share does carry its servings and family side in its address.
+${RECIPE_PRIVACY_PARAGRAPHS.join("\n\n")}
 
 ## Scripts & styles
 

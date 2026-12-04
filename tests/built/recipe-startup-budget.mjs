@@ -42,9 +42,10 @@ export async function assertRecipeStartupBudget(browser, origin) {
 				async (path) => gzipSync(await readFile(`dist${path}`)).length,
 			),
 		);
+		const total = sizes.reduce((sum, size) => sum + size, 0);
 		assert.ok(
-			sizes.reduce((sum, size) => sum + size, 0) <= 100_000,
-			"initial JavaScript, shared chunks and installed worker must fit the gzip budget",
+			total <= 100_000,
+			`initial JavaScript, shared chunks and installed worker total ${total} gzip bytes (limit 100000)`,
 		);
 	} finally {
 		await context.close();

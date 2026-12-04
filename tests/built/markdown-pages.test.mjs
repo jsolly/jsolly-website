@@ -10,7 +10,7 @@ import data from "../../src/components/recipes/recipe-data.server.mjs";
 import { formatIngredient } from "../../src/components/recipes/recipe-logic.mjs";
 import { markdownRoutes, routes } from "../../src/generated/route-manifest.js";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
-import { allPosts, distFiles, readBuiltPages } from "./pages.mjs";
+import { allPosts, distFiles, readBuilt, readBuiltPages } from "./pages.mjs";
 
 const MISSING_CANONICAL = /canonical URL/u;
 const UNRESOLVED_AUTHOR = /BlogPosting author is unresolved/u;
@@ -71,6 +71,26 @@ function cookingContentGaps(markdown, recipe) {
 		);
 	return gaps;
 }
+
+it("HTML and Markdown disclose what the native recipe form sends", async () => {
+	const html = await readBuilt(
+		"privacy",
+		(document) =>
+			document.querySelector('[id="recipe-settings-&-offline-use"]')
+				.parentElement.textContent,
+	);
+	const response = middleware(new Request("https://www.jsolly.com/privacy.md"));
+	const markdown = await response.text();
+	for (const text of [html, markdown]) {
+		for (const disclosure of [
+			"In the interactive recipe list, Shuffle runs on your device",
+			"The basic form works without JavaScript. Its Apply filters and Shuffle buttons send your search terms, appliance counts, and selected dietary and ingredient filters to this site in the page address",
+			"Links to more results carry those choices too",
+			"Vercel receives that address and may record it in hosting logs",
+		])
+			assert.ok(text.includes(disclosure), disclosure);
+	}
+});
 
 it("Markdown conversion retains authored complex HTML and stable anchors without navigation controls", () => {
 	const source = `<!doctype html><link rel="canonical" href="https://www.jsolly.com/blog/Case/">

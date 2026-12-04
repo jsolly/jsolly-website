@@ -141,7 +141,6 @@
 		<div class="toolbar">
 			<a href={returnUrl || `/recipes/${collection}/`} onclick={(event) => { if (returnUrl && history.length > 1 && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); history.back(); } }}>← Back to {returnUrl.startsWith("/recipes/saved/") ? "saved recipes" : returnUrl.startsWith("/recipes/?") || returnUrl === "/recipes/" ? "recipes" : collection}</a>
 			<RecipePrintButton href={recipeHref(recipe, settings)} class="recipe-enhanced" disabled={!interactive} onPrint={print} />
-			<RecipeOfflineStatus {recipe} />
 		</div>
 		<RecipeContent {recipe} {settings} {interactive} onSideChange={setSide} onSideDinersChange={setSideDiners}>
 			{#snippet controls()}
@@ -163,6 +162,7 @@
 		<div class="recipe-enhanced"><ShareRecipe {recipe} {settings} disabled={!interactive} /></div>
 		<noscript><div class="share"><Button variant="outline" href={`/recipes/${recipe.id}/`}><Share2 aria-hidden="true" size={18} />Share recipe link</Button></div></noscript>
 		<p role="status">{message}</p>
+		<RecipeOfflineStatus {recipe} />
 	</section>
 </div>
 

@@ -388,7 +388,6 @@ export async function buildRecipePwa(root, { deploymentId } = {}) {
 		`const RELEASE = ${JSON.stringify(release)};`,
 		`const PREFIX = ${JSON.stringify(CACHE_PREFIX)};`,
 		`const ASSET_DIGESTS = new Map(${JSON.stringify(shellDigests)});`,
-		`const ASSETS = new Set(${JSON.stringify(assets)});`,
 		`const RECIPE_MANIFESTS = ${JSON.stringify(recipeManifests)};`,
 		`const SAVED_VIEW_MANIFEST = ${JSON.stringify(savedViewManifest)};`,
 	].join("\n");
