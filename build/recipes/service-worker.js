@@ -283,7 +283,7 @@ async function verifyResponse(response, path, expected, signal) {
 async function populateSnapshot(
 	store,
 	reuse,
-	paths = [...ASSETS],
+	paths = [...ASSET_DIGESTS.keys()],
 	digests = ASSET_DIGESTS,
 ) {
 	const batch = new AbortController();
@@ -659,7 +659,7 @@ self.addEventListener("fetch", (event) => {
 		key.endsWith("/") &&
 		// Saved recipe URLs outlive the current release's publication manifests.
 		// Negotiate their canonical URL shape before resolving network or storage.
-		(ASSETS.has(key) || recipeId)
+		(ASSET_DIGESTS.has(key) || recipeId)
 	) {
 		const chosen = preferredType(request.headers.get("accept"));
 		if (chosen === null) {
@@ -694,7 +694,7 @@ self.addEventListener("fetch", (event) => {
 					request.mode === "navigate" ? null : retained.clients[event.clientId];
 				const store = await caches.open(oldCache ?? CACHE);
 				response = await store.match(snapshotRequest(key));
-				if (!oldCache && !ASSETS.has(key)) response = null;
+				if (!oldCache && !ASSET_DIGESTS.has(key)) response = null;
 				if (!response && request.mode !== "navigate")
 					response = await savedViewResponse(oldCache ?? CACHE, key);
 			}

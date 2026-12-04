@@ -95,7 +95,8 @@ it("feeds follow current published metadata and retain canonical identities", as
 			title: item.querySelector("title")?.textContent,
 			link: item.querySelector("link")?.textContent,
 			guid: item.querySelector("guid")?.textContent,
-			description: item.querySelector("description")?.textContent,
+			description: JSDOM.fragment(item.querySelector("description").textContent)
+				.textContent,
 			pubDate: item.querySelector("pubDate")?.textContent,
 		})),
 		posts.map((post, index) => ({

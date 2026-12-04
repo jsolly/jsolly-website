@@ -81,3 +81,8 @@ export const socialLinks: readonly SocialLink[] = [
 		rel: "me noopener noreferrer",
 	},
 ];
+
+export const RECIPE_PRIVACY_PARAGRAPHS = [
+	"Your browser remembers recipe preferences on this device. In the interactive recipe list, Shuffle runs on your device. The basic form works without JavaScript. Its Apply filters and Shuffle buttons send your search terms, appliance counts, and selected dietary and ingredient filters to this site in the page address. Links to more results carry those choices too. Vercel receives that address and may record it in hosting logs.",
+	"Recipe links can include servings, units, family sides, and the number of diners. Opening or sharing a link includes those choices in its address. For offline use, your browser caches recipe pages, images, and the files needed to display them. Clearing this site’s data removes saved preferences and offline copies.",
+] as const;

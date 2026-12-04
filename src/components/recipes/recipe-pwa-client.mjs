@@ -50,13 +50,14 @@ function message() {
 		return state.failed
 			? `Recipes could not be saved offline. Reconnect and reload to try again. ${instructions}`
 			: instructions;
+	const offlineNotice = state.online ? "" : "You are offline. ";
 	if (state.failed)
-		return "Update download failed. Previously saved recipes remain available offline. Reconnect and reload to retry the update.";
+		return `${offlineNotice}Update download failed. Previously saved recipes remain available offline. Reconnect and reload to retry the update.`;
 	if (state.checkFailed)
-		return "Could not check for recipe updates. Saved recipes remain available. Reconnect and try again.";
+		return `${offlineNotice}Could not check for recipe updates. Saved recipes remain available. Reconnect and try again.`;
 	return state.online
 		? `Opened recipes can be saved for offline use. ${instructions}`
-		: "You are offline. Open Saved recipes to find recipes available on this device. External links need a connection.";
+		: `${offlineNotice}Open Saved recipes to find recipes available on this device. External links need a connection.`;
 }
 function render() {
 	const text = message();

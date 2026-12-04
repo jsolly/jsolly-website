@@ -42,7 +42,8 @@
 <article class="recipe-card">
 
 	{#if recipe.image}<figure class="card-photo"><img class="deferred-card-image" {@attach deferImage} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /><noscript><img src={recipe.image.cardSrc} srcset={recipe.image.cardSrcset} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /></noscript></figure>{/if}
-	<h3><a class="title-button" data-recipe-id={recipe.id} {href}>{cardTitle}</a></h3>
+	<!-- The detail page uses this same-origin navigation to return to the collection. -->
+	<h3><a referrerpolicy="same-origin" class="title-button" data-recipe-id={recipe.id} {href}>{cardTitle}</a></h3>
 	{#if madeOn}<p class="made-badge"><span class="made-check" aria-hidden="true"><Check size={10} strokeWidth={3.5} /></span>Made it!</p>{/if}
 	<div class="card-details">
 		<dl class="card-numbers">
@@ -61,7 +62,7 @@
 		</dl>
 		<div class="card-nutrition"><NutritionPills flags={Object.fromEntries(recipe.nutritionPills.map((pill) => [pill.key, true]))} /></div>
 	</div>
-	<div class="card-actions"><Button class="open-button" {href} aria-label={`Open recipe: ${cardTitle}`}>Open recipe <span aria-hidden="true">→</span></Button>{#if onPrint}<RecipePrintButton href={recipeHref(recipe, settings)} {onPrint} {disabled} />{/if}</div>
+	<div class="card-actions"><Button referrerpolicy="same-origin" class="open-button" {href} aria-label={`Open recipe: ${cardTitle}`}>Open recipe <span aria-hidden="true">→</span></Button>{#if onPrint}<RecipePrintButton href={recipeHref(recipe, settings)} {onPrint} {disabled} />{/if}</div>
 </article>
 
 <style>

@@ -2,13 +2,20 @@
 
 import assert from "node:assert/strict";
 import { afterAll as after, beforeAll as before, it } from "vitest";
+import {
+	rootVercelRoutes,
+	routePath,
+} from "../../build/blogthedata-redirects.mjs";
 import { launchTestBrowser } from "../network/browser.ts";
 import { collectErrors, serveStatic } from "./pages.mjs";
 
 let site;
 let browser;
 before(async () => {
-	site = await serveStatic("dist");
+	site = await serveStatic(
+		"dist",
+		routePath(rootVercelRoutes(), "/recipes/").headers,
+	);
 	browser = await launchTestBrowser();
 });
 after(async () => {
@@ -18,6 +25,63 @@ after(async () => {
 const hydrate = (page) =>
 	page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
 const RECIPE = "/recipes/lemon-salmon-and-asparagus/";
+
+it("a recipe saved with another schema returns to Saved recipes", async () => {
+	const context = await browser.newContext();
+	try {
+		const page = await context.newPage();
+		await page.goto(site.origin + RECIPE);
+		await page.getByText("Available offline", { exact: true }).waitFor();
+		// Keep the real saved page and change only its recorded pack format.
+		await page.evaluate(async () => {
+			const registry = await caches.open("recipe-saved-registry-v1");
+			const { recipes } = await (
+				await registry.match("/recipes/__saved_recipes__")
+			).json();
+			const entry = recipes["lemon-salmon-and-asparagus"];
+			const cache = await caches.open(entry.cache);
+			const url = `/recipes/data/packs/${entry.id}.json`;
+			const pack = await (await cache.match(url)).json();
+			await cache.put(url, Response.json({ ...pack, schemaVersion: 0 }));
+		});
+		const savedCollection = `${site.origin}/recipes/saved/`;
+		await page.goto(savedCollection);
+		const olderRecord = page
+			.getByRole("listitem")
+			.filter({ hasText: "saved with another version" });
+		await olderRecord.getByRole("link").click();
+		await page.waitForURL(site.origin + RECIPE);
+		await hydrate(page);
+		const back = page.getByRole("link", { name: "Back to saved recipes" });
+		assert.equal(await back.getAttribute("href"), "/recipes/saved/");
+		await back.click();
+		await page.waitForURL(savedCollection);
+	} finally {
+		await context.close();
+	}
+});
+
+it("both recipe card links return to the collection with its servings choice", async () => {
+	const context = await browser.newContext({ serviceWorkers: "block" });
+	try {
+		const page = await context.newPage();
+		const collection = "/recipes/?servings=6";
+		await page.goto(site.origin + collection);
+		for (const selector of ["a.title-button", "a.open-button"]) {
+			await hydrate(page);
+			await page.locator(".recipe-card").first().locator(selector).click();
+			await page.locator(".recipe-detail").waitFor();
+			await hydrate(page);
+			const back = page.getByRole("link", { name: "Back to recipes" });
+			assert.equal(await back.getAttribute("href"), collection);
+			await back.click();
+			await page.waitForURL(site.origin + collection);
+		}
+	} finally {
+		await context.close();
+	}
+});
+
 function verifyNavigation(width) {
 	it(`Back restores collection history at ${width}px`, {
 		timeout: 120_000,

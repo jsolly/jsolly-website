@@ -573,6 +573,7 @@ it("A maintenance deploy or a failed replacement keeps the previous offline snap
 			"a failed replacement emits an error-level diagnostic",
 		);
 		await context.setOffline(true);
+		await statusText(page, "You are offline. Update download failed.");
 		await navigateHydrated(page);
 		await statusText(page, OFFLINE);
 		assert.equal(await snapshotLabel(page), "A");

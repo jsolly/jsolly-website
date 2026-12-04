@@ -140,6 +140,13 @@ async function auditPath(path, width, colorScheme) {
 		await page.waitForFunction(
 			() => !document.querySelector("astro-island[ssr]"),
 		);
+		if (await page.locator(".recipe-detail").count()) {
+			// A newly installed worker can report the offline save after hydration.
+			await page
+				.locator(".recipe-offline-feedback")
+				.getByText("Available offline", { exact: true })
+				.waitFor();
+		}
 		const preferencesHydratedVisible = path.startsWith("/recipes/")
 			? await preferences.isVisible()
 			: null;

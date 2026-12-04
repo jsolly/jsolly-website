@@ -44,7 +44,7 @@ export const config: VercelConfig = {
 				},
 				{
 					key: "Referrer-Policy",
-					value: "strict-origin-when-cross-origin",
+					value: "strict-origin",
 				},
 				{
 					key: "X-Frame-Options",
