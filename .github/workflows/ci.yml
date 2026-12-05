@@ -49,7 +49,7 @@ jobs:
         run: bash gate/ci-verified-tree.sh
       # Node and uv from .mise.toml and mise.lock at their locked versions. Node also records
       # the preparation decision when protected main reuse skips everything else.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           # Tools run from their install directories (export_path), never a shim.
@@ -154,7 +154,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash gate/ci-secrets-scan.sh
       # Node from .mise.toml and mise.lock at its locked version.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           # Tools run from their install directories (export_path), never a shim.
@@ -255,7 +255,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash gate/ci-secrets-scan.sh
       # Node from .mise.toml and mise.lock at its locked version.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           # Tools run from their install directories (export_path), never a shim.
