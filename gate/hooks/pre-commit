@@ -2,13 +2,16 @@
 ((BASH_VERSINFO[0] >= 5)) || { echo "✗ $0 requires Bash >= 5, not $BASH_VERSION. Fix: brew install bash; open a fresh shell and rerun repository setup." >&2; exit 1; }
 set -euo pipefail
 # Installed outside the working tree for both pre-commit and pre-push.
-base="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+base="$(CDPATH='' cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 hook="$(basename "${BASH_SOURCE[0]}")"
 if [[ $hook == pre-push ]]; then
   # Scan outgoing history with the installed Gitleaks policy. Semgrep and OSV run in CI.
   # Exclude only the destination's advertised old commit; tracking refs may be stale.
   # New refs scan their full history. Keep log options aligned with CI.
   source "$base/gate/gate-lib.sh"
+  # The pinned gitleaks comes from setup's pinned-tools record for the pushing checkout (Git runs
+  # this hook at its top level), never from the version manager or its shims.
+  ROOT="$PWD" gate_use_pinned_tools gitleaks
   gl=""
   export GIT_NO_REPLACE_OBJECTS=1 # scan the objects the push sends, not local replacements
   while true; do

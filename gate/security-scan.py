@@ -4,7 +4,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -12,7 +11,10 @@ import tempfile
 
 
 VERSIONS = {"semgrep": "1.182.1", "zizmor": "1.31.1", "cfn-lint": "1.58.0"}
-OSV_VERSION = "2.7.0"
+# uv, gitleaks and osv-scanner are .mise.toml and mise.lock pins. They run from the install directories
+# repository setup records (gate_use_pinned_tools in the gate-lib.sh beside this file, which also checks
+# each exact mise.lock version and the gitleaks bytes), never from the version manager or its shims.
+LIBRARY = Path(__file__).resolve().parent / "gate-lib.sh"
 # Gitleaks reads a .gitleaks.toml (without --config) and a .gitleaksignore (always) from the root it
 # scans, so the scan passes this policy and refuses to run beside either file (REPOSITORY_GITLEAKS_FILES). This is
 # GATE_GITLEAKS_POLICY in gate/gate-lib.sh (the pinned release's default rules, no ignore list);
@@ -61,17 +63,23 @@ def dependencies(scanner, root):
             raise ValueError("OSV failed without advisory findings")
 
 
-def binary(name, specification):
-    """Resolve setup-installed tools for noninteractive Git clients too."""
+def use_pinned_tools(root, *tools):
+    """Put the recorded pinned tools first on this process's PATH, each at its mise.lock version."""
+    result = subprocess.run(
+        ["bash", "-c", 'source "$1" && ROOT="$2" && shift 2 && gate_use_pinned_tools "$@" && printf "%s" "$PATH"',
+         "security-scan", str(LIBRARY), str(root), *tools],
+        stdout=subprocess.PIPE, text=True)
+    if result.returncode or not result.stdout:
+        raise ValueError(f"Pinned {', '.join(tools)} unavailable; see the fix gate_use_pinned_tools printed")
+    os.environ["PATH"] = result.stdout
+
+
+def binary(name):
+    """A pinned tool from the PATH use_pinned_tools set."""
     found = shutil.which(name)
     if found:
         return found
-    candidate = Path(subprocess.check_output(
-        ["mise", "which", "--tool", specification, name], cwd="/", text=True,
-    ).strip())
-    if candidate.is_file() and os.access(candidate, os.X_OK):
-        return str(candidate)
-    raise ValueError(f"Missing {name}; run reviewed repository setup")
+    raise ValueError(f"Missing {name}; call use_pinned_tools before scanning")
 
 
 def run(args, root, **kwargs):
@@ -80,7 +88,7 @@ def run(args, root, **kwargs):
 
 
 def python_tool(name, args, root):
-    run([binary("uvx", "uv@0.12.22"), "--from", f"{name}=={VERSIONS[name]}", name, *args], root)
+    run([binary("uvx"), "--from", f"{name}=={VERSIONS[name]}", name, *args], root)
 
 
 def structural(root):
@@ -98,19 +106,12 @@ def source(root):
                            "--x-ignore-semgrepignore-files",
                            "--exclude", "node_modules", "--exclude", "public/notebooks",
                            "--exclude", "docs/recipes-evidence", "."], root)
-    scanner = binary("osv-scanner", f"osv-scanner@{OSV_VERSION}")
-    version = subprocess.check_output([scanner, "--version"], text=True)
-    if not re.search(rf"\b{re.escape(OSV_VERSION)}\b", version):
-        raise ValueError(f"Install osv-scanner {OSV_VERSION} with repository setup")
-    dependencies(scanner, root)
+    dependencies(binary("osv-scanner"), root)
 
 
 def secrets(root, *args):
     """Gitleaks under the gate's own policy, never a .gitleaks.toml or .gitleaksignore in root."""
-    scanner = binary("gitleaks", "gitleaks@8.24.2")
-    version = subprocess.check_output([scanner, "version"], text=True)
-    if version.strip().removeprefix("v") != "8.24.2":
-        raise ValueError("Install repository-pinned gitleaks 8.24.2")
+    scanner = binary("gitleaks")
     found = [name for name in REPOSITORY_GITLEAKS_FILES if os.path.lexists(root / name)]
     if found:
         raise ValueError(f"Remove {' and '.join(found)}: the scan reads only the gate's own gitleaks "
@@ -159,11 +160,15 @@ def main():
     root = args.root.resolve(strict=True)
     try:
         if args.phase == "cursor":
-            cursor(root, json.load(sys.stdin))
+            payload = json.load(sys.stdin)
+            use_pinned_tools(root, "gitleaks")
+            cursor(root, payload)
             print(json.dumps({"permission": "allow"}))
         elif args.phase == "commit":
+            use_pinned_tools(root, "uv")
             structural(root)
         else:
+            use_pinned_tools(root, "gitleaks", "uv", "osv-scanner")
             secrets(root, "git", "--log-opts=--text --diff-merges=remerge --no-color --no-textconv --all")
             with tempfile.TemporaryDirectory(prefix="website-ci-scan-") as directory:
                 tree = Path(directory)

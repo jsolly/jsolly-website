@@ -18,7 +18,6 @@
 		"tests/network/browser-controls/fixtures/*.ts"
 	],
 	"ignore": ["legacy/blogthedata/public/**"],
-	"ignoreBinaries": ["uvx"],
 	"ignoreDependencies": ["markdownlint-cli2"],
 	"treatConfigHintsAsErrors": true,
 	"vitest": {

@@ -1,10 +1,15 @@
 """Exercise the Cursor, CI and dependency-policy scanner boundaries, failing closed."""
+import gzip
+import hashlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,6 +19,14 @@ SCRIPT = Path(__file__).resolve().parent.parent / "gate/security-scan.py"
 SPEC = importlib.util.spec_from_file_location("security_scan", SCRIPT)
 SCAN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SCAN)
+
+
+def _bash():
+    """A Bash >= 5 by absolute path, never chosen by the PATH under test."""
+    found = subprocess.run(["bash", "-c", '(( BASH_VERSINFO[0] >= 5 )) && printf "%s" "$BASH"'],
+                           text=True, capture_output=True)
+    assert found.returncode == 0 and os.path.isabs(found.stdout), "Bash >= 5 is required"
+    return found.stdout
 
 
 class SecurityScan(unittest.TestCase):
@@ -119,14 +132,152 @@ class SecurityScan(unittest.TestCase):
     def test_ci_scans_all_history_through_the_gate_policy_first(self):
         calls = []
         with patch.object(sys, "argv", ["security-scan.py", "ci", "--root", str(self.root)]), \
+                patch.object(SCAN, "use_pinned_tools", side_effect=lambda *args: calls.append(("pinned", *args))), \
                 patch.object(SCAN, "secrets", side_effect=lambda *args: calls.append(("secrets", *args))), \
                 patch.object(SCAN, "working_tree", side_effect=lambda *args: calls.append(("tree",))), \
                 patch.object(SCAN, "structural", side_effect=lambda *args: calls.append(("structural",))), \
                 patch.object(SCAN, "source", side_effect=lambda *args: calls.append(("source",))):
             self.assertEqual(SCAN.main(), 0)
-        self.assertEqual(calls[0], ("secrets", self.root, "git",
+        self.assertEqual(calls[0], ("pinned", self.root, "gitleaks", "uv", "osv-scanner"))
+        self.assertEqual(calls[1], ("secrets", self.root, "git",
                                     "--log-opts=--text --diff-merges=remerge --no-color --no-textconv --all"))
-        self.assertEqual([call[0] for call in calls[1:]], ["tree", "structural", "source"])
+        self.assertEqual([call[0] for call in calls[2:]], ["tree", "structural", "source"])
+
+    def test_cursor_phase_pins_gitleaks_before_scanning(self):
+        calls = []
+        with patch.object(sys, "argv", ["security-scan.py", "cursor", "--root", str(self.root)]), \
+                patch.object(sys, "stdin", io.StringIO(json.dumps({"command": "ls"}))), \
+                patch.object(SCAN, "use_pinned_tools", side_effect=lambda *args: calls.append(("pinned", *args))), \
+                patch.object(SCAN, "cursor", side_effect=lambda *args: calls.append(("cursor", *args))), \
+                patch.object(sys, "stdout", io.StringIO()) as out:
+            self.assertEqual(SCAN.main(), 0)
+        self.assertEqual(calls, [("pinned", self.root, "gitleaks"), ("cursor", self.root, {"command": "ls"})])
+        self.assertEqual(json.loads(out.getvalue()), {"permission": "allow"})
+
+    def test_cursor_phase_denies_without_scanning_when_gitleaks_is_not_pinned(self):
+        refused = ValueError("Pinned gitleaks unavailable; see the fix gate_use_pinned_tools printed")
+        with patch.object(sys, "argv", ["security-scan.py", "cursor", "--root", str(self.root)]), \
+                patch.object(sys, "stdin", io.StringIO(json.dumps({"command": "ls"}))), \
+                patch.object(SCAN, "use_pinned_tools", side_effect=refused), \
+                patch.object(SCAN, "cursor") as cursor, \
+                patch.object(sys, "stdout", io.StringIO()) as out, \
+                patch.object(sys, "stderr", io.StringIO()):
+            self.assertEqual(SCAN.main(), 1)
+        cursor.assert_not_called()
+        self.assertEqual(json.loads(out.getvalue())["permission"], "deny")
+
+    def test_commit_phase_pins_uv_before_the_structural_scan(self):
+        calls = []
+        with patch.object(sys, "argv", ["security-scan.py", "commit", "--root", str(self.root)]), \
+                patch.object(SCAN, "use_pinned_tools", side_effect=lambda *args: calls.append(("pinned", *args))), \
+                patch.object(SCAN, "structural", side_effect=lambda *args: calls.append(("structural", *args))):
+            self.assertEqual(SCAN.main(), 0)
+        self.assertEqual(calls, [("pinned", self.root, "uv"), ("structural", self.root)])
+        refused = ValueError("Pinned uv unavailable; see the fix gate_use_pinned_tools printed")
+        with patch.object(sys, "argv", ["security-scan.py", "commit", "--root", str(self.root)]), \
+                patch.object(SCAN, "use_pinned_tools", side_effect=refused), \
+                patch.object(SCAN, "structural") as structural, \
+                patch.object(sys, "stderr", io.StringIO()):
+            self.assertEqual(SCAN.main(), 1)
+        structural.assert_not_called()
+
+    @staticmethod
+    def gitleaks_archive(gitleaks=b"#!/bin/sh\necho 'gitleaks version 8.24.2'\n"):
+        """A release-shaped .tar.gz holding one executable `gitleaks` of <gitleaks> bytes."""
+        tar_bytes = io.BytesIO()
+        with tarfile.open(fileobj=tar_bytes, mode="w") as tar:
+            member = tarfile.TarInfo("gitleaks")
+            member.size, member.mode = len(gitleaks), 0o755
+            tar.addfile(member, io.BytesIO(gitleaks))
+        return gzip.compress(tar_bytes.getvalue(), mtime=0)
+
+    def ci_download(self, lock, archive):
+        """Run gate/ci-secrets-scan.sh beside <lock> under an absolute Bash 5+, with TMPDIR inside the
+        fixture, the host's own SHA-256 hasher as sha256sum, a curl stub that logs its arguments and
+        writes <archive>, and a sudo that refuses, so the run never installs. Returns the result and
+        curl's log, after checking the download went under TMPDIR and nothing was left there."""
+        work = self.root / "ci-download"
+        (work / "gate").mkdir(parents=True)
+        for name in ("ci-secrets-scan.sh", "gate-lib.sh"):
+            (work / "gate" / name).write_bytes((SCRIPT.parent / name).read_bytes())
+        (work / "mise.lock").write_text(lock)
+        (work / "fixture.tar.gz").write_bytes(archive)
+        tmp = work / "tmp"
+        tmp.mkdir()
+        stubs = work / "stubs"
+        stubs.mkdir()
+        log = work / "curl.log"
+        bash = _bash()
+        system = "/usr/bin:/bin:/usr/sbin:/sbin"
+        sha256sum, shasum = shutil.which("sha256sum", path=system), shutil.which("shasum", path=system)
+        self.assertTrue(sha256sum or shasum, "the host needs a system sha256sum or shasum")
+        stub_bodies = {
+            "curl": 'printf "%s\\n" "$*" >> "$CURL_LOG"\n'
+                    'while (($#)); do [[ $1 == --output ]] && cp "$CURL_ARCHIVE" "$2"; shift; done\n',
+            "sha256sum": (f'exec "{sha256sum}" "$@"' if sha256sum else f'exec "{shasum}" -a 256 "$@"') + "\n",
+            "sudo": "echo sudo must not run >&2\nexit 97\n",
+        }
+        for name, body in stub_bodies.items():
+            (stubs / name).write_text(f"#!{bash}\n{body}")
+            (stubs / name).chmod(0o755)
+        env = {"PATH": f"{stubs}:/usr/bin:/bin", "HOME": str(work), "LANG": "C.UTF-8", "TMPDIR": str(tmp),
+               "CURL_LOG": str(log), "CURL_ARCHIVE": str(work / "fixture.tar.gz")}
+        try:
+            result = subprocess.run([bash, str(work / "gate/ci-secrets-scan.sh")], cwd=work, env=env,
+                                    capture_output=True, text=True)
+            calls = log.read_text() if log.exists() else ""
+            left = list(tmp.iterdir())
+        finally:
+            shutil.rmtree(work)
+        if calls:
+            self.assertIn(f" --output {tmp}/ci-gitleaks.", calls)
+        self.assertEqual(left, [], "the scan left its download directory behind")
+        return result, calls
+
+    def ci_lock(self, archive_sum, url="https://example.invalid/gitleaks-fixture.tar.gz"):
+        """This checkout's mise.lock with its linux-arm64 gitleaks download replaced, and that entry."""
+        lock = (SCRIPT.parent.parent / "mise.lock").read_text()
+        header = '[tools.gitleaks."platforms.linux-arm64"]\n'
+        start = lock.index(header) + len(header)
+        end = lock.index("\n\n", start)
+        entry = f'checksum = "sha256:{archive_sum}"\nurl = "{url}"'
+        return lock[:start] + entry + lock[end:], header, entry
+
+    def test_ci_range_scan_downloads_the_gitleaks_archive_mise_lock_pins(self):
+        archive = self.gitleaks_archive()
+        url = "https://example.invalid/gitleaks-fixture.tar.gz"
+        for archive_sum, verdict in ((hashlib.sha256(archive).hexdigest(), ": OK"),
+                                     (hashlib.sha256(b"other bytes").hexdigest(), ": FAILED")):
+            with self.subTest(verdict=verdict):
+                result, calls = self.ci_download(self.ci_lock(archive_sum, url)[0], archive)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue(calls.startswith("--fail --location") and f" {url} --output " in calls, calls)
+                self.assertIn(verdict, result.stdout + result.stderr)
+                self.assertNotIn("sudo must not run", result.stderr)
+        lock, header, entry = self.ci_lock(hashlib.sha256(archive).hexdigest(), url)
+        broken = {
+            "missing entry": lock.replace(header + entry, ""),
+            "md5 checksum": lock.replace(entry, entry.replace("sha256:", "md5:")),
+            "http url": lock.replace(entry, entry.replace('url = "https://', 'url = "http://')),
+            "duplicate url": lock.replace(entry, f'{entry}\nurl = "{url}"'),
+        }
+        for case, text in broken.items():
+            with self.subTest(broken=case):
+                self.assertNotEqual(text, lock)
+                result, calls = self.ci_download(text, archive)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, "")
+                self.assertIn("✗ pinned tools: mise.lock must hold exactly one https url and one sha256 checksum "
+                              "for gitleaks on linux-arm64", result.stderr)
+
+    def test_ci_range_scan_refuses_a_gitleaks_that_is_not_the_pinned_release_before_installing_it(self):
+        # The archive matches the lock's checksum, but the gitleaks inside is not the pinned binary.
+        archive = self.gitleaks_archive()
+        result, calls = self.ci_download(self.ci_lock(hashlib.sha256(archive).hexdigest())[0], archive)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(": OK", result.stdout)
+        self.assertRegex(result.stderr, r"✗ gitleaks checksum mismatch for \S+/ci-gitleaks\.\w+/gitleaks ")
+        self.assertNotIn("sudo must not run", result.stderr)
 
     def test_ci_range_scan_refuses_a_repository_policy_then_scans_under_the_gate_policy(self):
         # gate/ci-secrets-scan.sh installs gitleaks with sudo, so its scan is pinned by contract here
@@ -135,7 +286,7 @@ class SecurityScan(unittest.TestCase):
         refuse = lines.index("gate_gitleaks_refuse_repo_policy HEAD")
         scans = [number for number, line in enumerate(lines)
                  if "gitleaks " in line and not line.lstrip().startswith(("#", "sudo ", "echo "))
-                 and "gate_gitleaks_refuse_repo_policy" not in line]
+                 and "gate_gitleaks_refuse_repo_policy" not in line and "gate_locked_download" not in line]
         self.assertEqual(len(scans), 1, scans)
         self.assertGreater(scans[0], refuse)
         self.assertTrue(lines[scans[0]].startswith("gate_gitleaks_run /usr/local/bin/gitleaks git "))
@@ -159,15 +310,50 @@ class SecurityScan(unittest.TestCase):
             "--exclude", "node_modules", "--exclude", "public/notebooks",
             "--exclude", "docs/recipes-evidence", "."], self.root)
 
-    def test_noninteractive_resolution_uses_mise_executable_layout(self):
-        executable = self.root / "uv-x86_64-unknown-linux-gnu" / "uvx"
-        executable.parent.mkdir()
-        executable.write_text("#!/bin/sh\nexit 0\n")
-        executable.chmod(0o755)
+    def pinned_fixture(self, uv_version="0.12.22"):
+        """This checkout's pins, a recorded uv install directory and a mise that writes its state if run."""
+        for pin in (".mise.toml", "mise.lock"):
+            (self.root / pin).write_bytes((SCRIPT.parent.parent / pin).read_bytes())
+        installed = self.root / "installs/uv/.mise-bins"
+        installed.mkdir(parents=True)
+        for name in ("uv", "uvx"):
+            (installed / name).write_text(f'#!/bin/sh\necho "uv {uv_version} (fixture)"\n')
+            (installed / name).chmod(0o755)
+        digest = hashlib.sha256((self.root / ".mise.toml").read_bytes() + (self.root / "mise.lock").read_bytes()).hexdigest()
+        record = self.root / ".git/pinned-tools" / digest
+        record.parent.mkdir()
+        record.write_text(f"{installed}\n")
+        tools = self.root / "tools"
+        tools.mkdir()
+        (tools / "mise").write_text(f'#!/bin/sh\ntouch "{self.root / "mise-ran"}"\nexit 99\n')
+        (tools / "mise").chmod(0o755)
+        return installed, record, str(tools) + os.pathsep + os.defpath
+
+    def test_pinned_tools_come_from_setup_record_through_the_gate_library(self):
+        installed, _, path = self.pinned_fixture()
+        with patch.dict(os.environ, {"PATH": path}):
+            SCAN.use_pinned_tools(self.root, "uv")
+            self.assertTrue(os.environ["PATH"].startswith(f"{installed}{os.pathsep}"))
+            self.assertEqual(SCAN.binary("uvx"), str(installed / "uvx"))
+        self.assertFalse((self.root / "mise-ran").exists())
+
+    def test_pinned_tools_refuse_a_missing_record_or_wrong_version_without_mise(self):
+        _, record, path = self.pinned_fixture(uv_version="0.12.21")
+        with patch.dict(os.environ, {"PATH": path}):
+            with self.assertRaisesRegex(ValueError, "Pinned uv unavailable"):
+                SCAN.use_pinned_tools(self.root, "uv")
+            record.unlink()
+            with self.assertRaisesRegex(ValueError, "Pinned uv unavailable"):
+                SCAN.use_pinned_tools(self.root, "uv")
+            self.assertEqual(os.environ["PATH"], path)
+        self.assertFalse((self.root / "mise-ran").exists())
+
+    def test_a_tool_missing_from_path_is_refused_without_asking_mise(self):
         with patch.object(SCAN.shutil, "which", return_value=None), \
-                patch.object(SCAN.subprocess, "check_output", return_value=str(executable) + "\n") as query:
-            self.assertEqual(SCAN.binary("uvx", "uv@0.12.22"), str(executable))
-            query.assert_called_once_with(["mise", "which", "--tool", "uv@0.12.22", "uvx"], cwd="/", text=True)
+                patch.object(SCAN.subprocess, "check_output") as query:
+            with self.assertRaisesRegex(ValueError, "Missing uvx; call use_pinned_tools"):
+                SCAN.binary("uvx")
+            query.assert_not_called()
 
     def advisory_fixture(self, name="deepmerge", version="4.3.1", advisory="GHSA-gcqx-w48m-w2h4"):
         lock = json.loads((SCRIPT.parent.parent / "package-lock.json").read_text())

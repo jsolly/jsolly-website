@@ -18,8 +18,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # The scanners' pinned uv, gitleaks and osv-scanner from .mise.toml and mise.lock.
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
           version: 2026.9.12
+          # Tools run from their install directories (export_path), never a shim.
+          add_shims_to_path: false
+          install_args: uv gitleaks osv-scanner
+          # No tool cache: nothing verifies a restored install, and another run could have written it.
+          cache: false
+      - name: Clear mise's GitHub token
+        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
+      - name: Pinned tools resolve to their install directories
+        run: bash gate/check-mise-installs.sh uv gitleaks osv-scanner
       - name: Secrets, workflows, infrastructure, source and dependencies
         run: python3 gate/security-scan.py ci

@@ -75,10 +75,12 @@ plan, app installation, ruleset, credential or infrastructure apply is changed.
 
 Run the existing reviewed repository setup after this bundle lands. It installs
 both Git hooks from a verified snapshot and the mise-pinned tools, including OSV. The pinned
-Python scanners are resolved through uvx on use. Missing tools, unavailable
+Python scanners are resolved through the pinned uv's uvx on use. Missing tools, unavailable
 scanner services and nonzero scanner exits block the relevant operation,
 with no scanner-service skips.
-Noninteractive Git clients can locate tools through mise without shell shims.
+Noninteractive Git clients need no shell setup either: the scanner and both hooks
+take the pinned tools from setup's pinned-tools record through `gate_use_pinned_tools`
+([pinned tools](development.md#pinned-tools)), never from mise or its shims.
 
 The hook manifest allowlist changed, so an existing pre-push-free snapshot stays
 intact until the new bundle is reviewed and installed. For local development,

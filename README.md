@@ -8,9 +8,14 @@ The code for <https://jsolly.com>
 ```sh
 git clone git@github.com:jsolly/jsolly-website.git
 cd jsolly-website
-npm install
+bash gate/setup-agent-environment.sh
+# Run the export PATH=… line setup printed last, then:
 npm run dev
 ```
+
+Setup ends with one `export PATH=…` line that puts the pinned Node, uv, gitleaks
+and OSV-Scanner first on PATH. Setup cannot change the shell that runs it, so run
+that line yourself, here and in each new shell, before `npm run dev` or the gate.
 
 ## Blog and recipes
 

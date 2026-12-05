@@ -60,7 +60,7 @@ async function fixture(t) {
 	const lib = path.join(root, "gate/gate-lib.sh");
 	await writeFile(
 		lib,
-		`gate_enter_committing_tree() { ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"; }\ngate_begin_commit() { echo bootstrap >> "$RECEIPT"; }\ngate_check_bash_floor() { :; }\ngate_require_node() { :; }\nrun_step() { shift; "$@"; }\n`,
+		`gate_enter_committing_tree() { ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"; }\ngate_begin_commit() { echo bootstrap >> "$RECEIPT"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { :; }\nrun_step() { shift; "$@"; }\n`,
 	);
 	await writeFile(
 		path.join(root, "gate/repo-python.sh"),
@@ -346,11 +346,11 @@ it("CI preparation shell refuses runtime-check failures before executing its par
 		path.join(f.root, "gate/ci-gate.mjs"),
 		"throw Error('scheduler must not start');",
 	);
-	for (const failing of ["gate_check_bash_floor", "gate_require_node"]) {
+	for (const failing of ["gate_check_bash_floor", "gate_use_pinned_tools"]) {
 		// biome-ignore lint/performance/noAwaitInLoops: Each runtime failure replaces the same isolated shell fixture.
 		await writeFile(
 			path.join(f.root, "gate/gate-lib.sh"),
-			`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_require_node() { :; }\n${failing}() { return 23; }\n`,
+			`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { :; }\n${failing}() { return 23; }\n`,
 		);
 		await assert.rejects(
 			run("bash", [path.join(f.root, "gate/ci-prepare.sh")], {
@@ -361,4 +361,40 @@ it("CI preparation shell refuses runtime-check failures before executing its par
 				error.code === 23 && !error.stderr.includes("scheduler must not start"),
 		);
 	}
+	// The scheduler's npm scripts run in validation trees without a record; they read this checkout's.
+	await writeFile(
+		path.join(f.root, "gate/gate-lib.sh"),
+		`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { :; }\n`,
+	);
+	await writeFile(
+		path.join(f.root, "gate/ci-gate.mjs"),
+		// biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture script's own template literal.
+		"console.log(`pinned root ${process.env.GATE_PINNED_ROOT}`);",
+	);
+	const prepared = await run(
+		"bash",
+		[path.join(f.root, "gate/ci-prepare.sh")],
+		{ cwd: f.root, env: f.env },
+	);
+	assert.equal(prepared.stdout, `pinned root ${await realpath(f.root)}\n`);
+});
+
+it("pre-commit stops before the scheduler when the pinned tools are refused, and hands it GATE_PINNED_ROOT", async (t) => {
+	const f = await fixture(t);
+	const lib = path.join(f.root, "gate/gate-lib.sh");
+	const passing = await readFile(lib, "utf8");
+	await writeFile(
+		path.join(f.root, "gate/run-gate.mjs"),
+		`import fs from "node:fs";\nfs.appendFileSync(process.env.RECEIPT, \`scheduler GATE_PINNED_ROOT=\${process.env.GATE_PINNED_ROOT}\\n\`);\n`,
+	);
+	await writeFile(lib, `${passing}gate_use_pinned_tools() { return 23; }\n`);
+	await assert.rejects(f.hook(), (error) => error.code === 23);
+	await assert.rejects(f.calls(), { code: "ENOENT" });
+	await writeFile(lib, passing);
+	const result = await f.hook({ GATE_PINNED_ROOT: "/elsewhere" });
+	assert.ok(result.stdout.includes("pre-commit gate passed"));
+	assert.equal(
+		await f.calls(),
+		`bootstrap\nscheduler GATE_PINNED_ROOT=${await realpath(f.root)}\n`,
+	);
 });

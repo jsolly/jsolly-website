@@ -6,12 +6,19 @@ cd "$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/gate/gate-lib.sh"
 
-tmp=$(mktemp -d)
+# The gitleaks archive and checksum mise.lock pins for this runner (ubuntu-24.04-arm), read without
+# the version manager: this scan runs before any tool is installed.
+download="$(gate_locked_download "$ROOT" gitleaks linux-arm64)"
+read -r url checksum <<<"$download"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/ci-gitleaks.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
 curl --fail --location --silent --show-error --connect-timeout 10 --max-time 120 \
-  https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_arm64.tar.gz \
-  --output "$tmp/gitleaks.tar.gz"
-echo "574a6d52573c61173add7ddb5e3cc68c0e82cb0735818a1eeb9a0a2de1643fbc  $tmp/gitleaks.tar.gz" | sha256sum --check
+  "$url" --output "$tmp/gitleaks.tar.gz"
+echo "$checksum  $tmp/gitleaks.tar.gz" | sha256sum --check
 tar -xzf "$tmp/gitleaks.tar.gz" -C "$tmp"
+# The archive checksum comes from mise.lock; the binary must also be the pinned release the local
+# gate accepts (GATE_GITLEAKS_BIN_SHA256_*), so a relock alone cannot change the CI scanner's bytes.
+gate__verify_gitleaks_bin "$tmp/gitleaks" || exit 1
 sudo install -m 755 "$tmp/gitleaks" /usr/local/bin/gitleaks
 if [[ "$GITHUB_REF" != refs/heads/main ]]; then
   range="refs/remotes/origin/main..HEAD" # a PR, or a dispatch elsewhere: all it adds to main
