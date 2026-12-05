@@ -14,6 +14,24 @@ import pytest
 from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parent.parent
+
+
+def tool_chain(name):
+    """Every executable `name` on PATH, in PATH order, one per distinct file.
+
+    A wrapper first on PATH, such as a hosted session's rm guard, runs the next
+    match, so a fixture PATH keeps the whole chain to stay runnable."""
+    chain, seen = [], set()
+    for entry in os.environ.get('PATH', '').split(os.pathsep):
+        candidate = Path(entry) / name
+        if entry and candidate.is_file() and os.access(candidate, os.X_OK) and candidate.resolve() not in seen:
+            seen.add(candidate.resolve())
+            chain.append(candidate)
+    if not chain:
+        raise AssertionError(f'{name} is not on PATH')
+    return chain
+
+
 BUNDLE = ('config/agents/repository.json', 'gate/gate-lib.sh', 'gate/hooks/pre-commit',
           'gate/repo-hooks.py', 'gate/repo-python.sh', 'gate/setup-agent-environment.sh',
           'gate/security-scan.py')
@@ -528,8 +546,13 @@ class TestPublicMiseBootstrap:
         self.bin.mkdir()
         (self.root / 'gate').mkdir()
         shutil.copy2(SOURCE / 'gate/repo-python.sh', self.root / 'gate/repo-python.sh')
+        self.path = [self.bin]
         for name in ('bash', 'chmod', 'cp', 'dirname', 'install', 'mktemp', 'rm'):
-            (self.bin / name).symlink_to(shutil.which(name))
+            for depth, target in enumerate(tool_chain(name)):
+                if depth == len(self.path):
+                    self.path.append(self.root / f'bin-next-{depth}')
+                    self.path[depth].mkdir()
+                (self.path[depth] / name).symlink_to(target)
         (self.bin / 'python3').symlink_to(sys.executable)
         self.executions = self.root / 'executed'
         self.downloads = self.root / 'downloads'
@@ -543,7 +566,7 @@ while [[ "$1" != -o ]]; do shift; done
 cp "$BOOTSTRAP_PAYLOAD" "$2"
 ''')
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'PYTHON'))}
-        self.env.update(HOME=str(self.root), PATH=str(self.bin),
+        self.env.update(HOME=str(self.root), PATH=os.pathsep.join(map(str, self.path)),
                         BOOTSTRAP_EXECUTIONS=str(self.executions), BOOTSTRAP_DOWNLOADS=str(self.downloads),
                         BOOTSTRAP_PAYLOAD=str(self.payload))
 
@@ -629,6 +652,123 @@ cp "$BOOTSTRAP_PAYLOAD" "$2"
         assert result.returncode != 0
         assert destination.read_text() == 'existing useful content\n'
         assert not (self.downloads.exists())
+
+
+def _bash() -> str:
+    """A Bash >= 5 by absolute path, never chosen by the PATH under test."""
+    found = subprocess.run(['bash', '-c', '(( BASH_VERSINFO[0] >= 5 )) && printf "%s" "$BASH"'],
+                           text=True, capture_output=True)
+    assert found.returncode == 0 and os.path.isabs(found.stdout), 'Bash >= 5 is required'
+    return found.stdout
+
+
+class TestPinnedToolsSetup:
+    """Setup runs mise only to install, records each tool's install directory and prints one PATH line."""
+
+    @staticmethod
+    def fixture(tmp, platforms):
+        """A checkout pinning only uv, with mise.lock builds for `platforms`, a mise that answers only
+        setup's install-time calls and a hook bootstrap (repo-python.sh) that logs each run."""
+        root = tmp / 'repo'
+        (root / 'gate').mkdir(parents=True)
+        for rel in ('gate/setup-agent-environment.sh', 'gate/gate-lib.sh'):
+            shutil.copy2(SOURCE / rel, root / rel)
+        version = '0.12.22'
+        toml = f'[tools]\nuv = "{version}"\n'
+        lock = (f'[[tools.uv]]\nversion = "{version}"\nbackend = "aqua:astral-sh/uv"\n' +
+                ''.join(f'\n[tools.uv."platforms.{platform}"]\nurl = "https://example.invalid/uv"\n'
+                        for platform in platforms))
+        (root / '.mise.toml').write_text(toml)
+        (root / 'mise.lock').write_text(lock)
+        hooks_log = tmp / 'repo-python.log'
+        (root / 'gate' / 'repo-python.sh').write_text(f'#!/usr/bin/env bash\necho "$*" >> "{hooks_log}"\n')
+        # The pinned uv's install directory, as mise bin-paths reports it.
+        installed = tmp / 'installs' / 'uv' / version / '.mise-bins'
+        installed.mkdir(parents=True)
+        (installed / 'uv').write_text(f'#!/usr/bin/env bash\necho "uv {version} (fixture 2026-01-01)"\n')
+        (installed / 'uv').chmod(0o755)
+        # mise answers only setup's install-time calls; anything else (exec, where, shims) is refused.
+        tools = tmp / 'bin'
+        tools.mkdir()
+        (tools / 'mise').write_text('#!' + sys.executable + '\n' +
+                                    'import json,os,sys\n'
+                                    'args=sys.argv[1:]\n'
+                                    'with open(os.environ["FIXTURE_MISE_LOG"],"a") as log: log.write(json.dumps(args)+"\\n")\n'
+                                    'if args[:1]==["bin-paths"]: print(os.environ["FIXTURE_UV_DIR"])\n'
+                                    'elif args[:1] not in (["trust"],["install"],["--version"]): sys.exit(99)\n')
+        (tools / 'mise').chmod(0o755)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'MISE_', 'PYTHON'))}
+        env_file = tmp / 'session-env.sh'
+        env.update(HOME=str(tmp), PATH=str(tools) + os.pathsep + '/usr/bin:/bin', GIT_CONFIG_GLOBAL='/dev/null',
+                   GIT_CONFIG_NOSYSTEM='1', CLAUDE_ENV_FILE=str(env_file),
+                   FIXTURE_MISE_LOG=str(tmp / 'mise.jsonl'), FIXTURE_UV_DIR=str(installed))
+        subprocess.run(['git', 'init', '-q', str(root)], env=env, check=True)
+        return dict(root=root, env=env, env_file=env_file, installed=installed, toml=toml, lock=lock,
+                    hooks_log=hooks_log, mise_log=tmp / 'mise.jsonl',
+                    command=[_bash(), str(root / 'gate' / 'setup-agent-environment.sh')])
+
+    def test_setup_records_pinned_tools_and_prints_one_path_line(self, tmp_path):
+        import hashlib
+        f = self.fixture(tmp_path.resolve(), ('linux-x64', 'linux-arm64', 'macos-arm64'))
+        root, installed = f['root'], f['installed']
+        for _ in range(2):
+            result = subprocess.run(f['command'], env=f['env'], text=True, capture_output=True)
+            assert result.returncode == 0, result.stderr
+            assert f'export PATH="{installed}:$PATH"' in result.stdout.splitlines()
+        digest = hashlib.sha256(f['toml'].encode() + f['lock'].encode()).hexdigest()
+        record = root / '.git' / 'pinned-tools' / digest
+        assert record.read_text() == f'{installed}\n'
+        assert stat.S_IMODE(record.stat().st_mode) == 0o600
+        # One guarded line however often setup runs.
+        assert f['env_file'].read_text() == (f'case ":$PATH:" in *":{installed}:"*) ;; '
+                                             f'*) export PATH="{installed}:$PATH" ;; esac\n')
+        calls = [json.loads(line) for line in f['mise_log'].read_text().splitlines()]
+        assert [call for call in calls if call != ['--version']] == [
+            ['trust', str(root / '.mise.toml')], ['install', '--locked'], ['bin-paths', 'uv']] * 2
+        # Hooks are installed before any mise call and verified after the install.
+        assert [line.split()[1] for line in f['hooks_log'].read_text().splitlines()] == ['install', 'verify'] * 2
+
+    def test_setup_refuses_to_record_no_pinned_tools(self, tmp_path):
+        # No tool in mise.lock has a build for this platform: nothing would go first on PATH.
+        f = self.fixture(tmp_path.resolve(), ())
+        result = subprocess.run(f['command'], env=f['env'], text=True, capture_output=True)
+        assert result.returncode != 0
+        assert 'no pinned tool in mise.lock has a' in result.stderr
+        assert not (f['root'] / '.git' / 'pinned-tools').exists()
+        assert not f['env_file'].exists()
+        assert 'export PATH=' not in result.stdout
+
+    def test_setup_refuses_shims_and_tilde_entries_before_anything_on_path_runs(self, tmp_path):
+        tmp = tmp_path.resolve()
+        f = self.fixture(tmp, ('linux-x64', 'linux-arm64', 'macos-arm64'))
+        log = tmp / 'ran.log'
+        # Every command setup could find first is a logging stub, git included; none may run.
+        stub = f'#!{_bash()}\necho "$0 $*" >> "{log}"\nexit 99\n'
+        shims = tmp / 'data' / 'mise' / 'shims'
+        own_data = tmp / '.mise'
+        stubs = tmp / 'stubs'
+        for directory in (shims, own_data / 'shims', stubs):
+            directory.mkdir(parents=True)
+            for name in ('git', 'env', 'dirname', 'cat', 'python3', 'uname', 'mise', 'curl', 'mktemp', 'grep', 'awk'):
+                (directory / name).write_text(stub)
+                (directory / name).chmod(0o755)
+        link = tmp / 'tools-link'
+        link.symlink_to(shims)
+        own = {'MISE_DATA_DIR': str(own_data)}
+        cases = [(str(shims), f'PATH holds the shims directory {shims}', {}),
+                 (str(link), f'PATH holds the shims directory {link}', {}),
+                 (str(own_data / 'shims'), f'PATH holds the shims directory {own_data / "shims"}', own),
+                 (f'/tmp/a\nb:{shims}', f'PATH holds the shims directory {shims}', {}),
+                 ('~/.mise/shims', 'PATH entry ~/.mise/shims starts with ~, which only Bash expands', own)]
+        for entry, message, extra in cases:
+            env = dict(f['env'], PATH=f'{entry}:{stubs}', **extra)
+            result = subprocess.run(f['command'], env=env, text=True, capture_output=True)
+            assert result.returncode != 0, entry
+            assert message in result.stderr, (entry, result.stderr)
+            assert 'command not found' not in result.stderr, (entry, result.stderr)
+        assert not log.exists()
+        assert not f['hooks_log'].exists()
+        assert not f['mise_log'].exists()
 
 
 class TestMiseLock:

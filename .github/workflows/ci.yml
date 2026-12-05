@@ -47,21 +47,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash gate/ci-verified-tree.sh
-      # Protected main reuse runs no npm ci. Its setup-node post step would then save the
-      # empty ~/.npm under the shared key, which every later job restores as a hit.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # Node and uv from .mise.toml and mise.lock at their locked versions. Node also records
+      # the preparation decision when protected main reuse skips everything else.
+      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-          cache: ${{ steps.verified-tree.outputs.run_full != 'false' && 'npm' || '' }}
-          cache-dependency-path: |
-            .nvmrc
-            package-lock.json
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+          version: 2026.9.12
+          # Tools run from their install directories (export_path), never a shim.
+          add_shims_to_path: false
+          install_args: node uv
+          # No tool cache: nothing verifies a restored install, and another run could have written it.
+          cache: false
+      - name: Clear mise's GitHub token
+        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
+      - name: Pinned tools resolve to their install directories
+        run: bash gate/check-mise-installs.sh node uv
+      # Protected main reuse runs no npm ci. A cache step there would save the empty ~/.npm
+      # under the shared key, which every later job would restore as a hit.
+      - name: Restore the npm cache
         if: steps.verified-tree.outputs.run_full != 'false'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          version: "0.12.22"
-          enable-cache: false
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}
       - run: npm ci
         if: steps.verified-tree.outputs.run_full != 'false'
       # Compiled bytecode requires a trusted producer; checksum validation
@@ -78,9 +85,9 @@ jobs:
           path: |
             ${{ runner.temp }}/node-compile-cache
             node_modules/.vite/vitest/**/results.json
-          key: ci-runtime-v5-prepare-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ci-runtime-v5-prepare-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            ci-runtime-v5-prepare-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}-
+            ci-runtime-v5-prepare-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-
       - name: Run repository preparation
         if: steps.verified-tree.outputs.run_full != 'false'
         env:
@@ -146,13 +153,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash gate/ci-secrets-scan.sh
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # Node from .mise.toml and mise.lock at its locked version.
+      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: |
-            .nvmrc
-            package-lock.json
+          version: 2026.9.12
+          # Tools run from their install directories (export_path), never a shim.
+          add_shims_to_path: false
+          install_args: node
+          # No tool cache: nothing verifies a restored install, and another run could have written it.
+          cache: false
+      - name: Clear mise's GitHub token
+        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
+      - name: Pinned tools resolve to their install directories
+        run: bash gate/check-mise-installs.sh node
+      # ~/.npm is restored and, on a miss, saved only where npm ci runs after it.
+      - name: Restore the npm cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}
       - run: npm ci
       - name: Restore compilation and test-order metadata
         if: >-
@@ -165,9 +184,9 @@ jobs:
           path: |
             ${{ runner.temp }}/node-compile-cache
             node_modules/.vite/vitest/**/results.json
-          key: ci-runtime-v5-built-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ci-runtime-v5-built-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            ci-runtime-v5-built-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}-
+            ci-runtime-v5-built-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-
       - run: npx --no-install playwright install --with-deps --only-shell chromium
       - name: Await successful preparation from this attempt
         env:
@@ -235,10 +254,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash gate/ci-secrets-scan.sh
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # Node from .mise.toml and mise.lock at its locked version.
+      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
+          version: 2026.9.12
+          # Tools run from their install directories (export_path), never a shim.
+          add_shims_to_path: false
+          install_args: node
+          # No tool cache: nothing verifies a restored install, and another run could have written it.
+          cache: false
+      - name: Clear mise's GitHub token
+        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
+      - name: Pinned tools resolve to their install directories
+        run: bash gate/check-mise-installs.sh node
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         if: needs.prepare.outputs.run_full != 'false' && needs.prepare.result == 'success' && needs.built.result == 'success'
         with:

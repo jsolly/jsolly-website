@@ -68,15 +68,17 @@ it("only the scheduled-check report jobs can mint an OIDC token", () => {
 			// biome-ignore lint/suspicious/noTemplateCurlyInString: literal GitHub Actions expression
 			"${{ steps.scheduled-release.outputs.sha || github.event.deployment.sha || inputs.release_sha }}",
 	});
-	const setupNode = smoke.jobs.report.steps.find((step) =>
-		step.uses?.startsWith("actions/setup-node@"),
+	// The token-holding job restores no cache another job could have written.
+	assert.deepEqual(toolCaching(smoke.jobs.report), UNCACHED_NODE);
+	// Every run step but the pinned-tool check and token clearing after mise-action.
+	const reporter = smoke.jobs.report.steps.filter(
+		(step) =>
+			step.run &&
+			![
+				"Pinned tools resolve to their install directories",
+				"Clear mise's GitHub token",
+			].includes(step.name),
 	);
-	// The token-holding job restores no package cache another job could have written.
-	assert.deepEqual(setupNode.with, {
-		"node-version-file": ".nvmrc",
-		"package-manager-cache": false,
-	});
-	const reporter = smoke.jobs.report.steps.filter((step) => step.run);
 	assert.deepEqual(
 		reporter.map(({ run, env }) => ({ run, env })),
 		[
@@ -95,6 +97,34 @@ it("only the scheduled-check report jobs can mint an OIDC token", () => {
 
 const workflow = (name) =>
 	parse(readFileSync(join(".github/workflows", name), "utf8"));
+const workflowNames = () =>
+	readdirSync(".github/workflows").filter((name) => name.endsWith(".yml"));
+
+const byName = (firstValue, secondValue) =>
+	firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0;
+const UNPINNED_INSTALLERS = ["actions/setup-node@", "astral-sh/setup-uv@"];
+
+// What a job's tool installs and caches: its mise-action inputs, and whether it
+// restores any other Actions cache.
+const toolCaching = (job) => ({
+	installs: job.steps
+		.filter((step) => step.uses?.startsWith("jdx/mise-action@"))
+		.map((step) => step.with),
+	cached: job.steps.some((step) => step.uses?.startsWith("actions/cache@")),
+});
+// A job that can mint an OIDC token installs the pinned Node with mise-action's
+// cache off and restores no other cache.
+const UNCACHED_NODE = {
+	installs: [
+		{
+			version: "2026.9.12",
+			add_shims_to_path: false,
+			install_args: "node",
+			cache: false,
+		},
+	],
+	cached: false,
+};
 
 it("PR CI audits the sample and the Accessibility workflow audits every page", () => {
 	const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
@@ -156,66 +186,104 @@ it("PR CI audits the sample and the Accessibility workflow audits every page", (
 				"${{ github.event_name == 'workflow_dispatch' && inputs.synthetic_violation && 'true' || 'false' }}",
 		},
 	);
-	// The OIDC job restores no package cache, even if package.json gains a
-	// packageManager field.
-	assert.deepEqual(
-		report.steps.find((step) => step.uses?.startsWith("actions/setup-node@"))
-			.with,
-		{ "node-version-file": ".nvmrc", "package-manager-cache": false },
-	);
+	// The OIDC job restores no cache, mise-action's included.
+	assert.deepEqual(toolCaching(report), UNCACHED_NODE);
+});
+
+// mise.lock and .mise.toml own every tool pin. Each mise-action step installs
+// without shims or its tool cache and is followed, under its own condition, by
+// the step that clears any GitHub token mise-action left and by the check that
+// its tools resolve to their locked install directories.
+it("every workflow installs pinned tools through mise-action without shims or cache, checked and token-cleared", () => {
+	const installs = [];
+	for (const name of workflowNames()) {
+		for (const [id, job] of Object.entries(workflow(name).jobs)) {
+			const steps = job.steps ?? [];
+			for (const [index, step] of steps.entries()) {
+				assert.ok(
+					!UNPINNED_INSTALLERS.some((prefix) => step.uses?.startsWith(prefix)),
+					`${name}:${id} installs a tool outside mise.lock: ${step.uses}`,
+				);
+				if (!step.uses?.startsWith("jdx/mise-action@")) continue;
+				installs.push(`${name}:${id}`);
+				assert.equal(step.with.add_shims_to_path, false, `${name}:${id}`);
+				assert.equal(step.with.version, "2026.9.12", `${name}:${id}`);
+				// A restored tool cache is unverified: another run, an earlier PR commit's included,
+				// could have written it, and nothing checks an install mise finds already there.
+				assert.equal(step.with.cache, false, `${name}:${id}`);
+				// The token clear comes first, before any later step runs repository scripts.
+				const [clear, check] = steps.slice(index + 1, index + 3);
+				assert.deepEqual(
+					{ if: check.if, run: check.run },
+					{
+						if: step.if,
+						run: `bash gate/check-mise-installs.sh ${step.with.install_args}`,
+					},
+					`${name}:${id}`,
+				);
+				assert.deepEqual(
+					{ name: clear.name, if: clear.if, run: clear.run },
+					{
+						name: "Clear mise's GitHub token",
+						if: step.if,
+						run: 'echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"',
+					},
+					`${name}:${id}`,
+				);
+			}
+		}
+	}
+	assert.deepEqual(installs.sort(byName), [
+		"a11y.yml:audit",
+		"a11y.yml:report",
+		"ci.yml:built",
+		"ci.yml:ci",
+		"ci.yml:prepare",
+		"legacy-redirects.yml:verify",
+		"production-smoke.yml:report",
+		"production-smoke.yml:smoke",
+		"security.yml:security",
+	]);
 });
 
 // A job that restores ~/.npm without running npm ci saves an empty cache under
 // the shared key, and every later job restores it as a hit.
-it("every npm cache keys on .nvmrc and package-lock.json and follows npm ci", () => {
-	const cached = readdirSync(".github/workflows")
-		.filter((name) => name.endsWith(".yml"))
-		.flatMap((name) =>
-			Object.entries(workflow(name).jobs).flatMap(([id, job]) =>
-				(job.steps ?? [])
-					.filter(
-						(step) =>
-							step.uses?.startsWith("actions/setup-node@") &&
-							step.with?.cache !== undefined,
-					)
-					.map((step) => ({
-						job: `${name}:${id}`,
-						paths: String(step.with["cache-dependency-path"] ?? "")
-							.split("\n")
-							.map((line) => line.trim())
-							.filter(Boolean),
-						cache: step.with.cache,
-						npmCi: job.steps.some((other) => other.run === "npm ci"),
-					})),
-			),
-		);
-	assert.deepEqual(cached.map(({ job }) => job).sort(), [
+it("every npm cache keys on mise.lock and package-lock.json and follows npm ci", () => {
+	const cached = workflowNames().flatMap((name) =>
+		Object.entries(workflow(name).jobs).flatMap(([id, job]) =>
+			(job.steps ?? [])
+				.filter(
+					(step) =>
+						step.uses?.startsWith("actions/cache@") &&
+						step.with?.path === "~/.npm",
+				)
+				.map((step) => ({
+					job: `${name}:${id}`,
+					step,
+					npmCi: job.steps.find((other) => other.run === "npm ci"),
+				})),
+		),
+	);
+	assert.deepEqual(cached.map(({ job }) => job).sort(byName), [
 		"a11y.yml:audit",
 		"ci.yml:built",
 		"ci.yml:prepare",
 		"legacy-redirects.yml:verify",
 		"production-smoke.yml:smoke",
 	]);
-	for (const { job, paths, npmCi } of cached) {
-		assert.deepEqual(paths, [".nvmrc", "package-lock.json"], job);
+	for (const { job, step, npmCi } of cached) {
+		assert.equal(
+			step.with.key,
+			// biome-ignore lint/suspicious/noTemplateCurlyInString: literal GitHub Actions expression
+			"npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}",
+			job,
+		);
 		assert.ok(npmCi, job);
+		// Preparation's npm ci is conditional, so its cache must be too.
+		assert.equal(step.if, npmCi.if, job);
 	}
-	// Preparation's npm ci is conditional, so its cache must be too.
-	const prepare = workflow("ci.yml").jobs.prepare.steps;
-	// An empty cache input must stay disabled if package.json gains packageManager.
 	assert.equal(
-		prepare.find((step) => step.uses?.startsWith("actions/setup-node@")).with[
-			"package-manager-cache"
-		],
-		false,
-	);
-	assert.equal(
-		cached.find(({ job }) => job === "ci.yml:prepare").cache,
-		// biome-ignore lint/suspicious/noTemplateCurlyInString: literal GitHub Actions expression
-		"${{ steps.verified-tree.outputs.run_full != 'false' && 'npm' || '' }}",
-	);
-	assert.equal(
-		prepare.find((step) => step.run === "npm ci").if,
+		cached.find(({ job }) => job === "ci.yml:prepare").step.if,
 		"steps.verified-tree.outputs.run_full != 'false'",
 	);
 });

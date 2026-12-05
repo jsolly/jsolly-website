@@ -10,7 +10,7 @@ service-worker fixture; the certificate is deleted after the test. Install mise
 on non-Linux hosts;
 fresh Linux setup provisions a pinned, checksum-verified public mise binary in
 `/usr/local/bin`, using noninteractive sudo only when needed. The repository's `.mise.toml`
-and `.nvmrc` own its tool pins; `mise.lock` records each tool's download URL and checksum per
+owns its tool pins, Node included; `mise.lock` records each tool's download URL and checksum per
 platform so installs need no GitHub API release lookup, which proxied cloud sessions refuse.
 `.mise.toml` sets `locked = true`, so a tool missing from `mise.lock` fails `mise install` with "is
 not in the lockfile" instead of falling back to that lookup. Locked installs work only on the
@@ -40,10 +40,12 @@ the host) and setup continues with a warning. Where `PLAYWRIGHT_SKIP_BROWSER_DOW
 switches downloads off, the local gate then skips its browser suites (below);
 otherwise it fails until the browser is installed. When `PLAYWRIGHT_DOWNLOAD_HOST` or `PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST`
 replaces Playwright's CDN, the message names that variable and the default host.
-Run the repo's documented quality gate with its pinned tools:
+Setup ends by printing one `export PATH=…` line that puts the
+[pinned tools](#pinned-tools) first. Run it in each new shell; setup also
+appends it to `$CLAUDE_ENV_FILE` when that is set. Then run the full gate:
 
 ```bash
-mise exec -- npm run gate
+npm run gate
 ```
 
 Use the repository's README and AGENTS.md for its build, test and deployment
@@ -53,6 +55,81 @@ it rather than claiming that the gate ran. No setup command deploys the applicat
 Astro and Svelte use TypeScript 6's compiler API. `npm run check:ts` selects
 TypeScript 7's CLI through the `@typescript/native` npm alias for compiler-only
 projects. The script names that CLI path because both packages expose `tsc`.
+
+## Pinned tools
+
+`.mise.toml` and `mise.lock` pin Node, uv, gitleaks and OSV-Scanner. mise runs
+only during repository setup. Every mise command that loads a config, a shim
+included, writes `$MISE_STATE_DIR/tracked-configs`. Review fingerprints read
+that state, so nothing after setup calls mise.
+
+Setup runs `mise install --locked`, then asks `mise bin-paths` for each tool's
+install directory. It checks that each directory holds the tool at its locked
+version, and checks gitleaks against its pinned SHA-256 before it runs. It
+writes the directories, one per line, to `<git common dir>/pinned-tools/<digest>`
+through `gate_write_pinned_tools_record` in `gate/gate-lib.sh`, the record's
+only writer. The digest is the SHA-256 of `.mise.toml` followed by `mise.lock`.
+Every worktree of the clone shares the record, and a pin change needs setup again.
+
+The pre-commit gate, the pre-push gitleaks scan, `gate/ci-prepare.sh` and the
+scanners in `gate/security-scan.py` (commit, Cursor and CI phases) call
+`gate_use_pinned_tools`. It puts the recorded directories first on PATH and
+stops, naming the fix, when:
+
+1. PATH holds a shims directory. Remove it from PATH. A shims directory is a
+   `…/mise/shims` path, with any repeated or trailing slashes, or one reached
+   through a link, `.` or `..`, or mise's own shims directory
+   (`$MISE_DATA_DIR/shims`, else under `$XDG_DATA_HOME` or `~/.local/share`)
+   under any name. An entry that starts with `~` is refused too: only Bash
+   expands it, so it cannot be checked. Write it as an absolute path. Setup
+   checks this before it runs anything from PATH, git included.
+2. No record matches the current pins. Run setup.
+3. The record names a shims directory, or a tool resolves outside the recorded
+   directories. Run setup.
+4. A tool reports a version other than the one `mise.lock` pins, or gitleaks'
+   bytes are not the pinned release's. Run setup. The hash check takes
+   `sha256sum` (or `shasum`) and `uname` from `/usr/bin`, `/bin`, `/usr/sbin`
+   or `/sbin`, never from PATH, so ones planted beside a fake gitleaks in a
+   recorded directory cannot pass it.
+
+npm scripts that run a pinned tool, such as `npm run test:python` and
+`npm run check:yaml`, go through `bash gate/run-pinned.sh <tool>… -- <command>`.
+It calls `gate_use_pinned_tools` for the named tools, so it stops with the same
+fixes, then runs the command. The gate runs these scripts in private validation
+trees, clones whose own Git directory holds no record. So the pre-commit gate
+and `gate/ci-prepare.sh` export `GATE_PINNED_ROOT`, the checkout whose record
+they just checked, and `gate/run-pinned.sh` reads that checkout's record and
+`mise.lock`. It refuses, naming both checkouts, a `GATE_PINNED_ROOT` whose
+`.mise.toml` and `mise.lock` differ from its own checkout's, so a stale value or
+a partly staged pin change never runs another checkout's tools. Run by hand,
+without it, the script reads its own checkout's.
+
+CI installs the same pins with `jdx/mise-action`, `add_shims_to_path: false`
+and `cache: false`; the action puts each tool's install directory on PATH. It
+runs uncached because a restored tool cache is unverified: another run could
+have written it, and nothing checks an install mise finds already there. The
+step right after each install clears any `MISE_GITHUB_TOKEN` the action left
+(defence in depth), before any later step runs repository scripts. mise-action
+itself evaluates the checked-out `.mise.toml` while the job token is set (on a
+fork PR, the fork's file), so a job that runs PR code never runs it with a write
+scope or `id-token: write`. Only jobs that check out reviewed `main` commits may:
+the Accessibility and Production smoke `report` jobs, which run only on `main`
+(push, schedule or dispatch), check out that commit and need Node only for
+their reporters. The next step runs `gate/check-mise-installs.sh` with the
+same tools. It fails the job unless each tool resolves under mise's installs
+directory at its `mise.lock` version, then records those directories through the
+same writer, so CI's gate and scans run them through `gate_use_pinned_tools`
+too. `gate/ci-secrets-scan.sh` scans before any tool is installed, so it
+downloads gitleaks itself, at the linux-arm64 URL and checksum `mise.lock`
+records, read with awk through `gate_locked_download`, into a temporary
+directory it removes on exit. It installs the extracted binary only once its
+bytes match the pinned linux-arm64 hash in `gate/gate-lib.sh`, so a relock alone
+cannot change the CI scanner. `package.json` keeps
+`engines.node`, which Vercel reads to choose its build and runtime Node; it is
+not a gate check, so a node major bump in `.mise.toml` changes it too. The
+gitleaks release and binary hashes in `gate/gate-lib.sh` change with a gitleaks
+bump as well. `gate/check-actions.sh` pins its own actionlint and ShellCheck
+releases by version and SHA-256; they are not in `.mise.toml`.
 
 ## Test file timings
 
@@ -70,11 +147,11 @@ authenticate executable cache data.
 Vitest uses previous durations only to order files, running every test again.
 Each successful run saves a new cache snapshot. Cold runs still run the full gate.
 
-setup-node caches `~/.npm` under a key hashed from `.nvmrc` and
-`package-lock.json`; every workflow that caches npm lists both files, so they
-share one entry. Protected main reuse skips `npm ci` in preparation, so that job
-skips the npm cache too. Its post step would otherwise save an empty `~/.npm`
-first, and every later job would restore that empty entry as a hit and never
+`actions/cache` keeps `~/.npm` under a key hashed from `mise.lock` (which holds
+Node's exact version) and `package-lock.json`; every workflow that caches npm uses
+that one key, so they share one entry. Protected main reuse skips `npm ci` in
+preparation, so that job skips the npm cache step too. Its post step would
+otherwise save an empty `~/.npm` first, and every later job would restore that empty entry as a hit and never
 replace it.
 
 Build and built-test commands use separate directories below `NODE_COMPILE_CACHE`.
@@ -136,7 +213,7 @@ so the artifact is the durable record.
 To collect the same evidence locally from the repository root:
 
 ```bash
-TEST_FILE_TIMINGS=1 TEST_FILE_TIMINGS_DIR=/tmp/jsolly-test-timings mise exec -- npm run gate
+TEST_FILE_TIMINGS=1 TEST_FILE_TIMINGS_DIR=/tmp/jsolly-test-timings npm run gate
 ```
 
 The directory accumulates reports across runs; use a fresh directory for each

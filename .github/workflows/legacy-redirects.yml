@@ -44,13 +44,25 @@ jobs:
         run: |
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           git merge-base --is-ancestor "$RELEASE_SHA" origin/main
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # Node from .mise.toml and mise.lock at its locked version.
+      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: |
-            .nvmrc
-            package-lock.json
+          version: 2026.9.12
+          # Tools run from their install directories (export_path), never a shim.
+          add_shims_to_path: false
+          install_args: node
+          # No tool cache: nothing verifies a restored install, and another run could have written it.
+          cache: false
+      - name: Clear mise's GitHub token
+        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
+      - name: Pinned tools resolve to their install directories
+        run: bash gate/check-mise-installs.sh node
+      # ~/.npm is restored and, on a miss, saved only where npm ci runs after it.
+      - name: Restore the npm cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}
       - run: npm ci
       - name: Verify public redirects and service-worker kill switches
         shell: bash

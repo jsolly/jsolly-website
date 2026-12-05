@@ -24,7 +24,7 @@ The blog and recipes migrated from blogthedata.com. The [source repository](http
 
 ## Stack
 
-Astro 7 with Svelte 5 islands, TypeScript and Node pinned in `.nvmrc`; Tailwind CSS 4 (via `@tailwindcss/vite`) and shadcn-svelte parts on bits-ui; Biome 2 for lint and format; `@astrojs/sitemap`; Inter and Poppins via `@fontsource`. The blog renders Markdown with the satteri processor and Prism, sanitizes article HTML with `sanitize-html` and searches with MiniSearch indexes prepared at build time. Tests use Vitest, pytest, jsdom and Playwright (Chromium). Vercel hosts the static output plus `middleware.ts`; PagesCMS edits the blog content.
+Astro 7 with Svelte 5 islands, TypeScript and Node pinned in `.mise.toml` and `mise.lock`; Tailwind CSS 4 (via `@tailwindcss/vite`) and shadcn-svelte parts on bits-ui; Biome 2 for lint and format; `@astrojs/sitemap`; Inter and Poppins via `@fontsource`. The blog renders Markdown with the satteri processor and Prism, sanitizes article HTML with `sanitize-html` and searches with MiniSearch indexes prepared at build time. Tests use Vitest, pytest, jsdom and Playwright (Chromium). Vercel hosts the static output plus `middleware.ts`; PagesCMS edits the blog content.
 
 ## Repository layout
 
@@ -107,7 +107,8 @@ The `production` suite wraps the acceptance scenario, its diagnostic helper and 
 in `tests/production-acceptance.test.mjs`, invoked by `npm run smoke:production`.
 
 Python hook/bootstrap tests use `npm run test:python`, pinned to pytest 9.1.1
-through uvx. `config/testing/pytest.ini` discovers `tests/test-*.py`.
+through the pinned uv's uvx (`gate/run-pinned.sh uv`).
+`config/testing/pytest.ini` discovers `tests/test-*.py`.
 Playwright remains the browser automation library; Vitest orchestrates browser tests.
 The two shell workflow contract fixtures run under the counted Vitest `workflow`
 suite through `npm run check:actions`. Their shell assertions stay intact.
@@ -346,6 +347,8 @@ so an inline `<script>` on a blog page also adds its hash to the portfolio pages
 ## Agent environment
 
 Use this repository's AGENTS.md and [development guide](docs/development.md).
-Run its reviewed `gate/setup-agent-environment.sh` for pinned tools and hooks.
+Run its reviewed `gate/setup-agent-environment.sh` for pinned tools and hooks,
+then the `export PATH=…` line it prints. Only setup runs mise; everything else
+uses the recorded pinned tools ([pinned tools](docs/development.md#pinned-tools)).
 No private configuration repo, external instruction import or global skill is
 required. Optional personal skills do not change this repository's authority.
