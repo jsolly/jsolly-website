@@ -527,8 +527,9 @@ gate__locked_version() { # <root> <tool> [<hint>]: <hint> ends the refusal (defa
   ' "$1/mise.lock")" || return 1
   if [[ -z "$versions" || "$versions" == *$'\n'* ]]; then
     [[ -n "$hint" ]] || hint="Fix: edit the pin in .mise.toml, run 'mise lock', then rerun repository setup"
-    # What it found comes from mise.lock, which a pull request can change, so it prints escaped.
-    printf '✗ pinned tools: mise.lock must hold exactly one entry for %s (found: %q). %s\n' "$2" "${versions:-none}" "$hint" >&2
+    # The tool comes from .mise.toml in setup and what it found from mise.lock, both of which a pull
+    # request can change, so each prints escaped.
+    printf '✗ pinned tools: mise.lock must hold exactly one entry for %q (found: %q). %s\n' "$2" "${versions:-none}" "$hint" >&2
     return 1
   fi
   printf '%s' "$versions"
@@ -564,7 +565,8 @@ gate__reported_version() { # <tool> <bin> [<hint>]: <hint> ends the refusals (de
     gitleaks) args=(version); pattern='^v?([0-9][0-9.]*)$' ;;
     uv) pattern='^uv ([0-9][0-9.]*)( |$)' ;;
     osv-scanner) pattern='^osv-scanner version: ([0-9][0-9.]*)' ;;
-    *) echo "✗ pinned tools: no version check for $1. Fix: add a pattern for $1 to gate__reported_version in gate/gate-lib.sh" >&2; return 1 ;;
+    # The tool comes from .mise.toml in setup, which a pull request can change, so it prints escaped.
+    *) printf '✗ pinned tools: no version check for %q. Fix: add a pattern for %q to gate__reported_version in gate/gate-lib.sh\n' "$1" "$1" >&2; return 1 ;;
   esac
   out="$("$2" "${args[@]}")" || { printf '✗ pinned tools: %q %s failed. %s\n' "$2" "${args[*]}" "$hint" >&2; return 1; }
   # A multi-line report (OSV-Scanner's) is read as one line.
