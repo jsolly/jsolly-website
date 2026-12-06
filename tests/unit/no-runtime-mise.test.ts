@@ -1415,6 +1415,44 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
+	it("prints a mise.lock version escaped, so a control character in the lock cannot disguise the refusal", () => {
+		const esc = String.fromCharCode(27);
+		const locked = `${UV_VERSION}${esc}[2K\rok`;
+		const f = fixture();
+		rmSync(f.record);
+		writeFileSync(
+			join(f.repo, "mise.lock"),
+			MISE_LOCK.replace(`version = "${UV_VERSION}"`, `version = "${locked}"`),
+		);
+		// The uv installed at the locked version's directory is not under one named for the lock's.
+		const resolved = check(f, ["uv"], `${f.uvDir}:${f.bin}:/usr/bin:/bin`);
+		// And a uv whose report differs from the lock's version is refused by gate-lib for it.
+		const reported = run(f, [
+			"-c",
+			'source gate/gate-lib.sh && gate__require_locked_version . uv "$1"',
+			"fixture",
+			join(f.uvDir, "uv"),
+		]);
+		for (const [result, refusal] of [
+			[
+				resolved,
+				`✗ uv resolves to ${join(f.uvDir, "uv")}, not to the uv ${q(locked)} install under`,
+			],
+			[
+				reported,
+				`reports uv ${UV_VERSION}, but mise.lock pins uv ${q(locked)}. Fix: bash gate/setup-agent-environment.sh`,
+			],
+		] as const) {
+			expect(result.status, result.stderr).toBe(1);
+			expect(result.stderr).toContain(refusal);
+			expect(result.stderr.includes("\r") || result.stderr.includes(esc)).toBe(
+				false,
+			);
+		}
+		expect(existsSync(f.record)).toBe(false);
+		expect(readdirSync(f.state)).toEqual([]);
+	});
+
 	it("refuses an install directory whose name holds a control character before running anything in it, and prints the name escaped", () => {
 		const esc = String.fromCharCode(27);
 		const name = `x${esc}[2K\rok`;

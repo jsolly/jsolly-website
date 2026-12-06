@@ -44,7 +44,7 @@ install_public_mise() (
 # $MISE_STATE_DIR/tracked-configs, so hooks, gates and scripts never call it: they run each tool from
 # the install directory recorded below (gate_use_pinned_tools in gate/gate-lib.sh).
 record_pinned_tools() (
-  local platform tool version paths dir found installs own fix
+  local platform tool version label paths dir found installs own fix
   local -a tools listed dirs=()
   local -A seen=()
   # Where mise installs each tool, under the data directory gate__mise_data_dir derives as mise does.
@@ -59,7 +59,7 @@ record_pinned_tools() (
     elif [[ "$1" == "$own" || "$1" == "$own"/* ]]; then
       printf 'delete %q, then rerun bash gate/setup-agent-environment.sh, which reinstalls it' "$own"
     else
-      printf '%q is not under %q, where this %s install belongs; point MISE_DATA_DIR at the data directory mise installs into, then rerun bash gate/setup-agent-environment.sh' "$1" "$own" "$tool@$version"
+      printf '%q is not under %q, where this %s install belongs; point MISE_DATA_DIR at the data directory mise installs into, then rerun bash gate/setup-agent-environment.sh' "$1" "$own" "$label"
     fi
   }
   case "$(uname -s) $(uname -m)" in
@@ -81,8 +81,11 @@ record_pinned_tools() (
   for tool in "${tools[@]}"; do
     # A tool with no lock entry fails here; one without this platform's build was not installed.
     version="$(gate__locked_version "$root" "$tool")"
+    # The name and version come from .mise.toml and mise.lock, which a pull request can change, so
+    # every line here prints them escaped: TOML strings can hold C1 controls such as U+009B (CSI).
+    label="$(printf '%q@%q' "$tool" "$version")"
     if ! grep -qxF -e "[tools.$tool.\"platforms.$platform\"]" -e "[tools.\"$tool\".\"platforms.$platform\"]" mise.lock; then
-      echo "• $tool $version: mise.lock has no $platform build; not installed on this host"
+      printf '• %q %q: mise.lock has no %s build; not installed on this host\n' "$tool" "$version" "$platform"
       continue
     fi
     # A bare name resolves through .mise.toml and the lock (locked = true refuses an exact
@@ -98,14 +101,14 @@ record_pinned_tools() (
       # just as relative (so a delete Fix would loop); it, a name PATH cannot carry and a shims
       # directory are all fixed in the data directory.
       if [[ "$dir" == /* && ! -d "$dir" ]]; then
-        gate__check_pinned_dir "$dir" "($tool@$version, as mise bin-paths printed it). Fix: $(reinstall_fix "$dir")" || exit 1
+        gate__check_pinned_dir "$dir" "($label, as mise bin-paths printed it). Fix: $(reinstall_fix "$dir")" || exit 1
       fi
-      gate__check_pinned_dir "$dir" "($tool@$version, as mise bin-paths printed it). Fix: point MISE_DATA_DIR at a plain absolute directory that is not a shims directory, then rerun bash gate/setup-agent-environment.sh" || exit 1
+      gate__check_pinned_dir "$dir" "($label, as mise bin-paths printed it). Fix: point MISE_DATA_DIR at a plain absolute directory that is not a shims directory, then rerun bash gate/setup-agent-environment.sh" || exit 1
       [[ ! -x "$dir/$tool" ]] || found="$dir/$tool"
       [[ -n "${seen[$dir]:-}" ]] || { seen[$dir]=1; dirs+=("$dir"); }
     done
     if [[ -z "$found" ]]; then
-      printf '✗ no executable %s in the %s install directories:' "$tool" "$tool@$version" >&2
+      printf '✗ no executable %q in the %s install directories:' "$tool" "$label" >&2
       printf ' %q' "${listed[@]}" >&2
       printf '. Fix: %s\n' "$(reinstall_fix "${listed[0]}")" >&2
       exit 1
@@ -117,7 +120,7 @@ record_pinned_tools() (
     else
       fix="Fix: $(reinstall_fix "$found")"
     fi
-    gate__require_locked_version "$root" "$tool" "$found" "(the $tool@$version install). $fix" || exit 1
+    gate__require_locked_version "$root" "$tool" "$found" "(the $label install). $fix" || exit 1
   done
   # An empty record would put nothing first on PATH while setup reported success.
   ((${#dirs[@]} > 0)) || { echo "✗ no pinned tool in mise.lock has a $platform build, so there is nothing to record. Fix: add $platform to lockfile_platforms in .mise.toml, run 'mise lock', then rerun setup" >&2; exit 1; }
