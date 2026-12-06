@@ -92,6 +92,12 @@ stops, naming the fix, when:
    or `/sbin`, never from PATH, so ones planted beside a fake gitleaks in a
    recorded directory cannot pass it.
 
+Where rerunning setup is not the fix, the caller sets `GATE_PINNED_FIX`:
+setup itself, and `gate/ci-prepare.sh`, which names this job's install step.
+Refusals 2 to 4 then end with that fix instead. A shims directory then gets
+a fix that removes it from PATH and reruns, without setup's export line; a
+`~` entry keeps its own fix.
+
 npm scripts that run a pinned tool, such as `npm run test:python` and
 `npm run check:yaml`, go through `bash gate/run-pinned.sh <tool>… -- <command>`.
 It calls `gate_use_pinned_tools` for the named tools, so it stops with the same

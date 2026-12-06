@@ -361,6 +361,23 @@ it("CI preparation shell refuses runtime-check failures before executing its par
 				error.code === 23 && !error.stderr.includes("scheduler must not start"),
 		);
 	}
+	// A refusal of the pinned tools there names the CI fix, never repository setup.
+	await writeFile(
+		path.join(f.root, "gate/gate-lib.sh"),
+		`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { echo "$GATE_PINNED_FIX" >&2; return 23; }\n`,
+	);
+	await assert.rejects(
+		run("bash", [path.join(f.root, "gate/ci-prepare.sh")], {
+			cwd: f.root,
+			env: f.env,
+		}),
+		(error) =>
+			error.code === 23 &&
+			error.stderr.includes(
+				"Fix: run bash gate/check-mise-installs.sh node uv right after this job's mise-action step installs them",
+			) &&
+			!error.stderr.includes("setup-agent-environment"),
+	);
 	// The scheduler's npm scripts run in validation trees without a record; they read this checkout's.
 	await writeFile(
 		path.join(f.root, "gate/gate-lib.sh"),

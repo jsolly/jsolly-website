@@ -13,14 +13,14 @@ read -r url checksum <<<"$download"
 # Both the version and the url come from mise.lock, so the version must be plain x.y.z before it
 # builds the one official release url the download may use, compared literally: a version holding
 # /../ would otherwise yield a url that passes the compare and resolves to another repository.
-version="$(gate__locked_version "$ROOT" gitleaks)"
+version="$(gate__locked_version "$ROOT" gitleaks "Fix: give mise.lock exactly one [[tools.gitleaks]] entry with a plain version = \"x.y.z\" line (relock it from .mise.toml)")"
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "✗ mise.lock pins gitleaks '$version', which is not a plain x.y.z release version" >&2
+  echo "✗ mise.lock pins gitleaks '$version', which is not a plain x.y.z release version. Fix: pin gitleaks to a plain x.y.z release in .mise.toml and relock mise.lock" >&2
   exit 1
 fi
 official="https://github.com/gitleaks/gitleaks/releases/download/v$version/gitleaks_${version}_linux_arm64.tar.gz"
 if [[ "$url" != "$official" ]]; then
-  echo "✗ mise.lock's linux-arm64 gitleaks url is $url, not the official release $official" >&2
+  echo "✗ mise.lock's linux-arm64 gitleaks url is $url, not the official release $official. Fix: relock mise.lock so the linux-arm64 gitleaks entry downloads $official" >&2
   exit 1
 fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/ci-gitleaks.XXXXXX")"
@@ -32,7 +32,7 @@ echo "$checksum  $tmp/gitleaks.tar.gz" | /usr/bin/sha256sum --check
 tar -xzf "$tmp/gitleaks.tar.gz" -C "$tmp"
 # The archive checksum comes from mise.lock; the binary must also be the pinned release the local
 # gate accepts (GATE_GITLEAKS_BIN_SHA256_*), so a relock alone cannot change the CI scanner's bytes.
-gate__verify_gitleaks_bin "$tmp/gitleaks" || exit 1
+gate__verify_gitleaks_bin "$tmp/gitleaks" "(extracted from the archive mise.lock pins). Fix: pin the GATE_GITLEAKS_VERSION release ($GATE_GITLEAKS_VERSION) in .mise.toml and mise.lock, or move GATE_GITLEAKS_VERSION and its GATE_GITLEAKS_BIN_SHA256_* hashes in gate/gate-lib.sh to the locked release" || exit 1
 sudo install -m 755 "$tmp/gitleaks" /usr/local/bin/gitleaks
 if [[ "$GITHUB_REF" != refs/heads/main ]]; then
   range="refs/remotes/origin/main..HEAD" # a PR, or a dispatch elsewhere: all it adds to main

@@ -32,7 +32,7 @@ if [[ "$pinned" != "$root" ]]; then
   ours="$(gate_pins_digest "$root")"
   theirs="$(gate_pins_digest "$pinned")"
   if [[ "$ours" != "$theirs" ]]; then
-    echo "✗ pinned tools: GATE_PINNED_ROOT $pinned pins other tools than $root: their .mise.toml and mise.lock differ, so its record does not apply here. Fix: unset a stale GATE_PINNED_ROOT, or stage the whole .mise.toml and mise.lock change and rerun bash gate/setup-agent-environment.sh" >&2
+    printf '✗ pinned tools: GATE_PINNED_ROOT %q pins other tools than %q: their .mise.toml and mise.lock differ, so its record does not apply here. Fix: unset a stale GATE_PINNED_ROOT, or stage the whole .mise.toml and mise.lock change and rerun bash gate/setup-agent-environment.sh\n' "$pinned" "$root" >&2
     exit 1
   fi
 fi

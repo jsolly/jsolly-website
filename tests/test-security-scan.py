@@ -295,6 +295,7 @@ class SecurityScan(unittest.TestCase):
                 self.assertEqual(calls, "")
                 self.assertIn("✗ pinned tools: mise.lock must hold exactly one https url and one sha256 checksum "
                               "for gitleaks on linux-arm64", result.stderr)
+                self.assertIn("Fix: relock the .mise.toml pins for every lockfile_platforms entry", result.stderr)
 
     def test_ci_range_scan_downloads_only_the_official_release_url_for_the_locked_version(self):
         archive = self.gitleaks_archive()
@@ -312,7 +313,8 @@ class SecurityScan(unittest.TestCase):
                 result, calls = self.ci_download(self.ci_lock(archive_sum, url)[0], archive)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(calls, "", "it downloaded from a url that is not the official release")
-                self.assertIn(f"✗ mise.lock's linux-arm64 gitleaks url is {url}, not the official release {official}",
+                self.assertIn(f"✗ mise.lock's linux-arm64 gitleaks url is {url}, not the official release {official}. "
+                              f"Fix: relock mise.lock so the linux-arm64 gitleaks entry downloads {official}",
                               result.stderr)
 
     def test_ci_range_scan_refuses_a_locked_version_that_is_not_plain_x_y_z_even_when_the_url_follows_it(self):
@@ -333,8 +335,26 @@ class SecurityScan(unittest.TestCase):
                 result, calls = self.ci_download(crafted, archive)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(calls, "")
-                self.assertIn(f"✗ mise.lock pins gitleaks '{version}', which is not a plain x.y.z release version",
+                self.assertIn(f"✗ mise.lock pins gitleaks '{version}', which is not a plain x.y.z release version. "
+                              "Fix: pin gitleaks to a plain x.y.z release in .mise.toml and relock mise.lock",
                               result.stderr)
+
+    def test_ci_range_scan_refuses_an_unreadable_gitleaks_version_with_a_ci_fix(self):
+        # A trailing comment hides the version line from gate-lib's reader. CI runs no setup, so the
+        # fix relocks mise.lock instead of naming repository setup.
+        archive = self.gitleaks_archive()
+        lock, _, _ = self.ci_lock(hashlib.sha256(archive).hexdigest())
+        locked = self.locked_gitleaks_version(lock)
+        hidden = lock.replace(f'[[tools.gitleaks]]\nversion = "{locked}"',
+                              f'[[tools.gitleaks]]\nversion = "{locked}" # pinned', 1)
+        self.assertNotEqual(hidden, lock)
+        result, calls = self.ci_download(hidden, archive)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls, "")
+        self.assertIn("✗ pinned tools: mise.lock must hold exactly one entry for gitleaks (found: none). "
+                      'Fix: give mise.lock exactly one [[tools.gitleaks]] entry with a plain version = "x.y.z" line '
+                      "(relock it from .mise.toml)\n", result.stderr)
+        self.assertNotIn("repository setup", result.stderr)
 
     @unittest.skipUnless(CI_RUNNER_HASHER, "needs the CI runner's /usr/bin/sha256sum, which a macOS host does not have")
     def test_ci_range_scan_refuses_a_gitleaks_that_is_not_the_pinned_release_before_installing_it(self):
@@ -344,6 +364,9 @@ class SecurityScan(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(": OK", result.stdout)
         self.assertRegex(result.stderr, r"✗ gitleaks checksum mismatch for \S+/ci-gitleaks\.\w+/gitleaks ")
+        # CI's fix is the pin, never repository setup.
+        self.assertIn("(extracted from the archive mise.lock pins). Fix: pin the GATE_GITLEAKS_VERSION release ", result.stderr)
+        self.assertNotIn("setup-agent-environment", result.stderr)
         self.assertNotIn("sudo must not run", result.stderr)
 
     def test_ci_range_scan_refuses_a_repository_policy_then_scans_under_the_gate_policy(self):
@@ -353,7 +376,8 @@ class SecurityScan(unittest.TestCase):
         refuse = lines.index("gate_gitleaks_refuse_repo_policy HEAD")
         scans = [number for number, line in enumerate(lines)
                  if "gitleaks " in line and not line.lstrip().startswith(("#", "sudo ", "echo "))
-                 and "gate_gitleaks_refuse_repo_policy" not in line and "gate_locked_download" not in line]
+                 and "gate_gitleaks_refuse_repo_policy" not in line and "gate_locked_download" not in line
+                 and "gate__locked_version" not in line]
         self.assertEqual(len(scans), 1, scans)
         self.assertGreater(scans[0], refuse)
         self.assertTrue(lines[scans[0]].startswith("gate_gitleaks_run /usr/local/bin/gitleaks git "))
