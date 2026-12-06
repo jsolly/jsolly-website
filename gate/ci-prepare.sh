@@ -9,8 +9,10 @@ cd "$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/gate/gate-lib.sh"
 run_step "bash floor" gate_check_bash_floor
-# The tools this job's mise-action step installed and gate/check-mise-installs.sh recorded.
-gate_use_pinned_tools node uv
+# The tools this job's mise-action step installed and gate/check-mise-installs.sh recorded. A refusal
+# here is fixed in the workflow, never by running setup.
+GATE_PINNED_FIX="Fix: run bash gate/check-mise-installs.sh node uv right after this job's mise-action step installs them, which records them, then rerun the job" \
+  gate_use_pinned_tools node uv
 # npm scripts run in private validation trees, whose clones hold no record; gate/run-pinned.sh reads
 # this checkout's instead.
 export GATE_PINNED_ROOT="$ROOT"

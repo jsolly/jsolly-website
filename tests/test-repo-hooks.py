@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import stat
@@ -640,7 +641,7 @@ cp "$BOOTSTRAP_PAYLOAD" "$2"
     def test_unsupported_host_refuses_without_downloading(self):
         result = self.provision(extra={'FIXTURE_SYSTEM': 'Darwin'})
         assert result.returncode != 0
-        assert 'Install mise' in result.stderr
+        assert 'Fix: install mise on this host' in result.stderr
         assert not (self.downloads.exists())
         assert not ((self.bin / 'mise').exists())
 
@@ -697,7 +698,8 @@ class TestPinnedToolsSetup:
                                     'if args[:1]==["bin-paths"]: print(os.environ["FIXTURE_UV_DIR"])\n'
                                     'elif args[:1] not in (["trust"],["install"],["--version"]): sys.exit(99)\n')
         (tools / 'mise').chmod(0o755)
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'MISE_', 'PYTHON'))}
+        # No inherited XDG_* either: setup finds mise's data directory through XDG_DATA_HOME.
+        env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'MISE_', 'PYTHON', 'XDG_'))}
         env_file = tmp / 'session-env.sh'
         env.update(HOME=str(tmp), PATH=str(tools) + os.pathsep + '/usr/bin:/bin', GIT_CONFIG_GLOBAL='/dev/null',
                    GIT_CONFIG_NOSYSTEM='1', CLAUDE_ENV_FILE=str(env_file),
@@ -734,9 +736,177 @@ class TestPinnedToolsSetup:
         result = subprocess.run(f['command'], env=f['env'], text=True, capture_output=True)
         assert result.returncode != 0
         assert 'no pinned tool in mise.lock has a' in result.stderr
+        assert "Fix: add linux-x64 to lockfile_platforms in .mise.toml" in result.stderr or \
+            "Fix: add linux-arm64 to lockfile_platforms in .mise.toml" in result.stderr, result.stderr
         assert not (f['root'] / '.git' / 'pinned-tools').exists()
         assert not f['env_file'].exists()
         assert 'export PATH=' not in result.stdout
+
+    def test_each_setup_refusal_names_its_fix_for_a_reader_inside_setup(self, tmp_path):
+        """Every refusal setup prints while it records the pinned tools ends with a Fix: that fits a
+        reader already running setup, never the bare setup command the gate's own default names. Each
+        case runs in a directory whose name holds a space, so every path it prints must be escaped."""
+        import hashlib
+        tmp = tmp_path.resolve() / 'with space'
+        setup_fix = 'then rerun bash gate/setup-agent-environment.sh'
+        dir_fix = ('(uv@0.12.22, as mise bin-paths printed it). Fix: point MISE_DATA_DIR at a plain absolute '
+                   'directory that is not a shims directory, ' + setup_fix)
+
+        def q(path):
+            """`path` as Bash's printf %q writes it."""
+            return subprocess.run([_bash(), '-c', 'printf %q "$1"', '_', str(path)], text=True,
+                                  capture_output=True, check=True).stdout
+
+        def run(name, change):
+            f = self.fixture(tmp / name, ('linux-x64', 'linux-arm64', 'macos-arm64'))
+            env = dict(f['env'])
+            expected = change(f, env)
+            result = subprocess.run(f['command'], env=env, text=True, capture_output=True)
+            assert result.returncode != 0, (name, result.stdout)
+            assert not f['env_file'].exists(), name
+            return result.stderr, expected
+
+        def own_data(f, env):
+            """Point mise's data directory at the fixture, whose installs then hold uv's version root."""
+            env['MISE_DATA_DIR'] = str(f['installed'].parent.parent.parent.parent)
+            return f['installed'].parent
+
+        def default_own(env):
+            """uv's version root under mise's default data directory, which the fixture does not use."""
+            return Path(env['HOME']) / '.local/share/mise/installs/uv/0.12.22'
+
+        def unsupported(f, env):
+            tools = Path(env['PATH'].split(os.pathsep)[0])
+            (tools / 'uname').write_text('#!/usr/bin/env bash\necho Plan9\n')
+            (tools / 'uname').chmod(0o755)
+            # The platform comes from a fixed case in setup, so relocking alone cannot add one.
+            return ("✗ mise.lock has no platform for Plan9 Plan9. Fix: run setup on linux-x64, linux-arm64 or "
+                    "macos-arm64; to support Plan9 Plan9, add it to this case in gate/setup-agent-environment.sh, "
+                    "to lockfile_platforms in .mise.toml (then mise lock) and to gate__verify_gitleaks_bin's "
+                    "GATE_GITLEAKS_BIN_SHA256_* hashes")
+
+        def no_tools(f, env):
+            (f['root'] / '.mise.toml').write_text('[tools]\n')
+            return ('✗ .mise.toml names no tools. Fix: list each pinned tool as name = "version" under a [tools] '
+                    f'header in .mise.toml (git -C {q(f["root"])} diff -- .mise.toml shows local edits)')
+
+        def no_executable(f, env):
+            empty = f['installed'].parent / 'empty'
+            empty.mkdir()
+            env['FIXTURE_UV_DIR'] = str(empty)
+            return (f'✗ no executable uv in the uv@0.12.22 install directories: {q(empty)}. '
+                    f'Fix: delete {q(own_data(f, env))}, {setup_fix}, which reinstalls it')
+
+        def missing(f, env):
+            # A listed directory that is gone is a broken install: reinstalling repairs it.
+            gone = f['installed'].parent / 'gone'
+            env['FIXTURE_UV_DIR'] = str(gone)
+            return (f'✗ pinned tools: install directory {q(gone)} is not an existing absolute directory. '
+                    f'(uv@0.12.22, as mise bin-paths printed it). Fix: delete {q(own_data(f, env))}, {setup_fix}, '
+                    'which reinstalls it')
+
+        def missing_relative(f, env):
+            # One outside the version root gets a fix that deletes nothing.
+            env['FIXTURE_UV_DIR'] = 'relative/bin'
+            return ('✗ pinned tools: install directory relative/bin is not an existing absolute directory. '
+                    '(uv@0.12.22, as mise bin-paths printed it). Fix: relative/bin is not under '
+                    f'{q(default_own(env))}, where this uv@0.12.22 install belongs; point MISE_DATA_DIR at the '
+                    f'data directory mise installs into, {setup_fix}')
+
+        def unrecordable(f, env):
+            colon = f['installed'].parent / 'bin:x'
+            colon.mkdir()
+            env['FIXTURE_UV_DIR'] = str(colon)
+            own_data(f, env)
+            return f'✗ pinned tools: install directory {q(colon)} holds a character PATH or the export line cannot carry. {dir_fix}'
+
+        def control(f, env):
+            named = f['installed'].parent / 'bin\x1b[2K\r'
+            named.mkdir()
+            env['FIXTURE_UV_DIR'] = str(named)
+            own_data(f, env)
+            return f'✗ pinned tools: install directory {q(named)} holds a character PATH or the export line cannot carry. {dir_fix}'
+
+        def shims(f, env):
+            directory = f['installed'].parent / 'mise' / 'shims'
+            directory.mkdir(parents=True)
+            env['FIXTURE_UV_DIR'] = str(directory)
+            own_data(f, env)
+            return (f'✗ pinned tools: install directory {q(directory)} is a shims directory, whose tools run the '
+                    f'version manager. {dir_fix}')
+
+        def stale(f):
+            (f['installed'] / 'uv').write_text('#!/usr/bin/env bash\necho "uv 0.12.21 (fixture 2026-01-01)"\n')
+            return (f'✗ pinned tools: {q(f["installed"] / "uv")} reports uv 0.12.21, but mise.lock pins uv 0.12.22. '
+                    '(the uv@0.12.22 install). Fix: ')
+
+        def wrong_version(f, env):
+            # Under mise's version root: deleting that root makes the rerun reinstall it.
+            return f'{stale(f)}delete {q(own_data(f, env))}, {setup_fix}, which reinstalls it'
+
+        def wrong_version_linked(f, env):
+            # A version root that mise link made a link to an install elsewhere: remove the link, never
+            # delete through it.
+            own = own_data(f, env)
+            target = own.parent.parent.parent.parent / 'external-uv'
+            own.rename(target)
+            own.symlink_to(target)
+            return f'{stale(f)}remove the link {q(own)} (not its target), {setup_fix}, which reinstalls it'
+
+        def wrong_version_elsewhere(f, env):
+            # Not under it: nothing is deleted.
+            return (f'{stale(f)}{q(f["installed"] / "uv")} is not under {q(default_own(env))}, where this '
+                    f'uv@0.12.22 install belongs; point MISE_DATA_DIR at the data directory mise installs into, '
+                    f'{setup_fix}')
+
+        def gitleaks_drift(f, env):
+            # A gitleaks that matches its pin but not gate-lib's pinned release: reinstalling the pin
+            # alone would be refused again, so the fix names that drift first.
+            version = '8.24.2'
+            (f['root'] / '.mise.toml').write_text(f'[tools]\ngitleaks = "{version}"\n')
+            (f['root'] / 'mise.lock').write_text(
+                f'[[tools.gitleaks]]\nversion = "{version}"\nbackend = "aqua:gitleaks/gitleaks"\n' +
+                ''.join(f'\n[tools.gitleaks."platforms.{platform}"]\nurl = "https://example.invalid/gitleaks"\n'
+                        for platform in ('linux-x64', 'linux-arm64', 'macos-arm64')))
+            installs = f['installed'].parent.parent.parent
+            own = installs / 'gitleaks' / version
+            own.mkdir(parents=True)
+            (own / 'gitleaks').write_text(f'#!/usr/bin/env bash\necho {version}\n')
+            (own / 'gitleaks').chmod(0o755)
+            env['FIXTURE_UV_DIR'] = str(own)
+            env['MISE_DATA_DIR'] = str(installs.parent)
+            return (f'✗ gitleaks checksum mismatch for {q(own / "gitleaks")} ({os.uname().sysname}/{os.uname().machine}): it is not the official '
+                    f"{version} release binary. (the gitleaks@{version} install). Fix: first make "
+                    "gitleaks' pin in .mise.toml and mise.lock agree with GATE_GITLEAKS_VERSION and its "
+                    "GATE_GITLEAKS_BIN_SHA256_* hashes in gate/gate-lib.sh; if they already agree, "
+                    f"delete {q(own)}, {setup_fix}, which reinstalls it")
+
+        def unwritable(f, env):
+            (f['root'] / '.git' / 'pinned-tools').write_text('')
+            record = f['root'] / '.git' / 'pinned-tools' / hashlib.sha256((f['toml'] + f['lock']).encode()).hexdigest()
+            return f'✗ pinned tools: cannot write {q(record)}. Fix: make {q(record.parent)} a writable directory, {setup_fix}'
+
+        cases = {'unsupported': unsupported, 'no-tools': no_tools, 'no-executable': no_executable,
+                 'missing': missing, 'missing-relative': missing_relative, 'unrecordable': unrecordable,
+                 'control': control, 'shims': shims, 'wrong-version': wrong_version,
+                 'wrong-version-elsewhere': wrong_version_elsewhere, 'gitleaks-drift': gitleaks_drift,
+                 'wrong-version-linked': wrong_version_linked, 'unwritable': unwritable}
+        for name, change in cases.items():
+            stderr, refusal = run(name, change)
+            # The whole refusal, its Fix: to the end, is the last line.
+            assert stderr.splitlines()[-1] == refusal, (name, refusal, stderr)
+            assert 'Fix: bash gate/setup-agent-environment.sh' not in stderr, (name, stderr)
+            assert 'checkout --' not in stderr, (name, stderr)
+            assert '\x1b' not in stderr and '\r' not in stderr, (name, stderr)
+            # Bash quotes a name with a control character whole, as $'...'; any other escapes the space.
+            if name not in ('unsupported', 'control'):
+                assert 'with\\ space' in refusal, (name, refusal)
+            if name == 'wrong-version-linked':
+                assert 'delete' not in stderr, stderr
+        # The record setup has just written is then read as the gate reads it, with setup's own fix.
+        text = (SOURCE / 'gate/setup-agent-environment.sh').read_text()
+        assert re.search(r'^ROOT="\$root" GATE_PINNED_FIX="Fix: [^"]+, then rerun bash gate/setup-agent-environment\.sh" \\\n'
+                         r'  gate_use_pinned_tools \|\| exit 1$', text, re.M), 'setup reads its record without its own fix'
 
     def test_setup_refuses_shims_and_tilde_entries_before_anything_on_path_runs(self, tmp_path):
         tmp = tmp_path.resolve()

@@ -20,9 +20,9 @@ install_public_mise() (
   case "$(uname -s) $(uname -m)" in
     'Linux x86_64') asset="mise-v${local_version}-linux-x64"; expected=e79ae57945034903aee8aa2ea66b4c7ca9cd4f4edd5a8a78a589cbae6d0f428a ;;
     'Linux aarch64' | 'Linux arm64') asset="mise-v${local_version}-linux-arm64"; expected=f344c6961190ed2f68e595ed7cb4f03c36c17812bd608886bec799a3082180ff ;;
-    *) echo 'Install mise on this host, then rerun repository setup. See docs/development.md.' >&2; exit 1 ;;
+    *) echo "✗ setup pins no mise release for $(uname -s) $(uname -m). Fix: install mise on this host (see docs/development.md), then rerun bash gate/setup-agent-environment.sh" >&2; exit 1 ;;
   esac
-  [[ ! -e "$destination" && ! -L "$destination" ]] || { echo 'A mise destination already exists outside PATH; inspect it before setup.' >&2; exit 1; }
+  [[ ! -e "$destination" && ! -L "$destination" ]] || { echo "✗ $destination already exists, but no mise is on PATH. Fix: inspect it, then remove it or put its directory on PATH, and rerun bash gate/setup-agent-environment.sh" >&2; exit 1; }
   scratch="$(mktemp -d)"
   trap 'rm -rf "$scratch"' EXIT
   curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 120 --retry-max-time 360 \
@@ -37,21 +37,36 @@ install_public_mise() (
   else
     sudo -n install -m 0755 "$scratch/mise" "$destination"
   fi
-  command -v mise >/dev/null || { echo 'mise was installed in /usr/local/bin; put that directory on PATH before retrying setup.' >&2; exit 1; }
+  command -v mise >/dev/null || { echo "✗ mise was installed in /usr/local/bin, which is not on PATH. Fix: put /usr/local/bin on PATH, then rerun bash gate/setup-agent-environment.sh" >&2; exit 1; }
 )
 
 # mise runs only here, at install time. Every mise call that loads a config writes
 # $MISE_STATE_DIR/tracked-configs, so hooks, gates and scripts never call it: they run each tool from
 # the install directory recorded below (gate_use_pinned_tools in gate/gate-lib.sh).
 record_pinned_tools() (
-  local platform tool version paths dir found
+  local platform tool version paths dir found installs own fix
   local -a tools listed dirs=()
   local -A seen=()
+  # The version manager's own default data directory: MISE_DATA_DIR, else under XDG_DATA_HOME, else ~/.local/share.
+  installs="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/installs"
+  # The fix for a broken install at <path>, after "Fix: ": deleting its version root makes the rerun
+  # reinstall it, but only a path under that root is deleted; anything else gets a fix that deletes nothing.
+  reinstall_fix() { # <path>
+    if [[ ("$1" == "$own" || "$1" == "$own"/*) && -L "$own" ]]; then
+      # A linked version root (mise link) points at an install outside mise: deleting through the link
+      # would wipe that install, so only the link goes.
+      printf 'remove the link %q (not its target), then rerun bash gate/setup-agent-environment.sh, which reinstalls it' "$own"
+    elif [[ "$1" == "$own" || "$1" == "$own"/* ]]; then
+      printf 'delete %q, then rerun bash gate/setup-agent-environment.sh, which reinstalls it' "$own"
+    else
+      printf '%q is not under %q, where this %s install belongs; point MISE_DATA_DIR at the data directory mise installs into, then rerun bash gate/setup-agent-environment.sh' "$1" "$own" "$tool@$version"
+    fi
+  }
   case "$(uname -s) $(uname -m)" in
     'Linux x86_64') platform=linux-x64 ;;
     'Linux aarch64' | 'Linux arm64') platform=linux-arm64 ;;
     'Darwin arm64') platform=macos-arm64 ;;
-    *) echo "✗ mise.lock has no platform for $(uname -s) $(uname -m)" >&2; exit 1 ;;
+    *) echo "✗ mise.lock has no platform for $(uname -s) $(uname -m). Fix: run setup on linux-x64, linux-arm64 or macos-arm64; to support $(uname -s) $(uname -m), add it to this case in gate/setup-agent-environment.sh, to lockfile_platforms in .mise.toml (then mise lock) and to gate__verify_gitleaks_bin's GATE_GITLEAKS_BIN_SHA256_* hashes" >&2; exit 1 ;;
   esac
   # Every tool .mise.toml names, bare or quoted, from its [tools] table.
   mapfile -t tools < <(awk '
@@ -59,7 +74,10 @@ record_pinned_tools() (
     inside && match($0, /^("[^"]+"|[A-Za-z0-9_.:\/-]+)[ \t]*=/) {
       key = substr($0, 1, RLENGTH); sub(/[ \t]*=$/, "", key); gsub(/"/, "", key); print key
     }' .mise.toml)
-  ((${#tools[@]} > 0)) || { echo '✗ .mise.toml names no tools' >&2; exit 1; }
+  ((${#tools[@]} > 0)) || {
+    printf '✗ .mise.toml names no tools. Fix: list each pinned tool as name = "version" under a [tools] header in .mise.toml (git -C %q diff -- .mise.toml shows local edits)\n' "$root" >&2
+    exit 1
+  }
   for tool in "${tools[@]}"; do
     # A tool with no lock entry fails here; one without this platform's build was not installed.
     version="$(gate__locked_version "$root" "$tool")"
@@ -70,20 +88,38 @@ record_pinned_tools() (
     # A bare name resolves through .mise.toml and the lock (locked = true refuses an exact
     # version the lock records only under a shorter specifier, such as node 26). The version
     # check below still requires the exact mise.lock version.
+    own="$installs/$tool/$version"
     paths="$(mise bin-paths "$tool")"
     mapfile -t listed <<<"$paths"
     found=""
     for dir in "${listed[@]}"; do
-      gate__check_pinned_dir "$dir" "($tool@$version, as mise bin-paths printed it)" || exit 1
+      # A missing directory is a broken install, which a reinstall repairs; a shims directory or a
+      # name PATH cannot carry comes from where mise keeps its data.
+      if [[ "$dir" != /* || ! -d "$dir" ]]; then
+        gate__check_pinned_dir "$dir" "($tool@$version, as mise bin-paths printed it). Fix: $(reinstall_fix "$dir")" || exit 1
+      fi
+      gate__check_pinned_dir "$dir" "($tool@$version, as mise bin-paths printed it). Fix: point MISE_DATA_DIR at a plain absolute directory that is not a shims directory, then rerun bash gate/setup-agent-environment.sh" || exit 1
       [[ ! -x "$dir/$tool" ]] || found="$dir/$tool"
       [[ -n "${seen[$dir]:-}" ]] || { seen[$dir]=1; dirs+=("$dir"); }
     done
-    [[ -n "$found" ]] || { echo "✗ no executable $tool in the $tool@$version install directories: ${listed[*]:-none}" >&2; exit 1; }
-    gate__require_locked_version "$root" "$tool" "$found" "(the $tool@$version install)" || exit 1
+    if [[ -z "$found" ]]; then
+      printf '✗ no executable %s in the %s install directories:' "$tool" "$tool@$version" >&2
+      printf ' %q' "${listed[@]}" >&2
+      printf '. Fix: %s\n' "$(reinstall_fix "${listed[0]}")" >&2
+      exit 1
+    fi
+    # A gitleaks refused for its bytes or version may match its pin exactly while gate-lib's pinned
+    # release differs; reinstalling the pin would be refused again, so that drift is fixed first.
+    if [[ "$tool" == gitleaks ]]; then
+      fix="Fix: first make gitleaks' pin in .mise.toml and mise.lock agree with GATE_GITLEAKS_VERSION and its GATE_GITLEAKS_BIN_SHA256_* hashes in gate/gate-lib.sh; if they already agree, $(reinstall_fix "$found")"
+    else
+      fix="Fix: $(reinstall_fix "$found")"
+    fi
+    gate__require_locked_version "$root" "$tool" "$found" "(the $tool@$version install). $fix" || exit 1
   done
   # An empty record would put nothing first on PATH while setup reported success.
-  ((${#dirs[@]} > 0)) || { echo "✗ no pinned tool in mise.lock has a $platform build, so there is nothing to record" >&2; exit 1; }
-  gate_write_pinned_tools_record "$root" "${dirs[@]}" || exit 1
+  ((${#dirs[@]} > 0)) || { echo "✗ no pinned tool in mise.lock has a $platform build, so there is nothing to record. Fix: add $platform to lockfile_platforms in .mise.toml, run 'mise lock', then rerun setup" >&2; exit 1; }
+  gate_write_pinned_tools_record "$root" "rerun bash gate/setup-agent-environment.sh" "${dirs[@]}" || exit 1
 )
 
 # shellcheck source=/dev/null
@@ -99,7 +135,9 @@ mise trust "$root/.mise.toml"
 mise install --locked
 record_pinned_tools
 # From here on, setup runs the tools as everything else does: from the record, never through mise.
-ROOT="$root" gate_use_pinned_tools || exit 1
+# It has just written and checked that record, so a bare rerun of setup is not the fix for a refusal here.
+ROOT="$root" GATE_PINNED_FIX="Fix: leave .mise.toml, mise.lock and the recorded install directories unchanged while setup runs, then rerun bash gate/setup-agent-environment.sh" \
+  gate_use_pinned_tools || exit 1
 pinned_path="$GATE_PINNED_PATH"
 if [[ -f package-lock.json ]]; then
   npm ci
