@@ -629,8 +629,10 @@ gate__require_locked_version() { # <root> <tool> <bin> [<hint>]: <hint> ends the
   want="$(gate__locked_version "$1" "$2")" || return 1
   if [[ "$2" == gitleaks ]]; then gate__verify_gitleaks_bin "$3" "${4:-}" || return 1; fi
   have="$(gate__reported_version "$2" "$3" "${4:-}")" || return 1
+  # The locked version comes from mise.lock, which a pull request can change, so it prints escaped; the
+  # reported one is digits and dots (gate__reported_version's patterns).
   [[ "$have" == "$want" ]] || {
-    printf '✗ pinned tools: %q reports %s %s, but mise.lock pins %s %s. %s\n' "$3" "$2" "$have" "$2" "$want" "$hint" >&2
+    printf '✗ pinned tools: %q reports %s %s, but mise.lock pins %s %q. %s\n' "$3" "$2" "$have" "$2" "$want" "$hint" >&2
     return 1
   }
 }

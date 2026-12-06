@@ -81,6 +81,8 @@ async function fixture(t) {
 			([key]) =>
 				!key.startsWith("GIT_") &&
 				!key.startsWith("FLEET_") &&
+				// CI preparation exports both, so a child of it would otherwise see them.
+				!key.startsWith("GATE_PINNED_") &&
 				key !== "CI" &&
 				key !== "JSOLLY_INSTALL_BROWSER" &&
 				!SKIP_DOWNLOAD_FORMS.has(key.toLowerCase()),
@@ -378,7 +380,8 @@ it("CI preparation shell refuses runtime-check failures before executing its par
 			) &&
 			!error.stderr.includes("setup-agent-environment"),
 	);
-	// The scheduler's npm scripts run in validation trees without a record; they read this checkout's.
+	// The scheduler's npm scripts run in validation trees without a record; they read this checkout's,
+	// and a refusal there (gate/run-pinned.sh) names the same CI fix.
 	await writeFile(
 		path.join(f.root, "gate/gate-lib.sh"),
 		`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { :; }\n`,
@@ -386,14 +389,17 @@ it("CI preparation shell refuses runtime-check failures before executing its par
 	await writeFile(
 		path.join(f.root, "gate/ci-gate.mjs"),
 		// biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture script's own template literal.
-		"console.log(`pinned root ${process.env.GATE_PINNED_ROOT}`);",
+		"console.log(`pinned root ${process.env.GATE_PINNED_ROOT}`);\nconsole.log(process.env.GATE_PINNED_FIX);",
 	);
 	const prepared = await run(
 		"bash",
 		[path.join(f.root, "gate/ci-prepare.sh")],
 		{ cwd: f.root, env: f.env },
 	);
-	assert.equal(prepared.stdout, `pinned root ${await realpath(f.root)}\n`);
+	assert.equal(
+		prepared.stdout,
+		`pinned root ${await realpath(f.root)}\nFix: run bash gate/check-mise-installs.sh node uv right after this job's mise-action step installs them, which records them, then rerun the job\n`,
+	);
 });
 
 it("pre-commit stops before the scheduler when the pinned tools are refused, and hands it GATE_PINNED_ROOT", async (t) => {

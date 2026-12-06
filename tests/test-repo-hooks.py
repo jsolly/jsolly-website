@@ -56,7 +56,7 @@ class TestHookTrust:
         self.home.mkdir()
         config = self.home / 'fixture.gitconfig'
         config.write_text('[maintenance]\n    auto = false\n')
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'PYTHON'))}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith(('GATE_PINNED_', 'GIT_', 'PYTHON'))}
         self.env.update(HOME=str(self.home), GIT_CONFIG_GLOBAL=str(config), GIT_CONFIG_NOSYSTEM='1',
                         GIT_AUTHOR_NAME='fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
                         GIT_COMMITTER_NAME='fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid')
@@ -566,7 +566,7 @@ printf '%s\\n' "$*" >> "$BOOTSTRAP_DOWNLOADS"
 while [[ "$1" != -o ]]; do shift; done
 cp "$BOOTSTRAP_PAYLOAD" "$2"
 ''')
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'PYTHON'))}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith(('GATE_PINNED_', 'GIT_', 'PYTHON'))}
         self.env.update(HOME=str(self.root), PATH=os.pathsep.join(map(str, self.path)),
                         BOOTSTRAP_EXECUTIONS=str(self.executions), BOOTSTRAP_DOWNLOADS=str(self.downloads),
                         BOOTSTRAP_PAYLOAD=str(self.payload))
@@ -719,7 +719,7 @@ class TestPinnedToolsSetup:
                                     'elif args[:1] not in (["trust"],["install"],["--version"]): sys.exit(99)\n')
         (tools / 'mise').chmod(0o755)
         # No inherited XDG_* either: setup finds mise's data directory through XDG_DATA_HOME.
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'MISE_', 'PYTHON', 'XDG_'))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(('GATE_PINNED_', 'GIT_', 'MISE_', 'PYTHON', 'XDG_'))}
         env_file = tmp / 'session-env.sh'
         env.update(HOME=str(tmp), PATH=str(tools) + os.pathsep + '/usr/bin:/bin', GIT_CONFIG_GLOBAL='/dev/null',
                    GIT_CONFIG_NOSYSTEM='1', CLAUDE_ENV_FILE=str(env_file),
@@ -765,6 +765,77 @@ class TestPinnedToolsSetup:
         assert not (f['root'] / '.git' / 'pinned-tools').exists()
         assert not f['env_file'].exists()
         assert 'export PATH=' not in result.stdout
+
+    def test_setup_prints_a_tool_without_this_platforms_build_escaped(self, tmp_path):
+        # A tool .mise.toml names and mise.lock pins with no build for this platform is skipped with a
+        # bullet. Its name and version come from those files, so a control character in either prints
+        # escaped and cannot rewrite the line.
+        f = self.fixture(tmp_path.resolve(), ('linux-x64', 'linux-arm64', 'macos-arm64'))
+        name, version = 'x\x1b[2K\rok', '1\x1b[2K\r2'
+        (f['root'] / '.mise.toml').write_text(f['toml'] + f'"{name}" = "1"\n')
+        (f['root'] / 'mise.lock').write_text(f['lock'] + f'\n[[tools."{name}"]]\nversion = "{version}"\n')
+        # Bytes, decoded without newline translation, so a raw carriage return would stay visible.
+        result = subprocess.run(f['command'], env=f['env'], capture_output=True)
+        stdout = result.stdout.decode()
+        assert result.returncode == 0, result.stderr.decode()
+        platform = {('Linux', 'x86_64'): 'linux-x64', ('Linux', 'aarch64'): 'linux-arm64',
+                    ('Linux', 'arm64'): 'linux-arm64', ('Darwin', 'arm64'): 'macos-arm64'}[
+            (os.uname().sysname, os.uname().machine)]
+
+        def q(text):
+            """`text` as Bash's printf %q writes it."""
+            return subprocess.run([_bash(), '-c', 'printf %q "$1"', '_', text], text=True,
+                                  capture_output=True, check=True, env=f['env']).stdout
+
+        assert f'• {q(name)} {q(version)}: mise.lock has no {platform} build; not installed on this host' in (
+            stdout.split('\n')), stdout
+        assert '\x1b' not in stdout and '\r' not in stdout, stdout
+        assert f'export PATH="{f["installed"]}:$PATH"' in stdout.split('\n')
+
+    def test_setup_refusals_print_a_locked_version_escaped(self, tmp_path):
+        # TOML strings may hold C1 controls, so a version such as 0.12.22<U+009B>2K parses and could reach
+        # setup's refusals once mise installed it. Each one names the tool and version escaped.
+        version = '0.12.22\u009b2K'
+
+        def q(text):
+            """`text` as Bash's printf %q writes it."""
+            return subprocess.run([_bash(), '-c', 'printf %q "$1"', '_', text], text=True,
+                                  capture_output=True, check=True).stdout
+
+        label = f'uv@{q(version)}'
+        for name in ('elsewhere', 'listed', 'missing', 'empty'):
+            f = self.fixture(tmp_path.resolve() / name, ('linux-x64', 'linux-arm64', 'macos-arm64'))
+            (f['root'] / 'mise.lock').write_text(f['lock'].replace('version = "0.12.22"', f'version = "{version}"'),
+                                                 encoding='utf-8')
+            env = dict(f['env'], MISE_DATA_DIR=str(f['data']))
+            root = f['data'] / 'installs' / 'uv' / version
+            if name == 'elsewhere':
+                # The uv mise lists reports 0.12.22 and lies outside the locked version's root.
+                expected = [f'but mise.lock pins uv {q(version)}. (the {label} install). Fix: ',
+                            f'where this {label} install belongs']
+            elif name == 'listed':
+                # mise lists an install directory under the locked version's root, which holds the C1 byte.
+                (root / '.mise-bins').mkdir(parents=True)
+                env['FIXTURE_UV_DIR'] = str(root / '.mise-bins')
+                expected = [f'({label}, as mise bin-paths printed it). Fix: point MISE_DATA_DIR']
+            elif name == 'missing':
+                # A listed absolute directory that does not exist gets the reinstall fix.
+                env['FIXTURE_UV_DIR'] = str(root / '.mise-bins')
+                expected = [f'({label}, as mise bin-paths printed it). Fix: delete {q(str(root))}']
+            else:
+                # A listed directory that holds no uv.
+                empty = f['data'] / 'empty'
+                empty.mkdir()
+                env['FIXTURE_UV_DIR'] = str(empty)
+                expected = [f'✗ no executable uv in the {label} install directories: {q(str(empty))}. Fix: ']
+            # Bytes, so the check sees exactly what reached the terminal.
+            result = subprocess.run(f['command'], env=env, capture_output=True)
+            stderr = result.stderr.decode()
+            assert result.returncode != 0, (name, result.stdout.decode())
+            for text in expected:
+                assert text in stderr, (name, stderr)
+            assert '\u009b' not in stderr, (name, stderr)
+            assert not (f['root'] / '.git' / 'pinned-tools').exists(), name
 
     def test_each_setup_refusal_names_its_fix_for_a_reader_inside_setup(self, tmp_path):
         """Every refusal setup prints while it records the pinned tools ends with a Fix: that fits a
