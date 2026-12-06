@@ -576,13 +576,14 @@ cp "$BOOTSTRAP_PAYLOAD" "$2"
         path.write_text(text)
         path.chmod(0o755)
 
-    def provision(self, *, checksum=None, extra=None):
+    def provision(self, *, checksum=None, extra=None, destination=None):
         import hashlib
         text = (SOURCE / 'gate/setup-agent-environment.sh').read_text()
         start = text.index('install_public_mise() (')
         body = text[start:text.index('\n)\n', start) + 3]
         assert body.count("destination='/usr/local/bin/mise'") == 1
-        body = body.replace("destination='/usr/local/bin/mise'", "destination='" + str(self.bin / 'mise') + "'")
+        body = body.replace("destination='/usr/local/bin/mise'",
+                            "destination='" + str(destination or self.bin / 'mise') + "'")
         digest = checksum or hashlib.sha256(self.payload.read_bytes()).hexdigest()
         for pinned in ('e79ae57945034903aee8aa2ea66b4c7ca9cd4f4edd5a8a78a589cbae6d0f428a',
                        'f344c6961190ed2f68e595ed7cb4f03c36c17812bd608886bec799a3082180ff'):
@@ -641,7 +642,9 @@ cp "$BOOTSTRAP_PAYLOAD" "$2"
     def test_unsupported_host_refuses_without_downloading(self):
         result = self.provision(extra={'FIXTURE_SYSTEM': 'Darwin'})
         assert result.returncode != 0
-        assert 'Fix: install mise on this host' in result.stderr
+        assert result.stderr.splitlines() == [
+            '✗ setup pins no mise release for Darwin x86_64. Fix: install mise on this host (see docs/development.md), '
+            'then rerun bash gate/setup-agent-environment.sh'], result.stderr
         assert not (self.downloads.exists())
         assert not ((self.bin / 'mise').exists())
 
@@ -651,8 +654,23 @@ cp "$BOOTSTRAP_PAYLOAD" "$2"
         destination.chmod(0o600)
         result = self.provision()
         assert result.returncode != 0
+        assert result.stderr.splitlines() == [
+            f'✗ {destination} already exists, but no mise is on PATH. Fix: inspect it, then remove it or put its '
+            'directory on PATH, and rerun bash gate/setup-agent-environment.sh'], result.stderr
         assert destination.read_text() == 'existing useful content\n'
         assert not (self.downloads.exists())
+
+    def test_install_outside_path_refuses_naming_its_directory(self):
+        # The verified download installs, but its directory is not on PATH, so no later step would find it.
+        elsewhere = self.root / 'not-on-path'
+        elsewhere.mkdir()
+        result = self.provision(destination=elsewhere / 'mise')
+        assert result.returncode != 0
+        assert result.stderr.splitlines() == [
+            f'✗ mise was installed in {elsewhere}, which is not on PATH. Fix: put {elsewhere} on PATH, then rerun '
+            'bash gate/setup-agent-environment.sh'], result.stderr
+        assert (elsewhere / 'mise').read_bytes() == self.payload.read_bytes()
+        assert len(self.downloads.read_text().splitlines()) == 1
 
 
 def _bash() -> str:
@@ -737,9 +755,13 @@ class TestPinnedToolsSetup:
         f = self.fixture(tmp_path.resolve(), ())
         result = subprocess.run(f['command'], env=f['env'], text=True, capture_output=True)
         assert result.returncode != 0
-        assert 'no pinned tool in mise.lock has a' in result.stderr
-        assert "Fix: add linux-x64 to lockfile_platforms in .mise.toml" in result.stderr or \
-            "Fix: add linux-arm64 to lockfile_platforms in .mise.toml" in result.stderr, result.stderr
+        platform = {('Linux', 'x86_64'): 'linux-x64', ('Linux', 'aarch64'): 'linux-arm64',
+                    ('Linux', 'arm64'): 'linux-arm64', ('Darwin', 'arm64'): 'macos-arm64'}[
+            (os.uname().sysname, os.uname().machine)]
+        # The whole refusal, its Fix: to the end, is the last line.
+        assert result.stderr.splitlines()[-1] == (
+            f'✗ no pinned tool in mise.lock has a {platform} build, so there is nothing to record. '
+            f"Fix: add {platform} to lockfile_platforms in .mise.toml, run 'mise lock', then rerun setup"), result.stderr
         assert not (f['root'] / '.git' / 'pinned-tools').exists()
         assert not f['env_file'].exists()
         assert 'export PATH=' not in result.stdout
@@ -848,9 +870,10 @@ class TestPinnedToolsSetup:
             return (f'✗ pinned tools: install directory {q(directory)} is a shims directory, whose tools run the '
                     f'version manager. {dir_fix}')
 
-        def stale(f):
+        def stale(f, installed=None):
             (f['installed'] / 'uv').write_text('#!/usr/bin/env bash\necho "uv 0.12.21 (fixture 2026-01-01)"\n')
-            return (f'✗ pinned tools: {q(f["installed"] / "uv")} reports uv 0.12.21, but mise.lock pins uv 0.12.22. '
+            uv = f'{installed or f["installed"]}/uv'
+            return (f'✗ pinned tools: {q(uv)} reports uv 0.12.21, but mise.lock pins uv 0.12.22. '
                     '(the uv@0.12.22 install). Fix: ')
 
         def wrong_version(f, env):
@@ -865,6 +888,24 @@ class TestPinnedToolsSetup:
             own.rename(target)
             own.symlink_to(target)
             return f'{stale(f)}remove the link {q(own)} (not its target), {setup_fix}, which reinstalls it'
+
+        def wrong_version_trailing_slash(f, env):
+            # MISE_DATA_DIR with a trailing slash names the same version root mise installs under (its
+            # join adds no second separator), so the Fix still deletes it, never claims the install lies
+            # outside a …//installs root.
+            own = own_data(f, env)
+            env['MISE_DATA_DIR'] += '/'
+            return f'{stale(f)}delete {q(own)}, {setup_fix}, which reinstalls it'
+
+        def wrong_version_double_slash(f, env):
+            # With two trailing slashes mise's join keeps one, so it installs under <data>//installs and
+            # bin-paths prints that spelling: the Fix deletes the version root as mise spells it. A data
+            # directory trimmed of every trailing slash would claim the install lies outside it.
+            own_data(f, env)
+            env['MISE_DATA_DIR'] += '//'
+            own = f'{f["data"]}//installs/uv/0.12.22'
+            env['FIXTURE_UV_DIR'] = f'{own}/.mise-bins'
+            return f'{stale(f, env["FIXTURE_UV_DIR"])}delete {q(own)}, {setup_fix}, which reinstalls it'
 
         def wrong_version_elsewhere(f, env):
             # Not under it: nothing is deleted.
@@ -902,6 +943,8 @@ class TestPinnedToolsSetup:
                  'missing': missing, 'relative_mise_data_dir_missing': relative_mise_data_dir_missing,
                  'relative_mise_data_dir_existing': relative_mise_data_dir_existing, 'unrecordable': unrecordable,
                  'control': control, 'shims': shims, 'wrong-version': wrong_version,
+                 'wrong-version-trailing-slash': wrong_version_trailing_slash,
+                 'wrong-version-double-slash': wrong_version_double_slash,
                  'wrong-version-elsewhere': wrong_version_elsewhere, 'gitleaks-drift': gitleaks_drift,
                  'wrong-version-linked': wrong_version_linked, 'unwritable': unwritable}
         for name, change in cases.items():

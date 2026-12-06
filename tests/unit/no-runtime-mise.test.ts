@@ -14,7 +14,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 /**
@@ -165,6 +165,16 @@ const useTools = (f: Fixture, path?: string, extra?: Record<string, string>) =>
 		path,
 		extra,
 	);
+
+/** <text> as Bash's printf %q writes it under the fixtures' C.UTF-8 locale. */
+function q(text: string): string {
+	const r = spawnSync(BASH, ["-c", 'printf %q "$1"', "_", text], {
+		encoding: "utf8",
+		env: { LANG: "C.UTF-8" },
+	});
+	if (r.status !== 0) throw new Error(r.stderr);
+	return r.stdout;
+}
 
 /** A shims directory holding a uv shim that, like mise, writes its state if it ever runs. */
 function plantShims(dir: string): string {
@@ -591,7 +601,7 @@ describe("pinned tools run without mise", () => {
 			],
 			[
 				unsupported,
-				"✗ gitleaks binary verification is unsupported on Plan9/Plan9. Fix: run the gate on linux-x64, linux-arm64 or macos-arm64",
+				"✗ gitleaks binary verification is unsupported on Plan9/Plan9. Fix: run the gate on linux-x64, linux-arm64 or macos-arm64, the platforms GATE_GITLEAKS_BIN_SHA256_* and mise.lock cover",
 			],
 			[
 				unpinned,
@@ -601,6 +611,10 @@ describe("pinned tools run without mise", () => {
 			expect(r.status, r.stderr).not.toBe(0);
 			expect(r.stderr).toContain(fix);
 		}
+		// The platform refusal is the whole output, its Fix: to the end of the line.
+		expect(unsupported.stderr).toBe(
+			"✗ gitleaks binary verification is unsupported on Plan9/Plan9. Fix: run the gate on linux-x64, linux-arm64 or macos-arm64, the platforms GATE_GITLEAKS_BIN_SHA256_* and mise.lock cover\n",
+		);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
@@ -905,6 +919,47 @@ describe("pinned tools run without mise", () => {
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
+	it("prints a missing or empty record's path escaped", () => {
+		// The record lies under the clone's Git directory, so a control character in the clone's path
+		// reaches both refusals; printf %q writes it as \E or \r inside $'...'.
+		const esc = String.fromCharCode(27);
+		const f = fixture();
+		const repo = join(f.root, `x${esc}[2K\rok`);
+		checkout(repo);
+		const record = join(repo, ".git/pinned-tools", basename(f.record));
+		const use = () =>
+			run(
+				f,
+				[
+					"-c",
+					"source gate/gate-lib.sh && gate_use_pinned_tools uv",
+					"fixture",
+				],
+				undefined,
+				{},
+				repo,
+			);
+		const missing = use();
+		mkdirSync(dirname(record));
+		writeFileSync(record, "");
+		const empty = use();
+		for (const [r, refusal] of [
+			[
+				missing,
+				`✗ pinned tools: no record for the current .mise.toml and mise.lock (${q(record)}). The pins changed since setup, or setup never ran in this clone.\n  Fix: bash gate/setup-agent-environment.sh\n`,
+			],
+			[
+				empty,
+				`✗ pinned tools: record ${q(record)} is empty. Fix: bash gate/setup-agent-environment.sh\n`,
+			],
+		] as const) {
+			expect(r.status).not.toBe(0);
+			expect(r.stderr).toBe(refusal);
+			expect(r.stderr.includes(esc) || r.stderr.includes("\r")).toBe(false);
+		}
+		expect(readdirSync(f.state)).toEqual([]);
+	});
+
 	it("prints a gitleaks whose bytes are not the pinned release, and PATH entries it refuses, escaped", () => {
 		const esc = String.fromCharCode(27);
 		const name = `x${esc}[2K\rok`;
@@ -1199,7 +1254,7 @@ describe("gate/run-pinned.sh, which npm scripts run pinned tools through", () =>
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
-	it("refuses, naming both checkouts, a GATE_PINNED_ROOT whose pins differ from the validation tree's", () => {
+	it("refuses, naming both checkouts escaped, a GATE_PINNED_ROOT whose pins differ from the validation tree's", () => {
 		const f = fixture();
 		// A partly staged pin change: the tree being validated pins another uv than the source checkout.
 		const tree = join(f.root, "validation-tree");
@@ -1221,7 +1276,67 @@ describe("gate/run-pinned.sh, which npm scripts run pinned tools through", () =>
 			`✗ pinned tools: GATE_PINNED_ROOT ${f.repo} pins other tools than ${tree}`,
 		);
 		expect(mismatched.stderr).toContain("Fix: unset a stale GATE_PINNED_ROOT");
+		// Both checkouts print escaped, so a control character in either path cannot rewrite the refusal.
+		const esc = String.fromCharCode(27);
+		const escapedTree = join(f.root, `tree${esc}[2K\rok`);
+		checkout(escapedTree);
+		writeFileSync(
+			join(escapedTree, "mise.lock"),
+			MISE_LOCK.replace(`version = "${UV_VERSION}"`, 'version = "0.12.21"'),
+		);
+		const escapedRoot = join(f.root, `pinned${esc}[2K\rok`);
+		symlinkSync(f.repo, escapedRoot);
+		const escaped = run(
+			f,
+			pinnedUv(ran),
+			undefined,
+			{ GATE_PINNED_ROOT: escapedRoot },
+			escapedTree,
+		);
+		expect(escaped.status).not.toBe(0);
+		expect(escaped.stderr.split("\n")).toContain(
+			`✗ pinned tools: GATE_PINNED_ROOT ${q(escapedRoot)} pins other tools than ${q(escapedTree)}: their .mise.toml and mise.lock differ, so its record does not apply here. Fix: unset a stale GATE_PINNED_ROOT, or stage the whole .mise.toml and mise.lock change and rerun bash gate/setup-agent-environment.sh`,
+		);
+		expect(escaped.stderr.includes(esc) || escaped.stderr.includes("\r")).toBe(
+			false,
+		);
 		expect(existsSync(ran)).toBe(false);
+		expect(readdirSync(f.state)).toEqual([]);
+	});
+});
+
+describe("gate__mise_data_dir", () => {
+	it("derives the installs directory as mise's own path joins do, keeping all but one trailing slash", () => {
+		const f = fixture();
+		// mise treats an empty variable as unset, and each of its joins adds a separator only after a
+		// path that does not already end in one.
+		const cases: [Record<string, string>, string][] = [
+			[{ MISE_DATA_DIR: "/data" }, "/data/installs"],
+			[{ MISE_DATA_DIR: "/data/" }, "/data/installs"],
+			[{ MISE_DATA_DIR: "/data//" }, "/data//installs"],
+			[{ MISE_DATA_DIR: "/" }, "/installs"],
+			[{ MISE_DATA_DIR: "", XDG_DATA_HOME: "/x" }, "/x/mise/installs"],
+			[{ XDG_DATA_HOME: "/x/" }, "/x/mise/installs"],
+			[{ XDG_DATA_HOME: "/x//" }, "/x//mise/installs"],
+			[{ HOME: "/h" }, "/h/.local/share/mise/installs"],
+			[{ XDG_DATA_HOME: "", HOME: "/h/" }, "/h/.local/share/mise/installs"],
+			[{ HOME: "/h//" }, "/h//.local/share/mise/installs"],
+			[{ HOME: "/" }, "/.local/share/mise/installs"],
+		];
+		for (const [extra, installs] of cases) {
+			const r = run(
+				f,
+				[
+					"-c",
+					'source gate/gate-lib.sh && printf "%s/installs" "$(gate__mise_data_dir)"',
+					"fixture",
+				],
+				undefined,
+				extra,
+			);
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout, JSON.stringify(extra)).toBe(installs);
+		}
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 });
@@ -1255,6 +1370,17 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 		expect(readFileSync(f.record, "utf8")).toBe(`${f.uvDir}\n${f.nodeDir}\n`);
 		// The gate then runs exactly those tools.
 		expect(useTools(f, `${f.bin}:/usr/bin:/bin`).status).toBe(0);
+		// A MISE_DATA_DIR with a trailing slash names the same installs directory: mise's join adds no
+		// second separator after it.
+		rmSync(f.record);
+		const slashed = run(
+			f,
+			["gate/check-mise-installs.sh", "uv", "node"],
+			`${f.uvDir}:${f.nodeDir}:${f.bin}:/usr/bin:/bin`,
+			{ MISE_DATA_DIR: `${f.root}/` },
+		);
+		expect(slashed.status, slashed.stderr).toBe(0);
+		expect(readFileSync(f.record, "utf8")).toBe(`${f.uvDir}\n${f.nodeDir}\n`);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
@@ -1540,19 +1666,11 @@ const NON_CALL_FORMS = [
  * reword a message rather than list it. An entry that no longer matches a line fails the test. */
 const ALLOWED: { file: string; line: string; reason: string }[] = [
 	{
-		file: "gate/check-mise-installs.sh",
-		// biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion, not JS.
-		// biome-ignore lint/security/noSecrets: a directory path, not a secret.
-		line: 'installs="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/installs"',
-		reason:
-			"the version manager's default data directory, under which CI's check requires each installed tool: a path, not a call",
-	},
-	{
 		file: "gate/gate-lib.sh",
 		// biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion, not JS.
-		line: 'own="${MISE_DATA_DIR:-${XDG_DATA_HOME:-${HOME:-}/.local/share}/mise}/shims"',
+		line: 'dir="${dir%/}/mise"',
 		reason:
-			"gate__is_shims_dir names the version manager's own shims directory so it can refuse it: a path, not a call",
+			"gate__mise_data_dir names the version manager's default data directory, whose shims the gate refuses and under whose installs setup and CI's check require each tool: a path, not a call",
 	},
 	{
 		file: "gate/gate-lib.sh",

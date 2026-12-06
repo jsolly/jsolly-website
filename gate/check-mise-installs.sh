@@ -18,8 +18,8 @@ source "$ROOT/gate/gate-lib.sh"
 # Its shims refusal names the workflow fix: repository setup never runs in CI.
 gate_refuse_mise_shims "Fix: set add_shims_to_path: false on each mise-action step of the job, and add no shims directory to PATH in an earlier step." || exit 1
 
-# The version manager's own default data directory: MISE_DATA_DIR, else under XDG_DATA_HOME, else ~/.local/share.
-installs="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/installs"
+# Where the version manager installs each tool, under the data directory gate__mise_data_dir derives.
+installs="$(gate__mise_data_dir)/installs"
 # What the reader of a refusal here does: fix the workflow or the pins, never run setup. The workflow
 # contract test already holds each mise-action step's install_args, shims and cache settings, so only the
 # missing-PATH-entry and wrong-directory refusals name them.

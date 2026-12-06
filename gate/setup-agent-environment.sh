@@ -37,7 +37,7 @@ install_public_mise() (
   else
     sudo -n install -m 0755 "$scratch/mise" "$destination"
   fi
-  command -v mise >/dev/null || { echo "✗ mise was installed in /usr/local/bin, which is not on PATH. Fix: put /usr/local/bin on PATH, then rerun bash gate/setup-agent-environment.sh" >&2; exit 1; }
+  command -v mise >/dev/null || { echo "✗ mise was installed in ${destination%/*}, which is not on PATH. Fix: put ${destination%/*} on PATH, then rerun bash gate/setup-agent-environment.sh" >&2; exit 1; }
 )
 
 # mise runs only here, at install time. Every mise call that loads a config writes
@@ -47,8 +47,8 @@ record_pinned_tools() (
   local platform tool version paths dir found installs own fix
   local -a tools listed dirs=()
   local -A seen=()
-  # The version manager's own default data directory: MISE_DATA_DIR, else under XDG_DATA_HOME, else ~/.local/share.
-  installs="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/installs"
+  # Where mise installs each tool, under the data directory gate__mise_data_dir derives as mise does.
+  installs="$(gate__mise_data_dir)/installs"
   # The fix for a broken install at <path>, after "Fix: ": deleting its version root makes the rerun
   # reinstall it, but only a path under that root is deleted; anything else gets a fix that deletes nothing.
   reinstall_fix() { # <path>

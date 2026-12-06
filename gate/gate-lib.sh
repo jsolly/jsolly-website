@@ -527,7 +527,8 @@ gate__locked_version() { # <root> <tool> [<hint>]: <hint> ends the refusal (defa
   ' "$1/mise.lock")" || return 1
   if [[ -z "$versions" || "$versions" == *$'\n'* ]]; then
     [[ -n "$hint" ]] || hint="Fix: edit the pin in .mise.toml, run 'mise lock', then rerun repository setup"
-    echo "✗ pinned tools: mise.lock must hold exactly one entry for $2 (found: ${versions:-none}). $hint" >&2
+    # What it found comes from mise.lock, which a pull request can change, so it prints escaped.
+    printf '✗ pinned tools: mise.lock must hold exactly one entry for %s (found: %q). %s\n' "$2" "${versions:-none}" "$hint" >&2
     return 1
   fi
   printf '%s' "$versions"
@@ -550,7 +551,7 @@ gate_locked_download() { # <root> <tool> <platform>
     printf '%s %s' "$url" "${BASH_REMATCH[1]}"
     return 0
   fi
-  echo "✗ pinned tools: mise.lock must hold exactly one https url and one sha256 checksum for $2 on $3 (found: ${found:-none}). Fix: relock the .mise.toml pins for every lockfile_platforms entry and commit mise.lock" >&2
+  printf '✗ pinned tools: mise.lock must hold exactly one https url and one sha256 checksum for %s on %s (found: %q). Fix: relock the .mise.toml pins for every lockfile_platforms entry and commit mise.lock\n' "$2" "$3" "${found:-none}" >&2
   return 1
 }
 
@@ -650,15 +651,31 @@ gate__physical_dir() { # <dir>
   (CDPATH='' cd -P -- "$dir" 2>/dev/null && pwd -P)
 }
 
+# The version manager's data directory for this environment, derived as it derives it: MISE_DATA_DIR,
+# else under XDG_DATA_HOME, else under $HOME/.local/share. Its path joins add a separator only when the
+# path does not already end in one, so each join here drops one trailing slash and callers append
+# /installs or /shims: a data directory of /data/ gives /data/installs, /data// gives /data//installs,
+# and HOME=/ gives /.local/share, as the manager's own joins do. Setup, CI's install check and the shims
+# check all derive the directories here. Not supported: a leading ~/ in MISE_DATA_DIR or XDG_DATA_HOME,
+# which the manager expands, and its separate installs and shims directory overrides. Builtins only.
+gate__mise_data_dir() {
+  local dir="${MISE_DATA_DIR:-}" home="${HOME:-}"
+  if [[ -z "$dir" ]]; then
+    dir="${XDG_DATA_HOME:-${home%/}/.local/share}"
+    dir="${dir%/}/mise"
+  fi
+  printf '%s' "${dir%/}"
+}
+
 # True for a shims directory, at its usual path under any data directory or at the one the version
-# manager uses for this environment (its data directory: MISE_DATA_DIR, else under XDG_DATA_HOME,
-# else ~/.local/share). Repeated and trailing slashes are ignored. An existing <dir> is also resolved:
-# a link to a shims directory, …/shims/. or the same directory as the manager's own is one too.
+# manager uses for this environment (gate__mise_data_dir). Repeated and trailing slashes are ignored.
+# An existing <dir> is also resolved: a link to a shims directory, …/shims/. or the same directory as
+# the manager's own is one too.
 gate__is_shims_dir() { # <dir>
   local dir own physical
   dir="$(gate__trimmed_path "$1")"
   [[ -n "$dir" ]] || return 1
-  own="${MISE_DATA_DIR:-${XDG_DATA_HOME:-${HOME:-}/.local/share}/mise}/shims"
+  own="$(gate__mise_data_dir)/shims"
   [[ "$dir" == */mise/shims || "$dir" == mise/shims || "$dir" == "$(gate__trimmed_path "$own")" ]] && return 0
   physical="$(gate__physical_dir "$dir")" || return 1
   [[ "$physical" == */mise/shims ]] && return 0
@@ -692,9 +709,17 @@ gate_refuse_mise_shims() { # [<hint>]
 
 # Put the recorded pinned-tool directories first on PATH, then require each named tool (a mise.lock
 # name: node, uv, gitleaks, osv-scanner) to resolve inside them at exactly its mise.lock version.
-# GATE_PINNED_PATH holds the recorded directories as one PATH prefix (setup prints it). A set
-# GATE_PINNED_FIX ends each refusal in place of the setup fix: setup itself and CI set their own,
-# because rerunning setup is not the fix there.
+# GATE_PINNED_PATH holds the recorded directories as one PATH prefix (setup prints it). Setup itself
+# and CI set GATE_PINNED_FIX, because rerunning setup is not the fix there. It replaces the setup fix
+# that ends the record and tool refusals: no record or an empty one, a recorded directory refused by
+# gate__check_pinned_dir, and a tool that is missing, resolves outside the recorded directories, or
+# fails gate__require_locked_version (its bytes, version report or version). A shims directory on
+# PATH then gets its own fix that removes it from PATH, and a ~ PATH entry keeps its own fix. The
+# refusals of the helpers this calls with no hint keep their own fixes: a missing pin file or
+# non-Git root (gate_pinned_tools_record), a tool without exactly one mise.lock entry
+# (gate__locked_version), a tool gate__reported_version has no pattern for, gitleaks on an
+# unsupported platform or without a pinned hash, and a missing system uname or SHA-256 tool
+# (gate__system_tool, gate__sha256_stdin).
 gate_use_pinned_tools() { # [<tool>…]
   local root="${ROOT:-$PWD}" fix="${GATE_PINNED_FIX:-}" hint record dir entry tool bin joined kept=""
   local -a dirs entries

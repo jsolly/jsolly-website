@@ -246,6 +246,34 @@ it("every workflow installs pinned tools through mise-action without shims or ca
 	]);
 });
 
+// Repository setup never runs in CI, so a CI step that runs the security scanners from the
+// pinned-tools record names this job's own fix for a refusal, as gate/ci-prepare.sh does.
+it("every CI security scan names its job's pinned-tools fix, never repository setup", () => {
+	const scans = workflowNames().flatMap((name) =>
+		Object.entries(workflow(name).jobs).flatMap(([id, job]) =>
+			(job.steps ?? [])
+				.filter((step) => step.run?.includes("gate/security-scan.py"))
+				.map((step) => ({ job: `${name}:${id}`, steps: job.steps, step })),
+		),
+	);
+	assert.deepEqual(
+		scans.map(({ job }) => job),
+		["security.yml:security"],
+	);
+	for (const { job, steps, step } of scans) {
+		const install = steps.find((other) =>
+			other.uses?.startsWith("jdx/mise-action@"),
+		);
+		assert.ok(install, job);
+		assert.equal(step.run, "python3 gate/security-scan.py ci", job);
+		assert.equal(
+			step.env?.GATE_PINNED_FIX,
+			`Fix: run bash gate/check-mise-installs.sh ${install.with.install_args} right after this job's mise-action step installs them, which records them, then rerun the job`,
+			job,
+		);
+	}
+});
+
 // A job that restores ~/.npm without running npm ci saves an empty cache under
 // the shared key, and every later job restores it as a hit.
 it("every npm cache keys on mise.lock and package-lock.json and follows npm ci", () => {

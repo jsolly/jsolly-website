@@ -32,4 +32,8 @@ jobs:
       - name: Pinned tools resolve to their install directories
         run: bash gate/check-mise-installs.sh uv gitleaks osv-scanner
       - name: Secrets, workflows, infrastructure, source and dependencies
+        # The scanners run from the record the step above wrote. Repository setup never runs in CI, so a
+        # refusal of those tools names this job's fix instead of setup's.
+        env:
+          GATE_PINNED_FIX: "Fix: run bash gate/check-mise-installs.sh uv gitleaks osv-scanner right after this job's mise-action step installs them, which records them, then rerun the job"
         run: python3 gate/security-scan.py ci
