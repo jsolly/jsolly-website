@@ -122,9 +122,12 @@ same writer, so CI's gate and scans run them through `gate_use_pinned_tools`
 too. `gate/ci-secrets-scan.sh` scans before any tool is installed, so it
 downloads gitleaks itself, at the linux-arm64 URL and checksum `mise.lock`
 records, read with awk through `gate_locked_download`, into a temporary
-directory it removes on exit. It installs the extracted binary only once its
-bytes match the pinned linux-arm64 hash in `gate/gate-lib.sh`, so a relock alone
-cannot change the CI scanner. `package.json` keeps
+directory it removes on exit. The locked version must be plain `x.y.z`, and the
+URL must equal that version's official release URL, compared literally, so a
+crafted lock entry cannot point the download at another repository. It checks
+the archive with `/usr/bin/sha256sum --check`, never a hasher found on PATH, and
+installs the extracted binary only once its bytes match the pinned linux-arm64
+hash in `gate/gate-lib.sh`, so a relock alone cannot change the CI scanner. `package.json` keeps
 `engines.node`, which Vercel reads to choose its build and runtime Node; it is
 not a gate check, so a node major bump in `.mise.toml` changes it too. The
 gitleaks release and binary hashes in `gate/gate-lib.sh` change with a gitleaks

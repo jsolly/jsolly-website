@@ -10,11 +10,25 @@ source "$ROOT/gate/gate-lib.sh"
 # the version manager: this scan runs before any tool is installed.
 download="$(gate_locked_download "$ROOT" gitleaks linux-arm64)"
 read -r url checksum <<<"$download"
+# Both the version and the url come from mise.lock, so the version must be plain x.y.z before it
+# builds the one official release url the download may use, compared literally: a version holding
+# /../ would otherwise yield a url that passes the compare and resolves to another repository.
+version="$(gate__locked_version "$ROOT" gitleaks)"
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "✗ mise.lock pins gitleaks '$version', which is not a plain x.y.z release version" >&2
+  exit 1
+fi
+official="https://github.com/gitleaks/gitleaks/releases/download/v$version/gitleaks_${version}_linux_arm64.tar.gz"
+if [[ "$url" != "$official" ]]; then
+  echo "✗ mise.lock's linux-arm64 gitleaks url is $url, not the official release $official" >&2
+  exit 1
+fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/ci-gitleaks.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 curl --fail --location --silent --show-error --connect-timeout 10 --max-time 120 \
   "$url" --output "$tmp/gitleaks.tar.gz"
-echo "$checksum  $tmp/gitleaks.tar.gz" | sha256sum --check
+# The system hasher by absolute path, never one found on PATH.
+echo "$checksum  $tmp/gitleaks.tar.gz" | /usr/bin/sha256sum --check
 tar -xzf "$tmp/gitleaks.tar.gz" -C "$tmp"
 # The archive checksum comes from mise.lock; the binary must also be the pinned release the local
 # gate accepts (GATE_GITLEAKS_BIN_SHA256_*), so a relock alone cannot change the CI scanner's bytes.
