@@ -93,9 +93,11 @@ record_pinned_tools() (
     mapfile -t listed <<<"$paths"
     found=""
     for dir in "${listed[@]}"; do
-      # A missing directory is a broken install, which a reinstall repairs; a shims directory or a
-      # name PATH cannot carry comes from where mise keeps its data.
-      if [[ "$dir" != /* || ! -d "$dir" ]]; then
+      # A missing absolute bin directory is a broken install, which a reinstall repairs. A relative
+      # one, existing or not, comes from a relative MISE_DATA_DIR, which a reinstall would recreate
+      # just as relative (so a delete Fix would loop); it, a name PATH cannot carry and a shims
+      # directory are all fixed in the data directory.
+      if [[ "$dir" == /* && ! -d "$dir" ]]; then
         gate__check_pinned_dir "$dir" "($tool@$version, as mise bin-paths printed it). Fix: $(reinstall_fix "$dir")" || exit 1
       fi
       gate__check_pinned_dir "$dir" "($tool@$version, as mise bin-paths printed it). Fix: point MISE_DATA_DIR at a plain absolute directory that is not a shims directory, then rerun bash gate/setup-agent-environment.sh" || exit 1
