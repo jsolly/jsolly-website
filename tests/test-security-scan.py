@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,9 @@ SCRIPT = Path(__file__).resolve().parent.parent / "gate/security-scan.py"
 SPEC = importlib.util.spec_from_file_location("security_scan", SCRIPT)
 SCAN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SCAN)
+# The CI scan checks the gitleaks archive with the runner's /usr/bin/sha256sum; tests that reach that
+# check need it, and a macOS host has none. Tests refused before any download run everywhere.
+CI_RUNNER_HASHER = os.access("/usr/bin/sha256sum", os.X_OK)
 
 
 def _bash():
@@ -193,9 +197,11 @@ class SecurityScan(unittest.TestCase):
 
     def ci_download(self, lock, archive):
         """Run gate/ci-secrets-scan.sh beside <lock> under an absolute Bash 5+, with TMPDIR inside the
-        fixture, the host's own SHA-256 hasher as sha256sum, a curl stub that logs its arguments and
-        writes <archive>, and a sudo that refuses, so the run never installs. Returns the result and
-        curl's log, after checking the download went under TMPDIR and nothing was left there."""
+        fixture, a planted sha256sum first on PATH that vouches for anything (the script must use
+        /usr/bin/sha256sum, so it must never run), a curl stub that logs its arguments and writes
+        <archive>, and a sudo that refuses, so the run never installs. Returns the result and curl's
+        log, after checking the download went under TMPDIR, the planted hasher never ran and nothing
+        was left there."""
         work = self.root / "ci-download"
         (work / "gate").mkdir(parents=True)
         for name in ("ci-secrets-scan.sh", "gate-lib.sh"):
@@ -207,14 +213,12 @@ class SecurityScan(unittest.TestCase):
         stubs = work / "stubs"
         stubs.mkdir()
         log = work / "curl.log"
+        planted = work / "planted-sha256sum-ran"
         bash = _bash()
-        system = "/usr/bin:/bin:/usr/sbin:/sbin"
-        sha256sum, shasum = shutil.which("sha256sum", path=system), shutil.which("shasum", path=system)
-        self.assertTrue(sha256sum or shasum, "the host needs a system sha256sum or shasum")
         stub_bodies = {
             "curl": 'printf "%s\\n" "$*" >> "$CURL_LOG"\n'
                     'while (($#)); do [[ $1 == --output ]] && cp "$CURL_ARCHIVE" "$2"; shift; done\n',
-            "sha256sum": (f'exec "{sha256sum}" "$@"' if sha256sum else f'exec "{shasum}" -a 256 "$@"') + "\n",
+            "sha256sum": f'touch "{planted}"\ncat >/dev/null\necho "planted: OK"\nexit 0\n',
             "sudo": "echo sudo must not run >&2\nexit 97\n",
         }
         for name, body in stub_bodies.items():
@@ -227,25 +231,43 @@ class SecurityScan(unittest.TestCase):
                                     capture_output=True, text=True)
             calls = log.read_text() if log.exists() else ""
             left = list(tmp.iterdir())
+            hasher_planted_ran = planted.exists()
         finally:
             shutil.rmtree(work)
         if calls:
             self.assertIn(f" --output {tmp}/ci-gitleaks.", calls)
         self.assertEqual(left, [], "the scan left its download directory behind")
+        self.assertFalse(hasher_planted_ran, "the scan ran a sha256sum found on PATH")
+        self.assertNotIn("planted: OK", result.stdout + result.stderr)
         return result, calls
 
-    def ci_lock(self, archive_sum, url="https://example.invalid/gitleaks-fixture.tar.gz"):
-        """This checkout's mise.lock with its linux-arm64 gitleaks download replaced, and that entry."""
+    @staticmethod
+    def locked_gitleaks_version(lock=None):
+        """The single gitleaks version this checkout's mise.lock (or <lock>) pins."""
+        lock = (SCRIPT.parent.parent / "mise.lock").read_text() if lock is None else lock
+        return re.search(r'^\[\[tools\.gitleaks\]\]\nversion = "([^"]+)"$', lock, re.M)[1]
+
+    @staticmethod
+    def official_url(version):
+        return f"https://github.com/gitleaks/gitleaks/releases/download/v{version}/gitleaks_{version}_linux_arm64.tar.gz"
+
+    def ci_lock(self, archive_sum, url=None):
+        """This checkout's mise.lock with its linux-arm64 gitleaks download replaced (by default with
+        the official release url for the locked version), and that entry."""
         lock = (SCRIPT.parent.parent / "mise.lock").read_text()
+        if url is None:
+            url = self.official_url(self.locked_gitleaks_version(lock))
         header = '[tools.gitleaks."platforms.linux-arm64"]\n'
         start = lock.index(header) + len(header)
         end = lock.index("\n\n", start)
         entry = f'checksum = "sha256:{archive_sum}"\nurl = "{url}"'
         return lock[:start] + entry + lock[end:], header, entry
 
+    @unittest.skipUnless(CI_RUNNER_HASHER, "needs the CI runner's /usr/bin/sha256sum, which a macOS host does not have")
     def test_ci_range_scan_downloads_the_gitleaks_archive_mise_lock_pins(self):
         archive = self.gitleaks_archive()
-        url = "https://example.invalid/gitleaks-fixture.tar.gz"
+        url = self.official_url(self.locked_gitleaks_version())
+        # The wrong checksum must fail at /usr/bin/sha256sum even though the planted one vouches for it.
         for archive_sum, verdict in ((hashlib.sha256(archive).hexdigest(), ": OK"),
                                      (hashlib.sha256(b"other bytes").hexdigest(), ": FAILED")):
             with self.subTest(verdict=verdict):
@@ -254,6 +276,10 @@ class SecurityScan(unittest.TestCase):
                 self.assertTrue(calls.startswith("--fail --location") and f" {url} --output " in calls, calls)
                 self.assertIn(verdict, result.stdout + result.stderr)
                 self.assertNotIn("sudo must not run", result.stderr)
+
+    def test_ci_range_scan_refuses_a_broken_lock_entry_before_downloading(self):
+        archive = self.gitleaks_archive()
+        url = self.official_url(self.locked_gitleaks_version())
         lock, header, entry = self.ci_lock(hashlib.sha256(archive).hexdigest(), url)
         broken = {
             "missing entry": lock.replace(header + entry, ""),
@@ -270,6 +296,47 @@ class SecurityScan(unittest.TestCase):
                 self.assertIn("✗ pinned tools: mise.lock must hold exactly one https url and one sha256 checksum "
                               "for gitleaks on linux-arm64", result.stderr)
 
+    def test_ci_range_scan_downloads_only_the_official_release_url_for_the_locked_version(self):
+        archive = self.gitleaks_archive()
+        archive_sum = hashlib.sha256(archive).hexdigest()
+        official = self.official_url(self.locked_gitleaks_version())
+        others = {
+            "another host": "https://example.invalid/gitleaks_8.24.2_linux_arm64.tar.gz",
+            "another repository": official.replace("/gitleaks/gitleaks/", "/attacker/gitleaks/"),
+            "dot segments": official.replace("/releases/download/", "/releases/download/../../../attacker/tools/releases/download/"),
+            "another platform": official.replace("linux_arm64", "linux_x64"),
+        }
+        for case, url in others.items():
+            with self.subTest(url=case):
+                self.assertNotEqual(url, official)
+                result, calls = self.ci_download(self.ci_lock(archive_sum, url)[0], archive)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, "", "it downloaded from a url that is not the official release")
+                self.assertIn(f"✗ mise.lock's linux-arm64 gitleaks url is {url}, not the official release {official}",
+                              result.stderr)
+
+    def test_ci_range_scan_refuses_a_locked_version_that_is_not_plain_x_y_z_even_when_the_url_follows_it(self):
+        # The version and the url both come from mise.lock, so a crafted version could build an
+        # "official" url that resolves to another repository's release; the version must be x.y.z.
+        archive = self.gitleaks_archive()
+        lock, _, entry = self.ci_lock(hashlib.sha256(archive).hexdigest())
+        locked = self.locked_gitleaks_version(lock)
+        # The second ends in a plain x.y.z, so only the regex's ^ anchor refuses it.
+        for version in ("1/../../../../../../attacker/tools/releases/download/v1",
+                        f"1/../../../../../../attacker/tools/releases/download/v{locked}",
+                        f"{locked}-rc1", f"{locked}/x"):
+            with self.subTest(version=version):
+                crafted = lock.replace(f'[[tools.gitleaks]]\nversion = "{locked}"',
+                                       f'[[tools.gitleaks]]\nversion = "{version}"', 1)
+                crafted = crafted.replace(entry, entry.replace(self.official_url(locked), self.official_url(version)), 1)
+                self.assertIn(self.official_url(version), crafted)
+                result, calls = self.ci_download(crafted, archive)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, "")
+                self.assertIn(f"✗ mise.lock pins gitleaks '{version}', which is not a plain x.y.z release version",
+                              result.stderr)
+
+    @unittest.skipUnless(CI_RUNNER_HASHER, "needs the CI runner's /usr/bin/sha256sum, which a macOS host does not have")
     def test_ci_range_scan_refuses_a_gitleaks_that_is_not_the_pinned_release_before_installing_it(self):
         # The archive matches the lock's checksum, but the gitleaks inside is not the pinned binary.
         archive = self.gitleaks_archive()

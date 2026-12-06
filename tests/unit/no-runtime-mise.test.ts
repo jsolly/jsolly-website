@@ -245,7 +245,7 @@ describe("pinned tools run without mise", () => {
 			for (const r of [useTools(f, `${entry}:${f.bin}:/usr/bin:/bin`, home)]) {
 				expect(r.status, entry).not.toBe(0);
 				expect(r.stderr, entry).toContain(
-					`✗ PATH entry ${entry} starts with ~, which only Bash expands, so it cannot be checked for a shims directory.`,
+					`✗ PATH entry \\${entry} starts with ~, which only Bash expands, so it cannot be checked for a shims directory.`,
 				);
 				expect(r.stderr, entry).toContain(
 					"Fix: write each such PATH entry as an absolute path.",
@@ -256,7 +256,7 @@ describe("pinned tools run without mise", () => {
 		const recorded = useTools(f);
 		expect(recorded.status).not.toBe(0);
 		expect(recorded.stderr).toContain(
-			"✗ pinned tools: install directory '~/bin' is not an existing absolute directory. Fix: bash gate/setup-agent-environment.sh",
+			"✗ pinned tools: install directory \\~/bin is not an existing absolute directory. Fix: bash gate/setup-agent-environment.sh",
 		);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
@@ -299,10 +299,25 @@ describe("pinned tools run without mise", () => {
 			const r = useTools(f);
 			expect(r.status).not.toBe(0);
 			expect(r.stderr).toContain(
-				`✗ pinned tools: install directory '${recorded}' is a shims directory, whose tools run the version manager. Fix: bash gate/setup-agent-environment.sh`,
+				`✗ pinned tools: install directory ${recorded} is a shims directory, whose tools run the version manager. Fix: bash gate/setup-agent-environment.sh`,
 			);
 			expect(readdirSync(f.state)).toEqual([]);
 		}
+		// A link whose name holds an escape sequence is refused as a shims directory first, escaped too.
+		const f = fixture();
+		const shims = plantShims(join(f.root, "data/mise/shims"));
+		const esc = String.fromCharCode(27);
+		const recorded = join(f.root, `pinned${esc}[2K\rlink`);
+		symlinkSync(shims, recorded);
+		appendFileSync(f.record, `${recorded}\n`);
+		const r = useTools(f);
+		expect(r.status).not.toBe(0);
+		expect(r.stderr).toContain("✗ pinned tools: install directory $'");
+		expect(r.stderr).toContain(
+			"is a shims directory, whose tools run the version manager.",
+		);
+		expect(r.stderr.includes(esc) || r.stderr.includes("\r")).toBe(false);
+		expect(readdirSync(f.state)).toEqual([]);
 	});
 
 	it("loading gate-lib runs nothing found on PATH", () => {
@@ -467,8 +482,83 @@ describe("pinned tools run without mise", () => {
 		const r = useTools(f);
 		expect(r.status).not.toBe(0);
 		expect(r.stderr).toContain(
-			`✗ pinned tools: install directory '${evil}' holds a character PATH or the export line cannot carry. Fix: bash gate/setup-agent-environment.sh`,
+			`✗ pinned tools: install directory ${evil} holds a character PATH or the export line cannot carry. Fix: bash gate/setup-agent-environment.sh`,
 		);
+		expect(readdirSync(f.state)).toEqual([]);
+	});
+
+	it("refuses a recorded directory whose name holds a control character, and prints the name escaped", () => {
+		// A carriage return survives in the record and in the export line setup prints, and an escape
+		// sequence could rewrite the terminal line that refuses it; a newline would split the record.
+		// Existing absolute names reach the character refusal; a relative one reaches the
+		// absolute-directory refusal first, which escapes the name too.
+		const esc = String.fromCharCode(27);
+		const character = "holds a character PATH or the export line cannot carry";
+		const missing = "is not an existing absolute directory";
+		for (const [name, absolute, why] of [
+			["evil\r", true, character],
+			[`x${esc}[2K\rok`, true, character],
+			[`x${esc}[2K\rok`, false, missing],
+		] as const) {
+			const f = fixture();
+			const evil = absolute ? join(f.root, name) : name;
+			if (absolute) mkdirSync(evil);
+			appendFileSync(f.record, `${evil}\n`);
+			const r = useTools(f);
+			expect(r.status, JSON.stringify(evil)).not.toBe(0);
+			expect(r.stderr).toContain("✗ pinned tools: install directory $'");
+			expect(r.stderr).toContain(
+				`${why}. Fix: bash gate/setup-agent-environment.sh`,
+			);
+			// No raw control byte reaches the output: printf %q writes it as \r or \E inside $'...'.
+			expect(r.stderr.includes("\r")).toBe(false);
+			expect(r.stderr.includes(esc)).toBe(false);
+			expect(readdirSync(f.state)).toEqual([]);
+		}
+	});
+
+	it("prints a tool found outside the recorded directories escaped", () => {
+		const esc = String.fromCharCode(27);
+		const f = fixture({ recordNode: false });
+		const dir = join(f.root, `x${esc}[2K\rok`);
+		tool(join(dir, "node"), `v${NODE_VERSION}`);
+		const r = useTools(f, `${dir}:${f.bin}:/usr/bin:/bin`);
+		expect(r.status).not.toBe(0);
+		expect(r.stderr).toContain("✗ pinned tools: node resolves to $'");
+		expect(r.stderr).toContain("outside the recorded pinned directories");
+		expect(r.stderr.includes("\r") || r.stderr.includes(esc)).toBe(false);
+		expect(readdirSync(f.state)).toEqual([]);
+	});
+
+	it("prints a gitleaks whose bytes are not the pinned release, and PATH entries it refuses, escaped", () => {
+		const esc = String.fromCharCode(27);
+		const name = `x${esc}[2K\rok`;
+		const f = fixture();
+		const gitleaks = join(f.root, name, "gitleaks");
+		tool(gitleaks, "v8.24.2");
+		const verified = run(f, [
+			"-c",
+			'source gate/gate-lib.sh && gate__verify_gitleaks_bin "$1"',
+			"fixture",
+			gitleaks,
+		]);
+		const shims = plantShims(join(f.root, name, "mise/shims"));
+		for (const [r, refusal] of [
+			[verified, "✗ gitleaks checksum mismatch for $'"],
+			[
+				useTools(f, `~${name}:${f.bin}:/usr/bin:/bin`),
+				// biome-ignore lint/security/noSecrets: an escaped directory name, not a secret.
+				"✗ PATH entry $'~x\\E[2K\\rok",
+			],
+			[
+				useTools(f, `${shims}:${f.bin}:/usr/bin:/bin`),
+				"✗ PATH holds the shims directory $'",
+			],
+		] as const) {
+			expect(r.status, r.stderr).not.toBe(0);
+			expect(r.stderr).toContain(refusal);
+			expect(r.stderr.includes("\r") || r.stderr.includes(esc)).toBe(false);
+		}
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
@@ -752,6 +842,50 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 		expect(readFileSync(f.record, "utf8")).toBe(`${f.uvDir}\n${f.nodeDir}\n`);
 		// The gate then runs exactly those tools.
 		expect(useTools(f, `${f.bin}:/usr/bin:/bin`).status).toBe(0);
+		expect(readdirSync(f.state)).toEqual([]);
+	});
+
+	it("prints a refused tool's path escaped, so a control character in it cannot disguise the refusal", () => {
+		const esc = String.fromCharCode(27);
+		const name = `x${esc}[2K\rok`;
+		const f = fixture();
+		rmSync(f.record);
+		// Outside the installs directory, refused by where it resolves; under it, by the version it reports.
+		const elsewhere = join(f.root, name);
+		tool(join(elsewhere, "uv"), `uv ${UV_VERSION} (fixture 2026-01-01)`);
+		const stale = join(f.root, `installs/uv/${UV_VERSION}/${name}`);
+		tool(join(stale, "uv"), "uv 0.12.21 (fixture 2026-01-01)");
+		// Or by a version report that fails or cannot be read, which prints the report escaped too.
+		const failing = join(f.root, `installs/uv/${UV_VERSION}/failing-${name}`);
+		mkdirSync(failing, { recursive: true });
+		writeFileSync(join(failing, "uv"), "#!/usr/bin/env bash\nexit 3\n", {
+			mode: 0o755,
+		});
+		const garbled = join(f.root, `installs/uv/${UV_VERSION}/garbled-${name}`);
+		tool(join(garbled, "uv"), `uv${esc}[2K\r`);
+		for (const [dir, refusal] of [
+			[elsewhere, "✗ uv resolves to $'"],
+			[stale, "✗ pinned tools: $'"],
+			[failing, "--version failed"],
+			[garbled, "✗ pinned tools: cannot read a version from $'"],
+		] as const) {
+			const r = check(f, ["uv"], `${dir}:${f.bin}:/usr/bin:/bin`);
+			expect(r.status, r.stderr).toBe(1);
+			expect(r.stderr).toContain(refusal);
+			expect(r.stderr.includes("\r") || r.stderr.includes(esc)).toBe(false);
+			expect(existsSync(f.record)).toBe(false);
+		}
+		// The installs directory it names comes from MISE_DATA_DIR, so it prints escaped too.
+		const data = run(
+			f,
+			["gate/check-mise-installs.sh", "uv"],
+			`${elsewhere}:${f.bin}:/usr/bin:/bin`,
+			{ MISE_DATA_DIR: join(f.root, `data-${name}`) },
+		);
+		expect(data.status, data.stderr).toBe(1);
+		expect(data.stderr).toContain("install under $'");
+		expect(data.stderr.includes("\r") || data.stderr.includes(esc)).toBe(false);
+		expect(existsSync(f.record)).toBe(false);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 

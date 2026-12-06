@@ -121,6 +121,8 @@ syncBuiltinESMExports();
 			);
 			const env = {
 				HOME: root,
+				// The hermetic Node writes any temp file under the fixture, never the shared /tmp.
+				TMPDIR: root,
 				AWS_CONFIG_FILE: config,
 				AWS_SHARED_CREDENTIALS_FILE: credentials,
 				AWS_PROFILE: "fixture",
