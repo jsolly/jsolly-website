@@ -653,7 +653,7 @@ describe("pinned tools run without mise", () => {
 			]);
 			expect(r.status, JSON.stringify(args)).not.toBe(0);
 			expect(r.stderr, JSON.stringify(args)).toContain(usage);
-			expect(existsSync(f.record), JSON.stringify(args)).toBe(false);
+			expect(readdirSync(dirname(f.record)), JSON.stringify(args)).toEqual([]);
 		}
 		const gone = write(f, join(f.root, "gone"));
 		expect(gone.status).not.toBe(0);
@@ -1411,7 +1411,7 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 				false,
 			);
 		}
-		expect(existsSync(f.record)).toBe(false);
+		expect(readdirSync(dirname(f.record))).toEqual([]);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
@@ -1449,7 +1449,42 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 				false,
 			);
 		}
-		expect(existsSync(f.record)).toBe(false);
+		// The rewritten lock names a record other than f.record, so the whole directory must stay empty.
+		expect(readdirSync(dirname(f.record))).toEqual([]);
+		expect(readdirSync(f.state)).toEqual([]);
+	});
+
+	it("prints a .mise.toml tool name and a mise.lock entry's versions escaped in gate-lib's lock and version-check refusals", () => {
+		const esc = String.fromCharCode(27);
+		const csi = String.fromCharCode(0x9b);
+		const name = `x${esc}[2K\rok`;
+		const extra = `0.0.1${esc}[2K\rok${csi}2K`;
+		const f = fixture();
+		writeFileSync(
+			join(f.repo, "mise.lock"),
+			`${MISE_LOCK}\n[[tools.uv]]\nversion = "${extra}"\nbackend = "aqua:astral-sh/uv"\n`,
+		);
+		const lib = (body: string, ...args: string[]) =>
+			run(f, ["-c", `source gate/gate-lib.sh && ${body}`, "fixture", ...args]);
+		for (const [result, refusal] of [
+			[
+				lib('gate__locked_version . "$1"', name),
+				`✗ pinned tools: mise.lock must hold exactly one entry for ${q(name)} (found: none). `,
+			],
+			[
+				lib("gate__locked_version . uv"),
+				`✗ pinned tools: mise.lock must hold exactly one entry for uv (found: ${q(`${UV_VERSION}\n${extra}`)}). `,
+			],
+			[
+				lib('gate__reported_version "$1" /bin/true', name),
+				`✗ pinned tools: no version check for ${q(name)}. Fix: add a pattern for ${q(name)} to gate__reported_version in gate/gate-lib.sh`,
+			],
+		] as const) {
+			expect(result.status, result.stderr).toBe(1);
+			expect(result.stderr).toContain(refusal);
+			for (const raw of [esc, "\r", csi])
+				expect(result.stderr).not.toContain(raw);
+		}
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
@@ -1484,7 +1519,7 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 			expect(r.stderr).not.toContain("install_args");
 			expect(r.stderr.includes("\r"), JSON.stringify(r.stderr)).toBe(false);
 			expect(r.stderr.includes(esc), JSON.stringify(r.stderr)).toBe(false);
-			expect(existsSync(f.record)).toBe(false);
+			expect(readdirSync(dirname(f.record))).toEqual([]);
 		}
 		expect(readdirSync(f.state)).toEqual([]);
 	});
@@ -1562,7 +1597,7 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 		for (const r of [wrong, shimmed, unpinned]) {
 			expect(r.stderr).not.toContain("install_args");
 		}
-		expect(existsSync(f.record)).toBe(false);
+		expect(readdirSync(dirname(f.record))).toEqual([]);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
@@ -1599,7 +1634,7 @@ describe("CI's check that mise-action's tools run from mise's install directorie
 		expect(r.stderr).not.toContain("install_args");
 		expect(r.stderr).not.toContain("setup");
 		expect(existsSync(ran)).toBe(false);
-		expect(existsSync(f.record)).toBe(false);
+		expect(readdirSync(dirname(f.record))).toEqual([]);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
 
