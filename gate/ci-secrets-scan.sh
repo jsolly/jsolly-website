@@ -13,14 +13,16 @@ read -r url checksum <<<"$download"
 # Both the version and the url come from mise.lock, so the version must be plain x.y.z before it
 # builds the one official release url the download may use, compared literally: a version holding
 # /../ would otherwise yield a url that passes the compare and resolves to another repository.
+# A pull request can put any bytes in both, so the refusals print them escaped (printf %q): a control
+# character in the lock cannot rewrite the line that refuses it.
 version="$(gate__locked_version "$ROOT" gitleaks "Fix: give mise.lock exactly one [[tools.gitleaks]] entry with a plain version = \"x.y.z\" line (relock it from .mise.toml)")"
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "✗ mise.lock pins gitleaks '$version', which is not a plain x.y.z release version. Fix: pin gitleaks to a plain x.y.z release in .mise.toml and relock mise.lock" >&2
+  printf '✗ mise.lock pins gitleaks %q, which is not a plain x.y.z release version. Fix: pin gitleaks to a plain x.y.z release in .mise.toml and relock mise.lock\n' "$version" >&2
   exit 1
 fi
 official="https://github.com/gitleaks/gitleaks/releases/download/v$version/gitleaks_${version}_linux_arm64.tar.gz"
 if [[ "$url" != "$official" ]]; then
-  echo "✗ mise.lock's linux-arm64 gitleaks url is $url, not the official release $official. Fix: relock mise.lock so the linux-arm64 gitleaks entry downloads $official" >&2
+  printf "✗ mise.lock's linux-arm64 gitleaks url is %q, not the official release %q. Fix: relock mise.lock so the linux-arm64 gitleaks entry downloads %q\n" "$url" "$official" "$official" >&2
   exit 1
 fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/ci-gitleaks.XXXXXX")"

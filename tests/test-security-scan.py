@@ -33,6 +33,12 @@ def _bash():
     return found.stdout
 
 
+def _q(text):
+    """<text> as Bash's printf %q writes it under the C.UTF-8 locale the CI scan fixture runs in."""
+    return subprocess.run([_bash(), "-c", 'printf %q "$1"', "_", text], env={"LANG": "C.UTF-8"},
+                          text=True, capture_output=True, check=True).stdout
+
+
 class SecurityScan(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
@@ -335,9 +341,48 @@ class SecurityScan(unittest.TestCase):
                 result, calls = self.ci_download(crafted, archive)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(calls, "")
-                self.assertIn(f"✗ mise.lock pins gitleaks '{version}', which is not a plain x.y.z release version. "
+                self.assertIn(f"✗ mise.lock pins gitleaks {version}, which is not a plain x.y.z release version. "
                               "Fix: pin gitleaks to a plain x.y.z release in .mise.toml and relock mise.lock",
                               result.stderr)
+
+    def test_ci_range_scan_prints_the_lock_values_it_refuses_escaped(self):
+        # mise.lock comes from the pull request, so a version, url or entry the scan refuses may hold an
+        # escape sequence and a carriage return. Each refusal prints it escaped (printf %q), so it cannot
+        # erase or rewrite the line that refuses it, and nothing is downloaded.
+        archive = self.gitleaks_archive()
+        archive_sum = hashlib.sha256(archive).hexdigest()
+        lock, _, entry = self.ci_lock(archive_sum)
+        locked = self.locked_gitleaks_version(lock)
+        official = self.official_url(locked)
+        pinned = f'[[tools.gitleaks]]\nversion = "{locked}"'
+        control = "\x1b[2K\r"
+        version, url = f"{locked}{control}", f"{official}{control}"
+        cases = {
+            "version": (lock.replace(pinned, f'[[tools.gitleaks]]\nversion = "{version}"', 1),
+                        f"✗ mise.lock pins gitleaks {_q(version)}, which is not a plain x.y.z release version. "
+                        "Fix: pin gitleaks to a plain x.y.z release in .mise.toml and relock mise.lock"),
+            "url": (lock.replace(entry, entry.replace(official, url), 1),
+                    f"✗ mise.lock's linux-arm64 gitleaks url is {_q(url)}, not the official release {official}. "
+                    f"Fix: relock mise.lock so the linux-arm64 gitleaks entry downloads {official}"),
+            "download entry": (lock.replace(entry, f'checksum = "md5:{archive_sum}"\nurl = "{url}"', 1),
+                               "✗ pinned tools: mise.lock must hold exactly one https url and one sha256 checksum "
+                               f"for gitleaks on linux-arm64 (found: {_q(f'{url} md5:{archive_sum}')}). "
+                               "Fix: relock the .mise.toml pins for every lockfile_platforms entry and commit mise.lock"),
+            "second version entry": (lock.replace(pinned, f'{pinned}\n\n[[tools.gitleaks]]\nversion = "{version}"', 1),
+                                     "✗ pinned tools: mise.lock must hold exactly one entry for gitleaks "
+                                     f"(found: {_q(f'{locked}{chr(10)}{version}')}). "
+                                     'Fix: give mise.lock exactly one [[tools.gitleaks]] entry with a plain '
+                                     'version = "x.y.z" line (relock it from .mise.toml)'),
+        }
+        for case, (crafted, refusal) in cases.items():
+            with self.subTest(case=case):
+                self.assertNotEqual(crafted, lock)
+                self.assertIn(control, crafted)
+                result, calls = self.ci_download(crafted, archive)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, "")
+                self.assertIn(f"{refusal}\n", result.stderr)
+                self.assertNotIn("\x1b", result.stderr)
 
     def test_ci_range_scan_refuses_an_unreadable_gitleaks_version_with_a_ci_fix(self):
         # A trailing comment hides the version line from gate-lib's reader. CI runs no setup, so the
@@ -375,7 +420,7 @@ class SecurityScan(unittest.TestCase):
         lines = (SCRIPT.parent / "ci-secrets-scan.sh").read_text().splitlines()
         refuse = lines.index("gate_gitleaks_refuse_repo_policy HEAD")
         scans = [number for number, line in enumerate(lines)
-                 if "gitleaks " in line and not line.lstrip().startswith(("#", "sudo ", "echo "))
+                 if "gitleaks " in line and not line.lstrip().startswith(("#", "sudo ", "echo ", "printf "))
                  and "gate_gitleaks_refuse_repo_policy" not in line and "gate_locked_download" not in line
                  and "gate__locked_version" not in line]
         self.assertEqual(len(scans), 1, scans)
