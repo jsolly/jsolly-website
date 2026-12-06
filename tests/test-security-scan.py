@@ -321,7 +321,10 @@ class SecurityScan(unittest.TestCase):
         archive = self.gitleaks_archive()
         lock, _, entry = self.ci_lock(hashlib.sha256(archive).hexdigest())
         locked = self.locked_gitleaks_version(lock)
-        for version in ("1/../../../../../../attacker/tools/releases/download/v1", f"{locked}-rc1", f"{locked}/x"):
+        # The second ends in a plain x.y.z, so only the regex's ^ anchor refuses it.
+        for version in ("1/../../../../../../attacker/tools/releases/download/v1",
+                        f"1/../../../../../../attacker/tools/releases/download/v{locked}",
+                        f"{locked}-rc1", f"{locked}/x"):
             with self.subTest(version=version):
                 crafted = lock.replace(f'[[tools.gitleaks]]\nversion = "{locked}"',
                                        f'[[tools.gitleaks]]\nversion = "{version}"', 1)
