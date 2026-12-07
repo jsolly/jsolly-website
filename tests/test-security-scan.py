@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -157,10 +158,14 @@ class SecurityScan(unittest.TestCase):
             "--exclude", "node_modules", "--exclude", "public/notebooks",
             "--exclude", "docs/recipes-evidence", "."], self.root)
 
-    def test_a_tool_missing_from_path_is_refused_with_the_setup_fix(self):
-        with patch.object(SCAN.shutil, "which", return_value=None):
-            with self.assertRaisesRegex(ValueError, "Missing uvx. Fix: bash gate/setup-agent-environment.sh"):
-                SCAN.binary("uvx")
+    def test_a_tool_missing_from_path_is_refused_with_the_fix_for_where_it_runs(self):
+        for actions, fix in (("", "bash gate/setup-agent-environment.sh"),
+                             ("true", "add it to the install_args of this job's mise-action step")):
+            with self.subTest(GITHUB_ACTIONS=actions), \
+                    patch.dict(SCAN.os.environ, {"GITHUB_ACTIONS": actions}), \
+                    patch.object(SCAN.shutil, "which", return_value=None):
+                with self.assertRaisesRegex(ValueError, f"Missing uvx. Fix: {re.escape(fix)}"):
+                    SCAN.binary("uvx")
 
     def advisory_fixture(self, name="deepmerge", version="4.3.1", advisory="GHSA-gcqx-w48m-w2h4"):
         lock = json.loads((SCRIPT.parent.parent / "package-lock.json").read_text())
