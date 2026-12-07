@@ -72,7 +72,7 @@ jobs:
           [[ "$PRODUCTION_SMOKE_RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           git merge-base --is-ancestor "$PRODUCTION_SMOKE_RELEASE_SHA" origin/main
       # Node from .mise.toml and mise.lock at its locked version.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           add_shims_to_path: false
@@ -123,7 +123,7 @@ jobs:
           persist-credentials: false
       # Node from .mise.toml and mise.lock. This job can mint an OIDC token, so it restores no
       # Actions cache (mise-action's included) that another run could have written.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           add_shims_to_path: false

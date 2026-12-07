@@ -40,7 +40,7 @@ jobs:
       # Node, uv and gitleaks (the pre-push hook tests scan with it) from .mise.toml and mise.lock at
       # their locked versions. Node also records the preparation decision when protected main reuse
       # skips everything else.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           add_shims_to_path: false
@@ -138,7 +138,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # Node from .mise.toml and mise.lock at its locked version.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           add_shims_to_path: false
@@ -232,7 +232,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # Node from .mise.toml and mise.lock at its locked version.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           version: 2026.9.12
           add_shims_to_path: false
