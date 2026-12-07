@@ -18,8 +18,6 @@ if [ "${BASH_VERSINFO[0]:-0}" -lt "$GATE_BASH_MIN" ]; then
 fi
 
 # === Committing tree =============================================================
-    # Loading this library runs nothing found on PATH, so setup can refuse a shims directory right
-    # after sourcing it.
 # Setup sets core.hooksPath to the relative .git-hooks, so Git runs each checkout's own hooks. Claude
 # desktop, though, writes the primary's value, made absolute, into each linked worktree's config.worktree
 # on every rebind (anthropics/claude-code#88747), so a linked worktree's commit can run the primary's copy.
@@ -351,10 +349,14 @@ gate_check_bash_floor() { # [<exempt glob>…]
 # run from node_modules/.bin, and the committed .npmrc sets `yes=false`, so an `npx <tool>` that is not
 # installed locally fails instead of fetching <tool>@latest.
 
-# Put this checkout's mise tools first on PATH, then require each named tool there. Hooks run from
-# editors and Git clients whose PATH may lack mise's shims, so they ask mise for its environment here.
+# Put this checkout's mise tools first on PATH, then require each named tool to be mise's install at
+# its mise.lock version. Hooks run from editors and Git clients whose PATH may lack mise's shims, so
+# they ask mise for this checkout's environment here. The checkout's .mise.toml counts as trusted for
+# these calls: its hooks already run from the same working tree, and a linked worktree that never ran
+# setup has no trust entry of its own.
 gate_use_mise_tools() { # [<tool>…]
-  local env tool
+  local env tool found want
+  local -x MISE_TRUSTED_CONFIG_PATHS="$PWD"
   command -v mise >/dev/null || {
     echo "✗ mise is not on PATH. Fix: bash gate/setup-agent-environment.sh, then open a new shell" >&2
     return 1
@@ -365,8 +367,11 @@ gate_use_mise_tools() { # [<tool>…]
   }
   eval "$env"
   for tool in "$@"; do
-    command -v "$tool" >/dev/null || {
-      echo "✗ $tool is not installed for this checkout. Fix: bash gate/setup-agent-environment.sh" >&2
+    # mise which fails for a pin that is not installed, where mise env only warns.
+    found="$(type -P "$tool")" || found=""
+    want="$(mise which "$tool" 2>/dev/null)" || want=""
+    [[ -n "$want" && "$found" == "$want" ]] || {
+      echo "✗ $tool is not mise's install of its mise.lock version (PATH has ${found:-none}). Fix: bash gate/setup-agent-environment.sh" >&2
       return 1
     }
   done

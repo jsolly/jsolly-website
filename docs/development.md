@@ -69,7 +69,10 @@ Git clients and editors may run hooks with a PATH that lacks mise's shims, so th
 hooks, `npm run gate` (`gate/run.sh`) and the pre-push scan call
 `gate_use_mise_tools` in `gate/gate-lib.sh`. It asks mise for this checkout's
 environment (`mise env`), puts the locked tools first on PATH and stops, naming
-setup as the fix, when mise or a named tool is missing. npm scripts such as
+setup as the fix, when mise fails or a named tool on PATH is not mise's install
+of its `mise.lock` version (`mise which`). It trusts the checkout's own
+`.mise.toml` for that call, so a linked worktree works without its own
+`mise trust`. npm scripts such as
 `npm run test:python` and `npm run check:yaml` run `uvx` from that PATH.
 
 CI installs the same pins with `jdx/mise-action`, `add_shims_to_path: false`

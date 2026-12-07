@@ -78,10 +78,11 @@ function fixture() {
 		env: { PATH: toolPath },
 	});
 	if (scanner.status !== 0) throw new Error("gitleaks is not on PATH");
-	// mise answers the hook's environment query (gate_use_mise_tools) with the real gitleaks' directory.
+	// mise answers the hook's queries (gate_use_mise_tools) with the real gitleaks and its directory.
+	const gitleaks = scanner.stdout.trim();
 	writeFileSync(
 		join(bin, "mise"),
-		`#!/usr/bin/env bash\n[[ "$1" == env ]] || exit 98\nprintf 'export PATH="%s:$PATH"\\n' '${dirname(scanner.stdout.trim())}'\n`,
+		`#!/usr/bin/env bash\ncase "$1" in\nenv) printf 'export PATH="%s:$PATH"\\n' '${dirname(gitleaks)}' ;;\nwhich) printf '%s\\n' '${gitleaks}' ;;\n*) exit 98 ;;\nesac\n`,
 		{ mode: 0o755 },
 	);
 	git(
@@ -264,6 +265,21 @@ describe("jsolly-website gitleaks-only pre-push", () => {
 		const r = f.push(ref(tip, f.base));
 		expect(r.status, r.out).not.toBe(0);
 		expect(r.out).toContain("mise env failed");
+	});
+	it("fails closed when the gitleaks on PATH is not mise's install of the pin", () => {
+		const f = fixture();
+		const tip = f.commit("clean\n");
+		// mise reports no install of the pinned gitleaks (mise which fails), so another one on PATH is refused.
+		writeFileSync(
+			join(f.bin, "mise"),
+			"#!/usr/bin/env bash\n[[ $1 == env ]] || exit 1\n",
+			{ mode: 0o755 },
+		);
+		const r = f.push(ref(tip, f.base));
+		expect(r.status, r.out).not.toBe(0);
+		expect(r.out).toContain(
+			"gitleaks is not mise's install of its mise.lock version",
+		);
 	});
 	it("scans the sent objects even when a local replacement hides their contents", () => {
 		const f = fixture();

@@ -66,6 +66,8 @@ def binary(name):
     found = shutil.which(name)
     if found:
         return found
+    if os.environ.get("GITHUB_ACTIONS"):
+        raise ValueError(f"Missing {name}. Fix: add it to the install_args of this job's mise-action step")
     raise ValueError(f"Missing {name}. Fix: bash gate/setup-agent-environment.sh, then run this under mise's tools")
 
 
@@ -113,6 +115,14 @@ def git(root, *args):
     return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args])
 
 
+def history_secrets(root):
+    """Gitleaks over all history. remerge shows what a two-parent merge alone introduces; a merge with
+    more parents shows nothing, so the scan refuses one rather than pass it unread, as pre-push does."""
+    if git(root, "rev-list", "--min-parents=3", "--all").strip():
+        raise ValueError("History holds a merge with three or more parents, which the gitleaks scan cannot read")
+    secrets(root, "git", "--log-opts=--text --diff-merges=remerge --no-color --no-textconv --all")
+
+
 def working_tree(root, tree):
     """Copy tracked and unignored files without following links outside the repo."""
     paths = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
@@ -140,7 +150,7 @@ def main():
         if args.phase == "commit":
             structural(root)
         else:
-            secrets(root, "git", "--log-opts=--text --diff-merges=remerge --no-color --no-textconv --all")
+            history_secrets(root)
             with tempfile.TemporaryDirectory(prefix="website-ci-scan-") as directory:
                 tree = Path(directory)
                 working_tree(root, tree)

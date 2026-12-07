@@ -110,6 +110,22 @@ class SecurityScan(unittest.TestCase):
                                     "--log-opts=--text --diff-merges=remerge --no-color --no-textconv --all"))
         self.assertEqual([call[0] for call in calls[1:]], ["tree", "structural", "source"])
 
+    def test_the_history_scan_refuses_an_octopus_merge_it_cannot_read(self):
+        def commit(*args):
+            self.git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", *args)
+        base = self.git("rev-parse", "HEAD")
+        for name in ("a", "b"):
+            self.git("checkout", "-qb", name, base)
+            (self.root / name).write_text(name)
+            self.git("add", name)
+            commit("commit", "-qm", name)
+        self.git("checkout", "-qb", "octopus", base)
+        commit("merge", "-q", "--no-ff", "-m", "octopus", "a", "b")
+        with patch.object(SCAN, "secrets") as secrets:
+            with self.assertRaisesRegex(ValueError, "three or more parents"):
+                SCAN.history_secrets(self.root)
+            secrets.assert_not_called()
+
     def test_commit_phase_runs_only_the_structural_scan(self):
         calls = []
         with patch.object(sys, "argv", ["security-scan.py", "commit", "--root", str(self.root)]), \

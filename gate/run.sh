@@ -9,7 +9,7 @@ ROOT="$(CDPATH='' cd -- "${here%/*}/.." && pwd -P)"
 cd "$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/gate/gate-lib.sh"
-gate_use_mise_tools node uv
+gate_use_mise_tools node uv gitleaks
 echo "▶ full gate (jsolly-website)"
 # Offline workflow and CloudFormation scans (zizmor, cfn-lint).
 run_step "zizmor + cfn-lint" bash "$ROOT/gate/repo-python.sh" "$ROOT/gate/security-scan.py" commit --root "$ROOT"
