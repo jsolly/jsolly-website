@@ -52,6 +52,10 @@ async function fixture(t) {
 		path.join(project, ".git-hooks/pre-commit"),
 		path.join(root, ".git-hooks/pre-commit"),
 	);
+	await copyFile(
+		path.join(project, "gate/run.sh"),
+		path.join(root, "gate/run.sh"),
+	);
 	await writeFile(
 		path.join(root, "src/components/Example.svelte"),
 		"<p>Before</p>\n",
@@ -60,7 +64,7 @@ async function fixture(t) {
 	const lib = path.join(root, "gate/gate-lib.sh");
 	await writeFile(
 		lib,
-		`gate_enter_committing_tree() { ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"; }\ngate_begin_commit() { echo bootstrap >> "$RECEIPT"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { :; }\nrun_step() { shift; "$@"; }\n`,
+		`gate_enter_committing_tree() { ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"; }\ngate_begin_commit() { echo bootstrap >> "$RECEIPT"; }\ngate_check_bash_floor() { :; }\ngate_use_mise_tools() { :; }\nrun_step() { shift; "$@"; }\n`,
 	);
 	await writeFile(
 		path.join(root, "gate/repo-python.sh"),
@@ -81,8 +85,6 @@ async function fixture(t) {
 			([key]) =>
 				!key.startsWith("GIT_") &&
 				!key.startsWith("FLEET_") &&
-				// CI preparation exports both, so a child of it would otherwise see them.
-				!key.startsWith("GATE_PINNED_") &&
 				key !== "CI" &&
 				key !== "JSOLLY_INSTALL_BROWSER" &&
 				!SKIP_DOWNLOAD_FORMS.has(key.toLowerCase()),
@@ -97,7 +99,6 @@ async function fixture(t) {
 		GIT_COMMITTER_EMAIL: "fixture@example.invalid",
 		RECEIPT: receipt,
 		PATH: `${bin}:${env.PATH}`,
-		FLEET_DOC_FAST: "0",
 	});
 	const git = (...args) => run("git", ["-C", root, ...args], { env });
 	await git("init", "-b", "codex/gate");
@@ -112,6 +113,7 @@ async function fixture(t) {
 		".git-hooks/pre-commit",
 		"gate/gate-lib.sh",
 		"gate/repo-python.sh",
+		"gate/run.sh",
 		"gate/run-gate.mjs",
 		"gate/gate-snapshot.mjs",
 		"gate/gate-processes.mjs",
@@ -119,22 +121,39 @@ async function fixture(t) {
 		"src/components/Example.svelte",
 	);
 	await git("-c", "core.hooksPath=/dev/null", "commit", "-m", "fixture");
-	const hook = (overrides) =>
-		run("bash", [path.join(root, ".git-hooks/pre-commit")], {
+	const script = (file) => (overrides) =>
+		run("bash", [path.join(root, file)], {
 			cwd: root,
 			env: { ...env, ...overrides },
 		});
-	return { root, bin, hook, env, calls: () => readFile(receipt, "utf8") };
+	return {
+		root,
+		bin,
+		hook: script(".git-hooks/pre-commit"),
+		gate: script("gate/run.sh"),
+		env,
+		calls: () => readFile(receipt, "utf8"),
+	};
 }
+
+it("pre-commit runs only the fast checks", async (t) => {
+	const f = await fixture(t);
+	const result = await f.hook();
+	assert.ok(result.stdout.includes("pre-commit checks passed"));
+	assert.equal(
+		await f.calls(),
+		"bootstrap\nnpx --no-install biome ci --config-path=config/quality/biome.settings.jsonc . --error-on-warnings\nnpm run --silent check:yaml\nsecurity-scan commit\n",
+	);
+});
 
 it("full gate retains build/browser steps", async (t) => {
 	const f = await fixture(t);
 	const packageJson = JSON.parse(
 		await readFile(path.join(project, "package.json"), "utf8"),
 	);
-	assert.ok(packageJson.scripts.gate.startsWith("FLEET_DOC_FAST=0 "));
-	const result = await f.hook();
-	assert.ok(result.stdout.includes("pre-commit gate passed"));
+	assert.equal(packageJson.scripts.gate, "bash gate/run.sh");
+	const result = await f.gate();
+	assert.ok(result.stdout.includes("full gate passed"));
 	const calls = await f.calls();
 	assert.ok(calls.includes("npm run --silent browser:check\n"));
 	assert.ok(calls.includes("npm run build\n"));
@@ -186,10 +205,10 @@ if (["run smoke:scenario-contract", "run test:built"].includes(command) && !fs.e
 
 it("CI browser setup overlaps build and gates every browser-dependent suite", async (t) => {
 	const f = await browserSetupFixture(t);
-	const result = await f.hook({
+	const result = await f.gate({
 		JSOLLY_INSTALL_BROWSER: "1",
 	});
-	assert.ok(result.stdout.includes("pre-commit gate passed"));
+	assert.ok(result.stdout.includes("full gate passed"));
 	const calls = await f.calls();
 	assert.ok(
 		calls.includes(
@@ -204,11 +223,11 @@ it("CI browser setup overlaps build and gates every browser-dependent suite", as
 
 it("local gate without a provisioned browser skips only the browser suites, with the reason, where downloads are off", async (t) => {
 	const f = await browserSetupFixture(t);
-	const result = await f.hook({
+	const result = await f.gate({
 		BROWSER_CHECK_EXIT: String(SHELL_MISSING_EXIT),
 		PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1",
 	});
-	assert.ok(result.stdout.includes("pre-commit gate passed"));
+	assert.ok(result.stdout.includes("full gate passed"));
 	assert.ok(result.stderr.includes(NO_BROWSER_WARNING));
 	assert.ok(result.stderr.includes(NO_BROWSER_SKIPPED));
 	const calls = await f.calls();
@@ -233,11 +252,11 @@ it("local gate with browser downloads on still fails before any check for a miss
 		error.code === SHELL_MISSING_EXIT &&
 		error.stderr.includes("npm run browser:install");
 	await assert.rejects(
-		f.hook({ BROWSER_CHECK_EXIT: String(SHELL_MISSING_EXIT) }),
+		f.gate({ BROWSER_CHECK_EXIT: String(SHELL_MISSING_EXIT) }),
 		missing,
 	);
 	await assert.rejects(
-		f.hook({
+		f.gate({
 			BROWSER_CHECK_EXIT: String(SHELL_MISSING_EXIT),
 			PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "0",
 		}),
@@ -251,7 +270,7 @@ it("local gate with browser downloads on still fails before any check for a miss
 it("local gate still fails before any check when the browser check fails for another reason", async (t) => {
 	const f = await browserSetupFixture(t);
 	await assert.rejects(
-		f.hook({ BROWSER_CHECK_EXIT: "1", PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }),
+		f.gate({ BROWSER_CHECK_EXIT: "1", PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }),
 		(error) =>
 			error.code === 1 && error.stderr.includes("npm run browser:install"),
 	);
@@ -263,7 +282,7 @@ it("local gate still fails before any check when the browser check fails for ano
 it("CI never skips the browser suites for a missing browser", async (t) => {
 	const f = await browserSetupFixture(t);
 	await assert.rejects(
-		f.hook({
+		f.gate({
 			BROWSER_CHECK_EXIT: String(SHELL_MISSING_EXIT),
 			PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1",
 			CI: "true",
@@ -278,7 +297,7 @@ it("CI never skips the browser suites for a missing browser", async (t) => {
 it("failed CI browser setup fails the full gate without starting browser-dependent suites", async (t) => {
 	const f = await browserSetupFixture(t);
 	await assert.rejects(
-		f.hook({
+		f.gate({
 			JSOLLY_INSTALL_BROWSER: "1",
 			FAIL_BROWSER: "1",
 		}),
@@ -338,7 +357,7 @@ it("CI preparation rejects source mutation after all private checks settle", asy
 	);
 });
 
-it("CI preparation shell refuses runtime-check failures before executing its partial scheduler", async (t) => {
+it("CI preparation shell refuses a bash floor failure before executing its partial scheduler", async (t) => {
 	const f = await fixture(t);
 	await copyFile(
 		path.join(project, "gate/ci-prepare.sh"),
@@ -348,25 +367,9 @@ it("CI preparation shell refuses runtime-check failures before executing its par
 		path.join(f.root, "gate/ci-gate.mjs"),
 		"throw Error('scheduler must not start');",
 	);
-	for (const failing of ["gate_check_bash_floor", "gate_use_pinned_tools"]) {
-		// biome-ignore lint/performance/noAwaitInLoops: Each runtime failure replaces the same isolated shell fixture.
-		await writeFile(
-			path.join(f.root, "gate/gate-lib.sh"),
-			`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { :; }\n${failing}() { return 23; }\n`,
-		);
-		await assert.rejects(
-			run("bash", [path.join(f.root, "gate/ci-prepare.sh")], {
-				cwd: f.root,
-				env: f.env,
-			}),
-			(error) =>
-				error.code === 23 && !error.stderr.includes("scheduler must not start"),
-		);
-	}
-	// A refusal of the pinned tools there names the CI fix, never repository setup.
 	await writeFile(
 		path.join(f.root, "gate/gate-lib.sh"),
-		`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { echo "$GATE_PINNED_FIX" >&2; return 23; }\n`,
+		`run_step() { shift; "$@"; }\ngate_check_bash_floor() { return 23; }\n`,
 	);
 	await assert.rejects(
 		run("bash", [path.join(f.root, "gate/ci-prepare.sh")], {
@@ -374,50 +377,18 @@ it("CI preparation shell refuses runtime-check failures before executing its par
 			env: f.env,
 		}),
 		(error) =>
-			error.code === 23 &&
-			error.stderr.includes(
-				"Fix: run bash gate/check-mise-installs.sh node uv right after this job's mise-action step installs them",
-			) &&
-			!error.stderr.includes("setup-agent-environment"),
-	);
-	// The scheduler's npm scripts run in validation trees without a record; they read this checkout's,
-	// and a refusal there (gate/run-pinned.sh) names the same CI fix.
-	await writeFile(
-		path.join(f.root, "gate/gate-lib.sh"),
-		`run_step() { shift; "$@"; }\ngate_check_bash_floor() { :; }\ngate_use_pinned_tools() { :; }\n`,
-	);
-	await writeFile(
-		path.join(f.root, "gate/ci-gate.mjs"),
-		// biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture script's own template literal.
-		"console.log(`pinned root ${process.env.GATE_PINNED_ROOT}`);\nconsole.log(process.env.GATE_PINNED_FIX);",
-	);
-	const prepared = await run(
-		"bash",
-		[path.join(f.root, "gate/ci-prepare.sh")],
-		{ cwd: f.root, env: f.env },
-	);
-	assert.equal(
-		prepared.stdout,
-		`pinned root ${await realpath(f.root)}\nFix: run bash gate/check-mise-installs.sh node uv right after this job's mise-action step installs them, which records them, then rerun the job\n`,
+			error.code === 23 && !error.stderr.includes("scheduler must not start"),
 	);
 });
 
-it("pre-commit stops before the scheduler when the pinned tools are refused, and hands it GATE_PINNED_ROOT", async (t) => {
+it("pre-commit and the full gate stop before any check when mise's tools are refused", async (t) => {
 	const f = await fixture(t);
 	const lib = path.join(f.root, "gate/gate-lib.sh");
-	const passing = await readFile(lib, "utf8");
 	await writeFile(
-		path.join(f.root, "gate/run-gate.mjs"),
-		`import fs from "node:fs";\nfs.appendFileSync(process.env.RECEIPT, \`scheduler GATE_PINNED_ROOT=\${process.env.GATE_PINNED_ROOT}\\n\`);\n`,
+		lib,
+		`${await readFile(lib, "utf8")}gate_use_mise_tools() { return 23; }\n`,
 	);
-	await writeFile(lib, `${passing}gate_use_pinned_tools() { return 23; }\n`);
 	await assert.rejects(f.hook(), (error) => error.code === 23);
+	await assert.rejects(f.gate(), (error) => error.code === 23);
 	await assert.rejects(f.calls(), { code: "ENOENT" });
-	await writeFile(lib, passing);
-	const result = await f.hook({ GATE_PINNED_ROOT: "/elsewhere" });
-	assert.ok(result.stdout.includes("pre-commit gate passed"));
-	assert.equal(
-		await f.calls(),
-		`security-scan commit\nbootstrap\nscheduler GATE_PINNED_ROOT=${await realpath(f.root)}\n`,
-	);
 });

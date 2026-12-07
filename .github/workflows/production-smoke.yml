@@ -75,15 +75,12 @@ jobs:
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
           version: 2026.9.12
-          # Tools run from their install directories (export_path), never a shim.
           add_shims_to_path: false
           install_args: node
           # No tool cache: nothing verifies a restored install, and another run could have written it.
           cache: false
       - name: Clear mise's GitHub token
         run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
-      - name: Pinned tools resolve to their install directories
-        run: bash gate/check-mise-installs.sh node
       # ~/.npm is restored and, on a miss, saved only where npm ci runs after it.
       - name: Restore the npm cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -129,14 +126,11 @@ jobs:
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
           version: 2026.9.12
-          # Tools run from their install directories (export_path), never a shim.
           add_shims_to_path: false
           install_args: node
           cache: false
       - name: Clear mise's GitHub token
         run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
-      - name: Pinned tools resolve to their install directories
-        run: bash gate/check-mise-installs.sh node
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
           role-to-assume: arn:aws:iam::730335616323:role/github-actions-scheduled-checks

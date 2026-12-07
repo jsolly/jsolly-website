@@ -71,11 +71,6 @@ function fixture() {
 		mkdirSync(dirname(target), { recursive: true });
 		cpSync(join(SOURCE, path), target);
 	}
-	// The pins and setup's pinned-tools record, naming the directory of the real gitleaks on PATH,
-	// which the pre-push hook puts first (gate_use_pinned_tools).
-	for (const pin of [".mise.toml", "mise.lock"]) {
-		cpSync(join(SOURCE, pin), join(repo, pin));
-	}
 	git("init", "-q", "-b", "main");
 	git("config", "maintenance.auto", "false");
 	const scanner = spawnSync("bash", ["-c", "type -P gitleaks"], {
@@ -83,16 +78,12 @@ function fixture() {
 		env: { PATH: toolPath },
 	});
 	if (scanner.status !== 0) throw new Error("gitleaks is not on PATH");
-	const record = join(
-		repo,
-		".git/pinned-tools",
-		createHash("sha256")
-			.update(readFileSync(join(repo, ".mise.toml")))
-			.update(readFileSync(join(repo, "mise.lock")))
-			.digest("hex"),
+	// mise answers the hook's environment query (gate_use_mise_tools) with the real gitleaks' directory.
+	writeFileSync(
+		join(bin, "mise"),
+		`#!/usr/bin/env bash\n[[ "$1" == env ]] || exit 98\nprintf 'export PATH="%s:$PATH"\\n' '${dirname(scanner.stdout.trim())}'\n`,
+		{ mode: 0o755 },
 	);
-	mkdirSync(dirname(record));
-	writeFileSync(record, `${dirname(scanner.stdout.trim())}\n`);
 	git(
 		"remote",
 		"add",
@@ -142,7 +133,7 @@ function fixture() {
 			throw new Error("Push invoked a network tool");
 		return { status: r.status, out: `${r.stdout}${r.stderr}` };
 	}
-	return { base, commit, git, push, bin, repo, record, log };
+	return { base, commit, git, push, bin, repo, log };
 }
 function ref(local: string, remote: string) {
 	return `refs/heads/topic ${local} refs/heads/topic ${remote}\n`;
@@ -264,35 +255,15 @@ describe("jsolly-website gitleaks-only pre-push", () => {
 			expect(r.status, r.out).toBe(0);
 		}
 	});
-	it("fails closed when the pinned scanner is unavailable, never asking mise", () => {
+	it("fails closed when mise cannot give the scanner's environment", () => {
 		const f = fixture();
 		const tip = f.commit("clean\n");
-		// A mise that would answer is never asked: the scanner comes only from setup's record.
-		writeFileSync(
-			join(f.bin, "mise"),
-			`#!/usr/bin/env bash\nprintf 'mise\\n' >> "$CALL_LOG"\nexit 0\n`,
-			{ mode: 0o755 },
-		);
-		writeFileSync(join(f.bin, "gitleaks"), "#!/usr/bin/env bash\nexit 0\n", {
+		writeFileSync(join(f.bin, "mise"), "#!/usr/bin/env bash\nexit 1\n", {
 			mode: 0o755,
 		});
-		// A recorded gitleaks that is not the pinned release's bytes.
-		const recorded = readFileSync(f.record, "utf8");
-		writeFileSync(f.record, `${f.bin}\n`);
-		const forged = f.push(ref(tip, f.base));
-		expect(forged.status, forged.out).not.toBe(0);
-		expect(forged.out).toContain("gitleaks checksum mismatch");
-		// No record for the current pins: setup has not run since they changed.
-		writeFileSync(f.record, recorded);
-		writeFileSync(join(f.repo, ".mise.toml"), "# changed pins\n", {
-			flag: "a",
-		});
-		const unrecorded = f.push(ref(tip, f.base));
-		expect(unrecorded.status, unrecorded.out).not.toBe(0);
-		expect(unrecorded.out).toContain(
-			"no record for the current .mise.toml and mise.lock",
-		);
-		expect(readFileSync(f.log, "utf8")).toBe("");
+		const r = f.push(ref(tip, f.base));
+		expect(r.status, r.out).not.toBe(0);
+		expect(r.out).toContain("mise env failed");
 	});
 	it("scans the sent objects even when a local replacement hides their contents", () => {
 		const f = fixture();

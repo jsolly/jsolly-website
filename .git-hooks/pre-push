@@ -11,8 +11,7 @@ _repo_owned_gate_root="$(CDPATH='' cd -- "${here%/*}/.." && pwd -P)"
 source "$_repo_owned_gate_root/gate/gate-lib.sh"
 # Git passes the remote name and URL as arguments and the refs being pushed on stdin.
 gate_enter_committing_tree "${BASH_SOURCE[0]}" "$@"
-# The pinned gitleaks comes from setup's pinned-tools record, never from the version manager or its shims.
-gate_use_pinned_tools gitleaks
+gate_use_mise_tools gitleaks
 gl=""
 export GIT_NO_REPLACE_OBJECTS=1 # scan the objects the push sends, not local replacements
 while true; do

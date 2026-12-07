@@ -1,19 +1,18 @@
 # Repository security checks
 
-`gate/security-scan.py` owns scanner invocation for pre-commit, Cursor and
-CI. Git and Cursor run the checkout's own copy. The existing full pre-commit
-gate remains.
+`gate/security-scan.py` owns scanner invocation for pre-commit, the local gate
+and CI. Git runs the checkout's own copy.
 
 Pre-push (`.git-hooks/pre-push`) runs range gitleaks. It uses the CI log
-options, so a change to them in `security-scan.py` or
-`gate/ci-secrets-scan.sh` must also change the hook. Semgrep and OSV run in required CI, without
-a local network probe or skip path.
+options, so a change to them in `security-scan.py` must also change the hook.
+Semgrep and OSV run in required CI, without a local network probe or skip path.
 
 ## Coverage
 
-- Pre-commit retains staged gitleaks scanning and the full gate, and adds
+- Pre-commit runs staged gitleaks scanning with its other fast checks, and
   zizmor workflow checks and cfn-lint for every `config/aws/*/template.json`
-  (the migration backup and client-error stacks).
+  (the migration backup and client-error stacks). `npm run gate` runs zizmor and
+  cfn-lint too.
 - Pre-push runs only gitleaks over each pushed ref's outgoing commits, excluding
   the destination's advertised old commit when available locally. Tracking refs
   cannot exclude history because they may be stale. New refs scan their whole
@@ -21,24 +20,15 @@ a local network probe or skip path.
   native push records, ignores local replace refs, refuses non-commit objects and
   octopus merges, and fails when the pinned scanner is unavailable. Git runs it
   from the working tree, with no scanner-service requests.
-  `Security / security` runs required Semgrep and OSV, full-history gitleaks,
-  zizmor and cfn-lint. Findings and scanner errors fail that check.
-- Cursor's project registration runs the checkout's own `gate/security-scan.py
-  cursor`, like the Git hooks, from the working tree
-  ([Git hooks](development.md#git-hooks)).
-  The `beforeShellExecution` hook scans tracked and unignored working
-  files with gitleaks before shell commands. `failClosed: true` blocks crashes,
-  timeouts and invalid responses; a scanner finding returns `permission: deny`.
-  Git hooks independently check actual commits. This is a development guard,
-  not a sandbox against arbitrary shell code, network exfiltration, deliberately
-  bypassed hooks, or secrets in ignored runtime files and environment variables.
-- `Security / security` scans PRs and main with the same runner, read-only
+- `Security / security` runs required Semgrep and OSV, zizmor, cfn-lint and
+  gitleaks over all history, so it covers everything a PR adds and every main
+  push. It is CI's one gitleaks scan. Findings and scanner errors fail that
+  check. It scans PRs and main with the same runner, read-only
   repository permission, full-SHA Actions and no AWS credentials. Dependabot
   PRs run it like every other PR. The repository ruleset requires it, so a
   failing check blocks the merge.
 
-Every gitleaks scan (staged, pre-push, Cursor, the CI range scan and the
-full-history scan) reads the gate's own policy: the pinned release's default
+Every gitleaks scan (staged, pre-push and CI's full-history scan) reads the gate's own policy: the pinned release's default
 rules and no ignore list, held as `GATE_GITLEAKS_POLICY` in `gate/gate-lib.sh`
 and `GITLEAKS_POLICY` in `gate/security-scan.py`. Change both together, through
 review. Left to its defaults, gitleaks takes its rules from a `.gitleaks.toml`
@@ -77,21 +67,20 @@ installs the mise-pinned tools, including OSV. The pinned
 Python scanners are resolved through the pinned uv's uvx on use. Missing tools, unavailable
 scanner services and nonzero scanner exits block the relevant operation,
 with no scanner-service skips.
-Noninteractive Git clients need no shell setup either: the scanner and both hooks
-take the pinned tools from setup's pinned-tools record through `gate_use_pinned_tools`
-([pinned tools](development.md#pinned-tools)), never from mise or its shims.
+Noninteractive Git clients need no shell setup either: both hooks ask mise for
+this checkout's tools through `gate_use_mise_tools`
+([pinned tools](development.md#pinned-tools)).
 
-Run the complete security checks directly with:
+Run the complete security checks directly, with mise's tools on PATH, with:
 
 ```bash
 python3 gate/security-scan.py ci
 ```
 
 Vitest pre-push hook fixtures exercise outgoing history and every pushed ref.
-The Python test suite retains hook, Cursor and CI scanner coverage, including
-the gate-owned gitleaks policy and the refusal of a repository one,
-untracked-file coverage, malformed input and failed-scanner denial. A protocol test does not prove a native Cursor hook fired;
-that needs a separate actual Cursor session. Passing source checks does not
+The Python test suite retains hook and CI scanner coverage, including
+the gate-owned gitleaks policy and the refusal of a repository one, and
+untracked-file coverage. Passing source checks does not
 prove a security app is installed or a check is required by GitHub rulesets.
 
 ## Dependency findings
