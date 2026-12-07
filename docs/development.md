@@ -23,14 +23,14 @@ To bump a pin, edit `.mise.toml`, run `mise lock` and commit both files. After `
 subtables under `tools.osv-scanner`: its registry entry names no signer, and mise refuses
 them (seen with mise 2026.9.16 and 2026.10.14). A gate test enforces this. Recheck the registry
 on each osv-scanner bump; if it now names a signer, keep the subtables and remove the guard test
-(`TestMiseLock` in `tests/test-repo-hooks.py`). Checksums and URLs still pin the download. On a reviewed fresh
-`origin/main` checkout run:
+(`TestMiseLock` in `tests/test-repo-setup.py`). Checksums and URLs still pin the download. On a fresh
+checkout run:
 
 ```bash
 bash gate/setup-agent-environment.sh
 ```
 
-Setup installs repo-owned hooks outside the working tree, provisions the pinned
+Setup points Git at the tracked `.git-hooks` ([Git hooks](#git-hooks)), provisions the pinned
 tools and lockfile dependencies, and runs `npm run browser:install`, which is
 Playwright's own `playwright install --only-shell chromium` for the headless shell
 every browser test uses. Setup uses no other download source. Where the browser
@@ -307,84 +307,30 @@ is attempt-bound.
 Compilation/order cache keys are separate for preparation and each built shard;
 the existing main/owner-only producer trust rule applies to every cache.
 
-## Hook trust
+## Git hooks
 
-The dispatcher lives in this clone's Git common directory, shared only by its
-linked worktrees. It registers pre-commit and pre-push. The complete hook/library/setup/scanner
-bundle must match current reviewed `origin/main`, or a deliberately approved exact
-bundle digest. Missing files, symlinks, unreviewed modes and a foreign origin fail
-closed. For pre-commit and Cursor the dispatcher executes a verified snapshot, then
-runs quality scripts in the committing checkout. Pre-push runs only range gitleaks from the installed snapshot's dispatcher and
-library without re-verifying it on each push; it never runs branch files.
-Semgrep and OSV remain required in `Security / security`, without network probes
-or service skips ([security scanning](security-scanning.md)). Re-run reviewed setup after changing tool setup on main.
+Setup sets this clone's `core.hooksPath` to the relative `.git-hooks`, so Git runs
+each checkout's tracked `pre-commit` and `pre-push` straight from its working tree,
+and every linked worktree runs its own. Setup also resets a worktree-scoped
+`core.hooksPath` (Claude desktop writes the primary's value, made absolute, into
+each linked worktree) to `.git-hooks`, and fails if a dependency install changed
+the setting. When a linked worktree still runs the primary's hook,
+`gate_enter_committing_tree` hands the run to that worktree's own hook. There is no
+snapshot, digest or approval step: a change to the hooks, `gate/gate-lib.sh` or
+`gate/security-scan.py` takes effect on the next commit or push. Any branch
+can change them, so the local hooks catch mistakes early; the required CI checks
+are the enforcement.
+Git runs every hook file in `.git-hooks`, not only these two.
 
-This is hook-registration integrity, not a sandbox. Never check out or execute
-third-party/fork PR code in a trusted clone; review its diff through GitHub. Do not
-run its npm lifecycle or setup scripts. Use a separate disposable environment when
-execution of untrusted code has been explicitly authorized.
+Pre-commit runs `gate/security-scan.py commit` (zizmor and cfn-lint), then the
+full gate. Pre-push runs only range gitleaks under the checkout's
+`GATE_GITLEAKS_POLICY`. Cursor's shell hook runs the checkout's
+`gate/security-scan.py cursor`. Semgrep and OSV remain required in
+`Security / security`, without network probes or service skips
+([security scanning](security-scanning.md)).
 
-After independent semantic/security review of your own gate change, get its exact
-digest with `bash gate/repo-python.sh gate/repo-hooks.py digest`. Use the installed snapshot's
-`approve --root <absolute-repo-root> --digest <reviewed-digest>` command, with actual
-values, to approve only those bytes; never approve a fork's bundle. Approvals are
-repo-local. Revoke explicit approvals with `git config --local --unset-all
-repo.trustedGateBundle`; current reviewed main remains trusted. Changing origin
-invalidates the bundle identity. No environment variable selects another library.
-
-The authoritative identity manifest is `config/agents/repository.json`. Current
-checkouts refuse a retired root `.repo-independent.json`, including dangling links.
-An installed snapshot from before this relocation needs the explicit upgrade flow.
-After reviewing the complete candidate hook bundle, run from its repository root:
-
-```bash
-digest="$(bash gate/repo-python.sh gate/repo-hooks.py digest)" &&
-  bash gate/repo-python.sh gate/repo-hooks.py approve-upgrade --digest "$digest" &&
-  bash gate/repo-python.sh gate/repo-hooks.py install &&
-  bash gate/repo-python.sh gate/repo-hooks.py verify
-```
-
-The upgrade reauthorizes the exact old installed snapshot against protected
-`origin/main` or an existing repo-local approval, verifies its origin, files, modes,
-digest and dispatcher, then approves only the reviewed new digest. It does not
-trust an old manifest in the candidate checkout. Once reviewed main has the new
-layout, ordinary setup installs it directly, including over a valid old snapshot.
-Older checkouts must merge the reviewed migration before rerunning setup.
-
-The trust helpers, setup and scanner later moved from `scripts/` to `gate/`.
-Current code still verifies a snapshot installed before that move, so `verify`
-reports it as stale rather than unknown. That snapshot's own `approve` cannot read
-the new manifest. Until the upgrade, its dispatcher refuses commits in a `gate/`
-checkout, and Cursor's shell hook refuses commands. `approve-upgrade` does not
-apply, because the snapshot already uses the current manifest format. Once the
-move is on `origin/main`, ordinary setup on a fresh main checkout installs the new
-layout without approval.
-
-Before that, for example to commit the move itself, review the complete candidate
-bundle and record its digest. From that checkout's repository root, print the
-digest of the bytes on disk and confirm it is exactly the reviewed digest:
-
-```bash
-bash gate/repo-python.sh gate/repo-hooks.py digest --root <absolute-repo-root>
-```
-
-Then approve that reviewed digest, typed as the literal reviewed value, and rerun
-setup:
-
-```bash
-bash gate/repo-python.sh gate/repo-hooks.py approve \
-  --root <absolute-repo-root> --digest <reviewed-digest> &&
-  bash gate/setup-agent-environment.sh
-```
-
-The upgrade installs the `gate/` snapshot for the whole clone, because
-`core.hooksPath` lives in the shared Git common directory. Every other checkout
-or linked worktree still on the `scripts/` layout, including main until it pulls
-the merged move, then cannot commit, and Cursor's hook refuses its commands. Merge
-or pull the reviewed move into that checkout to recover.
-
-Current code never trusts a `scripts/` layout manifest in a working tree or on
-`origin/main`; it accepts that allowlist only for an installed snapshot.
+Never check out or execute third-party/fork PR code in a trusted clone; review its
+diff through GitHub.
 
 ## Review and integration
 

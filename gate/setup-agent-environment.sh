@@ -132,9 +132,16 @@ source gate/gate-lib.sh
 # The gate refuses a shims directory on PATH, by name or as the same directory as mise's own; stop
 # before running anything else, hooks included.
 gate_refuse_mise_shims
-# Installation validates the complete reviewed bundle before writing hook state.
-# It runs no dependency lifecycle script. Unreviewed setup cannot upgrade hooks.
-bash gate/repo-python.sh gate/repo-hooks.py install --root "$root"
+# Git runs .git-hooks straight from each checkout's working tree: a relative hooksPath resolves against
+# the tree running the hook, so every linked worktree runs its own. A worktree-scoped value (Claude desktop
+# writes one) gets the same setting.
+git config --local core.hooksPath .git-hooks
+while IFS= read -r line; do
+  [[ "$line" == worktree\ * ]] || continue
+  worktree="${line#worktree }"
+  scoped="$(git -C "$worktree" config --show-scope --get core.hooksPath 2>/dev/null)" || continue
+  [[ "$scoped" != worktree$'\t'* ]] || git -C "$worktree" config --worktree core.hooksPath .git-hooks
+done < <(git worktree list --porcelain)
 install_public_mise
 mise trust "$root/.mise.toml"
 mise install --locked
@@ -153,7 +160,9 @@ fi
 if [[ -x node_modules/.bin/playwright ]] && ! npm run --silent browser:install; then
   echo '⚠ Browser not installed. Where browser downloads are switched off the local gate skips its browser suites (CI runs them); otherwise it fails until the browser is installed. See docs/development.md.' >&2
 fi
-bash gate/repo-python.sh gate/repo-hooks.py verify --root "$root"
+# Installs run lifecycle scripts; fail loudly if one pointed Git at other hooks.
+hooks_path="$(git config --local --get core.hooksPath || true)"
+[[ "$hooks_path" == .git-hooks ]] || { printf '✗ core.hooksPath is %q after the installs, not .git-hooks: a lifecycle script changed it. Fix: remove that script, then rerun bash gate/setup-agent-environment.sh\n' "$hooks_path" >&2; exit 1; }
 # Each new shell needs the pinned tools first on PATH: no shims directory, no mise call.
 # shellcheck disable=SC2016  # $PATH expands when the line runs, not here
 env_line="$(printf 'case ":$PATH:" in *":%s:"*) ;; *) export PATH="%s:$PATH" ;; esac' "$pinned_path" "$pinned_path")"

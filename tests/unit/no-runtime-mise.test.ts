@@ -94,7 +94,7 @@ function checkout(repo: string): void {
 	for (const file of [
 		"gate/gate-lib.sh",
 		"gate/run-pinned.sh",
-		"gate/hooks/pre-commit",
+		".git-hooks/pre-push",
 		"gate/check-mise-installs.sh",
 	]) {
 		mkdirSync(dirname(join(repo, file)), { recursive: true });
@@ -361,56 +361,36 @@ describe("pinned tools run without mise", () => {
 		}
 		const r = run(
 			f,
-			[
-				"-c",
-				'source gate/gate-lib.sh && echo "loaded $GATE_HOOKS_DIR."',
-				"fixture",
-			],
+			["-c", 'source gate/gate-lib.sh && echo "loaded."', "fixture"],
 			stubs,
 		);
 		expect(r.status, r.stderr).toBe(0);
-		expect(r.stdout).toBe("loaded .\n");
+		expect(r.stdout).toBe("loaded.\n");
 		// An unstubbed command fails too: its "command not found" would be on stderr.
 		expect(r.stderr).toBe("");
 		expect(existsSync(log)).toBe(false);
 	});
 
-	it("an exported CDPATH with a decoy cannot move check-mise-installs.sh or the installed pre-commit", () => {
+	it("an exported CDPATH with a decoy cannot move check-mise-installs.sh", () => {
 		const f = fixture();
 		const decoy = join(f.root, "decoy");
 		const marker = join(f.root, "decoy.log");
-		for (const dir of ["gate", "bundle/hooks", "bundle/gate"])
-			mkdirSync(join(decoy, dir), { recursive: true });
-		writeFileSync(
-			join(decoy, "bundle/gate/repo-python.sh"),
-			`echo decoy >> "${marker}"\n`,
-		);
-		const extra = { CDPATH: `${decoy}:.` };
+		mkdirSync(join(decoy, "gate"), { recursive: true });
+		// Each decoy script says so if anything reaches it.
+		for (const file of ["gate/gate-lib.sh", "gate/check-mise-installs.sh"]) {
+			writeFileSync(
+				join(decoy, file),
+				`#!/usr/bin/env bash\necho decoy >> "${marker}"\n`,
+				{ mode: 0o755 },
+			);
+		}
 		const checked = run(
 			f,
 			["gate/check-mise-installs.sh", "uv"],
 			`${f.uvDir}:${f.bin}:/usr/bin:/bin`,
-			{ ...extra, MISE_DATA_DIR: f.root },
+			{ CDPATH: `${decoy}:.`, MISE_DATA_DIR: f.root },
 		);
 		expect(checked.status, checked.stderr).toBe(0);
-		// The installed hook runs its own bundle's dispatcher, here by a relative path.
-		const bundle = join(f.repo, "bundle");
-		mkdirSync(join(bundle, "hooks"), { recursive: true });
-		mkdirSync(join(bundle, "gate"));
-		const dispatched = join(f.root, "dispatch.log");
-		writeFileSync(
-			join(bundle, "gate/repo-python.sh"),
-			`echo "$*" >> "${dispatched}"\n`,
-		);
-		cpSync(
-			join(f.repo, "gate/hooks/pre-commit"),
-			join(bundle, "hooks/pre-commit"),
-		);
-		const hook = run(f, ["bundle/hooks/pre-commit"], undefined, extra);
-		expect(hook.status, hook.stderr).toBe(0);
-		expect(readFileSync(dispatched, "utf8")).toBe(
-			`${join(f.repo, "bundle")}/gate/repo-hooks.py dispatch --hook pre-commit\n`,
-		);
 		expect(existsSync(marker)).toBe(false);
 		expect(readdirSync(f.state)).toEqual([]);
 	});
@@ -1873,10 +1853,9 @@ describe("only repository setup names mise in tracked text", () => {
 			".git-hooks/pre-commit",
 			"gate/gate-lib.sh",
 			"gate/run-pinned.sh",
-			"gate/hooks/pre-commit",
+			".git-hooks/pre-push",
 			"gate/check-mise-installs.sh",
 			"gate/security-scan.py",
-			"gate/repo-hooks.py",
 			"gate/ci-prepare.sh",
 			"gate/ci-secrets-scan.sh",
 			"gate/run-gate.mjs",

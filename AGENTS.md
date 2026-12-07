@@ -31,7 +31,7 @@ Astro 7 with Svelte 5 islands, TypeScript and Node pinned in `.mise.toml` and `m
 Besides `config/` (settings) and `api/` (Vercel functions), repository tooling and tests live in five top-level directories and one component folder:
 
 - `build/`: the custom build steps (static-asset pinning, Markdown siblings, the recipe service worker and their TypeScript loader), plus the CSP, site-file and blogthedata redirect parsers that tests and `monitoring/` reuse. `astro build` itself and the closing CSP suite run elsewhere.
-- `gate/`: the local gate, CI workflow helpers, lint wrappers, security scanner and hook trust (see [Git hooks](#git-hooks)).
+- `gate/`: the local gate, CI workflow helpers, lint wrappers, security scanner and setup (see [Git hooks](#git-hooks)).
 - `monitoring/`: the production smoke, accessibility audits, asset-retention probe and blogthedata cutover verifier.
 - `tests/`: every suite outside `src/`, its fixtures and the suite runner `tests/run-tests.mjs` (see [Tests](#tests)).
 - `src/components/recipes/tools/`: the recipe command-line tools (see [Recipes](#recipes)).
@@ -106,7 +106,7 @@ JavaScript test discovery belongs to `config/testing/vitest.config.mjs`; suite c
 The `production` suite wraps the acceptance scenario, its diagnostic helper and the client-error forwarding probe
 in `tests/production-acceptance.test.mjs`, invoked by `npm run smoke:production`.
 
-Python hook/bootstrap tests use `npm run test:python`, pinned to pytest 9.1.1
+Python setup/hook tests use `npm run test:python`, pinned to pytest 9.1.1
 through the pinned uv's uvx (`gate/run-pinned.sh uv`).
 `config/testing/pytest.ini` discovers `tests/test-*.py`.
 Playwright remains the browser automation library; Vitest orchestrates browser tests.
@@ -116,7 +116,7 @@ suite through `npm run check:actions`. Their shell assertions stay intact.
 ## Worktrees
 
 `npm run worktree:init` provisions repository-owned tools, locked dependencies
-and trusted hooks in a fresh worktree. No `.worktreeinclude` is needed: the only gitignored source file, `src/generated/route-manifest.js`, is written by `npm run build`, and nothing before a build needs it. There is no gitignored runtime configuration or local state.
+and hooks in a fresh worktree. No `.worktreeinclude` is needed: the only gitignored source file, `src/generated/route-manifest.js`, is written by `npm run build`, and nothing before a build needs it. There is no gitignored runtime configuration or local state.
 
 ## Architecture
 
@@ -202,7 +202,7 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 
 ## CI (local pre-commit gate)
 
-- `.git-hooks/pre-commit` runs through the repo-owned trusted hook dispatcher and validates Bash, Biome, YAML, Actions, Markdown, browser contract, Knip, the legacy redirect config (`redirects:check`), the generated recipe data (`recipes:check`), Astro and Svelte types (`check:ts`), unit tests, build, built-output tests and isolated hook/bootstrap fixtures. GitHub Actions repeats those checks as preparation and two built-test shards; the required `ci` aggregate verifies successful jobs, immutable build identity, complete disjoint file coverage and the unchanged built-test ledger. The local hook runs the entire suite and does **not** deploy. Temporary exception: when no Chrome Headless Shell is installed and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` switches downloads off (cloud agent sessions cannot download one), it warns and skips the smoke contract and built-output tests; CI still runs them, and a report of a local gate run must say they were skipped ([development and release](docs/development.md)).
+- `.git-hooks/pre-commit` runs `gate/security-scan.py commit` (zizmor, cfn-lint) and validates Bash, Biome, YAML, Actions, Markdown, browser contract, Knip, the legacy redirect config (`redirects:check`), the generated recipe data (`recipes:check`), Astro and Svelte types (`check:ts`), unit tests, build, built-output tests and isolated setup/hook fixtures. GitHub Actions repeats those checks as preparation and two built-test shards; the required `ci` aggregate verifies successful jobs, immutable build identity, complete disjoint file coverage and the unchanged built-test ledger. The local hook runs the entire suite and does **not** deploy. Temporary exception: when no Chrome Headless Shell is installed and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` switches downloads off (cloud agent sessions cannot download one), it warns and skips the smoke contract and built-output tests; CI still runs them, and a report of a local gate run must say they were skipped ([development and release](docs/development.md)).
 - Built shard 1 also runs the axe sample (`npm run check:a11y:sample`). The full axe audit runs in `.github/workflows/a11y.yml` after each push to `main`, daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC, whose alarms email on error lines (violations or check failures) when the report reaches CloudWatch, or on a missing daily heartbeat ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)). Alerting works only once jsolly/shared-infra's scheduled-checks change is deployed; until then a failing audit is only a red Actions run.
 
 ## Conventions
@@ -276,20 +276,19 @@ and [release instructions](docs/development.md).
 
 ## Git hooks
 
-This repo owns `gate/gate-lib.sh` and `gate/repo-hooks.py`. `gate/` holds the
+This repo owns `gate/gate-lib.sh` and its hooks in `.git-hooks/`. `gate/` holds the
 local gate and its scheduler, the CI workflow helpers, Markdown and
-Actions lint, the security scanner, and hook trust and setup; their tests live
+Actions lint, the security scanner, and setup; their tests live
 under `tests/`. It also holds `check-migration-backups.py`, the retained
 CloudFormation migration stack's pre-update contract check, which the gate runs
 through `tests/test-migration-backups.py`
-([migration backups](docs/migration-backups.md)). Run reviewed
-`gate/setup-agent-environment.sh` on main to install its outside-worktree
-pre-commit and pre-push dispatchers. The verified scanner, Cursor hook and CI
-coverage are documented in [security scanning](docs/security-scanning.md).
-Pre-push runs only installed-policy gitleaks on outgoing history; required CI
+([migration backups](docs/migration-backups.md)).
+`gate/setup-agent-environment.sh` sets `core.hooksPath` to `.git-hooks`, so Git
+runs each checkout's hooks straight from its working tree. The scanner, Cursor
+hook and CI coverage are documented in [security scanning](docs/security-scanning.md).
+Pre-push runs only gitleaks on outgoing history; required CI
 runs Semgrep and OSV without service skips.
-Never set hooksPath to `.git-hooks`: a branch could then
-register executable hooks. See [development and release](docs/development.md).
+See [development and release](docs/development.md#git-hooks).
 
 ## Configuration
 
@@ -347,7 +346,7 @@ so an inline `<script>` on a blog page also adds its hash to the portfolio pages
 ## Agent environment
 
 Use this repository's AGENTS.md and [development guide](docs/development.md).
-Run its reviewed `gate/setup-agent-environment.sh` for pinned tools and hooks,
+Run its `gate/setup-agent-environment.sh` for pinned tools and hooks,
 then the `export PATH=…` line it prints. Only setup runs mise; everything else
 uses the recorded pinned tools ([pinned tools](docs/development.md#pinned-tools)).
 No private configuration repo, external instruction import or global skill is

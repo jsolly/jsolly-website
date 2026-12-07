@@ -416,7 +416,7 @@ class SecurityScan(unittest.TestCase):
 
     def test_ci_range_scan_refuses_a_repository_policy_then_scans_under_the_gate_policy(self):
         # gate/ci-secrets-scan.sh installs gitleaks with sudo, so its scan is pinned by contract here
-        # and the two helpers it calls are exercised by tests/test-repo-hooks.py.
+        # and the two helpers it calls are exercised by tests/test-repo-setup.py.
         lines = (SCRIPT.parent / "ci-secrets-scan.sh").read_text().splitlines()
         refuse = lines.index("gate_gitleaks_refuse_repo_policy HEAD")
         scans = [number for number, line in enumerate(lines)

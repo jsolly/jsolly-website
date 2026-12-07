@@ -51,7 +51,7 @@ const chains = [
 		name: "unit",
 		commands: [
 			["unit tests", "npm", "test"],
-			["repository hook trust", "npm", "run", "test:python"],
+			["repository setup", "npm", "run", "test:python"],
 		],
 	},
 	{

@@ -3,7 +3,7 @@
 	"hooks": {
 		"beforeShellExecution": [
 			{
-				"command": "bash -c 'set -eu; unset \"${!GIT_@}\"; common=$(git rev-parse --path-format=absolute --git-common-dir); hooks=$(git config --local --no-includes --get core.hooksPath); bundle=${hooks%/hooks}; digest=${bundle##*/}; if ! [[ $digest =~ ^[0-9a-f]{64}$ && $hooks == \"$common/repo-hooks/versions/$digest/hooks\" ]]; then echo \"Reviewed repository hooks are not installed\" >&2; exit 1; fi; exec bash \"$bundle/gate/repo-python.sh\" \"$bundle/gate/repo-hooks.py\" dispatch --hook cursor'",
+				"command": "bash -c 'set -eu; unset \"${!GIT_@}\"; root=$(git rev-parse --show-toplevel); exec bash \"$root/gate/repo-python.sh\" \"$root/gate/security-scan.py\" cursor --root \"$root\"'",
 				"timeout": 60,
 				"failClosed": true
 			}
