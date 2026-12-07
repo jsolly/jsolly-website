@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pinned scanners shared by trusted Git hooks, Cursor and pull-request CI."""
+"""Pinned scanners shared by the Git hooks, the local gate and pull-request CI."""
 import argparse
 import json
 import os
@@ -11,10 +11,8 @@ import tempfile
 
 
 VERSIONS = {"semgrep": "1.182.1", "zizmor": "1.31.1", "cfn-lint": "1.58.0"}
-# uv, gitleaks and osv-scanner are .mise.toml and mise.lock pins. They run from the install directories
-# repository setup records (gate_use_pinned_tools in the gate-lib.sh beside this file, which also checks
-# each exact mise.lock version and the gitleaks bytes), never from the version manager or its shims.
-LIBRARY = Path(__file__).resolve().parent / "gate-lib.sh"
+# uv, gitleaks and osv-scanner are .mise.toml and mise.lock pins, found on PATH: the hooks and gate put
+# mise's tools there (gate_use_mise_tools in gate/gate-lib.sh), and CI's mise-action step does.
 # Gitleaks reads a .gitleaks.toml (without --config) and a .gitleaksignore (always) from the root it
 # scans, so the scan passes this policy and refuses to run beside either file (REPOSITORY_GITLEAKS_FILES). This is
 # GATE_GITLEAKS_POLICY in gate/gate-lib.sh (the pinned release's default rules, no ignore list);
@@ -63,23 +61,14 @@ def dependencies(scanner, root):
             raise ValueError("OSV failed without advisory findings")
 
 
-def use_pinned_tools(root, *tools):
-    """Put the recorded pinned tools first on this process's PATH, each at its mise.lock version."""
-    result = subprocess.run(
-        ["bash", "-c", 'source "$1" && ROOT="$2" && shift 2 && gate_use_pinned_tools "$@" && printf "%s" "$PATH"',
-         "security-scan", str(LIBRARY), str(root), *tools],
-        stdout=subprocess.PIPE, text=True)
-    if result.returncode or not result.stdout:
-        raise ValueError(f"Pinned {', '.join(tools)} unavailable; see the fix gate_use_pinned_tools printed")
-    os.environ["PATH"] = result.stdout
-
-
 def binary(name):
-    """A pinned tool from the PATH use_pinned_tools set."""
+    """A pinned tool from PATH."""
     found = shutil.which(name)
     if found:
         return found
-    raise ValueError(f"Missing {name}; call use_pinned_tools before scanning")
+    if os.environ.get("GITHUB_ACTIONS"):
+        raise ValueError(f"Missing {name}. Fix: add it to the install_args of this job's mise-action step")
+    raise ValueError(f"Missing {name}. Fix: bash gate/setup-agent-environment.sh, then run this under mise's tools")
 
 
 def run(args, root, **kwargs):
@@ -126,6 +115,14 @@ def git(root, *args):
     return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args])
 
 
+def history_secrets(root):
+    """Gitleaks over all history. remerge shows what a two-parent merge alone introduces; a merge with
+    more parents shows nothing, so the scan refuses one rather than pass it unread, as pre-push does."""
+    if git(root, "rev-list", "--min-parents=3", "--all").strip():
+        raise ValueError("History holds a merge with three or more parents, which the gitleaks scan cannot read")
+    secrets(root, "git", "--log-opts=--text --diff-merges=remerge --no-color --no-textconv --all")
+
+
 def working_tree(root, tree):
     """Copy tracked and unignored files without following links outside the repo."""
     paths = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
@@ -143,33 +140,17 @@ def working_tree(root, tree):
         shutil.copyfile(original, target)
 
 
-def cursor(root, payload):
-    if not isinstance(payload, dict) or not isinstance(payload.get("command"), str):
-        raise ValueError("Malformed Cursor shell-hook input")
-    with tempfile.TemporaryDirectory(prefix="website-cursor-scan-") as directory:
-        tree = Path(directory)
-        working_tree(root, tree)
-        secrets(tree, "dir", str(tree))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("commit", "ci", "cursor"))
+    parser.add_argument("phase", choices=("commit", "ci"))
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     try:
-        if args.phase == "cursor":
-            payload = json.load(sys.stdin)
-            use_pinned_tools(root, "gitleaks")
-            cursor(root, payload)
-            print(json.dumps({"permission": "allow"}))
-        elif args.phase == "commit":
-            use_pinned_tools(root, "uv")
+        if args.phase == "commit":
             structural(root)
         else:
-            use_pinned_tools(root, "gitleaks", "uv", "osv-scanner")
-            secrets(root, "git", "--log-opts=--text --diff-merges=remerge --no-color --no-textconv --all")
+            history_secrets(root)
             with tempfile.TemporaryDirectory(prefix="website-ci-scan-") as directory:
                 tree = Path(directory)
                 working_tree(root, tree)
@@ -177,8 +158,6 @@ def main():
                 source(tree)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
         print(f"security scan failed: {error}", file=sys.stderr)
-        if args.phase == "cursor":
-            print(json.dumps({"permission": "deny", "user_message": "Secrets scan failed. Inspect the scanner output before retrying."}))
         return 1
     return 0
 

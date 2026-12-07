@@ -19,6 +19,7 @@
 	],
 	"ignore": ["legacy/blogthedata/public/**"],
 	"ignoreDependencies": ["markdownlint-cli2"],
+	"ignoreBinaries": ["uvx"],
 	"treatConfigHintsAsErrors": true,
 	"vitest": {
 		"config": [

@@ -69,7 +69,7 @@ npm run dev                 # Astro dev server (localhost:4321)
 npm run build               # validate blog media, then astro build (writes the route manifest and pins hosted stylesheet links) + static Markdown siblings (build/markdown-build.mjs) + recipe service worker (build/recipes/pwa-build.mjs) + built-CSP test (csp suite)
 npm run build:maintenance   # MAINTENANCE_MODE=true npm run build (renders Maintenance.astro)
 npm run preview             # Preview the production build locally
-npm run gate                # the full pre-commit gate (see CI below)
+npm run gate                # the full local gate, run before push (see CI below)
 npm run browser:install     # Playwright's install of the pinned Chromium headless shell (docs/development.md)
 npm run browser:check       # exit 3 when only that headless shell is missing, 1 on other errors (the local gate runs it first)
 npm run check:fix           # biome check --write
@@ -107,7 +107,7 @@ The `production` suite wraps the acceptance scenario, its diagnostic helper and 
 in `tests/production-acceptance.test.mjs`, invoked by `npm run smoke:production`.
 
 Python setup/hook tests use `npm run test:python`, pinned to pytest 9.1.1
-through the pinned uv's uvx (`gate/run-pinned.sh uv`).
+through the mise-pinned uv's uvx.
 `config/testing/pytest.ini` discovers `tests/test-*.py`.
 Playwright remains the browser automation library; Vitest orchestrates browser tests.
 The two shell workflow contract fixtures run under the counted Vitest `workflow`
@@ -200,9 +200,10 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 
 `npm run build:maintenance` swaps in the maintenance page. To take the site offline temporarily, set `MAINTENANCE_MODE=true` in the Vercel project env (or redeploy from the Vercel dashboard with that env) — not via a local CLI deploy.
 
-## CI (local pre-commit gate)
+## CI (local gate)
 
-- `.git-hooks/pre-commit` runs `gate/security-scan.py commit` (zizmor, cfn-lint) and validates Bash, Biome, YAML, Actions, Markdown, browser contract, Knip, the legacy redirect config (`redirects:check`), the generated recipe data (`recipes:check`), Astro and Svelte types (`check:ts`), unit tests, build, built-output tests and isolated setup/hook fixtures. GitHub Actions repeats those checks as preparation and two built-test shards; the required `ci` aggregate verifies successful jobs, immutable build identity, complete disjoint file coverage and the unchanged built-test ledger. The local hook runs the entire suite and does **not** deploy. Temporary exception: when no Chrome Headless Shell is installed and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` switches downloads off (cloud agent sessions cannot download one), it warns and skips the smoke contract and built-output tests; CI still runs them, and a report of a local gate run must say they were skipped ([development and release](docs/development.md)).
+- `.git-hooks/pre-commit` runs only fast checks (a few seconds): staged gitleaks, Markdown lint when Markdown is staged, the Bash floor, Biome, YAML lint and `gate/security-scan.py commit` (zizmor, cfn-lint). Docs-only commits stop after the staged checks.
+- `npm run gate` (`gate/run.sh`) is the full local gate; run it before push. It runs `gate/security-scan.py commit` and the Bash floor, then validates Biome, YAML, Actions, Markdown, browser contract, Knip, the legacy redirect config (`redirects:check`), the generated recipe data (`recipes:check`), Astro and Svelte types (`check:ts`), unit tests, build, built-output tests and isolated setup/hook fixtures. GitHub Actions repeats those checks as preparation and two built-test shards; the required `ci` aggregate verifies successful jobs, immutable build identity, complete disjoint file coverage and the unchanged built-test ledger. The local gate does **not** deploy. Temporary exception: when no Chrome Headless Shell is installed and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` switches downloads off (cloud agent sessions cannot download one), it warns and skips the smoke contract and built-output tests; CI still runs them, and a report of a local gate run must say they were skipped ([development and release](docs/development.md)).
 - Built shard 1 also runs the axe sample (`npm run check:a11y:sample`). The full axe audit runs in `.github/workflows/a11y.yml` after each push to `main`, daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC, whose alarms email on error lines (violations or check failures) when the report reaches CloudWatch, or on a missing daily heartbeat ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)). Alerting works only once jsolly/shared-infra's scheduled-checks change is deployed; until then a failing audit is only a red Actions run.
 
 ## Conventions
@@ -284,10 +285,10 @@ CloudFormation migration stack's pre-update contract check, which the gate runs
 through `tests/test-migration-backups.py`
 ([migration backups](docs/migration-backups.md)).
 `gate/setup-agent-environment.sh` sets `core.hooksPath` to `.git-hooks`, so Git
-runs each checkout's hooks straight from its working tree. The scanner, Cursor
-hook and CI coverage are documented in [security scanning](docs/security-scanning.md).
+runs each checkout's hooks straight from its working tree. The scanner and CI
+coverage are documented in [security scanning](docs/security-scanning.md).
 Pre-push runs only gitleaks on outgoing history; required CI
-runs Semgrep and OSV without service skips.
+runs Semgrep, OSV and full-history gitleaks without service skips.
 See [development and release](docs/development.md#git-hooks).
 
 ## Configuration
@@ -347,7 +348,7 @@ so an inline `<script>` on a blog page also adds its hash to the portfolio pages
 
 Use this repository's AGENTS.md and [development guide](docs/development.md).
 Run its `gate/setup-agent-environment.sh` for pinned tools and hooks,
-then the `export PATH=…` line it prints. Only setup runs mise; everything else
-uses the recorded pinned tools ([pinned tools](docs/development.md#pinned-tools)).
+then the `export PATH=…` line it prints, which puts mise's shims on PATH
+([pinned tools](docs/development.md#pinned-tools)).
 No private configuration repo, external instruction import or global skill is
 required. Optional personal skills do not change this repository's authority.

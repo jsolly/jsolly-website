@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ((BASH_VERSINFO[0] >= 5)) || { echo "✗ $0 requires Bash >= 5, not $BASH_VERSION. Fix: brew install bash; open a fresh shell and rerun repository setup." >&2; exit 1; }
-# Repository-owned quality gate; Vercel owns deployment after merge.
+# Fast pre-commit checks. The full gate (npm run gate, gate/run.sh) runs before push, and CI runs
+# every check; Vercel owns deployment after merge.
 set -euo pipefail
 
 # shellcheck source=/dev/null
@@ -9,17 +10,12 @@ source "$_repo_owned_gate_root/gate/gate-lib.sh"
 # Gate the tree being committed, not this copy's: under an absolute core.hooksPath (Claude
 # desktop worktrees) this execs the committing tree's own hook; it sets ROOT and cd's.
 gate_enter_committing_tree "${BASH_SOURCE[0]}"
-# Put the repo-pinned tools (.mise.toml, mise.lock) first on PATH from setup's pinned-tools record,
-# before the staged gitleaks scan needs gitleaks. No version-manager call and no shim: a shims
-# directory on PATH, a missing record or a tool at another version stops the gate with its fix.
-gate_use_pinned_tools node uv gitleaks
-# npm scripts run in private validation trees, whose clones hold no record; gate/run-pinned.sh reads
-# this checkout's instead.
-export GATE_PINNED_ROOT="$ROOT"
-# Offline workflow and CloudFormation scans (zizmor, cfn-lint) of the committing tree.
-bash "$ROOT/gate/repo-python.sh" "$ROOT/gate/security-scan.py" commit --root "$ROOT"
+gate_use_mise_tools node uv gitleaks
 gate_begin_commit "jsolly-website"    # staged secrets/md-lint; merge/empty skips; doc-only fast path; banner; ERR trap
 run_step "bash floor" gate_check_bash_floor   # every Bash entrypoint refuses Bash < 5
-node gate/run-gate.mjs
+run_step "biome ci" npx --no-install biome ci --config-path=config/quality/biome.settings.jsonc . --error-on-warnings
+run_step "yaml lint" npm run --silent check:yaml
+# Offline workflow and CloudFormation scans (zizmor, cfn-lint) of the committing tree.
+run_step "zizmor + cfn-lint" bash "$ROOT/gate/repo-python.sh" "$ROOT/gate/security-scan.py" commit --root "$ROOT"
 
-echo "✓ pre-commit gate passed — commit will land; Vercel deploys via GitHub integration after merge to main."
+echo "✓ pre-commit checks passed — run npm run gate before pushing; CI runs every check."

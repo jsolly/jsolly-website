@@ -40,9 +40,10 @@ the host) and setup continues with a warning. Where `PLAYWRIGHT_SKIP_BROWSER_DOW
 switches downloads off, the local gate then skips its browser suites (below);
 otherwise it fails until the browser is installed. When `PLAYWRIGHT_DOWNLOAD_HOST` or `PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST`
 replaces Playwright's CDN, the message names that variable and the default host.
-Setup ends by printing one `export PATH=…` line that puts the
-[pinned tools](#pinned-tools) first. Run it in each new shell; setup also
-appends it to `$CLAUDE_ENV_FILE` when that is set. Then run the full gate:
+Setup ends by printing mise's shims `export PATH=…` line for the
+[pinned tools](#pinned-tools). Run it in each new shell, or activate mise in your
+shell profile; setup also appends it to `$CLAUDE_ENV_FILE` when that is set.
+Commits run only fast checks; run the full gate before pushing:
 
 ```bash
 npm run gate
@@ -58,58 +59,21 @@ projects. The script names that CLI path because both packages expose `tsc`.
 
 ## Pinned tools
 
-`.mise.toml` and `mise.lock` pin Node, uv, gitleaks and OSV-Scanner. mise runs
-only during repository setup. Every mise command that loads a config, a shim
-included, writes `$MISE_STATE_DIR/tracked-configs`. Review fingerprints read
-that state, so nothing after setup calls mise.
+`.mise.toml` and `mise.lock` pin Node, uv, gitleaks and OSV-Scanner. Setup runs
+`mise install --locked`, which checks each download against its `mise.lock`
+checksum, and prints mise's shims line (`mise activate bash --shims`) for each new
+shell. Use the tools the normal mise way: through its shims, an activated shell
+or `mise exec`.
 
-Setup runs `mise install --locked`, then asks `mise bin-paths` for each tool's
-install directory. It checks that each directory holds the tool at its locked
-version, and checks gitleaks against its pinned SHA-256 before it runs. It
-writes the directories, one per line, to `<git common dir>/pinned-tools/<digest>`
-through `gate_write_pinned_tools_record` in `gate/gate-lib.sh`, the record's
-only writer. The digest is the SHA-256 of `.mise.toml` followed by `mise.lock`.
-Every worktree of the clone shares the record, and a pin change needs setup again.
-
-The pre-commit gate, the pre-push gitleaks scan, `gate/ci-prepare.sh` and the
-scanners in `gate/security-scan.py` (commit, Cursor and CI phases) call
-`gate_use_pinned_tools`. It puts the recorded directories first on PATH and
-stops, naming the fix, when:
-
-1. PATH holds a shims directory. Remove it from PATH. A shims directory is a
-   `…/mise/shims` path, with any repeated or trailing slashes, or one reached
-   through a link, `.` or `..`, or mise's own shims directory
-   (`$MISE_DATA_DIR/shims`, else under `$XDG_DATA_HOME` or `~/.local/share`)
-   under any name. An entry that starts with `~` is refused too: only Bash
-   expands it, so it cannot be checked. Write it as an absolute path. Setup
-   checks this before it runs anything from PATH, git included.
-2. No record matches the current pins. Run setup.
-3. The record names a shims directory, or a tool resolves outside the recorded
-   directories. Run setup.
-4. A tool reports a version other than the one `mise.lock` pins, or gitleaks'
-   bytes are not the pinned release's. Run setup. The hash check takes
-   `sha256sum` (or `shasum`) and `uname` from `/usr/bin`, `/bin`, `/usr/sbin`
-   or `/sbin`, never from PATH, so ones planted beside a fake gitleaks in a
-   recorded directory cannot pass it.
-
-Where rerunning setup is not the fix, the caller sets `GATE_PINNED_FIX`:
-setup itself, and in CI `gate/ci-prepare.sh` and the Security workflow's scan
-step, which each name their job's install step.
-Refusals 2 to 4 then end with that fix instead. A shims directory then gets
-a fix that removes it from PATH and reruns, without setup's export line; a
-`~` entry keeps its own fix.
-
-npm scripts that run a pinned tool, such as `npm run test:python` and
-`npm run check:yaml`, go through `bash gate/run-pinned.sh <tool>… -- <command>`.
-It calls `gate_use_pinned_tools` for the named tools, so it stops with the same
-fixes, then runs the command. The gate runs these scripts in private validation
-trees, clones whose own Git directory holds no record. So the pre-commit gate
-and `gate/ci-prepare.sh` export `GATE_PINNED_ROOT`, the checkout whose record
-they just checked, and `gate/run-pinned.sh` reads that checkout's record and
-`mise.lock`. It refuses, naming both checkouts, a `GATE_PINNED_ROOT` whose
-`.mise.toml` and `mise.lock` differ from its own checkout's, so a stale value or
-a partly staged pin change never runs another checkout's tools. Run by hand,
-without it, the script reads its own checkout's.
+Git clients and editors may run hooks with a PATH that lacks mise's shims, so the
+hooks, `npm run gate` (`gate/run.sh`) and the pre-push scan call
+`gate_use_mise_tools` in `gate/gate-lib.sh`. It asks mise for this checkout's
+environment (`mise env`), puts the locked tools first on PATH and stops, naming
+setup as the fix, when mise fails or a named tool on PATH is not mise's install
+of its `mise.lock` version (`mise which`). It trusts the checkout's own
+`.mise.toml` for that call, so a linked worktree works without its own
+`mise trust`. npm scripts such as
+`npm run test:python` and `npm run check:yaml` run `uvx` from that PATH.
 
 CI installs the same pins with `jdx/mise-action`, `add_shims_to_path: false`
 and `cache: false`; the action puts each tool's install directory on PATH. It
@@ -122,23 +86,10 @@ fork PR, the fork's file), so a job that runs PR code never runs it with a write
 scope or `id-token: write`. Only jobs that check out reviewed `main` commits may:
 the Accessibility and Production smoke `report` jobs, which run only on `main`
 (push, schedule or dispatch), check out that commit and need Node only for
-their reporters. The next step runs `gate/check-mise-installs.sh` with the
-same tools. It fails the job unless each tool resolves under mise's installs
-directory at its `mise.lock` version, then records those directories through the
-same writer, so CI's gate and scans run them through `gate_use_pinned_tools`
-too. `gate/ci-secrets-scan.sh` scans before any tool is installed, so it
-downloads gitleaks itself, at the linux-arm64 URL and checksum `mise.lock`
-records, read with awk through `gate_locked_download`, into a temporary
-directory it removes on exit. The locked version must be plain `x.y.z`, and the
-URL must equal that version's official release URL, compared literally, so a
-crafted lock entry cannot point the download at another repository. It checks
-the archive with `/usr/bin/sha256sum --check`, never a hasher found on PATH, and
-installs the extracted binary only once its bytes match the pinned linux-arm64
-hash in `gate/gate-lib.sh`, so a relock alone cannot change the CI scanner. `package.json` keeps
+their reporters. `package.json` keeps
 `engines.node`, which Vercel reads to choose its build and runtime Node; it is
-not a gate check, so a node major bump in `.mise.toml` changes it too. The
-gitleaks release and binary hashes in `gate/gate-lib.sh` change with a gitleaks
-bump as well. `gate/check-actions.sh` pins its own actionlint and ShellCheck
+not a gate check, so a node major bump in `.mise.toml` changes it too.
+`gate/check-actions.sh` pins its own actionlint and ShellCheck
 releases by version and SHA-256; they are not in `.mise.toml`.
 
 ## Test file timings
@@ -322,12 +273,14 @@ can change them, so the local hooks catch mistakes early; the required CI checks
 are the enforcement.
 Git runs every hook file in `.git-hooks`, not only these two.
 
-Pre-commit runs `gate/security-scan.py commit` (zizmor and cfn-lint), then the
-full gate. Pre-push runs only range gitleaks under the checkout's
-`GATE_GITLEAKS_POLICY`. Cursor's shell hook runs the checkout's
-`gate/security-scan.py cursor`. Semgrep and OSV remain required in
-`Security / security`, without network probes or service skips
-([security scanning](security-scanning.md)).
+Pre-commit runs only fast checks, in a few seconds: staged gitleaks, Markdown
+lint when Markdown is staged, the Bash floor, Biome, YAML lint and
+`gate/security-scan.py commit` (zizmor and cfn-lint). The slow steps (types,
+Knip, unit and Python tests, build, built and browser tests) run in the full
+gate, `npm run gate` (`gate/run.sh`), before push, and in CI. Pre-push runs only
+range gitleaks under the checkout's `GATE_GITLEAKS_POLICY`. Semgrep, OSV and
+full-history gitleaks remain required in `Security / security`, without network
+probes or service skips ([security scanning](security-scanning.md)).
 
 Never check out or execute third-party/fork PR code in a trusted clone; review its
 diff through GitHub.
@@ -476,8 +429,8 @@ dismissal/C, metadata failures, request ordering, lifecycle races, retry recover
 polling cleanup, rollback/scope isolation, and prior-client migration. Authentication
 is absent on this public site. Do not infer full coverage from a fresh B visit.
 
-Large workflow shell bodies live in `gate/ci-secrets-scan.sh`,
-`gate/ci-prepare.sh` and `gate/ci-verified-tree.sh`.
+Large workflow shell bodies live in `gate/ci-prepare.sh` and
+`gate/ci-verified-tree.sh`.
 The pinned ShellCheck checks these files directly, and actionlint retains every
 workflow and remaining inline-script check. This avoids the pinned release's
 [macOS stdin deadlock](https://github.com/rhysd/actionlint/issues/650).

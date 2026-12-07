@@ -22,18 +22,12 @@ jobs:
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
           version: 2026.9.12
-          # Tools run from their install directories (export_path), never a shim.
           add_shims_to_path: false
           install_args: uv gitleaks osv-scanner
           # No tool cache: nothing verifies a restored install, and another run could have written it.
           cache: false
       - name: Clear mise's GitHub token
         run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
-      - name: Pinned tools resolve to their install directories
-        run: bash gate/check-mise-installs.sh uv gitleaks osv-scanner
       - name: Secrets, workflows, infrastructure, source and dependencies
-        # The scanners run from the record the step above wrote. Repository setup never runs in CI, so a
-        # refusal of those tools names this job's fix instead of setup's.
-        env:
-          GATE_PINNED_FIX: "Fix: run bash gate/check-mise-installs.sh uv gitleaks osv-scanner right after this job's mise-action step installs them, which records them, then rerun the job"
+        # Gitleaks over all history (every PR and main push), zizmor, cfn-lint, Semgrep and OSV.
         run: python3 gate/security-scan.py ci
