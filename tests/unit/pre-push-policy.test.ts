@@ -10,7 +10,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 const SOURCE = process.cwd();
@@ -24,27 +24,8 @@ afterAll(() => {
 	for (const path of fixtures) rmSync(path, { recursive: true, force: true });
 });
 
-function bundlePaths(): string[] {
-	const manifest: unknown = JSON.parse(
-		readFileSync("config/agents/repository.json", "utf8"),
-	);
-	if (
-		!manifest ||
-		typeof manifest !== "object" ||
-		!("files" in manifest) ||
-		!manifest.files ||
-		typeof manifest.files !== "object"
-	)
-		throw new Error("Invalid hook manifest");
-	return [...Object.keys(manifest.files), "config/agents/repository.json"].map(
-		(path) => {
-			if (isAbsolute(path) || path.split("/").includes(".."))
-				throw new Error("Unsafe bundle path");
-			return path;
-		},
-	);
-}
-const BUNDLE = bundlePaths();
+// The hook and the library it sources; Git runs the hook straight from the checkout.
+const HOOK_FILES = [".git-hooks/pre-push", "gate/gate-lib.sh"];
 const { PATH: toolPath = "/usr/bin:/bin" } = process.env;
 const BASE_ENV = Object.fromEntries(
 	Object.entries(process.env).filter(
@@ -85,13 +66,13 @@ function fixture() {
 		if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
 		return r.stdout.trim();
 	}
-	for (const path of BUNDLE) {
+	for (const path of HOOK_FILES) {
 		const target = join(repo, path);
 		mkdirSync(dirname(target), { recursive: true });
 		cpSync(join(SOURCE, path), target);
 	}
 	// The pins and setup's pinned-tools record, naming the directory of the real gitleaks on PATH,
-	// which the installed pre-push puts first (gate_use_pinned_tools).
+	// which the pre-push hook puts first (gate_use_pinned_tools).
 	for (const pin of [".mise.toml", "mise.lock"]) {
 		cpSync(join(SOURCE, pin), join(repo, pin));
 	}
@@ -126,29 +107,9 @@ function fixture() {
 	}
 	const base = commit("baseline\n");
 	git("update-ref", "refs/remotes/origin/main", base);
-	const install = spawnSync(
-		"bash",
-		["gate/repo-python.sh", "gate/repo-hooks.py", "install"],
-		{
-			cwd: repo,
-			env,
-			encoding: "utf8",
-		},
-	);
-	if (install.status !== 0) throw new Error(install.stderr);
-	const selected = spawnSync(
-		"git",
-		["config", "--type=path", "--get", "core.hooksPath"],
-		{
-			cwd: repo,
-			env,
-			encoding: "utf8",
-		},
-	);
-	if (selected.status !== 0) throw new Error(selected.stderr);
-	const hook = join(selected.stdout.trim(), "pre-push");
-	if (!resolve(hook).startsWith(`${resolve(repo)}/.git/`))
-		throw new Error("Hook escaped fixture");
+	// What setup configures: Git runs .git-hooks straight from the working tree.
+	git("config", "--local", "core.hooksPath", ".git-hooks");
+	const hook = join(repo, ".git-hooks/pre-push");
 	const log = join(root, "network-tools.log");
 	writeFileSync(log, "");
 	for (const name of [
@@ -187,7 +148,7 @@ function ref(local: string, remote: string) {
 	return `refs/heads/topic ${local} refs/heads/topic ${remote}\n`;
 }
 
-describe("jsolly-website installed gitleaks-only pre-push", () => {
+describe("jsolly-website gitleaks-only pre-push", () => {
 	it("accepts clean updated and new refs without network tools", () => {
 		const f = fixture();
 		const tip = f.commit("clean update\n");
@@ -205,7 +166,7 @@ describe("jsolly-website installed gitleaks-only pre-push", () => {
 		expect(r.status, r.out).not.toBe(0);
 		expect(r.out).toContain("leaks found");
 		expect(r.out).not.toContain(TOKEN);
-		// Exercise root history with log.showRoot=false through the installed dispatcher.
+		// Exercise root history with log.showRoot=false through the hook.
 		const orphan = f.git(
 			"commit-tree",
 			f.git("rev-parse", `${leak}^{tree}`),
@@ -262,19 +223,6 @@ describe("jsolly-website installed gitleaks-only pre-push", () => {
 			expect(r.out).toContain("refuses a repository");
 			rmSync(join(f.repo, name));
 		}
-	});
-	it("uses installed bytes without executing checkout scanner code", () => {
-		const f = fixture();
-		const marker = join(f.repo, "unreviewed-ran");
-		writeFileSync(join(f.repo, "gate/gate-lib.sh"), `touch "${marker}"\n`);
-		writeFileSync(
-			join(f.repo, "gate/security-scan.py"),
-			"import sys\nsys.exit(98)\n",
-		);
-		const tip = f.commit("clean\n");
-		const r = f.push(ref(tip, f.base));
-		expect(r.status, r.out).toBe(0);
-		expect(() => readFileSync(marker)).toThrow();
 	});
 	it("refuses unreadable octopus merges", () => {
 		const f = fixture();

@@ -64,7 +64,7 @@ async function fixture(t) {
 	);
 	await writeFile(
 		path.join(root, "gate/repo-python.sh"),
-		`#!/usr/bin/env bash\nprintf 'trust-fixtures\\n' >> "$RECEIPT"\n`,
+		`#!/usr/bin/env bash\nprintf 'security-scan %s\\n' "\${2:-}" >> "$RECEIPT"\n`,
 	);
 	await Promise.all(
 		["npm", "npx"].map(async (command) => {
@@ -418,6 +418,6 @@ it("pre-commit stops before the scheduler when the pinned tools are refused, and
 	assert.ok(result.stdout.includes("pre-commit gate passed"));
 	assert.equal(
 		await f.calls(),
-		`bootstrap\nscheduler GATE_PINNED_ROOT=${await realpath(f.root)}\n`,
+		`security-scan commit\nbootstrap\nscheduler GATE_PINNED_ROOT=${await realpath(f.root)}\n`,
 	);
 });

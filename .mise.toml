@@ -8,7 +8,7 @@
 # tools.osv-scanner: its registry entry names no signer, and mise refuses them (seen with
 # mise 2026.9.16 and 2026.10.14). A gate test enforces this. Recheck the registry on each
 # osv-scanner bump; if it now names a signer, keep the subtables and remove the guard test
-# (TestMiseLock in tests/test-repo-hooks.py). Checksums still pin downloads.
+# (TestMiseLock in tests/test-repo-setup.py). Checksums still pin downloads.
 [settings]
 lockfile = true
 locked = true

@@ -1,13 +1,12 @@
 # Repository security checks
 
 `gate/security-scan.py` owns scanner invocation for pre-commit, Cursor and
-CI. The hook installer includes that runner in its verified snapshot, and neither
-hook executes an unreviewed branch's scanner script. The existing full
-pre-commit gate remains.
+CI. Git and Cursor run the checkout's own copy. The existing full pre-commit
+gate remains.
 
-Pre-push keeps range gitleaks in the dispatcher (`gate/hooks/pre-commit`).
-It uses the CI log options, so a change to them in `security-scan.py` or
-`gate/ci-secrets-scan.sh` must also change the dispatcher. Semgrep and OSV run in required CI, without
+Pre-push (`.git-hooks/pre-push`) runs range gitleaks. It uses the CI log
+options, so a change to them in `security-scan.py` or
+`gate/ci-secrets-scan.sh` must also change the hook. Semgrep and OSV run in required CI, without
 a local network probe or skip path.
 
 ## Coverage
@@ -20,14 +19,13 @@ a local network probe or skip path.
   cannot exclude history because they may be stale. New refs scan their whole
   history. Removed secrets and non-HEAD refs are still checked. The hook validates
   native push records, ignores local replace refs, refuses non-commit objects and
-  octopus merges, and fails when the pinned scanner is unavailable. It executes
-  installed snapshot code, with no source-tree copy or scanner-service requests.
+  octopus merges, and fails when the pinned scanner is unavailable. Git runs it
+  from the working tree, with no scanner-service requests.
   `Security / security` runs required Semgrep and OSV, full-history gitleaks,
   zizmor and cfn-lint. Findings and scanner errors fail that check.
-- Cursor's project registration resolves the installed bundle from the clone's
-  local Git configuration. Its launcher and trust check run from that bundle
-  before reading the current branch's helpers. The registration itself belongs
-  to the trusted workspace described in [development](development.md#hook-trust).
+- Cursor's project registration runs the checkout's own `gate/security-scan.py
+  cursor`, like the Git hooks, from the working tree
+  ([Git hooks](development.md#git-hooks)).
   The `beforeShellExecution` hook scans tracked and unignored working
   files with gitleaks before shell commands. `failClosed: true` blocks crashes,
   timeouts and invalid responses; a scanner finding returns `permission: deny`.
@@ -73,8 +71,9 @@ plan, app installation, ruleset, credential or infrastructure apply is changed.
 
 ## Installation and validation
 
-Run the existing reviewed repository setup after this bundle lands. It installs
-both Git hooks from a verified snapshot and the mise-pinned tools, including OSV. The pinned
+Run `bash gate/setup-agent-environment.sh` once per clone. It points `core.hooksPath` at the
+tracked `.git-hooks` directory, so Git runs both hooks straight from the working tree, and
+installs the mise-pinned tools, including OSV. The pinned
 Python scanners are resolved through the pinned uv's uvx on use. Missing tools, unavailable
 scanner services and nonzero scanner exits block the relevant operation,
 with no scanner-service skips.
@@ -82,26 +81,16 @@ Noninteractive Git clients need no shell setup either: the scanner and both hook
 take the pinned tools from setup's pinned-tools record through `gate_use_pinned_tools`
 ([pinned tools](development.md#pinned-tools)), never from mise or its shims.
 
-The hook manifest allowlist changed, so an existing pre-push-free snapshot stays
-intact until the new bundle is reviewed and installed. For local development,
-review the exact bundle digest and follow the exact-digest approval procedure
-in [development](development.md). Old installed snapshots are accepted only
-for verification/upgrade, never as permission to execute new unreviewed code.
-A snapshot installed before the trust files moved from `scripts/` to `gate/`
-keeps its pre-push hook until that one-time upgrade, also described in
-[development](development.md).
-
 Run the complete security checks directly with:
 
 ```bash
 python3 gate/security-scan.py ci
 ```
 
-Vitest installed-hook fixtures exercise outgoing history and every pushed ref.
-The Python test suite retains hook trust, Cursor and CI scanner coverage, including
+Vitest pre-push hook fixtures exercise outgoing history and every pushed ref.
+The Python test suite retains hook, Cursor and CI scanner coverage, including
 the gate-owned gitleaks policy and the refusal of a repository one,
-untracked-file coverage, malformed input, failed-scanner denial and unreviewed
-scanner rejection. A protocol test does not prove a native Cursor hook fired;
+untracked-file coverage, malformed input and failed-scanner denial. A protocol test does not prove a native Cursor hook fired;
 that needs a separate actual Cursor session. Passing source checks does not
 prove a security app is installed or a check is required by GitHub rulesets.
 

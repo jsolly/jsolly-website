@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise this repository's hook trust with real Git and an isolated home."""
-import importlib.util
+"""Exercise this repository's setup (gate/setup-agent-environment.sh) and hooks with real Git and an isolated home."""
 import json
 import os
 from pathlib import Path
@@ -12,7 +11,6 @@ import subprocess
 import sys
 import tomllib
 import pytest
-from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parent.parent
 
@@ -33,55 +31,45 @@ def tool_chain(name):
     return chain
 
 
-BUNDLE = ('config/agents/repository.json', 'gate/gate-lib.sh', 'gate/hooks/pre-commit',
-          'gate/repo-hooks.py', 'gate/repo-python.sh', 'gate/setup-agent-environment.sh',
-          'gate/security-scan.py')
+class TestCommittingTree:
+    """Git runs .git-hooks from the working tree; each checkout's hooks gate that checkout."""
 
-
-def load_module(path):
-    """Import a hook helper (current candidate or frozen fixture) from its file."""
-    spec = importlib.util.spec_from_file_location(Path(path).stem.replace('-', '_'), path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-class TestHookTrust:
     @pytest.fixture(autouse=True)
     def setup(self, tmp_path):
         self.scratch = tmp_path.resolve()
         self.root = self.scratch / 'repo'
-        self.home = self.scratch / 'home'
         self.root.mkdir()
-        self.home.mkdir()
-        config = self.home / 'fixture.gitconfig'
+        config = self.scratch / 'fixture.gitconfig'
         config.write_text('[maintenance]\n    auto = false\n')
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(('GATE_PINNED_', 'GIT_', 'PYTHON'))}
-        self.env.update(HOME=str(self.home), GIT_CONFIG_GLOBAL=str(config), GIT_CONFIG_NOSYSTEM='1',
+        self.env.update(HOME=str(self.scratch), GIT_CONFIG_GLOBAL=str(config), GIT_CONFIG_NOSYSTEM='1',
                         GIT_AUTHOR_NAME='fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
                         GIT_COMMITTER_NAME='fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid')
         self.git('init', '-q', '-b', 'main')
-        for name in BUNDLE:
-            target = self.root / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(SOURCE / name, target)
-        slug = json.loads((self.root / 'config/agents/repository.json').read_text())['repo']
-        self.git('remote', 'add', 'origin', 'https://github.com/' + slug + '.git')
-        (self.root / '.git-hooks').mkdir()
-        floor = (SOURCE / '.git-hooks/pre-commit').read_text().splitlines()[1]
-        hook = self.root / '.git-hooks/pre-commit'
-        hook.write_text('#!/usr/bin/env bash\n' + floor + '''
-set -euo pipefail
-owner="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-source "$owner/gate/gate-lib.sh"
-gate_enter_committing_tree "${BASH_SOURCE[0]}"
-printf 'fixture-root=%s\\n' "$ROOT"
-gate_gitleaks_bin() { printf '%s\\n' "$ROOT/tools/fixture-gitleaks"; }
-gate_secrets_scan_staged
-''')
-        hook.chmod(0o755)
+        for name in ('gate/gate-lib.sh', 'gate/repo-python.sh'):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(SOURCE / name, self.root / name)
         (self.root / 'gate/security-scan.py').write_text(
-            'import sys\nprint(\"fixture-security-phase=\" + sys.argv[1])\n')
+            'import sys\nprint("fixture-security-phase=" + sys.argv[1] + " root=" + sys.argv[3])\n')
+        floor = (SOURCE / '.git-hooks/pre-commit').read_text().splitlines()[1]
+        (self.root / '.git-hooks').mkdir()
+        # Each hook reports the tree it gates and its arguments. pre-commit then scans what is staged with
+        # a fixture gitleaks; pre-push reports the refs Git gave it on stdin.
+        bodies = {
+            'pre-commit': 'gate_gitleaks_bin() { printf \'%s\\n\' "$ROOT/tools/fixture-gitleaks"; }\n'
+                          'gate_secrets_scan_staged\n',
+            'pre-push': 'while read -r line; do printf \'ref=%s\\n\' "$line"; done\n',
+        }
+        for hook, body in bodies.items():
+            path = self.root / '.git-hooks' / hook
+            path.write_text('#!/usr/bin/env bash\n' + floor + '\n'
+                            'set -euo pipefail\n'
+                            'here="${BASH_SOURCE[0]}"\n'
+                            'source "${here%/*}/../gate/gate-lib.sh"\n'
+                            'gate_enter_committing_tree "${BASH_SOURCE[0]}" "$@"\n'
+                            'printf \'root=%s\\n\' "$ROOT"\n'
+                            'printf \'args=%s\\n\' "$*"\n' + body)
+            path.chmod(0o755)
         tools = self.root / 'tools'
         tools.mkdir()
         scanner = tools / 'fixture-gitleaks'
@@ -99,11 +87,8 @@ fi
         scanner.chmod(0o755)
         (self.root / 'content.txt').write_text('safe baseline\n')
         self.git('add', '-A')
-        self.git('commit', '-qm', 'fixture baseline')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
-        self.tool('install', check=True)
-        self.hooks = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip())
-        self.installed = self.hooks.parent / 'gate/repo-hooks.py'
+        self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'fixture baseline')
+        self.git('config', '--local', 'core.hooksPath', '.git-hooks')
 
     def gate_policy(self):
         """The candidate's GATE_GITLEAKS_POLICY, as gate_gitleaks_run writes it."""
@@ -115,97 +100,52 @@ fi
         return subprocess.run(['git', '-C', str(root or self.root), *args], env=self.env,
                               text=True, capture_output=True, check=check)
 
-    def tool(self, command, *args, installed=False, script='gate/repo-hooks.py', check=False):
-        path = self.installed if installed else self.root / script
-        return subprocess.run([sys.executable, '-I', str(path), command, '--root', str(self.root), *args],
-                              cwd=self.root, env=self.env, text=True, capture_output=True, check=check)
+    def change(self, root):
+        (root / 'content.txt').write_text(f'changed in {root.name}\n')
+        return self.git('commit', '-qam', 'change', root=root)
 
-    def dispatch(self, root=None):
-        return subprocess.run([str(self.hooks / 'pre-commit')], cwd=root or self.root,
-                              env=self.env, text=True, capture_output=True)
-
-    def test_fresh_home_and_linked_worktree_run_the_committing_tree(self):
-        assert not ((self.home / 'code/dotagents').exists())
-        result = self.dispatch()
-        assert result.returncode == 0, result.stderr
-        assert 'fixture-root=' + str(self.root) in result.stdout
+    def test_each_checkout_commits_through_its_own_hook(self):
+        result = self.change(self.root)
+        assert f'root={self.root}' in result.stdout + result.stderr
         linked = self.scratch / 'linked'
         self.git('worktree', 'add', '-qb', 'linked', str(linked))
-        result = self.dispatch(linked)
-        assert result.returncode == 0, result.stderr
-        assert 'fixture-root=' + str(linked) in result.stdout
+        result = self.change(linked)
+        assert f'root={linked}' in result.stdout + result.stderr
 
-    def test_cursor_checks_both_worktree_helpers_from_the_installed_bundle(self):
+    def test_the_primary_absolute_hooks_path_hands_over_to_the_linked_worktree_hook(self):
+        # Claude desktop writes the primary's hooksPath, made absolute, into each linked worktree.
+        linked = self.scratch / 'linked-absolute'
+        self.git('worktree', 'add', '-qb', 'linked-absolute', str(linked))
+        (linked / '.git-hooks/pre-push').write_text((linked / '.git-hooks/pre-push').read_text() + 'echo linked-own-hook\n')
+        refs = 'refs/heads/x ' + 'a' * 40 + ' refs/heads/x ' + '0' * 40 + '\n'
+        result = subprocess.run([str(self.root / '.git-hooks/pre-push'), 'origin', 'url'], cwd=linked, env=self.env,
+                                text=True, capture_output=True, input=refs)
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == f'root={linked}\nargs=origin url\nref={refs.strip()}\nlinked-own-hook\n'
+
+    def test_a_tree_without_the_hook_fails_loudly(self):
+        other = self.scratch / 'other'
+        other.mkdir()
+        self.git('init', '-q', root=other)
+        result = subprocess.run([str(self.root / '.git-hooks/pre-commit')], cwd=other, env=self.env,
+                                text=True, capture_output=True)
+        assert result.returncode == 1
+        assert result.stderr == f'✗ {other} has no executable .git-hooks/pre-commit to gate its own tree\n'
+
+    def test_cursor_runs_the_checkouts_own_scanner(self):
         registration = json.loads((SOURCE / '.cursor/hooks.json').read_text())
         hook, = registration['hooks']['beforeShellExecution']
         assert hook['failClosed'] is True
         command = shlex.split(hook['command'])
-        def cursor(root, **overrides):
-            return subprocess.run(command, cwd=root, env={**self.env, **overrides}, input='{"command":"git status"}',
-                                  text=True, capture_output=True)
         linked = self.scratch / 'linked worktree'
         self.git('worktree', 'add', '-qb', 'linked', str(linked))
         other = self.scratch / 'other.git'
         self.git('init', '-q', '--bare', str(other))
-        result = cursor(linked, GIT_DIR=str(other))
+        # A GIT_DIR in Cursor's environment does not move the scan to another repository.
+        result = subprocess.run(command, cwd=linked, env={**self.env, 'GIT_DIR': str(other)},
+                                input='{"command":"git status"}', text=True, capture_output=True)
         assert result.returncode == 0, result.stderr
-        assert 'fixture-security-phase=cursor' in result.stdout
-        for name in ('gate/repo-python.sh', 'gate/repo-hooks.py'):
-            helper = linked / name
-            original = helper.read_bytes()
-            helper.write_bytes(b'not valid shell or Python source\n')
-            result = cursor(linked)
-            assert result.returncode != 0
-            assert 'Trust implementation changed' in result.stderr
-            assert 'fixture-security-phase=cursor' not in result.stdout
-            helper.write_bytes(original)
-        self.git('config', '--local', 'core.hooksPath', '.git-hooks')
-        assert cursor(linked).returncode != 0
-
-    def test_unreviewed_library_is_not_executed_or_installed(self):
-        lib = self.root / 'gate/gate-lib.sh'
-        marker = self.scratch / 'untrusted-executed'
-        lib.write_text('touch "' + str(marker) + '"\n' + lib.read_text())
-        before = self.git('config', '--get', 'core.hooksPath').stdout
-        assert self.dispatch().returncode != 0
-        assert self.tool('install', installed=True).returncode != 0
-        assert not (marker.exists())
-        assert before == self.git('config', '--get', 'core.hooksPath').stdout
-
-    def commit(self, subject):
-        tree = self.git('rev-parse', 'HEAD^{tree}').stdout.strip()
-        return self.git('commit-tree', tree, '-p', 'HEAD', '-m', subject).stdout.strip()
-
-    def test_unreviewed_scanner_is_not_executed(self):
-        marker = self.scratch / 'unreviewed-scanner-ran'
-        (self.root / 'gate/security-scan.py').write_text(
-            'from pathlib import Path\nPath(' + repr(str(marker)) + ').touch()\n')
-        assert self.dispatch().returncode != 0
-        assert not marker.exists()
-
-    def test_exact_bundle_approval_can_be_revoked(self):
-        hook = self.root / '.git-hooks/pre-commit'
-        hook.write_text(hook.read_text() + '\necho reviewed-change\n')
-        digest = self.tool('digest', installed=True, check=True).stdout.strip()
-        self.tool('approve', '--digest', digest, installed=True, check=True)
-        assert self.dispatch().returncode == 0
-        self.git('config', '--local', '--unset-all', 'repo.trustedGateBundle')
-        assert self.dispatch().returncode != 0
-
-    def test_origin_and_symlink_changes_refuse_valid_bundle(self):
-        assert self.dispatch().returncode == 0
-        self.git('remote', 'set-url', 'origin', 'https://github.com/foreign/fixture.git')
-        assert self.dispatch().returncode != 0
-        slug = json.loads((self.root / 'config/agents/repository.json').read_text())['repo']
-        self.git('remote', 'set-url', 'origin', 'https://github.com/' + slug + '.git')
-        assert self.dispatch().returncode == 0
-        hook = self.root / '.git-hooks/pre-commit'
-        outside = self.scratch / 'outside-hook'
-        outside.write_bytes(hook.read_bytes())
-        outside.chmod(0o755)
-        hook.unlink()
-        hook.symlink_to(outside)
-        assert self.dispatch().returncode != 0
+        assert result.stdout == f'fixture-security-phase=cursor root={linked}\n'
 
     def test_actual_commits_scan_both_temporary_index_forms(self, subtests):
         for options in [('-a',), ('--', 'content.txt')]:
@@ -252,291 +192,6 @@ fi
         result = self.git('commit', '-m', 'safe commit', check=False)
         assert result.returncode == 0, result.stdout + result.stderr
         assert self.staged_policy.read_text() == self.gate_policy()
-
-    def old_layout_fixture(self, frozen, manifest_path, *, restore=True):
-        """Install a frozen real helper from the scripts/ layout it expects, then (by default)
-        return the working tree to the current candidate. Its own FILES lay out the tree."""
-        old = load_module(SOURCE / 'tests/fixtures' / frozen)
-        manifest = self.root / 'config/agents/repository.json'
-        current_manifest = manifest.read_bytes()
-        slug = json.loads(current_manifest)['repo']
-        dispatcher = self.root / 'gate/hooks/pre-commit'
-        current_dispatcher = dispatcher.read_bytes()
-        call = '"$base/gate/repo-python.sh" "$base/gate/repo-hooks.py"'
-        assert current_dispatcher.decode().count(call) == 1
-        dispatcher.write_text(current_dispatcher.decode().replace(call, call.replace('gate/', 'scripts/')))
-        moved = [rel for rel in old.FILES if rel.startswith('scripts/')]
-        for rel in moved:
-            target = self.root / rel
-            target.parent.mkdir(exist_ok=True)
-            shutil.copy2(self.root / rel.replace('scripts/', 'gate/', 1), target)
-        (self.root / 'scripts/repo-hooks.py').write_bytes((SOURCE / 'tests/fixtures' / frozen).read_bytes())
-        if manifest_path != 'config/agents/repository.json':
-            manifest.unlink()
-        (self.root / manifest_path).write_text(json.dumps({'version': 1, 'repo': slug, 'files': old.FILES}))
-        self.git('add', '-A')
-        self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'reviewed old layout')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
-        self.tool('install', script='scripts/repo-hooks.py', check=True)
-        self.hooks = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip())
-        self.installed = self.hooks.parent / 'scripts/repo-hooks.py'
-        if not restore:
-            return None
-        for rel in moved:
-            (self.root / rel).unlink()
-        (self.root / manifest_path).unlink(missing_ok=True)
-        manifest.write_bytes(current_manifest)
-        dispatcher.write_bytes(current_dispatcher)
-        return self.tool('digest', check=True).stdout.strip()
-
-    def legacy_upgrade_fixture(self):
-        """Install the frozen real pre-relocation helper (root manifest, no scanner)."""
-        return self.old_layout_fixture('repo-hooks-legacy.py', '.repo-independent.json')
-
-    def scripts_layout_fixture(self, **options):
-        """Install the frozen real helper from before the gate/ move (scripts/ trust files)."""
-        return self.old_layout_fixture('repo-hooks-scripts-layout.py', 'config/agents/repository.json', **options)
-
-    def test_scripts_layout_installation_upgrades_by_exact_reviewed_approval(self):
-        digest = self.scripts_layout_fixture()
-        old_version = self.hooks.parent
-        assert sorted(path.name for path in self.hooks.iterdir()) == ['pre-commit', 'pre-push']
-        # The new code accepts the installed old snapshot and reports it stale.
-        result = self.tool('verify')
-        assert result.returncode != 0
-        assert 'Installed bundle is stale' in result.stderr
-        # Until the upgrade, the old dispatcher and the installed old helper's approve cannot read the
-        # new manifest, new dispatch refuses the old snapshot, and nothing installs unapproved.
-        result = self.dispatch()
-        assert result.returncode != 0
-        assert 'Unknown manifest' in result.stderr
-        result = self.tool('approve', '--digest', digest, installed=True)
-        assert result.returncode != 0
-        assert 'Unknown manifest' in result.stderr
-        result = self.tool('dispatch')
-        assert result.returncode != 0
-        assert 'Trust implementation changed' in result.stderr
-        result = self.tool('install')
-        assert result.returncode != 0
-        assert 'not reviewed origin/main' in result.stderr
-        assert 'Installed format is current' in self.tool('approve-upgrade', '--digest', digest).stderr
-        assert self.git('config', '--get', 'core.hooksPath').stdout.strip() == str(old_version / 'hooks')
-        self.tool('approve', '--digest', digest, check=True)
-        self.tool('install', check=True)
-        self.tool('verify', check=True)
-        self.hooks = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip())
-        assert self.hooks.parent.name == digest
-        assert sorted(path.name for path in self.hooks.iterdir()) == ['pre-commit', 'pre-push']
-        result = self.dispatch()
-        assert result.returncode == 0, result.stderr
-        assert 'fixture-root=' + str(self.root) in result.stdout
-
-    def test_old_layout_tree_and_origin_main_are_never_trusted(self):
-        self.scripts_layout_fixture(restore=False)
-        before = (self.root / '.git/config').read_bytes()
-        for command in (('digest',), ('approve', '--digest', '0' * 64), ('install',)):
-            result = self.tool(*command)
-            assert result.returncode != 0, command
-            assert 'Unknown manifest' in result.stderr, command
-        candidate = load_module(self.root / 'gate/repo-hooks.py')
-        root, _, slug = candidate.context(self.root)
-        with pytest.raises(ValueError, match='Unknown manifest'):
-            candidate.bundle(root, slug, self.git('rev-parse', 'refs/remotes/origin/main').stdout.strip())
-        assert (self.root / '.git/config').read_bytes() == before
-
-    def test_protected_move_installs_over_scripts_layout_snapshot_without_approval(self):
-        self.scripts_layout_fixture()
-        self.git('add', '-A')
-        self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'reviewed gate move')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
-        self.tool('install', check=True)
-        self.tool('verify', check=True)
-        self.hooks = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip())
-        result = self.dispatch()
-        assert result.returncode == 0, result.stderr
-        assert 'fixture-root=' + str(self.root) in result.stdout
-        assert self.git('config', '--get-all', 'repo.trustedGateBundle', check=False).returncode != 0
-
-    def test_tampered_scripts_layout_snapshot_is_refused(self, subtests):
-        digest = self.scripts_layout_fixture()
-        version = self.hooks.parent
-        for rel, refusal in (('gate/gate-lib.sh', 'Installed hook snapshot is corrupt'),
-                             ('hooks/pre-commit', 'Installed dispatcher differs from its verified snapshot')):
-            with subtests.test(path=rel):
-                path = version / rel
-                original = path.read_bytes()
-                path.write_bytes(original + b'\n# tamper\n')
-                try:
-                    for command in (('verify',), ('approve', '--digest', digest)):
-                        result = self.tool(*command)
-                        assert result.returncode != 0, command
-                        assert refusal in result.stderr, command
-                finally:
-                    path.write_bytes(original)
-        assert self.git('config', '--get-all', 'repo.trustedGateBundle', check=False).returncode != 0
-        # Restored bytes are the valid old snapshot again: stale, not refused.
-        assert 'Installed bundle is stale' in self.tool('verify').stderr
-
-    def test_actual_legacy_installation_upgrades_by_exact_reviewed_approval(self):
-        digest = self.legacy_upgrade_fixture()
-        assert self.tool('approve', '--digest', digest).returncode != 0
-        assert self.tool('install').returncode != 0
-        assert self.tool('approve-upgrade', '--digest', '0' * 64).returncode != 0
-        self.tool('approve-upgrade', '--digest', digest, check=True)
-        self.tool('approve-upgrade', '--digest', digest, check=True)
-        values = self.git('config', '--get-all', 'repo.trustedGateBundle').stdout.splitlines()
-        assert values.count(digest) == 1
-        self.tool('install', check=True)
-        self.tool('verify', check=True)
-        self.tool('approve-upgrade', '--digest', digest, check=True)
-        self.hooks = Path(self.git('config', '--get', 'core.hooksPath').stdout.strip())
-        assert self.dispatch().returncode == 0
-
-    def test_upgrade_reauthorizes_old_snapshot_and_preserves_failed_approval(self):
-        digest = self.legacy_upgrade_fixture()
-        self.git('update-ref', '-d', 'refs/remotes/origin/main')
-        result = self.tool('approve-upgrade', '--digest', digest)
-        assert result.returncode != 0
-        assert 'Legacy installed bundle is not' in result.stderr
-        assert self.git('config', '--get-all', 'repo.trustedGateBundle', check=False).returncode != 0
-        old_digest = self.hooks.parent.name
-        self.git('config', '--local', '--add', 'repo.trustedGateBundle', old_digest)
-        self.tool('approve-upgrade', '--digest', digest, check=True)
-        self.tool('install', check=True)
-
-    def test_upgrade_refuses_snapshot_metadata_dispatcher_and_bundle_tamper(self, subtests):
-        digest = self.legacy_upgrade_fixture()
-        version = self.hooks.parent
-        for rel in ('installation.json', 'hooks/pre-commit', 'gate/gate-lib.sh'):
-            with subtests.test(path=rel):
-                path = version / rel
-                original = path.read_bytes()
-                path.write_bytes(original + b'\n# tamper\n')
-                assert self.tool('approve-upgrade', '--digest', digest).returncode != 0
-                path.write_bytes(original)
-        self.git('remote', 'set-url', 'origin', 'https://github.com/other/fixture.git')
-        assert self.tool('approve-upgrade', '--digest', digest).returncode != 0
-
-    def test_legacy_upgrade_refuses_unsafe_modes_without_changing_trust(self, subtests):
-        digest = self.legacy_upgrade_fixture()
-        version = self.hooks.parent
-        self.git('config', '--local', '--add', 'repo.trustedGateBundle', version.name)
-        config = self.root / '.git/config'
-        before_config = config.read_bytes()
-        before_approvals = self.git('config', '--get-all', 'repo.trustedGateBundle').stdout
-        before_hooks = self.git('config', '--get', 'core.hooksPath').stdout
-        cases = (('.repo-independent.json', 0o755),
-                 ('installation.json', 0o666),
-                 ('hooks/pre-commit', 0o744))
-        for rel, unsafe_mode in cases:
-            with subtests.test(path=rel, mode=oct(unsafe_mode)):
-                path = version / rel
-                original_mode = stat.S_IMODE(path.stat().st_mode)
-                original_bytes = path.read_bytes()
-                try:
-                    path.chmod(unsafe_mode)
-                    result = self.tool('approve-upgrade', '--digest', digest)
-                    assert result.returncode != 0, result.stdout + result.stderr
-                    assert config.read_bytes() == before_config
-                    assert self.git('config', '--get-all', 'repo.trustedGateBundle').stdout == before_approvals
-                    assert self.git('config', '--get', 'core.hooksPath').stdout == before_hooks
-                    assert path.read_bytes() == original_bytes
-                finally:
-                    path.chmod(original_mode)
-        # Each independent mode mutation is restored; the valid snapshot still upgrades.
-        self.tool('approve-upgrade', '--digest', digest, check=True)
-        self.tool('install', check=True)
-        self.tool('verify', check=True)
-
-    def test_existing_destination_with_extra_hook_is_refused_before_reconfiguration(self):
-        digest = self.legacy_upgrade_fixture()
-        self.tool('approve-upgrade', '--digest', digest, check=True)
-        before = self.git('config', '--get', 'core.hooksPath').stdout
-        candidate = load_module(self.root / 'gate/repo-hooks.py')
-        _, common, slug = candidate.context(self.root)
-        actual_digest, payload = candidate.bundle(self.root, slug)
-        assert actual_digest == digest
-        destination = candidate.snapshot(common / 'repo-hooks/versions', digest, payload, slug)
-        extra = destination / 'hooks/post-checkout'
-        extra.write_text('#!/bin/sh\ntouch "' + str(self.root / 'unreviewed-hook-ran') + '"\n')
-        extra.chmod(0o755)
-        result = self.tool('install')
-        assert result.returncode != 0
-        assert 'Unexpected hook' in result.stderr
-        assert self.git('config', '--get', 'core.hooksPath').stdout == before
-        self.git('checkout', '-q', '--detach', 'HEAD')
-        assert not ((self.root / 'unreviewed-hook-ran').exists())
-
-    def test_current_layout_refuses_old_missing_and_symlinked_manifest_owners(self):
-        marker = self.root / 'config/agents/repository.json'
-        original = marker.read_bytes()
-        marker.unlink()
-        result = self.tool('digest')
-        assert result.returncode != 0
-        assert 'Missing config/agents/repository.json' in result.stderr
-        marker.write_bytes(original)
-        retired = self.root / '.repo-independent.json'
-        retired.symlink_to('missing')
-        assert self.tool('digest').returncode != 0
-        retired.unlink()
-        marker.unlink(); marker.symlink_to(self.root / 'outside-manifest')
-        assert self.tool('digest').returncode != 0
-
-    def test_protected_new_source_installs_over_old_snapshot_without_approval(self):
-        self.legacy_upgrade_fixture()
-        self.git('add', '-A')
-        self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'reviewed new format')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
-        self.tool('install', check=True)
-        self.tool('verify', check=True)
-        assert self.git('config', '--get-all', 'repo.trustedGateBundle', check=False).returncode != 0
-
-    def test_install_metadata_is_private_under_each_supported_umask(self, subtests):
-        hook = self.root / '.git-hooks/pre-commit'
-        for mask in (0o000, 0o022, 0o077):
-            with subtests.test(umask=oct(mask)):
-                hook.write_text(hook.read_text() + '\n# fresh snapshot for umask ' + oct(mask) + '\n')
-                digest = self.tool('digest', check=True).stdout.strip()
-                self.git('config', '--local', '--add', 'repo.trustedGateBundle', digest)
-                for _ in range(2):
-                    result = subprocess.run([sys.executable, '-I', str(self.root / 'gate/repo-hooks.py'),
-                                             'install', '--root', str(self.root)], cwd=self.root,
-                                            env=self.env, capture_output=True, text=True, umask=mask)
-                    assert result.returncode == 0, result.stdout + result.stderr
-                    self.tool('verify', check=True)
-                configured = subprocess.check_output(['git', '-C', str(self.root), 'config', '--local',
-                                                      '--get', 'core.hooksPath'], env=self.env, text=True).strip()
-                metadata = Path(configured).parent / 'installation.json'
-                assert stat.S_IMODE(metadata.stat().st_mode) == 0o600
-
-    def test_install_rejects_invalid_fresh_snapshot_before_registration(self, subtests):
-        current = load_module(self.root / 'gate/repo-hooks.py')
-        root, common, slug = current.context(self.root)
-        original_snapshot = current.snapshot
-        hook = self.root / '.git-hooks/pre-commit'
-        for failure in ('unsafe-mode', 'malformed-json'):
-            with subtests.test(failure=failure):
-                hook.write_text(hook.read_text() + '\n# new snapshot failure ' + failure + '\n')
-                digest, payload = current.bundle(root, slug)
-                self.git('config', '--local', '--add', 'repo.trustedGateBundle', digest)
-                config = common / 'config'
-                before = config.read_bytes()
-
-                def corrupt_publication(parent, selected_digest, selected_payload, selected_slug):
-                    version = original_snapshot(parent, selected_digest, selected_payload, selected_slug)
-                    metadata = version / 'installation.json'
-                    if failure == 'unsafe-mode':
-                        metadata.chmod(0o666)
-                    else:
-                        metadata.write_text('{invalid-json')
-                    return version
-
-                with patch.object(current, 'snapshot', side_effect=corrupt_publication):
-                    with pytest.raises(ValueError):
-                        current.install(root, common, slug, digest, payload)
-                assert config.read_bytes() == before
-
-
 
 
 class TestPublicMiseBootstrap:
@@ -699,8 +354,8 @@ class TestPinnedToolsSetup:
                         for platform in platforms))
         (root / '.mise.toml').write_text(toml)
         (root / 'mise.lock').write_text(lock)
-        hooks_log = tmp / 'repo-python.log'
-        (root / 'gate' / 'repo-python.sh').write_text(f'#!/usr/bin/env bash\necho "$*" >> "{hooks_log}"\n')
+        repo_python_log = tmp / 'repo-python.log'
+        (root / 'gate' / 'repo-python.sh').write_text(f'#!/usr/bin/env bash\necho "$*" >> "{repo_python_log}"\n')
         # mise's data directory, whose name holds a space, so every refusal that names an install path is
         # checked escaped. The pinned uv's install directory, as mise bin-paths reports it, lies under it.
         data = tmp / 'mise data'
@@ -726,7 +381,7 @@ class TestPinnedToolsSetup:
                    FIXTURE_MISE_LOG=str(tmp / 'mise.jsonl'), FIXTURE_UV_DIR=str(installed))
         subprocess.run(['git', 'init', '-q', str(root)], env=env, check=True)
         return dict(root=root, env=env, env_file=env_file, data=data, installed=installed, toml=toml, lock=lock,
-                    hooks_log=hooks_log, mise_log=tmp / 'mise.jsonl',
+                    repo_python_log=repo_python_log, mise_log=tmp / 'mise.jsonl',
                     command=[_bash(), str(root / 'gate' / 'setup-agent-environment.sh')])
 
     def test_setup_records_pinned_tools_and_prints_one_path_line(self, tmp_path):
@@ -747,8 +402,31 @@ class TestPinnedToolsSetup:
         calls = [json.loads(line) for line in f['mise_log'].read_text().splitlines()]
         assert [call for call in calls if call != ['--version']] == [
             ['trust', str(root / '.mise.toml')], ['install', '--locked'], ['bin-paths', 'uv']] * 2
-        # Hooks are installed before any mise call and verified after the install.
-        assert [line.split()[1] for line in f['hooks_log'].read_text().splitlines()] == ['install', 'verify'] * 2
+        # Git runs each checkout's own .git-hooks, straight from its working tree.
+        hooks = subprocess.run(['git', '-C', str(root), 'config', '--local', '--get', 'core.hooksPath'],
+                               env=f['env'], text=True, capture_output=True, check=True)
+        assert hooks.stdout == '.git-hooks\n'
+
+    def test_setup_points_worktree_scoped_hooks_paths_at_their_own_hooks(self, tmp_path):
+        tmp = tmp_path.resolve()
+        f = self.fixture(tmp, ('linux-x64', 'linux-arm64', 'macos-arm64'))
+        root, env = f['root'], f['env']
+
+        def git(*args, cwd=root):
+            return subprocess.run(['git', '-C', str(cwd), '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid',
+                                   *args], env=env, text=True, capture_output=True, check=True).stdout
+        git('-c', 'core.hooksPath=/dev/null', 'commit', '-q', '--allow-empty', '-m', 'base')
+        git('config', 'extensions.worktreeConfig', 'true')
+        linked, gone = tmp / 'linked', tmp / 'gone'
+        git('worktree', 'add', '-q', '--detach', str(linked))
+        git('worktree', 'add', '-q', '--detach', str(gone))
+        # Claude desktop writes the primary's value, made absolute, into a linked worktree's config.worktree.
+        git('config', '--worktree', 'core.hooksPath', str(root / '.git-hooks'), cwd=linked)
+        shutil.rmtree(gone)
+        result = subprocess.run(f['command'], env=env, text=True, capture_output=True)
+        assert result.returncode == 0, result.stderr
+        assert git('config', '--show-scope', '--get', 'core.hooksPath', cwd=linked) == 'worktree\t.git-hooks\n'
+        assert git('config', '--show-scope', '--get', 'core.hooksPath') == 'local\t.git-hooks\n'
 
     def test_setup_refuses_to_record_no_pinned_tools(self, tmp_path):
         # No tool in mise.lock has a build for this platform: nothing would go first on PATH.
@@ -1065,7 +743,7 @@ class TestPinnedToolsSetup:
             assert message in result.stderr, (entry, result.stderr)
             assert 'command not found' not in result.stderr, (entry, result.stderr)
         assert not log.exists()
-        assert not f['hooks_log'].exists()
+        assert not f['repo_python_log'].exists()
         assert not f['mise_log'].exists()
 
 
