@@ -1,3 +1,4 @@
+import { readRegistrationCause } from "../components/recipes/recipe-registration-report.mjs";
 import {
 	ERROR_CATEGORIES,
 	ERROR_REPORT_ORIGIN,
@@ -92,7 +93,6 @@ export function createClientErrorHandler({
 			!value ||
 			typeof value !== "object" ||
 			Array.isArray(value) ||
-			Object.keys(value).length !== 2 ||
 			!Object.hasOwn(value, "category") ||
 			!Object.hasOwn(value, "page") ||
 			typeof value.category !== "string" ||
@@ -101,12 +101,18 @@ export function createClientErrorHandler({
 			!paths.has(value.page)
 		)
 			return response(400);
+		// Legacy registration reports carry no browser cause. Acknowledge them
+		// without a log so an older page cannot keep the error alarm flapping.
+		const cause = readRegistrationCause(value);
+		if (cause === "invalid") return response(400);
+		if (cause === "legacy") return response(204);
 		const { level, message } = ACCEPTED_REPORTS[value.category];
 		const report = {
 			level,
 			category: value.category,
 			page: value.page,
 			message,
+			...(cause ? { causeName: cause.name, causeMessage: cause.message } : {}),
 		};
 		const admission = await admit(report);
 		if (admission === "limited") return response(429, { "Retry-After": "60" });
@@ -123,6 +129,12 @@ export function createClientErrorHandler({
 					category: report.category,
 					page: report.page,
 					message: report.message,
+					...(report.causeName
+						? {
+								causeName: report.causeName,
+								causeMessage: report.causeMessage,
+							}
+						: {}),
 					// Name, code and HTTP status identify the failure without its message,
 					// which can carry provider detail.
 					error: name ?? "Unknown error",

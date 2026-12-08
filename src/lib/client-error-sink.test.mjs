@@ -32,6 +32,36 @@ it("writes the structured error shape shared-infra's enricher and metric filter 
 	});
 });
 
+it("includes a classified registration cause in the log line the enricher reads", () => {
+	assert.deepEqual(
+		JSON.parse(
+			clientErrorLogLine({
+				level: "error",
+				category: "recipe-update-registration",
+				page: "/recipes/meals/",
+				message: "Recipe offline registration failed.",
+				causeName: "TypeError",
+				causeMessage: "Service worker script returned HTTP 404.",
+			}),
+		),
+		{
+			level: "error",
+			message: "Client error reported on /recipes/meals/",
+			context: {
+				category: "recipe-update-registration",
+				page: "/recipes/meals/",
+				causeName: "TypeError",
+				causeMessage: "Service worker script returned HTTP 404.",
+			},
+			error: {
+				name: "recipe-update-registration",
+				message:
+					"Recipe offline registration failed. TypeError: Service worker script returned HTTP 404.",
+			},
+		},
+	);
+});
+
 it("writes the forwarding probe as an info line the error metric filter cannot count", () => {
 	// The stack's metric filter is { $.level = "error" } (tests/unit/client-errors-stack.test.mjs).
 	assert.deepEqual(

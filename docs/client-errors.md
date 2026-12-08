@@ -27,6 +27,29 @@ only from the build's route manifest, so error messages, stacks, query strings,
 user input, IP addresses and identifiers never reach CloudWatch. Never widen this
 boundary to carry an `Error`, its message or anything a visitor typed.
 
+Recipe registration is classified in the browser before that boundary, and
+only after `register()` rejects, so the check is not part of recipe startup.
+`classifyRegistrationFailure` does not report a refusal the browser raises
+because the device is offline, service workers are denied or unsupported, the
+document is prerendered or unloading, storage is full, or the visitor is a
+known crawler. The page still shows the offline status. Registration waits
+until a prerendered document is activated, so that case does not call
+`register()` at all. A failure that means the worker itself is broken (an HTTP
+status, a redirect, a MIME type, evaluation, TLS, or a scope other than
+`/recipes/`) is posted as `causeName` (the DOMException name) and `causeCode`
+(a short code this repository owns). The receiver expands that code to
+`causeMessage`, including the HTTP status or MIME type when the browser
+reported one, and rejects any other extra field or sentence. An unrecognized
+failure is reported with its name and the fixed sentence "Unrecognized service
+worker registration failure." A previously installed page that still sends
+`recipe-update-registration` alone is acknowledged and not written, so those
+opaque reports no longer page the alarm. A recorded registration error looks
+like this:
+
+```json
+{"level":"error","message":"Client error reported on /recipes/","context":{"category":"recipe-update-registration","page":"/recipes/","causeName":"TypeError","causeMessage":"Service worker script returned HTTP 404."},"error":{"name":"recipe-update-registration","message":"Recipe offline registration failed. TypeError: Service worker script returned HTTP 404."}}
+```
+
 ## Receiver behavior
 
 `api/client-error.mjs` validates the report, then writes one structured line. An

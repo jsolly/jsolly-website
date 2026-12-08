@@ -361,11 +361,21 @@ if (status) {
 			render();
 		});
 	render();
-	if (!import.meta.env.DEV && "serviceWorker" in navigator)
+	// Classification loads only after register() rejects, so startup does not
+	// carry it. A prerendered document is not fully active; wait for activation
+	// instead of calling register() and reporting InvalidStateError.
+	const startRegistration = () =>
 		void register().catch((error) => {
 			state.failed = true;
-			void reportError("recipe-update-registration");
+			void reportError("recipe-update-registration", error);
 			console.error("Recipe service worker registration failed:", error);
 			render();
 		});
+	if (!import.meta.env.DEV && "serviceWorker" in navigator) {
+		if (document.prerendering)
+			document.addEventListener("prerenderingchange", startRegistration, {
+				once: true,
+			});
+		else startRegistration();
+	}
 }

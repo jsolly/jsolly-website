@@ -54,7 +54,9 @@ beforeEach(() => {
 });
 
 it("the API forwards each browser category to the configured CloudWatch destination", async () => {
-	const categories = Object.entries(ERROR_CATEGORIES);
+	const categories = Object.entries(ERROR_CATEGORIES).filter(
+		([category]) => category !== "recipe-update-registration",
+	);
 	const responses = await Promise.all(
 		categories.map(([category]) =>
 			api.fetch(request({ category, page: PAGE })),
@@ -89,6 +91,52 @@ it("the API forwards each browser category to the configured CloudWatch destinat
 		assert.ok(options.abortSignal instanceof AbortSignal);
 		assert.equal(options.abortSignal.aborted, false);
 	}
+	assert.equal(failedForward.mock.calls.length, 0);
+});
+
+it("the API records a classified registration failure and drops an opaque one", async () => {
+	const legacy = await api.fetch(
+		request({ category: "recipe-update-registration", page: PAGE }),
+	);
+	assert.equal(legacy.status, 204);
+	assert.equal(send.mock.calls.length, 0);
+	const recorded = await api.fetch(
+		request({
+			category: "recipe-update-registration",
+			page: PAGE,
+			causeName: "TypeError",
+			causeCode: "evaluation",
+		}),
+	);
+	assert.equal(recorded.status, 204);
+	assert.equal(send.mock.calls.length, 1);
+	const [command] = send.mock.calls[0];
+	assert.deepEqual(JSON.parse(command.input.logEvents[0].message), {
+		level: "error",
+		message: `Client error reported on ${PAGE}`,
+		context: {
+			category: "recipe-update-registration",
+			page: PAGE,
+			causeName: "TypeError",
+			causeMessage: "Service worker script evaluation failed.",
+		},
+		error: {
+			name: "recipe-update-registration",
+			message:
+				"Recipe offline registration failed. TypeError: Service worker script evaluation failed.",
+		},
+	});
+	send.mockClear();
+	const rejected = await api.fetch(
+		request({
+			category: "recipe-update-registration",
+			page: PAGE,
+			causeName: "TypeError",
+			causeCode: "private diagnostic exception text",
+		}),
+	);
+	assert.equal(rejected.status, 400);
+	assert.equal(send.mock.calls.length, 0);
 	assert.equal(failedForward.mock.calls.length, 0);
 });
 

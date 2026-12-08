@@ -179,7 +179,16 @@ for (const phase of phases) {
 						typeof report.category === "string" &&
 						report.category.startsWith("recipe-update"),
 				),
-				[{ category, page: "/recipes/" }],
+				[
+					phase === "registration"
+						? {
+								category,
+								page: "/recipes/",
+								causeName: "Error",
+								causeCode: "unrecognized",
+							}
+						: { category, page: "/recipes/" },
+				],
 			);
 			assert.ok(!JSON.stringify(reports).includes(PRIVATE_DETAIL));
 		} finally {

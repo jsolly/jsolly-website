@@ -2,10 +2,10 @@ let reporter;
 let failureReported = false;
 
 /** Load the transport only when an error occurs; healthy visits send nothing. */
-export async function reportError(category) {
+export async function reportError(category, cause) {
 	try {
 		reporter ??= import("./report-error-client.mjs");
-		return (await reporter).reportError(category);
+		return (await reporter).reportError(category, cause);
 	} catch {
 		if (!failureReported) {
 			failureReported = true;

@@ -1,5 +1,7 @@
 // A fixed vocabulary shared by the browser and receiver. Never pass an Error,
 // its message, a query string, or user-entered text to this reporting boundary.
+// recipe-update-registration may also carry a classified cause name and a
+// canonical cause message from recipe-registration-report.mjs.
 export const ERROR_CATEGORIES = Object.freeze({
 	"client-runtime": "A client script failed.",
 	"client-async": "A client operation failed asynchronously.",

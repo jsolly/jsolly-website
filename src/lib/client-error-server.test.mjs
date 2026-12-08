@@ -66,7 +66,6 @@ it("answers 502 and logs the validated report with the error's name and status b
 
 it("records each fixed recipe-update phase with only its fixed text and published path", async () => {
 	const cases = [
-		["recipe-update-registration", "Recipe offline registration failed."],
 		["recipe-update-download", "A recipe app download failed."],
 		["recipe-update-version", "A recipe worker version could not be verified."],
 		["recipe-update-check", "A recipe app update check failed."],
@@ -89,6 +88,105 @@ it("records each fixed recipe-update phase with only its fixed text and publishe
 			assert.deepEqual(failures, []);
 		}),
 	);
+});
+
+it("drops an opaque recipe registration report without writing or consuming admission", async () => {
+	let checks = 0;
+	const { handle, logs, failures } = fixture({
+		admit: () => {
+			checks += 1;
+			return Promise.resolve("allow");
+		},
+	});
+	const response = await handle(
+		request(
+			JSON.stringify({
+				category: "recipe-update-registration",
+				page: REPORT.page,
+			}),
+		),
+	);
+	assert.equal(response.status, 204);
+	assert.equal(await response.text(), "");
+	assert.deepEqual(logs, []);
+	assert.deepEqual(failures, []);
+	assert.equal(checks, 0);
+});
+
+it("records a classified recipe registration failure with its cause and no visitor text", async () => {
+	const { handle, logs } = fixture();
+	const response = await handle(
+		request(
+			JSON.stringify({
+				category: "recipe-update-registration",
+				page: REPORT.page,
+				causeName: "TypeError",
+				causeCode: "http:404",
+			}),
+		),
+	);
+	assert.equal(response.status, 204);
+	assert.deepEqual(logs, [
+		{
+			level: "error",
+			category: "recipe-update-registration",
+			page: REPORT.page,
+			message: "Recipe offline registration failed.",
+			causeName: "TypeError",
+			causeMessage: "Service worker script returned HTTP 404.",
+		},
+	]);
+});
+
+it("rejects a registration report whose cause is not a canonical sentence", async () => {
+	const { handle, logs, failures } = fixture();
+	const response = await handle(
+		request(
+			JSON.stringify({
+				category: "recipe-update-registration",
+				page: REPORT.page,
+				causeName: "TypeError",
+				causeCode: "private diagnostic exception text",
+			}),
+		),
+	);
+	assert.equal(response.status, 400);
+	assert.deepEqual(logs, []);
+	assert.deepEqual(failures, []);
+	assert.equal(await response.text(), "");
+});
+
+it("logs a failed registration forward with the validated cause and not the provider message", async () => {
+	const failure = new Error("secret credential detail");
+	failure.name = "AccessDeniedException";
+	failure.$metadata = { httpStatusCode: 400 };
+	const { handle, failures } = fixture({
+		record: () => Promise.reject(failure),
+	});
+	const response = await handle(
+		request(
+			JSON.stringify({
+				category: "recipe-update-registration",
+				page: REPORT.page,
+				causeName: "TypeError",
+				causeCode: "evaluation",
+			}),
+		),
+	);
+	assert.equal(response.status, 502);
+	assert.deepEqual(failures.map(JSON.parse), [
+		{
+			event: "client-error-forward-failed",
+			category: "recipe-update-registration",
+			page: REPORT.page,
+			message: "Recipe offline registration failed.",
+			causeName: "TypeError",
+			causeMessage: "Service worker script evaluation failed.",
+			error: "AccessDeniedException",
+			status: 400,
+		},
+	]);
+	assert.doesNotMatch(failures.join(""), CREDENTIAL_DETAIL);
 });
 
 it("logs a transport failure's code, since its name alone is the generic Error", async () => {
