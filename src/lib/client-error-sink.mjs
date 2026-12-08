@@ -21,16 +21,31 @@ const FORWARD_DEADLINE_MS = 8000;
  * One structured line. An error report takes the shape shared-infra's enricher
  * reads, `message` plus top-level `error: { name, message }`; the forwarding
  * probe is an info line the `{ $.level = "error" }` metric filter never counts.
- * Only validated fields (a fixed category, its fixed text and a published route)
- * reach it.
+ * Only validated fields reach it: a fixed category, its fixed text, a published
+ * route, and, for a classified recipe registration failure, that failure's
+ * cause name and canonical cause message.
  */
-export function clientErrorLogLine({ level, category, page, message }) {
+export function clientErrorLogLine({
+	level,
+	category,
+	page,
+	message,
+	causeName,
+	causeMessage,
+}) {
 	if (level === "error")
 		return JSON.stringify({
 			level,
 			message: `Client error reported on ${page}`,
-			context: { category, page },
-			error: { name: category, message },
+			context: causeName
+				? { category, page, causeName, causeMessage }
+				: { category, page },
+			error: {
+				name: category,
+				message: causeName
+					? `${message} ${causeName}: ${causeMessage}`
+					: message,
+			},
 		});
 	if (level === "info")
 		return JSON.stringify({ level, message, context: { category, page } });

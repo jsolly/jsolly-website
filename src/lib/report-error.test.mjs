@@ -142,6 +142,37 @@ it("does not send unknown categories or requests from local and Preview builds",
 	assert.deepEqual(calls, []);
 });
 
+it("sends a classified registration cause and drops an unacceptable one", async () => {
+	const calls = [];
+	const report = createErrorReporter({
+		location: () => new URL("https://www.jsolly.com/recipes/meals/"),
+		fetcher: (_url, options) => {
+			calls.push(JSON.parse(options.body));
+			return Promise.resolve(new Response(null, { status: 204 }));
+		},
+	});
+	const http = new Error(
+		"Failed to register a ServiceWorker for scope ('https://www.jsolly.com/recipes/') with script ('https://www.jsolly.com/recipes/service-worker.js'): A bad HTTP response code (404) was received when fetching the script.",
+	);
+	http.name = "TypeError";
+	const denied = new Error(
+		"Failed to register a ServiceWorker: The user denied permission to use Service Worker.",
+	);
+	denied.name = "SecurityError";
+	await report("recipe-update-registration", denied);
+	await report("recipe-update-registration", http);
+	await report("recipe-print", http);
+	assert.deepEqual(calls, [
+		{
+			category: "recipe-update-registration",
+			page: "/recipes/meals/",
+			causeName: "TypeError",
+			causeCode: "http:404",
+		},
+	]);
+	assert.equal(JSON.stringify(calls).includes("https://"), false);
+});
+
 it("a page load never emits the production smoke's forwarding probe", async () => {
 	const calls = [];
 	await createErrorReporter({

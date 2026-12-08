@@ -1,3 +1,7 @@
+import {
+	classifyRegistrationFailure,
+	registrationCauseMessage,
+} from "../components/recipes/recipe-registration-report.mjs";
 import { ERROR_CATEGORIES, ERROR_REPORT_ORIGIN } from "./error-categories.mjs";
 
 /** At most three attempts per page load, with one for all recipe-update phases. */
@@ -7,7 +11,7 @@ export function createErrorReporter({
 } = {}) {
 	const sent = new Set();
 	let failureReported = false;
-	return async (category) => {
+	return async (category, cause) => {
 		try {
 			if (!Object.hasOwn(ERROR_CATEGORIES, category)) return;
 			const key = category.startsWith("recipe-update-")
@@ -23,11 +27,31 @@ export function createErrorReporter({
 				sent.size >= 3
 			)
 				return;
+			// Registration details are classified here, after the failure, and only
+			// a code is posted. Anything else passed as a second argument is dropped.
+			let registration;
+			if (category === "recipe-update-registration" && cause !== undefined) {
+				const outcome = classifyRegistrationFailure(cause, {
+					online: globalThis.navigator?.onLine,
+					userAgent: globalThis.navigator?.userAgent ?? "",
+				});
+				if (
+					!outcome.report ||
+					!registrationCauseMessage(outcome.name, outcome.code)
+				)
+					return;
+				registration = outcome;
+			} else if (cause !== undefined) return;
 			sent.add(key);
+			const body = { category, page: page.pathname };
+			if (registration) {
+				body.causeName = registration.name;
+				body.causeCode = registration.code;
+			}
 			const response = await fetcher("/api/client-error/", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ category, page: page.pathname }),
+				body: JSON.stringify(body),
 				credentials: "omit",
 				referrerPolicy: "no-referrer",
 				redirect: "error",
