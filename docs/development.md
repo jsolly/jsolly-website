@@ -277,10 +277,14 @@ Pre-commit runs only fast checks, in a few seconds: staged gitleaks, Markdown
 lint when Markdown is staged, the Bash floor, Biome, YAML lint and
 `gate/security-scan.py commit` (zizmor and cfn-lint). The slow steps (types,
 Knip, unit and Python tests, build, built and browser tests) run in the full
-gate, `npm run gate` (`gate/run.sh`), before push, and in CI. Pre-push runs only
-range gitleaks under the checkout's `GATE_GITLEAKS_POLICY`. Semgrep, OSV and
-full-history gitleaks remain required in `Security / security`, without network
-probes or service skips ([security scanning](security-scanning.md)).
+gate, `npm run gate` (`gate/run.sh`), before push, and in CI. That full gate
+also runs Semgrep `p/default`, the OSV-Scanner lockfile scan and gitleaks over
+`refs/remotes/origin/main..HEAD`. Both scanners fail closed when semgrep.dev or
+api.osv.dev cannot be reached, so they stay off pre-commit and pre-push.
+Pre-push runs only range gitleaks under the checkout's `GATE_GITLEAKS_POLICY`.
+Semgrep, OSV and full-history gitleaks remain required in `Security / security`,
+without network probes or service skips. Checkov and Trivy stay out
+([security scanning](security-scanning.md)).
 
 Never check out or execute third-party/fork PR code in a trusted clone; review its
 diff through GitHub.

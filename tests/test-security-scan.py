@@ -140,6 +140,82 @@ class SecurityScan(unittest.TestCase):
                 patch.object(sys, "stderr", io.StringIO()):
             self.assertEqual(SCAN.main(), 1)
 
+    def test_full_gate_phases_scan_a_copy_and_skip_history(self):
+        for phase, name in (("semgrep", "semgrep"), ("osv", "osv")):
+            with self.subTest(phase=phase):
+                calls = []
+
+                def copy(root, tree, calls=calls):
+                    calls.append(("tree", root))
+
+                def record(kind):
+                    def inner(*args, calls=calls):
+                        calls.append((kind, args[-1] if args else None))
+                    return inner
+
+                with patch.object(sys, "argv", ["security-scan.py", phase, "--root", str(self.root)]), \
+                        patch.object(SCAN, "working_tree", side_effect=copy), \
+                        patch.object(SCAN, "semgrep_scan", side_effect=record("semgrep")), \
+                        patch.object(SCAN, "dependencies", side_effect=record("osv")), \
+                        patch.object(SCAN, "binary", return_value="osv-scanner"), \
+                        patch.object(SCAN, "history_secrets", side_effect=record("history")), \
+                        patch.object(SCAN, "structural", side_effect=record("structural")):
+                    self.assertEqual(SCAN.main(), 0)
+                self.assertEqual([call[0] for call in calls], ["tree", name])
+                self.assertEqual(calls[0][1], self.root)
+                self.assertNotEqual(calls[1][1], self.root)
+
+    def test_semgrep_phase_failure_fails_the_scan(self):
+        with patch.object(sys, "argv", ["security-scan.py", "semgrep", "--root", str(self.root)]), \
+                patch.object(SCAN, "working_tree"), \
+                patch.object(SCAN, "semgrep_scan", side_effect=subprocess.CalledProcessError(1, "semgrep")), \
+                patch.object(sys, "stderr", io.StringIO()):
+            self.assertEqual(SCAN.main(), 1)
+
+    def test_scanners_sit_on_the_approved_stages(self):
+        root = SCRIPT.parent.parent
+
+        def read(rel):
+            return (root / rel).read_text()
+
+        precommit = read(".git-hooks/pre-commit")
+        prepush = read(".git-hooks/pre-push")
+        run = read("gate/run.sh")
+        lib = read("gate/gate-lib.sh")
+        scan = read("gate/security-scan.py")
+        ci = read(".github/workflows/ci.yml")
+        security = read(".github/workflows/security.yml")
+        self.assertIn('gate_begin_commit "jsolly-website"', precommit)
+        self.assertIn("gate_secrets_scan_staged", lib)
+        self.assertIn("git --no-banner --no-color --redact --verbose --pre-commit --staged", lib)
+        self.assertNotIn("gate_secrets_scan_unpushed", precommit)
+        self.assertNotIn("semgrep", precommit)
+        self.assertNotIn("osv", precommit)
+        self.assertIn("gate_gitleaks_run", prepush)
+        self.assertNotIn("gate_secrets_scan_unpushed", prepush)
+        for word in ("semgrep", "osv", "checkov", "trivy"):
+            self.assertNotIn(word, prepush.lower())
+        self.assertIn('run_step "gitleaks (range)" gate_secrets_scan_unpushed', run)
+        self.assertIn(
+            'run_step "semgrep" bash "$ROOT/gate/repo-python.sh" "$ROOT/gate/security-scan.py" semgrep --root "$ROOT"',
+            run)
+        self.assertIn(
+            'run_step "osv-scanner" bash "$ROOT/gate/repo-python.sh" "$ROOT/gate/security-scan.py" osv --root "$ROOT"',
+            run)
+        self.assertIn("gate_use_mise_tools node uv gitleaks osv-scanner", run)
+        self.assertIn(
+            'gate_gitleaks_run "$gl" git --no-banner --no-color --redact '
+            '--log-opts="--text --diff-merges=remerge --no-color --no-textconv refs/remotes/origin/main..HEAD"',
+            lib)
+        self.assertIn('choices=("commit", "ci", "semgrep", "osv")', scan)
+        self.assertNotIn("semgrep", ci.lower())
+        self.assertNotIn("osv", ci.lower())
+        self.assertNotIn("security-scan.py", ci)
+        self.assertIn("python3 gate/security-scan.py ci", security)
+        joined = "\n".join([ci, security, precommit, prepush, run, lib, scan, read("package.json")]).lower()
+        self.assertNotIn("trivy", joined)
+        self.assertNotIn("checkov", joined)
+
     def test_semgrep_failure_prevents_a_successful_source_scan(self):
         with patch.object(SCAN, "python_tool", side_effect=subprocess.CalledProcessError(1, "semgrep")), \
                 patch.object(SCAN.subprocess, "check_output") as output:
