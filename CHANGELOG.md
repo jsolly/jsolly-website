@@ -2,7 +2,8 @@
 
 ## 2026-12-10
 
-- Apply the security-scanner stage plan (John, 2026-12-10). A commit still runs the offline staged gitleaks scan inside `gate_begin_commit`. Pre-push stays the outgoing range scan and does not run Semgrep or OSV-Scanner. `npm run gate` now also runs Semgrep `p/default`, the OSV-Scanner lockfile scan, and `gate_secrets_scan_unpushed` (gitleaks over `refs/remotes/origin/main..HEAD`). Checkov stays out; cfn-lint already scans the CloudFormation templates. Trivy stays excluded. `.github/workflows/ci.yml` still does not run those scanners: `Security / security` already runs `gate/security-scan.py ci` (Semgrep, OSV-Scanner, zizmor, cfn-lint and full-history gitleaks). The `css-what` advisories in `package-lock.json` are unchanged.
+- Apply the security-scanner stage plan (John, 2026-12-10). A commit still runs the offline staged gitleaks scan inside `gate_begin_commit`. Pre-push stays the outgoing range scan and does not run Semgrep or OSV-Scanner. `npm run gate` now also runs Semgrep `p/default`, the OSV-Scanner lockfile scan, and `gate_secrets_scan_unpushed` (gitleaks over `refs/remotes/origin/main..HEAD`). Checkov stays out; cfn-lint already scans the CloudFormation templates. Trivy stays excluded. `.github/workflows/ci.yml` still does not run those scanners: `Security / security` already runs `gate/security-scan.py ci` (Semgrep, OSV-Scanner, zizmor, cfn-lint and full-history gitleaks).
+- Pin `css-what` to `^8.1.0` with an npm override. `svgo@4.1.0` and `css-select@6` only accept `css-what` `^7`, and `npm update` does not move them. No open Dependabot pull request bumps `css-what`, `svgo`, or `css-select`. The override resolves `css-what@8.1.0`.
 
 ## 2026-12-07
 
