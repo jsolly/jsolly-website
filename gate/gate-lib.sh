@@ -138,6 +138,25 @@ gate_secrets_scan_staged() {
   GIT_ATTR_SOURCE="$tree" gate_gitleaks_run "$gl" git --no-banner --no-color --redact --verbose --pre-commit --staged
 }
 
+# Full-gate range: commits on HEAD that refs/remotes/origin/main does not contain. Missing
+# origin/main fails closed (status 3). Log options match CI's history scan (history_secrets in
+# gate/security-scan.py) with the range in place of --all. Pre-push keeps its own per-ref selection
+# and does not call this. A local replace ref cannot hide a commit: the scan reads the objects
+# themselves. An octopus merge in the range is refused, because remerge shows nothing for it.
+gate_secrets_scan_unpushed() (
+  local gl merges
+  export GIT_NO_REPLACE_OBJECTS=1
+  git rev-parse -q --verify refs/remotes/origin/main >/dev/null || {
+    echo "✗ the range scan starts at refs/remotes/origin/main, which is missing. Fix: git fetch origin main:refs/remotes/origin/main" >&2
+    exit 3
+  }
+  merges="$(git rev-list --min-parents=3 refs/remotes/origin/main..HEAD)"
+  [[ -z $merges ]] || { echo "Cannot scan an octopus merge" >&2; exit 1; }
+  gate_gitleaks_refuse_repo_policy || exit 1
+  gl="$(gate_gitleaks_bin)" || exit 1
+  gate_gitleaks_run "$gl" git --no-banner --no-color --redact --log-opts="--text --diff-merges=remerge --no-color --no-textconv refs/remotes/origin/main..HEAD"
+)
+
 # Markdown lint when any path on stdin (added/changed, one per line) is authored
 # Markdown. lint-md.sh lints the whole working tree once. A symlink contains a path,
 # not authored Markdown: its target is checked when that regular file changes, so

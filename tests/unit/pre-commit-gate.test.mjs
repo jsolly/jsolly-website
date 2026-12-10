@@ -64,7 +64,7 @@ async function fixture(t) {
 	const lib = path.join(root, "gate/gate-lib.sh");
 	await writeFile(
 		lib,
-		`gate_enter_committing_tree() { ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"; }\ngate_begin_commit() { echo bootstrap >> "$RECEIPT"; }\ngate_check_bash_floor() { :; }\ngate_use_mise_tools() { :; }\nrun_step() { shift; "$@"; }\n`,
+		`gate_enter_committing_tree() { ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"; }\ngate_begin_commit() { echo bootstrap >> "$RECEIPT"; }\ngate_check_bash_floor() { :; }\ngate_use_mise_tools() { :; }\ngate_secrets_scan_unpushed() { printf 'gitleaks-range\\n' >> "$RECEIPT"; }\nrun_step() { shift; "$@"; }\n`,
 	);
 	await writeFile(
 		path.join(root, "gate/repo-python.sh"),
@@ -159,6 +159,21 @@ it("full gate retains build/browser steps", async (t) => {
 	assert.ok(calls.includes("npm run build\n"));
 	assert.ok(calls.includes("npm run test:built\n"));
 	assert.ok(calls.includes("npm run test:python\n"));
+	assert.ok(
+		calls.indexOf("security-scan commit\n") < calls.indexOf("gitleaks-range\n"),
+	);
+	assert.ok(
+		calls.indexOf("gitleaks-range\n") <
+			calls.indexOf("security-scan semgrep\n"),
+	);
+	assert.ok(
+		calls.indexOf("security-scan semgrep\n") <
+			calls.indexOf("security-scan osv\n"),
+	);
+	assert.ok(
+		calls.indexOf("security-scan osv\n") < calls.indexOf("npm run build\n"),
+	);
+	assert.equal(calls.includes("security-scan ci\n"), false);
 });
 
 async function browserSetupFixture(t) {

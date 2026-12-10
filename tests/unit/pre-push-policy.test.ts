@@ -134,7 +134,19 @@ function fixture() {
 			throw new Error("Push invoked a network tool");
 		return { status: r.status, out: `${r.stdout}${r.stderr}` };
 	}
-	return { base, commit, git, push, bin, repo, log };
+	function rangeScan() {
+		const r = spawnSync(
+			"bash",
+			["-c", "source gate/gate-lib.sh; gate_secrets_scan_unpushed"],
+			{
+				cwd: repo,
+				encoding: "utf8",
+				env: { ...env, PATH: `${dirname(gitleaks)}:${toolPath}` },
+			},
+		);
+		return { status: r.status, out: `${r.stdout}${r.stderr}` };
+	}
+	return { base, commit, git, push, bin, repo, log, rangeScan };
 }
 function ref(local: string, remote: string) {
 	return `refs/heads/topic ${local} refs/heads/topic ${remote}\n`;
@@ -290,5 +302,47 @@ describe("jsolly-website gitleaks-only pre-push", () => {
 		expect(r.status, r.out).not.toBe(0);
 		expect(r.out).toContain("leaks found");
 		expect(r.out).not.toContain(TOKEN);
+	});
+});
+
+describe("full-gate gitleaks range", () => {
+	it("scans commits beyond origin/main and fails closed without that ref", () => {
+		const f = fixture();
+		const empty = f.rangeScan();
+		expect(empty.status, empty.out).toBe(0);
+		expect(empty.out).toContain("no leaks found");
+
+		const leak = f.commit(TOKEN);
+		const blocked = f.rangeScan();
+		expect(blocked.status, blocked.out).toBe(1);
+		expect(blocked.out).toContain("leaks found");
+		expect(blocked.out).not.toContain(TOKEN);
+
+		const decoy = f.commit("clean replacement\n");
+		f.git("replace", leak, decoy);
+		const hidden = f.rangeScan();
+		expect(hidden.status, hidden.out).toBe(1);
+		expect(hidden.out).not.toContain(TOKEN);
+		f.git("replace", "-d", leak);
+
+		f.git("reset", "--hard", f.base);
+		for (const name of ["side-a", "side-b"]) {
+			f.git("checkout", "-qb", name, f.base);
+			writeFileSync(join(f.repo, name), name);
+			f.git("add", name);
+			f.git("commit", "-qm", name);
+		}
+		f.git("checkout", "-qb", "joined", f.base);
+		f.git("merge", "-q", "--no-ff", "-m", "octopus", "side-a", "side-b");
+		const octopus = f.rangeScan();
+		expect(octopus.status, octopus.out).toBe(1);
+		expect(octopus.out).toContain("Cannot scan an octopus merge");
+
+		f.git("update-ref", "-d", "refs/remotes/origin/main");
+		const missing = f.rangeScan();
+		expect(missing.status, missing.out).toBe(3);
+		expect(missing.out).toContain("refs/remotes/origin/main");
+		expect(leak).toMatch(/^[0-9a-f]{40}$/u);
+		expect(decoy).toMatch(/^[0-9a-f]{40}$/u);
 	});
 });

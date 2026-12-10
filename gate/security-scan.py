@@ -87,15 +87,28 @@ def structural(root):
         python_tool("cfn-lint", templates, root)
 
 
-def source(root):
-    """Required CI source scans; findings and scanner errors always fail."""
+def semgrep_scan(root):
+    """Semgrep p/default. Findings and scanner errors always fail."""
     python_tool("semgrep", ["scan", "--config", "p/default", "--error",
                            "--metrics", "off", "--disable-version-check", "--no-git-ignore",
                            # Semgrep's built-in ignore list skips tests/ and build/; scan them.
                            "--x-ignore-semgrepignore-files",
                            "--exclude", "node_modules", "--exclude", "public/notebooks",
                            "--exclude", "docs/recipes-evidence", "."], root)
+
+
+def source(root):
+    """Semgrep p/default and the OSV-Scanner lockfile scan."""
+    semgrep_scan(root)
     dependencies(binary("osv-scanner"), root)
+
+
+def copied_sources(root, scan):
+    """Scan a copy of tracked and unignored files, the tree CI's source scan uses."""
+    with tempfile.TemporaryDirectory(prefix="website-gate-scan-") as directory:
+        tree = Path(directory)
+        working_tree(root, tree)
+        scan(tree)
 
 
 def secrets(root, *args):
@@ -142,13 +155,17 @@ def working_tree(root, tree):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("commit", "ci"))
+    parser.add_argument("phase", choices=("commit", "ci", "semgrep", "osv"))
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     try:
         if args.phase == "commit":
             structural(root)
+        elif args.phase == "semgrep":
+            copied_sources(root, semgrep_scan)
+        elif args.phase == "osv":
+            copied_sources(root, lambda tree: dependencies(binary("osv-scanner"), tree))
         else:
             history_secrets(root)
             with tempfile.TemporaryDirectory(prefix="website-ci-scan-") as directory:

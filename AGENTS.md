@@ -203,7 +203,7 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 ## CI (local gate)
 
 - `.git-hooks/pre-commit` runs only fast checks (a few seconds): staged gitleaks, Markdown lint when Markdown is staged, the Bash floor, Biome, YAML lint and `gate/security-scan.py commit` (zizmor, cfn-lint). Docs-only commits stop after the staged checks.
-- `npm run gate` (`gate/run.sh`) is the full local gate; run it before push. It runs `gate/security-scan.py commit` and the Bash floor, then validates Biome, YAML, Actions, Markdown, browser contract, Knip, the legacy redirect config (`redirects:check`), the generated recipe data (`recipes:check`), Astro and Svelte types (`check:ts`), unit tests, build, built-output tests and isolated setup/hook fixtures. GitHub Actions repeats those checks as preparation and two built-test shards; the required `ci` aggregate verifies successful jobs, immutable build identity, complete disjoint file coverage and the unchanged built-test ledger. The local gate does **not** deploy. Temporary exception: when no Chrome Headless Shell is installed and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` switches downloads off (cloud agent sessions cannot download one), it warns and skips the smoke contract and built-output tests; CI still runs them, and a report of a local gate run must say they were skipped ([development and release](docs/development.md)).
+- `npm run gate` (`gate/run.sh`) is the full local gate; run it before push. It runs `gate/security-scan.py commit` (zizmor, cfn-lint), a gitleaks range over `refs/remotes/origin/main..HEAD`, Semgrep `p/default`, the OSV-Scanner lockfile scan and the Bash floor, then validates Biome, YAML, Actions, Markdown, browser contract, Knip, the legacy redirect config (`redirects:check`), the generated recipe data (`recipes:check`), Astro and Svelte types (`check:ts`), unit tests, build, built-output tests and isolated setup/hook fixtures. GitHub Actions repeats those checks as preparation and two built-test shards; the required `ci` aggregate verifies successful jobs, immutable build identity, complete disjoint file coverage and the unchanged built-test ledger. The local gate does **not** deploy. Temporary exception: when no Chrome Headless Shell is installed and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` switches downloads off (cloud agent sessions cannot download one), it warns and skips the smoke contract and built-output tests; CI still runs them, and a report of a local gate run must say they were skipped ([development and release](docs/development.md)).
 - Built shard 1 also runs the axe sample (`npm run check:a11y:sample`). The full axe audit runs in `.github/workflows/a11y.yml` after each push to `main`, daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC, whose alarms email on error lines (violations or check failures) when the report reaches CloudWatch, or on a missing daily heartbeat ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)). Alerting works only once jsolly/shared-infra's scheduled-checks change is deployed; until then a failing audit is only a red Actions run.
 
 ## Conventions
@@ -287,8 +287,10 @@ through `tests/test-migration-backups.py`
 `gate/setup-agent-environment.sh` sets `core.hooksPath` to `.git-hooks`, so Git
 runs each checkout's hooks straight from its working tree. The scanner and CI
 coverage are documented in [security scanning](docs/security-scanning.md).
-Pre-push runs only gitleaks on outgoing history; required CI
-runs Semgrep, OSV and full-history gitleaks without service skips.
+Pre-push runs only gitleaks on outgoing history. `npm run gate` also runs
+Semgrep `p/default`, the OSV-Scanner lockfile scan and a gitleaks range over
+`refs/remotes/origin/main..HEAD`. Required CI runs Semgrep, OSV and full-history
+gitleaks without service skips. Checkov and Trivy stay out.
 See [development and release](docs/development.md#git-hooks).
 
 ## Configuration
