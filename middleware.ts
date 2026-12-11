@@ -2,7 +2,7 @@ import { next, rewrite } from "@vercel/edge";
 // biome-ignore lint/correctness/useJsonImportAttributes: Vercel's middleware bundler rejects import attributes (tests/unit/middleware-bundle.test.mjs).
 import retiredRecipes from "./src/components/recipes/retired-recipes.json";
 import { SITE_SEARCH_LINK } from "./src/content/constants.js";
-// Written by astro build (routeManifest in config/app/astro.ts); gitignored, typed by the tracked .d.ts.
+// Written by astro build (routeManifest in astro.config.ts); gitignored, typed by the tracked .d.ts.
 import { markdownRoutes as builtMarkdownRoutes } from "./src/generated/route-manifest.js";
 import {
 	appendVaryAccept,

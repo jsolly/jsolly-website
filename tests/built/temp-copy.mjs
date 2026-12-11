@@ -146,12 +146,7 @@ export async function createTempCopy(label) {
 		dir,
 		// Astro build and integration hooks, without the Markdown and PWA stages.
 		astroBuild() {
-			return run(
-				dir,
-				process.execPath,
-				[ASTRO_BIN, "build", "--config", "config/app/astro.ts"],
-				"astro build --config config/app/astro.ts",
-			);
+			return run(dir, process.execPath, [ASTRO_BIN, "build"], "astro build");
 		},
 		// `npm run <script>` in the copy, with any extra environment variables.
 		npmRun(script, env = {}) {

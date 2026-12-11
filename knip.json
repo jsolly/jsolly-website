@@ -13,15 +13,6 @@
 		"api/**/*.mjs"
 	],
 	"ignore": ["legacy/blogthedata/public/**"],
-	"ignoreBinaries": ["uvx", "actionlint"],
-	"treatConfigHintsAsErrors": true,
-	"vitest": {
-		"config": ["config/testing/vitest.config.mjs"]
-	},
-	"astro": {
-		"config": ["config/app/astro.ts"]
-	},
-	"biome": {
-		"config": ["config/quality/biome.settings.jsonc"]
-	}
+	"ignoreBinaries": ["uvx"],
+	"treatConfigHintsAsErrors": true
 }

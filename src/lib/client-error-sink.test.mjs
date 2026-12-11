@@ -63,7 +63,7 @@ it("includes a classified registration cause in the log line the enricher reads"
 });
 
 it("writes the forwarding probe as an info line the error metric filter cannot count", () => {
-	// The stack's metric filter is { $.level = "error" } (tests/unit/client-errors-stack.test.mjs).
+	// The stack's metric filter in config/aws/client-errors/template.json is { $.level = "error" }.
 	assert.deepEqual(
 		JSON.parse(
 			clientErrorLogLine({

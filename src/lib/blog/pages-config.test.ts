@@ -324,10 +324,7 @@ describe(".pages.yml", () => {
 			assert.equal(source, cmsJson(source), name);
 			assert.ok(!source.endsWith("\n"), name);
 		}
-		const biomeSettings = await readFile(
-			join(ROOT, "config/quality/biome.settings.jsonc"),
-			"utf8",
-		);
+		const biomeSettings = await readFile(join(ROOT, "biome.jsonc"), "utf8");
 		assert.ok(biomeSettings.includes(`${CATEGORIES_DIR}/**`));
 	});
 });

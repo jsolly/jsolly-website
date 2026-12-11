@@ -18,7 +18,7 @@ commit. Preview builds do not register the offline worker, so its
 cache cannot hide changes. Production keeps the offline app's normal update
 behavior and changes only after the change merges to `main`.
 
-Before marking ready or merging, run the full local gate (`npm run gate`) and
+Before marking ready or merging, run the local checks (`npm run check:ts`, `npm test`, `npm run build`, `npm run test:built`) and
 wait for required `ci` on the current head; every PR push runs full CI.
 
 ## Data contract
@@ -479,7 +479,7 @@ modelled limits are also in `recipes.json` itself.
 ```bash
 npm run recipes:sync    # rewrite public/recipes/data/recipe-library.{json,md}
 npm run recipes:check   # fail when they differ from what recipes.json generates
-npm run gate
+npm test && npm run build && npm run test:built
 ```
 
 `src/components/recipes/tools/sync-assistant-data.mjs` regenerates the two assistant

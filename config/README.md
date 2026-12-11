@@ -1,35 +1,30 @@
 # Configuration
 
-Optional root-level settings live under `config/<domain>/`. Already nested
-configuration stays with its component; test configuration lives in
-`config/testing/`. Each setting has one repository-owned home:
+Standard tool configuration files live at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.mjs`, `tsconfig.json`, `tsconfig.tests.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`).
 
-- `security/client-error-limits.json` owns SDK rate-limit rule IDs and timeouts.
-- `app/astro.ts` owns Astro, sitemap, Markdown rendering, CSP and Vite settings.
-  Every Astro command selects it with `--config config/app/astro.ts`.
-- `typescript/tsconfig.json` owns strict compiler settings (inherited by the
-  native root `tsconfig.json` and `config/typescript/tsconfig.tests.json`) and
-  the `$lib` path alias.
-- `quality/biome.settings.jsonc` owns lint/format rules, globs and category
-  formatting, selected explicitly with `--config-path`.
-- `quality/knip.json` owns dead-code analysis settings (`--config`).
-- `quality/yamllint.yaml` and `quality/.markdownlint-cli2.jsonc` own YAML and
-  Markdown linting rules.
-- `testing/vitest.config.mjs` owns Vitest suite discovery (`unit`, `built`,
-  `csp`, `production`) and timeouts.
+`config/` holds only repository-owned manifests and domain configuration that third-party CLIs do not auto-discover:
 
-## Native configuration retained
+- `config/aws/client-errors/` owns the CloudFormation template for browser client-error logging (`docs/client-errors.md`).
+- `config/aws/migration-backups/` owns the retained CloudFormation template for the legacy backup bucket (`docs/migration-backups.md`).
+- `config/security/client-error-limits.json` owns SDK rate-limit rule IDs and timeouts for `/api/client-error/`.
 
-| Native path | Reason retained |
+## Root configuration
+
+| Root path | Purpose |
 | --- | --- |
-| `package.json`, `package-lock.json` | npm manifest, scripts, lockfile and CI cache keys. |
+| `package.json`, `package-lock.json` | npm manifest, scripts, lockfile, and CI cache key. |
+| `.nvmrc` | Pinned Node major (`26`) for local version managers and GitHub Actions (`actions/setup-node`). |
 | `.npmrc` | npm per-project settings (`yes=false`, `min-release-age`). |
-| `.mise.toml`, `mise.lock` | Pinned tool versions and SHA-256 lockfile for `node`, `uv`, `gitleaks`, `osv-scanner`, `actionlint` and `shellcheck`. |
-| `tsconfig.json` | Native project discovery for Astro, Vite, `svelte-check`, esbuild and shadcn-svelte. |
+| `astro.config.ts` | Astro, sitemap, Markdown rendering, CSP, route manifest, and Vite settings. |
+| `tsconfig.json`, `tsconfig.tests.json` | Strict TypeScript compiler settings for Astro/Svelte/site code and Node monitoring/test TS. |
+| `biome.jsonc` | Biome lint/format rules, globs, and PagesCMS category formatting exception. |
+| `knip.json` | Dead-code analysis entry points and ignores. |
+| `vitest.config.mjs` | Vitest suite selection (`unit`, `built`, `csp`, `production`) and timeouts. |
+| `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`, `.gitleaks.toml` | Markdown, YAML, Semgrep, and Gitleaks scan policies. |
 | `components.json` | shadcn-svelte project configuration. |
 | `.pages.yml` | PagesCMS content formats and media paths. |
 | `vercel.ts` | Vercel Git build configuration (headers, redirects, function limits, preview branch rules). `legacy/blogthedata/vercel.json` belongs to the separate legacy redirect project. |
 | `.gitignore` | Git ignore rules. |
 | `.github/workflows/`, `.github/dependabot.yml` | GitHub Actions and Dependabot native locations. |
-| `.codex/environments/environment.toml`, `.cursor/`, `.claude/settings.json` | Agent environment hooks delegating setup to `gate/setup-agent-environment.sh`. |
-| `.git-hooks/pre-commit`, `.git-hooks/pre-push` | Repository Git hooks enabled via `core.hooksPath`; `npm run gate` runs `gate/run.sh`. |
+| `.codex/environments/environment.toml`, `.cursor/`, `.claude/settings.json` | Agent environment hooks delegating setup to `npm run worktree:init`. |
+| `.git-hooks/pre-commit`, `.git-hooks/pre-push` | Thin repository Git hooks enabled via `core.hooksPath`. |

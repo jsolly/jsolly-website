@@ -22,7 +22,7 @@ const DIST = "dist";
 const DESKTOP = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const CATEGORY_HREF = /^\/blog\/category\/[^/]+\/$/u;
-const COMMENT = /<!--[\s\S]*?-->/gu;
+const COMMENT = /\x3c!--[\s\S]*?-->/gu;
 // Tall enough that the load-more area stays in reach after every batch.
 const TALL = { width: 1280, height: 6000 };
 // A real post's card on the archive, checked against its frontmatter

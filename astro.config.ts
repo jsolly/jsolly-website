@@ -10,15 +10,15 @@ import { globby } from "globby";
 import {
 	deploymentAssetPin,
 	pinStylesheets,
-} from "../../build/vercel-static-assets.mjs";
-import retiredRecipes from "../../src/components/recipes/retired-recipes.json" with {
+} from "./build/vercel-static-assets.mjs";
+import retiredRecipes from "./src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
-import { postLastmods } from "../../src/lib/blog/post-loader.js";
-import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
+import { postLastmods } from "./src/lib/blog/post-loader.js";
+import retiredCategories from "./src/lib/blog/retired-categories.json" with {
 	type: "json",
 };
-import { astroCsp } from "../../src/lib/csp-policy.js";
+import { astroCsp } from "./src/lib/csp-policy.js";
 
 // Astro builds these as dist/404.html and dist/500.html; they are not routes.
 const ERROR_ROUTES = new Set(["/404/", "/500/"]);
@@ -34,7 +34,7 @@ const SITEMAP_EXCLUDED = new Set([
 // Read once at config load, outside @astrojs/sitemap's serialize, whose
 // try/catch would swallow a throw and leave the build green without a sitemap.
 const POST_LASTMODS = await postLastmods(
-	fileURLToPath(new URL("../../", import.meta.url)),
+	fileURLToPath(new URL("./", import.meta.url)),
 );
 
 /**
@@ -66,7 +66,7 @@ function routeManifest(): AstroIntegration {
 				await mkdir(new URL(".", output), { recursive: true });
 				await writeFile(
 					output,
-					`// Written by astro build (routeManifest in config/app/astro.ts). Do not edit.\nexport const routes = ${JSON.stringify(routes, null, "\t")};\n`,
+					`// Written by astro build (routeManifest in astro.config.ts). Do not edit.\nexport const routes = ${JSON.stringify(routes, null, "\t")};\n`,
 				);
 			},
 		},
@@ -145,14 +145,6 @@ export default defineConfig({
 	prerenderConflictBehavior: "error",
 
 	integrations: [
-		{
-			name: "jsolly-website-config-watch",
-			hooks: {
-				"astro:config:setup": ({ addWatchFile }) => {
-					addWatchFile(new URL("./astro.ts", import.meta.url));
-				},
-			},
-		},
 		svelte(),
 		sitemap({
 			customPages: [`${SITE}/John-Solly-Resume.pdf`],

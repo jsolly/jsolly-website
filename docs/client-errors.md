@@ -158,9 +158,10 @@ rate limits bound ingestion, not the truth of public telemetry.
 
 `config/aws/client-errors/template.json` defines the stack
 `jsolly-website-client-errors` in account `730335616323`, region `us-east-1`.
-Its stack policy denies replacing or deleting the log group and stream.
-`tests/unit/client-errors-stack.test.mjs` pins the trust, permission, alarm and
-names to `src/lib/client-error-constants.mjs`. Vercel releases do not deploy this
+Native `DeletionPolicy: Retain` / `UpdateReplacePolicy: Retain` on the log group
+and stream plus stack termination protection guard against accidental deletion, and
+`cfn-lint` validates the template in CI; `src/lib/client-error-constants.mjs`
+holds the matching runtime role, log group and log stream names. Vercel releases do not deploy this
 stack.
 
 Two prerequisites live in shared-infra and must be applied first:
@@ -171,7 +172,7 @@ Two prerequisites live in shared-infra and must be applied first:
   enriches.
 
 John created the stack on 31 October 2026 from merge SHA `824a5ee`
-(`InfraDeployCommit`), with termination protection and the stack policy, and a
+(`InfraDeployCommit`), with termination protection enabled, and a
 report from `https://www.jsolly.com/` answered `204`. If the stack is ever
 missing, every report answers `502` and appears in the Vercel runtime logs as
 `client-error-forward-failed`.
@@ -187,7 +188,7 @@ earlier command.
 1. In Vercel, open project `jsolly-website` → Settings → Security and confirm
    **Secure backend access with OIDC federation** is enabled with the **Team**
    issuer. The role trusts only Team-issuer tokens.
-2. Download `config/aws/client-errors/template.json` and `stack-policy.json`
+2. Download `config/aws/client-errors/template.json`
    from the exact reviewed merge SHA on GitHub into CloudShell.
 3. Confirm the caller is account `730335616323`, region `us-east-1`, that
    `jsolly-website-client-errors` does not yet exist, and that the
@@ -197,8 +198,8 @@ earlier command.
 5. Inspect the change set: exactly the five resources in the template, all
    `Add`. Reject anything else.
 6. Execute it, wait for `stack-create-complete`, then enable termination
-   protection and set the stack policy from `stack-policy.json`.
-7. Read back the stack status, termination protection, stack policy and outputs.
+   protection.
+7. Read back the stack status, termination protection and outputs.
 
 ## Verify end to end
 

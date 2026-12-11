@@ -1,0 +1,17 @@
+title = "jsolly-website gitleaks policy"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Public Context7 Ask site verification key embedded in HTML/llms.txt (not a secret)"
+condition = "AND"
+paths = [
+  '''^src/content/constants\.ts$''',
+]
+regexes = [
+  '''^ask_43369889032b1355b89bc7f4$''',
+]

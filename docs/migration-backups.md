@@ -7,14 +7,14 @@ Its source moved from archived `jsolly/awesome-blog` with John's October 28,
 The archived source is historical. Do not deploy its older template again.
 No stack import, resource import, recreation or shared-infra change is needed.
 
-The source is `config/aws/migration-backups/template.json`. Its stack policy is
-beside it. Both retain the original resource names and logical IDs. The only
+The source is `config/aws/migration-backups/template.json`, retaining the
+original resource names and logical IDs. The only
 initial resource change is the recovery archive's transition to Glacier Deep
-Archive. There is no expiration or automatic deletion. Keep termination
-protection, stack policy, Object Lock, versioning and private access enabled.
+Archive. There is no expiration or automatic deletion. Keep native
+`DeletionPolicy: Retain` / `UpdateReplacePolicy: Retain`, termination
+protection, Object Lock, versioning and private access enabled.
 Vercel builds and website releases do not deploy this stack.
-`tests/unit/migration-backups.test.mjs` enforces that contract against the
-committed template and stack policy in `npm test`.
+`cfn-lint` validates the committed CloudFormation template in CI whenever `config/aws/` changes.
 
 ## Backup and recovery
 
@@ -61,7 +61,7 @@ For a future reviewed update, follow this sequence:
 1. Download `config/aws/migration-backups/template.json` directly from the exact
    reviewed merge SHA on GitHub into CloudShell. Supply a literal revision URL
    and a CloudShell path such as `$HOME/migration-backups-template.json`.
-2. Inspect the CloudShell caller identity and the live stack, stack policy and
+2. Inspect the CloudShell caller identity and the live stack and
    resources. Stop unless the account is `730335616323`, region is `us-east-1`,
    the existing stack is settled with termination protection enabled, and it
    owns only `BackupBucket` and `BackupBucketPolicy` for this backup bucket.
@@ -80,7 +80,7 @@ For a future reviewed update, follow this sequence:
    `stack-update-complete`. A successful execute or wait command can return no
    output; verify the resulting stack status instead of treating silence as an
    error or creating another change set.
-6. Read back the deployed commit stamp, termination protection, stack policy,
+6. Read back the deployed commit stamp, termination protection,
    lifecycle configuration and object versions. Keep the change-set ARN, source
    SHA and readback with the task receipt. Confirm no expiration or deletion
    action was introduced.
