@@ -22,7 +22,6 @@ const DIST = "dist";
 const DESKTOP = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const CATEGORY_HREF = /^\/blog\/category\/[^/]+\/$/u;
-const COMMENT = /\x3c!--[\s\S]*?-->/gu;
 // Tall enough that the load-more area stays in reach after every batch.
 const TALL = { width: 1280, height: 6000 };
 // A real post's card on the archive, checked against its frontmatter
@@ -322,12 +321,17 @@ it("An archive card shows its post's publish date, no Updated line on a same-day
 		);
 		const meta = [...article.querySelectorAll(".post-meta")];
 		const time = meta[0].querySelector("time");
+		const excerptEl = article.querySelector(".card-excerpt");
+		const comments = [];
+		const iter = document.createNodeIterator(excerptEl, 128);
+		for (let node = iter.nextNode(); node; node = iter.nextNode()) {
+			comments.push(node);
+		}
+		for (const node of comments) node.remove();
 		return {
 			time: [time.textContent, time.getAttribute("datetime")],
 			meta: meta.map((line) => line.textContent),
-			excerpt: article
-				.querySelector(".card-excerpt")
-				.innerHTML.replace(COMMENT, ""),
+			excerpt: excerptEl.innerHTML,
 		};
 	});
 	assert.deepEqual(card, {
