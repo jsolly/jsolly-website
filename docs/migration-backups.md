@@ -13,10 +13,8 @@ initial resource change is the recovery archive's transition to Glacier Deep
 Archive. There is no expiration or automatic deletion. Keep termination
 protection, stack policy, Object Lock, versioning and private access enabled.
 Vercel builds and website releases do not deploy this stack.
-`gate/check-migration-backups.py` checks that contract against the checkout;
-`python3 gate/check-migration-backups.py` runs it directly. The gate's Python
-suite runs `tests/test-migration-backups.py`, including negative cases for
-expiration, replacement and weakened retention/protection.
+`tests/unit/migration-backups.test.mjs` enforces that contract against the
+committed template and stack policy in `npm test`.
 
 ## Backup and recovery
 
@@ -24,7 +22,7 @@ Bucket `blogthedata-backups-730335616323` contains the independent recovery
 bundle `migrations/2026-10-02T1742Z/recovery-bundle.tar.gz`. The verified version
 is `A7Eg62qqtUAxYJySvCGI2aoWGcB41w2W`, 73,873,206 bytes, SHA-256
 `233bd84e4325f767eb2a9b1d527b0730255f89a2d3b9f0e6e77ff63ab2cb8832`.
-Governance retention for that version ends November 1, 2026 at
+Governance retention for that version ended November 1, 2026 at
 18:19:35.530 UTC. Lifecycle archival does not require deleting the version or
 bypassing its lock. The existing 30-day default retention is not a promise of
 several years of immutable retention; the no-expiration rule keeps the data

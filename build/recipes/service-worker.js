@@ -185,11 +185,7 @@ async function snapshots() {
 						}
 					: null;
 			}
-			// The last deployed worker had no identity marker. A complete cached
-			// landing page identifies that legacy snapshot, not an empty failed install.
-			return (await store.match(snapshotRequest("/recipes/")))
-				? { name, release: null, generation: 0 }
-				: null;
+			return null;
 		}),
 	);
 	return records.filter(Boolean).sort((a, b) => a.generation - b.generation);
@@ -392,19 +388,17 @@ self.addEventListener("install", (event) => {
 			// directly to the network so it cannot restart a worker being replaced.
 			if (typeof event.addRoutes === "function") {
 				await event.addRoutes(
-					[
-						"/api/recipe-browse/",
-						"/recipes/data/summaries/*",
-						"/recipes/data/search/*",
-					].map((pathname) => ({
-						condition: {
-							urlPattern: new URLPattern({
-								pathname,
-								baseURL: self.location.origin,
-							}),
-						},
-						source: "network",
-					})),
+					["/recipes/data/summaries/*", "/recipes/data/search/*"].map(
+						(pathname) => ({
+							condition: {
+								urlPattern: new URLPattern({
+									pathname,
+									baseURL: self.location.origin,
+								}),
+							},
+							source: "network",
+						}),
+					),
 				);
 			}
 			const token = crypto.randomUUID();
@@ -462,22 +456,26 @@ self.addEventListener("message", (event) => {
 						id: entry.id,
 						release: entry.release,
 					}),
-				() =>
+				(error) => {
+					console.error("Recipe save failed in service worker.", error);
 					event.ports[0]?.postMessage({
 						saved: false,
 						error:
 							"This recipe could not be saved offline. Reconnect and reopen it to retry.",
-					}),
+					});
+				},
 			),
 		);
 	} else if (event.data?.type === "LIST_SAVED_RECIPES") {
 		event.waitUntil(
 			listSaved().then(
 				(recipes) => event.ports[0]?.postMessage({ recipes }),
-				() =>
+				(error) => {
+					console.error("Saved recipes read failed in service worker.", error);
 					event.ports[0]?.postMessage({
 						error: "Saved recipes could not be read.",
-					}),
+					});
+				},
 			),
 		);
 	} else if (event.data?.type === "RECIPE_VERSION") {
@@ -514,12 +512,7 @@ self.addEventListener("activate", (event) => {
 						const candidate = await caches.open(name);
 						const response = await candidate.match(META_KEY);
 						const identity = response && (await response.json());
-						if (
-							identity
-								? identity.active !== true
-								: !(await candidate.match(snapshotRequest("/recipes/")))
-						)
-							await caches.delete(name);
+						if (identity?.active !== true) await caches.delete(name);
 					}),
 			);
 			const previous = await snapshots();
@@ -627,12 +620,27 @@ async function savedResponse(event, key) {
 	if (response && navigation && event.resultingClientId) {
 		savedDocumentOwners.set(event.resultingClientId, record);
 		try {
+			const live = new Set(
+				(
+					await self.clients.matchAll({
+						type: "window",
+						includeUncontrolled: true,
+					})
+				).map((entry) => entry.id),
+			);
+			live.add(event.resultingClientId);
 			await updateSaved((saved) => {
+				saved.clients = Object.fromEntries(
+					Object.entries(saved.clients).filter(([clientId]) =>
+						live.has(clientId),
+					),
+				);
 				saved.clients[event.resultingClientId] = record;
 			});
-		} catch {
+		} catch (error) {
 			// A full disk must not make a complete saved recipe unreadable.
 			// Canonical-URL recovery above does not require a storage write.
+			console.error("Could not persist saved recipe client ownership.", error);
 		}
 	}
 	return savedVersionResponse(response, record.release, RELEASE, key);
@@ -646,7 +654,6 @@ self.addEventListener("fetch", (event) => {
 		url.pathname === "/release.json" ||
 		// Dynamic browse responses are never offline assets. Owning their fetch
 		// events would let a slow backend keep this worker alive during an update.
-		url.pathname === "/api/recipe-browse/" ||
 		url.pathname.startsWith("/recipes/data/summaries/") ||
 		url.pathname.startsWith("/recipes/data/search/") ||
 		(recipeBrowseDestination(request) &&

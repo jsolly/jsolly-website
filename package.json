@@ -7,37 +7,31 @@
 	},
 	"scripts": {
 		"worktree:init": "bash gate/setup-agent-environment.sh",
-		"browser:install": "node gate/provision-chromium.ts",
-		"browser:check": "node gate/provision-chromium.ts --check",
+		"browser:install": "npx --no-install playwright install --only-shell chromium",
 		"dev": "astro dev --config config/app/astro.ts",
-		"build": "node build/check-blog-media.mjs && astro build --config config/app/astro.ts && node --import ./build/register-ts-from-js.mjs build/markdown-build.mjs && node build/recipes/pwa-build.mjs && node tests/run-tests.mjs csp",
+		"build": "node build/check-blog-media.mjs && astro build --config config/app/astro.ts && node build/markdown-build.mjs && node build/recipes/pwa-build.mjs && TEST_SUITE=csp npx --no-install vitest run --config config/testing/vitest.config.mjs",
 		"build:maintenance": "MAINTENANCE_MODE=true npm run build",
 		"preview": "astro preview --config config/app/astro.ts",
-		"lint": "biome lint --config-path=config/quality/biome.settings.jsonc --no-errors-on-unmatched",
-		"format": "biome format --config-path=config/quality/biome.settings.jsonc --no-errors-on-unmatched --write",
-		"check:ts": "astro check --config config/app/astro.ts --minimumSeverity error --minimumFailingSeverity error && svelte-check --tsconfig ./tsconfig.json --threshold error && node node_modules/@typescript/native/bin/tsc --project config/typescript/recipe-domain.json && node node_modules/@typescript/native/bin/tsc --project config/typescript/test-network.json && node node_modules/@typescript/native/bin/tsc --project config/typescript/recipe-image-diagnostics.json && node node_modules/@typescript/native/bin/tsc --project config/typescript/recipe-update-reporting.json && node node_modules/@typescript/native/bin/tsc --project tests/network/browser-controls/tsconfig.dedicated.json && node node_modules/@typescript/native/bin/tsc --project tests/network/browser-controls/tsconfig.shared.json && node node_modules/@typescript/native/bin/tsc --project tests/network/browser-controls/tsconfig.service.json && node node_modules/@typescript/native/bin/tsc --project tests/network/browser-controls/tsconfig.imported.json",
+		"lint": "biome lint --config-path=config/quality/biome.settings.jsonc .",
+		"format": "biome format --config-path=config/quality/biome.settings.jsonc --write .",
+		"check:ts": "astro check --config config/app/astro.ts --minimumSeverity error --minimumFailingSeverity error && svelte-check --tsconfig ./tsconfig.json --threshold error && npx --no-install tsc --project config/typescript/tsconfig.tests.json",
 		"check:knip": "knip --config config/quality/knip.json --no-progress",
-		"test": "node tests/run-tests.mjs unit",
-		"test:python": "uvx --from pytest==9.1.1 pytest -c config/testing/pytest.ini",
-		"test:built": "node tests/run-tests.mjs built",
+		"test": "TEST_SUITE=unit npx --no-install vitest run --config config/testing/vitest.config.mjs",
+		"test:built": "TEST_SUITE=built npx --no-install vitest run --config config/testing/vitest.config.mjs",
 		"redirects:write": "node build/blogthedata-redirects.mjs --write",
 		"redirects:check": "node build/blogthedata-redirects.mjs --check",
 		"recipes:sync": "node src/components/recipes/tools/sync-assistant-data.mjs",
 		"recipes:check": "node src/components/recipes/tools/sync-assistant-data.mjs --check",
-		"check:md": "bash gate/lint-md.sh",
+		"check:md": "npx --no-install markdownlint-cli2 --config config/quality/.markdownlint-cli2.jsonc \"**/*.md\"",
 		"check:yaml": "uvx yamllint@1.38.0 -c config/quality/yamllint.yaml -s .",
-		"check:fix": "biome check --config-path=config/quality/biome.settings.jsonc --write --no-errors-on-unmatched --error-on-warnings",
+		"check:fix": "biome check --config-path=config/quality/biome.settings.jsonc --write --error-on-warnings .",
 		"fix": "npm run check:fix && npm run check:ts",
-		"outdated": "npm outdated",
-		"update": "npx --yes npm-check-updates -u && npm install",
-		"check:actions": "bash gate/check-actions.sh && node tests/run-tests.mjs workflow",
+		"check:actions": "actionlint -pyflakes=",
 		"gate": "bash gate/run.sh",
-		"smoke:production": "node tests/run-tests.mjs production",
-		"smoke:scenario-contract": "node tests/run-tests.mjs smoke",
+		"smoke:production": "TEST_SUITE=production npx --no-install vitest run --config config/testing/vitest.config.mjs",
 		"recipes:usda": "node src/components/recipes/tools/usda.mjs",
 		"check:a11y": "node monitoring/check-accessibility.ts",
-		"check:a11y:sample": "node monitoring/check-accessibility.ts --sample",
-		"check:security": "python3 gate/security-scan.py ci"
+		"check:a11y:sample": "node monitoring/check-accessibility.ts --sample"
 	},
 	"devDependencies": {
 		"@astrojs/check": "0.9.10",
@@ -53,7 +47,6 @@
 		"@tailwindcss/vite": "^4.3.3",
 		"@types/node": "^26.6.5",
 		"@types/sanitize-html": "2.16.2",
-		"@typescript/native": "npm:typescript@7.0.2",
 		"@vercel/config": "0.14.1",
 		"@vercel/routing-utils": "6.6.1",
 		"@vercel/speed-insights": "2.0.0",
@@ -77,8 +70,6 @@
 		"yaml": "2.9.1"
 	},
 	"overrides": {
-		"esbuild": "$esbuild",
-		"undici": "^8.12.3",
 		"ajv": ">=8.18.0",
 		"css-what": "^8.1.0",
 		"smol-toml": "^1.9.0",
@@ -89,15 +80,12 @@
 		"@vercel/config": {
 			"zod": "$zod"
 		},
-		"js-yaml@^4.0.0": "^4.3.2",
 		"fast-uri": "^3.1.9",
-		"http-cache-semantics": "^4.3.0",
 		"markdown-it": "^15.0.3",
-		"vite": "^8.3.5",
 		"@vercel/routing-utils": {
 			"path-to-regexp": ">=6.3.0 <7.0.0"
 		},
-		"zod@4.1.11": "4.6.7"
+		"zod@4.1.11": "$zod"
 	},
 	"dependencies": {
 		"@astrojs/svelte": "9.1.2",

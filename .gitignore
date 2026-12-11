@@ -7,7 +7,7 @@ dist/
 .env.local
 .env.*.local
 
-# vercel (local CLI state; the hook passes VERCEL_ORG_ID/VERCEL_PROJECT_ID)
+# vercel (local CLI state)
 .vercel
 
 # Playwright MCP scratch output (browser snapshots/screenshots)
@@ -28,16 +28,10 @@ node_modules/
 # macOS-specific files
 .DS_Store
 
-# editor (local symlinks to ~/.agents rules — machine-specific)
-
-# Cursor: track local-editor rules; ignore other editor state
+# Cursor: track worktree and environment config; ignore other editor state
 .cursor/*
 !.cursor/worktrees.json
-!.cursor/rules/
-!.cursor/rules/**
-!.cursor/CLOUD.md
 !.cursor/environment.json
-!.cursor/install-cloud-skills.sh
 
 # Production browser smoke diagnostics
 production-smoke-artifacts/
@@ -45,10 +39,6 @@ production-smoke-artifacts/
 # Claude desktop nests session worktrees here; committed so tools that read only
 # .gitignore (Biome, markdownlint globs) skip them. Fleet canon: new-solly-repo row 13.
 .claude/worktrees/
-
-# Python test artifacts
-__pycache__/
-.pytest_cache/
 
 # Local axe scan reports
 /accessibility-results.json

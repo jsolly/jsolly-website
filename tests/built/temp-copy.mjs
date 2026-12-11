@@ -1,8 +1,7 @@
 // A throwaway copy of the working tree for built tests that need their own
-// build (today: the maintenance build in blog-maintenance.test.mjs, the PagesCMS-shaped posts
-// in blog-content-contracts.test.mjs and the Preview build in
-// recipes-preview.test.mjs). The real tree, its dist/ and its Astro
-// data store are never touched.
+// build (the maintenance build in blog-maintenance.test.mjs and the
+// PagesCMS-shaped posts in blog-content-contracts.test.mjs). The real tree,
+// its dist/ and its Astro data store are never touched.
 //
 // - Files: the `git ls-files -co --exclude-standard` set, so gitignored output
 //   (dist/, .astro/, node_modules/) never comes across.
@@ -12,7 +11,7 @@
 // - Guard: remove() fails when the real tree's node_modules/.astro/data-store.json
 //   changed while the copy existed. Astro writes that file only for content
 //   collections, so until the site has some it checks the file stays absent.
-// - Commands: astroBuild(), npmRun() and node() run in the copy without colour
+// - Commands: astroBuild() and npmRun() run in the copy without colour
 //   (CI=true makes Astro colour its error text) and return { command, status,
 //   output }, the output being stdout then stderr with any escape codes
 //   stripped, so tests can match error messages the same way locally and on CI.
@@ -157,16 +156,6 @@ export async function createTempCopy(label) {
 		// `npm run <script>` in the copy, with any extra environment variables.
 		npmRun(script, env = {}) {
 			return run(dir, "npm", ["run", script], `npm run ${script}`, env);
-		},
-		// `node <script>` in the copy, the script relative to its root.
-		node(script, args = [], env = {}) {
-			return run(
-				dir,
-				process.execPath,
-				[script, ...args],
-				`node ${script} ${args.join(" ")}`,
-				env,
-			);
 		},
 		// Deletes the copy (symlinks are unlinked, never followed), then checks
 		// that the real data store is unchanged.

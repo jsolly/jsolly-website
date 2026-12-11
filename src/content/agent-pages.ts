@@ -6,7 +6,7 @@ import {
 	ROLE_STRATEGY,
 	SHORT_ROLE,
 	SITE_SEARCH_MARKDOWN,
-} from "./constants.js";
+} from "./constants.ts";
 
 const PAGES: Record<string, (origin: string) => string> = {
 	"/": homeMarkdown,

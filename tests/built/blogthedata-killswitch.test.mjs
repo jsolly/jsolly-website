@@ -10,7 +10,7 @@ import {
 	readLegacyJson,
 	routePath,
 } from "../../build/blogthedata-redirects.mjs";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 
 // Two origins stand in for the cutover. Origin A first plays the old
 // blogthedata.com: a cache-first recipe worker, like the retired ones (same

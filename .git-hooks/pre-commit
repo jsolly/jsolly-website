@@ -1,21 +1,47 @@
 #!/usr/bin/env bash
-((BASH_VERSINFO[0] >= 5)) || { echo "✗ $0 requires Bash >= 5, not $BASH_VERSION. Fix: brew install bash; open a fresh shell and rerun repository setup." >&2; exit 1; }
-# Fast pre-commit checks. The full gate (npm run gate, gate/run.sh) runs before push, and CI runs
-# every check; Vercel owns deployment after merge.
+# Fast pre-commit checks. Run `npm run gate` before pushing; CI runs every check.
 set -euo pipefail
 
+here="${BASH_SOURCE[0]}"
+[[ "$here" == */* ]] || here="./$here"
 # shellcheck source=/dev/null
-_repo_owned_gate_root="$(CDPATH='' cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-source "$_repo_owned_gate_root/gate/gate-lib.sh"
-# Gate the tree being committed, not this copy's: under an absolute core.hooksPath (Claude
-# desktop worktrees) this execs the committing tree's own hook; it sets ROOT and cd's.
+source "$(CDPATH='' cd -- "${here%/*}/.." && pwd -P)/gate/gate-lib.sh"
 gate_enter_committing_tree "${BASH_SOURCE[0]}"
 gate_use_mise_tools node uv gitleaks
-gate_begin_commit "jsolly-website"    # staged secrets/md-lint; merge/empty skips; doc-only fast path; banner; ERR trap
-run_step "bash floor" gate_check_bash_floor   # every Bash entrypoint refuses Bash < 5
+
+gitdir="$(git rev-parse --git-dir)"
+if [[ -e "$gitdir/MERGE_HEAD" || -e "$gitdir/CHERRY_PICK_HEAD" || -d "$gitdir/rebase-merge" || -d "$gitdir/rebase-apply" ]]; then
+  run_step "gitleaks (staged)" gitleaks git --no-banner --no-color --redact --pre-commit --staged
+  echo "▶ merge/rebase in progress — skipping remaining pre-commit checks."
+  exit 0
+fi
+
+diff_rc=0
+git diff --cached --quiet || diff_rc=$?
+if ((diff_rc == 0)); then
+  echo "▶ no staged changes vs HEAD — skipping pre-commit checks."
+  exit 0
+elif ((diff_rc > 1)); then
+  echo "✗ git diff --cached failed (exit $diff_rc)" >&2
+  exit "$diff_rc"
+fi
+
+trap 'echo "✗ pre-commit checks failed — commit aborted" >&2' ERR
+run_step "gitleaks (staged)" gitleaks git --no-banner --no-color --redact --pre-commit --staged
+
+staged="$(git diff --cached --name-only --diff-filter=ACMRT)"
+if grep -qE '\.(md|mdx|markdown)$' <<<"$staged"; then
+  run_step "markdown lint" npm run --silent check:md
+fi
+
+all_staged="$(git diff --cached --name-only --no-renames)"
+if [[ "${FLEET_DOC_FAST:-1}" == "1" ]] && ! grep -qvE '^(docs/.*\.(md|mdx|markdown|png|jpg|jpeg|gif|svg|webp)|\.github/.*\.md|[^/]+\.(md|mdx|markdown)|LICENSE(\..*)?)$' <<<"$all_staged"; then
+  echo "▶ pre-commit: docs-only change — skipping code checks."
+  exit 0
+fi
+
 run_step "biome ci" npx --no-install biome ci --config-path=config/quality/biome.settings.jsonc . --error-on-warnings
 run_step "yaml lint" npm run --silent check:yaml
-# Offline workflow and CloudFormation scans (zizmor, cfn-lint) of the committing tree.
-run_step "zizmor + cfn-lint" bash "$ROOT/gate/repo-python.sh" "$ROOT/gate/security-scan.py" commit --root "$ROOT"
+run_step "zizmor + cfn-lint" python3 "$ROOT/gate/security-scan.py" commit --root "$ROOT"
 
-echo "✓ pre-commit checks passed — run npm run gate before pushing; CI runs every check."
+echo "✓ pre-commit checks passed — run npm run gate before pushing."

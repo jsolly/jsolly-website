@@ -18,8 +18,8 @@ import {
 	JSOLLY_ORIGIN,
 	readLegacyJson,
 } from "../../build/blogthedata-redirects.mjs";
-import { MARKDOWN_PATHS } from "../../src/content/agent-pages.js";
-import { markdownSiblingPath } from "../../src/lib/accept-negotiate.js";
+import { MARKDOWN_PATHS } from "../../src/content/agent-pages.ts";
+import { markdownSiblingPath } from "../../src/lib/accept-negotiate.ts";
 import { DIST, distFileFor, distFiles } from "./pages.mjs";
 
 // Text the checks read; everything else in dist/ only has to exist.
@@ -51,8 +51,8 @@ const MIDDLEWARE_PATHS = new Set(MARKDOWN_PATHS.map(markdownSiblingPath));
 // The search index's `text` is each post's body as plain text: the same prose
 // and escaped code samples the post page renders as text, never a URL the
 // site builds.
-export const SEARCH_INDEX = "blog/search-index.json";
-export const POST_TEXT_FIELD = "text";
+const SEARCH_INDEX = "blog/search-index.json";
+const POST_TEXT_FIELD = "text";
 // Plan §4.3 (d), root-anchored: the path starts a URL value, after a quote,
 // "(", "=", whitespace, a backtick or an origin. `search-index` is listed
 // before `search` so the old /search-index.json matches too (the plan's
@@ -273,7 +273,7 @@ function xmlValues(text) {
 // file, every manifest's references, and per file the values (b) and (d)
 // scan. HTML text nodes are not values: prose and code samples may name any
 // URL as text.
-export async function buildSite(entries) {
+async function buildSite(entries) {
 	const markdown = await createSatteriMarkdownProcessor({
 		syntaxHighlight: false,
 		features: { gfm: false, smartPunctuation: false },

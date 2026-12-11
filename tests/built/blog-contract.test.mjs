@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { beforeAll as before, it } from "vitest";
-import middleware from "../../middleware.js";
+import middleware from "../../middleware.ts";
 import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
 	type: "json",
 };
 import {
 	createArticleSearch,
 	parseSearchIndex,
-} from "../../src/lib/blog/search.js";
-import { categoryHref, postHref } from "../../src/lib/blog/urls.js";
+} from "../../src/lib/blog/search.ts";
+import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
 import {
 	allPosts,
 	categorySlugs,

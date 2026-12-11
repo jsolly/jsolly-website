@@ -2,6 +2,7 @@
 import SiteShell from "../components/SiteShell.astro";
 import StructuredData from "../components/StructuredData.astro";
 import { CONTEXT7_SITE_KEY, ROLE } from "../content/constants.js";
+import { markdownSiblingPath } from "../lib/accept-negotiate.js";
 
 interface Props {
 	title: string;
@@ -10,15 +11,10 @@ interface Props {
 }
 
 const { title, description, noindex = false } = Astro.props;
-const TRAILING_SLASHES_RE = /\/+$/u;
 const isRootPath = Astro.url.pathname === "/";
 const socialImageURL = new URL("/images/og-image.jpg", Astro.site);
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const pageKey = Astro.url.pathname.replace(TRAILING_SLASHES_RE, "") || "/index";
-const markdownHref = new URL(
-	pageKey === "/index" || pageKey === "" ? "/index.md" : `${pageKey}.md`,
-	Astro.site,
-);
+const markdownHref = new URL(markdownSiblingPath(Astro.url.pathname), Astro.site);
 const llmsTxtURL = new URL("/llms.txt", Astro.site);
 ---
 

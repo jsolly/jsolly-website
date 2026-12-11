@@ -33,7 +33,6 @@ const archivedFlow = (node) =>
 			}
 		: { ...node };
 
-export const archivedNutrition = nutrition;
 export const archivedRecipes = canonical.recipes.map((recipe) => ({
 	...recipe,
 	flow: { ...recipe.flow, root: archivedFlow(recipe.flow.root) },

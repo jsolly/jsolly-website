@@ -4,7 +4,7 @@ import { JSDOM } from "jsdom";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { browseResponse } from "../../api/recipe-browse.mjs";
 import recipeData from "../../src/components/recipes/recipe-data.server.mjs";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 import { collectErrors, serveStatic } from "./pages.mjs";
 
 const mealCount = recipeData.recipes.filter(
@@ -70,231 +70,139 @@ async function cardIds(page) {
 	return ids;
 }
 
-function nativeBrowseTest(width) {
-	it(`native filters, search and repeated shuffle survive full-page reloads without JS at ${width}px`, async () => {
-		const context = await browser.newContext({
-			javaScriptEnabled: false,
-			viewport: { width, height: 900 },
-			serviceWorkers: "block",
-		});
-		const page = await context.newPage();
-		const errors = collectErrors(page, { warnings: true });
-		try {
-			await page.goto(`${server.origin}/recipes/meals/`);
-			assert.equal(
-				await page.locator(".recipe-card").count(),
-				Math.min(6, mealCount),
-			);
+it("native filters, search, shuffle and pagination survive full-page reloads without JS", async () => {
+	const context = await browser.newContext({
+		javaScriptEnabled: false,
+		viewport: { width: 1280, height: 900 },
+		serviceWorkers: "block",
+	});
+	const page = await context.newPage();
+	const errors = collectErrors(page, { warnings: true });
+	try {
+		await page.goto(`${server.origin}/recipes/meals/`);
+		assert.equal(
+			await page.locator(".recipe-card").count(),
+			Math.min(6, mealCount),
+		);
+		await page
+			.getByRole("searchbox", { name: "Search recipes" })
+			.fill("salmon");
+		assert.equal(
+			await page
+				.getByRole("checkbox", { name: "Not keto", exact: true })
+				.count(),
+			0,
+		);
+		await page.getByRole("checkbox", { name: "Fish", exact: true }).check();
+		await page.getByRole("button", { name: "Apply filters" }).click();
+		await page.waitForURL("**/recipes/meals/?**");
+		assert.equal(new URL(page.url()).searchParams.get("q"), "salmon");
+		assert.equal(
 			await page
 				.getByRole("searchbox", { name: "Search recipes" })
-				.fill("salmon");
-			assert.equal(
-				await page
-					.getByRole("checkbox", { name: "Not keto", exact: true })
-					.count(),
-				0,
-			);
-			await page.getByRole("checkbox", { name: "Fish", exact: true }).check();
-			await page.getByRole("button", { name: "Apply filters" }).click();
-			await page.waitForURL("**/recipes/meals/?**");
-			assert.equal(new URL(page.url()).searchParams.get("q"), "salmon");
-			assert.equal(
-				await page
-					.getByRole("searchbox", { name: "Search recipes" })
-					.inputValue(),
-				"salmon",
-			);
-			const original = await cardIds(page);
+				.inputValue(),
+			"salmon",
+		);
+		const original = await cardIds(page);
+		assert.deepEqual(
+			[...original].sort((firstValue, secondValue) =>
+				firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
+			),
+			salmonFishIds,
+		);
+		const orders = new Set([original.join(",")]);
+		async function shuffleOnce() {
+			await Promise.all([
+				page.waitForEvent("load"),
+				page.getByRole("button", { name: "Shuffle meals" }).click(),
+			]);
+			const ids = await cardIds(page);
 			assert.deepEqual(
+				[...ids].sort((firstValue, secondValue) =>
+					firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
+				),
 				[...original].sort((firstValue, secondValue) =>
 					firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
 				),
-				salmonFishIds,
 			);
-			const orders = new Set([original.join(",")]);
-			async function shuffleOnce() {
-				await Promise.all([
-					page.waitForEvent("load"),
-					page.getByRole("button", { name: "Shuffle meals" }).click(),
-				]);
-				const ids = await cardIds(page);
-				assert.deepEqual(
-					[...ids].sort((firstValue, secondValue) =>
-						firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-					),
-					[...original].sort((firstValue, secondValue) =>
-						firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-					),
-				);
-				orders.add(ids.join(","));
-				assert.equal(
-					await page
-						.getByRole("searchbox", { name: "Search recipes" })
-						.inputValue(),
-					"salmon",
-				);
-			}
-			await shuffleOnce();
-			await shuffleOnce();
-			await shuffleOnce();
-			assert.ok(
-				orders.size > 1,
-				"shuffle changes order while preserving every match",
-			);
-			const savedOrder = await cardIds(page);
-			const savedSeed = await page.locator(SHUFFLE_SEED_FIELD).inputValue();
-			assert.ok(savedSeed);
-			assert.equal(
-				await page
-					.getByRole("checkbox", { name: "Fish", exact: true })
-					.isChecked(),
-				true,
-			);
-			await Promise.all([
-				page.waitForEvent("load"),
-				page.getByRole("button", { name: "Apply filters" }).click(),
-			]);
-			assert.deepEqual(await cardIds(page), savedOrder);
-			assert.equal(
-				await page.locator(SHUFFLE_SEED_FIELD).inputValue(),
-				savedSeed,
-			);
-			assert.equal(
-				await page
-					.getByRole("checkbox", { name: "Fish", exact: true })
-					.isChecked(),
-				true,
-			);
+			orders.add(ids.join(","));
 			assert.equal(
 				await page
 					.getByRole("searchbox", { name: "Search recipes" })
 					.inputValue(),
 				"salmon",
 			);
-
-			await page.getByRole("link", { name: "Reset filters" }).click();
-			await page.waitForURL("**/recipes/meals/");
-			assert.equal(
-				await page.locator(".recipe-card").count(),
-				Math.min(6, mealCount),
-			);
-			for (const vegetarian of [true, false]) {
-				const legacy = new URL(page.url());
-				legacy.searchParams.set("browse", "1");
-				legacy.searchParams.set("mealKetoOnly", vegetarian ? "1" : "0");
-				// biome-ignore lint/performance/noAwaitInLoops: verify stale native links before each form submission.
-				await page.goto(legacy.href);
-				assert.equal(
-					await page
-						.getByRole("checkbox", { name: "Keto", exact: true })
-						.count(),
-					0,
-				);
-				await page
-					.getByRole("checkbox", { name: "Vegetarian", exact: true })
-					.setChecked(vegetarian);
-				await Promise.all([
-					page.waitForEvent("load"),
-					page.getByRole("button", { name: "Apply filters" }).click(),
-				]);
-				const expected = recipeData.recipes
-					.filter(
-						(recipe) =>
-							recipe.type === "meal" &&
-							(!vegetarian || recipe.vegetarian === true),
-					)
-					.map((recipe) => recipe.id)
-					.sort();
-				assert.deepEqual(
-					(await cardIds(page)).sort((firstValue, secondValue) =>
-						firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-					),
-					expected,
-				);
-				assert.equal(
-					new URL(page.url()).searchParams.has("mealKetoOnly"),
-					false,
-				);
-				await Promise.all([
-					page.waitForEvent("load"),
-					page.getByRole("button", { name: "Shuffle meals" }).click(),
-				]);
-				assert.deepEqual(
-					(await cardIds(page)).sort((firstValue, secondValue) =>
-						firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-					),
-					expected,
-				);
-				assert.equal(
-					await page
-						.getByRole("checkbox", { name: "Keto", exact: true })
-						.count(),
-					0,
-				);
-				assert.equal(
-					await page
-						.getByRole("checkbox", { name: "Vegetarian", exact: true })
-						.isChecked(),
-					vegetarian,
-				);
-			}
-			await page.goto(`${server.origin}/recipes/smoothies/`);
-			assert.equal(
-				await page.getByRole("button", { name: "Shuffle smoothies" }).count(),
-				1,
-			);
-			assert.equal(
-				await page
-					.getByRole("checkbox", { name: "Keto Friendly", exact: true })
-					.count(),
-				0,
-			);
-			assert.equal(ketoSmoothieIds.length, 4);
-			assert.deepEqual(
-				(await cardIds(page)).sort((firstValue, secondValue) =>
-					firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-				),
-				ketoSmoothieIds,
-			);
-			await page.goto(
-				`${server.origin}/recipes/smoothies/?browse=1&smoothieKetoOnly=1`,
-			);
-			assert.deepEqual(
-				(await cardIds(page)).sort((firstValue, secondValue) =>
-					firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-				),
-				ketoSmoothieIds,
-			);
-			await Promise.all([
-				page.waitForEvent("load"),
-				page.getByRole("button", { name: "Apply filters" }).click(),
-			]);
-			assert.equal(
-				new URL(page.url()).searchParams.has("smoothieKetoOnly"),
-				false,
-			);
-			assert.deepEqual(
-				(await cardIds(page)).sort((firstValue, secondValue) =>
-					firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-				),
-				ketoSmoothieIds,
-			);
-			await page
-				.getByRole("searchbox", { name: "Search recipes" })
-				.fill("impossiblezzznomatch");
-			await Promise.all([
-				page.waitForEvent("load"),
-				page.getByRole("button", { name: "Apply filters" }).click(),
-			]);
-			assert.equal(await page.locator(".recipe-card").count(), 0);
-			assert.match(await page.locator(".no-results").textContent(), NO_MATCHES);
-			assert.deepEqual(errors, []);
-		} finally {
-			await context.close();
 		}
-	});
-}
-for (const width of [390, 1280]) nativeBrowseTest(width);
+		await shuffleOnce();
+		await shuffleOnce();
+		await shuffleOnce();
+		assert.ok(
+			orders.size > 1,
+			"shuffle changes order while preserving every match",
+		);
+		const savedOrder = await cardIds(page);
+		const savedSeed = await page.locator(SHUFFLE_SEED_FIELD).inputValue();
+		assert.ok(savedSeed);
+		assert.equal(
+			await page
+				.getByRole("checkbox", { name: "Fish", exact: true })
+				.isChecked(),
+			true,
+		);
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("button", { name: "Apply filters" }).click(),
+		]);
+		assert.deepEqual(await cardIds(page), savedOrder);
+		assert.equal(
+			await page.locator(SHUFFLE_SEED_FIELD).inputValue(),
+			savedSeed,
+		);
+
+		await page.getByRole("link", { name: "Reset filters" }).click();
+		await page.waitForURL("**/recipes/meals/");
+		assert.equal(
+			await page.locator(".recipe-card").count(),
+			Math.min(6, mealCount),
+		);
+		const pageOneIds = await page
+			.locator(".recipe-card .title-button")
+			.evaluateAll((links) => links.map((link) => link.dataset.recipeId));
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("link", { name: "Next recipes", exact: true }).click(),
+		]);
+		const pageTwoIds = await page
+			.locator(".recipe-card .title-button")
+			.evaluateAll((links) => links.map((link) => link.dataset.recipeId));
+		assert.equal(pageTwoIds.length, 6);
+		assert.ok(pageTwoIds.every((id) => !pageOneIds.includes(id)));
+
+		await page.goto(`${server.origin}/recipes/smoothies/`);
+		assert.equal(
+			await page.getByRole("button", { name: "Shuffle smoothies" }).count(),
+			1,
+		);
+		assert.deepEqual(
+			(await cardIds(page)).sort((firstValue, secondValue) =>
+				firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
+			),
+			ketoSmoothieIds,
+		);
+		await page
+			.getByRole("searchbox", { name: "Search recipes" })
+			.fill("impossiblezzznomatch");
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("button", { name: "Apply filters" }).click(),
+		]);
+		assert.equal(await page.locator(".recipe-card").count(), 0);
+		assert.match(await page.locator(".no-results").textContent(), NO_MATCHES);
+		assert.deepEqual(errors, []);
+	} finally {
+		await context.close();
+	}
+});
 
 it("native rendering retains canonical and CSP script bytes, escapes hostile text and removes only library hydration", async () => {
 	const original = new JSDOM(

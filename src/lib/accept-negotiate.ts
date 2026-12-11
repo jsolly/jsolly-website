@@ -88,12 +88,11 @@ export function appendVaryAccept(headers: Headers): void {
 	}
 }
 
-const MARKDOWN_FILE_RE = /\.md$/iu;
+const MARKDOWN_EXT_RE = /\.md$/iu;
 // A file extension in the last path segment. Every file other than a `.md`
 // sibling is static: the middleware never negotiates or 406s it.
 const FILE_EXT_RE = /\.[^./]+$/u;
 export const TRAILING_SLASHES_RE = /\/+$/u;
-const MARKDOWN_EXT_RE = /\.md$/iu;
 const MARKDOWN_SIBLING_RE = /\.md(?:\/+)?$/iu;
 
 const STATIC_DATA_PREFIX = "/recipes/data/";
@@ -144,7 +143,7 @@ export function shouldNegotiate(pathname: string, method: string): boolean {
 	) {
 		return false;
 	}
-	if (MARKDOWN_FILE_RE.test(pathname)) return true;
+	if (MARKDOWN_EXT_RE.test(pathname)) return true;
 	if (FILE_EXT_RE.test(pathname)) return false;
 	return true;
 }

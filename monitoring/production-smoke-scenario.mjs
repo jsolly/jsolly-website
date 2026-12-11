@@ -1,6 +1,7 @@
 // biome-ignore-all lint/suspicious/noMisplacedAssertion: This exported scenario is executed by the production smoke runner.
 import assert from "node:assert/strict";
 import { parseFrontmatter } from "astro/markdown";
+import { FEEDS as BLOG_FEEDS } from "../src/lib/blog/constants.ts";
 import { FORWARDING_PROBE } from "../src/lib/error-categories.mjs";
 
 // The production smoke, read-only (GET only) at a phone width, run by the
@@ -115,11 +116,9 @@ const MARKDOWN_TYPE = /text\/markdown/u;
 const ABOUT_HEADING = /^# John Solly/mu;
 const POST_PATH = /^\/blog\/[^/]+\/$/u;
 const RESULT_COUNT = /^\d+ results?$/u;
-// The feeds and the Content-Type vercel.ts gives each (the static build
-// cannot), with the root element each document must open.
 const FEEDS = [
-	["/blog/rss.xml", "application/rss+xml", "<rss"],
-	["/blog/atom.xml", "application/atom+xml", "<feed"],
+	[BLOG_FEEDS.rss.path, BLOG_FEEDS.rss.type, "<rss"],
+	[BLOG_FEEDS.atom.path, BLOG_FEEDS.atom.type, "<feed"],
 ];
 
 export const productionUrl = "https://www.jsolly.com";

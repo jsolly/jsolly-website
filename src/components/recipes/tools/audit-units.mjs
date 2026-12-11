@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { SERVING_CHOICES } from "../constants.mjs";
 import {
 	ingredientGrams,
 	ingredientMeasure,
@@ -9,7 +10,6 @@ import {
 import weights from "../ingredient-weights.json" with { type: "json" };
 import data from "../recipe-data.server.mjs";
 import { formatQuantity, ingredientAmount } from "../recipe-logic.mjs";
-import { UNIT_LABELS } from "../recipe-settings.mjs";
 
 const BAD_DISPLAY =
 	/unavailable|unspecified|to taste|NaN|Infinity|undefined|~|\(/u;
@@ -18,7 +18,6 @@ const output = new URL(
 	"../../../../docs/recipe-units-audit.json",
 	import.meta.url,
 );
-const SERVINGS = [2, 4, 6, 8];
 const positive = (value) => Number.isFinite(value) && value > 0;
 const requireEvidence = (condition, identity, message) => {
 	if (!condition) throw new Error(`${identity}: ${message}`);
@@ -78,16 +77,7 @@ function referenceAudit() {
 }
 
 function displays(ingredient, amount) {
-	const shown = ingredientMeasure(ingredient, amount, "us", formatQuantity);
-	for (const units of Object.keys(UNIT_LABELS))
-		requireEvidence(
-			JSON.stringify(shown) ===
-				JSON.stringify(
-					ingredientMeasure(ingredient, amount, units, formatQuantity),
-				),
-			ingredient.id,
-			"legacy unit preference must not hide or reorder measurements",
-		);
+	const shown = ingredientMeasure(ingredient, amount, formatQuantity);
 	for (const choice of [shown, ...(shown.alternatives || [])]) {
 		requireEvidence(
 			positive(choice.grams),
@@ -170,7 +160,7 @@ export function unitAudit() {
 			);
 			const grams = ingredientGrams(ingredient);
 			const scaling = Object.fromEntries(
-				SERVINGS.map((servings) => [
+				SERVING_CHOICES.map((servings) => [
 					servings,
 					family
 						? Object.fromEntries(

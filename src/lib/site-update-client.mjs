@@ -73,7 +73,12 @@ if (notice) {
 			}
 			render();
 			return true;
-		} catch {
+		} catch (error) {
+			if (!signal.aborted)
+				console.error(
+					"Site update check failed.",
+					error instanceof Error ? error.name : "Unknown error",
+				);
 			return false;
 		}
 	});
@@ -102,7 +107,11 @@ if (notice) {
 				return;
 			}
 			reloadForUpdate("site", loaded, current);
-		} catch {
+		} catch (error) {
+			console.error(
+				"Site update reload check failed.",
+				error instanceof Error ? error.name : "Unknown error",
+			);
 			problem =
 				"Could not check the update. Reconnect and try Update and reload again.";
 		} finally {

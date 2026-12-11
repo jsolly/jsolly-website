@@ -251,6 +251,16 @@ export function routePath(routes, pathname) {
 	return { redirect, headers, redirectHits };
 }
 
+export function destinationPaths(map) {
+	return [
+		...new Set(
+			map.rows
+				.filter((row) => row.action === "redirect-301")
+				.map((row) => row.destination.slice(JSOLLY_ORIGIN.length)),
+		),
+	];
+}
+
 function write() {
 	const config = vercelConfig(readLegacyJson("url-map.json"));
 	// Tab-indented JSON.stringify output is already Biome's JSON format.

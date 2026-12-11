@@ -14,8 +14,7 @@ import {
 import data from "./recipe-data.server.mjs";
 
 const recipes = data.recipes;
-const parse = (query, collection = "meal") =>
-	parseBrowseParams(new URLSearchParams(query), collection, recipes);
+const parse = (query) => parseBrowseParams(new URLSearchParams(query), recipes);
 
 it("native browse defaults and malformed values use domain defaults and bounded text", () => {
 	const defaults = parse("");
@@ -80,7 +79,6 @@ it("native smoothie ingredients use OR and ignore retired keto filter parameters
 	const choices = Object.keys(smoothieIngredientChoices(recipes)).slice(0, 2);
 	const state = parse(
 		`ingredientChoice=${choices[0]}&ingredientChoice=${choices[1]}&smoothieKetoOnly=1&proteinChoice=fish`,
-		"smoothie",
 	);
 	const expected = recipes.filter(
 		(r) =>
@@ -112,9 +110,9 @@ it("native form restoration roundtrips flags, selections, units, portions and ze
 		"mealKetoOnly=1&vegetarianOnly=1&servings=8&units=grams&proteinChoice=fish&omega3=1&appliance.Oven=0&q=salmon&seed=abc",
 	);
 	const params = new URLSearchParams();
-	for (const [name, values] of Object.entries(browseFormValues(state, "meal")))
+	for (const [name, values] of Object.entries(browseFormValues(state)))
 		for (const value of values) params.append(name, value);
-	assert.deepEqual(parseBrowseParams(params, "meal", recipes), state);
+	assert.deepEqual(parseBrowseParams(params, recipes), state);
 	assert.equal(params.get("appliance.Oven"), "0");
 	assert.equal(params.get("browse"), "1");
 	assert.equal(params.has("mealKetoOnly"), false);

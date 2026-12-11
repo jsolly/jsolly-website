@@ -1,3 +1,4 @@
+// Keep this module dependency-free: the no-install OIDC report job imports WIDTHS.
 // The viewport widths each page is audited at, desktop then mobile.
 export const WIDTHS = [1280, 390];
 

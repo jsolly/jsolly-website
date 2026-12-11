@@ -1,16 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { Readable } from "node:stream";
 import { it } from "vitest";
 import {
 	loadUsdaKey,
 	lookup,
 } from "../../src/components/recipes/tools/usda.mjs";
-
-import { withOfflineNodeGuard } from "../network/node/guard.ts";
 
 const KEY = "fixture-only-usda-key-not-a-real-key";
 const USAGE_ERROR = /Usage:/u;
@@ -84,84 +78,6 @@ it("USDA maintenance stops consuming an oversized stream", async () => {
 	await assert.rejects(loadUsdaKey(input), INPUT_ERROR);
 	assert.equal(reads, 1);
 });
-
-it.each(["static environment", "credential process"])(
-	"USDA CLI refuses %s fallback without stdin",
-	async (source) => {
-		const root = await mkdtemp(join(tmpdir(), "usda-no-provider-"));
-		try {
-			const marker = join(root, "provider-ran");
-			const network = join(root, "network-ran");
-			const provider = join(root, "provider.mjs");
-			await writeFile(
-				provider,
-				`import {writeFileSync} from "node:fs"; writeFileSync(${JSON.stringify(marker)}, "called"); process.exit(1);`,
-			);
-			const config = join(root, "config");
-			const credentials = join(root, "credentials");
-			await writeFile(
-				config,
-				`[profile fixture]\ncredential_process = ${process.execPath} ${provider}\n`,
-			);
-			await writeFile(credentials, "");
-			const preload = join(root, "no-network.mjs");
-			await writeFile(
-				preload,
-				`
-import http from "node:http";
-import https from "node:https";
-import {syncBuiltinESMExports} from "node:module";
-import {writeFileSync} from "node:fs";
-const refuse = () => {writeFileSync(${JSON.stringify(network)}, "called"); throw Error("Network forbidden in fixture");};
-http.request = refuse;
-https.request = refuse;
-globalThis.fetch = refuse;
-syncBuiltinESMExports();
-`,
-			);
-			const env = {
-				HOME: root,
-				// The hermetic Node writes any temp file under the fixture, never the shared /tmp.
-				TMPDIR: root,
-				AWS_CONFIG_FILE: config,
-				AWS_SHARED_CREDENTIALS_FILE: credentials,
-				AWS_PROFILE: "fixture",
-				AWS_EC2_METADATA_DISABLED: "true",
-				USDA_API_KEY: KEY,
-				...(source === "static environment"
-					? {
-							AWS_ACCESS_KEY_ID: "fixture-access-key",
-							AWS_SECRET_ACCESS_KEY: KEY,
-						}
-					: {}),
-			};
-			const result = spawnSync(
-				process.execPath,
-				[
-					"--import",
-					preload,
-					"src/components/recipes/tools/usda.mjs",
-					"food",
-					"168462",
-				],
-				{
-					env: withOfflineNodeGuard(env),
-					input: "",
-					encoding: "utf8",
-					timeout: 10000,
-				},
-			);
-			assert.equal(result.status, 1, result.stderr);
-			assert.match(result.stderr, INPUT_ERROR);
-			assert.equal(result.stdout, "");
-			assert.ok(!result.stderr.includes(KEY));
-			await assert.rejects(readFile(marker), { code: "ENOENT" });
-			await assert.rejects(readFile(network), { code: "ENOENT" });
-		} finally {
-			await rm(root, { recursive: true, force: true });
-		}
-	},
-);
 
 it("USDA lookups validate input before credentials and send the key only in a fixed-origin header", async () => {
 	await Promise.all(

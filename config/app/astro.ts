@@ -133,12 +133,14 @@ function vercelStaticAssets(): AstroIntegration {
 	};
 }
 
+const SITE =
+	process.env.NODE_ENV === "development"
+		? "http://localhost:4321"
+		: "https://www.jsolly.com";
+
 // https://astro.build/config
 export default defineConfig({
-	site:
-		process.env.NODE_ENV === "development"
-			? "http://localhost:4321"
-			: "https://www.jsolly.com",
+	site: SITE,
 	trailingSlash: "always",
 	prerenderConflictBehavior: "error",
 
@@ -153,10 +155,7 @@ export default defineConfig({
 		},
 		svelte(),
 		sitemap({
-			customPages:
-				process.env.NODE_ENV === "development"
-					? ["http://localhost:4321/John-Solly-Resume.pdf"]
-					: ["https://www.jsolly.com/John-Solly-Resume.pdf"],
+			customPages: [`${SITE}/John-Solly-Resume.pdf`],
 			filter: (page) => {
 				const path = new URL(page).pathname;
 				return !SITEMAP_EXCLUDED.has(path);
@@ -171,8 +170,7 @@ export default defineConfig({
 		vercelStaticAssets(),
 	],
 
-	// Prism highlights with classes; Shiki would emit inline style attributes
-	// (plan §1.13, CSP).
+	// Prism highlights with classes; Shiki would emit inline style attributes under CSP.
 	markdown: {
 		processor: satteri({
 			features: { smartPunctuation: false, gfm: false },

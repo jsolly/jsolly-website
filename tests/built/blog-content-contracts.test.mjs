@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { copyFile, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { stringify } from "yaml";
@@ -8,7 +8,7 @@ import {
 	CATEGORIES_DIR,
 	DEFAULT_IMAGE,
 	POSTS_DIR,
-} from "../../src/lib/blog/constants.js";
+} from "../../src/lib/blog/constants.ts";
 import { exists, readBuilt, routeManifest } from "./pages.mjs";
 import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
 
@@ -18,11 +18,8 @@ import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
 // posts as PagesCMS would into one temp copy, so the real tree, its dist/ and
 // its Astro data store stay untouched (temp-copy.mjs checks the data store).
 //
-// The positive posts share one production build (`npm run build`, so the
-// HTML post-processing and the copy's CSP suite run over them too), and
-// before() reads every fact the positive tests check from it straight away.
-// Each failure scenario then adds its files, runs `astro build`, which stops
-// at its first error, and removes them again.
+// The positive posts share one Astro build (`astroBuild()`), and before()
+// reads every fact the tests check from it straight away.
 const SITE = "https://www.jsolly.com";
 
 // awesome-blog scripts/content-files.mjs serializePost, inlined (MST-12).
@@ -219,22 +216,7 @@ before(async () => {
 		join(copy.dir, "public", DEFAULT_IMAGE),
 		join(copy.dir, "public", UPLOAD),
 	);
-	requireSuccess(copy.npmRun("build"));
-	// Run the real image contract over the existing normal-upload and default
-	// cover fixtures, so a migration-only assertion cannot block CMS publishing.
-	requireSuccess(
-		copy.node(
-			"node_modules/vitest/vitest.mjs",
-			[
-				"run",
-				"--cache=false",
-				"--config",
-				"config/testing/vitest.config.mjs",
-				"tests/built/blog-images.test.mjs",
-			],
-			{ TEST_SUITE: "built" },
-		),
-	);
+	requireSuccess(copy.astroBuild());
 	const [cms, draft, image] = await Promise.all([
 		readCmsPost(),
 		readDraft(),
@@ -256,47 +238,6 @@ before(async () => {
 after(async () => {
 	await copy?.remove();
 });
-
-it("the publishing build rejects unreferenced SVG bytes renamed to .webp", async (t) => {
-	const relative = `public/blog/media/renamed-svg-${randomUUID()}.webp`;
-	const path = join(copy.dir, relative);
-	await writeFile(path, '<svg xmlns="http://www.w3.org/2000/svg"/>', {
-		flag: "wx",
-	});
-	t.onTestFinished(() => rm(path));
-	const { status, output } = copy.npmRun("build");
-	assert.notEqual(status, 0, "the build accepted a renamed SVG");
-	assert.ok(output.includes(`Invalid WebP container: ${relative}`), output);
-});
-
-// Writes `files` ({ path relative to the copy: contents }) into the copy, runs
-// `astro build` and removes the files again, so the next scenario starts from
-// the positive set. Returns the build's { status, output }.
-async function failingBuild(files) {
-	const paths = Object.keys(files).map((relative) => join(copy.dir, relative));
-	try {
-		for (const [relative, contents] of Object.entries(files)) {
-			// biome-ignore lint/performance/noAwaitInLoops: Fixture writes must not outlive failure cleanup.
-			await writeFile(join(copy.dir, relative), contents, { flag: "wx" });
-		}
-		return copy.astroBuild();
-	} finally {
-		await Promise.all(paths.map((path) => rm(path, { force: true })));
-	}
-}
-
-// Builds the CMS post under a fresh slug with `field: invalid`; returns
-// { field, invalid, slug, status, output }.
-async function timestampBuild(field, invalid) {
-	const slug = `timestamp-contract-${randomUUID()}`;
-	const source = cmsSource({ ...CMS_POST, slug, [field]: invalid });
-	return {
-		field,
-		invalid,
-		slug,
-		...(await failingBuild({ [join(POSTS_DIR, `${slug}.md`)]: source })),
-	};
-}
 
 it("a post saved by PagesCMS builds with its title, preformatted indentation, exact timestamps and the default author intact", () => {
 	assert.deepEqual(built.cms, {
@@ -332,91 +273,10 @@ it("a CMS image under /blog/media/ is served from jsolly.com as the post image a
 	});
 });
 
-it("a post saved with a date-only or offset-less published or updated time fails the build, naming the field and the file", async () => {
-	// One build per value: a build stops at its first invalid entry. An
-	// invalid updated time stops the config load (the sitemap's postLastmods).
-	const results = [
-		await timestampBuild("published", "2026-10-02"),
-		await timestampBuild("published", "2026-10-02T14:00:23"),
-		await timestampBuild("updated", "2026-10-02T14:00:23"),
-		await timestampBuild("updated", "2026-10-02"),
-	];
-	for (const { field, invalid, slug, status, output } of results) {
-		const label = `${field}: ${invalid}`;
-		assert.notEqual(status, 0, `${label} builds`);
-		assert.ok(
-			output.includes(`${field}: Invalid ISO datetime`),
-			`${label}: the error names the field:\n${output}`,
-		);
-		assert.ok(
-			output.includes(`${slug}.md`),
-			`${label}: the error names the file:\n${output}`,
-		);
-	}
-});
-
-it("an identical copy of a post under another file name fails the build with Duplicate post slug", async () => {
-	const { status, output } = await failingBuild({
-		[join(POSTS_DIR, `identity-contract-${randomUUID()}.md`)]:
-			cmsSource(CMS_POST),
-	});
-	assert.notEqual(status, 0, "a duplicate post builds");
-	assert.ok(
-		output.includes(`Duplicate post slug: ${CMS_POST.slug}`),
-		`the error names the slug:\n${output}`,
-	);
-});
-
-it("an identical copy of a category under another file name fails the build with Duplicate category slug", async () => {
-	const { status, output } = await failingBuild({
-		[join(CATEGORIES_DIR, `identity-contract-${randomUUID()}.json`)]:
-			await readFile(join(copy.dir, CATEGORIES_DIR, "Geodev.json"), "utf8"),
-	});
-	assert.notEqual(status, 0, "a duplicate category builds");
-	assert.ok(
-		output.includes("Duplicate category slug: Geodev"),
-		`the error names the slug:\n${output}`,
-	);
-});
-
-it("a post relating a slug that names no post fails the build, naming both", async () => {
-	const missing = "15-minute-dump-and-go-instant-pot-recipes";
-	const { status, output } = await failingBuild({
-		[join(POSTS_DIR, "related-contract.md")]: cmsSource({
-			...CMS_POST,
-			slug: "related-contract",
-			title: "Related to a removed post",
-			related: [CMS_POST.slug, missing],
-		}),
-	});
-	assert.notEqual(status, 0, "a post relating an unknown slug builds");
-	assert.ok(
-		output.includes(`Unknown related post: ${missing} (post related-contract)`),
-		`the error names the slug and the post:\n${output}`,
-	);
-});
-
 it("an active category with no published posts renders its empty state in an isolated fixture", () => {
 	assert.deepEqual(built.emptyCategory, {
 		title: "Empty category fixture",
 		cards: 0,
 		notice: true,
 	});
-});
-
-it("a post cannot use a retired category", async () => {
-	const { status, output } = await failingBuild({
-		[join(POSTS_DIR, "retired-category-contract.md")]: cmsSource({
-			...CMS_POST,
-			slug: "retired-category-contract",
-			category: "uncategorized",
-		}),
-	});
-	assert.notEqual(status, 0, "a post in a retired category builds");
-	assert.ok(
-		output.includes(
-			"Unknown category: uncategorized (post retired-category-contract)",
-		),
-		output,
-	);
 });

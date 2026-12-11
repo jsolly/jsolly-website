@@ -2,6 +2,7 @@ import {
 	cp,
 	mkdir,
 	mkdtemp,
+	readdir,
 	readFile,
 	rename,
 	rm,
@@ -9,43 +10,26 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
+import { join, resolve } from "node:path";
 import { afterAll as after, beforeAll as before } from "vitest";
 import { buildRecipePwa } from "../../build/recipes/pwa-build.mjs";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 import { serveStatic } from "./pages.mjs";
 
-// The recipe app offline, ported from awesome-blog's PWA suite
-// (awesome-blog scripts/recipes/pwa.test.mjs): it installs and the cooking tools work
-// offline at a desktop and a phone width, an update waits until every recipe
-// tab closes, and a failed download keeps the previous snapshot or claims no
-// readiness, while a maintenance deploy (no worker) leaves the installed app
-// as it was. The server serves one fixed directory whose contents a test
-// swaps between copies of dist/ with their own worker: A and B differ in a
-// marker on /recipes/ and in tiny static test markers, "broken" is B with a precached
-// icon missing, so its install fails, and "maintenance" is A without its
-// worker, as a maintenance build ships (plan §1.6). Every response carries
-// Vary: Accept. The worker uses explicit Accept keys for each representation.
-// The worker
-// controls /recipes/ only: blog and portfolio pages stay uncontrolled, and its
-// snapshot holds no page outside /recipes/.
-const DIST = "dist";
+// The recipe app offline: it installs and the cooking tools work offline, an
+// update waits until every recipe tab closes, and a failed download keeps the
+// previous snapshot or claims no readiness, while a maintenance deploy (no
+// worker) leaves the installed app as it was. A and B differ in a marker on
+// /recipes/ and in tiny static test markers; "broken" is B with a precached
+// icon missing, and "maintenance" is A without its worker.
+const DIST = resolve("dist");
 const LANDING = "/recipes/";
-// Literals on purpose: these are the plan's decisions (§1.6), not whatever
-// constants.mjs says.
 const SCOPE = "/recipes/";
 const WORKER = "/recipes/service-worker.js";
-// Tiny mutable fixtures exercise release verification without caching assistant exports.
 const DATA_FILES = [
 	"/recipes/data/pwa-test-marker.json",
 	"/recipes/data/pwa-test-marker.md",
 ];
-const MISSING_FILE = "recipes/pwa/icon-512.png";
-// The blog chrome the recipe pages show: the header logo and the author card.
-const BLOG_CHROME =
-	/^\/blog\/(?:topographic-logo\.svg|social\/\w+\.svg|media\/default\.webp)$/u;
 const RELEASE_ATTRIBUTE = /data-release="[a-f0-9]{40}"/u;
 const SNAPSHOT_META = 'meta[name="pwa-test-snapshot"]';
 // biome-ignore lint/security/noSecrets: a CSS selector, not credential material.
@@ -63,22 +47,13 @@ const RECIPE_PAGES = [
 	...recipes.map(({ id }) => `/recipes/${id}/`),
 ];
 const SERVINGS = /^Servings/u;
-const UNSAVED_CONFIRMATION = /cook|check|unsaved/iu;
 const SHARED_RECIPE =
 	"/recipes/shawarma-chicken-bowls/?servings=8&starch=shawarma-chicken-bowls:pita_one";
 const LEARN_MORE = "Learn more about Tabular Recipe Notation";
-const SMOOTHIES = recipes.filter(({ type }) => type === "smoothie").length;
-// RecipePwa's status line before any worker reports.
 const INSTRUCTIONS =
 	"Save recipes to your home screen. On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. Other browsers offer Install or Add to Home Screen in their menu.";
 const SAVED = "Opened recipes can be saved for offline use.";
 const OFFLINE = "You are offline.";
-const VIEWPORTS = [
-	["desktop", { width: 1280, height: 900 }],
-	["mobile", { width: 390, height: 844 }],
-];
-const WAIT_MS = 30_000;
-const POLL_MS = 100;
 
 let fixture;
 let site;
@@ -86,14 +61,51 @@ let browser;
 const snapshots = {};
 let served;
 
-// Copies dist/ to `label`, marks its landing page and dedicated static files,
-// and builds its real worker. The install suite owns rebuild determinism checks.
+// Creates a lightweight overlay directory mirroring `source` via symlinks,
+// omitting one relative file path (e.g. `recipes/service-worker.js`) so
+// variant deployments copy zero bytes.
+async function symlinkWithout(source, target, omittedSegments) {
+	await mkdir(target, { recursive: true });
+	const [skip, ...rest] = omittedSegments;
+	for (const entry of await readdir(source)) {
+		if (entry === skip) {
+			if (rest.length > 0) {
+				// biome-ignore lint/performance/noAwaitInLoops: shallow path descent along a single omitted file.
+				await symlinkWithout(join(source, entry), join(target, entry), rest);
+			}
+			continue;
+		}
+		await symlink(join(source, entry), join(target, entry));
+	}
+}
+
 async function snapshot(label) {
 	const directory = join(fixture, label);
-	await cp(DIST, directory, { recursive: true });
+	await mkdir(directory, { recursive: true });
+	// Symlink read-only top-level directories (blog, notebooks, _astro, etc.);
+	// copy only mutable release.json and recipes/ (symlinking 65 MB recipes/media).
+	for (const entry of await readdir(DIST)) {
+		if (entry === "release.json" || entry === "recipes") continue;
+		// biome-ignore lint/performance/noAwaitInLoops: small fixed list of top-level entries.
+		await symlink(join(DIST, entry), join(directory, entry));
+	}
+	await mkdir(join(directory, "recipes"), { recursive: true });
+	for (const entry of await readdir(join(DIST, "recipes"))) {
+		if (entry === "media") {
+			// biome-ignore lint/performance/noAwaitInLoops: single read-only media symlink.
+			await symlink(
+				join(DIST, "recipes/media"),
+				join(directory, "recipes/media"),
+			);
+			continue;
+		}
+		await cp(join(DIST, "recipes", entry), join(directory, "recipes", entry), {
+			recursive: true,
+		});
+	}
 	const release = label.toLowerCase().repeat(40);
 	const builtRelease = JSON.parse(
-		await readFile(join(directory, "release.json"), "utf8"),
+		await readFile(join(DIST, "release.json"), "utf8"),
 	).sha;
 	const summaryRoot = join(directory, "recipes/data/summaries");
 	const summary = JSON.parse(
@@ -111,7 +123,6 @@ async function snapshot(label) {
 		join(searchRoot, `index-${release}.json`),
 		JSON.stringify({ ...search, release }),
 	);
-
 	await writeFile(
 		join(directory, "release.json"),
 		JSON.stringify({ sha: release }),
@@ -134,168 +145,41 @@ async function snapshot(label) {
 			await writeFile(file, JSON.stringify({ ...pack, releaseId: release }));
 		}),
 	);
-	// Saved-view UI is deferred on a fresh install but must update independently
-	// of already saved recipe A when release B changes the UI bundle.
-	await writeFile(
-		join(directory, `_astro/recipe-summary.pwa-${label}.js`),
-		`export const label = "Saved view ${label}";`,
-	);
-	// Real distinct frontend bundles: A's deferred module is absent from B.
-	await writeFile(
-		join(directory, `_astro/pwa-deferred-${label}.js`),
-		`export const label = "Cooking tool ${label}";`,
-	);
-	await writeFile(
-		join(directory, `_astro/pwa-entry-${label}.js`),
-		`document.getElementById("pwa-deferred-action").addEventListener("click", async (event) => { const { label } = await import("./pwa-deferred-${label}.js"); event.target.textContent = label; });`,
-	);
 	const landing = join(directory, LANDING, "index.html");
 	await writeFile(
-		// nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag -- Test-only HTML uses fixed A/B/C fixture labels and repository-owned asset paths.
 		landing,
-		// nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag -- Test-only HTML uses fixed A/B/C fixture labels and repository-owned asset paths.
-		(await readFile(landing, "utf8"))
-			.replace(
-				"</head>",
-				`<meta name="pwa-test-snapshot" content="${label}"><link rel="modulepreload" href="/_astro/pwa-deferred-${label}.js">${DATA_FILES.map((path) => `<link rel="alternate" type="text/markdown" href="${path}">`).join("")}<script type="module" src="/_astro/pwa-entry-${label}.js"></script></head>`,
-			)
-			.replace(
-				"</body>",
-				'<button id="pwa-deferred-action">Load saved cooking tool</button></body>',
-			),
+		(await readFile(landing, "utf8")).replace(
+			"</head>",
+			`<meta name="pwa-test-snapshot" content="${label}">${DATA_FILES.map((path) => `<link rel="alternate" type="text/markdown" href="${path}">`).join("")}</head>`,
+		),
 	);
-	if (label === "B") {
-		await mkdir(join(directory, "recipes/new-release"), { recursive: true });
-		await writeFile(
-			join(directory, "recipes/new-release/index.html"),
-			await readFile(landing),
-		);
-		const pack = JSON.parse(
-			await readFile(
-				join(directory, `recipes/data/packs/${recipes[0].id}.json`),
-				"utf8",
-			),
-		);
-		await writeFile(
-			join(directory, "recipes/data/packs/new-release.json"),
-			JSON.stringify({
-				...pack,
-				recipe: { ...pack.recipe, id: "new-release" },
-			}),
-		);
-	}
 	await writeFile(
 		join(directory, DATA_FILES[0]),
 		JSON.stringify({ testSnapshot: label }),
 	);
 	await writeFile(join(directory, DATA_FILES[1]), `# Snapshot ${label}\n`);
 	const built = await buildRecipePwa(directory);
-	const worker = await readFile(join(directory, WORKER), "utf8");
-	return { directory, ...built, worker };
+	return { directory, ...built };
 }
 
-// Each file builds real A/B/C independently. It prepares only the additional
-// deployments its scenarios use, so unused variants do not copy the full site.
-function setupRecipePwaFixture(variants = []) {
-	const extras = new Set(variants);
-	for (const label of extras) {
-		if (
-			![
-				"legacy",
-				"broken",
-				"mixed",
-				"rollback",
-				"oversized",
-				"maintenance",
-			].includes(label)
-		)
-			throw new Error(`Unknown recipe PWA fixture variant: ${label}`);
-	}
+function setupRecipePwaFixture() {
 	before(async () => {
 		fixture = await mkdtemp(join(tmpdir(), "recipe-pwa-test-"));
 		snapshots.A = await snapshot("A");
 		snapshots.B = await snapshot("B");
-		snapshots.C = await snapshot("C");
-		if (extras.has("legacy")) {
-			// Frozen deployed worker source from 7ba3b818e40043f67858d5e70e9b8866e079aaea,
-			// then at scripts/recipes/service-worker.js; it bundles from build/recipes/, the
-			// same depth. Keep its lack of message handshakes and client metadata intact.
-			// New-client A HTML represents the first reopen needed by users whose
-			// original old document has no update detector.
-			const legacy = join(fixture, "legacy");
-			await cp(snapshots.A.directory, legacy, { recursive: true });
-			const legacyCache = "recipe-pages-pwa-legacy-7ba3b81";
-			const legacySource = await readFile(
-				new URL("fixtures/recipe-worker-7ba3b81.txt", import.meta.url),
-				"utf8",
-			);
-			const legacyBundle = await build({
-				stdin: {
-					contents: legacySource,
-					resolveDir: fileURLToPath(
-						new URL("../../build/recipes/", import.meta.url),
-					),
-					sourcefile: "service-worker.js",
-				},
-				bundle: true,
-				write: false,
-				platform: "browser",
-				format: "iife",
-			});
-			await writeFile(
-				join(legacy, WORKER),
-				`const CACHE = ${JSON.stringify(legacyCache)};\nconst PREFIX = "recipe-pages-pwa-";\nconst ASSETS = new Set(${JSON.stringify(snapshots.A.urls)});\n${legacyBundle.outputFiles[0].text}`,
-			);
-			snapshots.legacy = {
-				...snapshots.A,
-				directory: legacy,
-				cache: legacyCache,
-			};
-		}
-		if (extras.has("broken")) {
-			const broken = join(fixture, "broken");
-			await cp(snapshots.B.directory, broken, { recursive: true });
-			await rm(join(broken, MISSING_FILE));
-			snapshots.broken = { ...snapshots.B, directory: broken };
-		}
-		// Complete HTTP200 bodies from a different deployment must not be accepted
-		// merely because each fetch succeeded. Preserve the generated worker bytes.
-		for (const [label, original] of [
-			["mixed", "B"],
-			["rollback", "A"],
-		]) {
-			if (!extras.has(label)) continue;
-			const directory = join(fixture, label);
-			// biome-ignore lint/performance/noAwaitInLoops: each isolated deployment copy has its own immutable worker/cache identity.
-			await cp(snapshots[original].directory, directory, { recursive: true });
-			await writeFile(
-				join(directory, DATA_FILES[0]),
-				await readFile(join(snapshots.C.directory, DATA_FILES[0])),
-			);
-			snapshots[label] = { ...snapshots[original], directory };
-		}
-
-		if (extras.has("oversized")) {
-			const oversized = join(fixture, "oversized");
-			await cp(snapshots.B.directory, oversized, { recursive: true });
-			const oversizedData = JSON.parse(
-				await readFile(join(oversized, DATA_FILES[0]), "utf8"),
-			);
-			await writeFile(
-				join(oversized, DATA_FILES[0]),
-				JSON.stringify({
-					...oversizedData,
-					unexpectedPadding: "x".repeat(1024 * 1024),
-				}),
-			);
-			snapshots.oversized = { ...snapshots.B, directory: oversized };
-		}
-		if (extras.has("maintenance")) {
-			const maintenance = join(fixture, "maintenance");
-			await cp(snapshots.A.directory, maintenance, { recursive: true });
-			await rm(join(maintenance, WORKER));
-			snapshots.maintenance = { ...snapshots.A, directory: maintenance };
-		}
+		const broken = join(fixture, "broken");
+		await symlinkWithout(snapshots.B.directory, broken, [
+			"recipes",
+			"pwa",
+			"icon-512.png",
+		]);
+		snapshots.broken = { ...snapshots.B, directory: broken };
+		const maintenance = join(fixture, "maintenance");
+		await symlinkWithout(snapshots.A.directory, maintenance, [
+			"recipes",
+			"service-worker.js",
+		]);
+		snapshots.maintenance = { ...snapshots.A, directory: maintenance };
 		served = join(fixture, "served");
 		await serve("A");
 		site = await serveStatic(served, {
@@ -312,27 +196,10 @@ function setupRecipePwaFixture(variants = []) {
 	});
 }
 
-// Points the served directory at snapshot `label`'s files. Renaming a fresh
-// link over the old one swaps them in one step, so no request ever sees a
-// half-copied tree.
 async function serve(label) {
 	const next = `${served}.next`;
 	await symlink(snapshots[label].directory, next, "dir");
 	await rename(next, served);
-}
-
-// Playwright's waitForFunction polls synchronous predicates; this awaits the
-// browser-side service worker and cache reads before judging the condition.
-async function waitForBrowserState(page, predicate, argument) {
-	const deadline = Date.now() + WAIT_MS;
-	while (Date.now() < deadline) {
-		// biome-ignore lint/performance/noAwaitInLoops: polling must be sequential.
-		if (await page.evaluate(predicate, argument)) return;
-		await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-	}
-	throw new Error(
-		`Browser state did not reach the condition within ${WAIT_MS}ms`,
-	);
 }
 
 const statusText = (page, text) =>
@@ -344,7 +211,6 @@ const dataLabel = (page) =>
 		async (path) => (await (await fetch(path)).json()).testSnapshot,
 		DATA_FILES[0],
 	);
-// The HTTP status each of `paths` answers with, fetched from `page`.
 const statuses = (page, paths) =>
 	page.evaluate(
 		(urls) => Promise.all(urls.map(async (url) => (await fetch(url)).status)),
@@ -358,20 +224,6 @@ const noUpdateWaiting = (page) =>
 			(await navigator.serviceWorker.getRegistration()).waiting === null,
 	);
 
-// A debugger attached to a recipe tab resets its offline emulation on detach
-// or reload. Stop the workers from an unrelated temporary target instead.
-async function stopRecipeWorkers(context) {
-	const observer = await context.newPage();
-	try {
-		const session = await context.newCDPSession(observer);
-		await session.send("ServiceWorker.enable");
-		await session.send("ServiceWorker.stopAllWorkers");
-	} finally {
-		await observer.close();
-	}
-}
-
-// SSR controls exist before their saved/query settings and handlers are ready.
 async function navigateHydrated(page, url) {
 	if (url) await page.goto(url);
 	else await page.reload();
@@ -381,7 +233,6 @@ async function navigateHydrated(page, url) {
 }
 
 export {
-	BLOG_CHROME,
 	browser,
 	controlled,
 	DATA_FILES,
@@ -398,7 +249,6 @@ export {
 	SCOPE,
 	SERVINGS,
 	SHARED_RECIPE,
-	SMOOTHIES,
 	serve,
 	setupRecipePwaFixture,
 	site,
@@ -406,9 +256,5 @@ export {
 	snapshots,
 	statuses,
 	statusText,
-	stopRecipeWorkers,
-	UNSAVED_CONFIRMATION,
-	VIEWPORTS,
 	WORKER,
-	waitForBrowserState,
 };

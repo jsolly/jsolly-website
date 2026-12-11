@@ -53,9 +53,12 @@ export function readRecipePreferences(recipe, getStorage = () => localStorage) {
 		return { units: "us", side: "", servings: BASE_SERVINGS, familyDiners: 0 };
 	}
 }
-// Updates the library's saved settings (STORAGE_KEY) in place, keeping every
-// unrelated field, so a recipe page and the library share one preference record.
-function updateSavedSettings(change, label, getStorage) {
+/** Save the current page atomically while retaining every other recipe's side. */
+export function writeRecipePreferences(
+	recipe,
+	settings,
+	getStorage = () => localStorage,
+) {
 	try {
 		const storage = getStorage();
 		const raw = storage.getItem(STORAGE_KEY);
@@ -65,67 +68,35 @@ function updateSavedSettings(change, label, getStorage) {
 		} catch (error) {
 			void reportError("recipe-storage-read");
 			console.error(
-				// nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- Internal callers choose label from fixed literals; external values are not used as format strings.
-				`Malformed recipe settings were discarded while saving ${label}.`,
+				"Malformed recipe settings were discarded while saving preferences.",
 				error instanceof Error ? error.name : "Unknown error",
 			);
 		}
 		const prior = currentRecipePreferences(saved);
-		storage.setItem(STORAGE_KEY, JSON.stringify(change(prior)));
+		const choices =
+			prior.familyChoice &&
+			typeof prior.familyChoice === "object" &&
+			!Array.isArray(prior.familyChoice)
+				? { ...prior.familyChoice }
+				: {};
+		const side = settings.familyChoice?.[recipe.id];
+		if (offersSide(recipe, side)) choices[recipe.id] = side;
+		else delete choices[recipe.id];
+		storage.setItem(
+			STORAGE_KEY,
+			JSON.stringify({
+				...prior,
+				...validateSettings(settings),
+				familyChoice: choices,
+			}),
+		);
 		return true;
 	} catch (error) {
 		void reportError("recipe-storage-write");
 		console.error(
-			// nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- Internal callers choose label from fixed literals; external values are not used as format strings.
-			`Recipe ${label} could not be saved; changes apply only to this visit.`,
+			"Recipe preferences could not be saved; changes apply only to this visit.",
 			error instanceof Error ? error.name : "Unknown error",
 		);
 		return false;
 	}
-}
-/** Saves one recipe's side in the library's familyChoice; none removes it. */
-export function writeSidePreference(
-	recipe,
-	side,
-	getStorage = () => localStorage,
-) {
-	updateSavedSettings(
-		(prior) => {
-			const choices =
-				prior.familyChoice &&
-				typeof prior.familyChoice === "object" &&
-				!Array.isArray(prior.familyChoice)
-					? { ...prior.familyChoice }
-					: {};
-			if (offersSide(recipe, side)) choices[recipe.id] = side;
-			else delete choices[recipe.id];
-			return { ...prior, familyChoice: choices };
-		},
-		"side",
-		getStorage,
-	);
-}
-
-/** Save the current page atomically while retaining every other recipe's side. */
-export function writeRecipePreferences(
-	recipe,
-	settings,
-	getStorage = () => localStorage,
-) {
-	return updateSavedSettings(
-		(prior) => {
-			const choices =
-				prior.familyChoice &&
-				typeof prior.familyChoice === "object" &&
-				!Array.isArray(prior.familyChoice)
-					? { ...prior.familyChoice }
-					: {};
-			const side = settings.familyChoice?.[recipe.id];
-			if (offersSide(recipe, side)) choices[recipe.id] = side;
-			else delete choices[recipe.id];
-			return { ...prior, ...validateSettings(settings), familyChoice: choices };
-		},
-		"preferences",
-		getStorage,
-	);
 }

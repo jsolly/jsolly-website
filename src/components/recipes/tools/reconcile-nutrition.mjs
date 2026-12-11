@@ -12,33 +12,6 @@ const foodId = (row) => Number(row.source?.match(FDC_URL)?.groups.id) || null;
 
 const ROOT = new URL("../../../../", import.meta.url);
 const MACROS = { kcal: 1008, protein_g: 1003, carbs_g: 1005, fiber_g: 1079 };
-const ALIASES = {
-	hemp: "hemp_hearts",
-	salt: "fine_salt",
-	paprika: "smoked_paprika",
-	oregano: "dried_oregano",
-	yeast: "nutritional_yeast",
-	pesto_label: "basil_pesto",
-	lettuce: "salad_greens",
-	sausage: "chicken_italian_sausage",
-	cumin: "ground_cumin",
-	yogurt2: "strained_greek_yogurt",
-	salsa: "salsa_verde",
-	turkey93: "ground_turkey",
-	flax: "ground_flaxseed",
-	lentils_cooked: "lentils_canned",
-	tomato_canned: "diced_tomatoes",
-	spinach_raw: "baby_spinach",
-	chickpeas_rinsed: "chickpeas_canned",
-	harissa: "mild_harissa",
-	potato: "baby_potatoes",
-	gnocchi: "shelf_stable_gnocchi",
-	tomato_raw: "cherry_tomatoes",
-};
-const EXTRA_ALIASES = {
-	"keto-zuppa-toscana/red_pepper": "crushed_red_pepper",
-	"sheet-pan-chicken-fajitas/red_pepper": "bell_pepper",
-};
 const DEFAULT_PROFILES = {
 	"crushed chili pepper flakes": 170932,
 	"crushed red chili pepper flakes": 170932,
@@ -99,9 +72,13 @@ export function reconcileMacros(recipe, rows, baseServings) {
 		if (rows.every((row) => Number.isFinite(row.macros[key])))
 			recipe.nutrition[key] = total(rows, key) / baseServings;
 		else {
+			if (!recipe.measurementNutritionBaseline)
+				throw new Error(`Missing ${key} observation for ${recipe.id}`);
 			let difference = 0;
 			for (const row of rows) {
 				const prior = row.measurementBaseline;
+				if (!prior)
+					throw new Error(`Missing ${key} observation for ${recipe.id}`);
 				if (
 					!Number.isFinite(row.macros[key]) ||
 					!Number.isFinite(prior.macros[key])
@@ -154,19 +131,16 @@ export function reconcileNutrition(
 	for (const recipe of recipeResult.recipes) {
 		const rows = result.recipes[recipe.id];
 		for (const row of rows) {
-			row.ingredientId ??= recipe.ingredients.some((i) => i.id === row.food)
-				? row.food
-				: (EXTRA_ALIASES[`${recipe.id}/${row.food}`] ?? ALIASES[row.food]);
 			const ingredient = recipe.ingredients.find(
 				(i) => i.id === row.ingredientId,
 			);
 			if (!ingredient)
-				throw new Error(`Unlinked nutrition row: ${recipe.id}/${row.food}`);
-			row.macros ??= row.macrosPer100g ?? macroProfile(row);
+				throw new Error(
+					`Unlinked nutrition row: ${recipe.id}/${row.ingredientId ?? row.food}`,
+				);
+			row.macros ??= macroProfile(row);
 			if (!row.macros)
 				throw new Error(`Missing macro profile: ${recipe.id}/${row.food}`);
-			// biome-ignore lint/performance/noDelete: migration removes the obsolete serialized field.
-			delete row.macrosPer100g;
 			row.measurementBaseline ??= {
 				grams: row.grams,
 				macros: structuredClone(row.macros),
@@ -232,10 +206,6 @@ export function reconcileNutrition(
 		}
 		recipe.measurementNutritionBaseline ??= structuredClone(recipe.nutrition);
 		const publisherFields = reconcileMacros(recipe, rows, recipes.baseServings);
-		for (const ingredient of recipe.ingredients) {
-			// biome-ignore lint/performance/noDelete: migration removes the obsolete serialized field.
-			delete ingredient.nutritionBatch;
-		}
 		const estimate = {
 			method:
 				"Measured cooking grams, reduced by explicit edible yield where applicable, times observed nutrients per 100 g. All listed measured ingredients, including optional defaults, are included. No cooking-retention factors.",
@@ -377,7 +347,7 @@ async function main() {
 		},
 		familyProfile: (option) =>
 			profile(foodId(evidence.addons[option.id] ?? {})),
-		profileForIngredient: (ingredient, recipe) => {
+		profileForIngredient: (ingredient) => {
 			const reference = registry.references.find(
 				(item) => item.id === ingredient.weightRef,
 			);
@@ -392,29 +362,6 @@ async function main() {
 						(row) =>
 							row.source === "https://www.bobsredmill.com/product/xanthan-gum",
 					);
-			const brands = {
-				"source-cheesy-chicken-zucchini-boats-recipe/ingredient-5": [
-					"Dry ranch seasoning; nutrient observations unavailable",
-					"https://www.hiddenvalley.com/products/ranch-seasonings/seasoning-mix-packets/original-ranch-seasoning-mix-packet/",
-				],
-				"source-grilled-salmon-kabobs-with-greek-marinade/ingredient-7": [
-					"Brown monkfruit sweetener; nutrient observations unavailable",
-					"https://www.maebells.com/grilled-salmon-kabobs/",
-				],
-				"source-keto-shrimp-and-broccoli-recipe/ingredient-6": [
-					"Brown monkfruit sweetener; nutrient observations unavailable",
-					"https://www.maebells.com/keto-shrimp-and-broccoli/",
-				],
-			};
-			const brand = brands[`${recipe.id}/${ingredient.id}`];
-			if (brand)
-				return {
-					description: brand[0],
-					source: brand[1],
-					includedInPublisherBaseline: true,
-					nutrients: {},
-					macros: Object.fromEntries(KEYS.map((key) => [key, null])),
-				};
 		},
 	});
 	if (JSON.stringify(nutrition) !== JSON.stringify(result.nutrition)) {

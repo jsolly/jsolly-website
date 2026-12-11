@@ -1,4 +1,4 @@
-import { applianceChoices } from "./constants.mjs";
+import { applianceChoices, RECIPE_BATCH_SIZE } from "./constants.mjs";
 import {
 	matchesRecipe,
 	nutrientFilters,
@@ -8,7 +8,6 @@ import { orderRecipeIds } from "./recipe-order.ts";
 import { createRecipeSearch } from "./recipe-search.mjs";
 import { parseSavedSettings } from "./recipe-settings.mjs";
 
-const BROWSE_PAGE_SIZE = 6;
 const PAGE = /^[1-9]\d{0,8}$/u;
 const COUNT = /^\d{1,2}$/u;
 const SEED = /^[a-zA-Z0-9-]{1,64}$/u;
@@ -24,7 +23,7 @@ const flags = [
  * q (maximum 200 characters), seed (maximum 64 alphanumeric/hyphen characters),
  * appliance.<canonical appliance key>=integer. browse=1 opts into server rendering;
  * shuffle=1 requests a fresh seed from the request handler. */
-export function parseBrowseParams(params, _collection, recipes) {
+export function parseBrowseParams(params, recipes) {
 	const filters = Object.fromEntries(
 		selections.map((key) => [key, params.getAll(key).slice(0, 100)]),
 	);
@@ -102,7 +101,7 @@ export function filterBrowseRecipes(recipes, collection, state) {
 }
 
 /** Selected values for server-side native form restoration after a GET. */
-export function browseFormValues({ settings, query, seed }, _collection) {
+export function browseFormValues({ settings, query, seed }) {
 	const values = {
 		browse: ["1"],
 		q: [query],
@@ -123,15 +122,15 @@ export function paginateBrowseRecipes(recipes, collection, state) {
 	const total = matches.length;
 	const page = Math.min(
 		Math.max(1, state.page || 1),
-		Math.max(1, Math.ceil(total / BROWSE_PAGE_SIZE)),
+		Math.max(1, Math.ceil(total / RECIPE_BATCH_SIZE)),
 	);
 	return {
 		recipes: matches.slice(
-			(page - 1) * BROWSE_PAGE_SIZE,
-			page * BROWSE_PAGE_SIZE,
+			(page - 1) * RECIPE_BATCH_SIZE,
+			page * RECIPE_BATCH_SIZE,
 		),
 		total,
 		page,
-		nextPage: page * BROWSE_PAGE_SIZE < total ? page + 1 : null,
+		nextPage: page * RECIPE_BATCH_SIZE < total ? page + 1 : null,
 	};
 }

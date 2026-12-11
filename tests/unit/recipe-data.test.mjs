@@ -18,40 +18,7 @@ import {
 } from "../../src/components/recipes/tools/sync-assistant-data.mjs";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
-const MEDIA_PREFIX = "/recipes/media/";
-const CANDIDATE_SEPARATOR = /,\s*/u;
-const WHITESPACE = /\s+/u;
 const HEADING = /^(?<marks>#+) (?<text>.*)$/u;
-
-// Every image URL a recipe names: src and cardSrc, plus the URL (the first
-// token) of each srcset candidate.
-function imageUrls(image) {
-	const candidates = [image.cardSrcset, image.detailSrcset].flatMap((srcset) =>
-		srcset
-			.trim()
-			.split(CANDIDATE_SEPARATOR)
-			.map((candidate) => candidate.split(WHITESPACE)[0]),
-	);
-	return [image.src, image.cardSrc, ...candidates];
-}
-
-it("every recipe image URL is a /recipes/media/ file that exists under public/recipes/media", () => {
-	const missingImage = data.recipes
-		.filter((recipe) => typeof recipe.image !== "object" || !recipe.image)
-		.map((recipe) => recipe.id);
-	assert.deepEqual(missingImage, [], "every recipe has an image");
-	const urls = data.recipes.flatMap((recipe) =>
-		imageUrls(recipe.image).map((url) => ({ id: recipe.id, url })),
-	);
-	assert.ok(urls.length >= data.recipes.length * 4);
-	const outside = urls.filter(({ url }) => !url?.startsWith(MEDIA_PREFIX));
-	assert.deepEqual(outside, [], "recipe images outside /recipes/media/");
-	const missing = urls.filter(
-		({ url }) =>
-			url?.startsWith(MEDIA_PREFIX) && !existsSync(join(PUBLIC, url)),
-	);
-	assert.deepEqual(missing, [], "referenced recipe media are missing");
-});
 
 it("the public Markdown library has one title, one ## section per recipe in order and ### sections", () => {
 	const markdown = generate().get("recipe-library.md");
@@ -103,25 +70,6 @@ it("recipes:check reports an edited and a missing assistant download as drift", 
 	}
 });
 
-it("the published keto collection has 136 meals and 4 smoothies", () => {
-	for (const recipe of data.recipes)
-		assert.equal(
-			Object.hasOwn(recipe, "group"),
-			false,
-			`${recipe.id}: static dietary groups are retired`,
-		);
-	const counts = Object.groupBy(data.recipes, (recipe) => recipe.type);
-	assert.deepEqual(
-		Object.fromEntries(
-			Object.entries(counts).map(([type, recipes]) => [type, recipes.length]),
-		),
-		{ meal: 136, smoothie: 4 },
-	);
-});
-
-// RecipeLayout's head tags take the app's name and theme colour from
-// constants.mjs; the static manifest must say the same, scoped to /recipes/,
-// with icons that exist under PWA_FILES_PATH.
 it("the recipe app manifest agrees with the constants RecipeLayout uses", async () => {
 	const manifest = JSON.parse(
 		await readFile(

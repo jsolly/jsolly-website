@@ -66,16 +66,29 @@ export function markdownHtmlFacts(html) {
 			if (current === note) return true;
 		return false;
 	}
+	const structured = elements
+		.filter(
+			(node) =>
+				node.tagName === "script" &&
+				(node.namespaceURI === HTML
+					? attribute(node, "type")?.toLowerCase()
+					: attribute(node, "type")) === "application/ld+json",
+		)
+		.map((node) => JSON.parse(text(node)));
+	const main = elements.find((node) => node.tagName === "main");
+	const manifest = elements.find(
+		(node) =>
+			node.tagName === "link" &&
+			(node.namespaceURI === HTML
+				? attribute(node, "rel")?.toLowerCase()
+				: attribute(node, "rel")) === "manifest",
+	);
 	return {
-		structured: elements
-			.filter(
-				(node) =>
-					node.tagName === "script" &&
-					(node.namespaceURI === HTML
-						? attribute(node, "type")?.toLowerCase()
-						: attribute(node, "type")) === "application/ld+json",
-			)
-			.map((node) => JSON.parse(text(node))),
+		structured,
+		main: main ? text(main).replace(/\s+/gu, " ").trim() : null,
+		manifest: manifest ? attribute(manifest, "href") : undefined,
+		blogPostings: structured.filter((entry) => entry["@type"] === "BlogPosting")
+			.length,
 		headingIds: elements
 			.filter(
 				(node) =>

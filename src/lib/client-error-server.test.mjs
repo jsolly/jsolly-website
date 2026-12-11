@@ -320,7 +320,7 @@ it("bounds the streamed body even without a Content-Length header", async () => 
 	const response = await handle(
 		request(JSON.stringify({ ...REPORT, message: "x".repeat(600) })),
 	);
-	assert.equal(response.status, 400);
+	assert.equal(response.status, 413);
 	assert.deepEqual(logs, []);
 });
 

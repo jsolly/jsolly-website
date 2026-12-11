@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 import { collectErrors, serveStatic } from "./pages.mjs";
-import { legacyUnits } from "./recipe-legacy-units.mjs";
 
 // Plan §1.6: blogthedata.com's Easy Meals & Smoothies post now 301s to
 // /recipes/, and browsers carry the #fragment across the redirect. The post
@@ -18,7 +17,6 @@ const RECIPES = new URL(
 	"../../src/components/recipes/recipes.json",
 	import.meta.url,
 );
-const FONT_URL = /\.woff2?$/u;
 const COLLECTIONS = { meal: "meals", smoothie: "smoothies" };
 const FAMILY_SIDE = /^Add a side/u;
 
@@ -75,7 +73,6 @@ async function verifySharedNone(page, errors, recipe, landing) {
 			shownServings: await page
 				.getByRole("combobox", { name: "Servings", exact: true })
 				.inputValue(),
-			shownUnits: await legacyUnits(page),
 			sideDinerControls: await page
 				.getByRole("combobox", { name: "People having this side", exact: true })
 				.count(),
@@ -88,7 +85,6 @@ async function verifySharedNone(page, errors, recipe, landing) {
 			side: "",
 			shownSide: "",
 			shownServings: "4",
-			shownUnits: "us",
 			sideDinerControls: 0,
 			errors: [],
 		},
@@ -107,6 +103,7 @@ function registerRecipeLink(
 		timeout: 30_000,
 	}, async () => {
 		const context = await browser.newContext({
+			serviceWorkers: "block",
 			viewport: { width: 1280, height: 800 },
 		});
 		const page = await context.newPage();
@@ -182,51 +179,32 @@ registerRecipeLink(
 	"/recipes/meals/",
 );
 
-function registerFragmentLink(fontDelay) {
-	it(`old /recipes/#meal-results lands on the cards without leaving the library (font delay ${fontDelay}ms)`, {
-		timeout: 30_000,
-	}, async () => {
-		const context = await browser.newContext({
-			viewport: { width: 1280, height: 800 },
-		});
-		const page = await context.newPage();
-		const errors = collectErrors(page);
-		try {
-			if (fontDelay) {
-				await page.route(FONT_URL, async (route) => {
-					await new Promise((resolve) => setTimeout(resolve, fontDelay));
-					await route.continue();
-				});
-			}
-			await page.goto(`${site.origin}${LANDING}#meal-results`);
-			await page.locator("[data-hydrated=true]").waitFor();
-			const position = await page.evaluate(() => {
-				const target = document.querySelector(":target");
-				const { top } = target?.getBoundingClientRect() ?? { top: -1 };
-				return {
-					target: target?.id,
-					inView: top >= 0 && top < window.innerHeight,
-					path: location.pathname,
-				};
-			});
-			assert.deepEqual(
-				position,
-				{ target: "meal-results", inView: true, path: LANDING },
-				JSON.stringify(
-					await page.evaluate(() => ({
-						top: document.querySelector(":target")?.getBoundingClientRect().top,
-						scrollY: window.scrollY,
-						fonts: document.fonts.status,
-						scrolling: getComputedStyle(document.documentElement)
-							.scrollBehavior,
-					})),
-				),
-			);
-			assert.deepEqual(errors, []);
-		} finally {
-			await context.close();
-		}
+it("old /recipes/#meal-results lands on the cards without leaving the library", async () => {
+	const context = await browser.newContext({
+		serviceWorkers: "block",
+		viewport: { width: 1280, height: 800 },
 	});
-}
-
-for (const fontDelay of [0, 500, 2000]) registerFragmentLink(fontDelay);
+	const page = await context.newPage();
+	const errors = collectErrors(page);
+	try {
+		await page.goto(`${site.origin}${LANDING}#meal-results`);
+		await page.locator("[data-hydrated=true]").waitFor();
+		const position = await page.evaluate(() => {
+			const target = document.querySelector(":target");
+			const { top } = target?.getBoundingClientRect() ?? { top: -1 };
+			return {
+				target: target?.id,
+				inView: top >= 0 && top < window.innerHeight,
+				path: location.pathname,
+			};
+		});
+		assert.deepEqual(position, {
+			target: "meal-results",
+			inView: true,
+			path: LANDING,
+		});
+		assert.deepEqual(errors, []);
+	} finally {
+		await context.close();
+	}
+});

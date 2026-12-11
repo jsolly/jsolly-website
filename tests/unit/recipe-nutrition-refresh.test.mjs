@@ -47,15 +47,15 @@ const food = {
 		{ nutrient: { id: 1079, unitName: "g" }, amount: 4 },
 	],
 };
-it("USDA refresh preserves supported publisher macros, assumed fields, and unobserved nutrient omissions", () => {
+it("USDA refresh recomputes macros, preserves assumed fields, and retains unobserved nutrient omissions", () => {
 	const inputs = structuredClone(recipes);
 	inputs.recipes[0].nutrition.carbs_g = 12;
-	inputs.recipes[0].sourceRecipe.nutritionEstimate.estimatedMacroFields = [
-		"kcal",
-		"fiber_g",
-		"net_carbs_g",
-	];
-	const secondFood = structuredClone(food);
+	const firstFood = structuredClone(food);
+	firstFood.foodNutrients.push(
+		{ nutrient: { id: 1003, unitName: "g" }, amount: 9 },
+		{ nutrient: { id: 1005, unitName: "g" }, amount: 12 },
+	);
+	const secondFood = structuredClone(firstFood);
 	secondFood.fdcId = 456;
 	secondFood.foodNutrients.find((entry) => entry.nutrient.id === 1008).amount =
 		40;
@@ -66,11 +66,16 @@ it("USDA refresh preserves supported publisher macros, assumed fields, and unobs
 			...model,
 			recipes: {
 				one: [
-					{ ...row, grams: 150 },
+					{
+						...structuredClone(row),
+						grams: 150,
+						macros: { kcal: 10, protein_g: 9, carbs_g: 12, fiber_g: 0 },
+					},
 					{
 						...structuredClone(row),
 						source: "https://fdc.nal.usda.gov/food-details/456/nutrients",
 						grams: 250,
+						macros: { kcal: 10, protein_g: 9, carbs_g: 12, fiber_g: 0 },
 						assumedMacroFields: [],
 					},
 				],
@@ -78,7 +83,7 @@ it("USDA refresh preserves supported publisher macros, assumed fields, and unobs
 		},
 		inputs,
 		new Map([
-			[123, food],
+			[123, firstFood],
 			[456, secondFood],
 		]),
 		"2026-10-13",

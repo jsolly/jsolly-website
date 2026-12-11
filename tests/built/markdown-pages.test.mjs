@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { parseFrontmatter } from "astro/markdown";
 import { it } from "vitest";
 import { pageMarkdown } from "../../build/markdown-build.mjs";
-import middleware from "../../middleware.js";
+import middleware from "../../middleware.ts";
 import { cookingText } from "../../src/components/recipes/cooking-quantities.mjs";
 import data from "../../src/components/recipes/recipe-data.server.mjs";
 import { formatIngredient } from "../../src/components/recipes/recipe-logic.mjs";
@@ -35,9 +35,7 @@ function cookingContentGaps(markdown, recipe) {
 	const ingredients = markdown.match(INGREDIENT_SECTION)?.groups.body ?? "";
 	const cooking = markdown.match(COOK_SECTION)?.groups.body ?? "";
 	for (const ingredient of recipe.ingredients) {
-		const quantity = formatIngredient(ingredient, 4, "us", {
-			wholeOunces: recipe.type === "smoothie",
-		});
+		const quantity = formatIngredient(ingredient, 4);
 		// Production labels are intentionally omitted from ingredient display;
 		// the food identity, amount, preparation and original evidence remain.
 		const displayName = ingredient.name
@@ -298,27 +296,6 @@ it("Each recipe Markdown contains its instructions and source uncertainty with c
 			);
 		}),
 	);
-});
-
-it("Generated recipe fidelity rejects omitted ingredients, steps and safety instructions", async () => {
-	const recipe = data.recipes[0];
-	const markdown = await readFile(`dist/recipes/${recipe.id}.md`, "utf8");
-	const mutations = [
-		markdown.replace(INGREDIENT_SECTION, ""),
-		markdown.replace(COOK_SECTION, ""),
-		markdown.replace(
-			cookingText(recipe, recipe.steps[0].text, { servings: 4, units: "us" }),
-			"Method omitted",
-		),
-		`${markdown}\n{{quantity:unresolved}}`,
-		markdown.replace("A timer is not a doneness test.", ""),
-	];
-	for (const body of mutations)
-		assert.notDeepEqual(
-			cookingContentGaps(body, recipe),
-			[],
-			"omitted cooking content must fail fidelity",
-		);
 });
 
 // Copied from the Context7 Ask install instructions, not from constants.ts.

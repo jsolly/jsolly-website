@@ -24,7 +24,7 @@ wait for required `ci` on the current head; every PR push runs full CI.
 ## Data contract
 
 The canonical data is `src/components/recipes/recipes.json` (136 keto meals and 4
-keto smoothies, pinned by `tests/unit/recipe-data.test.mjs`) and `src/components/recipes/nutrition-data.json` (the
+keto smoothies) and `src/components/recipes/nutrition-data.json` (the
 Daily Value nutrients and each recipe's per-ingredient nutrient rows). Recipe
 ids are stable: each is a page slug (`/recipes/<id>/`) and a legacy fragment id.
 Old blogthedata.com links use both. To accommodate those legacy links,
@@ -60,9 +60,6 @@ The 124 publisher adaptations retain their source URLs, attribution, nutrition b
 Plain added salt is omitted from current ingredient lists and cooking directions.
 Garlic salt and seasoning salt remain measured blends. Nutrition models exclude
 the removed ingredient; publisher records and historical estimates remain intact.
-`node src/components/recipes/tools/remove-salt.mjs` checks the migration. To apply
-it again, use `--write`, format the canonical JSON with Biome, and run
-`npm run recipes:sync`.
 
 Every recipe has a first-party illustration under the [image contract](recipe-images.md), with illustration provenance retained in its image metadata and downloads.
 
@@ -144,8 +141,7 @@ records without deleting them. Direct older saved documents display a version
 notice and keep HTML and Markdown negotiation, including unsupported-Accept 406s.
 A shell update never relabels an old non-keto bundle or refreshes its ingredients.
 
-`node src/components/recipes/tools/migrate-keto-collection.mjs` reproduces the migration from
-the frozen baseline and reviewed calamari source data. Original publisher
+Original publisher
 nutrition remains in provenance. Ingredient models, measured changes, food-state
 matches and conservative counted-oil/coating assumptions describe the current
 adaptations. Recipe-specific safety endpoints distinguish whole pork cuts,
@@ -312,10 +308,9 @@ analytical fat is absent. Each decision retains its source and limitation in
 
 Eight recipes previously mixed incomplete branded profiles with retained publisher
 macro baselines. They now use complete ingredient models for calories, protein,
-carbohydrate, fiber and total fat at the same measured edible weights. All measured
-oils are counted. `src/components/recipes/tools/complete-macro-models.mjs` records the reviewed
-migration, with `preCompleteIngredientNutritionEstimate` preserving the former
-model and `sourceRecipe.sourceNutrition` preserving the original publisher facts.
+carbohydrate, fiber and total fat at the same measured edible weights. All measured oils are counted, with `preCompleteIngredientNutritionEstimate`
+preserving the former model and `sourceRecipe.sourceNutrition` preserving the
+original publisher facts.
 No calorie value or fat value is inferred from the other as a residual.
 
 G Hughes honey mustard uses its manufacturer label. Dry ranch seasoning uses
@@ -463,11 +458,9 @@ Do not change recipe data until public records and nutritional assumptions are
 reviewed. Source merge does not prove a live key read, human recovery or refresh.
 
 Offline tests exercise real bounded stdin streams, partial-stream errors,
-credential redaction, inherited-provider nonuse and fixed-origin HTTP behavior.
-The actual refresh CLI runs against synthetic data and a fake HTTP boundary to
-prove a complete cache touches neither stdin nor HTTP, and multiple misses read
-one key and fetch only missing records. These fixtures never read real AWS
-configuration/caches, retrieve a key, call USDA or rewrite canonical nutrition.
+credential redaction, fixed-origin HTTP behavior and in-process `refreshModels`
+reconciliation. These fixtures never read real AWS configuration/caches,
+retrieve a key, call USDA or rewrite canonical nutrition.
 
 ### Evidence
 
@@ -572,7 +565,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle is a
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.mjs` serves six-card JSON batches or native HTML from this deployment. Native responses use private build-time card fragments in `.recipe-browse/`, never a full collection embedded in the initial HTML. Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation. JSON requests carry the expected release and receive 409 if deployment identity changes; maintenance and rendering failures return 503. Failed requests retain existing cards and offer Retry.
+`api/recipe-browse.mjs` serves native HTML for no-JavaScript browse submissions from this deployment. Responses use private build-time card fragments in `.recipe-browse/`, never a full collection embedded in the initial HTML. Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance and rendering failures return 503. Failed interactive library requests retain existing cards and offer Retry.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates
@@ -657,8 +650,9 @@ the complete assistant downloads are online resources. `/release.json` is never
 served by the worker. The root `/recipes.md` sibling is available to controlled
 clients but lies outside the worker's navigation scope.
 
-The browse API at `/api/recipe-browse/` always uses the network. Browsers with
-`InstallEvent.addRoutes` route it there before starting the worker, so background
+The static summary and search bundles under `/recipes/data/summaries/` and
+`/recipes/data/search/` always use the network. Browsers with
+`InstallEvent.addRoutes` route them there before starting the worker, so background
 summary requests cannot restart an outgoing worker during explicit activation.
 Other browsers retain the fetch-handler bypass. These rules take effect after
 the worker containing them activates; they cannot change an older active worker.

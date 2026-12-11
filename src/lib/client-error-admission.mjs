@@ -6,12 +6,35 @@ import { ERROR_REPORT_ORIGIN } from "./error-categories.mjs";
 
 /** Distributed firewall counters, never process-local maps or visitor identifiers. */
 export function createClientErrorAdmission({ checkRateLimit, bucketSecret }) {
-	if (typeof bucketSecret !== "string" || bucketSecret.length < 32)
-		return async () => "unavailable";
+	if (typeof bucketSecret !== "string" || bucketSecret.length < 32) {
+		let logged = false;
+		return () => {
+			if (!logged) {
+				logged = true;
+				console.error(
+					JSON.stringify({
+						event: "client-error-admission-unavailable",
+						reason: "missing-or-short-bucket-secret",
+					}),
+				);
+			}
+			return Promise.resolve("unavailable");
+		};
+	}
 	const keyFor = (parts) =>
 		createHmac("sha256", bucketSecret)
 			.update(JSON.stringify(parts))
 			.digest("hex");
+	const reportUnavailable = (stage, cause) => {
+		console.error(
+			JSON.stringify({
+				event: "client-error-admission-unavailable",
+				stage,
+				error: cause instanceof Error ? cause.name : String(cause ?? "error"),
+			}),
+		);
+		return "unavailable";
+	};
 	return async (report) => {
 		try {
 			// One bucket shared by all source IPs and function instances in a region.
@@ -20,7 +43,7 @@ export function createClientErrorAdmission({ checkRateLimit, bucketSecret }) {
 				rateLimitKey: keyFor(["ingestion", "production"]),
 				timeout: limits.timeoutMs,
 			});
-			if (budget.error) return "unavailable";
+			if (budget.error) return reportUnavailable("ingestion", budget.error);
 			if (budget.rateLimited) return "limited";
 			// A probe must prove a new write, even when another smoke just ran.
 			// It still consumes the same ingestion budget as every browser report.
@@ -30,12 +53,12 @@ export function createClientErrorAdmission({ checkRateLimit, bucketSecret }) {
 				rateLimitKey: keyFor(["duplicate", report.category, report.page]),
 				timeout: limits.timeoutMs,
 			});
-			if (duplicate.error) return "unavailable";
+			if (duplicate.error)
+				return reportUnavailable("duplicate", duplicate.error);
 			return duplicate.rateLimited ? "duplicate" : "allow";
-		} catch {
-			// Missing configuration, timeouts and provider errors never bypass limits
-			// or reach the CloudWatch recorder. The SDK itself warns on missing rules.
-			return "unavailable";
+		} catch (error) {
+			// Missing configuration, timeouts and provider errors fail closed and log loudly.
+			return reportUnavailable("exception", error);
 		}
 	};
 }

@@ -4,28 +4,19 @@
 		"middleware.ts",
 		"src/**/*.test.ts",
 		"src/**/*.test.mjs",
-		"tests/**/*.mjs",
-		"gate/**/*.mjs",
-		"monitoring/**/*.mjs",
-		"tests/fixtures/gate-browser-descendant.ts",
-		"tests/fixtures/transport-deadline/scenario.ts",
-		"build/**/*.mjs",
-		"src/components/recipes/tools/*.mjs",
-		"api/**/*.mjs",
-		"tests/network/node/preload.ts",
-		"tests/network/node/controls/controller.ts",
-		"tests/built/*.test.ts",
-		"tests/network/browser-controls/fixtures/*.ts"
+		"tests/**/*.test.mjs",
+		"src/components/recipes/tools/audit-nutrition.mjs",
+		"src/components/recipes/tools/audit-units.mjs",
+		"src/components/recipes/tools/order-ingredients.mjs",
+		"src/components/recipes/tools/reconcile-nutrition.mjs",
+		"src/components/recipes/tools/refresh-nutrition.mjs",
+		"api/**/*.mjs"
 	],
 	"ignore": ["legacy/blogthedata/public/**"],
-	"ignoreDependencies": ["markdownlint-cli2"],
-	"ignoreBinaries": ["uvx"],
+	"ignoreBinaries": ["uvx", "actionlint"],
 	"treatConfigHintsAsErrors": true,
 	"vitest": {
-		"config": [
-			"config/testing/vitest.config.mjs",
-			"config/testing/ci-built.config.mjs"
-		]
+		"config": ["config/testing/vitest.config.mjs"]
 	},
 	"astro": {
 		"config": ["config/app/astro.ts"]

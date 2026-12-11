@@ -116,7 +116,7 @@
 				failure = ""; failedRequest = null;
 				if (replace) visibleLimit = RECIPE_BATCH_SIZE;
 			} catch (error) {
-				if (own === generation && !signal.aborted) { void reportError("recipe-browse"); if (error.code === "RECIPE_RELEASE_MISMATCH") releaseMismatch = true; failure = error.message; failedRequest = { replace, shuffle }; }
+				if (own === generation && !signal.aborted) { console.error("Recipe browse failed.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-browse"); if (error.code === "RECIPE_RELEASE_MISMATCH") releaseMismatch = true; failure = error.message; failedRequest = { replace, shuffle }; }
 			} finally {
 				if (own === generation) { loading = false; pending = null; controller = null; scheduleBackground(); }
 			}
@@ -132,12 +132,11 @@
 			unsupportedSavedRecords = records.filter((record) => record.schemaVersion !== 1);
 			savedRecords = records.filter((record) => record.schemaVersion === 1);
 			if (!savedRecords.length) { summaries = []; result = { ...initial, cards: [], total: 0, nextPage: null }; failure = ""; return; }
-			const { createBrowsePage } = await import("./recipe-summary.mjs");
+			const { createBrowseLibraryPage } = await import("./recipe-summary.mjs");
 			if (own !== savedGeneration || stopped) return;
 			const recipes = savedRecords.map((record) => record.recipe);
-			const next = createBrowsePage(recipes, collection, { ...state, page: 1 }, initial.release);
-			const cards = [];
-			for (let page = 1; page <= Math.max(1, Math.ceil(next.total / RECIPE_BATCH_SIZE)); page++) cards.push(...createBrowsePage(recipes, collection, { ...state, page }, initial.release).cards);
+			const next = createBrowseLibraryPage(recipes, collection, state, initial.release);
+			const cards = next.cards;
 			result = { ...next, nextPage: null };
 			summaries = cards; visibleLimit = RECIPE_BATCH_SIZE; failure = "";
 			if (pendingSavedVisit) {
@@ -145,7 +144,7 @@
 				visibleLimit = Math.min(cards.length, Math.max(RECIPE_BATCH_SIZE, visit.limit || RECIPE_BATCH_SIZE));
 				await tick(); restoreVisitPosition(visit);
 			}
-		} catch { void reportError("recipe-offline"); if (own === savedGeneration) failure = "Saved recipes could not be read. Retry when storage is available."; }
+		} catch (error) { console.error("Saved recipes could not be read.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-offline"); if (own === savedGeneration) failure = "Saved recipes could not be read. Retry when storage is available."; }
 	}
 	function begin(key) {
 		requestedKey = key;
@@ -223,7 +222,8 @@
 				if (registration.waiting && button) button.click();
 				else message = "Checking for an update. Use Update and reload when the update notice appears.";
 			} else window.location.reload();
-		} catch {
+		} catch (error) {
+			console.error("Recipe update check failed.", error instanceof Error ? error.name : "Unknown error");
 			void reportError("recipe-update-library");
 			message = "The update could not be checked. Reconnect and choose Check for update to retry.";
 		}
@@ -248,7 +248,7 @@
 		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
 		try {
 			if (!await navigator.serviceWorker.getRegistration("/recipes/")) return; const { saveRecipeOffline } = await import("./recipe-offline-save.mjs"); await saveRecipeOffline(recipe.id, initial.release); }
-		catch { void reportError("recipe-offline"); message = "This recipe was prepared for printing, but could not be saved offline. Retry by printing or opening it again."; }
+		catch (error) { console.error("Recipe offline save failed.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-offline"); message = "This recipe was prepared for printing, but could not be saved offline. Retry by printing or opening it again."; }
 	}
 	function getDetail(id) {
 		if (savedMode) {
@@ -267,9 +267,10 @@
 		message = "Loading recipe for printing…";
 		try {
 			const [recipe, module] = await Promise.all([getDetail(id), import("./RecipePrint.svelte")]);
-			if (!savedMode) void saveOpened(recipe);
+			const savePromise = !savedMode ? saveOpened(recipe) : null;
 			await showPrint(module, [recipe]);
-		} catch (error) { void reportError("recipe-print"); message = error.message; }
+			if (savePromise) await savePromise;
+		} catch (error) { console.error("Recipe print failed.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-print"); message = error.message; }
 	}
 	async function showPrint(module, recipes) {
 		RecipePrint = module.default; printRecipes = recipes;
@@ -291,7 +292,7 @@
 				import("./RecipePrint.svelte"),
 			]);
 			await showPrint(module, recipes);
-		} catch (error) { downloads.abort(); void reportError("recipe-print"); message = error.message; }
+		} catch (error) { downloads.abort(); console.error("Recipe collection print failed.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-print"); message = error.message; }
 		finally { printingCollection = false; }
 	}
 	// Card links navigate normally; recording the visit at click time, as well as

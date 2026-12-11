@@ -1,4 +1,4 @@
-import MiniSearch from "minisearch";
+import MiniSearch, { type AsPlainObject } from "minisearch";
 import { z } from "zod";
 
 // The search island parses the small document envelope in the browser, under
@@ -30,7 +30,10 @@ const searchDocuments = z.array(searchEntry).superRefine((entries, context) => {
 const searchIndex = z.object({
 	version: z.literal(1),
 	documents: searchDocuments,
-	index: z.record(z.string(), z.unknown()),
+	index: z.custom<AsPlainObject>(
+		(value) =>
+			typeof value === "object" && value !== null && !Array.isArray(value),
+	),
 });
 
 // Build and load must agree on field order, tokenization and query behavior.
@@ -61,8 +64,8 @@ export function createArticleSearch(
 	const documents = new Map(
 		serialized.documents.map((entry) => [entry.slug, entry]),
 	);
-	const index = MiniSearch.loadJSON<SearchEntry>(
-		JSON.stringify(serialized.index),
+	const index = MiniSearch.loadJS<SearchEntry>(
+		serialized.index,
 		articleSearchOptions,
 	);
 	if (

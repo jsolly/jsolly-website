@@ -69,6 +69,14 @@ export function watchConnectedUpdates(check) {
 		try {
 			const success = await check(current.signal);
 			if (!current.signal.aborted) failures = success ? 0 : failures + 1;
+		} catch (error) {
+			if (!current.signal.aborted) {
+				failures += 1;
+				console.error(
+					"Scheduled update check failed.",
+					error instanceof Error ? error.name : "Unknown error",
+				);
+			}
 		} finally {
 			request = null;
 			const delay = failures
@@ -89,8 +97,6 @@ export function watchConnectedUpdates(check) {
 		schedule();
 	};
 	const focus = () => {
-		if (!failures && !request)
-			nextAttempt = Math.min(nextAttempt, lastAttempt + 60_000);
 		resume();
 	};
 	const hide = (event) => {
@@ -155,8 +161,11 @@ export function staleUpdateAttempt(lane, loaded) {
 		)
 			return attempt.target;
 		sessionStorage.removeItem(key);
-	} catch {
-		/* Storage may be disabled; detection still uses the embedded ID. */
+	} catch (error) {
+		console.error(
+			"Could not read update attempt state from sessionStorage.",
+			error instanceof Error ? error.name : "Unknown error",
+		);
 	}
 	return null;
 }
@@ -167,8 +176,11 @@ export function reloadForUpdate(lane, from, target) {
 			`website-update-${lane}`,
 			JSON.stringify({ from, target }),
 		);
-	} catch {
-		/* A failed storage write must not clear unrelated user state. */
+	} catch (error) {
+		console.error(
+			"Could not persist update attempt state to sessionStorage.",
+			error instanceof Error ? error.name : "Unknown error",
+		);
 	}
 	location.reload();
 }

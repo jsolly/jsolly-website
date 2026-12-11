@@ -227,7 +227,7 @@ function spoonMeasure(ingredient, grams, formatQuantity) {
 }
 
 /** Show useful household, whole-gram and customary equivalents from one exact mass. */
-export function ingredientMeasure(ingredient, amount, _units, formatQuantity) {
+export function ingredientMeasure(ingredient, amount, formatQuantity) {
 	const grams = ingredientGrams(ingredient, amount);
 	const weight = ingredientWeight(ingredient);
 	const portion = portionMeasure(ingredient, grams, formatQuantity);
@@ -288,7 +288,6 @@ export function ingredientMeasure(ingredient, amount, _units, formatQuantity) {
 					id: `${ingredient.id}/${alternative.name}`,
 				},
 				alternative.amount * (amount / ingredient.amount),
-				_units,
 				formatQuantity,
 			),
 		}));

@@ -42,7 +42,7 @@ scripts, event handlers and unapproved iframe providers are removed by the
 sanitizer. The card excerpt is optional HTML; without one the card uses the
 description.
 
-Only YouTube, YouTube No-Cookie and diagrams.net frames, plus same-origin pages,
+Only YouTube No-Cookie and diagrams.net frames, plus same-origin pages,
 are allowed, by both the sanitizer and the blog pages' `frame-src`. Notebooks
 embedded in posts live in `public/notebooks/` as the `.ipynb` source plus a
 script-free `.html` render (its meta CSP allows `data:` images and inline styles, never scripts; interactive map outputs are replaced with a note) (`jupyter nbconvert --to html --template lab --no-prompt`,

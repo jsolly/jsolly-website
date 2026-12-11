@@ -7,6 +7,7 @@ export async function reportError(category, cause) {
 		reporter ??= import("./report-error-client.mjs");
 		return (await reporter).reportError(category, cause);
 	} catch {
+		reporter = undefined;
 		if (!failureReported) {
 			failureReported = true;
 			console.error(

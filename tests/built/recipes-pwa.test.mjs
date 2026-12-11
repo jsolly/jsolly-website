@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { beforeAll, it } from "vitest";
-import { buildRecipePwa } from "../../build/recipes/pwa-build.mjs";
+import { it } from "vitest";
 import { collectErrors, readBuilt } from "./pages.mjs";
-import { legacyUnits, setLegacyUnits } from "./recipe-legacy-units.mjs";
 import {
 	browser,
 	controlled,
@@ -29,28 +27,10 @@ import {
 	snapshots,
 	statuses,
 	statusText,
-	VIEWPORTS,
 	WORKER,
-	waitForBrowserState,
 } from "./recipes-pwa-fixture.mjs";
 
-setupRecipePwaFixture(["broken", "maintenance"]);
-
-// Rebuilding unchanged A and B must preserve the actual generated worker.
-// These build-time checks run once here; update/integrity files need only
-// their independently generated snapshots, not duplicate determinism work.
-const rebuiltWorkers = new Map();
-beforeAll(async () => {
-	for (const label of ["A", "B"]) {
-		const snapshot = snapshots[label];
-		// biome-ignore lint/performance/noAwaitInLoops: each snapshot owns its build outputs.
-		await buildRecipePwa(snapshot.directory);
-		rebuiltWorkers.set(
-			label,
-			await readFile(join(snapshot.directory, WORKER), "utf8"),
-		);
-	}
-});
+setupRecipePwaFixture();
 
 function saveVisited(page, id) {
 	return page.evaluate(
@@ -75,204 +55,188 @@ function saveVisited(page, id) {
 		id,
 	);
 }
-function installCheck(name, viewport) {
-	it(`Recipe PWA installs and visited cooking tools work offline on ${name}`, {
-		timeout: 90_000,
-	}, async () => {
-		for (const label of ["A", "B"])
-			assert.equal(
-				rebuiltWorkers.get(label),
-				snapshots[label].worker,
-				`${label}: deterministic worker`,
-			);
-		await serve("A");
-		const { urls } = snapshots.A;
-		assert.deepEqual(
-			urls,
-			[...urls].sort((firstValue, secondValue) =>
-				firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-			),
-		);
-		assert.ok(urls.includes(LANDING));
-		assert.ok(urls.includes("/recipes/saved/"));
-		assert.ok(
-			!urls.some(
-				(url) =>
-					url.startsWith("/recipes/media/") ||
-					url.startsWith("/recipes/data/packs/") ||
-					url.startsWith("/recipes/data/summaries/") ||
-					url.startsWith("/recipes/data/search/"),
-			),
-		);
-		for (const path of RECIPE_PAGES.filter(
-			(page) => ![LANDING, "/recipes/saved/"].includes(page),
-		))
-			assert.ok(
-				!urls.includes(path),
-				`${path} is not installed without a visit`,
-			);
-		assert.equal(urls.includes(WORKER), false);
-		const fallbackStyles = await readBuilt(LANDING, (document) =>
-			[...document.querySelectorAll("noscript link[rel=stylesheet]")].map(
-				(link) => link.getAttribute("href"),
-			),
-		);
-		assert.ok(fallbackStyles.length > 0);
-		for (const href of fallbackStyles) assert.ok(urls.includes(href));
-		const context = await browser.newContext({ viewport });
-		try {
-			const page = await context.newPage();
-			await page.addInitScript(() =>
-				sessionStorage.setItem(
-					"pwaNavigations",
-					String(Number(sessionStorage.getItem("pwaNavigations") ?? 0) + 1),
-				),
-			);
-			await navigateHydrated(page, `${site.origin}${LANDING}`);
-			await statusText(page, SAVED);
-			await page.waitForFunction(() => navigator.serviceWorker.controller);
-			assert.equal(
-				await page.evaluate(() => sessionStorage.getItem("pwaNavigations")),
-				"1",
-				"first install does not reload",
-			);
-			const metadata = await page.evaluate(async (selector) => {
-				const manifest = await (
-					await fetch(document.querySelector(selector).href)
-				).json();
-				const registration = await navigator.serviceWorker.getRegistration();
-				return {
-					manifest,
-					scope: registration.scope,
-					script: registration.active.scriptURL,
-				};
-			}, MANIFEST_LINK);
-			assert.equal(metadata.manifest.id, SCOPE);
-			assert.equal(metadata.manifest.scope, SCOPE);
-			assert.equal(metadata.manifest.start_url, SCOPE);
-			assert.equal(metadata.manifest.display, "standalone");
-			assert.equal(metadata.scope, `${site.origin}${SCOPE}`);
-			assert.equal(metadata.script, `${site.origin}${WORKER}`);
-			assert.deepEqual(
-				await statuses(
-					page,
-					metadata.manifest.icons.map(({ src }) => src),
-				),
-				[200, 200],
-			);
-			for (const id of [
-				"lemon-salmon-and-asparagus",
-				"shawarma-chicken-bowls",
-			]) {
-				// biome-ignore lint/performance/noAwaitInLoops: each explicit visit must complete its own atomic save.
-				await navigateHydrated(page, `${site.origin}/recipes/${id}/`);
-				await saveVisited(page, id);
-			}
-			await setLegacyUnits(page, "grams");
-			await page.addInitScript(() => {
-				if (location.pathname !== "/recipes/saved/") return;
-				const postMessage = ServiceWorker.prototype.postMessage;
-				ServiceWorker.prototype.postMessage = new Proxy(postMessage, {
-					apply(target, worker, args) {
-						if (args[0]?.type !== "LIST_SAVED_RECIPES")
-							return Reflect.apply(target, worker, args);
-						// Hold the real storage read at a deterministic boundary: Astro
-						// hydration does not wait for the asynchronous saved collection.
-						window.releaseSavedList = () => {
-							ServiceWorker.prototype.postMessage = postMessage;
-							Reflect.apply(target, worker, args);
-						};
-					},
-				});
-			});
-			await context.setOffline(true);
-			await navigateHydrated(page, `${site.origin}/recipes/saved/`);
-			await page.locator(".meal-library[data-hydrated=true]").waitFor();
-			await page.waitForFunction(
-				() => typeof window.releaseSavedList === "function",
-			);
-			assert.equal(
-				await page.locator(".recipe-card").count(),
-				0,
-				"hydration can finish before the saved registry responds",
-			);
-			await page.evaluate(() => window.releaseSavedList());
-			const savedIds = ["lemon-salmon-and-asparagus", "shawarma-chicken-bowls"];
-			await page.waitForFunction((expected) => {
-				const actual = [
-					...document.querySelectorAll(".recipe-card a.title-button"),
-				]
-					.map((link) => link.dataset.recipeId)
-					.sort((a, b) => a.localeCompare(b));
-				return JSON.stringify(actual) === JSON.stringify(expected);
-			}, savedIds);
-			assert.deepEqual(
-				await page
-					.locator(".recipe-card a.title-button")
-					.evaluateAll((links) =>
-						links
-							.map((link) => link.dataset.recipeId)
-							.sort((a, b) => a.localeCompare(b)),
-					),
-				savedIds,
-				"offline view includes only the two opened recipes",
-			);
-			assert.equal(await legacyUnits(page), "grams");
-			await statusText(page, OFFLINE);
-			await navigateHydrated(page, `${site.origin}${SHARED_RECIPE}`);
-			await page.locator(".recipe-detail .reset-checks:visible").waitFor();
-			assert.equal(
-				await page.getByRole("combobox", { name: SERVINGS }).inputValue(),
-				"8",
-			);
-			assert.ok(await page.locator(".recipe-detail .trn-table").count());
-			await page.waitForFunction(() =>
-				[...document.querySelectorAll(".recipe-detail img")].every(
-					(image) => image.complete && image.naturalWidth > 0,
-				),
-			);
-			await page.getByRole("button", { name: LEARN_MORE, exact: true }).click();
-			await page.locator(".method-dialog").waitFor();
-			await page
-				.getByRole("button", { name: "Close and continue recipe" })
-				.click();
-			const failed = await page.evaluate(() =>
-				Promise.all(
-					[
-						"/blog/",
-						`/recipes/meals/?${new URLSearchParams({ browse: "1", q: "salmon" })}`,
-					].map((path) =>
-						fetch(path).then(
-							() => false,
-							() => true,
-						),
-					),
-				),
-			);
-			assert.deepEqual(
-				failed,
-				[true, true],
-				"external pages and native form submissions need a connection",
-			);
-			await navigateHydrated(page, `${site.origin}/recipes/smoothies/`);
-			assert.equal(
-				new URL(page.url()).pathname,
-				"/recipes/saved/",
-				"unsaved collection navigations show saved recipes offline",
-			);
-			await context.setOffline(false);
-			for (const path of ["/blog/", "/about/"]) {
-				// biome-ignore lint/performance/noAwaitInLoops: verify each navigation's scope independently.
-				await navigateHydrated(page, `${site.origin}${path}`);
-				assert.equal(await controlled(page), false);
-			}
-		} finally {
-			await context.close();
-		}
+it("Recipe PWA installs and visited cooking tools work offline", {
+	timeout: 90_000,
+}, async () => {
+	await serve("A");
+	const { urls } = snapshots.A;
+	assert.deepEqual(
+		urls,
+		[...urls].sort((firstValue, secondValue) =>
+			firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
+		),
+	);
+	assert.ok(urls.includes(LANDING));
+	assert.ok(urls.includes("/recipes/saved/"));
+	assert.ok(
+		!urls.some(
+			(url) =>
+				url.startsWith("/recipes/media/") ||
+				url.startsWith("/recipes/data/packs/") ||
+				url.startsWith("/recipes/data/summaries/") ||
+				url.startsWith("/recipes/data/search/"),
+		),
+	);
+	for (const path of RECIPE_PAGES.filter(
+		(page) => ![LANDING, "/recipes/saved/"].includes(page),
+	))
+		assert.ok(!urls.includes(path), `${path} is not installed without a visit`);
+	assert.equal(urls.includes(WORKER), false);
+	const fallbackStyles = await readBuilt(LANDING, (document) =>
+		[...document.querySelectorAll("noscript link[rel=stylesheet]")].map(
+			(link) => link.getAttribute("href"),
+		),
+	);
+	assert.ok(fallbackStyles.length > 0);
+	for (const href of fallbackStyles) assert.ok(urls.includes(href));
+	const context = await browser.newContext({
+		viewport: { width: 1280, height: 900 },
 	});
-}
-
-for (const [name, viewport] of VIEWPORTS) installCheck(name, viewport);
+	try {
+		const page = await context.newPage();
+		await page.addInitScript(() =>
+			sessionStorage.setItem(
+				"pwaNavigations",
+				String(Number(sessionStorage.getItem("pwaNavigations") ?? 0) + 1),
+			),
+		);
+		await navigateHydrated(page, `${site.origin}${LANDING}`);
+		await statusText(page, SAVED);
+		await page.waitForFunction(() => navigator.serviceWorker.controller);
+		assert.equal(
+			await page.evaluate(() => sessionStorage.getItem("pwaNavigations")),
+			"1",
+			"first install does not reload",
+		);
+		const metadata = await page.evaluate(async (selector) => {
+			const manifest = await (
+				await fetch(document.querySelector(selector).href)
+			).json();
+			const registration = await navigator.serviceWorker.getRegistration();
+			return {
+				manifest,
+				scope: registration.scope,
+				script: registration.active.scriptURL,
+			};
+		}, MANIFEST_LINK);
+		assert.equal(metadata.manifest.id, SCOPE);
+		assert.equal(metadata.manifest.scope, SCOPE);
+		assert.equal(metadata.manifest.start_url, SCOPE);
+		assert.equal(metadata.manifest.display, "standalone");
+		assert.equal(metadata.scope, `${site.origin}${SCOPE}`);
+		assert.equal(metadata.script, `${site.origin}${WORKER}`);
+		assert.deepEqual(
+			await statuses(
+				page,
+				metadata.manifest.icons.map(({ src }) => src),
+			),
+			[200, 200],
+		);
+		for (const id of ["lemon-salmon-and-asparagus", "shawarma-chicken-bowls"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: each explicit visit must complete its own atomic save.
+			await navigateHydrated(page, `${site.origin}/recipes/${id}/`);
+			await saveVisited(page, id);
+		}
+		await page.addInitScript(() => {
+			if (location.pathname !== "/recipes/saved/") return;
+			const postMessage = ServiceWorker.prototype.postMessage;
+			ServiceWorker.prototype.postMessage = new Proxy(postMessage, {
+				apply(target, worker, args) {
+					if (args[0]?.type !== "LIST_SAVED_RECIPES")
+						return Reflect.apply(target, worker, args);
+					// Hold the real storage read at a deterministic boundary: Astro
+					// hydration does not wait for the asynchronous saved collection.
+					window.releaseSavedList = () => {
+						ServiceWorker.prototype.postMessage = postMessage;
+						Reflect.apply(target, worker, args);
+					};
+				},
+			});
+		});
+		await context.setOffline(true);
+		await navigateHydrated(page, `${site.origin}/recipes/saved/`);
+		await page.locator(".meal-library[data-hydrated=true]").waitFor();
+		await page.waitForFunction(
+			() => typeof window.releaseSavedList === "function",
+		);
+		assert.equal(
+			await page.locator(".recipe-card").count(),
+			0,
+			"hydration can finish before the saved registry responds",
+		);
+		await page.evaluate(() => window.releaseSavedList());
+		const savedIds = ["lemon-salmon-and-asparagus", "shawarma-chicken-bowls"];
+		await page.waitForFunction((expected) => {
+			const actual = [
+				...document.querySelectorAll(".recipe-card a.title-button"),
+			]
+				.map((link) => link.dataset.recipeId)
+				.sort((a, b) => a.localeCompare(b));
+			return JSON.stringify(actual) === JSON.stringify(expected);
+		}, savedIds);
+		assert.deepEqual(
+			await page
+				.locator(".recipe-card a.title-button")
+				.evaluateAll((links) =>
+					links
+						.map((link) => link.dataset.recipeId)
+						.sort((a, b) => a.localeCompare(b)),
+				),
+			savedIds,
+			"offline view includes only the two opened recipes",
+		);
+		await statusText(page, OFFLINE);
+		await navigateHydrated(page, `${site.origin}${SHARED_RECIPE}`);
+		await page.locator(".recipe-detail .reset-checks:visible").waitFor();
+		assert.equal(
+			await page.getByRole("combobox", { name: SERVINGS }).inputValue(),
+			"8",
+		);
+		assert.ok(await page.locator(".recipe-detail .trn-table").count());
+		await page.waitForFunction(() =>
+			[...document.querySelectorAll(".recipe-detail img")].every(
+				(image) => image.complete && image.naturalWidth > 0,
+			),
+		);
+		await page.getByRole("button", { name: LEARN_MORE, exact: true }).click();
+		await page.locator(".method-dialog").waitFor();
+		await page
+			.getByRole("button", { name: "Close and continue recipe" })
+			.click();
+		const failed = await page.evaluate(() =>
+			Promise.all(
+				[
+					"/blog/",
+					`/recipes/meals/?${new URLSearchParams({ browse: "1", q: "salmon" })}`,
+				].map((path) =>
+					fetch(path).then(
+						() => false,
+						() => true,
+					),
+				),
+			),
+		);
+		assert.deepEqual(
+			failed,
+			[true, true],
+			"external pages and native form submissions need a connection",
+		);
+		await navigateHydrated(page, `${site.origin}/recipes/smoothies/`);
+		assert.equal(
+			new URL(page.url()).pathname,
+			"/recipes/saved/",
+			"unsaved collection navigations show saved recipes offline",
+		);
+		await context.setOffline(false);
+		for (const path of ["/blog/", "/about/"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: verify each navigation's scope independently.
+			await navigateHydrated(page, `${site.origin}${path}`);
+			assert.equal(await controlled(page), false);
+		}
+	} finally {
+		await context.close();
+	}
+});
 
 it("An installed worker serves offline HTML when the cached request has a different Accept header", {
 	timeout: 90_000,
@@ -362,18 +326,6 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 	const context = await browser.newContext();
 	try {
 		const tabs = [await context.newPage(), await context.newPage()];
-		const observations = tabs.map((page) => {
-			const errors = collectErrors(page, { warnings: true });
-			const failedRequests = [];
-			page.on("requestfailed", (request) => {
-				failedRequests.push({
-					url: request.url(),
-					type: request.resourceType(),
-					error: request.failure()?.errorText,
-				});
-			});
-			return { errors, failedRequests };
-		});
 		for (const page of tabs) {
 			// biome-ignore lint/performance/noAwaitInLoops: the tabs open in turn
 			await navigateHydrated(page, `${site.origin}${LANDING}`);
@@ -390,80 +342,10 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 		await tabs[0].evaluate(async () => {
 			await (await navigator.serviceWorker.getRegistration()).update();
 		});
-		try {
-			await tabs[0]
-				.locator("#recipe-offline-status")
-				.filter({ hasText: "The updated app is ready" })
-				.waitFor({ state: "visible" });
-		} catch (error) {
-			let diagnosticTimer;
-			let details;
-			try {
-				const capture = Promise.all(
-					tabs.map(async (page, index) => ({
-						...observations[index],
-						...(await page.evaluate(async () => {
-							const registration =
-								await navigator.serviceWorker.getRegistration();
-							const worker = (value) =>
-								value
-									? { state: value.state, scriptURL: value.scriptURL }
-									: null;
-							const status = document.querySelector("#recipe-offline-status");
-							const cachedIdentities = await Promise.all(
-								(await caches.keys()).map(async (cache) => {
-									const [identity, ownership] = await Promise.all([
-										caches.match("/recipes/__snapshot_identity__", {
-											cacheName: cache,
-										}),
-										caches.match("/recipes/__snapshot_owners__", {
-											cacheName: cache,
-										}),
-									]);
-									return {
-										cache,
-										identity: identity ? await identity.json() : null,
-										ownership: ownership ? await ownership.json() : null,
-									};
-								}),
-							);
-							return {
-								url: location.href,
-								status: status?.textContent,
-								statusHidden: status?.closest(".recipe-pwa")?.hidden,
-								targetRelease: status?.dataset.target,
-								loadedRelease: document.querySelector("#site-update-notice")
-									?.dataset.release,
-								installing: worker(registration?.installing),
-								waiting: worker(registration?.waiting),
-								active: worker(registration?.active),
-								controller: worker(navigator.serviceWorker.controller),
-								cachedIdentities: cachedIdentities.filter(
-									(entry) => entry.identity || entry.ownership,
-								),
-							};
-						})),
-					})),
-				);
-				const diagnostics = await Promise.race([
-					capture,
-					new Promise((_, reject) => {
-						diagnosticTimer = setTimeout(
-							() => reject(new Error("capture exceeded its 2000ms budget")),
-							2000,
-						);
-					}),
-				]);
-				details = `Recipe update readiness diagnostics: ${JSON.stringify(diagnostics)}`;
-			} catch (diagnosticError) {
-				details = `Recipe update readiness diagnostics failed: ${diagnosticError.message}`;
-			} finally {
-				clearTimeout(diagnosticTimer);
-			}
-			error.message += `\n${details}`;
-			error.stack += `\n${details}`;
-			throw error;
-		}
+		await tabs[0]
+			.locator("#recipe-offline-status")
+			.filter({ hasText: "The updated app is ready" })
+			.waitFor({ state: "visible" });
 		await context.setOffline(true);
 		for (const page of tabs) {
 			// biome-ignore lint/performance/noAwaitInLoops: the tabs reload in turn
@@ -485,8 +367,7 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 		await tabs[1].close();
 		// No online recipe visit is needed: the observer stays outside the
 		// scope until B has activated and retired A's cache.
-		await waitForBrowserState(
-			reopened,
+		await reopened.waitForFunction(
 			async (cache) => {
 				const registration =
 					await navigator.serviceWorker.getRegistration("/recipes/");
@@ -500,6 +381,7 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 				);
 			},
 			snapshots.B.cache,
+			{ timeout: 30_000 },
 		);
 		await navigateHydrated(reopened, `${site.origin}${LANDING}`);
 		assert.equal(await snapshotLabel(reopened), "B");

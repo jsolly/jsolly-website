@@ -1,15 +1,18 @@
 {
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
-		"allowJs": false,
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"target": "ES2024",
+		"allowJs": true,
+		"checkJs": false,
 		"types": ["node"],
+		"lib": ["ES2024", "DOM", "DOM.Iterable"],
 		"allowImportingTsExtensions": true,
 		"noEmit": true
 	},
 	"include": [
-		"../../src/components/recipes/recipe-order.ts",
-		"../../src/components/recipes/ingredient-icon.ts",
-		"../../src/components/recipes/flow-equipment.ts",
+		"../../monitoring/*.ts",
 		"../../src/components/recipes/recipe-domain.test.ts"
 	]
 }

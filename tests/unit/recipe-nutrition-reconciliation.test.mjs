@@ -9,7 +9,15 @@ const macros = { kcal: 200, protein_g: 20, carbs_g: 4, fiber_g: 1 };
 const model = {
 	nutrients: [],
 	recipes: {
-		meal: [{ food: "meat", grams: 80, macros, nutrients: { sodium: 50 } }],
+		meal: [
+			{
+				food: "meat",
+				ingredientId: "meat",
+				grams: 80,
+				macros,
+				nutrients: { sodium: 50 },
+			},
+		],
 	},
 };
 const recipes = {
@@ -127,7 +135,7 @@ it("reconciliation preserves publisher claims while correcting observed contribu
 
 it("unlinked nutrient contributions and absent profile decisions fail with ingredient context", () => {
 	const bad = structuredClone(model);
-	bad.recipes.meal[0].food = "orphan";
+	bad.recipes.meal[0].ingredientId = "orphan";
 	assert.throws(() => reconcileNutrition(bad, recipes, dependencies), {
 		message: "Unlinked nutrition row: meal/orphan",
 	});

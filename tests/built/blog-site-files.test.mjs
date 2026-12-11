@@ -5,7 +5,7 @@ import { globby } from "globby";
 import { JSDOM } from "jsdom";
 import { it } from "vitest";
 import { fieldLines, fieldValues } from "../../build/site-files.mjs";
-import { postHref } from "../../src/lib/blog/urls.js";
+import { postHref } from "../../src/lib/blog/urls.ts";
 import { exists, publishedPosts, robotsMeta } from "./pages.mjs";
 
 // The site files over the built dist/ (plan B11): the sitemap, robots.txt and
