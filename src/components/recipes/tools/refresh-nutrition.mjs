@@ -19,7 +19,7 @@ const MACROS = {
 
 const FDC_SOURCE =
 	/^https:\/\/fdc\.nal\.usda\.gov\/food-details\/(?<id>\d+)\/nutrients$/u;
-export function foodId(row) {
+function foodId(row) {
 	return Number(row.source?.match(FDC_SOURCE)?.groups.id) || null;
 }
 
@@ -90,48 +90,27 @@ export function refreshModels(nutrition, recipes, foods, retrievedAt) {
 		}
 	}
 	for (const recipe of recipeResult.recipes) {
-		if (recipe.measurementNutritionBaseline) {
-			for (const option of recipe.familyOptions ?? []) {
-				const row = result.familyOptions?.[recipe.id]?.find(
-					(item) => item.ingredientId === option.id,
-				);
-				if (!row)
-					throw new Error(`Missing family model: ${recipe.id}/${option.id}`);
-				for (const key of Object.keys(MACROS))
-					option.nutrition[key] = Number.isFinite(row.macros?.[key])
-						? (row.macros[key] * row.grams) / 100
-						: null;
-				option.nutrition.net_carbs_g =
-					Number.isFinite(option.nutrition.carbs_g) &&
-					Number.isFinite(option.nutrition.fiber_g)
-						? Math.max(0, option.nutrition.carbs_g - option.nutrition.fiber_g)
-						: null;
-			}
-			reconcileMacros(
-				recipe,
-				result.recipes[recipe.id],
-				recipeResult.baseServings,
+		for (const option of recipe.familyOptions ?? []) {
+			const row = result.familyOptions?.[recipe.id]?.find(
+				(item) => item.ingredientId === option.id,
 			);
-			continue;
+			if (!row)
+				throw new Error(`Missing family model: ${recipe.id}/${option.id}`);
+			for (const key of Object.keys(MACROS))
+				option.nutrition[key] = Number.isFinite(row.macros?.[key])
+					? (row.macros[key] * row.grams) / 100
+					: null;
+			option.nutrition.net_carbs_g =
+				Number.isFinite(option.nutrition.carbs_g) &&
+				Number.isFinite(option.nutrition.fiber_g)
+					? Math.max(0, option.nutrition.carbs_g - option.nutrition.fiber_g)
+					: null;
 		}
-		const fields =
-			recipe.sourceRecipe?.nutritionEstimate?.estimatedMacroFields ?? [];
-		const rows = result.recipes[recipe.id];
-		for (const key of fields) {
-			if (key === "net_carbs_g") continue;
-			if (!rows.every((row) => Number.isFinite(row.macros?.[key])))
-				throw new Error(`Missing ${key} observation for ${recipe.id}`);
-			recipe.nutrition[key] =
-				rows.reduce(
-					(sum, row) => sum + (row.macros[key] * row.grams) / 100,
-					0,
-				) / recipeResult.baseServings;
-		}
-		if (fields.length)
-			recipe.nutrition.net_carbs_g = Math.max(
-				0,
-				recipe.nutrition.carbs_g - recipe.nutrition.fiber_g,
-			);
+		reconcileMacros(
+			recipe,
+			result.recipes[recipe.id],
+			recipeResult.baseServings,
+		);
 	}
 	const receipt = {
 		retrievedAt,

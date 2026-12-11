@@ -62,7 +62,6 @@ it("static summaries retain every collection, filter, serving size and full-text
 			]) {
 				const state = parseBrowseParams(
 					new URLSearchParams(`${query}&servings=${servings}`),
-					collection,
 					data.recipes,
 				);
 				const projected = browseLibraryState(search, state);

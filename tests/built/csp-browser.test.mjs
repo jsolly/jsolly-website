@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { readHeaderPolicy } from "../../build/csp.mjs";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 import { collectErrors, serveStatic, stubOffOrigin } from "./pages.mjs";
 
 // Plan §4.4(c): the built pages under both policies a browser enforces in
@@ -121,6 +121,7 @@ async function waitForRecipeDetail(page) {
 // Resolves once `hosts` (a growing Set) holds every `expected` host, or after
 // WAIT_MS; the caller's assertions then name whatever is missing.
 function hostsRequested(hosts, expected) {
+	if (expected.every((host) => hosts.has(host))) return Promise.resolve();
 	return new Promise((resolve) => {
 		const started = Date.now();
 		const timer = setInterval(() => {

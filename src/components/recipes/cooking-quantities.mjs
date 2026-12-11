@@ -26,7 +26,6 @@ export function cookingText(recipe, value, settings = {}) {
 				},
 				(Number(amount) * ingredientAmount(ingredient, servings)) /
 					ingredient.amount,
-				units,
 				formatQuantity,
 			).quantity;
 		},
@@ -42,8 +41,7 @@ export function cookingText(recipe, value, settings = {}) {
 			kind === "mass"
 				? ingredient.amount
 				: ingredientAmount(ingredient, servings) * Number(fraction ?? 1);
-		return ingredientMeasure(ingredient, amount, units, formatQuantity)
-			.quantity;
+		return ingredientMeasure(ingredient, amount, formatQuantity).quantity;
 	});
 	if (text.includes("{{"))
 		throw new Error(`Invalid cooking quantity: ${recipe.id}`);

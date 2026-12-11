@@ -86,7 +86,10 @@ export function createClientErrorHandler({
 		let value;
 		try {
 			value = await boundedJSON(request);
-		} catch {
+		} catch (error) {
+			if (error instanceof Error && error.message === "Report too large") {
+				return response(413);
+			}
 			return response(400);
 		}
 		if (

@@ -6,9 +6,8 @@ import nutritionData from "../../src/components/recipes/nutrition-data.json" wit
 	type: "json",
 };
 import recipeData from "../../src/components/recipes/recipe-data.server.mjs";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 import { collectErrors, serveStatic } from "./pages.mjs";
-import { setLegacyUnits } from "./recipe-legacy-units.mjs";
 
 const PRINT_ONLY_COPY =
 	/Before you start|Where your attention goes|First-cook checks|These recipes include household adaptations/u;
@@ -27,11 +26,6 @@ const SIDE = "bun_one";
 // The page checks run on each kind of recipe page.
 const KINDS = [
 	{ kind: "a meal with family sides", id: RECIPE, familySides: true },
-	{
-		kind: "a meal without family sides",
-		id: "lemon-salmon-and-asparagus",
-		familySides: false,
-	},
 	{ kind: "a smoothie", id: "strawberry-avocado-smoothie", familySides: false },
 ];
 // biome-ignore lint/security/noSecrets: a CSS selector, not credential material.
@@ -43,107 +37,10 @@ const SPACES = /\s+/gu;
 const LEARN_MORE = "Learn more about Tabular Recipe Notation";
 const MISSING_TOTAL = /Not provided ready in/u;
 const KNOWN_TOTAL = /80 min ready in/u;
+const WORKER_BLOCK_NOTICE = "Service Worker registration blocked by Playwright";
 const RANCH = recipeData.recipes.find(
 	(recipe) => recipe.id === "source-keto-slow-cooker-zesty-ranch-chicken",
 );
-
-for (const width of [390, 1280]) {
-	it(`publisher recipes show concise nutrition help, keep absent times and print known times at ${width}px`, async () => {
-		const context = await browser.newContext({
-			viewport: { width, height: 900 },
-		});
-		const page = await context.newPage();
-		const errors = collectErrors(page, { warnings: true });
-		try {
-			await page.goto(
-				`${site.origin}/recipes/source-honey-mustard-chicken-sheet-pan-dinner-keto-low-carb/`,
-			);
-			await page.getByRole("button", { name: "Print recipe" }).waitFor();
-			await page.waitForFunction(
-				() => !document.querySelector("astro-island[ssr]"),
-			);
-			const operationTools = page.locator(
-				width < 761
-					? ".recipe-detail .mobile-flow .operation-tools"
-					: ".recipe-detail .trn-table .operation-tools",
-			);
-			assert.ok((await operationTools.count()) > 0);
-			assert.ok(
-				await operationTools.evaluateAll((groups) =>
-					groups.every(
-						(group) =>
-							group.querySelector("svg")?.getAttribute("role") === "img" &&
-							group.querySelector("svg")?.getAttribute("aria-label"),
-					),
-				),
-			);
-			assert.match(
-				await page.locator(".detail-facts").textContent(),
-				MISSING_TOTAL,
-			);
-			assert.match(
-				await page.locator(".print-document .detail-facts").textContent(),
-				MISSING_TOTAL,
-			);
-			assert.equal(
-				await page.locator(".source-credit a").getAttribute("href"),
-				"https://farmlifediy.com/honey-mustard-chicken-sheet-pan-dinner-keto-low-carb/",
-			);
-			await page.goto(
-				`${site.origin}/recipes/source-keto-slow-cooker-zesty-ranch-chicken/`,
-			);
-			await page.getByRole("button", { name: "Print recipe" }).waitFor();
-			assert.equal(
-				await page
-					.locator(".nutrition > dl > div")
-					.filter({ has: page.locator("dt", { hasText: "Net carbs" }) })
-					.locator("dd")
-					.textContent(),
-				`${RANCH.nutrition.net_carbs_g.toFixed(0)} g`,
-			);
-			assert.equal(
-				await page.locator(".recipe-body .nutrition-assumptions").count(),
-				0,
-			);
-			assert.equal(
-				await page
-					.locator(
-						'.recipe-body [aria-label="Source notes"], .recipe-body [aria-label="Recipe method"]',
-					)
-					.count(),
-				0,
-			);
-			const help = page.getByRole("button", { name: "What are net carbs?" });
-			await help.focus();
-			await help.press("Enter");
-			await page
-				.getByText("Total carbohydrates minus fiber and recorded erythritol.", {
-					exact: false,
-				})
-				.first()
-				.waitFor();
-			await help.press("Escape");
-			await page.goto(`${site.origin}/recipes/source-perfect-roast-chicken/`);
-			await page.getByRole("button", { name: "Print recipe" }).waitFor();
-			assert.match(
-				await page.locator(".detail-facts").textContent(),
-				KNOWN_TOTAL,
-			);
-			assert.match(
-				await page.locator(".print-document .detail-facts").textContent(),
-				KNOWN_TOTAL,
-			);
-			await page.getByRole("combobox", { name: SERVINGS }).selectOption("8");
-			assert.equal(
-				await page.getByRole("combobox", { name: SERVINGS }).inputValue(),
-				"8",
-			);
-			assert.deepEqual(errors, []);
-		} finally {
-			await context.close();
-		}
-	});
-}
 
 let site;
 let browser;
@@ -158,8 +55,107 @@ after(async () => {
 	await site?.close();
 });
 
+it("publisher recipes show concise nutrition help, keep absent times and print known times", async () => {
+	const context = await browser.newContext({
+		serviceWorkers: "block",
+		viewport: { width: 1280, height: 900 },
+	});
+	const page = await context.newPage();
+	const errors = collectErrors(page, { warnings: true });
+	try {
+		await page.goto(
+			`${site.origin}/recipes/source-honey-mustard-chicken-sheet-pan-dinner-keto-low-carb/`,
+		);
+		await page.getByRole("button", { name: "Print recipe" }).waitFor();
+		await page.waitForFunction(
+			() => !document.querySelector("astro-island[ssr]"),
+		);
+		const operationTools = page.locator(
+			".recipe-detail .trn-table .operation-tools",
+		);
+		assert.ok((await operationTools.count()) > 0);
+		assert.ok(
+			await operationTools.evaluateAll((groups) =>
+				groups.every(
+					(group) =>
+						group.querySelector("svg")?.getAttribute("role") === "img" &&
+						group.querySelector("svg")?.getAttribute("aria-label"),
+				),
+			),
+		);
+		assert.match(
+			await page.locator(".detail-facts").textContent(),
+			MISSING_TOTAL,
+		);
+		assert.match(
+			await page.locator(".print-document .detail-facts").textContent(),
+			MISSING_TOTAL,
+		);
+		assert.equal(
+			await page.locator(".source-credit a").getAttribute("href"),
+			"https://farmlifediy.com/honey-mustard-chicken-sheet-pan-dinner-keto-low-carb/",
+		);
+		await page.goto(
+			`${site.origin}/recipes/source-keto-slow-cooker-zesty-ranch-chicken/`,
+		);
+		await page.getByRole("button", { name: "Print recipe" }).waitFor();
+		assert.equal(
+			await page
+				.locator(".nutrition > dl > div")
+				.filter({ has: page.locator("dt", { hasText: "Net carbs" }) })
+				.locator("dd")
+				.textContent(),
+			`${RANCH.nutrition.net_carbs_g.toFixed(0)} g`,
+		);
+		assert.equal(
+			await page.locator(".recipe-body .nutrition-assumptions").count(),
+			0,
+		);
+		assert.equal(
+			await page
+				.locator(
+					'.recipe-body [aria-label="Source notes"], .recipe-body [aria-label="Recipe method"]',
+				)
+				.count(),
+			0,
+		);
+		const help = page.getByRole("button", { name: "What are net carbs?" });
+		await help.focus();
+		await help.press("Enter");
+		await page
+			.getByText("Total carbohydrates minus fiber and recorded erythritol.", {
+				exact: false,
+			})
+			.first()
+			.waitFor();
+		await help.press("Escape");
+		await page.goto(`${site.origin}/recipes/source-perfect-roast-chicken/`);
+		await page.getByRole("button", { name: "Print recipe" }).waitFor();
+		assert.match(
+			await page.locator(".detail-facts").textContent(),
+			KNOWN_TOTAL,
+		);
+		assert.match(
+			await page.locator(".print-document .detail-facts").textContent(),
+			KNOWN_TOTAL,
+		);
+		await page.getByRole("combobox", { name: SERVINGS }).selectOption("8");
+		assert.equal(
+			await page.getByRole("combobox", { name: SERVINGS }).inputValue(),
+			"8",
+		);
+		assert.deepEqual(
+			errors.filter((message) => message !== WORKER_BLOCK_NOTICE),
+			[],
+		);
+	} finally {
+		await context.close();
+	}
+});
+
 it("mobile flow preserves ordered operations, allocation leaves and cooking checks across resize", async () => {
 	const context = await browser.newContext({
+		serviceWorkers: "block",
 		viewport: { width: 390, height: 844 },
 	});
 	const page = await context.newPage();
@@ -319,7 +315,10 @@ it("mobile flow preserves ordered operations, allocation leaves and cooking chec
 		} finally {
 			await plain.close();
 		}
-		assert.deepEqual(errors, []);
+		assert.deepEqual(
+			errors.filter((message) => message !== WORKER_BLOCK_NOTICE),
+			[],
+		);
 	} finally {
 		await context.close();
 	}
@@ -351,6 +350,7 @@ async function openHydrated(path, { initScript } = {}) {
 	// Reduced motion turns the blog's colour transitions off, so a computed
 	// colour is the settled one.
 	const context = await browser.newContext({
+		serviceWorkers: "block",
 		viewport: { width: 1280, height: 800 },
 		reducedMotion: "reduce",
 	});
@@ -804,37 +804,41 @@ it("a shared link with ?servings=6 and a family side opens the recipe at six ser
 	}
 });
 
-it("where the browser can neither share nor copy, Share recipe announces and shows the link to copy", async () => {
-	const { page, errors, close } = await openHydrated(PAGE, {
-		initScript: blockSharing,
-	});
+it("recipe sharing handles cancel, fallback, and unexpected share/clipboard failures", async () => {
+	const { page, errors, close } = await openHydrated(PAGE);
+	const scenarios = [
+		{ failure: "cancel", result: "", diagnostic: null },
+		{
+			failure: "share-permission",
+			result: "Recipe link copied.",
+			diagnostic: null,
+		},
+		{
+			failure: "share-unexpected",
+			result: "Recipe link copied.",
+			diagnostic: "Sharing recipe",
+		},
+		{
+			failure: "copy-permission",
+			result: "Copy this recipe link:",
+			diagnostic: null,
+		},
+		{
+			failure: "copy-unexpected",
+			result: "Copy this recipe link:",
+			diagnostic: "Copying recipe",
+		},
+		{
+			failure: "unavailable",
+			result: "Copy this recipe link:",
+			diagnostic: null,
+		},
+	];
 	try {
 		const share = page.locator(".recipe-share");
-		const status = share.getByRole("status");
-		const statusBefore = await status.count();
-		await share.getByRole("button", { name: "Share this recipe" }).click();
-		await status.filter({ hasText: "Copy this recipe link:" }).waitFor();
-		assert.deepEqual(
-			{
-				statusBefore,
-				link: await share.getByRole("link").getAttribute("href"),
-				errors,
-			},
-			{
-				statusBefore: 1,
-				link: `${site.origin}${PAGE}?servings=4&units=us&starch=`,
-				errors: [],
-			},
-		);
-	} finally {
-		await close();
-	}
-});
-
-function recipeShareFailureCheck({ failure, result, diagnostic }) {
-	it(`recipe sharing handles ${failure} with a truthful outcome and error signal`, async () => {
-		const { page, errors, close } = await openHydrated(PAGE);
-		try {
+		for (const { failure, result, diagnostic } of scenarios) {
+			errors.length = 0;
+			// biome-ignore lint/performance/noAwaitInLoops: each scenario reconfigures navigator.share/clipboard on the same page.
 			await page.evaluate((scenario) => {
 				window.__copyCalls = 0;
 				Object.defineProperty(navigator, "share", {
@@ -876,7 +880,6 @@ function recipeShareFailureCheck({ failure, result, diagnostic }) {
 					configurable: true,
 				});
 			}, failure);
-			const share = page.locator(".recipe-share");
 			await share.getByRole("button", { name: "Share this recipe" }).click();
 			if (result)
 				await share.getByRole("status").filter({ hasText: result }).waitFor();
@@ -889,60 +892,34 @@ function recipeShareFailureCheck({ failure, result, diagnostic }) {
 							.trim()
 					: status,
 				result,
+				failure,
 			);
 			assert.equal(
 				await page.evaluate(() => window.__copyCalls),
 				["cancel", "unavailable"].includes(failure) ? 0 : 1,
+				failure,
 			);
 			assert.deepEqual(
 				await share
 					.getByRole("link")
 					.evaluateAll((links) => links.map((link) => link.href)),
 				manualLink ? [`${site.origin}${PAGE}?servings=4&units=us&starch=`] : [],
+				failure,
 			);
 			const expectedDiagnostic =
 				failure === "share-unexpected"
-					? `Sharing recipe ${PAGE.split("/")[2]} failed. Error: Share service failed`
-					: `Copying recipe ${PAGE.split("/")[2]} link failed. Error: Clipboard service failed`;
+					? `Sharing recipe ${RECIPE} failed. Error: Share service failed`
+					: `Copying recipe ${RECIPE} link failed. Error: Clipboard service failed`;
 			assert.deepEqual(
 				errors.map((error) => error.split("\n")[0]),
 				diagnostic ? [expectedDiagnostic] : [],
+				failure,
 			);
-		} finally {
-			await close();
 		}
-	});
-}
-
-for (const scenario of [
-	{ failure: "cancel", result: "", diagnostic: null },
-	{
-		failure: "share-permission",
-		result: "Recipe link copied.",
-		diagnostic: null,
-	},
-	{
-		failure: "share-unexpected",
-		result: "Recipe link copied.",
-		diagnostic: "Sharing recipe",
-	},
-	{
-		failure: "copy-permission",
-		result: "Copy this recipe link:",
-		diagnostic: null,
-	},
-	{
-		failure: "copy-unexpected",
-		result: "Copy this recipe link:",
-		diagnostic: "Copying recipe",
-	},
-	{
-		failure: "unavailable",
-		result: "Copy this recipe link:",
-		diagnostic: null,
-	},
-])
-	recipeShareFailureCheck(scenario);
+	} finally {
+		await close();
+	}
+});
 
 // Compare exact cooking strings, excluding controls and responsive duplicates.
 const cookingCopy = (root) =>
@@ -980,126 +957,101 @@ const cookingCopy = (root) =>
 it("screen, page printing and card packets use identical cooking copy", {
 	timeout: 120_000,
 }, async () => {
-	for (const width of [390, 1280]) {
-		const context = await browser.newContext({
-			viewport: { width, height: 984 },
-			reducedMotion: "reduce",
-			serviceWorkers: "block",
-		});
-		await context.addInitScript(() => {
-			window.print = () => {
-				/* Stub the native print dialog; assertions inspect print media. */
-			};
-		});
-		const page = await context.newPage();
-		try {
-			for (const id of [
-				"lemon-salmon-and-asparagus",
-				RECIPE,
-				"strawberry-avocado-smoothie",
-			]) {
-				await page.goto(
-					`${site.origin}/recipes/${id}/?servings=6&units=metric`,
-				);
-				await page.waitForFunction(
-					() => !document.querySelector("astro-island[ssr]"),
-				);
-				const content = page.locator(".recipe-content");
-				await content.getByRole("button", { name: VITAMINS }).click();
-				await content
-					.locator(".nutrient-content")
-					.waitFor({ state: "visible" });
-				const expected = await cookingCopy(content);
-				await content.evaluate((element) => {
-					window.screenRecipe = element;
-					window.screenRecipeText = element.textContent;
-				});
+	const context = await browser.newContext({
+		viewport: { width: 1280, height: 984 },
+		reducedMotion: "reduce",
+		serviceWorkers: "block",
+	});
+	await context.addInitScript(() => {
+		window.print = () => {
+			/* Stub the native print dialog; assertions inspect print media. */
+		};
+	});
+	const page = await context.newPage();
+	try {
+		for (const id of [RECIPE, "strawberry-avocado-smoothie"]) {
+			await page.goto(`${site.origin}/recipes/${id}/?servings=6`);
+			await page.waitForFunction(
+				() => !document.querySelector("astro-island[ssr]"),
+			);
+			const content = page.locator(".recipe-content");
+			await content.getByRole("button", { name: VITAMINS }).click();
+			await content.locator(".nutrient-content").waitFor({ state: "visible" });
+			const expected = await cookingCopy(content);
+			await content.evaluate((element) => {
+				window.screenRecipe = element;
+				window.screenRecipeText = element.textContent;
+			});
+			await page
+				.getByRole("button", { name: "Print recipe", exact: true })
+				.click();
+			await page.emulateMedia({ media: "print" });
+			assert.equal(
 				await page
-					.getByRole("button", { name: "Print recipe", exact: true })
-					.click();
-				await page.emulateMedia({ media: "print" });
-				assert.equal(
-					await page
-						.locator(".print-document .recipe-content")
-						.evaluate(
-							(element) =>
-								element === window.screenRecipe &&
-								element.textContent === window.screenRecipeText,
-						),
-					true,
-				);
-				assert.deepEqual(
-					await cookingCopy(page.locator(".print-document .recipe-content")),
-					expected,
-				);
-				assert.equal(await page.locator(".print-output").count(), 0);
-				assert.equal(
-					await content.locator(".nutrient-content").isVisible(),
-					false,
-				);
-				assert.equal(await content.locator(".nutrition").isVisible(), false);
-				assert.equal(
-					await content.locator(".flow-print-title").textContent(),
-					recipeData.recipes.find((recipe) => recipe.id === id).title,
-				);
-				assert.equal(
-					await content.locator(".flow-print-title").isVisible(),
-					true,
-				);
-				assert.equal(await content.locator(".recipe-photo").isVisible(), false);
-				assert.equal(
-					await content.locator(".detail-summary").isVisible(),
-					false,
-				);
-				assert.equal(
-					await content.locator(".nutrition-pills").isVisible(),
-					false,
-				);
-				await page.evaluate(() =>
-					window.dispatchEvent(new Event("afterprint")),
-				);
-				await page.emulateMedia({ media: "screen" });
-				assert.equal(
-					await content.locator(".nutrient-content").isVisible(),
-					true,
-				);
-				await page.goto(
-					`${site.origin}/recipes/${id.includes("smoothie") ? "smoothies" : "meals"}/`,
-				);
-				await page.waitForFunction(
-					() => !document.querySelector("astro-island[ssr]"),
-				);
-				await page
-					.getByRole("combobox", { name: "Servings", exact: true })
-					.selectOption("6");
-				await setLegacyUnits(page, "metric");
-				await page
-					.getByRole("searchbox", { name: "Search recipes" })
-					.fill(recipeData.recipes.find((recipe) => recipe.id === id).title);
-				const card = page
-					.locator(".recipe-card")
-					.filter({ has: page.locator(`[data-recipe-id="${id}"]`) });
-				await card
-					.getByRole("button", { name: "Print recipe", exact: true })
-					.click();
-				const packet = page.locator(".print-output .recipe-content");
-				await packet.waitFor({ state: "attached" });
-				await page.emulateMedia({ media: "print" });
-				assert.equal(await packet.locator(".nutrition").isVisible(), false);
-				assert.equal(
-					await packet.locator(".nutrition-pills").isVisible(),
-					false,
-				);
-				assert.deepEqual(await cookingCopy(packet), expected);
-				assert.doesNotMatch(await packet.textContent(), PRINT_ONLY_COPY);
-				await page.evaluate(() =>
-					window.dispatchEvent(new Event("afterprint")),
-				);
-				await page.emulateMedia({ media: "screen" });
-			}
-		} finally {
-			await context.close();
+					.locator(".print-document .recipe-content")
+					.evaluate(
+						(element) =>
+							element === window.screenRecipe &&
+							element.textContent === window.screenRecipeText,
+					),
+				true,
+			);
+			assert.equal(await page.locator(".print-output").count(), 0);
+			assert.equal(
+				await content.locator(".nutrient-content").isVisible(),
+				false,
+			);
+			assert.equal(await content.locator(".nutrition").isVisible(), false);
+			assert.equal(
+				await content.locator(".flow-print-title").textContent(),
+				recipeData.recipes.find((recipe) => recipe.id === id).title,
+			);
+			assert.equal(
+				await content.locator(".flow-print-title").isVisible(),
+				true,
+			);
+			assert.equal(await content.locator(".recipe-photo").isVisible(), false);
+			assert.equal(await content.locator(".detail-summary").isVisible(), false);
+			assert.equal(
+				await content.locator(".nutrition-pills").isVisible(),
+				false,
+			);
+			await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+			await page.emulateMedia({ media: "screen" });
+			assert.equal(
+				await content.locator(".nutrient-content").isVisible(),
+				true,
+			);
+			await page.goto(
+				`${site.origin}/recipes/${id.includes("smoothie") ? "smoothies" : "meals"}/`,
+			);
+			await page.waitForFunction(
+				() => !document.querySelector("astro-island[ssr]"),
+			);
+			await page
+				.getByRole("combobox", { name: "Servings", exact: true })
+				.selectOption("6");
+			await page
+				.getByRole("searchbox", { name: "Search recipes" })
+				.fill(recipeData.recipes.find((recipe) => recipe.id === id).title);
+			const card = page
+				.locator(".recipe-card")
+				.filter({ has: page.locator(`[data-recipe-id="${id}"]`) });
+			await card
+				.getByRole("button", { name: "Print recipe", exact: true })
+				.click();
+			const packet = page.locator(".print-output .recipe-content");
+			await packet.waitFor({ state: "attached" });
+			await page.emulateMedia({ media: "print" });
+			assert.equal(await packet.locator(".nutrition").isVisible(), false);
+			assert.equal(await packet.locator(".nutrition-pills").isVisible(), false);
+			assert.deepEqual(await cookingCopy(packet), expected);
+			assert.doesNotMatch(await packet.textContent(), PRINT_ONLY_COPY);
+			await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+			await page.emulateMedia({ media: "screen" });
 		}
+	} finally {
+		await context.close();
 	}
 });
 

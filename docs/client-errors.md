@@ -101,7 +101,7 @@ it.
 
 ## Ingestion limits
 
-`config/security/client-error-limits.json` owns the reviewed limits. The endpoint
+`config/security/client-error-limits.json` owns the SDK rule IDs and timeout. The endpoint
 validates its fixed payload before `client-error-admission.mjs` checks shared
 Vercel Firewall counters. No visitor headers or IP addresses leave the receiver
 through the SDK. The calls use a fixed first-party host, server-selected keys and
@@ -121,12 +121,11 @@ bucket keys from category names or page URLs alone.
 - The info-level production probe skips duplicate suppression so `204` still
   proves a new write. Probes consume the same ingestion budget as browser errors.
 
-An exhausted ingestion budget answers `429` with `Retry-After: 60`. A missing
-rule, blocked SDK call, timeout or provider error answers `503` with the same
-retry header. Neither path writes to CloudWatch or emits an application failure log. The SDK
-warns when a configured rule is missing, so a missing-rule failure can still
-produce Vercel runtime warnings. The configuration checker must pass before
-enforcement is declared healthy.
+An exhausted ingestion budget answers `429` with `Retry-After: 60` without
+writing to CloudWatch. A missing rule, blocked SDK call, timeout, missing bucket
+secret, or provider error answers `503` with the same retry header, skips
+CloudWatch, and logs a structured `client-error-admission-unavailable` error to
+the Vercel runtime log. The SDK also warns when a configured rule is missing.
 Responses remain `no-store`. The browser reporter never retries automatically.
 The two bounded SDK calls add at most one second before the sink's existing
 8-second forwarding deadline, within the function's 10-second maximum.
@@ -138,39 +137,13 @@ Origin validation is not proof that a failure occurred. A sustained attacker can
 still consume the budget or submit false errors within it. Use the browser smoke
 and server-side diagnostics to investigate an alert.
 
-## Firewall rollout and verification
+## Firewall configuration
 
-The code depends on three separately managed firewall rules. Merging a PR does
-not activate their enforcement. Set the server-only production Secret before
-deploying this receiver; environment changes apply to the next deployment. New SDK rules start in log mode so traffic can
-be observed without rejecting legitimate reports. Do not describe that state as
-a fixed security issue.
-
-Print the narrowly scoped target rules without changing the live firewall:
-
-```bash
-node monitoring/check-client-error-firewall.mjs --print-rules
-```
-
-Review traffic in the project's Firewall dashboard. Change only these rules to
-return `429` after their limit. The existing per-IP rule keeps its 60/minute
-budget. Apply the staged preview and production rollout before declaring the
-finding resolved. This needs a human publish step; unrelated firewall rules and
-managed protections stay in place.
-
-Export the active configuration for the project and check the captured JSON:
-
-```bash
-node monitoring/check-client-error-firewall.mjs /path/to/active-config.json
-```
-
-The checker rejects a different project or team, observation-only actions,
-disabled or invalid rules, different budgets and changed match conditions.
-Additional active mitigations or bypasses require manual review. Matching rule
-definitions is not proof of live enforcement. The checker never writes
-configuration or handles credentials. A real production probe must still answer
-`204` after enforcement is enabled. Do not flood the production receiver to test
-limits: run the local API tests for denial and duplicate cases.
+`config/security/client-error-limits.json` defines the shared rate-limit rule
+IDs and timeouts used by `src/lib/client-error-admission.mjs`. The corresponding
+Vercel Firewall rules return `429` once limits are exceeded while the existing
+per-IP rule keeps its 60/minute budget. Do not flood the production receiver to
+test limits: run the local API tests for denial and duplicate cases.
 
 ## Threshold
 
@@ -241,10 +214,3 @@ within an hour must produce an enriched ALARM email whose `log-group:` line is
 `/jsolly-website/client-errors`, followed by an OK email an hour later. A `502`
 means the write failed; read the Vercel runtime log's error name, code and
 status.
-
-The six update-reporting browser fault scenarios are strict TypeScript, checked
-by `config/typescript/recipe-update-reporting.json` through `check:ts`. That scoped
-project infers the existing `tests/built/pages.mjs` static-server helper from its
-source; the unchanged helper and its JavaScript imports are not claimed to be
-fully typechecked. New fixture logic and browser interactions remain strictly
-checked without casts or ambient module declarations.

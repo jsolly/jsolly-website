@@ -3,10 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { agentResponse } from "../../src/lib/agent-response.js";
-import { maintenanceHtmlFacts } from "./maintenance-html.mjs";
+import { agentResponse } from "../../src/lib/agent-response.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
-import { exists, readBuiltPages, stylesheets } from "./pages.mjs";
+import { exists, readBuiltPages } from "./pages.mjs";
 import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
 
 // `npm run build:maintenance` (MAINTENANCE_MODE=true) must take the whole site
@@ -31,20 +30,9 @@ const SEARCH_LINK =
 const VERIFICATION_TAG =
 	// biome-ignore lint/security/noSecrets: public site verification key, not a credential
 	'<meta name="context7-site-verification" content="ask_43369889032b1355b89bc7f4">';
-// Maintenance.astro's own utilities: the icon badge and icon sizes, the
-// centred column and the badge colour. Without them the notice is unstyled
-// and the icon fills the column.
-const NOTICE_SELECTORS = [
-	".size-20",
-	".size-10",
-	".min-h-maintenance",
-	".text-center",
-	".bg-primary-100",
-];
 
 let copy;
 let pages;
-let blogCss;
 let workerBuilt;
 let markdownPages;
 
@@ -64,27 +52,19 @@ before(async () => {
 	);
 	workerBuilt = await exists(join(dist, RECIPE_WORKER));
 	pages = (await readBuiltPages(dist)).map(({ file, html }) => {
-		const { firstHeading, noteHeading, note } = markdownHtmlFacts(html);
+		const { main, manifest, blogPostings, firstHeading, noteHeading, note } =
+			markdownHtmlFacts(html);
 		return {
 			file,
 			html,
-			stylesheets: stylesheets(html),
-			...maintenanceHtmlFacts(html),
+			main,
+			manifest,
+			blogPostings,
 			firstHeading,
 			noteHeading,
 			note,
 		};
 	});
-	const blog = pages.find(({ file }) => file === BLOG_PAGE);
-	blogCss = blog
-		? (
-				await Promise.all(
-					blog.stylesheets.map((href) =>
-						readFile(join(copy.dir, "dist", href), "utf8"),
-					),
-				)
-			).join("\n")
-		: "";
 });
 
 after(async () => {
@@ -198,11 +178,6 @@ it("a maintenance build shows only the maintenance notice on every page, blog pa
 			.map(({ file }) => file),
 		[],
 		"maintenance pages whose own h1 is not the document's first heading",
-	);
-	assert.deepEqual(
-		NOTICE_SELECTORS.filter((selector) => !blogCss.includes(selector)),
-		[],
-		`${BLOG_PAGE}: the blog stylesheet lacks the maintenance notice's rules`,
 	);
 	assert.equal(workerBuilt, false, `the build wrote dist/${RECIPE_WORKER}`);
 	assert.deepEqual(

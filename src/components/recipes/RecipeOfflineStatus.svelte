@@ -1,6 +1,7 @@
 <script>
 	import { onMount, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
+	import { reportError } from "../../lib/report-error.mjs";
 	import { saveRecipeOffline } from "./recipe-offline-save.mjs";
 
 	let { recipe } = $props();
@@ -16,7 +17,12 @@
 		try {
 			await saveRecipeOffline(id);
 			if (!disposed && own === generation) status = "Available offline";
-		} catch {
+		} catch (error) {
+			void reportError("recipe-offline");
+			console.error(
+				"Recipe offline save failed.",
+				error instanceof Error ? error.name : "Unknown error",
+			);
 			if (!disposed && own === generation) { failed = true; status = "This version could not be saved offline. Any previously saved version remains available."; }
 		} finally { if (!disposed && own === generation) saving = false; }
 	}

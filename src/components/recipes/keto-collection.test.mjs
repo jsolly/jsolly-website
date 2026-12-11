@@ -52,12 +52,15 @@ const close = (actual, expected, label) =>
 	);
 
 it("the keto collection preserves retained IDs and exports shared-table advice for every published recipe", () => {
-	const expectedIds = archivedRecipes
-		.filter((recipe) => !RETIRED.has(recipe.id))
-		.map((recipe) => recipe.id)
-		.concat("keto-fried-calamari")
-		.sort();
-	assert.deepEqual(data.recipes.map((recipe) => recipe.id).sort(), expectedIds);
+	const publishedIds = new Set(data.recipes.map((recipe) => recipe.id));
+	assert.equal(publishedIds.size, data.recipes.length);
+	for (const retiredId of RETIRED)
+		assert.equal(publishedIds.has(retiredId), false, retiredId);
+	for (const archived of archivedRecipes.filter(
+		(recipe) => !RETIRED.has(recipe.id),
+	)) {
+		assert.ok(publishedIds.has(archived.id), archived.id);
+	}
 	for (const recipe of data.recipes) {
 		assert.equal(dietaryClass(recipe), "keto", recipe.id);
 		assert.ok(displayNutrition(recipe).net_carbs_g <= 12.5, recipe.id);

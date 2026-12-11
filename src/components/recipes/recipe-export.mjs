@@ -48,7 +48,6 @@ export function recipeDocument(recipe, settings = {}) {
 		const measured = ingredientMeasure(
 			i,
 			ingredientAmount(i, servings),
-			units,
 			formatQuantity,
 		);
 		return {
@@ -74,7 +73,6 @@ export function recipeDocument(recipe, settings = {}) {
 					...ingredientMeasure(
 						option,
 						option.amount * sideDiners,
-						units,
 						formatQuantity,
 					),
 					name: ingredientText(option.ingredientName),
@@ -124,7 +122,6 @@ export function recipeDocument(recipe, settings = {}) {
 			quantityPerPerson: formatIngredient(
 				{ ...o, scale: "fixed" },
 				BASE_SERVINGS,
-				units,
 			),
 			name: ingredientText(o.ingredientName),
 			state: ingredientText(text(o.state)),

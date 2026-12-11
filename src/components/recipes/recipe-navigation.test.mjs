@@ -3,7 +3,6 @@ import { it, vi } from "vitest";
 import {
 	clearLegacyRedirect,
 	collectionReturn,
-	listVisit,
 	markLegacyRedirect,
 	takeLegacyRedirect,
 } from "./recipe-navigation.mjs";
@@ -52,45 +51,6 @@ it("direct, foreign and unrelated recipe arrivals have no collection return", ()
 		),
 		"",
 	);
-});
-it("list history validates scroll, query and a complete unique card order", () => {
-	const recipes = [{ id: "a" }, { id: "b" }];
-	assert.deepEqual(
-		listVisit(
-			{
-				recipeList: {
-					scrollY: 1200,
-					query: "garlic chicken",
-					order: ["b", "a"],
-				},
-			},
-			recipes,
-		),
-		{ scrollY: 1200, query: "garlic chicken", order: ["b", "a"], limit: 6 },
-	);
-	assert.deepEqual(
-		listVisit(
-			{ recipeList: { scrollY: 0, query: 3, order: ["a", "a"] } },
-			recipes,
-		),
-		{ scrollY: 0, query: "", order: null, limit: 6 },
-	);
-	for (const scrollY of [-1, NaN, Infinity, "100"])
-		assert.equal(listVisit({ recipeList: { scrollY } }, recipes), null);
-	assert.equal(listVisit(null, recipes), null);
-});
-
-it("list history restores a bounded card limit and defaults older snapshots", () => {
-	const recipes = Array.from({ length: 80 }, (_, id) => ({ id: String(id) }));
-	const visit = (limit) =>
-		listVisit({ recipeList: { scrollY: 3000, limit } }, recipes);
-	assert.equal(visit(6).limit, 6);
-	assert.equal(visit(12).limit, 12);
-	assert.equal(visit(18).limit, 18);
-	assert.equal(visit(48).limit, 48);
-	assert.equal(visit(80).limit, 80);
-	for (const limit of [undefined, 0, 5, 81, 48.5, "48", Infinity, NaN])
-		assert.equal(visit(limit).limit, 6);
 });
 
 it("saved recipe pages return to their saved collection and selected type", () => {

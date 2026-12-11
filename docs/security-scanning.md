@@ -1,7 +1,8 @@
 # Repository security checks
 
 `gate/security-scan.py` owns Semgrep, OSV-Scanner, zizmor, cfn-lint and CI's
-gitleaks history scan. Staged and range gitleaks run from `gate/gate-lib.sh`.
+gitleaks history scan. Staged and outgoing gitleaks scans run directly from
+`.git-hooks/pre-commit`, `.git-hooks/pre-push` and `gate/run.sh`.
 Git runs the checkout's own copy.
 
 Secrets and known-bad code stop at four stages (John, 2026-12-10). Every scan
@@ -10,22 +11,18 @@ scan or any finding exits non-zero. There is no scanner-service skip.
 
 ## Coverage
 
-- Pre-commit (`.git-hooks/pre-commit`, through `gate_begin_commit`) runs offline
-  gitleaks on the staged index (`gitleaks git --pre-commit --staged`) with its
-  other fast checks, and zizmor workflow checks and cfn-lint for every
-  `config/aws/*/template.json` (the migration backup and client-error stacks).
-  Semgrep and OSV-Scanner stay off this path.
+- Pre-commit (`.git-hooks/pre-commit`) runs offline gitleaks on the staged index
+  (`gitleaks git --pre-commit --staged`) with its other fast checks, and zizmor
+  workflow checks and cfn-lint for every `config/aws/*/template.json` (the
+  migration backup and client-error stacks). Semgrep and OSV-Scanner stay off
+  this path.
 - Pre-push (`.git-hooks/pre-push`) runs only gitleaks over each pushed ref's
   outgoing commits, excluding the destination's advertised old commit when
-  available locally. Tracking refs cannot exclude history because they may be
-  stale. New refs scan their whole history. Removed secrets and non-HEAD refs
-  are still checked. The hook validates native push records, ignores local
-  replace refs, refuses non-commit objects and octopus merges, and fails when
-  the pinned scanner is unavailable. Git runs it from the working tree. It does
+  available locally. New refs scan their whole history. Removed secrets and
+  non-HEAD refs are still checked. Git runs it from the working tree. It does
   not run Semgrep or OSV-Scanner, and it makes no scanner-service requests.
 - The full local gate (`npm run gate`, `gate/run.sh`) runs those structural
-  scans, then gitleaks over `refs/remotes/origin/main..HEAD`
-  (`gate_secrets_scan_unpushed`; a missing `origin/main` fails closed), Semgrep
+  scans, then gitleaks over `refs/remotes/origin/main..HEAD`, Semgrep
   `p/default` and OSV-Scanner's lockfile scan (`gate/security-scan.py semgrep`
   and `osv`). Semgrep and OSV-Scanner fail closed when semgrep.dev or
   api.osv.dev cannot be reached. Checkov stays out; cfn-lint already scans the
@@ -44,19 +41,10 @@ scan or any finding exits non-zero. There is no scanner-service skip.
 Pre-push log options are `--root --text --diff-merges=remerge --no-color --no-textconv`
 plus the outgoing ref. CI's history scan and the full gate's range scan share
 `--text --diff-merges=remerge --no-color --no-textconv`; CI adds `--all` and the
-full gate names `refs/remotes/origin/main..HEAD`. A change to those shared
-options changes `security-scan.py`, the pre-push hook and
-`gate_secrets_scan_unpushed` together.
+full gate names `refs/remotes/origin/main..HEAD`.
 
-Every gitleaks scan (staged, pre-push, the full gate's range and CI's full-history scan) reads the gate's own policy: the pinned release's default
-rules and no ignore list, held as `GATE_GITLEAKS_POLICY` in `gate/gate-lib.sh`
-and `GITLEAKS_POLICY` in `gate/security-scan.py`. Change both together, through
-review. Left to its defaults, gitleaks takes its rules from a `.gitleaks.toml`
-at the root it scans and always reads a `.gitleaksignore` there, so either file
-could switch a finding off. Each scan therefore refuses to run when either file
-sits at the root of the index, the pushed commit, the checkout or the directory
-it scans from, tracked or not. Inline `gitleaks:allow` comments still mark
-reviewed individual false positives.
+Every gitleaks scan uses the pinned release's default rules with inline
+`gitleaks:allow` comments marking reviewed individual false positives.
 
 Semgrep metrics and version checking are disabled. Rules are fetched from
 `p/default`; that service-managed rule set can change independently of the
@@ -97,16 +85,12 @@ Run the complete security checks directly, with mise's tools on PATH, with:
 python3 gate/security-scan.py ci
 ```
 
-Vitest pre-push hook fixtures exercise outgoing history and every pushed ref.
-The Python test suite retains hook and CI scanner coverage, including
-the gate-owned gitleaks policy and the refusal of a repository one, and
-untracked-file coverage. Passing source checks does not
-prove a security app is installed or a check is required by GitHub rulesets.
+Passing source checks does not prove a security app is installed or a check is
+required by GitHub rulesets.
 
 ## Dependency findings
 
-Every OSV advisory blocks CI. The scanner supplies an empty external config and
-checks all findings, so repository ignore files cannot hide a vulnerability.
+Every OSV advisory blocks CI (`osv-scanner scan source --lockfile package-lock.json --all-vulns`).
 
 The repository does not install the Vercel CLI. Production deploys through
 Vercel's Git integration; build, tests and CI do not need the CLI. Removing that
@@ -115,7 +99,6 @@ consumers rather than forcing incompatible transitive upgrades. The site's
 runtime Zod dependency remains at 4.6.7.
 
 The previous dated risk acceptances and Sandbox package-name exceptions are
-retired. Regression tests submit each former advisory and require rejection.
-Operational Vercel CLI use, including the human-only cutover transport, requires
-a separately maintained CLI outside this project's dependencies. It does not
-change the Git-based deployment process.
+retired. Operational Vercel CLI use requires a separately maintained CLI
+outside this project's dependencies. It does not change the Git-based
+deployment process.

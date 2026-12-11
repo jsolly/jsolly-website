@@ -18,7 +18,7 @@ import retiredRecipes from "../src/components/recipes/retired-recipes.json" with
 import {
 	maintenanceMarkdown,
 	withSiteSearch,
-} from "../src/content/agent-pages.js";
+} from "../src/content/agent-pages.ts";
 
 const TRAILING_SLASHES = /\/+$/u;
 const COMPLEX = "table, iframe, video, pre";
@@ -126,7 +126,7 @@ export function pageMarkdown(html) {
 	}
 }
 
-export async function buildMarkdown(root, manifestPath) {
+async function buildMarkdown(root, manifestPath) {
 	const { routes } = await import(pathToFileURL(manifestPath).href);
 	const pairs = [];
 	const recipes = new Map(

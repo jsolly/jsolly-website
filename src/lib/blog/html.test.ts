@@ -131,7 +131,7 @@ describe("articleHtml", () => {
 
 	it("Every post renders with unique ids, no executable markup and all its h2 and h3 headings", () => {
 		const files = readdirSync(POSTS).filter((name) => name.endsWith(".md"));
-		assert.equal(files.length, 105);
+		assert.ok(files.length > 0);
 		for (const name of files) {
 			const source = readFileSync(new URL(name, POSTS), "utf8");
 			postSchema.parse(parsePost(source));

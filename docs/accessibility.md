@@ -1,7 +1,7 @@
 # Accessibility checks
 
 Run `npm run build`, then `npm run check:a11y`. Install the pinned browser once
-with `npx playwright install chromium`.
+with `npm run browser:install`.
 
 The axe-core audit scans every built HTML page at desktop and mobile widths.
 It waits for Astro islands to hydrate and runs every default axe rule, including
@@ -19,18 +19,13 @@ review. Passing axe does not certify accessibility. Rebuild after source changes
 
 ## Where it runs
 
-- **PR CI** (`CI / built (1)`) runs `npm run check:a11y:sample`: one route per
+- **PR CI** (`CI / ci`) runs `npm run check:a11y:sample`: one route per
   page template, plus each variant a template renders differently (original,
   `source-` and retired recipes; active and retired categories; a post with
   code, tables and images, one with headings and an iframe embed, and one with
   an image attribution caption), from `SAMPLE` in
   `monitoring/constants.ts`, at both widths. Violations fail required
-  `ci`. The `accessibility-results` artifact keeps the report.
-  `tests/built/accessibility-sample.test.mjs` fails when a sampled route is no
-  longer a built page, a `src/pages` template has no sampled route, or a recipe,
-  category or post variant drops out; add or rename the entry in `SAMPLE` in the
-  same change. It also audits `/about/` with the real script and checks that the
-  reporter accepts the results file it writes.
+  `ci`, and the `accessibility-results` artifact keeps the report on failure.
 - **The Accessibility workflow** (`.github/workflows/a11y.yml`) builds `main`
   and runs the full `npm run check:a11y` after pushes to `main`, daily at
   04:17 UTC, and on manual dispatch from `main`. It does not block merges.
@@ -73,7 +68,7 @@ messages come from a fixed set in the script; the audit's own error text stays i
 the run's artifact, because GitHub's secret masking does not apply to these lines
 and they are quoted into alert email. Every string is one line of well-formed
 text of at most 500 characters, without control or format characters.
-`tests/workflow-contracts.test.mjs` keeps `id-token: write` to the two
+`tests/unit/workflow-oidc.test.mjs` keeps `id-token: write` to the two
 scheduled-check `report` jobs: this workflow's, on push, schedule and dispatch
 runs of `main`, and Production smoke's ([shared-infra fields](shared-infra.md)). shared-infra owns
 the log group, role, metric filters and alarms. Error lines raise

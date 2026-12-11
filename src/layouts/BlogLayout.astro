@@ -57,7 +57,7 @@ if (section === "blog") {
 const isMaintenanceMode = process.env.MAINTENANCE_MODE === "true";
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const socialImage = new URL(image, Astro.site).href;
-const navigation = await blogNavigation();
+const navigation = section === "blog" ? await blogNavigation() : [];
 const isRecipeCollection = ["/recipes/", "/recipes/meals/", "/recipes/smoothies/"].includes(Astro.url.pathname);
 ---
 

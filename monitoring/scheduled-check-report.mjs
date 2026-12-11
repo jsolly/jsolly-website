@@ -10,9 +10,9 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-export const LOG_GROUP = "/shared-infra/scheduled-checks";
+const LOG_GROUP = "/shared-infra/scheduled-checks";
 // Named on every call, so a run never depends on an environment or profile default.
-export const AWS_REGION = "us-east-1";
+const AWS_REGION = "us-east-1";
 const MAX_FIELD = 500;
 // Control (Cc: C0, C1, DEL, CR, LF) and format (Cf: bidi overrides, zero-width)
 // characters, and the Unicode line and paragraph separators.
@@ -85,12 +85,13 @@ function aws(args) {
 			encoding: "utf8",
 			env: { ...process.env, AWS_PAGER: "" },
 			stdio: ["ignore", "pipe", "inherit"],
+			timeout: 30_000,
 		},
 	);
 	if (result.error) throw result.error;
 	if (result.status !== 0)
 		throw new Error(
-			`aws ${args.slice(0, 2).join(" ")} exited ${result.status}`,
+			`aws ${args.slice(0, 2).join(" ")} exited ${result.status ?? result.signal}`,
 		);
 	return result.stdout.trim() ? JSON.parse(result.stdout) : {};
 }

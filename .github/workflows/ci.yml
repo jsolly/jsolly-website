@@ -7,259 +7,59 @@ on:
   push:
     branches: [main]
 
-# The event_name suffix keeps a manual workflow_dispatch of CI on main from cancelling the push run.
-# A newer main push still cancels an older one.
 concurrency:
   group: ${{ format('ci-{0}-{1}-{2}', github.workflow, github.event.pull_request.number || github.ref, github.event_name) }}
   cancel-in-progress: true
 
 permissions:
   contents: read
-  actions: read
-  pull-requests: read
 
 jobs:
-  prepare:
+  ci:
+    name: ci
     runs-on: ubuntu-24.04-arm
-    outputs:
-      tree: ${{ steps.verified-tree.outputs.tree }}
-      run_full: ${{ steps.verified-tree.outputs.run_full || 'true' }}
+    timeout-minutes: 20
     steps:
-      # Full history: the gate's validation trees clone this checkout and refuse a shallow one.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Check for a validated PR tree
-        id: verified-tree
-        timeout-minutes: 1
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash gate/ci-verified-tree.sh
-      # Node, uv and gitleaks (the pre-push hook tests scan with it) from .mise.toml and mise.lock at
-      # their locked versions. Node also records the preparation decision when protected main reuse
-      # skips everything else.
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
         with:
           version: 2026.9.12
           add_shims_to_path: false
-          install_args: node uv gitleaks
-          # No tool cache: nothing verifies a restored install, and another run could have written it.
+          install_args: node uv actionlint shellcheck
           cache: false
       - name: Clear mise's GitHub token
         run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
-      # Protected main reuse runs no npm ci. A cache step there would save the empty ~/.npm
-      # under the shared key, which every later job would restore as a hit.
-      - name: Restore the npm cache
-        if: steps.verified-tree.outputs.run_full != 'false'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.npm
-          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}
-      - run: npm ci
-        if: steps.verified-tree.outputs.run_full != 'false'
-      # Compiled bytecode requires a trusted producer; checksum validation
-      # detects staleness/corruption, not a malicious cache from an earlier PR commit.
-      - name: Restore compilation and test-order metadata
-        if: >-
-          steps.verified-tree.outputs.run_full != 'false' &&
-          (github.ref == 'refs/heads/main' ||
-          (github.event_name == 'pull_request' &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login == github.repository_owner))
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}/node-compile-cache
-            node_modules/.vite/vitest/**/results.json
-          key: ci-runtime-v5-prepare-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            ci-runtime-v5-prepare-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-
-      - name: Run repository preparation
-        if: steps.verified-tree.outputs.run_full != 'false'
-        env:
-          JSOLLY_INSTALL_BROWSER: "1"
-          TEST_FILE_TIMINGS: "1"
-          TEST_FILE_TIMINGS_DIR: ${{ runner.temp }}/test-file-timings
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
-        run: |
-          mkdir -p "$TEST_FILE_TIMINGS_DIR"
-          echo "checkout=$(git rev-parse HEAD) tree=$(git rev-parse 'HEAD^{tree}')" | tee "$TEST_FILE_TIMINGS_DIR/source.txt"
-          bash gate/ci-prepare.sh
-      - name: Preserve test file timings
-        if: always() && steps.verified-tree.outputs.run_full != 'false'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: test-file-timings-prepare-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/test-file-timings
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Preserve immutable build output
-        if: success() && steps.verified-tree.outputs.run_full != 'false'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ci-build-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/ci-build/manifest.json
-            ${{ runner.temp }}/ci-build/build.json.gz
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
-      - name: Preserve coverage manifest
-        if: success() && steps.verified-tree.outputs.run_full != 'false'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ci-manifest-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-build/manifest.json
-          if-no-files-found: error
-          retention-days: 1
-      - name: Record authoritative preparation decision
-        env:
-          RUN_FULL: ${{ steps.verified-tree.outputs.run_full || 'true' }}
-        run: node gate/ci-gate.mjs record-preparation "$RUN_FULL"
-      - name: Preserve preparation decision
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ci-preparation-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-build/preparation.json
-          if-no-files-found: error
-          retention-days: 1
-
-  built:
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      # Node from .mise.toml and mise.lock at its locked version.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
-        with:
-          version: 2026.9.12
-          add_shims_to_path: false
-          install_args: node
-          # No tool cache: nothing verifies a restored install, and another run could have written it.
-          cache: false
-      - name: Clear mise's GitHub token
-        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
-      # ~/.npm is restored and, on a miss, saved only where npm ci runs after it.
       - name: Restore the npm cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}
       - run: npm ci
-      - name: Restore compilation and test-order metadata
-        if: >-
-          github.ref == 'refs/heads/main' ||
-          (github.event_name == 'pull_request' &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login == github.repository_owner)
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}/node-compile-cache
-            node_modules/.vite/vitest/**/results.json
-          key: ci-runtime-v5-built-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            ci-runtime-v5-built-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.lock', 'package-lock.json') }}-
       - run: npx --no-install playwright install --with-deps --only-shell chromium
-      - name: Await successful preparation from this attempt
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node gate/wait-ci-preparation.mjs
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: ci-preparation-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-build
-      - name: Verify authoritative preparation decision
-        id: preparation
-        run: node gate/ci-gate.mjs select-preparation
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        if: steps.preparation.outputs.run_full == 'true'
-        with:
-          name: ci-build-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-build
-      - name: Run built shard
-        if: steps.preparation.outputs.run_full == 'true'
-        env:
-          SHARD: ${{ matrix.shard }}
-          TEST_FILE_TIMINGS: "1"
-          TEST_FILE_TIMINGS_DIR: ${{ runner.temp }}/test-file-timings
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
-        run: node gate/ci-gate.mjs shard "$SHARD"
-      # One page per template; the full audit runs in the Accessibility workflow after merge.
-      - name: Audit sampled built pages with axe-core
-        if: steps.preparation.outputs.run_full == 'true' && matrix.shard == 1
+      - name: Static checks and types
+        run: |
+          npx --no-install biome ci --config-path=config/quality/biome.settings.jsonc . --error-on-warnings
+          npm run check:yaml
+          npm run check:knip
+          npm run redirects:check
+          npm run recipes:check
+          npm run check:actions
+          npm run check:md
+          npm run check:ts
+      - name: Unit tests
+        run: npm test
+      - name: Build and CSP check
+        run: npm run build
+      - name: Built-output tests
+        run: npm run test:built
+      - name: Sampled accessibility audit
         run: npm run check:a11y:sample
-      - name: Save accessibility findings
-        if: always() && matrix.shard == 1
+      - name: Upload accessibility findings on failure
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: accessibility-results
           path: accessibility-results.json
           if-no-files-found: ignore
-      - name: Preserve shard evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ci-built-${{ matrix.shard }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-report-${{ matrix.shard }}
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Preserve test file timings
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: test-file-timings-built-${{ matrix.shard }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/test-file-timings
-          if-no-files-found: warn
-          retention-days: 14
-
-  ci:
-    name: ci
-    if: always()
-    needs: [prepare, built]
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      # Node from .mise.toml and mise.lock at its locked version.
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
-        with:
-          version: 2026.9.12
-          add_shims_to_path: false
-          install_args: node
-          # No tool cache: nothing verifies a restored install, and another run could have written it.
-          cache: false
-      - name: Clear mise's GitHub token
-        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        if: needs.prepare.outputs.run_full != 'false' && needs.prepare.result == 'success' && needs.built.result == 'success'
-        with:
-          name: ci-manifest-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-build
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        if: needs.prepare.outputs.run_full != 'false' && needs.prepare.result == 'success' && needs.built.result == 'success'
-        with:
-          pattern: ci-built-*-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-reports
-      - name: Validate complete coverage or protected tree reuse
-        env:
-          CI_NEEDS: ${{ toJSON(needs) }}
-        run: node gate/ci-gate.mjs aggregate
-      - name: Record validated PR tree
-        if: success() && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ci-tree-v1-ci-${{ needs.prepare.outputs.tree }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-tree-ci.txt
-          if-no-files-found: error
-          retention-days: 7

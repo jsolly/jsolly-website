@@ -13,7 +13,7 @@ import { createBrowsePage } from "./recipe-summary.mjs";
 interface Props { collection?: "meal" | "smoothie"; saved?: boolean; }
 const { collection = "meal", saved = false } = Astro.props;
 const release = buildReleaseSha();
-const state = parseBrowseParams(new URLSearchParams(), collection, data.recipes);
+const state = parseBrowseParams(new URLSearchParams(), data.recipes);
 const deployment = deploymentAssetPin(process.env);
 const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchParams({ dpl: deployment })}` : "");
 const initial = { ...createBrowsePage(saved ? [] : data.recipes, collection, state, release), summaryURL };

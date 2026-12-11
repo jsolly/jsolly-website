@@ -10,7 +10,10 @@
 		failure = false;
 		pending = import("../../lib/components/ui/popover-content.svelte")
 			.then((module) => { Content = module.default; })
-			.catch(() => { failure = true; })
+			.catch((error) => {
+				console.error("Deferred popover content failed to load.", error instanceof Error ? error.name : "Unknown error");
+				failure = true;
+			})
 			.finally(() => { pending = null; });
 	});
 </script>

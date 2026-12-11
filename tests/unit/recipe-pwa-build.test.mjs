@@ -154,6 +154,16 @@ it("each PWA rebuild refreshes shared asset digests while recipe graphs remain i
 			writeFileSync(join(root, file), bytes);
 		}
 		const first = await buildRecipePwa(root);
+		const firstWorker = readFileSync(
+			join(root, "recipes/service-worker.js"),
+			"utf8",
+		);
+		await buildRecipePwa(root);
+		assert.equal(
+			readFileSync(join(root, "recipes/service-worker.js"), "utf8"),
+			firstWorker,
+			"rebuilding unchanged inputs produces identical service-worker bytes",
+		);
 		const original = manifest("one").assets.find(
 			([path]) => path === "/shared.css",
 		)[1];

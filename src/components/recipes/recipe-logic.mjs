@@ -68,11 +68,10 @@ export function ingredientAmount(ingredient, servings) {
 }
 
 /** Scale once from the canonical amount, then show useful simultaneous measures. */
-export function formatIngredient(ingredient, servings, units = "metric") {
+export function formatIngredient(ingredient, servings) {
 	return ingredientMeasure(
 		ingredient,
 		ingredientAmount(ingredient, servings),
-		units,
 		formatQuantity,
 	).quantity;
 }
@@ -87,16 +86,6 @@ export function temperature(fahrenheit, units = "us", safety = false) {
 		? Math.ceil(celsius - 1e-10)
 		: Math.round(celsius / 5) * 5;
 	return `${shown}°C (${original})`;
-}
-
-/** Shuffle a copy, preserving the canonical recipe collection. */
-export function shuffleRecipes(recipes, random = Math.random) {
-	const result = [...recipes];
-	for (let i = result.length - 1; i > 0; i--) {
-		const j = Math.floor(random() * (i + 1));
-		[result[i], result[j]] = [result[j], result[i]];
-	}
-	return result;
 }
 
 export function servingNutrition(recipe, servings = BASE_SERVINGS) {
@@ -201,5 +190,3 @@ export function totalTimeLabel(recipe, servings = BASE_SERVINGS) {
 		return "Not provided";
 	return `${recipe.totalMax} min${servings > BASE_SERVINGS ? " / base batch" : ""}`;
 }
-
-/** Preserve absent source nutrition on screen, in print and in exports. */

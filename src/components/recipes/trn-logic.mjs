@@ -97,12 +97,7 @@ export function flowGrid(recipe, settings = {}) {
 				(i) => i.id === node.ingredientId,
 			);
 			const amount = allocationAmount(ingredient, node, servings);
-			const measure = ingredientMeasure(
-				ingredient,
-				amount,
-				units,
-				formatQuantity,
-			);
+			const measure = ingredientMeasure(ingredient, amount, formatQuantity);
 			item.quantity = measure.quantity;
 			item.alternatives = measure.alternatives?.map((choice) => ({
 				...choice,
@@ -170,7 +165,7 @@ export function flowGrid(recipe, settings = {}) {
 	const side =
 		option && familyDiners > 0
 			? [
-					`Side for ${familyDiners} ${familyDiners === 1 ? "person" : "people"}: ${ingredientMeasure(option, option.amount * familyDiners, units, formatQuantity).quantity} ${ingredientText(option.ingredientName)}. ${ingredientText(option.note) || "Prepare separately and add only to plates that request it."}`,
+					`Side for ${familyDiners} ${familyDiners === 1 ? "person" : "people"}: ${ingredientMeasure(option, option.amount * familyDiners, formatQuantity).quantity} ${ingredientText(option.ingredientName)}. ${ingredientText(option.note) || "Prepare separately and add only to plates that request it."}`,
 				]
 			: [];
 	const pressure = recipe.ingredients

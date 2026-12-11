@@ -90,22 +90,34 @@ it("rejects an exhausted budget before checking duplicates and acknowledges dupl
 });
 
 it("never bypasses missing rules, firewall blocks, timeouts or limiter failures", async () => {
-	for (const failureAt of [
-		"client-error-ingestion",
-		"client-error-duplicate",
-	]) {
-		for (const error of ["not-found", "blocked", "throw"]) {
-			const admit = createClientErrorAdmission({
-				bucketSecret: BUCKET_SECRET,
-				checkRateLimit: (id) => {
-					if (id !== failureAt) return Promise.resolve({ rateLimited: false });
-					if (error === "throw") throw new Error("private provider detail");
-					return Promise.resolve({ rateLimited: false, error });
-				},
-			});
-			// biome-ignore lint/performance/noAwaitInLoops: Each fixture has its own failure mode and no external work.
-			assert.equal(await admit(REPORT), "unavailable");
+	const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+	try {
+		for (const failureAt of [
+			"client-error-ingestion",
+			"client-error-duplicate",
+		]) {
+			for (const error of ["not-found", "blocked", "throw"]) {
+				const admit = createClientErrorAdmission({
+					bucketSecret: BUCKET_SECRET,
+					checkRateLimit: (id) => {
+						if (id !== failureAt)
+							return Promise.resolve({ rateLimited: false });
+						if (error === "throw") throw new Error("private provider detail");
+						return Promise.resolve({ rateLimited: false, error });
+					},
+				});
+				// biome-ignore lint/performance/noAwaitInLoops: Each fixture has its own failure mode and no external work.
+				assert.equal(await admit(REPORT), "unavailable");
+			}
 		}
+		assert.equal(errors.mock.calls.length, 6);
+		for (const [line] of errors.mock.calls) {
+			const entry = JSON.parse(line);
+			assert.equal(entry.event, "client-error-admission-unavailable");
+			assert.equal(line.includes("private provider detail"), false);
+		}
+	} finally {
+		errors.mockRestore();
 	}
 });
 
@@ -126,18 +138,28 @@ it("probes consume the shared budget but cannot be acknowledged as duplicates wi
 });
 
 it("fails closed without a server-only bucket secret before calling the public counter API", async () => {
-	let checks = 0;
-	const checkRateLimit = () => {
-		checks++;
-		return Promise.resolve({ rateLimited: false });
-	};
-	for (const bucketSecret of [undefined, "", "short"]) {
-		const admit = createClientErrorAdmission({
-			bucketSecret,
-			checkRateLimit,
-		});
-		// biome-ignore lint/performance/noAwaitInLoops: These fixtures have no external work.
-		assert.equal(await admit(REPORT), "unavailable");
+	const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+	try {
+		let checks = 0;
+		const checkRateLimit = () => {
+			checks++;
+			return Promise.resolve({ rateLimited: false });
+		};
+		for (const bucketSecret of [undefined, "", "short"]) {
+			const admit = createClientErrorAdmission({
+				bucketSecret,
+				checkRateLimit,
+			});
+			// biome-ignore lint/performance/noAwaitInLoops: These fixtures have no external work.
+			assert.equal(await admit(REPORT), "unavailable");
+		}
+		assert.equal(checks, 0);
+		assert.equal(errors.mock.calls.length, 3);
+		assert.equal(
+			JSON.parse(errors.mock.calls[0][0]).reason,
+			"missing-or-short-bucket-secret",
+		);
+	} finally {
+		errors.mockRestore();
 	}
-	assert.equal(checks, 0);
 });

@@ -2,10 +2,11 @@
 import { recipeCatalog, recipeCatalogItemList } from "../../components/recipes/recipe-catalog.mjs";
 import data from "../../components/recipes/recipe-data.server.mjs";
 import RecipeLayout from "../../layouts/RecipeLayout.astro";
+import { jsonLd } from "../../lib/blog/structured-data.js";
 
 const collections = recipeCatalog(data.recipes);
 const count = data.recipes.length;
-const structuredData = JSON.stringify(recipeCatalogItemList(collections, Astro.site)).replaceAll("<", "\\u003c");
+const structuredData = jsonLd(recipeCatalogItemList(collections, Astro.site));
 ---
 
 <RecipeLayout title="All keto recipes" description="Browse every keto meal and smoothie, with preparation times and estimated net carbohydrates per portion.">

@@ -10,7 +10,6 @@ import {
 	ingredientAmount,
 	selectedSide,
 	servingNutrition,
-	shuffleRecipes,
 	sideNutrition,
 	temperature,
 } from "./recipe-logic.mjs";
@@ -246,24 +245,6 @@ it("appliance card requirements include the microwaves specified by recipe equip
 			recipe.id,
 		);
 	}
-});
-
-it("shuffle preserves the source and visits every index with a fresh random choice", () => {
-	const source = ["a", "b", "c", "d"];
-	let calls = 0;
-	const shuffled = shuffleRecipes(source, () => {
-		calls++;
-		return 0;
-	});
-	assert.deepEqual(source, ["a", "b", "c", "d"]);
-	assert.deepEqual(shuffled, ["b", "c", "d", "a"]);
-	assert.equal(calls, source.length - 1);
-	assert.deepEqual(
-		shuffleRecipes(source, () => 0.99),
-		source,
-	);
-	assert.deepEqual(shuffleRecipes([]), []);
-	assert.deepEqual(shuffleRecipes(["one"]), ["one"]);
 });
 
 it("gram threshold describes a pinch while retaining exact subgram source measures", () => {

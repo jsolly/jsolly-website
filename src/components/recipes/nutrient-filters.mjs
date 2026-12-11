@@ -41,18 +41,10 @@ export function smoothieIngredientChoices(recipes) {
 			.map(([id, entry]) => [id, entry.name]),
 	);
 }
-// Saved multi-select filters are arrays of option keys; anything else
-// restores as no selection.
-
 // An empty selection matches every value.
 function selectedMatches(selection, value) {
 	return !selection.length || selection.includes(value);
 }
-// A choice is unavailable when it is not picked and picking it would leave
-// no recipe (`wouldMatch` says whether any would remain).
-
-// Saved appliance counts, clamped per appliance; a missing or invalid count
-// restores its default.
 
 export function hasAppliances(recipe, inventory) {
 	return recipe.appliancesNeeded.every(

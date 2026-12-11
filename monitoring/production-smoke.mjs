@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 const RELEASE_SHA = /^[0-9a-f]{40}$/u;
 const REQUEST_ID = /^[a-zA-Z0-9_-]{1,100}$/u;
 
-export function verifyResponse({ url, status }, canonical) {
+function verifyResponse({ url, status }, canonical) {
 	const final = new URL(url);
 	const target = new URL(canonical);
 	if (final.protocol !== "https:" || final.origin !== target.origin) {
@@ -64,9 +64,8 @@ export async function runSmoke({
 			const url = new URL(request.url());
 			if (
 				url.origin === origin &&
-				(url.pathname === "/api/recipe-browse/" ||
-					url.pathname ===
-						`/recipes/data/summaries/library-${receipt.releaseSha}.json` ||
+				(url.pathname ===
+					`/recipes/data/summaries/library-${receipt.releaseSha}.json` ||
 					url.pathname ===
 						`/recipes/data/search/index-${receipt.releaseSha}.json`) &&
 				request.method() === "GET"
@@ -151,6 +150,8 @@ export async function runSmoke({
 				expectedCancellations.set(request, phase);
 		};
 	};
+	let scenarioRun;
+	let timedOut = false;
 	try {
 		if (!REQUEST_ID.test(receipt.requestId ?? "")) {
 			throw new Error("Invalid smoke request ID");
@@ -191,119 +192,116 @@ export async function runSmoke({
 		});
 		page = await context.newPage();
 		watchPage(page);
-		await Promise.race([
-			(async () => {
-				const response = await page.goto(scenario.productionUrl, {
+		scenarioRun = (async () => {
+			const response = await page.goto(scenario.productionUrl, {
+				waitUntil: "domcontentloaded",
+			});
+			if (!response) {
+				throw new Error("Navigation returned no document");
+			}
+			verifyResponse(
+				{ url: response.url(), status: response.status() },
+				scenario.productionUrl,
+			);
+			await scenario.smoke({ page, context, artifacts, verifyHttp });
+			if (scenario.serviceWorker !== undefined) {
+				const settings = scenario.serviceWorker;
+				const canonical = new URL(scenario.productionUrl);
+				const urls = {};
+				for (const key of ["page", "scope", "script"]) {
+					if (typeof settings?.[key] !== "string") {
+						throw new Error(`Service worker ${key} must be a URL path`);
+					}
+					const value = new URL(settings[key], canonical);
+					if (value.origin !== canonical.origin || value.search || value.hash) {
+						throw new Error(`Noncanonical service worker ${key}`);
+					}
+					urls[key] = value.href;
+				}
+				if (!urls.scope.endsWith("/") || !urls.page.startsWith(urls.scope)) {
+					throw new Error(
+						"Service worker page must be inside its directory scope",
+					);
+				}
+				// A fresh context cannot inherit a previous release's worker or cache.
+				// Main behavioral checks remain in the worker-blocked context above.
+				workerContext = await browser.newContext({ serviceWorkers: "allow" });
+				await workerContext.tracing.start({
+					screenshots: true,
+					snapshots: true,
+					sources: true,
+				});
+				workerPage = await workerContext.newPage();
+				const prepareRecipeTransition = watchPage(workerPage);
+				const workerResponse = await workerPage.goto(urls.page, {
 					waitUntil: "domcontentloaded",
 				});
-				if (!response) {
-					throw new Error("Navigation returned no document");
-				}
+				if (!workerResponse)
+					throw new Error("Worker navigation returned no document");
 				verifyResponse(
-					{ url: response.url(), status: response.status() },
-					scenario.productionUrl,
+					{ url: workerResponse.url(), status: workerResponse.status() },
+					urls.page,
 				);
-				await scenario.smoke({ page, context, artifacts, verifyHttp });
-				if (scenario.serviceWorker !== undefined) {
-					const settings = scenario.serviceWorker;
-					const canonical = new URL(scenario.productionUrl);
-					const urls = {};
-					for (const key of ["page", "scope", "script"]) {
-						if (typeof settings?.[key] !== "string") {
-							throw new Error(`Service worker ${key} must be a URL path`);
-						}
-						const value = new URL(settings[key], canonical);
-						if (
-							value.origin !== canonical.origin ||
-							value.search ||
-							value.hash
-						) {
-							throw new Error(`Noncanonical service worker ${key}`);
-						}
-						urls[key] = value.href;
+				// Await the browser's readiness promise explicitly: an async polling
+				// predicate is a truthy Promise before its result is available.
+				await workerPage.evaluate(async ({ scope, script }) => {
+					const registration = await navigator.serviceWorker.ready;
+					if (
+						registration.scope !== scope ||
+						registration.active?.scriptURL !== script
+					) {
+						throw new Error("Unexpected service worker registration");
 					}
-					if (!urls.scope.endsWith("/") || !urls.page.startsWith(urls.scope)) {
-						throw new Error(
-							"Service worker page must be inside its directory scope",
-						);
-					}
-					// A fresh context cannot inherit a previous release's worker or cache.
-					// Main behavioral checks remain in the worker-blocked context above.
-					workerContext = await browser.newContext({ serviceWorkers: "allow" });
-					await workerContext.tracing.start({
-						screenshots: true,
-						snapshots: true,
-						sources: true,
-					});
-					workerPage = await workerContext.newPage();
-					const prepareRecipeTransition = watchPage(workerPage);
-					const workerResponse = await workerPage.goto(urls.page, {
-						waitUntil: "domcontentloaded",
-					});
-					if (!workerResponse)
-						throw new Error("Worker navigation returned no document");
-					verifyResponse(
-						{ url: workerResponse.url(), status: workerResponse.status() },
-						urls.page,
-					);
-					// Await the browser's readiness promise explicitly: an async polling
-					// predicate is a truthy Promise before its result is available.
-					await workerPage.evaluate(async ({ scope, script }) => {
-						const registration = await navigator.serviceWorker.ready;
-						if (
-							registration.scope !== scope ||
-							registration.active?.scriptURL !== script
-						) {
-							throw new Error("Unexpected service worker registration");
-						}
-					}, urls);
-					await workerPage.waitForFunction(
-						({ script }) =>
-							navigator.serviceWorker.controller?.scriptURL === script &&
-							navigator.serviceWorker.controller.state === "activated",
-						urls,
-						{ timeout: behaviorMs },
-					);
-					// Background pagination may keep a healthy page continuously busy.
-					await workerPage.waitForLoadState("load");
-					prepareRecipeTransition("reload");
-					await workerPage.reload({ waitUntil: "domcontentloaded" });
-					await workerPage.waitForFunction(
-						({ script }) =>
-							navigator.serviceWorker.controller?.scriptURL === script,
-						urls,
-						{ timeout: behaviorMs },
-					);
-					if (workerPage.url() !== urls.page)
-						throw new Error("Worker page redirected");
-					const savedRecipeEvidence =
-						typeof scenario.verifyRecipeWorker === "function"
-							? await scenario.verifyRecipeWorker(workerPage, {
-									beforeOpen: () => prepareRecipeTransition("open"),
-									beforeOffline: () => prepareRecipeTransition("offline"),
-								})
-							: {};
-					receipt.observations.push({
-						...savedRecipeEvidence,
-						url: urls.page,
-						status: workerResponse.status(),
-						source: "service-worker",
-						scope: urls.scope,
-						script: urls.script,
-						state: "activated",
-						controlled: true,
-					});
-				}
-				await drainDiagnostics();
-				if (receipt.errors.length) {
-					throw new Error("Browser diagnostics failed");
-				}
-			})(),
+				}, urls);
+				await workerPage.waitForFunction(
+					({ script }) =>
+						navigator.serviceWorker.controller?.scriptURL === script &&
+						navigator.serviceWorker.controller.state === "activated",
+					urls,
+					{ timeout: behaviorMs },
+				);
+				// Background pagination may keep a healthy page continuously busy.
+				await workerPage.waitForLoadState("load");
+				prepareRecipeTransition("reload");
+				await workerPage.reload({ waitUntil: "domcontentloaded" });
+				await workerPage.waitForFunction(
+					({ script }) =>
+						navigator.serviceWorker.controller?.scriptURL === script,
+					urls,
+					{ timeout: behaviorMs },
+				);
+				if (workerPage.url() !== urls.page)
+					throw new Error("Worker page redirected");
+				const savedRecipeEvidence =
+					typeof scenario.verifyRecipeWorker === "function"
+						? await scenario.verifyRecipeWorker(workerPage, {
+								beforeOpen: () => prepareRecipeTransition("open"),
+								beforeOffline: () => prepareRecipeTransition("offline"),
+							})
+						: {};
+				receipt.observations.push({
+					...savedRecipeEvidence,
+					url: urls.page,
+					status: workerResponse.status(),
+					source: "service-worker",
+					scope: urls.scope,
+					script: urls.script,
+					state: "activated",
+					controlled: true,
+				});
+			}
+			await drainDiagnostics();
+			if (receipt.errors.length) {
+				throw new Error("Browser diagnostics failed");
+			}
+		})();
+		await Promise.race([
+			scenarioRun,
 			new Promise((_, reject) => {
-				timer = setTimeout(
-					() => reject(new Error("Behavior deadline exceeded")),
-					behaviorMs,
-				);
+				timer = setTimeout(() => {
+					timedOut = true;
+					reject(new Error("Behavior deadline exceeded"));
+				}, behaviorMs);
 			}),
 		]);
 		receipt.success = true;
@@ -336,6 +334,11 @@ export async function runSmoke({
 		}
 		if (browser) {
 			await browser.close().catch(recordError);
+		}
+		if (scenarioRun) {
+			await scenarioRun.catch((error) => {
+				if (!timedOut) recordError(error);
+			});
 		}
 		await drainDiagnostics();
 		if (receipt.errors.length) {

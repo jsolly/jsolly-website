@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { it, vi } from "vitest";
-import { archivedRecipes } from "./archived-recipes.test-data.mjs";
 import { ingredientGrams, ingredientMeasure } from "./ingredient-units.mjs";
 import weights from "./ingredient-weights.json" with { type: "json" };
 import data from "./recipe-data.server.mjs";
@@ -20,7 +18,6 @@ import { flowGrid, gridHtml } from "./trn-logic.mjs";
 import {
 	readRecipePreferences,
 	writeRecipePreferences,
-	writeSidePreference,
 } from "./unit-preference.mjs";
 
 const NO_OBSERVATION = /no fl oz observation/u;
@@ -209,7 +206,6 @@ it("pressure liquid minima and whole batches retain exact scaling before househo
 	const display = ingredientMeasure(
 		liquid,
 		ingredientAmount(liquid, 2),
-		"us",
 		formatQuantity,
 	);
 	assert.ok(
@@ -243,16 +239,12 @@ it("liquid alternatives resolve their independent weights and preserve invariant
 			},
 		],
 	});
-	const shown = ingredientMeasure(row, row.amount * 1.5, "us", formatQuantity);
+	const shown = ingredientMeasure(row, row.amount * 1.5, formatQuantity);
 	assert.ok(shown.measurements.some((m) => m.quantity === "150 mL"));
 	assert.ok(
 		shown.alternatives[0].measurements.some((m) => m.quantity === "300 mL"),
 	);
 	assert.equal(shown.alternatives[0].name, "Alternative liquid");
-	assert.deepEqual(
-		shown,
-		ingredientMeasure(row, row.amount * 1.5, "grams", formatQuantity),
-	);
 	assert.ok(
 		Math.abs(shown.alternatives[0].grams - second.gramsPerMl * 300) < 1e-9,
 	);
@@ -270,15 +262,7 @@ it("all ingredients and selected sides share at most three invariant measurement
 			const grid = flowGrid(recipe, { servings, units: "us" });
 			for (const [index, row] of recipe.ingredients.entries()) {
 				const amount = ingredientAmount(row, servings);
-				const shown = ingredientMeasure(row, amount, "us", formatQuantity);
-				assert.deepEqual(
-					shown,
-					ingredientMeasure(row, amount, "grams", formatQuantity),
-				);
-				assert.deepEqual(
-					shown,
-					ingredientMeasure(row, amount, "metric", formatQuantity),
-				);
+				const shown = ingredientMeasure(row, amount, formatQuantity);
 				assert.equal(shown.grams, ingredientGrams(row, amount));
 				assert.equal(document.ingredients[index].quantity, shown.quantity);
 				assert.ok(
@@ -318,7 +302,6 @@ it("all ingredients and selected sides share at most three invariant measurement
 					const shown = ingredientMeasure(
 						option,
 						option.amount * diners,
-						"us",
 						formatQuantity,
 					);
 					assert.ok(
@@ -361,47 +344,6 @@ it("lettuce-wrap alternatives show the same independent measurements in JSON, Ma
 			dom.window.close();
 		}
 	}
-});
-
-it("the archive preserves original measurement identities while the current audit covers every published ingredient", () => {
-	const audit = JSON.parse(unitAudit());
-	assert.equal(audit.recipeCount, 140);
-	assert.equal(archivedRecipes.length, 147);
-	const migratedIdentities = [
-		...new Set(
-			archivedRecipes
-				.filter((recipe) => recipe.id !== "carrot-cake")
-				.flatMap((recipe) => [
-					...recipe.ingredients.map(
-						(item) =>
-							`${recipe.id}/ingredient/${item.measurementProvenance.sourceIngredientId}`,
-					),
-					...recipe.familyOptions.map(
-						(item) =>
-							`${recipe.id}/family/${item.measurementProvenance.sourceIngredientId}`,
-					),
-				]),
-		),
-	].sort((firstValue, secondValue) =>
-		firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
-	);
-	assert.equal(migratedIdentities.length, 1680);
-	assert.equal(
-		createHash("sha256")
-			.update(JSON.stringify(migratedIdentities))
-			.digest("hex"),
-		// biome-ignore lint/security/noSecrets: SHA256 of the pre-migration ingredient identities.
-		"f670105d5e3f41d9ba467a7ef8c7a17db56307fee5efa41fecacba64aaf7b669",
-	);
-	assert.ok(audit.ingredientCount >= audit.sourceIdentityCount);
-	assert.equal(
-		audit.ingredientCount,
-		data.recipes.reduce(
-			(total, recipe) =>
-				total + recipe.ingredients.length + recipe.familyOptions.length,
-			0,
-		),
-	);
 });
 
 it("unit links override a saved preference and round-trip every valid mode", () => {
@@ -477,25 +419,6 @@ it("individual-page side preferences share the library's familyChoice record and
 		{ units: "metric", side: "", servings: 4, familyDiners: 0 },
 		"a side the recipe no longer offers reads as none",
 	);
-	writeSidePreference(SIDE_RECIPE, "pita", getStorage);
-	assert.deepEqual(JSON.parse(saved), {
-		units: "metric",
-		familyChoice: { otherRecipe: "rice", bowl: "pita" },
-	});
-	assert.deepEqual(readRecipePreferences(SIDE_RECIPE, getStorage), {
-		units: "metric",
-		side: "pita",
-		servings: 4,
-		familyDiners: 4,
-	});
-	writeSidePreference(SIDE_RECIPE, "", getStorage);
-	assert.deepEqual(JSON.parse(saved), {
-		units: "metric",
-		familyChoice: { otherRecipe: "rice" },
-	});
-	saved = JSON.stringify({ familyChoice: ["pita"] });
-	writeSidePreference(SIDE_RECIPE, "rice", getStorage);
-	assert.deepEqual(JSON.parse(saved), { familyChoice: { bowl: "rice" } });
 
 	saved = JSON.stringify({
 		servings: 8,
@@ -594,7 +517,6 @@ it("corrupt preferences recover on write while denied storage remains reported w
 		servings: 4,
 		familyDiners: 0,
 	});
-	writeSidePreference(SIDE_RECIPE, "rice", denied);
 	assert.equal(
 		writeRecipePreferences(
 			SIDE_RECIPE,
@@ -612,7 +534,6 @@ it("corrupt preferences recover on write while denied storage remains reported w
 		"Recipe preferences could not be restored; using US imperial and no side. SyntaxError",
 		"Malformed recipe settings were discarded while saving preferences. SyntaxError",
 		"Recipe preferences could not be restored; using US imperial and no side. SecurityError",
-		"Recipe side could not be saved; changes apply only to this visit. SecurityError",
 		"Recipe preferences could not be saved; changes apply only to this visit. SecurityError",
 	]);
 });

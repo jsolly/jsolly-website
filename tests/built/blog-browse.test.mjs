@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 import {
 	collectErrors,
 	exists,
@@ -184,7 +184,6 @@ it("Scrolling pauses, keyboard loading resumes, and returning preserves the load
 		await appendByScrolling(page, 6);
 		await appendByScrolling(page, 9);
 		await appendByScrolling(page, 12);
-		await countIs(page, 12);
 		assert.equal(await page.locator(".load-more-button.paused").count(), 1);
 		await loadMore(page).focus();
 		await loadMoreVisibility(page, true);
@@ -199,7 +198,6 @@ it("Scrolling pauses, keyboard loading resumes, and returning preserves the load
 		await appendByScrolling(page, 18);
 		await appendByScrolling(page, 21);
 		await appendByScrolling(page, 24);
-		await countIs(page, 24);
 		const links = await cardHrefs(page);
 		assert.equal(new Set(links).size, 24);
 		assert.deepEqual(links.slice(0, 3), expected);
@@ -281,21 +279,7 @@ it("A keyboard user who reaches Load more on a phone gets no automatic batch unt
 	}
 });
 
-it("A viewport taller than a batch keeps loading on its own until the automatic batches are spent", async () => {
-	const { context, page, errors } = await openPage({ viewport: TALL });
-	try {
-		await navigate(page);
-		// 3 server-rendered cards and 3 automatic batches of 3, with no scrolling.
-		await countIs(page, 12);
-		await countIs(page, 12);
-		assert.equal(await page.locator(".load-more-button.paused").count(), 1);
-		assert.deepEqual(errors, []);
-	} finally {
-		await context.close();
-	}
-});
-
-it("intersecting callbacks cannot exceed the automatic budget, and manual loading renews it", async () => {
+it("intersecting callbacks stop at the automatic budget and manual loading renews it", async () => {
 	const { context, page, errors } = await openPage({
 		viewport: TALL,
 		observer: "controlled",

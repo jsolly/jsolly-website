@@ -112,6 +112,26 @@ function browseFilterChoices(recipes, collection, state) {
 	};
 }
 
+function buildBrowseResult(
+	recipes,
+	collection,
+	state,
+	release,
+	{ cards, total, page, nextPage },
+) {
+	return {
+		release,
+		cards: cards.map((recipe) =>
+			recipeCardSummary(recipe, state.settings.servings),
+		),
+		total,
+		page,
+		nextPage,
+		seed: state.seed,
+		filterChoices: browseFilterChoices(recipes, collection, state),
+	};
+}
+
 export function createBrowsePage(
 	recipes,
 	collection,
@@ -120,26 +140,21 @@ export function createBrowsePage(
 	page = state.page ?? 1,
 ) {
 	const result = paginateBrowseRecipes(recipes, collection, { ...state, page });
-	return {
-		release,
-		cards: result.recipes.map((recipe) =>
-			recipeCardSummary(recipe, state.settings.servings),
-		),
+	return buildBrowseResult(recipes, collection, state, release, {
+		cards: result.recipes,
 		total: result.total,
 		page: result.page,
 		nextPage: result.nextPage,
-		seed: state.seed,
-		filterChoices: browseFilterChoices(recipes, collection, state),
-	};
+	});
 }
 
 /** The cached online library loads all summaries while the view keeps its visible batch. */
 export function createBrowseLibraryPage(recipes, collection, state, release) {
-	return {
-		...createBrowsePage(recipes, collection, state, release),
-		cards: filterBrowseRecipes(recipes, collection, state).map((recipe) =>
-			recipeCardSummary(recipe, state.settings.servings),
-		),
+	const matches = filterBrowseRecipes(recipes, collection, state);
+	return buildBrowseResult(recipes, collection, state, release, {
+		cards: matches,
+		total: matches.length,
+		page: 1,
 		nextPage: null,
-	};
+	});
 }

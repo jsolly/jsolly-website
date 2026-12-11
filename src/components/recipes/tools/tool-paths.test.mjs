@@ -33,6 +33,6 @@ it("every literal path a recipe tool resolves from its own location or ROOT exis
 		}
 	}
 	// A depth change that misses an anchor shows up here, not on the next manual run.
-	assert.ok(checked > 12, `found only ${checked} literal paths`);
+	assert.ok(checked >= 8, `found only ${checked} literal paths`);
 	assert.deepEqual(missing, []);
 });

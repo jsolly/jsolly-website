@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-((BASH_VERSINFO[0] >= 5)) || { echo "✗ $0 requires Bash >= 5, not $BASH_VERSION. Fix: brew install bash; open a fresh shell and rerun repository setup." >&2; exit 1; }
+# Provision repo-owned Git hooks, pinned mise tools, npm dependencies and Chromium.
 set -euo pipefail
+
 here="${BASH_SOURCE[0]}"
 [[ "$here" == */* ]] || here="./$here"
 root="$(CDPATH='' cd -- "${here%/*}/.." && pwd -P)"
 cd "$root"
-# A fresh Linux cloud image may not have the public tool manager. Install only
-# this pinned, checksum-verified upstream binary; never pipe a remote script to a shell.
+
+# A fresh Linux cloud image may lack mise; install the pinned checksum-verified binary.
 install_public_mise() (
   existing="$(command -v mise 2>/dev/null || true)"
   if [[ -n "$existing" && -x "$existing" ]]; then
@@ -18,31 +19,26 @@ install_public_mise() (
   case "$(uname -s) $(uname -m)" in
     'Linux x86_64') asset="mise-v${local_version}-linux-x64"; expected=e79ae57945034903aee8aa2ea66b4c7ca9cd4f4edd5a8a78a589cbae6d0f428a ;;
     'Linux aarch64' | 'Linux arm64') asset="mise-v${local_version}-linux-arm64"; expected=f344c6961190ed2f68e595ed7cb4f03c36c17812bd608886bec799a3082180ff ;;
-    *) echo "✗ setup pins no mise release for $(uname -s) $(uname -m). Fix: install mise on this host (see docs/development.md), then rerun bash gate/setup-agent-environment.sh" >&2; exit 1 ;;
+    *) echo "✗ Install mise on $(uname -s) $(uname -m), then rerun bash gate/setup-agent-environment.sh" >&2; exit 1 ;;
   esac
-  [[ ! -e "$destination" && ! -L "$destination" ]] || { echo "✗ $destination already exists, but no mise is on PATH. Fix: inspect it, then remove it or put its directory on PATH, and rerun bash gate/setup-agent-environment.sh" >&2; exit 1; }
   scratch="$(mktemp -d)"
   trap 'rm -rf "$scratch"' EXIT
-  curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 120 --retry-max-time 360 \
+  curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 120 \
     "https://github.com/jdx/mise/releases/download/v${local_version}/${asset}" -o "$scratch/mise"
-  bash "$root/gate/repo-python.sh" -c \
-    'import hashlib, pathlib, sys; actual = hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest(); sys.exit(0 if actual == sys.argv[2] else "Downloaded mise checksum does not match the repository pin")' \
+  python3 -c \
+    'import hashlib, pathlib, sys; sys.exit(0 if hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest() == sys.argv[2] else "Downloaded mise checksum mismatch")' \
     "$scratch/mise" "$expected"
   chmod 0755 "$scratch/mise"
-  "$scratch/mise" --version >/dev/null
   if [[ -w "$(dirname "$destination")" ]]; then
     install -m 0755 "$scratch/mise" "$destination"
   else
     sudo -n install -m 0755 "$scratch/mise" "$destination"
   fi
-  command -v mise >/dev/null || { echo "✗ mise was installed in ${destination%/*}, which is not on PATH. Fix: put ${destination%/*} on PATH, then rerun bash gate/setup-agent-environment.sh" >&2; exit 1; }
 )
 
 # shellcheck source=/dev/null
 source gate/gate-lib.sh
-# Git runs .git-hooks straight from each checkout's working tree: a relative hooksPath resolves against
-# the tree running the hook, so every linked worktree runs its own. A worktree-scoped value (Claude desktop
-# writes one) gets the same setting.
+
 git config --local core.hooksPath .git-hooks
 while IFS= read -r line; do
   [[ "$line" == worktree\ * ]] || continue
@@ -50,29 +46,28 @@ while IFS= read -r line; do
   scoped="$(git -C "$worktree" config --show-scope --get core.hooksPath 2>/dev/null)" || continue
   [[ "$scoped" != worktree$'\t'* ]] || git -C "$worktree" config --worktree core.hooksPath .git-hooks
 done < <(git worktree list --porcelain)
+
 install_public_mise
 mise trust "$root/.mise.toml"
 mise install --locked
-# The tools at their mise.lock versions, first on PATH for the rest of setup.
-gate_use_mise_tools
+gate_use_mise_tools node uv gitleaks osv-scanner actionlint shellcheck
+
 if [[ -f package-lock.json ]]; then
   npm ci
 fi
-# Where Playwright cannot download its browser (some cloud agent sessions), setup
-# continues and the local gate skips its browser suites; CI always runs them.
-# Tracking: https://app.todoist.com/app/task/6j3qXFvGP5QhCRP5
-if [[ -x node_modules/.bin/playwright ]] && ! npm run --silent browser:install; then
-  echo '⚠ Browser not installed. Where browser downloads are switched off the local gate skips its browser suites (CI runs them); otherwise it fails until the browser is installed. See docs/development.md.' >&2
+
+if [[ -x node_modules/.bin/playwright ]]; then
+  if [[ "${PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD:-}" =~ ^(1|true|TRUE)$ ]]; then
+    echo '⚠ PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD is set — skipping Chromium install.' >&2
+  else
+    npm run --silent browser:install
+  fi
 fi
-# Installs run lifecycle scripts; fail loudly if one pointed Git at other hooks.
-hooks_path="$(git config --local --get core.hooksPath || true)"
-[[ "$hooks_path" == .git-hooks ]] || { printf '✗ core.hooksPath is %q after the installs, not .git-hooks: a lifecycle script changed it. Fix: remove that script, then rerun bash gate/setup-agent-environment.sh\n' "$hooks_path" >&2; exit 1; }
-# Each new shell finds the tools through mise's shims (or `mise activate`), at the mise.lock versions.
+
 shims_line="$(mise activate bash --shims)"
 if [[ -n "${CLAUDE_ENV_FILE:-}" ]] && ! grep -qxF -e "$shims_line" "$CLAUDE_ENV_FILE" 2>/dev/null; then
   printf '%s\n' "$shims_line" >>"$CLAUDE_ENV_FILE"
   echo "Appended mise's shims PATH line to $CLAUDE_ENV_FILE."
 fi
-echo 'Repository environment ready; no private configuration repository is required.'
-echo "Put mise's tools on PATH in each new shell (or activate mise in your shell profile):"
+echo 'Repository environment ready.'
 printf '%s\n' "$shims_line"

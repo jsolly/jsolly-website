@@ -82,7 +82,7 @@ export function renderBrowseHTML(html, recipes, collection, state, fragments) {
 			);
 		}
 	}
-	const values = browseFormValues(state, collection);
+	const values = browseFormValues(state);
 	for (const node of descendants(form)) {
 		const name = attr(node, "name");
 		if (!name || !(name in values)) continue;

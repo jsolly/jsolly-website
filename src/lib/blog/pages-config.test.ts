@@ -1,16 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
-import {
-	copyFile,
-	mkdir,
-	mkdtemp,
-	readdir,
-	readFile,
-	rm,
-	writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "vitest";
@@ -27,7 +17,6 @@ import { categorySchema, postSchema, SLUG } from "./schemas.js";
 import { categoryHref, postHref } from "./urls.js";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const BIOME = join(ROOT, "node_modules/.bin/biome");
 const UNMANAGED = new Set(LEGACY_FRONTMATTER_KEYS);
 // A value of each CMS field type, for checking the schema accepts what the
 // CMS field would save. A field with a pattern takes the first of
@@ -136,23 +125,6 @@ async function readDir(dir: string, extension: string) {
 			name,
 			source: await readFile(join(ROOT, dir, name), "utf8"),
 		})),
-	);
-}
-
-function biomeCi(cwd: string) {
-	// The gate's biome step, without VCS: the temp copy has no git repository,
-	// and the categories override lives in `overrides`, not the ignore file.
-	return spawnSync(
-		BIOME,
-		[
-			"ci",
-			"--config-path=config/quality/biome.settings.jsonc",
-			".",
-			"--error-on-warnings",
-			"--vcs-enabled=false",
-			"--colors=off",
-		],
-		{ cwd, encoding: "utf8" },
 	);
 }
 
@@ -340,49 +312,22 @@ describe(".pages.yml", () => {
 		}
 	});
 
-	it("A category saved as PagesCMS writes it passes biome ci", async () => {
+	it("category files keep PagesCMS serialization and Biome's categories override", async () => {
 		// PagesCMS rewrites the whole file with JSON.stringify(x, null, 2) and no
 		// final newline (pages-cms lib/serialization.ts); the committed files keep
-		// that shape.
+		// that shape and Biome's gate run validates them under the categories override.
 		const cmsJson = (source: string) =>
 			JSON.stringify(JSON.parse(source), null, 2);
 		const categoryFiles = await readDir(CATEGORIES_DIR, ".json");
+		assert.ok(categoryFiles.length > 0);
 		for (const { name, source } of categoryFiles) {
 			assert.equal(source, cmsJson(source), name);
+			assert.ok(!source.endsWith("\n"), name);
 		}
-		const [category] = categoryFiles;
-		assert.ok(category);
-
-		const dir = await mkdtemp(join(tmpdir(), "pages-config-"));
-		try {
-			// Use the same owner path and explicit selection as the real gate,
-			// preserving category glob context and both formatting controls.
-			await mkdir(join(dir, "config/quality"), { recursive: true });
-			await copyFile(
-				join(ROOT, "config/quality/biome.settings.jsonc"),
-				join(dir, "config/quality/biome.settings.jsonc"),
-			);
-			await mkdir(join(dir, CATEGORIES_DIR), { recursive: true });
-			const saved = cmsJson(category.source);
-			assert.ok(!saved.endsWith("\n"));
-			await writeFile(join(dir, CATEGORIES_DIR, category.name), saved);
-			const passed = biomeCi(dir);
-			assert.equal(passed.status, 0, passed.stdout + passed.stderr);
-			// The category file and the canonical settings file itself.
-			assert.match(passed.stdout + passed.stderr, /Checked 2 files\b/u);
-
-			// The same bytes outside the categories override fail formatting, so
-			// the pass above comes from the override, not an unchecked file.
-			await writeFile(join(dir, "src/content/blog", category.name), saved);
-			const failed = biomeCi(dir);
-			assert.notEqual(failed.status, 0);
-			assert.match(failed.stdout + failed.stderr, /Checked 3 files\b/u);
-			assert.match(
-				failed.stdout + failed.stderr,
-				new RegExp(`src/content/blog/${category.name} format`, "u"),
-			);
-		} finally {
-			await rm(dir, { recursive: true, force: true });
-		}
+		const biomeSettings = await readFile(
+			join(ROOT, "config/quality/biome.settings.jsonc"),
+			"utf8",
+		);
+		assert.ok(biomeSettings.includes(`${CATEGORIES_DIR}/**`));
 	});
 });

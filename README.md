@@ -13,8 +13,8 @@ bash gate/setup-agent-environment.sh
 npm run dev
 ```
 
-Setup ends with one `export PATH=…` line that puts the pinned Node, uv, gitleaks
-and OSV-Scanner first on PATH. Setup cannot change the shell that runs it, so run
+Setup ends with one `export PATH=…` line that puts the pinned Node, uv, gitleaks,
+OSV-Scanner, actionlint and ShellCheck first on PATH. Setup cannot change the shell that runs it, so run
 that line yourself, here and in each new shell, before `npm run dev` or the gate.
 
 ## Blog and recipes

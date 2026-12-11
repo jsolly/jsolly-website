@@ -4,10 +4,7 @@ import { extname, join, resolve, sep } from "node:path";
 import type { AxeResults } from "axe-core";
 import axe from "axe-core";
 import type { Browser } from "playwright";
-import { launchTestBrowser } from "../tests/network/browser.ts";
-import { PROXY_ENVIRONMENT_KEY } from "../tests/network/constants.ts";
-import { installNodeNetworkGuard } from "../tests/network/node/guard.ts";
-import { startLoopbackProxy } from "../tests/network/proxy.ts";
+import { launchTestBrowser } from "../tests/browser.mjs";
 import { builtPages } from "./accessibility-pages.ts";
 import { SAMPLE, WIDTHS } from "./constants.ts";
 
@@ -15,7 +12,6 @@ import { SAMPLE, WIDTHS } from "./constants.ts";
 // route arguments scan only those routes. A11Y_RESULTS names the results file
 // (default accessibility-results.json).
 const RESULTS_ENVIRONMENT_KEY = "A11Y_RESULTS";
-const networkGuard = installNodeNetworkGuard();
 const root = resolve("dist");
 const output =
 	process.env[RESULTS_ENVIRONMENT_KEY] ?? "accessibility-results.json";
@@ -37,24 +33,40 @@ const mime: Record<string, string> = {
 	".json": "application/json",
 	".svg": "image/svg+xml",
 	".png": "image/png",
+	".webp": "image/webp",
+	".jpg": "image/jpeg",
+	".jpeg": "image/jpeg",
+	".ico": "image/x-icon",
 	".woff2": "font/woff2",
 };
+const serverErrors: unknown[] = [];
 const server = createServer(async (req, res) => {
 	try {
 		let path = resolve(
 			root,
 			`.${decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname)}`,
 		);
-		if (path !== root && !path.startsWith(root + sep))
-			throw new Error("Invalid path");
+		if (path !== root && !path.startsWith(root + sep)) {
+			res.writeHead(403).end();
+			return;
+		}
 		if ((await stat(path)).isDirectory()) path = join(path, "index.html");
 		res.setHeader(
 			"Content-Type",
 			mime[extname(path)] || "application/octet-stream",
 		);
 		res.end(await readFile(path));
-	} catch {
-		res.writeHead(404).end();
+	} catch (error) {
+		const code =
+			error && typeof error === "object" && "code" in error
+				? error.code
+				: undefined;
+		if (code === "ENOENT" || code === "ENOTDIR") {
+			res.writeHead(404).end();
+			return;
+		}
+		serverErrors.push(error);
+		res.writeHead(500).end();
 	}
 });
 await new Promise<void>((resolveListen, reject) => {
@@ -65,8 +77,6 @@ const address = server.address();
 if (!address || typeof address === "string")
 	throw new Error("Accessibility fixture did not bind a TCP port");
 const origin = `http://127.0.0.1:${address.port}`;
-const previousProxy = process.env[PROXY_ENVIRONMENT_KEY];
-let proxy: Awaited<ReturnType<typeof startLoopbackProxy>> | undefined;
 let browser: Browser | undefined;
 type PageAudit = Pick<AxeResults, "violations" | "incomplete"> & {
 	path: string;
@@ -135,8 +145,6 @@ async function auditPage(activeBrowser: Browser, path: string, width: number) {
 // reports it through monitoring/accessibility-report.mjs.
 const failures: unknown[] = [];
 try {
-	proxy = await startLoopbackProxy({ allowedPorts: new Set([address.port]) });
-	process.env[PROXY_ENVIRONMENT_KEY] = proxy.endpoint;
 	const launchedBrowser = await launchTestBrowser({ headless: true });
 	browser = launchedBrowser;
 	await Promise.all(
@@ -155,6 +163,11 @@ try {
 		throw new Error(
 			`Incomplete accessibility audit: ${results.length}/${pages.length * WIDTHS.length} page-viewports`,
 		);
+	if (serverErrors.length)
+		throw new AggregateError(
+			serverErrors,
+			"Accessibility fixture server error",
+		);
 } catch (error) {
 	failures.push(error);
 } finally {
@@ -166,23 +179,12 @@ try {
 		}
 	}
 	await settle(() => browser?.close());
-	await settle(() => proxy?.close());
-	if (previousProxy === undefined) delete process.env[PROXY_ENVIRONMENT_KEY];
-	else process.env[PROXY_ENVIRONMENT_KEY] = previousProxy;
 	await settle(
 		() =>
 			new Promise<void>((resolveClose, reject) => {
 				server.close((error) => (error ? reject(error) : resolveClose()));
 			}),
 	);
-	await settle(() => {
-		const denials = proxy?.snapshot().denials ?? [];
-		if (denials.length)
-			throw new Error(
-				`Accessibility browser network denied: ${JSON.stringify(denials)}`,
-			);
-	});
-	await settle(() => networkGuard.assertNoExternalNetwork());
 	await settle(() =>
 		writeFile(
 			output,

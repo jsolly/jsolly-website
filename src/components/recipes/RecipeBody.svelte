@@ -37,7 +37,7 @@ import { formatNutrition } from "./recipe-settings.mjs";
 	// The optional side is a fixed amount per diner, whatever the servings.
 	const sideAmount = $derived(
 		side && settings.familyDiners > 0 &&
-			ingredientMeasure(side, side.amount * settings.familyDiners, settings.units, formatQuantity).quantity,
+			ingredientMeasure(side, side.amount * settings.familyDiners, formatQuantity).quantity,
 	);
 </script>
 
@@ -75,7 +75,7 @@ import { formatNutrition } from "./recipe-settings.mjs";
 	{/if}
 	{#key recipe.id}<RecipeFlow {recipe} {settings} {interactive} {printOnly} />{/key}
 	{#if recipe.sharedTable}<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>{/if}
-	<section class="nutrition" aria-label={nutritionHeading(recipe, settings.servings)}>
+	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
 		<h2>Nutrition</h2><p class="nutrition-portion">{nutritionPortionLabel(recipe, settings.servings)}</p>
 		<dl>
 			<div><dt><span aria-hidden="true">🔥</span> Calories</dt><dd>{formatNutrition(baseNutrition.kcal, "kcal")}</dd></div>

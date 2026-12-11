@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { postHref } from "../../src/lib/blog/urls.ts";
-import { launchTestBrowser } from "../network/browser.ts";
+import { launchTestBrowser } from "../browser.mjs";
 import { collectErrors, serveStatic, stubOffOrigin } from "./pages.mjs";
 
 // The post page's own script over the built dist/, in Chromium: a heading
@@ -98,13 +98,23 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 	}
 });
 
-function headingCopyFailureCheck(failure) {
-	it(`heading navigation survives ${failure} clipboard access and reports only unexpected failures`, async () => {
-		const context = await browser.newContext();
-		try {
-			await stubOffOrigin(context, site.origin);
-			await context.addInitScript((scenario) => {
+it("heading navigation survives unavailable, permission-denied, and unexpected clipboard failures", async () => {
+	const context = await browser.newContext();
+	try {
+		await stubOffOrigin(context, site.origin);
+		const page = await context.newPage();
+		const errors = collectErrors(page);
+		await page.goto(`${site.origin}${postHref(SLUG)}`);
+		await page.waitForFunction(
+			() => !document.querySelector("astro-island[ssr]"),
+		);
+		for (const failure of ["unavailable", "permission", "unexpected"]) {
+			errors.length = 0;
+			// biome-ignore lint/performance/noAwaitInLoops: each failure mode mutates navigator.clipboard sequentially on the same page.
+			await page.evaluate((scenario) => {
+				history.replaceState(null, "", location.pathname);
 				Object.defineProperty(navigator, "clipboard", {
+					configurable: true,
 					value:
 						scenario === "unavailable"
 							? undefined
@@ -118,12 +128,6 @@ function headingCopyFailureCheck(failure) {
 								},
 				});
 			}, failure);
-			const page = await context.newPage();
-			const errors = collectErrors(page);
-			await page.goto(`${site.origin}${postHref(SLUG)}`);
-			await page.waitForFunction(
-				() => !document.querySelector("astro-island[ssr]"),
-			);
 			await page.locator(`h1#${TITLE_ID} .heading-link`).click();
 			await page.waitForURL(`**/#${TITLE_ID}`);
 			assert.equal(
@@ -138,11 +142,8 @@ function headingCopyFailureCheck(failure) {
 						]
 					: [],
 			);
-		} finally {
-			await context.close();
 		}
-	});
-}
-
-for (const failure of ["unavailable", "permission", "unexpected"])
-	headingCopyFailureCheck(failure);
+	} finally {
+		await context.close();
+	}
+});

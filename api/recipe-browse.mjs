@@ -12,8 +12,6 @@ import {
 	browseSearchPath,
 	parseBrowseSearch,
 } from "../src/components/recipes/recipe-browse-search.mjs";
-import { createBrowsePage } from "../src/components/recipes/recipe-summary.mjs";
-
 import { preferredType } from "../src/lib/accept-negotiate.js";
 
 const libraries = new Map();
@@ -63,62 +61,26 @@ export async function browseResponse(
 ) {
 	const url = new URL(request.url);
 	const page = PAGES.get(url.searchParams.get("path"));
-	const wantsJSON = (request.headers.get("accept") || "")
-		.split(",")
-		.some((type) => {
-			const [media, ...parameters] = type.trim().toLowerCase().split(";");
-			const quality = parameters.find((part) => part.trim().startsWith("q="));
-			return (
-				media === "application/json" &&
-				(!quality || Number(quality.trim().slice(2)) > 0)
-			);
-		});
-	const headers = wantsJSON
-		? { ...HEADERS, "Content-Type": "application/json; charset=utf-8" }
-		: HEADERS;
 	const respond = (body, status = 200, extraHeaders = {}) =>
-		new Response(
-			request.method === "HEAD"
-				? null
-				: wantsJSON
-					? JSON.stringify(typeof body === "string" ? { error: body } : body)
-					: body,
-			{ status, headers: { ...headers, ...extraHeaders } },
-		);
+		new Response(request.method === "HEAD" ? null : body, {
+			status,
+			headers: { ...HEADERS, ...extraHeaders },
+		});
 	if (!page) return respond("Unknown recipe collection.", 404);
 	if (!["GET", "HEAD"].includes(request.method))
 		return respond("Method not allowed.", 405, { Allow: "GET, HEAD" });
 	if (url.search.length > 8192)
 		return respond("Recipe filters are too long.", 414);
-	if (
-		!wantsJSON &&
-		preferredType(request.headers.get("accept")) !== "text/html"
-	)
-		return respond("This view requires HTML or JSON.", 406);
+	if (preferredType(request.headers.get("accept")) !== "text/html")
+		return respond("This view requires HTML.", 406);
 	try {
 		if (process.env.MAINTENANCE_MODE === "true")
-			return respond(
-				wantsJSON
-					? "Recipe browsing is temporarily unavailable."
-					: await readFile(join(root, page.file), "utf8"),
-				503,
-			);
+			return respond(await readFile(join(root, page.file), "utf8"), 503);
 		const { sha: release } = JSON.parse(
 			await readFile(join(dirname(root), "release.json"), "utf8"),
 		);
 		if (!FULL_SHA.test(release))
 			throw new Error("Recipe browse release is missing or invalid.");
-		const expectedRelease = url.searchParams.get("release");
-		if (expectedRelease && expectedRelease !== release)
-			return respond(
-				wantsJSON
-					? {
-							error: "Recipes have updated. Reload the collection to continue.",
-							release,
-						}
-					: "Recipes have updated. Reload the collection to continue.",
-				409,
-			);
 		const params = new URLSearchParams(url.searchParams);
 		if (params.get("shuffle") === "1") {
 			params.set("seed", randomBytes(8).toString("hex"));
@@ -126,15 +88,11 @@ export async function browseResponse(
 		}
 		const library = await deployedLibrary(root, release);
 		const recipes = library.recipes;
-		const parsed = parseBrowseParams(params, page.collection, recipes);
+		const parsed = parseBrowseParams(params, recipes);
 		const state = browseLibraryState(
 			parsed.query.trim() ? await deployedLibrary(root, release, true) : null,
 			parsed,
 		);
-		if (wantsJSON)
-			return respond(
-				createBrowsePage(recipes, page.collection, state, release),
-			);
 		const [html, artifact] = await Promise.all([
 			readFile(join(root, page.file), "utf8"),
 			readFile(join(fragmentRoot, `${page.collection}.json`), "utf8").then(
@@ -153,8 +111,6 @@ export async function browseResponse(
 			),
 		);
 	} catch (error) {
-		// Preserve code locations without logging request values or the raw error
-		// message, which can include input excerpts from a parser.
 		const stack =
 			error instanceof Error && typeof error.stack === "string"
 				? error.stack
@@ -168,6 +124,11 @@ export async function browseResponse(
 			JSON.stringify({
 				event: "recipe-browse-error",
 				message: "Recipe browsing could not render the deployed collection.",
+				errorName: error instanceof Error ? error.name : "UnknownError",
+				errorCode:
+					error && typeof error === "object" && typeof error.code === "string"
+						? error.code
+						: undefined,
 				stack,
 			}),
 		);

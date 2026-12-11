@@ -1,5 +1,4 @@
 import { reportError } from "../../lib/report-error.mjs";
-import { RECIPE_BATCH_SIZE } from "./constants.mjs";
 
 const COLLECTION_PATHS = new Set([
 	"/recipes/",
@@ -30,36 +29,6 @@ export function collectionReturn(state, referrer, currentUrl, collection) {
 		}
 	}
 	return "";
-}
-
-export function listVisit(state, recipes) {
-	const saved = state?.recipeList;
-	if (
-		!saved ||
-		typeof saved !== "object" ||
-		!Number.isFinite(saved.scrollY) ||
-		saved.scrollY < 0
-	)
-		return null;
-	const ids = new Set(recipes.map((recipe) => recipe.id));
-	const order =
-		Array.isArray(saved.order) &&
-		saved.order.length === ids.size &&
-		new Set(saved.order).size === ids.size &&
-		saved.order.every((id) => ids.has(id))
-			? saved.order
-			: null;
-	return {
-		scrollY: saved.scrollY,
-		query: typeof saved.query === "string" ? saved.query : "",
-		order,
-		limit:
-			Number.isSafeInteger(saved.limit) &&
-			saved.limit >= RECIPE_BATCH_SIZE &&
-			saved.limit <= Math.max(RECIPE_BATCH_SIZE, recipes.length)
-				? saved.limit
-				: RECIPE_BATCH_SIZE,
-	};
 }
 
 // A legacy blogthedata.com /recipes/#<recipe-id> link replaces its library

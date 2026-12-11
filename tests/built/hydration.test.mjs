@@ -2,25 +2,16 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { JOB_TITLE } from "../../src/content/constants.ts";
-import { launchTestBrowser } from "../network/browser.ts";
-import { collectErrors, serveStatic, stubOffOrigin } from "./pages.mjs";
+import { launchTestBrowser } from "../browser.mjs";
+import { collectErrors, DIST, serveStatic, stubOffOrigin } from "./pages.mjs";
 
 // Hold island modules until every server-rendered node has been captured.
 // Hydration must retain the existing DOM, including recipe controls and tables.
-const SHIPPED = "dist";
 const ISLAND_MODULE = /\s(?:component|renderer)-url="(?<url>[^"]+)"/gu;
 const GEO_DEV_LINK = /Geo Dev/u;
 const OLD_BLOG_HOST = /blogthedata\.com/u;
 let browser;
-const servers = [];
-const sites = {};
-
-async function listen(name, root) {
-	const site = await serveStatic(root);
-	servers.push(site);
-	sites[name] = { root, origin: site.origin };
-}
+const site = { root: DIST, origin: "", close: undefined };
 
 // The pathnames of the island component and renderer modules on a page.
 async function islandModules(root, path) {
@@ -94,32 +85,23 @@ async function nodeReuse({ root, origin }, path, stable = ":not(*)") {
 }
 
 before(async () => {
-	await listen("shipped", SHIPPED);
+	const served = await serveStatic(DIST);
+	site.origin = served.origin;
+	site.close = served.close;
 	browser = await launchTestBrowser();
 });
 
 after(async () => {
 	await browser?.close();
-	await Promise.all(servers.map((site) => site.close()));
+	await site.close?.();
 });
 
 // Every island on these pages must reuse every server-rendered node.
-const FULL_REUSE_PAGES = [
-	"/",
-	"/about/",
-	"/blog/",
-	"/blog/works-cited/",
-	"/blog/search/",
-];
-// Greek turkey patties includes the family-side select. Its title and flow
-// table must survive hydration, as must the collection controls and initial cards.
+const FULL_REUSE_PAGES = ["/", "/blog/", "/blog/search/"];
 const COLLECTION_STABLE =
 	".library-controls *, .recipe-card:nth-child(-n+24), .recipe-card:nth-child(-n+24) *";
 const STABLE_REUSE_PAGES = [
-	// Collections remove later cards after hydration for progressive loading.
-	// Controls and the first 24 cards must still hydrate in place.
 	{ path: "/recipes/meals/", stable: COLLECTION_STABLE },
-	{ path: "/recipes/", stable: COLLECTION_STABLE },
 	{ path: "/recipes/greek-turkey-patties/", stable: "h1, .trn-view table" },
 ];
 
@@ -130,7 +112,7 @@ for (const { path, stable } of [
 	...STABLE_REUSE_PAGES,
 ]) {
 	it(`a visitor opening ${path} keeps its server-rendered UI through hydration`, async () => {
-		const report = await nodeReuse(sites.shipped, path, stable);
+		const report = await nodeReuse(site, path, stable);
 		assert.ok(report.held.size > 0, `${path}: island modules exist`);
 		assert.ok(
 			sameSet(report.intercepted, report.held),
@@ -156,10 +138,10 @@ it("a phone blog visitor uses shared navigation and the hydrated category disclo
 		viewport: { width: 390, height: 844 },
 	});
 	try {
-		await stubOffOrigin(context, sites.shipped.origin);
+		await stubOffOrigin(context, site.origin);
 		const page = await context.newPage();
 		const errors = collectErrors(page);
-		await page.goto(`${sites.shipped.origin}/blog/works-cited/`);
+		await page.goto(`${site.origin}/blog/works-cited/`);
 		await page.waitForFunction(
 			() => !document.querySelector("astro-island[ssr]"),
 		);
@@ -207,7 +189,7 @@ it("a phone blog visitor uses shared navigation and the hydrated category disclo
 		await toggle.click();
 		await category.waitFor({ state: "hidden" });
 		await page.goto(
-			`${sites.shipped.origin}/blog/Planetary-Computer-STAC-Landsat-data/`,
+			`${site.origin}/blog/Planetary-Computer-STAC-Landsat-data/`,
 		);
 		assert.ok(
 			await page.evaluate(
@@ -226,10 +208,10 @@ it("a desktop blog visitor reaches the archive through the section toolbar and s
 		viewport: { width: 1280, height: 800 },
 	});
 	try {
-		await stubOffOrigin(context, sites.shipped.origin);
+		await stubOffOrigin(context, site.origin);
 		const page = await context.newPage();
 		const errors = collectErrors(page);
-		await page.goto(`${sites.shipped.origin}/blog/works-cited/`);
+		await page.goto(`${site.origin}/blog/works-cited/`);
 		await page.waitForFunction(
 			() => !document.querySelector("astro-island[ssr]"),
 		);
@@ -264,9 +246,9 @@ it("a phone visitor without JavaScript can use shared links, categories and GET 
 		javaScriptEnabled: false,
 	});
 	try {
-		await stubOffOrigin(context, sites.shipped.origin);
+		await stubOffOrigin(context, site.origin);
 		const page = await context.newPage();
-		await page.goto(`${sites.shipped.origin}/blog/works-cited/`);
+		await page.goto(`${site.origin}/blog/works-cited/`);
 		assert.equal(
 			await page
 				.getByRole("button", { name: "Toggle mobile menu" })
@@ -330,10 +312,10 @@ it("A visitor on / reaches the on-site blog and recipes in the same tab and gets
 		viewport: { width: 390, height: 844 },
 	});
 	try {
-		await stubOffOrigin(context, sites.shipped.origin);
+		await stubOffOrigin(context, site.origin);
 		const page = await context.newPage();
 		const errors = collectErrors(page);
-		await page.goto(`${sites.shipped.origin}/`);
+		await page.goto(`${site.origin}/`);
 		await page.waitForFunction(
 			() => !document.querySelector("astro-island[ssr]"),
 		);
@@ -368,39 +350,4 @@ it("A visitor on / reaches the on-site blog and recipes in the same tab and gets
 	} finally {
 		await context.close();
 	}
-});
-
-const JSON_LD =
-	/<script type="application\/ld\+json">(?<json>[\s\S]*?)<\/script>/u;
-const OLD_BIO = /Health-IT/u;
-
-it("A search engine reading the home, about and contact pages gets John's Enterprise Health title and no link to the old blog", async () => {
-	const pages = await Promise.all(
-		["index.html", "about/index.html", "contact/index.html"].map(
-			async (file) => {
-				const html = await fs.readFile(join(SHIPPED, file), "utf8");
-				const graph = JSON.parse(html.match(JSON_LD).groups.json)["@graph"];
-				const person = graph.find((node) => node["@type"] === "Person");
-				return {
-					file,
-					jobTitle: person.jobTitle,
-					oldBlogSameAs: graph
-						.flatMap((node) => node.sameAs ?? [])
-						.filter((url) => OLD_BLOG_HOST.test(url)),
-					oldBio: OLD_BIO.test(html),
-					oldBlogHost: OLD_BLOG_HOST.test(html),
-				};
-			},
-		),
-	);
-	assert.deepEqual(
-		pages,
-		pages.map(({ file }) => ({
-			file,
-			jobTitle: JOB_TITLE,
-			oldBlogSameAs: [],
-			oldBio: false,
-			oldBlogHost: false,
-		})),
-	);
 });

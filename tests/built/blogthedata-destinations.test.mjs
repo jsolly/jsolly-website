@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { it } from "vitest";
-import { readLegacyJson } from "../../build/blogthedata-redirects.mjs";
-import { destinationsPlan } from "../../monitoring/verify-blogthedata-cutover.mjs";
+import {
+	destinationPaths,
+	readLegacyJson,
+} from "../../build/blogthedata-redirects.mjs";
 import { DIST, distFileFor, distFiles } from "./pages.mjs";
 
 // Plan §4.2: every 301 destination in legacy/blogthedata/url-map.json must be
@@ -35,9 +37,7 @@ it("every blogthedata.com redirect destination exists in the build", async () =>
 		files.has("index.html"),
 		"dist/ is required: run `npm run build` first",
 	);
-	const paths = destinationsPlan(
-		readLegacyJson("url-map.json"),
-	).destinations.map((probe) => probe.path);
+	const paths = destinationPaths(readLegacyJson("url-map.json"));
 	assert.ok(paths.length > 0, "url-map.json has redirect destinations");
 	const missing = missingDestinations(paths, files);
 	console.info(

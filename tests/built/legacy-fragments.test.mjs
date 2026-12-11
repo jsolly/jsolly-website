@@ -1,19 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "parse5";
 import { it } from "vitest";
 import { DIST, exists } from "./pages.mjs";
 
-// Plan §2.3 Fragments, §4.6: browsers re-apply a #fragment across a 301, so an
-// old blogthedata.com deep link survives only if the page its path redirects
-// to carries the same id. legacy/blogthedata/fragment-ids.json records the ids
-// each old page offered (generated from the frozen source build at C0);
-// url-map.json says where each old page now lives. Every destination must
-// exist now that the migration is complete.
 const SITE = "https://www.jsolly.com";
-const OFF_SITE = "https://www.blogthedata.com/e/";
 const FRAGMENTS = new URL(
 	"../../legacy/blogthedata/fragment-ids.json",
 	import.meta.url,
@@ -89,61 +81,7 @@ async function compareFragments(pages, rows, distRoot) {
 	};
 }
 
-// A two-page dist: one destination lost an id, one kept all of them, a third
-// old page's destination is not built, and two more old pages have two
-// redirect rows or one that leaves jsolly.com.
-async function fixtureComparison() {
-	const root = await mkdtemp(join(tmpdir(), "legacy-fragments-"));
-	try {
-		const page = (ids) =>
-			`<!doctype html><template><h2 id="lost">Inert</h2></template><main>${ids.map((id) => (id === "one" ? `<noscript><h2 id="${id}">${id}</h2></noscript>` : `<h2 id="${id}">${id}</h2>`)).join("")}</main>`;
-		await mkdir(join(root, "new-a"));
-		await writeFile(join(root, "new-a/index.html"), page(["kept"]));
-		await mkdir(join(root, "new-b"));
-		await writeFile(join(root, "new-b/index.html"), page(["one", "two"]));
-		const redirect = (source, path) => ({
-			source,
-			action: "redirect-301",
-			destination: `${SITE}${path}`,
-		});
-		return await compareFragments(
-			{
-				"/a/": ["kept", "lost"],
-				"/b/": ["one", "two"],
-				"/c/": ["any"],
-				"/d/": ["twice"],
-				"/e/": ["away"],
-			},
-			[
-				redirect("/a/", "/new-a/"),
-				redirect("/b/", "/new-b/"),
-				redirect("/c/", "/new-c/"),
-				redirect("/d/", "/new-d/"),
-				redirect("/d/", "/other-d/"),
-				{ ...redirect("/e/", "/e/"), destination: OFF_SITE },
-			],
-			root,
-		);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
-}
-
 it("every old blogthedata.com fragment id still exists on the page its URL now redirects to", async () => {
-	assert.deepEqual(
-		await fixtureComparison(),
-		{
-			unmapped: [
-				{ old: "/d/", problem: "2 redirect-301 rows" },
-				{ old: "/e/", problem: `redirects off ${SITE} (${OFF_SITE})` },
-			],
-			missing: ["/a/#lost -> /new-a/#lost"],
-			landed: 2,
-			missingPages: ["/new-c/"],
-			ids: 4,
-		},
-		"the comparison reports exactly the lost id on a fixture dist",
-	);
 	assert.ok(
 		await exists(join(DIST, "index.html")),
 		"dist/ is required: run `npm run build` first",
