@@ -68,9 +68,8 @@ messages come from a fixed set in the script; the audit's own error text stays i
 the run's artifact, because GitHub's secret masking does not apply to these lines
 and they are quoted into alert email. Every string is one line of well-formed
 text of at most 500 characters, without control or format characters.
-`tests/unit/workflow-oidc.test.mjs` keeps `id-token: write` to the two
-scheduled-check `report` jobs: this workflow's, on push, schedule and dispatch
-runs of `main`, and Production smoke's ([shared-infra fields](shared-infra.md)). shared-infra owns
+Only the two scheduled-check `report` jobs hold `id-token: write`: this workflow's, on push, schedule and dispatch
+runs of `main`, and Production smoke's ([shared-infra fields](shared-infra.md)); `zizmor --online` validates workflow permissions in CI. shared-infra owns
 the log group, role, metric filters and alarms. Error lines raise
 `shared-infra-scheduled-check-errors` when the report reaches CloudWatch; about
 30 hours without a heartbeat, including after a lost report, raises

@@ -1,47 +1,45 @@
 #!/usr/bin/env bash
-# Fast pre-commit checks. Run `npm run gate` before pushing; CI runs every check.
+# Direct repository pre-commit hook: staged secrets scan + fast local checks.
+# Slow security scanners (Semgrep, OSV, zizmor, cfn-lint) run in CI.
+((BASH_VERSINFO[0] >= 5)) || {
+  echo "Requires Bash >= 5. Install Bash 5 or newer and run with that shell." >&2
+  exit 1
+}
 set -euo pipefail
 
-here="${BASH_SOURCE[0]}"
-[[ "$here" == */* ]] || here="./$here"
-# shellcheck source=/dev/null
-source "$(CDPATH='' cd -- "${here%/*}/.." && pwd -P)/gate/gate-lib.sh"
-gate_enter_committing_tree "${BASH_SOURCE[0]}"
-gate_use_mise_tools node uv gitleaks
+ROOT="$(git rev-parse --show-toplevel)"
+own="$ROOT/.git-hooks/pre-commit"
+[[ -x $own ]] || {
+  echo "$own is missing; cannot run pre-commit" >&2
+  exit 1
+}
+[[ $own -ef ${BASH_SOURCE[0]} ]] || exec "$own" "$@"
+
+cd "$ROOT"
+
+command -v gitleaks >/dev/null || {
+  echo "Install gitleaks before committing" >&2
+  exit 1
+}
+gitleaks git --pre-commit --staged --ignore-gitleaks-allow --no-banner --no-color --redact
 
 gitdir="$(git rev-parse --git-dir)"
 if [[ -e "$gitdir/MERGE_HEAD" || -e "$gitdir/CHERRY_PICK_HEAD" || -d "$gitdir/rebase-merge" || -d "$gitdir/rebase-apply" ]]; then
-  run_step "gitleaks (staged)" gitleaks git --no-banner --no-color --redact --pre-commit --staged
-  echo "▶ merge/rebase in progress — skipping remaining pre-commit checks."
   exit 0
-fi
-
-diff_rc=0
-git diff --cached --quiet || diff_rc=$?
-if ((diff_rc == 0)); then
-  echo "▶ no staged changes vs HEAD — skipping pre-commit checks."
-  exit 0
-elif ((diff_rc > 1)); then
-  echo "✗ git diff --cached failed (exit $diff_rc)" >&2
-  exit "$diff_rc"
-fi
-
-trap 'echo "✗ pre-commit checks failed — commit aborted" >&2' ERR
-run_step "gitleaks (staged)" gitleaks git --no-banner --no-color --redact --pre-commit --staged
-
-staged="$(git diff --cached --name-only --diff-filter=ACMRT)"
-if grep -qE '\.(md|mdx|markdown)$' <<<"$staged"; then
-  run_step "markdown lint" npm run --silent check:md
 fi
 
 all_staged="$(git diff --cached --name-only --no-renames)"
+[[ -n "$all_staged" ]] || exit 0
+
+staged="$(git diff --cached --name-only --diff-filter=ACMRT)"
+if grep -qE '\.(md|mdx|markdown)$' <<<"$staged"; then
+  npm run --silent check:md
+fi
+
 if [[ "${FLEET_DOC_FAST:-1}" == "1" ]] && ! grep -qvE '^(docs/.*\.(md|mdx|markdown|png|jpg|jpeg|gif|svg|webp)|\.github/.*\.md|[^/]+\.(md|mdx|markdown)|LICENSE(\..*)?)$' <<<"$all_staged"; then
-  echo "▶ pre-commit: docs-only change — skipping code checks."
   exit 0
 fi
 
-run_step "biome ci" npx --no-install biome ci --config-path=config/quality/biome.settings.jsonc . --error-on-warnings
-run_step "yaml lint" npm run --silent check:yaml
-run_step "zizmor + cfn-lint" python3 "$ROOT/gate/security-scan.py" commit --root "$ROOT"
-
-echo "✓ pre-commit checks passed — run npm run gate before pushing."
+npx --no-install biome ci . --error-on-warnings
+npm run --silent check:ts
+npm test

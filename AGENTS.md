@@ -2,7 +2,7 @@
 
 Ship profile: `vercel-static`
 
-**Integration: branch → reviewed PR → merge on green `CI / ci`.** The agent that opens a pull request owns it: it opens ready work as non-draft and arms native squash auto-merge on the reviewed head with its own session (`gh pr merge <n> --auto --squash --match-head-commit <sha>`, per dotagents `rules/pr-auto-merge.md`), and GitHub merges it once `ci` and `security` pass. The merge is attributed to the agent's account, so push workflows start normally. Hold one by converting it to a draft or running `gh pr merge --disable-auto`. Follow [local release instructions](docs/development.md). Agents never push to `main`, change rulesets, or admin-merge.
+**Integration: branch → reviewed PR → merge on green `CI / ci`.** The agent that opens a pull request owns it: it opens ready work as non-draft and arms native squash auto-merge on the reviewed head with its own session (`gh pr merge <n> --auto --squash --match-head-commit <sha>`, per dotagents `rules/pr-auto-merge.md`), and GitHub merges it once `ci` passes. The merge is attributed to the agent's account, so push workflows start normally. Hold one by converting it to a draft or running `gh pr merge --disable-auto`. Follow [local release instructions](docs/development.md). Agents never push to `main`, change rulesets, or admin-merge.
 
 Production URL: <https://www.jsolly.com>
 
@@ -10,7 +10,7 @@ Production verification follows Vercel READY and the public navigation, blog, re
 
 After the ordinary worker-blocked scenario succeeds, a fresh worker-enabled context verifies that `/recipes/service-worker.js` activates at scope `/recipes/` and controls the recipe page after reload. This proves production installation and control; installed-app offline behavior remains separate evidence.
 
-Local gate before push: `npm run gate`.
+Local checks before push: `npx --no-install biome ci . --error-on-warnings`, `npm run check:knip`, `npm run check:ts`, `npm test`, `npm run build`, and `npm run test:built`.
 
 ## Purpose
 
@@ -24,14 +24,14 @@ The blog and recipes migrated from blogthedata.com. The [source repository](http
 
 ## Stack
 
-Astro 7 with Svelte 5 islands, TypeScript and Node pinned in `.mise.toml` and `mise.lock`; Tailwind CSS 4 (via `@tailwindcss/vite`) and shadcn-svelte parts on bits-ui; Biome 2 for lint and format; `@astrojs/sitemap`; Inter and Poppins via `@fontsource`. The blog renders Markdown with the satteri processor and Prism, sanitizes article HTML with `sanitize-html` and searches with MiniSearch indexes prepared at build time. Tests use Vitest, jsdom and Playwright (Chromium). Vercel hosts the static output plus `middleware.ts`; PagesCMS edits the blog content.
+Astro 7 with Svelte 5 islands, TypeScript and Node pinned in `.nvmrc`; Tailwind CSS 4 (via `@tailwindcss/vite`) and shadcn-svelte parts on bits-ui; Biome 2 for lint and format; `@astrojs/sitemap`; Inter and Poppins via `@fontsource`. The blog renders Markdown with the satteri processor and Prism, sanitizes article HTML with `sanitize-html` and searches with MiniSearch indexes prepared at build time. Tests use Vitest, jsdom and Playwright (Chromium). Vercel hosts the static output plus `middleware.ts`; PagesCMS edits the blog content.
 
 ## Repository layout
 
-Besides `config/` (settings) and `api/` (Vercel functions), repository tooling and tests live in five top-level directories and one component folder:
+Besides `config/` (AWS/security manifests) and `api/` (Vercel functions), repository tooling and tests live in five top-level directories and one component folder:
 
 - `build/`: the custom build steps (static-asset pinning, Markdown siblings, the recipe service worker), plus the CSP, site-file and blogthedata redirect parsers that tests and `monitoring/` reuse. `astro build` itself and the closing CSP suite run elsewhere.
-- `gate/`: the local gate (`gate/run.sh`), shared hook helpers (`gate/gate-lib.sh`), security scanner (`gate/security-scan.py`), and environment setup (`gate/setup-agent-environment.sh`).
+- `scripts/`: pinned CI scanner helpers (`check-actions.sh`, `check-semgrep.mjs`, `check-osv.sh`).
 - `monitoring/`: the production smoke, accessibility audits, and blogthedata redirect verifier.
 - `tests/`: every suite outside `src/`, its fixtures, and the offline Chromium launcher `tests/browser.mjs` (see [Tests](#tests)).
 - `src/components/recipes/tools/`: the recipe command-line tools (see [Recipes](#recipes)).
@@ -69,10 +69,14 @@ npm run dev                 # Astro dev server (localhost:4321)
 npm run build               # validate blog media, then astro build (writes the route manifest and pins hosted stylesheet links) + static Markdown siblings (build/markdown-build.mjs) + recipe service worker (build/recipes/pwa-build.mjs) + built-CSP test (csp suite)
 npm run build:maintenance   # MAINTENANCE_MODE=true npm run build (renders Maintenance.astro)
 npm run preview             # Preview the production build locally
-npm run gate                # the full local gate, run before push (see CI below)
+npm run worktree:init       # npm ci + configure core.hooksPath to .git-hooks
 npm run browser:install     # Playwright's install of the pinned Chromium headless shell (docs/development.md)
 npm run check:fix           # biome check --write
 npm run check:ts            # astro check + svelte-check + tsc for test/monitoring TS (errors only)
+npm run check:knip          # dead-code and unused export check
+npm run check:actions       # pinned actionlint + shellcheck over .github/workflows/
+npm run check:semgrep       # pinned Semgrep p/default scan via uvx
+npm run check:osv           # pinned OSV-Scanner lockfile scan
 npm run fix                 # check:fix + check:ts (combined)
 npm test                    # unit tests: src/**/*.test.{ts,mjs} and tests/unit/*.test.{ts,mjs}
 npm run test:built          # built-output tests: tests/built/*.test.{ts,mjs} against dist/ (run after build)
@@ -87,22 +91,21 @@ npm run check:a11y:sample   # the PR CI axe sample: one page per template (monit
 
 ## Tests
 
-Vitest runs directly via `config/testing/vitest.config.mjs`, selected by `TEST_SUITE`: `unit` (`npm test`: `src/**/*.test.{ts,mjs}` and `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.mjs`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.mjs`).
+Vitest runs directly via root `vitest.config.mjs`, selected by `TEST_SUITE`: `unit` (`npm test`: `src/**/*.test.{ts,mjs}` and `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.mjs`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.mjs`).
 
 - Built tests read `dist/` through `tests/built/pages.mjs` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Local browser launches use `tests/browser.mjs`, which blocks external DNS via Chromium `--host-resolver-rules`.
 - A built test that needs its own build uses a `tests/built/temp-copy.mjs` copy of the working tree, never the real tree.
 - Browser tests wait for `!document.querySelector("astro-island[ssr]")` before interacting.
 - Expectations come from the post frontmatter, `recipes.json` and `legacy/blogthedata/url-map.json`, never from the code under test.
 
-- Unit tests live beside the pure modules in `src/` and under `tests/unit/` (including `workflow-oidc.test.mjs` and `migration-backups.test.mjs`).
+- Unit tests live beside the pure modules in `src/` and under `tests/unit/`.
 - Built-output and browser tests live under `tests/built/`. They cover portfolio, blog, recipes, maintenance, legacy redirects, links, fragments, hydration and release identity.
 - CSP tests live in `tests/built-csp.test.mjs` and `tests/built/csp-browser.test.mjs`.
 - The built-site smoke is `tests/built/production-smoke.test.mjs`; live acceptance is `tests/production-acceptance.test.mjs`.
 
 ## Worktrees
 
-`npm run worktree:init` provisions repository-owned tools, locked dependencies
-and hooks in a fresh worktree. No `.worktreeinclude` is needed: the only gitignored source file, `src/generated/route-manifest.js`, is written by `npm run build`, and nothing before a build needs it. There is no gitignored runtime configuration or local state.
+`npm run worktree:init` installs locked dependencies (`npm ci`) and points `core.hooksPath` at `.git-hooks` in a fresh worktree. No `.worktreeinclude` is needed: the only gitignored source file, `src/generated/route-manifest.js`, is written by `npm run build`, and nothing before a build needs it. There is no gitignored runtime configuration or local state.
 
 ## Architecture
 
@@ -112,9 +115,9 @@ and hooks in a fresh worktree. No `.worktreeinclude` is needed: the only gitigno
 - **`src/components/`:** `Header`, `Footer`, `ContactMe`, `SocialLinks`, `StructuredData`, `Maintenance`, the navigation island `SiteNavigation.svelte`, the index-page sections in `home/`, and the `blog/` and `recipes/` subdirs.
 - **`src/content/`:** `constants.ts` (John's role and the site's self-description in the J18 wording, the blog and recipe descriptions, `siteLinks` for the navigation and footer, `socialLinks`, and the Context7 Ask site key with the search note, Markdown section and `Link` value built from it; it imports no assets, so the middleware, `agent-response.ts` and the navigation island can import it), `types.ts`, `agent-pages.ts` (the agent Markdown pages), and the blog collections in `blog/`, defined in `src/content.config.ts`.
 - **`middleware.ts`:** Vercel routing middleware with invocation matchers that exclude assets and API/data files while retaining negotiated pages, explicit Markdown and native recipe browsing. Published portfolio, blog and recipe pages negotiate HTML or Markdown by `Accept`, with `Vary: Accept`. Portfolio bodies are inline; `build/markdown-build.mjs` converts actual published blog HTML and canonical recipe documents into static `.md` siblings. The edge manifest contains route/file pairs, never article bodies. Explicit `.md` requests serve Markdown regardless of `Accept`; unknown page paths retain the Markdown 404. Static files (other extensions, and all `/recipes/data/` files) are never negotiated or answered 406. Paths decode by segment and match case-sensitively. Recipe Markdown uses four servings in US measures and retains source uncertainty; browser query controls remain on HTML. Offline recipe snapshots cache the variants with explicit Accept keys, using the same negotiation helper as middleware. AWS image hosting remains retained. Negotiated page responses, the recipe browse rewrite and every Markdown response carry the Context7 Ask `Link: <…>; rel="search"` header; static files and 406s do not.
-- **Route manifest:** the `routeManifest` integration in `config/app/astro.ts` writes the gitignored `src/generated/route-manifest.js` from Astro's own `astro:build:done` page list (`export const routes = [...]`, one `/path/` per built page, `/` for the index, error pages excluded). `middleware.ts` imports it, and Vercel bundles the middleware after `npm run build`, so it ships that build's list. The tracked `route-manifest.d.ts` types the import, so `check:ts` and knip pass before any build. The lib functions take the route set as a parameter, so unit tests inject their own.
-- **HTML output:** Astro owns lossless compression (`compressHTML: true`). Portfolio headings declare stable ids in their source; blog and recipe headings retain their section-owned ids. The static-only asset integration in `config/app/astro.ts` pins generated scripts and imports and uses `astro:build:done` to pin static stylesheet links through `build/vercel-static-assets.mjs`. Its edits preserve inline script bytes and island DOM, including hydration comments. Markdown and recipe-worker generation run after these hooks complete.
-- **`config/app/astro.ts`:** the site URL flips between `localhost:4321` (dev) and `https://www.jsolly.com` (prod). It sets `trailingSlash: "always"` and `prerenderConflictBehavior: "error"`, and renders Markdown with the satteri processor (`smartPunctuation` and `gfm` off) and Prism highlighting, because Shiki emits inline styles under the CSP. The `@astrojs/sitemap` options list every built page except the noindex `/blog/search/` (`filter`; the integration drops 404 and 500 itself; `/recipes/` pages are listed, J12) and give each post a `lastmod` from its frontmatter `updated` (`serialize`). The config reads those times once at load with `postLastmods` (`POSTS_DIR` and `POST_FILES` in `src/lib/blog/constants.ts`), because the integration swallows a throw inside `serialize` and the build would pass without a sitemap.
+- **Route manifest:** the `routeManifest` integration in `astro.config.ts` writes the gitignored `src/generated/route-manifest.js` from Astro's own `astro:build:done` page list (`export const routes = [...]`, one `/path/` per built page, `/` for the index, error pages excluded). `middleware.ts` imports it, and Vercel bundles the middleware after `npm run build`, so it ships that build's list. The tracked `route-manifest.d.ts` types the import, so `check:ts` and knip pass before any build. The lib functions take the route set as a parameter, so unit tests inject their own.
+- **HTML output:** Astro owns lossless compression (`compressHTML: true`). Portfolio headings declare stable ids in their source; blog and recipe headings retain their section-owned ids. The static-only asset integration in `astro.config.ts` pins generated scripts and imports and uses `astro:build:done` to pin static stylesheet links through `build/vercel-static-assets.mjs`. Its edits preserve inline script bytes and island DOM, including hydration comments. Markdown and recipe-worker generation run after these hooks complete.
+- **`astro.config.ts`:** the site URL flips between `localhost:4321` (dev) and `https://www.jsolly.com` (prod). It sets `trailingSlash: "always"` and `prerenderConflictBehavior: "error"`, and renders Markdown with the satteri processor (`smartPunctuation` and `gfm` off) and Prism highlighting, because Shiki emits inline styles under the CSP. The `@astrojs/sitemap` options list every built page except the noindex `/blog/search/` (`filter`; the integration drops 404 and 500 itself; `/recipes/` pages are listed, J12) and give each post a `lastmod` from its frontmatter `updated` (`serialize`). The config reads those times once at load with `postLastmods` (`POSTS_DIR` and `POST_FILES` in `src/lib/blog/constants.ts`), because the integration swallows a throw inside `serialize` and the build would pass without a sitemap.
 - **Site files:** `public/robots.txt` disallows only `/blog/search/`; the legacy host's `robots.txt` disallows nothing, so crawlers follow its 301s. Both hosts' `.well-known/security.txt` (Contact `https://www.jsolly.com/contact/`, J15) share one `Expires`, which must fall after HEAD's commit date and less than 365 days after it (in the pre-commit hook HEAD is the parent of the commit being made), so bump both together yearly. `build/site-files.mjs` holds the one parser, `Expires` reader and security.txt check; the cutover verifier reads the live files' `Expires` with the same reader. `public/f39625a7d33d4ad098b88670f5eed922.txt` is the IndexNow ownership key for `www.jsolly.com`, whose contents are its own basename: engines fetch it from the root to verify the host before accepting URL submissions, so it is published deliberately and is not a secret. This repository is public, so that value must never be reused as, or derived from, a credential, and no credential may be derived from it; it authenticates nothing but "this host opted into IndexNow", and a submission is only a crawl hint the engine verifies by fetching the URL. Submission itself runs through OpenSEO outside this repo, for the URLs a deploy changed, never the whole site; Google does not use IndexNow. Rotation starts at OpenSEO, which mints and holds the key (`submit_indexnow_urls` takes a project and URLs, not a key), so a hex file generated here would not match: publish the new key file OpenSEO reports, confirm a submit succeeds, then delete the old one. Nothing in this repo reads the value, so this file's only job is to keep matching the key OpenSEO sends.
 - **`docs/`:** `publishing.md` (PagesCMS editing), `accessibility.md` and `shared-infra.md` (the scheduled-check events the axe audit and Production smoke write), `recipes.md` (recipe data, pipeline, settings and offline operations), `recipes-evidence/` (recipe provenance, J17: kept byte-for-byte, skipped by Biome and markdownlint, its `.py` an inert record), `legacy-redirects.md` (legacy deployment, monitoring and recovery) and `client-errors.md` (browser error reporting, its CloudWatch stack and alarm).
 
@@ -163,7 +166,7 @@ These hold for every change. Where a test enforces one, it is named; the rest ar
 
 - **The heading-fragment algorithm is frozen.** Blog heading ids come from `headingId` in `src/lib/blog/html.ts`, the old blog's h1–h3 algorithm; old links and `legacy/blogthedata/fragment-ids.json` depend on its output. Do not change it, and keep a heading's text when its fragment must stay stable. Portfolio headings keep their existing explicit ids (`tests/built/portfolio-heading-ids.test.mjs`); blog and recipe pages own their ids. Recipe pages get no generated ids: on `/recipes/`, the h1's `#easy-meals--smoothies`, the card wrapper's `#meal-results` and the author card's `#about-author` are hand-written legacy-fragment ids from the old post (`tests/built/legacy-fragments.test.mjs`); each recipe's section id on its page is its recipe id. To accommodate legacy blogthedata.com links, `/recipes/#<recipe-id>` redirects client-side (`location.replace`) to `/recipes/<recipe-id>/` with the saved settings, and that page's Back then follows its collection link (`tests/built/recipes-deep-links.test.mjs`).
 - **Slugs are case-sensitive and stable.** Post, category and recipe slugs are URLs that old redirects, feeds and links point at; never rename or re-case one. `tests/built/internal-links.test.mjs` (c) checks that every link uses the exact case and that no two routes differ only in case. The completed migration no longer freezes post or category counts; exact-case link checks remain.
-- **PagesCMS owns its formats** (`docs/publishing.md`). `published` and `updated` are ISO 8601 strings with seconds and an explicit offset, string fields rather than date controls, parsed with the YAML core schema; date-only or offset-less values fail the build (`blog-content-contracts`). The body stays PagesCMS's Markdown code editor: no WYSIWYG editor without a verified complex-article roundtrip (tables, code, embeds); policy. `settings.content.merge: true` keeps unmanaged frontmatter (`legacyId`, `legacyImage`, `legacyAuthorId`). PagesCMS writes category JSON as `JSON.stringify(x, null, 2)` with no final newline, so `config/quality/biome.settings.jsonc` turns the formatter off for `src/content/blog/categories/**` only, linting kept on (`pages-config.test.ts`); never reformat those files.
+- **PagesCMS owns its formats** (`docs/publishing.md`). `published` and `updated` are ISO 8601 strings with seconds and an explicit offset, string fields rather than date controls, parsed with the YAML core schema; date-only or offset-less values fail the build (`blog-content-contracts`). The body stays PagesCMS's Markdown code editor: no WYSIWYG editor without a verified complex-article roundtrip (tables, code, embeds); policy. `settings.content.merge: true` keeps unmanaged frontmatter (`legacyId`, `legacyImage`, `legacyAuthorId`). PagesCMS writes category JSON as `JSON.stringify(x, null, 2)` with no final newline, so `biome.jsonc` turns the formatter off for `src/content/blog/categories/**` only, linting kept on (`pages-config.test.ts`); never reformat those files.
 - **Blog images are first-party.** Migrated hero, body and card images use responsive WebP families under `public/blog/media/migrated/`. `docs/blog-images.md` owns the provenance and repeatable integrity check. Original S3/CloudFront resources remain retained; rehosting does not authorize retirement.
 - **Legacy feed ids (J8).** For posts that predate the merge (a `post` row in `url-map.json`), the RSS `<guid>` (with `isPermaLink="false"`) and the Atom entry `<id>` stay `https://www.blogthedata.com/post/<slug>/`, and the Atom feed id stays `https://www.blogthedata.com/atom/` (`ATOM_FEED_ID`). New posts get jsolly.com ids. Adding or removing a post row changes that post's feed id, and subscribers see it again as a new item (`tests/built/blog-feeds.test.mjs`).
 - **Retain the legacy kill-switch workers.** Keep both workers listed in [docs/recipes.md](docs/recipes.md) as long as the old host is served. `tests/built/blogthedata-killswitch.test.mjs` verifies their behavior.
@@ -185,19 +188,20 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 
 `npm run build:maintenance` swaps in the maintenance page. To take the site offline temporarily, set `MAINTENANCE_MODE=true` in the Vercel project env (or redeploy from the Vercel dashboard with that env) — not via a local CLI deploy.
 
-## CI (local gate)
+## CI and local checks
 
-- `.git-hooks/pre-commit` runs only fast checks (a few seconds): staged gitleaks, Markdown lint when Markdown is staged, Biome, YAML lint and `gate/security-scan.py commit` (zizmor, cfn-lint). Docs-only commits stop after the staged checks.
-- `npm run gate` (`gate/run.sh`) is the full local gate; run it before push. It runs `gate/security-scan.py commit` (zizmor, cfn-lint), a gitleaks range over `refs/remotes/origin/main..HEAD`, Semgrep `p/default` and OSV-Scanner, then Biome, YAML, Knip, `redirects:check`, `recipes:check`, Actions lint (`actionlint`), Markdown lint, types (`check:ts`), unit tests, `npm run build` (including the CSP suite) and `npm run test:built`. GitHub Actions runs those checks in one `ci` job (plus the `security` workflow) with `npm run check:a11y:sample`. The local gate does **not** deploy. Temporary exception: when no Chrome Headless Shell is installed and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` switches downloads off (cloud agent sessions), it warns and skips `test:built`; CI still runs it, and a report of a local gate run must say it was skipped ([development and release](docs/development.md)).
+- `.git-hooks/pre-commit` runs fast local checks: staged `gitleaks`, Markdown lint when Markdown is staged, Biome, `check:ts`, and `npm test`. Docs-only commits stop after the staged checks.
+- `.git-hooks/pre-push` runs `gitleaks` over outgoing commit ranges.
+- GitHub Actions (`.github/workflows/ci.yml`) runs one `ci` job covering `gitleaks` range scan, path-scoped Semgrep `p/default`, OSV-Scanner, `zizmor --online`, `check:actions`, `cfn-lint`, Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, Markdown lint, `check:ts`, unit tests, `npm run build` (including the CSP suite), `npm run test:built`, and `npm run check:a11y:sample` ([development and release](docs/development.md)).
 - The full axe audit runs in `.github/workflows/a11y.yml` after each push to `main`, daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)).
 
 ## Conventions
 
-- **Tabs** for indentation (Biome default, also matches `config/quality/biome.settings.jsonc`).
+- **Tabs** for indentation (Biome default, also matches `biome.jsonc`).
 - **Tailwind utilities** over custom CSS; theme tokens live in `src/styles/`.
 - **Tailwind sources are explicit.** `src/styles/main.css` is the single Tailwind entry for all sections. It imports `source(none)` and scans UI under `src/components`, `src/layouts`, `src/pages` and `src/lib`, including installed shadcn parts. Content-only `lib/blog`, `components/recipes` and `pages/recipes` are excluded; recipe controls currently use semantic CSS rather than utility strings. Add actual UI sources if that changes. Scanner and built CSS contracts check the source set, shared shell and scoped article rules. No duplicate blog theme or Tailwind entry.
 - **Blog stylesheets are layered.** Every blog and recipe stylesheet and every recipe component `<style>` block declares `@layer properties, theme, base, components, utilities, blog, blog-no-script;`. Ported rules sit in `blog` (or `blog-no-script`), declared last, so the relative cascade is unchanged.
-- **Whitespace is lossless.** `config/app/astro.ts` sets `compressHTML: true`; Astro 7's default `"jsx"` drops line-break whitespace next to elements and glues prose to inline links and code. `tests/built/inline-spacing.test.mjs` checks the rendered text of the portfolio pages.
+- **Whitespace is lossless.** `astro.config.ts` sets `compressHTML: true`; Astro 7's default `"jsx"` drops line-break whitespace next to elements and glues prose to inline links and code. `tests/built/inline-spacing.test.mjs` checks the rendered text of the portfolio pages.
 - **Heading IDs are stable source attributes.** Portfolio headings declare their existing fragment ids explicitly, independent of later text edits. Blog and recipe pages own their ids separately (Invariants → heading-fragment algorithm).
 - **Code layout.** Pure logic lives in tested modules (`src/lib/blog/*.ts`, `src/components/recipes/*.mjs`), with types in `types.ts` and literals in `constants.ts`. `content.ts` is collection wiring only. Pages stay flat where Astro routing allows.
 
@@ -253,25 +257,11 @@ and [release instructions](docs/development.md).
 
 ## Git hooks
 
-This repo owns `gate/gate-lib.sh` and its hooks in `.git-hooks/`. `gate/` holds
-`run.sh`, `gate-lib.sh`, `security-scan.py` and `setup-agent-environment.sh`.
-`tests/unit/migration-backups.test.mjs` enforces the retained CloudFormation
-migration stack contract ([migration backups](docs/migration-backups.md)).
-`gate/setup-agent-environment.sh` sets `core.hooksPath` to `.git-hooks`, so Git
-runs each checkout's hooks straight from its working tree. The scanner and CI
-coverage are documented in [security scanning](docs/security-scanning.md).
-Pre-push runs only gitleaks on outgoing history. `npm run gate` also runs
-Semgrep `p/default`, OSV-Scanner and a gitleaks range over
-`refs/remotes/origin/main..HEAD`. Required CI runs Semgrep, OSV and full-history
-gitleaks without service skips. Checkov and Trivy stay out.
-See [development and release](docs/development.md#git-hooks).
+This repo owns thin direct hooks in `.git-hooks/` (`pre-commit` and `pre-push`) and pinned CI scanner helpers in `scripts/`. `npm run worktree:init` sets `core.hooksPath` to `.git-hooks`, so Git runs each checkout's hooks straight from its working tree. Pre-commit runs staged `gitleaks` and fast local checks; pre-push runs `gitleaks` on outgoing commits; required CI runs `gitleaks`, path-scoped Semgrep `p/default`, OSV-Scanner, `zizmor --online`, `check:actions`, and `cfn-lint` ([security scanning](docs/security-scanning.md), [development and release](docs/development.md#git-hooks)).
 
 ## Configuration
 
-Move optional root-level settings under `config/<domain>/` or their existing owner.
-Keep already nested configuration with its component; test configuration lives in
-`config/testing/`. Give each setting one owner and keep minimal native adapters. See [configuration guidance](config/README.md)
-for native exceptions, scopes and verification. This repository owns them.
+Keep standard tool configuration files at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.mjs`, `tsconfig.json`, `tsconfig.tests.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`). Use `config/` only for repository-owned manifests (`config/aws/`, `config/security/`). See [configuration guidance](config/README.md).
 
 ## Repository ownership
 
@@ -292,9 +282,7 @@ The header restricts `img-src` to same-origin and data images, and sets
 `form-action 'self'`, which does not fall back to `default-src`. Browsers enforce
 the intersection with Astro's per-page policy; BlogLayout adds the same-origin
 and data image directive on blog pages.
-`build/csp.mjs` holds the one policy parser.
-`tests/unit/vercel-csp-header.test.mjs` pins the full header directive map,
-and the build-time `csp` suite checks every built `<img>` and `<source srcset>` URL against both policies, and the blog pages' own directives.
+`build/csp.mjs` holds the one policy parser. The build-time `csp` suite checks every built `<img>` and `<source srcset>` URL against both policies, and the blog pages' own directives.
 `tests/built/csp-browser.test.mjs` runs these pages in Chromium with the header served on every response, and fails on any `securitypolicyviolation`:
 
 - `/blog/`, and posts with YouTube No-Cookie, same-origin notebook and diagrams.net embeds;
@@ -321,8 +309,6 @@ so an inline `<script>` on a blog page also adds its hash to the portfolio pages
 ## Agent environment
 
 Use this repository's AGENTS.md and [development guide](docs/development.md).
-Run its `gate/setup-agent-environment.sh` for pinned tools and hooks,
-then the `export PATH=…` line it prints, which puts mise's shims on PATH
-([pinned tools](docs/development.md#pinned-tools)).
+Run `npm run worktree:init` to install locked dependencies and configure `.git-hooks` (Node 26 per `.nvmrc`).
 No private configuration repo, external instruction import or global skill is
 required. Optional personal skills do not change this repository's authority.

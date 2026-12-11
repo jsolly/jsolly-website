@@ -12,7 +12,8 @@
 		"noEmit": true
 	},
 	"include": [
-		"../../monitoring/*.ts",
-		"../../src/components/recipes/recipe-domain.test.ts"
-	]
+		"monitoring/*.ts",
+		"src/components/recipes/recipe-domain.test.ts"
+	],
+	"exclude": ["**/node_modules/**", "dist/**", ".astro"]
 }

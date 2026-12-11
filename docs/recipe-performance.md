@@ -24,5 +24,5 @@ nonempty search.
 Keep the initial count at six unless controlled scrolling tests show the next
 batch arrives after the visible cards are exhausted. The next batch starts
 within 300 px of the list end; a keyboard-accessible Load more button remains
-available. Run `npm run gate` after changes affecting collection rendering or
+available. Run `npm run build && npm run test:built` after changes affecting collection rendering or
 offline assets.

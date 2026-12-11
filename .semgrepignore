@@ -1,0 +1,17 @@
+# Generated build output and dependencies
+.astro/
+.recipe-browse/
+dist/
+node_modules/
+
+# Non-code archives, media, and large JSON/Markdown datasets (>1 MB)
+docs/recipe-units-audit.json
+docs/recipes-archive/
+docs/recipes-evidence/
+notebooks/archive/
+public/blog/media/
+public/notebooks/
+public/recipes/data/
+public/recipes/media/
+src/components/recipes/nutrition-data.json
+src/components/recipes/recipes.json

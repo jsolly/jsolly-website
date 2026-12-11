@@ -8,14 +8,11 @@ The code for <https://jsolly.com>
 ```sh
 git clone git@github.com:jsolly/jsolly-website.git
 cd jsolly-website
-bash gate/setup-agent-environment.sh
-# Run the export PATH=… line setup printed last, then:
+npm run worktree:init
 npm run dev
 ```
 
-Setup ends with one `export PATH=…` line that puts the pinned Node, uv, gitleaks,
-OSV-Scanner, actionlint and ShellCheck first on PATH. Setup cannot change the shell that runs it, so run
-that line yourself, here and in each new shell, before `npm run dev` or the gate.
+Node 26 (`.nvmrc`) is required. `npm run worktree:init` installs locked dependencies (`npm ci`) and points `core.hooksPath` at `.git-hooks`. Run `npm run browser:install` once if you want to run local browser tests (`npm run test:built`).
 
 ## Blog and recipes
 

@@ -98,12 +98,12 @@ fields may be dropped on save; their defaults keep the same public meaning.
 
 PagesCMS rewrites a whole category file on each save as
 `JSON.stringify(x, null, 2)` with no final newline. It owns that formatting:
-`config/quality/biome.settings.jsonc` turns the formatter off for `src/content/blog/categories/**` only,
+`biome.jsonc` turns the formatter off for `src/content/blog/categories/**` only,
 with linting still on. Do not reformat those files by hand.
 
 ## Review and publish
 
-Check the PR diff for accidental frontmatter or body rewrites. Run `npm run gate`
+Check the PR diff for accidental frontmatter or body rewrites. Run the local checks (`npx --no-install biome ci . --error-on-warnings`, `npm run check:ts`, `npm test`, `npm run build`, `npm run test:built`)
 and preview the build locally (`npm run build && npm run preview`). A draft must
 be absent from every route, the archive, search, the feeds, the sitemap and
 client data; `tests/built/blog-content-contracts.test.mjs` builds a real draft
@@ -115,7 +115,7 @@ Preview; use a local preview unless John asks for one ([AGENTS.md → Deploy](..
 ## Content validation
 
 Posts are linted by the scoped override in
-`config/quality/.markdownlint-cli2.jsonc`, which allows retained HTML, original
+`.markdownlint-cli2.jsonc`, which allows retained HTML, original
 punctuation, heading order and verbatim code
 whitespace: these are authored content, not repository style errors. Biome does
 not process Markdown. The Astro schemas (`src/lib/blog/schemas.ts`) and the
