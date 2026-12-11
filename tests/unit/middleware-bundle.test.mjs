@@ -20,10 +20,10 @@ function localModule(from, specifier) {
 }
 
 // Vercel bundles middleware.ts at deploy time with a parser that rejects
-// import attributes (`with { type: "json" }`): the build fails with
-// `Expected ";" but found "with"`. The gate never bundles the middleware, so
-// this keeps every local module the middleware loads free of them.
-it("the middleware and its local imports use no import attributes", () => {
+// import attributes (`with { type: "json" }`) and an Edge Function TypeScript
+// compiler that does not rewrite `.ts` relative specifiers to `.js`. The gate
+// never runs Vercel's bundler, so this guards every local module the middleware loads.
+it("the middleware and its local imports use no import attributes or .ts specifiers", () => {
 	const pending = [resolve(ROOT, "middleware.ts")];
 	const seen = new Set();
 	while (pending.length > 0) {
@@ -38,9 +38,17 @@ it("the middleware and its local imports use no import attributes", () => {
 				!IMPORT_ATTRIBUTES.test(rest),
 				`${relative(ROOT, file)}: ${statement.trim()}`,
 			);
+			assert.ok(
+				!specifier.endsWith(".ts"),
+				`${relative(ROOT, file)}: use .js instead of .ts for Vercel Edge bundling (${statement.trim()})`,
+			);
 			const target = localModule(file, specifier);
 			if (target) pending.push(target);
 		}
 	}
 	assert.ok(seen.has(resolve(ROOT, "vercel.ts")), "middleware reads vercel.ts");
+	assert.ok(
+		seen.has(resolve(ROOT, "src/content/agent-pages.ts")),
+		"middleware reads src/content/agent-pages.ts",
+	);
 });
