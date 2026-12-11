@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { it } from "vitest";
+import { it, vi } from "vitest";
 import { collectErrors, readBuilt } from "./pages.mjs";
 import {
 	browser,
@@ -367,21 +367,25 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 		await tabs[1].close();
 		// No online recipe visit is needed: the observer stays outside the
 		// scope until B has activated and retired A's cache.
-		await reopened.waitForFunction(
-			async (cache) => {
-				const registration =
-					await navigator.serviceWorker.getRegistration("/recipes/");
-				const keys = (await caches.keys()).filter(
-					(key) => key !== "recipe-pages-pwa-ownership",
-				);
-				return (
-					registration?.active?.state === "activated" &&
-					!registration.waiting &&
-					keys.includes(cache)
-				);
+		// Playwright's waitForFunction does not await async predicates (a Promise
+		// is truthy), so poll with Vitest's vi.waitFor instead.
+		await vi.waitFor(
+			async () => {
+				const activated = await reopened.evaluate(async (cache) => {
+					const registration =
+						await navigator.serviceWorker.getRegistration("/recipes/");
+					const keys = (await caches.keys()).filter(
+						(key) => key !== "recipe-pages-pwa-ownership",
+					);
+					return (
+						registration?.active?.state === "activated" &&
+						!registration.waiting &&
+						keys.includes(cache)
+					);
+				}, snapshots.B.cache);
+				assert.equal(activated, true);
 			},
-			snapshots.B.cache,
-			{ timeout: 30_000 },
+			{ timeout: 30_000, interval: 100 },
 		);
 		await navigateHydrated(reopened, `${site.origin}${LANDING}`);
 		assert.equal(await snapshotLabel(reopened), "B");

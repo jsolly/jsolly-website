@@ -318,7 +318,6 @@
 				"build/markdown-build.mjs",
 				"monitoring/**",
 				"tests/built/**",
-				"src/content/agent-pages.ts",
 				"src/components/recipes/flow-equipment.test.mjs",
 				"src/components/recipes/recipe-data.server.mjs",
 				"src/components/recipes/recipe-browse.mjs"

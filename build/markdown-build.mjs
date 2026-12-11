@@ -1,6 +1,7 @@
 // Build-time representations of the pages Astro actually published. Bodies
 // stay in static files; the edge manifest contains only route-to-file pairs.
 import { readFile, writeFile } from "node:fs/promises";
+import { registerHooks } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { escapeAttribute } from "entities";
@@ -15,10 +16,38 @@ import { retirementMarkdown } from "../src/components/recipes/recipe-publication
 import retiredRecipes from "../src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
-import {
-	maintenanceMarkdown,
-	withSiteSearch,
-} from "../src/content/agent-pages.ts";
+
+// Vercel's Edge Function TypeScript compiler requires .js relative specifiers
+// in middleware-imported .ts modules (like src/content/agent-pages.ts). Scope
+// the fallback hook strictly to loading agent-pages.ts during CLI builds.
+async function loadAgentPages() {
+	const hooks = registerHooks({
+		resolve(specifier, context, nextResolve) {
+			try {
+				return nextResolve(specifier, context);
+			} catch (error) {
+				if (
+					error?.code === "ERR_MODULE_NOT_FOUND" &&
+					specifier.startsWith(".") &&
+					specifier.endsWith(".js")
+				) {
+					try {
+						return nextResolve(`${specifier.slice(0, -3)}.ts`, context);
+					} catch (fallbackError) {
+						if (fallbackError?.code === "ERR_MODULE_NOT_FOUND") throw error;
+						throw fallbackError;
+					}
+				}
+				throw error;
+			}
+		},
+	});
+	try {
+		return await import("../src/content/agent-pages.ts");
+	} finally {
+		hooks.deregister();
+	}
+}
 
 const TRAILING_SLASHES = /\/+$/u;
 const COMPLEX = "table, iframe, video, pre";
@@ -127,6 +156,7 @@ export function pageMarkdown(html) {
 }
 
 async function buildMarkdown(root, manifestPath) {
+	const { maintenanceMarkdown, withSiteSearch } = await loadAgentPages();
 	const { routes } = await import(pathToFileURL(manifestPath).href);
 	const pairs = [];
 	const recipes = new Map(
