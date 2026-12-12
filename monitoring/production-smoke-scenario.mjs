@@ -316,7 +316,7 @@ async function openRecipes({ page, verifyHttp }) {
 	await verifyHttp(page.url());
 }
 
-export async function verifyRelease({ verifyHttp, releaseSha }) {
+async function verifyRelease({ verifyHttp, releaseSha }) {
 	assert.match(releaseSha ?? "", FULL_SHA, "Smoke requires a full release SHA");
 	const response = await verifyHttp(`${productionUrl}/release.json`);
 	assert.equal(

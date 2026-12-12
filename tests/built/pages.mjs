@@ -16,9 +16,8 @@ const CATEGORIES = new URL(
 	"../../src/content/blog/categories/",
 	import.meta.url,
 );
-// Blog posts load their images from the legacy CloudFront host and embed
-// third-party frames; browser tests answer every off-origin request with
-// these stand-ins.
+// Blog posts can embed third-party frames; browser tests answer every
+// off-origin request with these stand-ins so tests never touch the network.
 const OFF_ORIGIN_IMAGE =
 	'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" />';
 const OFF_ORIGIN_DOCUMENT = "<!doctype html><title>stand-in</title>";
@@ -165,7 +164,15 @@ function createStaticRequestHandler(root, headers = {}) {
 			return;
 		}
 		// normalize() resolves "..", so the absolute path never leaves root.
-		const relative = normalize(decodeURIComponent(pathname));
+		let decodedPath;
+		try {
+			decodedPath = decodeURIComponent(pathname);
+		} catch {
+			response.writeHead(400, { ...headers, "Content-Type": "text/plain" });
+			response.end("bad request");
+			return;
+		}
+		const relative = normalize(decodedPath);
 		const file = join(
 			root,
 			relative.endsWith("/") ? `${relative}index.html` : relative,
@@ -210,17 +217,34 @@ export async function serveStatic(root, headers = {}) {
 
 // Collects console errors and uncaught page errors. Warnings can be included
 // when a scenario also requires a warning-free console. Errors are always collected.
-export function collectErrors(page, { warnings = false } = {}) {
+export function collectErrors(
+	page,
+	{ warnings = false, ignoreBlockedSw = false } = {},
+) {
 	const errors = [];
 	page.on("console", (message) => {
+		const text = message.text();
+		if (
+			ignoreBlockedSw &&
+			text.includes("Service Worker registration blocked by Playwright")
+		) {
+			return;
+		}
 		if (
 			message.type() === "error" ||
 			(warnings && message.type() === "warning")
 		)
-			errors.push(message.text());
+			errors.push(text);
 	});
 	page.on("pageerror", (error) => errors.push(String(error)));
 	return errors;
+}
+
+// Waits until every Astro island on the page has finished hydrating.
+export async function waitForHydration(page) {
+	await page.waitForFunction(
+		() => !document.querySelector("astro-island[ssr]"),
+	);
 }
 
 // Fulfills every request a Playwright `context` makes outside `origin` with a

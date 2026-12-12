@@ -317,8 +317,7 @@
 				"build/csp.mjs",
 				"build/markdown-build.mjs",
 				"monitoring/**",
-				"tests/built/**",
-				"src/components/recipes/flow-equipment.test.mjs",
+				"tests/**",
 				"src/components/recipes/recipe-data.server.mjs",
 				"src/components/recipes/recipe-browse.mjs"
 			],

@@ -56,8 +56,11 @@ const SAVED = "Opened recipes can be saved for offline use.";
 const OFFLINE = "You are offline.";
 
 let fixture;
+/** @type {{ origin: string; close: () => Promise<void> }} */
 let site;
+/** @type {import("playwright").Browser} */
 let browser;
+/** @type {Record<"A" | "B" | "broken" | "maintenance", { cache: string; directory: string; urls: string[] }>} */
 const snapshots = {};
 let served;
 

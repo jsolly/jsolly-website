@@ -6,7 +6,7 @@ import { globby } from "globby";
 import { parse } from "parse5";
 import { beforeAll, it } from "vitest";
 import { parseDirectives, readHeaderPolicy } from "../build/csp.mjs";
-import { VERCEL_TOOLBAR_SOURCES } from "../src/lib/csp-policy.js";
+import { VERCEL_TOOLBAR_SOURCES } from "../src/lib/csp-policy.ts";
 import { NOTEBOOK_RENDERS, readBuiltPages } from "./built/pages.mjs";
 
 const WHITESPACE = /\s+/u;

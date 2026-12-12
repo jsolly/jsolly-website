@@ -7,7 +7,6 @@ import {
 	smoke,
 	verifyClientErrorForwarding,
 	verifyRecipeWorker,
-	verifyRelease,
 } from "../monitoring/production-smoke-scenario.mjs";
 
 const scenario = {
@@ -15,7 +14,6 @@ const scenario = {
 	serviceWorker,
 	smoke,
 	verifyRecipeWorker,
-	verifyRelease,
 };
 
 it("the intended production release passes public navigation, content and recipe worker acceptance", async () => {

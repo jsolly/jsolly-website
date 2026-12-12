@@ -714,7 +714,7 @@ which adds `Content-Type: application/javascript` and `Cache-Control: no-cache`.
 
 The kill-switch files are never removed while the old host is served: a browser
 that has not yet made its update check would otherwise keep serving the old
-cached recipe pages. `tests/built/blogthedata-killswitch.test.mjs` proves both
+cached recipe pages. `tests/built/blogthedata-killswitch.test.ts` proves both
 retirements in Chromium across two origins. Visitors who had the old app
 installed install the new one from `/recipes/`.
 

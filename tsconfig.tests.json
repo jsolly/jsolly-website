@@ -1,19 +1,17 @@
 {
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
-		"module": "NodeNext",
-		"moduleResolution": "NodeNext",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
 		"target": "ES2024",
 		"allowJs": true,
 		"checkJs": false,
 		"types": ["node"],
-		"lib": ["ES2024", "DOM", "DOM.Iterable"],
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
 		"allowImportingTsExtensions": true,
+		"noPropertyAccessFromIndexSignature": false,
 		"noEmit": true
 	},
-	"include": [
-		"monitoring/*.ts",
-		"src/components/recipes/recipe-domain.test.ts"
-	],
+	"include": ["monitoring/*.ts", "tests/**/*.ts"],
 	"exclude": ["**/node_modules/**", "dist/**", ".astro"]
 }
