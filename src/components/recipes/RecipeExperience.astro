@@ -1,20 +1,19 @@
 ---
-import { join } from "node:path";
-import { render } from "svelte/server";
 import { readBuildEnv } from "../../lib/build-env.js";
 import { gitHead, releaseSha } from "../../lib/build-release.js";
 import noScriptStyles from "../../styles/recipes/recipes-no-script.css?url";
 import RecipeCard from "./RecipeCard.svelte";
 import RecipeLibrary from "./RecipeLibrary.svelte";
 import { parseBrowseParams } from "./recipe-browse.js";
-import { BROWSE_FRAGMENTS_DIR } from "./recipe-browse-fragments.js";
-import { type RenderCard, renderBrowseFragments, writeBrowseFragments } from "./recipe-browse-fragments.server.js";
+import { renderBrowseFragments, renderSvelteCard, writeBrowseFragments } from "./recipe-browse-fragments.server.js";
 import { browseLibraryPath } from "./recipe-browse-library.js";
 import { loadRecipeLibrary } from "./recipe-data.server.js";
 import { createBrowsePage } from "./recipe-summary.js";
 
-interface Props { collection?: "meal" | "smoothie"; saved?: boolean; }
-const { collection = "meal", saved = false } = Astro.props;
+// Only a collection's own page (RecipeCollectionPage) writes that
+// collection's card fragments, so each build renders them once.
+interface Props { collection?: "meal" | "smoothie"; saved?: boolean; writesFragments?: boolean; }
+const { collection = "meal", saved = false, writesFragments = false } = Astro.props;
 const projectRoot = process.cwd();
 const release = releaseSha(process.env, gitHead(projectRoot));
 const { maintenance, assetPin: deployment } = readBuildEnv(process.env);
@@ -26,9 +25,7 @@ const firstPage = createBrowsePage(saved ? [] : recipes, collection, state, rele
 const filterChoices = saved ? createBrowsePage(recipes, collection, state, release).filterChoices : firstPage.filterChoices;
 const initial = { ...firstPage, filterChoices, summaryURL };
 const recipeIndex = recipes.map(({id,type,familyOptions}) => ({ id, type, familyOptions: familyOptions.map(({id: sideId}: {id: string}) => ({id: sideId})) }));
-// Server fragments carry no reader settings and no print action.
-const renderCard: RenderCard = (props) => render(RecipeCard, { props: { ...props, settings: undefined, onPrint: undefined } }).body;
-if (import.meta.env.PROD && !maintenance && !saved) await writeBrowseFragments(join(projectRoot, BROWSE_FRAGMENTS_DIR), collection, renderBrowseFragments(renderCard, recipes, collection, release));
+if (import.meta.env.PROD && !maintenance && writesFragments) await writeBrowseFragments(projectRoot, collection, renderBrowseFragments(renderSvelteCard(RecipeCard), recipes, collection, release));
 ---
 <noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>
 <div class="recipe-experience"><RecipeLibrary initialCollection={collection} pathname={Astro.url.pathname} {initial} {recipeIndex} {saved} client:load /></div>

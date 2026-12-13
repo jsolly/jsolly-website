@@ -73,23 +73,26 @@ function parseRelease(text: string): ReleaseId {
 }
 
 /**
- * Loads each release's download once, sharing the pending load between
- * concurrent requests; a failed load is forgotten so the next request retries.
+ * Loads the current release's download once, sharing the pending load between
+ * concurrent requests. It keeps only the latest release, so a new release
+ * replaces the old one's download, and forgets a failed load so the next
+ * request retries it.
  */
 function releaseCache<Artifact>(
 	read: (path: string) => Promise<string>,
 	download: ReleaseDownload<Artifact>,
 ): (release: ReleaseId) => Promise<Artifact> {
-	const loads = new Map<ReleaseId, Promise<Artifact>>();
+	let latest: { release: ReleaseId; load: Promise<Artifact> } | undefined;
 	return (release) => {
-		const cached = loads.get(release);
-		if (cached !== undefined) return cached;
+		if (latest?.release === release) return latest.load;
 		const load = read(download.path(release)).then((text) =>
 			download.parse(parseJson(text), release),
 		);
-		loads.set(release, load);
+		const entry = { release, load };
+		latest = entry;
+		// Eviction only: callers still receive `load` and see its rejection.
 		load.catch(() => {
-			if (loads.get(release) === load) loads.delete(release);
+			if (latest === entry) latest = undefined;
 		});
 		return load;
 	};
@@ -175,6 +178,9 @@ export function createBrowseHandler({
 				status,
 				headers: { ...HEADERS, ...extra },
 			});
+		// Refusals in one order, so a request with several faults always
+		// gets the same answer: unknown page 404, then method 405, then query
+		// length 414, then Accept 406.
 		if (!isBrowsePagePath(path))
 			return respond("Unknown recipe collection.", 404);
 		if (request.method !== "GET" && request.method !== "HEAD")

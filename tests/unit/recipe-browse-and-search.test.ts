@@ -63,13 +63,11 @@ import {
 } from "../../src/components/recipes/recipe-browse-library.server.ts";
 import {
 	browseLibraryDownload,
-	browseLibraryPath,
 	parseBrowseLibrary,
 } from "../../src/components/recipes/recipe-browse-library.ts";
 import {
 	browseLibraryState,
 	browseSearchDownload,
-	browseSearchPath,
 	parseBrowseSearch,
 } from "../../src/components/recipes/recipe-browse-search.ts";
 import {
@@ -217,6 +215,12 @@ function releaseId(id: string): ReleaseId {
 
 const release = releaseId("1".repeat(40));
 const OTHER_RELEASE = releaseId("2".repeat(40));
+
+// The release downloads' documented site paths (the header comments of
+// recipe-browse-library.ts and recipe-browse-search.ts), written out here
+// rather than derived from the production path helpers.
+const SUMMARIES = `/recipes/data/summaries/library-${release}.json`;
+const SEARCHES = `/recipes/data/search/index-${release}.json`;
 
 /** A validator for assert.throws/rejects that accepts only this download failure. */
 const failsWith =
@@ -1188,6 +1192,8 @@ describe("summary library, search artifact, bundle budget, and native browse API
 
 	/** The meals page the fixture deployment built. */
 	const MEALS_PAGE = `<html><head><meta name="robots" content="index, follow"></head><body><astro-island><section class="meal-library"><div class="library-controls"><nav class="collection-options"></nav></div><noscript><form id="recipe-browse-form" action="/recipes/meals/"><input name="q"><input name="seed"></form></noscript><div id="meal-results"><div class="recipe-grid">${MEALS.slice(0, 6).map(cardHtml).join("")}</div><p class="no-results"></p></div></section></astro-island></body></html>`;
+	// The documented user-facing copy of a failed render (docs/recipes.md),
+	// written out rather than imported so a wording change must update both.
 	const UNAVAILABLE =
 		"Recipe browsing is temporarily unavailable. Reload the collection to try again.";
 	const mealCards = Object.fromEntries(
@@ -1241,24 +1247,22 @@ describe("summary library, search artifact, bundle budget, and native browse API
 
 		directory = await mkdtemp(join(tmpdir(), "recipe-browse-"));
 		dist = join(directory, "dist");
-		fragmentRoot = join(directory, "fragments");
+		// The build writes fragments into .recipe-browse/ beside dist/ (docs/recipes.md).
+		fragmentRoot = join(directory, ".recipe-browse");
 		deployment = fileDeployment({ dist, fragments: fragmentRoot });
 		await mkdir(join(dist, "recipes/meals"), { recursive: true });
 		await mkdir(join(dist, "recipes/data/summaries"), { recursive: true });
 		await mkdir(join(dist, "recipes/data/search"), { recursive: true });
 		await writeFile(
-			join(dist, browseLibraryPath(release)),
+			join(dist, SUMMARIES),
 			JSON.stringify(buildBrowseLibrary(recipes, release)),
 		);
-		await writeFile(
-			join(dist, browseSearchPath(release)),
-			JSON.stringify(searchArtifact),
-		);
+		await writeFile(join(dist, SEARCHES), JSON.stringify(searchArtifact));
 		await writeFile(
 			join(dist, "release.json"),
 			JSON.stringify({ sha: release }),
 		);
-		await writeBrowseFragments(fragmentRoot, "meal", mealFragments);
+		await writeBrowseFragments(directory, "meal", mealFragments);
 		await writeFile(join(dist, "recipes/meals/index.html"), MEALS_PAGE);
 	});
 
@@ -1364,15 +1368,11 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			fetch: (url) => {
 				requested.push(url);
 				return Promise.resolve(
-					Response.json(
-						url.startsWith(browseSearchPath(release))
-							? searchArtifact
-							: library,
-					),
+					Response.json(url.startsWith(SEARCHES) ? searchArtifact : library),
 				);
 			},
 		};
-		const pinned = `${browseLibraryPath(release)}?dpl=dpl_summaryTest`;
+		const pinned = `${SUMMARIES}?dpl=dpl_summaryTest`;
 		const downloadLibrary = createBrowseDownloader(
 			ports,
 			browseLibraryDownload,
@@ -1396,11 +1396,11 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		]);
 		assert.equal(search, sameSearch);
 		assert.equal(search.release, release);
-		assert.deepEqual(requested, [pinned, browseSearchPath(release)]);
+		assert.deepEqual(requested, [pinned, SEARCHES]);
 
 		const other = createBrowseDownloader(ports, browseLibraryDownload);
 		assert.notEqual(await other(release, pinned), first);
-		assert.deepEqual(requested, [pinned, browseSearchPath(release), pinned]);
+		assert.deepEqual(requested, [pinned, SEARCHES, pinned]);
 		assert.equal(armed.size, 0);
 	});
 
@@ -1573,8 +1573,8 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		await Promise.all(
 			[
 				"https://other.test/library.json",
-				browseLibraryPath(OTHER_RELEASE),
-				`${browseLibraryPath(release)}?dpl=dpl_pin&next=1`,
+				`/recipes/data/summaries/library-${OTHER_RELEASE}.json`,
+				`${SUMMARIES}?dpl=dpl_pin&next=1`,
 			].map((url) =>
 				assert.rejects(download(release, url), /Not a download URL/u),
 			),
@@ -1648,6 +1648,31 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			assert.equal(response.headers.get("cache-control"), "no-store");
 			assert.equal(response.headers.get("x-robots-tag"), "noindex, follow");
 			assert.equal(response.headers.get("vary"), "Accept");
+		}
+	});
+
+	it("answers a request with several faults by its first in order: page, then method, then length, then Accept", async () => {
+		const handler = browse();
+		const longQuery = `q=${"a".repeat(8192)}`;
+		const faulty = (path: string, method: string, query: string) =>
+			new Request(
+				`https://example.test/api/recipe-browse/?path=${path}&${query}`,
+				{ method, headers: { accept: "application/json" } },
+			);
+		const cases: ReadonlyArray<readonly [Request, number]> = [
+			[faulty("/recipes/nowhere/", "POST", longQuery), 404],
+			[faulty("/recipes/meals/", "POST", longQuery), 405],
+			[faulty("/recipes/meals/", "GET", longQuery), 414],
+			[faulty("/recipes/meals/", "GET", ""), 406],
+		];
+		for (const [request, status] of cases) {
+			// biome-ignore lint/performance/noAwaitInLoops: one request at a time keeps each answer attributable.
+			const response = await handler(request);
+			assert.equal(
+				response.status,
+				status,
+				`${request.method} ${request.url.length}`,
+			);
 		}
 	});
 
@@ -1829,9 +1854,7 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		assert.equal(first.status, 200);
 		assert.equal(second.status, 200);
 		assert.equal((await handler(browseRequest("q=fish"))).status, 200);
-		const summaries = browseLibraryPath(release);
-		const searches = browseSearchPath(release);
-		assert.deepEqual(reads, [summaries, summaries, searches]);
+		assert.deepEqual(reads, [SUMMARIES, SUMMARIES, SEARCHES]);
 
 		// A second handler for the same deployment keeps its own downloads.
 		reads.length = 0;
@@ -1839,7 +1862,38 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			(await browse({ deployment: counted })(browseRequest())).status,
 			200,
 		);
-		assert.deepEqual(reads, [summaries]);
+		assert.deepEqual(reads, [SUMMARIES]);
+	});
+
+	it("keeps only the current release's download, reading an earlier release again once a newer one replaced it", async () => {
+		const otherSummaries = `/recipes/data/summaries/library-${OTHER_RELEASE}.json`;
+		const reads: string[] = [];
+		let current = release;
+		const redeployed: BrowseDeployment = {
+			...deployment,
+			readRelease: () => Promise.resolve(JSON.stringify({ sha: current })),
+			readDownload: (path) => {
+				reads.push(path);
+				return path === otherSummaries
+					? Promise.resolve(
+							JSON.stringify(buildBrowseLibrary(recipes, OTHER_RELEASE)),
+						)
+					: deployment.readDownload(path);
+			},
+			readFragments: (collection) =>
+				current === release
+					? deployment.readFragments(collection)
+					: Promise.resolve(
+							JSON.stringify({ ...mealFragments, release: OTHER_RELEASE }),
+						),
+		};
+		const handler = browse({ deployment: redeployed });
+		for (const next of [release, release, OTHER_RELEASE, release]) {
+			current = next;
+			// biome-ignore lint/performance/noAwaitInLoops: each request sees the release deployed before it.
+			assert.equal((await handler(browseRequest())).status, 200, next);
+		}
+		assert.deepEqual(reads, [SUMMARIES, otherSummaries, SUMMARIES]);
 	});
 
 	it("filters to zero matches while keeping every filter choice, and pages the whole collection natively", async () => {
