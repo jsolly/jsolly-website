@@ -34,6 +34,8 @@ import {
 } from "./cutover/verify.ts";
 
 const REQUEST_TIMEOUT_MS = 30_000;
+// The longest body a check reads: every served file is a few KiB at most.
+const MAX_BODY_BYTES = 1 << 20;
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const USAGE = `usage: node monitoring/verify-blogthedata-cutover.ts
   --production [--sample]
@@ -195,7 +197,7 @@ export async function main(
 			destinationOrigin: JSOLLY_ORIGIN,
 			request,
 			startedAt: clock.now(),
-			warn: (line) => log.error(line),
+			onRetry: ({ url, code }) => log.error(`⚠ retrying ${url} after ${code}`),
 		});
 		return report(results, log);
 	} catch (error) {
@@ -218,6 +220,7 @@ if (import.meta.main) {
 			request: fetchTransport({
 				fetch,
 				deadline: () => AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+				maxBodyBytes: MAX_BODY_BYTES,
 			}),
 			clock: { now: () => Date.now() },
 			// Only committed paths reach readFile: the two data files, jsolly.com's

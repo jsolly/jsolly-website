@@ -13,6 +13,7 @@ import {
 import {
 	type CutoverRequest,
 	type CutoverResponse,
+	OversizedBody,
 	RequestFailure,
 } from "./transport.ts";
 
@@ -41,11 +42,55 @@ export interface VerifyOptions {
 	 * from this one instant, so a run judges every host's security.txt alike.
 	 */
 	readonly startedAt: number;
-	/** Where a retried request is noted. */
-	readonly warn: (line: string) => void;
+	/** Told of each request retried after it got no response. */
+	readonly onRetry: (retry: Retry) => void;
+}
+
+/** A request that got no response and is asked once more: its URL and why. */
+interface Retry {
+	readonly url: string;
+	readonly code: string;
 }
 
 type Answer = CutoverResponse | { readonly failure: string };
+
+type Ask = (url: string, readBody: boolean) => Promise<Answer>;
+
+// `request` with one retry for a request that got no response: the response,
+// or the failure that ends its check. Any other rejection is a bug and
+// propagates.
+function retryingOnce({
+	request,
+	onRetry,
+}: {
+	readonly request: CutoverRequest;
+	readonly onRetry: (retry: Retry) => void;
+}): Ask {
+	async function attempt(
+		url: string,
+		readBody: boolean,
+	): Promise<Answer | RequestFailure> {
+		try {
+			return await request(url, { readBody });
+		} catch (error) {
+			if (error instanceof RequestFailure) return error;
+			if (error instanceof OversizedBody) {
+				return { failure: `body over ${error.limit} bytes` };
+			}
+			throw error;
+		}
+	}
+
+	return async (url, readBody) => {
+		const first = await attempt(url, readBody);
+		if (!(first instanceof RequestFailure)) return first;
+		onRetry({ url, code: first.code });
+		const second = await attempt(url, readBody);
+		return second instanceof RequestFailure
+			? { failure: `request failed: ${second.code}` }
+			: second;
+	};
+}
 
 const encodePath = (path: string): string =>
 	path.split("/").map(encodeURIComponent).join("/");
@@ -87,9 +132,9 @@ function check(
 }
 
 /**
- * Every check's outcome, in plan order. A request that gets no response twice
- * is its check's failure; a request that rejects with anything other than a
- * `RequestFailure` is a bug, and the run rejects with it.
+ * Every check's outcome, in plan order. A request that gets no response twice,
+ * or answers with a body too long to read, is its check's failure; a request
+ * that rejects with anything else is a bug, and the run rejects with it.
  */
 export function verifyCutover({
 	plan,
@@ -97,31 +142,9 @@ export function verifyCutover({
 	destinationOrigin,
 	request,
 	startedAt,
-	warn,
+	onRetry,
 }: VerifyOptions): Promise<CheckResult[]> {
-	// One attempt: the response, or the failure when none arrived. Any other
-	// rejection is a bug and propagates.
-	async function attempt(
-		url: string,
-		readBody: boolean,
-	): Promise<CutoverResponse | RequestFailure> {
-		try {
-			return await request(url, { readBody });
-		} catch (error) {
-			if (error instanceof RequestFailure) return error;
-			throw error;
-		}
-	}
-
-	async function ask(url: string, readBody: boolean): Promise<Answer> {
-		const first = await attempt(url, readBody);
-		if (!(first instanceof RequestFailure)) return first;
-		warn(`⚠ retrying ${url} after ${first.code}`);
-		const second = await attempt(url, readBody);
-		return second instanceof RequestFailure
-			? { failure: `request failed: ${second.code}` }
-			: second;
-	}
+	const ask = retryingOnce({ request, onRetry });
 
 	const probe =
 		(group: Group, url: string, expectation: Expectation) =>

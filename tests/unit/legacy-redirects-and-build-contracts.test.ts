@@ -35,6 +35,7 @@ import {
 	type CutoverRequest,
 	type CutoverResponse,
 	fetchTransport,
+	OversizedBody,
 	RequestFailure,
 } from "../../monitoring/cutover/transport.ts";
 import { main as verifyCutover } from "../../monitoring/verify-blogthedata-cutover.ts";
@@ -918,13 +919,18 @@ describe("Legacy blogthedata cutover verifier", () => {
 	// every URL asked of them in order. `overrides` replace the answer for one
 	// URL (origin and path). `dropped` lists, for one full URL, the codes its
 	// next requests get no response with, in order; the deployment drains its
-	// own copy of each list.
+	// own copy of each list. Each full URL in `oversized` answers with a body
+	// over OVERSIZED_LIMIT bytes.
+	const OVERSIZED_LIMIT = 4096;
+
 	function deployment({
 		overrides = new Map(),
 		dropped = new Map(),
+		oversized = new Set(),
 	}: {
 		readonly overrides?: ReadonlyMap<string, Served>;
 		readonly dropped?: ReadonlyMap<string, readonly string[]>;
+		readonly oversized?: ReadonlySet<string>;
 	} = {}): { readonly request: CutoverRequest; readonly requested: string[] } {
 		const requested: string[] = [];
 		const pending = new Map(
@@ -935,6 +941,9 @@ describe("Legacy blogthedata cutover verifier", () => {
 			const code = pending.get(raw)?.shift();
 			if (code !== undefined) {
 				return Promise.reject(new RequestFailure(raw, { code }));
+			}
+			if (oversized.has(raw)) {
+				return Promise.reject(new OversizedBody(raw, OVERSIZED_LIMIT));
 			}
 			const url = new URL(raw);
 			const served =
@@ -1422,6 +1431,29 @@ describe("Legacy blogthedata cutover verifier", () => {
 		assert.equal(code, 1);
 	});
 
+	it("reports a body too long to read as its check's failure, without a retry", async () => {
+		const url = "https://legacy.test/robots.txt";
+		const { request, requested } = deployment({ oversized: new Set([url]) });
+		const { code, err, report } = await verify(
+			["--base-url", "https://legacy.test"],
+			{ request },
+		);
+		assert.deepEqual(err, []);
+		assert.deepEqual(
+			requested.filter((asked) => asked === url),
+			[url],
+		);
+		assert.deepEqual(
+			report,
+			expectedReport(
+				baseUrlSummary("https://legacy.test"),
+				knownChecks("https://legacy.test"),
+				[["served 200", url, `body over ${OVERSIZED_LIMIT} bytes`]],
+			),
+		);
+		assert.equal(code, 1);
+	});
+
 	it("rejects with a request's bug rather than reporting it as a failed check", async () => {
 		const bug = new TypeError("response.headers is undefined");
 		await assert.rejects(
@@ -1446,6 +1478,7 @@ describe("Legacy blogthedata cutover verifier", () => {
 
 describe("Cutover fetch transport", () => {
 	const url = "https://legacy.test/robots.txt";
+	const maxBodyBytes = 64;
 
 	// A fetch that answers through `respond` and records each call's URL and
 	// options.
@@ -1522,7 +1555,11 @@ describe("Cutover fetch transport", () => {
 				}),
 			),
 		);
-		const answer = await fetchTransport({ fetch, deadline: open })(url, {
+		const answer = await fetchTransport({
+			fetch,
+			deadline: open,
+			maxBodyBytes,
+		})(url, {
 			readBody: false,
 		});
 		assert.deepEqual(answer, {
@@ -1555,7 +1592,11 @@ describe("Cutover fetch transport", () => {
 				),
 			),
 		);
-		const answer = await fetchTransport({ fetch, deadline: open })(url, {
+		const answer = await fetchTransport({
+			fetch,
+			deadline: open,
+			maxBodyBytes,
+		})(url, {
 			readBody: false,
 		});
 		events.push("answered");
@@ -1572,12 +1613,57 @@ describe("Cutover fetch transport", () => {
 				}),
 			),
 		);
-		const answer = await fetchTransport({ fetch, deadline: open })(url, {
+		const answer = await fetchTransport({
+			fetch,
+			deadline: open,
+			maxBodyBytes,
+		})(url, {
 			readBody: true,
 		});
 		assert.equal(answer.status, 200);
 		assert.equal(answer.contentType, "text/plain; charset=utf-8");
 		assert.deepEqual(answer.body, new TextEncoder().encode("User-agent: *\n"));
+	});
+
+	it("reads a body of up to maxBodyBytes, and stops and cancels a longer one with OversizedBody", async () => {
+		const exact = new Uint8Array(maxBodyBytes).fill(0x41);
+		const { fetch: exactFetch } = fakeFetch(() =>
+			Promise.resolve(new Response(exact)),
+		);
+		const answer = await fetchTransport({
+			fetch: exactFetch,
+			deadline: open,
+			maxBodyBytes,
+		})(url, { readBody: true });
+		assert.deepEqual(answer.body, exact);
+
+		// A body that never ends: only the limit stops the read.
+		let cancelled = false;
+		const { fetch: endlessFetch } = fakeFetch(() =>
+			Promise.resolve(
+				new Response(
+					new ReadableStream({
+						pull(controller) {
+							controller.enqueue(new Uint8Array(16).fill(0x41));
+						},
+						cancel() {
+							cancelled = true;
+						},
+					}),
+				),
+			),
+		);
+		await assert.rejects(
+			fetchTransport({ fetch: endlessFetch, deadline: open, maxBodyBytes })(
+				url,
+				{ readBody: true },
+			),
+			(error) =>
+				error instanceof OversizedBody &&
+				error.url === url &&
+				error.limit === maxBodyBytes,
+		);
+		assert.equal(cancelled, true);
 	});
 
 	it("reports a deadline that passed before the request, before the response, or while its body is read, as a timeout caused by the deadline", async () => {
@@ -1601,6 +1687,7 @@ describe("Cutover fetch transport", () => {
 					const pending = fetchTransport({
 						fetch,
 						deadline: () => deadline.signal,
+						maxBodyBytes,
 					})(url, { readBody: when === "mid-body" });
 					deadline.abort(reason);
 					return assert.rejects(
@@ -1633,7 +1720,9 @@ describe("Cutover fetch transport", () => {
 						: Promise.reject(failure),
 				);
 				return assert.rejects(
-					fetchTransport({ fetch, deadline: open })(url, { readBody: midBody }),
+					fetchTransport({ fetch, deadline: open, maxBodyBytes })(url, {
+						readBody: midBody,
+					}),
 					(error) =>
 						error instanceof RequestFailure &&
 						error.url === url &&
@@ -1645,7 +1734,7 @@ describe("Cutover fetch transport", () => {
 		);
 	});
 
-	it("lets a rejection that names no failed connection propagate unchanged, even after the deadline passed", async () => {
+	it("lets a rejection that names no failed connection's code propagate unchanged, even after the deadline passed", async () => {
 		// fetch refuses a request it cannot send with a TypeError that, unlike a
 		// failed connection, names no system error.
 		const refused = new TypeError(
@@ -1654,9 +1743,22 @@ describe("Cutover fetch transport", () => {
 		const unusable = new TypeError("Body is unusable", {
 			cause: new Error("already read"),
 		});
+		// undici refuses an invalid argument with a coded error that is no
+		// failed connection.
+		const codedRefusal = new TypeError("fetch failed", {
+			cause: Object.assign(new Error("invalid method"), {
+				code: "UND_ERR_INVALID_ARG",
+			}),
+		});
 		const bug = new RangeError("a bug in the request path");
 		const cases = [
 			{ name: "refused request", error: refused, midBody: false, late: false },
+			{
+				name: "refused request with a coded cause",
+				error: codedRefusal,
+				midBody: false,
+				late: false,
+			},
 			{
 				name: "uncoded body failure",
 				error: unusable,
@@ -1681,7 +1783,11 @@ describe("Cutover fetch transport", () => {
 						: Promise.reject(error);
 				});
 				return assert.rejects(
-					fetchTransport({ fetch, deadline: () => deadline.signal })(url, {
+					fetchTransport({
+						fetch,
+						deadline: () => deadline.signal,
+						maxBodyBytes,
+					})(url, {
 						readBody: midBody,
 					}),
 					(rejection) => rejection === error,
@@ -1696,7 +1802,7 @@ describe("Cutover fetch transport", () => {
 			Promise.reject(new Error("a request was sent")),
 		);
 		await assert.rejects(
-			fetchTransport({ fetch, deadline: open })("not a url", {
+			fetchTransport({ fetch, deadline: open, maxBodyBytes })("not a url", {
 				readBody: false,
 			}),
 			{ name: "TypeError", code: "ERR_INVALID_URL" },
@@ -1732,6 +1838,7 @@ describe("Cutover fetch transport", () => {
 		const transport = fetchTransport({
 			fetch,
 			deadline: () => new AbortController().signal,
+			maxBodyBytes,
 		});
 		try {
 			const redirect = await transport(`${origin}/redirect`, {
@@ -1760,7 +1867,11 @@ describe("Cutover fetch transport", () => {
 				code: "ECONNRESET",
 			});
 
-			const hung = fetchTransport({ fetch, deadline: () => deadline.signal });
+			const hung = fetchTransport({
+				fetch,
+				deadline: () => deadline.signal,
+				maxBodyBytes,
+			});
 			await assert.rejects(hung(`${origin}/hang`, { readBody: false }), {
 				name: "RequestFailure",
 				url: `${origin}/hang`,
