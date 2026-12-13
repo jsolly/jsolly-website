@@ -1,34 +1,31 @@
+// Runs the production scenario through the production smoke runner against
+// dist/ deployed the way Vercel deploys it (tests/support/vercel-site.ts:
+// vercel.ts's routes, the real middleware.ts default export behind its
+// matcher, then the static files), in a Chromium that resolves nothing but
+// this machine. Both of the runner's contexts run: the scenario with service
+// workers blocked, then the recipe worker's install, control, saving and
+// offline reopening.
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type {
-	Browser,
-	BrowserContext,
-	BrowserContextOptions,
-} from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import middleware from "../../middleware.ts";
-import { runSmoke } from "../../monitoring/production-smoke.mjs";
+import { z } from "zod";
+import middleware, { config } from "../../middleware.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
-	productionUrl,
-	smoke,
-} from "../../monitoring/production-smoke-scenario.mjs";
-import { launchTestBrowser } from "../browser.mjs";
-import { withQuarantinedCwd } from "../support/quarantine.ts";
-import { rootVercelRoutes, routePath } from "../support/vercel-routes.ts";
-import { serveStatic, stubOffOrigin } from "./pages.mjs";
+	parseSmokeRequest,
+	runSmoke,
+} from "../../monitoring/production-smoke.ts";
+import { productionScenario } from "../../monitoring/production-smoke-scenario.ts";
+import { rootVercelRoutes } from "../support/vercel-routes.ts";
+import { serveVercelSite, type VercelSite } from "../support/vercel-site.ts";
 
-// Runs the production smoke scenario through monitoring/production-smoke.mjs
-// against dist/ + middleware + vercel.ts headers without reaching the network.
-// QUARANTINE(phase-2): `serviceWorker` and `verifyRecipeWorker` are omitted
-// here because built-site smoke verification of the second worker-enabled
-// context requires a shared Vercel/middleware local server seam in Phase 2.
-const POST_PATH = /^\/blog\/[^/]+\/$/u;
 const DIST = fileURLToPath(new URL("../../dist/", import.meta.url));
-const routes = rootVercelRoutes();
-const EXPECTED_STATIC_SMOKE_PATHS = new Set([
+const POST_PATH = /^\/blog\/[^/]+\/$/u;
+// Every page and file the scenario checks over HTTP, besides one blog post.
+const CHECKED_PATHS = new Set([
 	"/",
 	"/release.json",
 	"/about/",
@@ -38,227 +35,124 @@ const EXPECTED_STATIC_SMOKE_PATHS = new Set([
 	"/blog/atom.xml",
 	"/recipes/",
 ]);
+const ARTIFACTS = [
+	"receipt.json",
+	"page.png",
+	"trace.zip",
+	"service-worker.png",
+	"service-worker-trace.zip",
+];
+const releaseFile = z.object({ sha: z.string() });
 
-interface ServedSite {
-	origin: string;
-	close: () => Promise<void>;
-}
-
-interface SmokeObservation {
-	url: string;
-	status?: number;
-	source?: string;
-}
-
-const methods = new Set<string>();
-let site: ServedSite;
-let browser: Browser;
+let site: VercelSite;
 
 beforeAll(async () => {
-	site = await serveStatic(DIST);
-	browser = await launchTestBrowser();
+	site = await serveVercelSite({
+		root: DIST,
+		routes: rootVercelRoutes(),
+		middleware: { handler: middleware, matcher: config.matcher },
+	});
 });
 
 afterAll(async () => {
-	await browser.close();
 	await site.close();
 });
 
-function lowerCaseKeys(headers: object): Record<string, string> {
-	return Object.fromEntries(
-		Object.entries(headers)
-			.filter(
-				(entry): entry is [string, string] => typeof entry[1] === "string",
-			)
-			.map(([key, value]) => [key.toLowerCase(), value]),
-	);
-}
-
-async function vercel(
-	url: string,
-	{
-		method = "GET",
-		accept = "*/*",
-	}: { method?: string | undefined; accept?: string | undefined } = {},
-): Promise<Response> {
-	methods.add(method);
-	const { pathname } = new URL(url);
-	if (pathname === "/_vercel/speed-insights/script.js") {
-		return new Response("/* Vercel Speed Insights stand-in */", {
-			headers: { "content-type": "application/javascript" },
-		});
-	}
-	const { redirect, headers: configured } = routePath(routes, pathname);
-	if (redirect) {
-		throw new Error(`${pathname} redirects to ${redirect.location}`);
-	}
-	const routed = middleware(new Request(url, { method, headers: { accept } }));
-	const {
-		"x-middleware-next": passThrough,
-		"x-middleware-rewrite": rewrite,
-		...fromMiddleware
-	} = Object.fromEntries(routed.headers);
-	if (!passThrough && !rewrite) {
-		return new Response(await routed.arrayBuffer(), {
-			status: routed.status,
-			headers: { ...lowerCaseKeys(configured), ...fromMiddleware },
-		});
-	}
-	const destination = rewrite ? new URL(rewrite) : new URL(url);
-	if (destination.origin !== new URL(url).origin) {
-		throw new Error("middleware rewrites must stay same-origin");
-	}
-	const file = await fetch(
-		`${site.origin}${destination.pathname}${destination.search}`,
-		{ method, headers: { accept } },
-	);
-	return new Response(await file.arrayBuffer(), {
-		status: file.status,
-		headers: {
-			...Object.fromEntries(file.headers),
-			...lowerCaseKeys(configured),
-			...fromMiddleware,
-		},
-	});
-}
-
-async function fetcher(input: string | URL | Request): Promise<Response> {
-	const url =
-		typeof input === "string"
-			? input
-			: input instanceof URL
-				? input.href
-				: input.url;
-	const response = await vercel(url);
-	Object.defineProperty(response, "url", { value: url });
-	return response;
-}
-
-const request = {
-	async get(url: string, { headers }: { headers: { accept?: string } }) {
-		const response = await vercel(url, {
-			method: "GET",
-			accept: headers.accept ?? "*/*",
-		});
-		const body = await response.text();
-		return {
-			status: () => response.status,
-			headers: () => Object.fromEntries(response.headers),
-			text: () => Promise.resolve(body),
-		};
-	},
-};
-
-function createBrowserStub() {
-	const opened: BrowserContextOptions[] = [];
-	const contexts: BrowserContext[] = [];
-	return {
-		opened,
-		async newContext(options: BrowserContextOptions) {
-			opened.push(options);
-			const context = await browser.newContext(options);
-			contexts.push(context);
-			await stubOffOrigin(context, productionUrl);
-			await context.route(
-				(url) => url.origin === productionUrl,
-				async (route) => {
-					const browserRequest = route.request();
-					const { accept } = browserRequest.headers();
-					const response = await vercel(browserRequest.url(), {
-						method: browserRequest.method(),
-						accept,
-					});
-					await route.fulfill({
-						status: response.status,
-						headers: Object.fromEntries(response.headers),
-						body: Buffer.from(await response.arrayBuffer()),
-					});
-				},
-			);
-			return {
-				route: () => Promise.resolve(),
-				tracing: context.tracing,
-				newPage: () => context.newPage(),
-			};
-		},
-		async close() {
-			await Promise.all(contexts.map((context) => context.close()));
-			contexts.length = 0;
-		},
-	};
-}
-
-it("the production smoke passes on the built site under the runner's failure rules", {
-	timeout: 120_000,
+it("the production smoke passes on the built site in its worker-blocked and worker-enabled contexts", {
+	timeout: 180_000,
 }, async () => {
-	const workDir = await mkdtemp(join(tmpdir(), "production-smoke-built-"));
-	const browserStub = createBrowserStub();
+	const artifactsDir = await mkdtemp(join(tmpdir(), "production-smoke-built-"));
+	// The service worker scripts each browser context started, by context.
+	const workersByContext: string[][] = [];
 	try {
-		const releaseJson: { sha: string } = JSON.parse(
-			await readFile(
-				new URL("../../dist/release.json", import.meta.url),
-				"utf8",
-			),
+		const { sha } = releaseFile.parse(
+			JSON.parse(await readFile(join(DIST, "release.json"), "utf8")),
 		);
-		const releaseSha = releaseJson.sha;
-		const receipt = await withQuarantinedCwd(workDir, () =>
-			runSmoke({
-				scenario: {
-					productionUrl,
-					smoke: ({
-						page,
-						verifyHttp,
-					}: {
-						page: unknown;
-						verifyHttp: unknown;
-					}) => smoke({ page, verifyHttp, releaseSha, context: { request } }),
-				},
-				env: {
-					PRODUCTION_SMOKE_REQUEST_ID: "built-site",
-					PRODUCTION_SMOKE_RELEASE_SHA: releaseSha,
-				},
-				fetcher,
-				launch: () => Promise.resolve(browserStub),
-				readinessMs: 0,
+		const receipt = await runSmoke({
+			scenario: productionScenario(site.origin),
+			request: parseSmokeRequest({
+				PRODUCTION_SMOKE_REQUEST_ID: "built-site",
+				PRODUCTION_SMOKE_RELEASE_SHA: sha,
 			}),
-		);
+			artifactsDir,
+			deps: {
+				fetch,
+				launch: async () => {
+					const browser = await launchLoopbackBrowser();
+					browser.on("context", (context) => {
+						const workers: string[] = [];
+						workersByContext.push(workers);
+						context.on("serviceworker", (started) =>
+							workers.push(started.url()),
+						);
+					});
+					return browser;
+				},
+				clock: { now: () => Date.now() },
+				timers: {
+					after: (delayMs, callback) => {
+						const timer = setTimeout(callback, delayMs);
+						return () => clearTimeout(timer);
+					},
+				},
+				deadline: (ms) => AbortSignal.timeout(ms),
+			},
+		});
 		assert.deepEqual(receipt.errors, []);
 		assert.equal(receipt.success, true);
-		assert.deepEqual([...methods], ["GET"], "the smoke only reads");
-		assert.deepEqual(browserStub.opened, [{ serviceWorkers: "block" }]);
-
-		const checked: SmokeObservation[] = receipt.observations.filter(
-			({ source }: SmokeObservation) => !source,
-		);
-		const paths = checked.map(({ url }) => new URL(url).pathname);
-		const staticPaths = paths.filter((path) =>
-			EXPECTED_STATIC_SMOKE_PATHS.has(path),
-		);
-		const dynamicPaths = paths.filter(
-			(path) => !EXPECTED_STATIC_SMOKE_PATHS.has(path),
-		);
-
-		assert.equal(
-			dynamicPaths.length,
-			1,
-			`smoke reads one published blog post (got: ${dynamicPaths.join(", ")})`,
-		);
-		assert.match(
-			dynamicPaths[0] ?? "",
-			POST_PATH,
-			"dynamic smoke route is a blog post",
+		assert.deepEqual(
+			new Set(site.requests.map(({ method }) => method)),
+			new Set(["GET"]),
+			"the smoke only reads",
 		);
 		assert.deepEqual(
-			new Set(staticPaths),
-			EXPECTED_STATIC_SMOKE_PATHS,
+			workersByContext,
+			[[], [`${site.origin}/recipes/service-worker.js`]],
+			"the scenario's context runs no worker; the fresh context runs the recipe worker",
+		);
+
+		const checked = receipt.observations.flatMap((observation) =>
+			observation.source === "http" ? [observation] : [],
+		);
+		const paths = checked.map(({ url }) => new URL(url).pathname);
+		const posts = paths.filter((path) => !CHECKED_PATHS.has(path));
+		assert.equal(posts.length, 1, `one blog post (got: ${posts.join(", ")})`);
+		assert.match(posts[0] ?? "", POST_PATH);
+		assert.deepEqual(
+			new Set(paths.filter((path) => CHECKED_PATHS.has(path))),
+			CHECKED_PATHS,
 			"smoke verifies every expected site route",
 		);
 		assert.ok(
 			checked.every(({ status }) => status === 200),
 			"every check answers 200",
 		);
+
+		assert.partialDeepStrictEqual(
+			receipt.observations.filter(({ source }) => source === "service-worker"),
+			[
+				{
+					url: `${site.origin}/recipes/`,
+					scope: `${site.origin}/recipes/`,
+					script: `${site.origin}/recipes/service-worker.js`,
+					state: "activated",
+					controlled: true,
+					savedCount: 1,
+					reopenedOffline: true,
+				},
+			],
+			"the worker activates, controls, saves the opened recipe and reopens it offline",
+		);
+
+		assert.deepEqual(
+			JSON.parse(await readFile(join(artifactsDir, "receipt.json"), "utf8")),
+			receipt,
+			"receipt.json is the returned receipt",
+		);
+		await Promise.all(
+			ARTIFACTS.map((file) => access(join(artifactsDir, file))),
+		);
 	} finally {
-		await browserStub.close();
-		await rm(workDir, { recursive: true, force: true });
+		await rm(artifactsDir, { recursive: true, force: true });
 	}
 });

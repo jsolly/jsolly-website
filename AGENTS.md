@@ -32,8 +32,8 @@ Besides `config/` (AWS/security manifests) and `api/` (Vercel functions), reposi
 
 - `build/`: the custom build steps (static-asset pinning, Markdown siblings, the recipe service worker), plus the site-file and blogthedata redirect parsers that tests and `monitoring/` reuse. `astro build` itself and the closing CSP suite run elsewhere.
 - `scripts/`: pinned CI scanner helpers (`check-actions.sh`, `check-semgrep.mjs`, `check-osv.sh`).
-- `monitoring/`: the production smoke, accessibility audits, and blogthedata redirect verifier.
-- `tests/`: every suite outside `src/`, its fixtures, and the offline Chromium launcher `tests/browser.mjs` (see [Tests](#tests)).
+- `monitoring/`: the production smoke, accessibility audits, blogthedata redirect verifier, and the loopback-only Chromium launcher `monitoring/loopback-browser.ts` that the audits and browser suites share.
+- `tests/`: every suite outside `src/` and its fixtures (see [Tests](#tests)).
 - `src/components/recipes/tools/`: the recipe command-line tools (see [Recipes](#recipes)).
 
 ## Frontend stack
@@ -91,9 +91,9 @@ npm run check:a11y:sample   # the PR CI axe sample: one page per template (monit
 
 ## Tests
 
-Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.ts`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.mjs`).
+Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.ts`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.ts`).
 
-- Built tests read `dist/` through `tests/built/pages.mjs` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Local browser launches use `tests/browser.mjs`, which blocks external DNS via Chromium `--host-resolver-rules`.
+- Built tests read `dist/` through `tests/built/pages.mjs` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Its static server and the built-site smoke both serve through `tests/support/vercel-site.ts`, a local Vercel deployment of a built directory: compiled `vercel.ts` routes, then a Routing Middleware behind its matcher, then functions and static files. Local browser launches use `monitoring/loopback-browser.ts`, which blocks external DNS via Chromium `--host-resolver-rules`.
 - A built test that needs its own build uses a `tests/built/temp-copy.mjs` copy of the working tree, never the real tree.
 - Browser tests wait for `!document.querySelector("astro-island[ssr]")` before interacting.
 - Expectations come from the post frontmatter, `recipes.json` and `legacy/blogthedata/url-map.json`, never from the code under test.
@@ -101,7 +101,7 @@ Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an u
 - Unit tests live under `tests/unit/`.
 - Built-output and browser tests live under `tests/built/`. They cover portfolio, blog, recipes, maintenance, legacy redirects, links, fragments, hydration and release identity.
 - CSP tests live in `tests/built-csp.test.ts` and `tests/built/csp-browser.test.ts`.
-- The built-site smoke is `tests/built/production-smoke.test.ts`; live acceptance is `tests/production-acceptance.test.mjs`.
+- The built-site smoke is `tests/built/production-smoke.test.ts`; live acceptance is `tests/production-acceptance.test.ts`.
 
 ## Worktrees
 
@@ -219,19 +219,23 @@ errors. Preserve native fallbacks and recipe printing when those views change.
 
 The **Production smoke** workflow is a separate post-deployment gate. It waits
 for the intended production release and verifies the public browser flow with
-`npm run smoke:production`. The URL is pinned in
-`monitoring/production-smoke-scenario.mjs`; the workflow uses no deployment secrets.
+`npm run smoke:production`. The origin is pinned (`PRODUCTION_ORIGIN`) in
+`monitoring/production-smoke-scenario.ts`; the workflow uses no deployment secrets.
 Vercel Git deployment and the existing PR CI checks remain unchanged.
 
 The browser scenario is GET only, runs at a phone width with service workers
-blocked, and lists its steps at the top of `monitoring/production-smoke-scenario.mjs`.
-Separately, `tests/production-acceptance.test.mjs` posts one info-level
+blocked, and lists its steps at the top of `monitoring/production-smoke-scenario.ts`.
+Separately, `tests/production-acceptance.test.ts` posts one info-level
 forwarding probe to `/api/client-error/` and requires `204`, proving browser
 error reports still reach CloudWatch (`docs/client-errors.md`). The
-runner, `monitoring/production-smoke.mjs`, is maintained in this repository.
+runner, `monitoring/production-smoke.ts`, is maintained in this repository; it
+reaches the network, browser, clock and timers only through the `SmokeDeps` it
+is given and writes its artifacts only under the directory it is given.
 Review runner changes with the scenario contracts and built-site smoke suite.
-`tests/built/production-smoke.test.ts` runs it through the runner against
-the built site, and fails if any request it makes is not a GET.
+`tests/built/production-smoke.test.ts` runs the same scenario through the
+runner against the built site served by `tests/support/vercel-site.ts`, in
+both the worker-blocked and the worker-enabled context, and fails if any
+request it makes is not a GET.
 
 Daily and manual runs on `main` then report to shared-infra's
 `/shared-infra/scheduled-checks` log group through OIDC

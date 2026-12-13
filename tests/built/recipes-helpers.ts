@@ -1,7 +1,7 @@
 // Shared canonical data loaders and black-box browser helpers for built recipe suites.
 import { readFile } from "node:fs/promises";
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
-import { launchTestBrowser } from "../browser.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
 	collectErrors,
 	exists,
@@ -197,7 +197,7 @@ export async function startStaticSite(root = DIST): Promise<StaticSite> {
 }
 
 export async function startBrowser(): Promise<Browser> {
-	const browser: Browser = await launchTestBrowser();
+	const browser: Browser = await launchLoopbackBrowser();
 	return browser;
 }
 

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import { launchTestBrowser } from "../browser.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
 	collectErrors,
 	DIST,
@@ -157,7 +157,7 @@ beforeAll(async () => {
 		NEXT_SHA,
 	);
 	site = await serveStatic(DIST, { "Cache-Control": "no-store" });
-	browser = await launchTestBrowser();
+	browser = await launchLoopbackBrowser();
 });
 
 afterAll(async () => {

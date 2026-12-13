@@ -3,7 +3,6 @@
 	"entry": [
 		"middleware.ts",
 		"tests/**/*.test.ts",
-		"tests/**/*.test.mjs",
 		"src/components/recipes/tools/audit-nutrition.mjs",
 		"src/components/recipes/tools/audit-units.mjs",
 		"src/components/recipes/tools/order-ingredients.mjs",

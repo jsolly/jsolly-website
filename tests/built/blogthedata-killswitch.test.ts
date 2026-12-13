@@ -10,7 +10,7 @@ import {
 	JSOLLY_ORIGIN,
 	LEGACY_PROJECT,
 } from "../../build/blogthedata-redirects.ts";
-import { launchTestBrowser } from "../browser.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { legacyVercelRoutes, routePath } from "../support/vercel-routes.ts";
 
 // Two origins stand in for the cutover. Origin A first plays the old
@@ -202,7 +202,7 @@ let browser: Browser;
 
 beforeAll(async () => {
 	harness = await createCutoverHarness();
-	browser = await launchTestBrowser();
+	browser = await launchLoopbackBrowser();
 });
 
 afterAll(async () => {

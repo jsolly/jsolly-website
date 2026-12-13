@@ -12,9 +12,9 @@ import type { AxeResults } from "axe-core";
 import axeCore from "axe-core";
 import type { Browser } from "playwright";
 import type { Env, Logger } from "../src/lib/ports.ts";
-import { launchTestBrowser } from "../tests/browser.mjs";
 import { builtPages } from "./accessibility-pages.ts";
 import { SAMPLE, WIDTHS, type Width } from "./constants.ts";
+import { launchLoopbackBrowser } from "./loopback-browser.ts";
 
 declare global {
 	interface Window {
@@ -250,7 +250,7 @@ async function main({
 	const failures: unknown[] = [];
 	const results: PageAudit[] = [];
 	await settle(async () => {
-		const browser = await launchTestBrowser({ headless: true });
+		const browser = await launchLoopbackBrowser();
 		try {
 			const audit = await auditSite({
 				origin: site.origin,

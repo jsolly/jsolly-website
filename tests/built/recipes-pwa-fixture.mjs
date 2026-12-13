@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll as after, beforeAll as before } from "vitest";
 import { buildRecipePwa } from "../../build/recipes/pwa-build.mjs";
-import { launchTestBrowser } from "../browser.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { serveStatic } from "./pages.mjs";
 
 // The recipe app offline: it installs and the cooking tools work offline, an
@@ -189,7 +189,7 @@ function setupRecipePwaFixture() {
 			Vary: "Accept",
 			"Cache-Control": "no-store",
 		});
-		browser = await launchTestBrowser();
+		browser = await launchLoopbackBrowser();
 	});
 
 	after(async () => {

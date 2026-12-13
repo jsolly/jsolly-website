@@ -6,8 +6,8 @@ import {
 	auditSite,
 	type PageAudit,
 } from "../../monitoring/check-accessibility.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import type { Logger } from "../../src/lib/ports.ts";
-import { launchTestBrowser } from "../browser.mjs";
 
 // Two documents whose axe outcome is known from the WCAG rules themselves: a
 // complete landmark page, and the same page with an <img> that has no text
@@ -40,7 +40,7 @@ beforeAll(async () => {
 	if (address === null || typeof address === "string")
 		throw new Error("The audit fixture did not bind a TCP port");
 	origin = `http://127.0.0.1:${address.port}`;
-	browser = await launchTestBrowser({ headless: true });
+	browser = await launchLoopbackBrowser();
 });
 
 afterAll(async () => {

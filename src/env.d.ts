@@ -15,5 +15,7 @@ declare namespace NodeJS {
 		readonly VERCEL_DEPLOYMENT_ID?: string;
 		readonly TEST_SUITE?: string;
 		readonly A11Y_RESULTS?: string;
+		readonly PRODUCTION_SMOKE_REQUEST_ID?: string;
+		readonly PRODUCTION_SMOKE_RELEASE_SHA?: string;
 	}
 }

@@ -48,24 +48,6 @@ export async function withQuarantinedEnv<T>(
 }
 
 /**
- * QUARANTINE(phase-2): Mutates `process.chdir()` because
- * `monitoring/production-smoke.mjs:28` hardcodes
- * `resolve("production-smoke-artifacts")` relative to `process.cwd()`.
- */
-export async function withQuarantinedCwd<T>(
-	directory: string,
-	fn: () => Promise<T> | T,
-): Promise<T> {
-	const previous = process.cwd();
-	process.chdir(directory);
-	try {
-		return await fn();
-	} finally {
-		process.chdir(previous);
-	}
-}
-
-/**
  * QUARANTINE(phase-2): Spies on global `console.error` because these modules
  * call `console.error` (and/or fire implicit `reportError`) without an
  * injectable logger seam:
@@ -164,8 +146,6 @@ export function nextQuarantinedReleaseSha(): string {
  *   ServiceWorker.prototype.postMessage proxying and #meal-results data-match-count
  * - api/recipe-browse.mjs: unseeded randomBytes(8) shuffle, process-global libraries
  *   Map cache, process.env.MAINTENANCE_MODE read, and process.cwd() defaults
- * - monitoring/production-smoke.mjs: hardcoded artifactsDir + built-site smoke
- *   omitting serviceWorker/verifyRecipeWorker second context
  * - src/components/recipes/tools/order-ingredients.mjs: top-level readFile/writeFile
  *   side effects on import with no argv[1] guard; audit-units.mjs and
  *   reconcile-nutrition.mjs omit realpathSync on argv[1]

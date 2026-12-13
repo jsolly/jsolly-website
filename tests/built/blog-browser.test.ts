@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
-import { launchTestBrowser } from "../browser.mjs";
 import {
 	collectErrors,
 	DIST,
@@ -59,7 +59,7 @@ let publishedHrefs: Set<string>;
 
 beforeAll(async () => {
 	site = await serveStatic(DIST);
-	browser = await launchTestBrowser();
+	browser = await launchLoopbackBrowser();
 	published = await publishedPosts();
 	publishedHrefs = new Set(published.map((post) => postHref(post.slug)));
 });

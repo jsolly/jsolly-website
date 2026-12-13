@@ -37,7 +37,7 @@ Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-a
 - Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, Markdown lint, and `check:ts`.
 - Unit tests (`npm test`), production build + CSP verification (`npm run build`), built-output browser tests (`npm run test:built`), and sampled accessibility audit (`npm run check:a11y:sample`).
 
-Static link and Markdown checks read HTML through parse5 instead of allocating browser-like DOM windows. XML feeds use an XML parser. Browser scenarios launch Chromium via `tests/browser.mjs` with `--host-resolver-rules` blocking external DNS.
+Static link and Markdown checks read HTML through parse5 instead of allocating browser-like DOM windows. XML feeds use an XML parser. Browser scenarios launch Chromium via `monitoring/loopback-browser.ts` with `--host-resolver-rules` blocking external DNS.
 
 The recipe browser suites separate control behavior from content enumeration. Filter/navigation cases check independently expected totals, the initial batch, and a later filtered batch. Complete recipe partitions and pagination stay in the module/API suites; dedicated browser cases retain scrolling, button pagination, and focus/recovery. The filter/navigation suite blocks service workers; offline/install/update suites exercise real workers separately.
 

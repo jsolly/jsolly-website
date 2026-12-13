@@ -12,7 +12,7 @@ const SUITES = {
 	built: { include: ["tests/built/*.test.{ts,mjs}"], maxWorkers: 4 },
 	csp: { include: ["tests/built-csp.test.ts"], maxWorkers: 1 },
 	production: {
-		include: ["tests/production-acceptance.test.mjs"],
+		include: ["tests/production-acceptance.test.ts"],
 		maxWorkers: 1,
 	},
 } satisfies Record<string, SuiteConfig>;
