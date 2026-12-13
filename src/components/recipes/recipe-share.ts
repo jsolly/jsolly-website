@@ -58,20 +58,25 @@ export async function shareRecipeLink(
 }
 
 /**
- * Binds the share ports to a browser window. The share sheet and clipboard
- * exist only in secure contexts, and not every browser has a share sheet.
+ * The parts of a browser window sharing reaches. `share` and `clipboard` are
+ * absent where the browser has none: both exist only in secure contexts, and
+ * not every browser has a share sheet.
  */
-export function browserSharePorts(window: {
-	readonly navigator: Navigator;
+export interface ShareWindow {
+	readonly navigator: {
+		readonly share?: (data: ShareData) => Promise<void>;
+		readonly clipboard?: Pick<Clipboard, "writeText">;
+	};
 	readonly console: Pick<Logger, "error">;
-}): SharePorts {
+}
+
+/** Binds the share ports to a browser window, null where it has no share sheet or clipboard. */
+export function browserSharePorts(window: ShareWindow): SharePorts {
 	const { navigator } = window;
+	const { clipboard } = navigator;
 	return {
-		share: "share" in navigator ? (link) => navigator.share(link) : null,
-		writeText:
-			"clipboard" in navigator
-				? (text) => navigator.clipboard.writeText(text)
-				: null,
+		share: navigator.share?.bind(navigator) ?? null,
+		writeText: clipboard ? (text) => clipboard.writeText(text) : null,
 		reportFailure: browserFailureReport(window.console),
 	};
 }

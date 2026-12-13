@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Share2 from "@lucide/svelte/icons/share-2";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { browserSharePorts, shareRecipeLink } from "./recipe-share.js";
+	import { browserSharePorts, type ShareOutcome, shareRecipeLink } from "./recipe-share.js";
 	import { recipeHref } from "./recipe-url.js";
 	import type { RecipeIndexEntry, SettingsInput } from "./types.js";
 
@@ -16,22 +16,46 @@
 	let { recipe, settings, disabled = false }: Props = $props();
 	let message = $state("");
 	let fallbackUrl = $state("");
+	// A share in progress, marked without disabling so focus stays put; a
+	// second click while the sheet is open waits on the first.
+	let sharing = $state(false);
 
 	async function share() {
-		const url = new URL(recipeHref(recipe, settings), window.location.origin).href;
+		if (sharing) return;
+		sharing = true;
 		fallbackUrl = "";
 		message = "";
-		const outcome = await shareRecipeLink({ title: recipe.title, url }, browserSharePorts(window));
-		if (outcome.kind === "copied") message = "Recipe link copied.";
-		else if (outcome.kind === "manual") {
-			fallbackUrl = outcome.url;
-			message = "Copy this recipe link:";
+		try {
+			const url = new URL(recipeHref(recipe, settings), window.location.origin).href;
+			announce(await shareRecipeLink({ title: recipe.title, url }, browserSharePorts(window)));
+		} finally {
+			sharing = false;
+		}
+	}
+
+	// A shared or dismissed link needs no words: the reader saw the sheet.
+	function announce(outcome: ShareOutcome): void {
+		switch (outcome.kind) {
+			case "shared":
+			case "cancelled":
+				return;
+			case "copied":
+				message = "Recipe link copied.";
+				return;
+			case "manual":
+				fallbackUrl = outcome.url;
+				message = "Copy this recipe link:";
+				return;
+			default: {
+				const unknown: never = outcome;
+				throw new Error(`Unknown share outcome: ${JSON.stringify(unknown)}`);
+			}
 		}
 	}
 </script>
 
 <div class="recipe-share">
-	<Button variant="outline" {disabled} onclick={share}><Share2 aria-hidden="true" size={18} />Share this recipe</Button>
+	<Button variant="outline" {disabled} aria-busy={sharing || undefined} onclick={share}><Share2 aria-hidden="true" size={18} />Share this recipe</Button>
 	<p role="status">{message}{#if fallbackUrl} <a href={fallbackUrl}>{fallbackUrl}</a>{/if}</p>
 </div>
 
