@@ -1,5 +1,6 @@
 import { KETO_NET_CARBS_MAX } from "./constants.ts";
 import type { NutritionSubject } from "./nutrition.ts";
+import { RecipeLibraryError } from "./recipe-library-error.ts";
 import { displayNutrition } from "./recipe-logic.ts";
 import { retiredRecipePath } from "./recipe-url.mjs";
 import type { RecipeNutrition, RecipeType } from "./types.ts";
@@ -88,13 +89,10 @@ export function requirePublishedRecipe<
 	Published extends NutritionSubject & { readonly sharedTable: string },
 >(recipe: Published): Published {
 	if (retiredRecipePath(recipe.id))
-		throw new Error(`${recipe.id}: retired recipe cannot be published`);
-	if (!isKeto(recipe))
-		throw new Error(`${recipe.id}: published recipe must qualify as keto`);
+		throw new RecipeLibraryError(recipe.id, "retired");
+	if (!isKeto(recipe)) throw new RecipeLibraryError(recipe.id, "not-keto");
 	if (!recipe.sharedTable.trim())
-		throw new Error(
-			`${recipe.id}: published recipe needs shared-table guidance`,
-		);
+		throw new RecipeLibraryError(recipe.id, "missing-shared-table");
 	return recipe;
 }
 

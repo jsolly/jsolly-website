@@ -8,7 +8,7 @@ import {
 	loadCollection,
 	loadRecipePacks,
 } from "../../src/components/recipes/recipe-collection-print.mjs";
-import data from "../../src/components/recipes/recipe-data.server.ts";
+import { loadRecipeLibrary } from "../../src/components/recipes/recipe-data.server.ts";
 import { recipeDocument } from "../../src/components/recipes/recipe-export.ts";
 import {
 	madeDateFor,
@@ -50,6 +50,7 @@ import {
 	withQuarantinedJsdomGlobals,
 } from "../support/quarantine.ts";
 
+const data = loadRecipeLibrary();
 const SITE = "https://www.jsolly.com";
 const PACK_ID = /packs\/(?<id>[^/]+)\.json$/u;
 

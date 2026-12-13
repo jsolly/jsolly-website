@@ -66,14 +66,12 @@ interface MeasurableAlternative {
 	readonly name: string;
 	readonly amount: number;
 	readonly unit: MeasureUnit;
-	readonly weightRef?: string;
 	readonly weightReference?: WeightReference;
 }
 /** Anything measured from an amount, a unit and an explicit cooking weight basis. */
 export interface Measurable {
 	readonly amount: number;
 	readonly unit: MeasureUnit;
-	readonly weightRef?: string;
 	readonly weightReference?: WeightReference;
 	readonly alternatives?: readonly MeasurableAlternative[];
 	// Labels that name the measurement in a failure.
@@ -150,15 +148,6 @@ function nearest(value: number, candidates: readonly number[]): number {
 	);
 }
 
-/** A weightRef must name the reference attached to the same measurable. */
-function referenceOf(measurable: Measurable): WeightReference | undefined {
-	if (!measurable.weightRef) return undefined;
-	const reference = measurable.weightReference;
-	if (reference?.id !== measurable.weightRef)
-		return invalid(measurable, `unknown weightRef ${measurable.weightRef}`);
-	return reference;
-}
-
 function referenceGramsPerUnit(
 	measurable: Measurable,
 	reference: WeightReference,
@@ -196,7 +185,7 @@ const gramsPerMlOf = (reference: WeightReference) =>
 
 /** Explicit cooking references only. Display prose never determines food identity. */
 export function ingredientWeight(measurable: Measurable): IngredientWeight {
-	const reference = referenceOf(measurable);
+	const reference = measurable.weightReference;
 	const mass = MASS_GRAMS.get(measurable.unit);
 	if (mass)
 		return {
@@ -212,7 +201,10 @@ export function ingredientWeight(measurable: Measurable): IngredientWeight {
 				: {}),
 		};
 	if (!reference)
-		return invalid(measurable, `missing weightRef for ${measurable.unit}`);
+		return invalid(
+			measurable,
+			`missing weight reference for ${measurable.unit}`,
+		);
 	return {
 		gramsPerUnit: referenceGramsPerUnit(measurable, reference),
 		source: reference.source,

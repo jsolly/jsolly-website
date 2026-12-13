@@ -3,7 +3,7 @@ import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import { cookingText } from "../../src/components/recipes/cooking-quantities.ts";
 import { cookText } from "../../src/components/recipes/display-units.ts";
-import { validateOperationEquipment } from "../../src/components/recipes/flow-equipment.ts";
+import { requireOperationEquipment } from "../../src/components/recipes/flow-equipment.ts";
 import { ingredientIcon } from "../../src/components/recipes/ingredient-icon.ts";
 import {
 	ingredientGrams,
@@ -21,7 +21,7 @@ import {
 import nutritionData from "../../src/components/recipes/nutrition-data.json" with {
 	type: "json",
 };
-import data from "../../src/components/recipes/recipe-data.server.ts";
+import { loadRecipeLibrary } from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	documentMarkdown,
 	recipeBundle,
@@ -58,7 +58,7 @@ import type {
 	WeightReference,
 } from "../../src/components/recipes/types.ts";
 
-const { recipes } = data;
+const { recipes } = loadRecipeLibrary();
 const weightRegistry = parseWeightRegistry(weights);
 const SITE_URL = new URL("https://www.jsolly.com/");
 const SERVING_COUNTS = [2, 4, 6, 8] as const;
@@ -130,14 +130,19 @@ function readRecordString(
 	return typeof value === "string" ? value : undefined;
 }
 
-/** Attaches a registered weight reference, as published recipes carry one. */
+/** Replaces a weightRef with its registered reference, as publication does. */
 function withWeight<
-	const Item extends { readonly id?: string; readonly weightRef?: string },
->(item: Item): Item & { readonly weightReference?: WeightReference } {
+	const Item extends { readonly amount: number; readonly weightRef?: string },
+>(
+	record: Item,
+): Omit<Item, "weightRef"> & { readonly weightReference?: WeightReference } {
+	const { weightRef, ...item } = record;
+	if (weightRef === undefined) return item;
 	const weightReference = weightRegistry.references.find(
-		(reference) => reference.id === item.weightRef,
+		(reference) => reference.id === weightRef,
 	);
-	return weightReference ? { ...item, weightReference } : item;
+	if (!weightReference) throw new Error(`No registered weight ${weightRef}`);
+	return { ...item, weightReference };
 }
 
 /** A smoothie's recorded batch yield; every published smoothie records one. */
@@ -466,17 +471,9 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		for (const unit of ["cup", "ml", "count", "can"] as const) {
 			assert.throws(
 				() => formatIngredient(syntheticIngredient(1, unit), 4),
-				/missing weightRef/u,
+				/missing weight reference for /u,
 			);
 		}
-		assert.throws(
-			() =>
-				formatIngredient(
-					{ ...syntheticIngredient(1, "g"), weightRef: "unknown-reference" },
-					4,
-				),
-			/unknown weightRef/u,
-		);
 
 		const liquids = weightRegistry.references.filter(
 			(ref): ref is WeightReference & { gramsPerMl: number } =>
@@ -870,23 +867,21 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.equal(ingredientIcon("WATER"), "💧");
 		assert.equal(ingredientIcon("unknown ingredient"), "");
 
-		assert.equal(
-			validateOperationEquipment({
-				id: "example",
-				flow: {
-					root: {
-						action: "Bake.",
-						equipment: ["Oven"],
-						children: [{ ingredientId: "food" }],
-					},
+		const baked = {
+			id: "example",
+			flow: {
+				root: {
+					action: "Bake.",
+					equipment: ["Oven"],
+					children: [{ ingredientId: "food" }],
 				},
-			}),
-			true,
-		);
+			},
+		};
+		assert.equal(requireOperationEquipment(baked), baked);
 		for (const badEquipment of [["Toaster"], ["Oven", "Oven"], []]) {
 			assert.throws(
 				() =>
-					validateOperationEquipment({
+					requireOperationEquipment({
 						id: "example",
 						flow: {
 							root: {
@@ -902,7 +897,11 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 							},
 						},
 					}),
-				/Invalid operation equipment: example/u,
+				{
+					name: "RecipeLibraryError",
+					recipeId: "example",
+					kind: "invalid-operation-equipment",
+				},
 			);
 		}
 	});
@@ -911,7 +910,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		const badDisplay =
 			/unavailable|unspecified|to taste|NaN|Infinity|undefined|~|^0(?: |g)/u;
 		const wholeGrams = /^\d+ g$/u;
-		const before = JSON.stringify(data);
+		const before = JSON.stringify(recipes);
 
 		for (const recipe of recipes) {
 			for (const servings of SERVING_COUNTS) {
@@ -977,7 +976,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 				}
 			}
 		}
-		assert.equal(JSON.stringify(data), before);
+		assert.equal(JSON.stringify(recipes), before);
 
 		const wraps = recipes.find(
 			(recipe) => recipe.id === "source-keto-asian-chicken-lettuce-wraps",

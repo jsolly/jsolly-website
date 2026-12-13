@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { escapeAttribute } from "entities";
 import { JSDOM } from "jsdom";
 import TurndownService from "turndown";
-import data from "../src/components/recipes/recipe-data.server.ts";
+import { loadRecipeLibrary } from "../src/components/recipes/recipe-data.server.ts";
 import {
 	documentMarkdown,
 	recipeDocument,
@@ -160,7 +160,10 @@ async function buildMarkdown(root, manifestPath) {
 	const { routes } = await import(pathToFileURL(manifestPath).href);
 	const pairs = [];
 	const recipes = new Map(
-		data.recipes.map((recipe) => [`/recipes/${recipe.id}/`, recipe]),
+		loadRecipeLibrary().recipes.map((recipe) => [
+			`/recipes/${recipe.id}/`,
+			recipe,
+		]),
 	);
 	const retired = new Map(
 		retiredRecipes.map((recipe) => [`/recipes/${recipe.id}/`, recipe]),

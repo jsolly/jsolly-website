@@ -51,7 +51,7 @@ import {
 	recipeCatalog,
 	recipeCatalogItemList,
 } from "../../src/components/recipes/recipe-catalog.mjs";
-import data from "../../src/components/recipes/recipe-data.server.ts";
+import { loadRecipeLibrary } from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	displayNutrition,
 	ingredientAmount,
@@ -73,7 +73,7 @@ import {
 	withQuarantinedEnv,
 } from "../support/quarantine.ts";
 
-const { recipes } = data;
+const { recipes } = loadRecipeLibrary();
 const MEALS = recipes.filter((recipe) => recipe.type === "meal");
 const SMOOTHIES = recipes.filter((recipe) => recipe.type === "smoothie");
 const SMOOTHIE_INGREDIENTS = smoothieIngredientChoices(recipes);

@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SERVING_CHOICES } from "../constants.ts";
 import data from "../nutrition-data.json" with { type: "json" };
-import recipes from "../recipe-data.server.ts";
+import { loadRecipeLibrary } from "../recipe-data.server.ts";
 import {
 	displayNutrition,
 	ingredientAmount,
@@ -70,7 +70,7 @@ export function ingredientFatAudit(recipe, servings, displayedFat) {
 }
 
 export function auditNutrition() {
-	const entries = recipes.recipes.map((recipe) => ({
+	const entries = loadRecipeLibrary().recipes.map((recipe) => ({
 		recipeId: recipe.id,
 		ingredientCount: recipe.ingredients.length,
 		fatBasis:

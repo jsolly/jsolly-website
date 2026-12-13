@@ -11,7 +11,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BASE_SERVINGS } from "../constants.ts";
-import data from "../recipe-data.server.ts";
+import { loadRecipeLibrary } from "../recipe-data.server.ts";
 import { documentMarkdown, recipeBundle } from "../recipe-export.ts";
 
 const OUT_DIR = fileURLToPath(
@@ -20,7 +20,7 @@ const OUT_DIR = fileURLToPath(
 const SETTINGS = { servings: BASE_SERVINGS, units: "us", familyDiners: 0 };
 
 // File name -> content for every generated download.
-export function generate(recipes = data.recipes) {
+export function generate(recipes = loadRecipeLibrary().recipes) {
 	const bundle = recipeBundle(recipes, SETTINGS);
 	const intro = `# Keto meals & smoothies recipe library\n\n${recipes.length} keto recipes, including household recipes and adaptations from linked publishers. Ingredient quantities use four portions; whole-bird recipes round up to complete batches. Every base meal serving or estimated 8 fl oz smoothie glass has no more than 12.5 g net carbs. Each recipe includes shared-table serving ideas. Optional measured per-person sides default to none and their nutrition is separate. Adaptations have not been kitchen-tested.\n\n`;
 	return new Map([

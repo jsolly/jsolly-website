@@ -1,3 +1,4 @@
+import { RecipeLibraryError } from "./recipe-library-error.ts";
 import type { FlowNode, RecipeFlow } from "./types.ts";
 
 // Canonical operation equipment identifiers.
@@ -25,12 +26,15 @@ const isFlowEquipment = (name: string) => FLOW_EQUIPMENT.has(name);
 
 /**
  * Every operation names at least one distinct, canonical piece of equipment.
- * Checked where canonical registries enter the app.
+ * Checked where canonical registries enter the app; returns the recipe it
+ * checked so the check composes into the publication pipeline.
  */
-export function validateOperationEquipment(recipe: {
-	readonly id: string;
-	readonly flow: Pick<RecipeFlow, "root">;
-}): true {
+export function requireOperationEquipment<
+	Subject extends {
+		readonly id: string;
+		readonly flow: Pick<RecipeFlow, "root">;
+	},
+>(recipe: Subject): Subject {
 	function visit(node: FlowNode): void {
 		if (!("children" in node)) return;
 		const { equipment } = node;
@@ -39,9 +43,9 @@ export function validateOperationEquipment(recipe: {
 			new Set(equipment).size !== equipment.length ||
 			!equipment.every(isFlowEquipment)
 		)
-			throw new Error(`Invalid operation equipment: ${recipe.id}`);
+			throw new RecipeLibraryError(recipe.id, "invalid-operation-equipment");
 		node.children.forEach(visit);
 	}
 	visit(recipe.flow.root);
-	return true;
+	return recipe;
 }

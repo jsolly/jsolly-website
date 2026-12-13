@@ -1,7 +1,8 @@
-// Composition root for the published recipe library: the one place the
-// canonical JSON registries are parsed and bound to the pure core. Pages,
-// endpoints, build scripts and tools import this default; tests call
-// contextualizeRecipes with their own registries instead.
+// The production binding of the canonical JSON registries to the pure parse
+// and contextualize core. Importing this module runs nothing: each entry point
+// (page, endpoint, build script, tool) calls loadRecipeLibrary once, so a
+// broken registry fails that call by name. Tests call contextualizeRecipes
+// with their own registries.
 import ingredientWeights from "./ingredient-weights.json" with { type: "json" };
 import nutritionData from "./nutrition-data.json" with { type: "json" };
 import { contextualizeRecipes } from "./recipe-context.ts";
@@ -13,9 +14,10 @@ import {
 import recipes from "./recipes.json" with { type: "json" };
 import type { RecipeLibrary } from "./types.ts";
 
-const library: RecipeLibrary = contextualizeRecipes(
-	parseCanonicalLibrary(recipes),
-	parseWeightRegistry(ingredientWeights),
-	parseNutritionRegistry(nutritionData),
-);
-export default library;
+export function loadRecipeLibrary(): RecipeLibrary {
+	return contextualizeRecipes(
+		parseCanonicalLibrary(recipes),
+		parseWeightRegistry(ingredientWeights),
+		parseNutritionRegistry(nutritionData),
+	);
+}

@@ -1,66 +1,54 @@
 // The published library from the three canonical registries. Pure: callers
-// parse the registries (recipe-schema.server.ts) and bind the result once
-// (recipe-data.server.ts); every rule here fails on a broken link.
-import { validateOperationEquipment } from "./flow-equipment.ts";
+// parse the registries and bind the result at their entry point; every rule
+// here throws a RecipeLibraryError on a broken link.
+import { requireOperationEquipment } from "./flow-equipment.ts";
+import { RecipeLibraryError } from "./recipe-library-error.ts";
 import { requirePublishedRecipe } from "./recipe-publication.ts";
 import type {
-	Alternative,
 	Calculation,
-	CanonicalFamilyOption,
 	CanonicalIngredient,
 	CanonicalLibrary,
 	CanonicalRecipe,
-	FamilyOption,
 	Ingredient,
 	NutritionRegistry,
 	NutritionRow,
+	Recipe,
 	RecipeLibrary,
 	WeightReference,
 	WeightRegistry,
 } from "./types.ts";
 
-/** Attaches registry weight references to the records that name a weightRef. */
-interface WeightContext {
-	readonly ingredient: (ingredient: CanonicalIngredient) => Ingredient;
-	readonly familyOption: (option: CanonicalFamilyOption) => FamilyOption;
-}
+/** A record whose weightRef link is replaced by the reference it names. */
+type Weighed<Item> = Omit<Item, "weightRef"> & {
+	readonly weightReference?: WeightReference;
+};
 
-function weightContext(weights: WeightRegistry): WeightContext {
+/** Resolves one recipe's weightRef links against the weight registry. */
+function weightResolver(weights: WeightRegistry) {
 	const references = new Map(
 		weights.references.map((reference) => [reference.id, reference]),
 	);
-	const lookup = (item: {
-		readonly weightRef?: string;
-	}): { readonly weightReference?: WeightReference } => {
-		if (item.weightRef === undefined) return {};
-		const weightReference = references.get(item.weightRef);
-		if (!weightReference)
-			throw new Error(`Unknown ingredient weight reference: ${item.weightRef}`);
-		return { weightReference };
-	};
-	return {
-		ingredient: (ingredient) => ({
-			...ingredient,
-			...lookup(ingredient),
-			...(ingredient.alternatives
-				? {
-						alternatives: ingredient.alternatives.map(
-							(alternative): Alternative => ({
-								...alternative,
-								...lookup(alternative),
-							}),
-						),
-					}
-				: {}),
-		}),
-		familyOption: (option) => ({ ...option, ...lookup(option) }),
-	};
+	return (recipeId: string) =>
+		<Item extends { readonly weightRef?: string }>({
+			weightRef,
+			...record
+		}: Item): Weighed<Item> => {
+			if (weightRef === undefined) return record;
+			const weightReference = references.get(weightRef);
+			if (!weightReference)
+				throw new RecipeLibraryError(
+					recipeId,
+					"unknown-weight-reference",
+					weightRef,
+				);
+			return { ...record, weightReference };
+		};
 }
 
-/** Every row names one record, and every record has exactly one row. */
-function requireOneRowEach(
+/** Rows name each record once, and every record has exactly one row. */
+function matchOneToOne(
 	recipeId: string,
-	kind: "ingredient" | "family option",
+	kind: "mismatched-ingredient-rows" | "mismatched-family-option-rows",
 	rows: readonly NutritionRow[],
 	records: readonly { readonly id: string }[],
 ): readonly NutritionRow[] {
@@ -70,9 +58,7 @@ function requireOneRowEach(
 		rows.length !== records.length ||
 		!records.every((record) => rowIds.has(record.id))
 	)
-		throw new Error(
-			`Nutrition rows for recipe ${recipeId} do not match its ${kind}s one to one`,
-		);
+		throw new RecipeLibraryError(recipeId, kind);
 	return rows;
 }
 
@@ -81,7 +67,7 @@ function requireOneRowEach(
  * exist exactly for recipes with optional sides. Rows for a recipe the
  * library does not hold are stale data, never ignored.
  */
-function nutritionContext(
+function nutritionResolver(
 	library: CanonicalLibrary,
 	nutrition: NutritionRegistry,
 ): (recipe: CanonicalRecipe) => Calculation {
@@ -90,62 +76,61 @@ function nutritionContext(
 	const recipeIds = new Set(library.recipes.map((recipe) => recipe.id));
 	for (const id of [...ingredientRows.keys(), ...familyRows.keys()])
 		if (!recipeIds.has(id))
-			throw new Error(`Nutrition rows for unknown recipe ${id}`);
+			throw new RecipeLibraryError(id, "rows-for-unknown-recipe");
 
-	const sideRows = (recipe: CanonicalRecipe): readonly NutritionRow[] => {
-		const rows = familyRows.get(recipe.id);
-		if (rows)
-			return requireOneRowEach(
-				recipe.id,
-				"family option",
-				rows,
-				recipe.familyOptions,
-			);
-		if (recipe.familyOptions.length)
-			throw new Error(
-				`Missing family-option nutrition rows for recipe ${recipe.id}`,
-			);
-		return [];
-	};
 	return (recipe) => {
 		const rows = ingredientRows.get(recipe.id);
 		if (!rows)
-			throw new Error(`Missing nutrition rows for recipe ${recipe.id}`);
+			throw new RecipeLibraryError(recipe.id, "missing-ingredient-rows");
+		const sideRows = familyRows.get(recipe.id);
+		if (!sideRows && recipe.familyOptions.length)
+			throw new RecipeLibraryError(recipe.id, "missing-family-option-rows");
 		return {
 			nutrients: nutrition.nutrients,
-			rows: requireOneRowEach(
+			rows: matchOneToOne(
 				recipe.id,
-				"ingredient",
+				"mismatched-ingredient-rows",
 				rows,
 				recipe.ingredients,
 			),
-			familyRows: sideRows(recipe),
+			familyRows: matchOneToOne(
+				recipe.id,
+				"mismatched-family-option-rows",
+				sideRows ?? [],
+				recipe.familyOptions,
+			),
 		};
 	};
 }
 
 /**
- * The published library: each canonical recipe with its own weight references
- * and nutrition rows, after its operation equipment is checked, and only if it
- * passes the publication boundary.
+ * The published library: each canonical recipe, once its operation equipment
+ * is checked, with its weight references and nutrition rows attached, and only
+ * if it passes the publication boundary.
  */
 export function contextualizeRecipes(
 	library: CanonicalLibrary,
 	weights: WeightRegistry,
 	nutrition: NutritionRegistry,
 ): RecipeLibrary {
-	for (const recipe of library.recipes) validateOperationEquipment(recipe);
-	const weighed = weightContext(weights);
-	const calculation = nutritionContext(library, nutrition);
-	return {
-		...library,
-		recipes: library.recipes.map((recipe) =>
-			requirePublishedRecipe({
-				...recipe,
-				ingredients: recipe.ingredients.map(weighed.ingredient),
-				familyOptions: recipe.familyOptions.map(weighed.familyOption),
-				calculation: calculation(recipe),
-			}),
-		),
+	const weigherFor = weightResolver(weights);
+	const calculate = nutritionResolver(library, nutrition);
+
+	const publish = (canonical: CanonicalRecipe): Recipe => {
+		const recipe = requireOperationEquipment(canonical);
+		const weigh = weigherFor(recipe.id);
+		const resolveIngredient = (ingredient: CanonicalIngredient): Ingredient => {
+			const { alternatives, ...weighed } = weigh(ingredient);
+			return alternatives
+				? { ...weighed, alternatives: alternatives.map(weigh) }
+				: weighed;
+		};
+		return requirePublishedRecipe({
+			...recipe,
+			ingredients: recipe.ingredients.map(resolveIngredient),
+			familyOptions: recipe.familyOptions.map(weigh),
+			calculation: calculate(recipe),
+		});
 	};
+	return { ...library, recipes: library.recipes.map(publish) };
 }

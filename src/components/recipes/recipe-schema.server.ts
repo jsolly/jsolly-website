@@ -495,14 +495,43 @@ const nutritionRegistry: z.ZodType<NutritionRegistry> = z.strictObject({
 	familyOptions: z.record(z.string(), z.array(nutritionRow)),
 });
 
+/** One field's location, in the notation of the prettified message. */
+const fieldPath = (path: readonly PropertyKey[]): string =>
+	path.reduce<string>(
+		(text, key) =>
+			typeof key === "number"
+				? `${text}[${key}]`
+				: text
+					? `${text}.${String(key)}`
+					: String(key),
+		"",
+	);
+
+const issueFields = (issue: z.core.$ZodIssue): readonly string[] =>
+	issue.code === "unrecognized_keys"
+		? issue.keys.map((key) => fieldPath([...issue.path, key]))
+		: [fieldPath(issue.path)];
+
+/** A registry that breaks its schema, naming every offending field. */
+class RegistryShapeError extends Error {
+	override readonly name = "RegistryShapeError";
+	readonly registry: string;
+	readonly fields: readonly string[];
+
+	constructor(registry: string, error: z.ZodError) {
+		super(`${registry}: ${z.prettifyError(error)}`);
+		this.registry = registry;
+		this.fields = error.issues.flatMap(issueFields);
+	}
+}
+
 function assertShape<Shape>(
 	schema: z.ZodType<Shape>,
 	value: unknown,
-	source: string,
+	registry: string,
 ): asserts value is Shape {
 	const result = schema.safeParse(value);
-	if (!result.success)
-		throw new Error(`${source}: ${z.prettifyError(result.error)}`);
+	if (!result.success) throw new RegistryShapeError(registry, result.error);
 }
 
 export function parseCanonicalLibrary(value: unknown): CanonicalLibrary {

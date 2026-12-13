@@ -1,11 +1,12 @@
 ---
 import { recipeCatalog, recipeCatalogItemList } from "../../components/recipes/recipe-catalog.mjs";
-import data from "../../components/recipes/recipe-data.server.js";
+import { loadRecipeLibrary } from "../../components/recipes/recipe-data.server.js";
 import RecipeLayout from "../../layouts/RecipeLayout.astro";
 import { jsonLd } from "../../lib/blog/structured-data.js";
 
-const collections = recipeCatalog(data.recipes);
-const count = data.recipes.length;
+const { recipes } = loadRecipeLibrary();
+const collections = recipeCatalog(recipes);
+const count = recipes.length;
 const structuredData = jsonLd(recipeCatalogItemList(collections, Astro.site));
 ---
 

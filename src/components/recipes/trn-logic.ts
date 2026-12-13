@@ -31,7 +31,6 @@ type FlowIngredient = Pick<
 	| "amount"
 	| "unit"
 	| "scale"
-	| "weightRef"
 	| "weightReference"
 	| "alternatives"
 	| "pinchGrams"
@@ -39,13 +38,7 @@ type FlowIngredient = Pick<
 >;
 type FlowSide = Pick<
 	FamilyOption,
-	| "id"
-	| "ingredientName"
-	| "note"
-	| "amount"
-	| "unit"
-	| "weightRef"
-	| "weightReference"
+	"id" | "ingredientName" | "note" | "amount" | "unit" | "weightReference"
 >;
 /** What a Tabular Recipe Notation grid reads from a recipe. */
 export interface FlowSubject {

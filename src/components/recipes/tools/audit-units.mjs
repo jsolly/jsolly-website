@@ -8,7 +8,7 @@ import {
 	ingredientWeight,
 } from "../ingredient-units.ts";
 import weights from "../ingredient-weights.json" with { type: "json" };
-import data from "../recipe-data.server.ts";
+import { loadRecipeLibrary } from "../recipe-data.server.ts";
 import { formatQuantity, ingredientAmount } from "../recipe-logic.ts";
 
 const BAD_DISPLAY =
@@ -115,8 +115,9 @@ function displays(ingredient, amount) {
 /** Complete canonical rows, alternatives, serving scaling and every family-diner count. */
 export function unitAudit() {
 	referenceAudit();
+	const { recipes } = loadRecipeLibrary();
 	const originalIdentities = new Set();
-	const rows = data.recipes.flatMap((recipe) => {
+	const rows = recipes.flatMap((recipe) => {
 		const identities = new Set();
 		return [
 			...recipe.ingredients.map((ingredient) => ({
@@ -150,9 +151,7 @@ export function unitAudit() {
 				`${recipe.id}/${family ? "family" : "ingredient"}/${provenance.sourceIngredientId}`,
 			);
 			const weight = ingredientWeight(ingredient);
-			const reference = weights.references.find(
-				(ref) => ref.id === ingredient.weightRef,
-			);
+			const reference = ingredient.weightReference;
 			requireEvidence(
 				!reference || reference.basis === provenance.massBasis,
 				identity,
@@ -188,8 +187,15 @@ export function unitAudit() {
 				},
 				weight,
 				provenance,
+				// The audit records the canonical weightRef link, in recipes.json key order.
 				alternatives: (ingredient.alternatives || []).map(
-					({ weightReference: _reference, ...alternative }) => alternative,
+					({ name, amount, unit, weightReference, ...alternative }) => ({
+						name,
+						amount,
+						unit,
+						...(weightReference && { weightRef: weightReference.id }),
+						...alternative,
+					}),
 				),
 				displays: displays(ingredient, ingredient.amount),
 				scaling,
@@ -204,7 +210,7 @@ export function unitAudit() {
 		.digest("hex");
 	return `${JSON.stringify(
 		{
-			recipeCount: data.recipes.length,
+			recipeCount: recipes.length,
 			ingredientCount: rows.length,
 			alternativeCount: rows.reduce(
 				(sum, row) => sum + row.alternatives.length,
