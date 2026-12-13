@@ -15,6 +15,7 @@ import {
 	FEEDS,
 } from "../lib/blog/constants.js";
 import { blogNavigation } from "../lib/blog/content.js";
+import { readBuildEnv } from "../lib/build-env.js";
 import noScriptStyles from "../styles/blog/no-script.css?url";
 
 interface Props {
@@ -54,7 +55,7 @@ if (section === "blog") {
 	);
 }
 
-const isMaintenanceMode = process.env.MAINTENANCE_MODE === "true";
+const { maintenance } = readBuildEnv(process.env);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const socialImage = new URL(image, Astro.site).href;
 const navigation = section === "blog" ? await blogNavigation() : [];
@@ -70,7 +71,7 @@ const isRecipeCollection = ["/recipes/", "/recipes/meals/", "/recipes/smoothies/
 		<title>{title.length + " | John Solly".length <= 60 ? `${title} | John Solly` : title}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
-		{!isMaintenanceMode && <link rel="alternate" type="text/markdown" href={markdownSiblingPath(Astro.url.pathname)} />}
+		{!maintenance && <link rel="alternate" type="text/markdown" href={markdownSiblingPath(Astro.url.pathname)} />}
 		<link rel="icon" href="/favicon.ico" />
 		{
 			Object.values(FEEDS).map(({ path, type, title: feedTitle }) => (
@@ -86,8 +87,8 @@ const isRecipeCollection = ["/recipes/", "/recipes/meals/", "/recipes/smoothies/
 		<meta name="twitter:card" content="summary_large_image" />
 		{noindex && <meta name="robots" content="noindex, follow" />}
 		<noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>
-		{!isMaintenanceMode && <StructuredData />}
-		{!isMaintenanceMode && <slot name="head" />}
+		{!maintenance && <StructuredData />}
+		{!maintenance && <slot name="head" />}
 	</head>
   <body id="top" class="bg-background text-text-primary font-body">
     <SiteShell {section}>

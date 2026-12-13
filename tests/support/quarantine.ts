@@ -23,12 +23,7 @@ import { JSDOM } from "jsdom";
 import type { TestContext } from "vitest";
 import { vi } from "vitest";
 
-const QUARANTINED_ENV_KEYS = [
-	"MAINTENANCE_MODE",
-	"VERCEL_GIT_COMMIT_SHA",
-	"GITHUB_SHA",
-	"NODE_ENV",
-] as const;
+const QUARANTINED_ENV_KEYS = ["MAINTENANCE_MODE", "NODE_ENV"] as const;
 
 export type QuarantinedEnvVar = (typeof QUARANTINED_ENV_KEYS)[number];
 
@@ -37,7 +32,6 @@ export type QuarantinedEnvVar = (typeof QUARANTINED_ENV_KEYS)[number];
  * global `process.env` directly:
  * - `src/lib/agent-response.ts:28` (`MAINTENANCE_MODE`)
  * - `api/recipe-browse.mjs:77` (`MAINTENANCE_MODE`)
- * - `src/lib/build-release.ts:6-9` (`VERCEL_GIT_COMMIT_SHA`, `GITHUB_SHA`)
  */
 export async function withQuarantinedEnv<T>(
 	overrides: Partial<Record<QuarantinedEnvVar, string | undefined>>,

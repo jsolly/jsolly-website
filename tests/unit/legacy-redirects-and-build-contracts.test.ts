@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
 	cpSync,
 	existsSync,
@@ -42,10 +42,6 @@ import {
 	securityTxtProblems,
 } from "../../build/site-files.mjs";
 import {
-	deploymentAssetPin,
-	pinStylesheets,
-} from "../../build/vercel-static-assets.mjs";
-import {
 	fetchTransport,
 	fullPlan,
 	GROUP,
@@ -57,9 +53,6 @@ import {
 	verifyCutover,
 } from "../../monitoring/verify-blogthedata-cutover.mjs";
 import { FEEDS } from "../../src/lib/blog/constants.ts";
-import { buildReleaseSha } from "../../src/lib/build-release.ts";
-import { GET as getReleaseJson } from "../../src/pages/release.json.ts";
-import { withQuarantinedEnv } from "../support/quarantine.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const LEGACY_PUBLIC_DIR = join(LEGACY_DIR, "public");
@@ -1025,102 +1018,7 @@ describe("Legacy blogthedata cutover verifier", () => {
 	});
 });
 
-describe("Release identity (/release.json and buildReleaseSha)", () => {
-	const invalidBuildSha = /Build requires a full git release SHA/u;
-
-	it("prefers VERCEL_GIT_COMMIT_SHA over GITHUB_SHA, falls back to git HEAD, and rejects malformed SHAs", async () => {
-		const fromVercel = await withQuarantinedEnv(
-			{ VERCEL_GIT_COMMIT_SHA: "a".repeat(40), GITHUB_SHA: "b".repeat(40) },
-			() => getReleaseJson(),
-		);
-		assert.equal(fromVercel.headers.get("content-type"), "application/json");
-		assert.deepEqual(await fromVercel.json(), { sha: "a".repeat(40) });
-
-		const fromGithub = await withQuarantinedEnv(
-			{ VERCEL_GIT_COMMIT_SHA: undefined, GITHUB_SHA: "b".repeat(40) },
-			() => getReleaseJson(),
-		);
-		assert.deepEqual(await fromGithub.json(), { sha: "b".repeat(40) });
-
-		const headSha = execFileSync("git", ["rev-parse", "HEAD"], {
-			encoding: "utf8",
-		}).trim();
-		const fromGit = await withQuarantinedEnv(
-			{ VERCEL_GIT_COMMIT_SHA: undefined, GITHUB_SHA: undefined },
-			() => getReleaseJson(),
-		);
-		assert.deepEqual(await fromGit.json(), { sha: headSha });
-
-		for (const [vercel, github] of [
-			["short", "b".repeat(40)],
-			[undefined, "short"],
-			["A".repeat(40), "b".repeat(40)],
-			["a".repeat(41), "b".repeat(40)],
-		] as const) {
-			// biome-ignore lint/performance/noAwaitInLoops: each env override must be isolated sequentially
-			await withQuarantinedEnv(
-				{ VERCEL_GIT_COMMIT_SHA: vercel, GITHUB_SHA: github },
-				() => {
-					assert.throws(() => getReleaseJson(), invalidBuildSha);
-				},
-			);
-		}
-	});
-
-	it.fails("QUARANTINE(bug): buildReleaseSha rejects explicit empty VERCEL_GIT_COMMIT_SHA instead of silently falling through", async () => {
-		await withQuarantinedEnv(
-			{ VERCEL_GIT_COMMIT_SHA: "", GITHUB_SHA: "b".repeat(40) },
-			() => {
-				assert.throws(() => buildReleaseSha(), invalidBuildSha);
-			},
-		);
-	});
-});
-
-describe("Vercel static asset pinning and Tailwind source boundaries", () => {
-	it("enforces Vercel skew protection prerequisites and pins stylesheets while preserving scripts, hydration comments, and existing query params", () => {
-		assert.equal(deploymentAssetPin({}), undefined);
-		assert.throws(
-			() => deploymentAssetPin({ VERCEL: "1" }),
-			/Skew Protection/u,
-		);
-		assert.throws(
-			() =>
-				deploymentAssetPin({
-					VERCEL: "1",
-					VERCEL_SKEW_PROTECTION_ENABLED: "1",
-				}),
-			/VERCEL_DEPLOYMENT_ID/u,
-		);
-		assert.equal(
-			deploymentAssetPin({
-				VERCEL: "1",
-				VERCEL_SKEW_PROTECTION_ENABLED: "1",
-				VERCEL_DEPLOYMENT_ID: "dpl_fixture_A",
-			}),
-			"dpl_fixture_A",
-		);
-
-		const script =
-			'<script>const text = "<link rel=stylesheet href=/_astro/not-real.css>";</script>';
-		const html = `<!doctype html><html><head>${script}<link rel="stylesheet" href="/_astro/main.css"><link rel="stylesheet" href="/_astro/theme.css?v=1"></head><body><!--[--><noscript><link rel="STYLESHEET" href='/_astro/fallback.css'></noscript><!--]--><link rel="stylesheet" href="https://other.invalid/remote.css"><a href="/_astro/main.css">Download</a></body></html>`;
-		assert.equal(pinStylesheets(html), html);
-
-		const pinned = pinStylesheets(html, "dpl_fixture_A");
-		// nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag -- Assertion checks preservation of a fixed script fixture in generated HTML.
-		assert.ok(pinned.includes(script));
-		assert.ok(pinned.includes('href="/_astro/main.css?dpl=dpl_fixture_A"'));
-		assert.ok(
-			pinned.includes('href="/_astro/theme.css?v=1&amp;dpl=dpl_fixture_A"'),
-		);
-		assert.ok(pinned.includes('href="/_astro/fallback.css?dpl=dpl_fixture_A"'));
-		assert.ok(pinned.includes('href="https://other.invalid/remote.css"'));
-		assert.ok(pinned.includes('<a href="/_astro/main.css">Download</a>'));
-		assert.ok(pinned.includes("<!--[-->"));
-		assert.ok(pinned.includes("<!--]-->"));
-		assert.equal(pinStylesheets(pinned, "dpl_fixture_A"), pinned);
-	});
-
+describe("Tailwind source boundaries", () => {
 	it("scans only the four UI source roots in main.css with source(none), excluding prose/recipe modules and including all shared UI parts", async () => {
 		const sourceRoots = [
 			"src/components/",

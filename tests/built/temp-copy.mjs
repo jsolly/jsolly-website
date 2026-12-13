@@ -100,7 +100,7 @@ function run(dir, file, args, command, extraEnv = {}) {
 			// production output built by the gate, including release notices.
 			NODE_ENV: "production",
 			GITHUB_SHA:
-				process.env.GITHUB_SHA ||
+				process.env.GITHUB_SHA ??
 				execFileSync("git", ["rev-parse", "HEAD"], {
 					cwd: ROOT,
 					encoding: "utf8",

@@ -7,10 +7,12 @@
 // Node-run code can all depend on it.
 
 /**
- * The environment variables a module reads, named so the dependency is explicit:
- * `Env<"VERCEL_ENV" | "NODE_ENV">`. The string index lets `process.env`, or any
- * plain map a test builds, satisfy every `Env`.
+ * The environment variables a module reads, and only those:
+ * `Env<"VERCEL_ENV" | "NODE_ENV">` rejects a read of any other name at compile
+ * time. With each name declared on `NodeJS.ProcessEnv` (src/env.d.ts),
+ * `process.env` satisfies the `Env`, so an entry passes it straight through; a
+ * test passes a plain object literal naming just the variables it sets.
  */
-export type Env<Name extends string> = Readonly<
-	Record<string, string | undefined>
-> & { readonly [Variable in Name]?: string | undefined };
+export type Env<Name extends string> = {
+	readonly [Variable in Name]?: string | undefined;
+};

@@ -10,7 +10,7 @@ import { globby } from "globby";
 import {
 	deploymentAssetPin,
 	pinStylesheets,
-} from "./build/vercel-static-assets.mjs";
+} from "./build/vercel-static-assets.js";
 import retiredRecipes from "./src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
@@ -18,6 +18,7 @@ import { postLastmods } from "./src/lib/blog/post-loader.js";
 import retiredCategories from "./src/lib/blog/retired-categories.json" with {
 	type: "json",
 };
+import { readBuildEnv } from "./src/lib/build-env.js";
 import { astroCsp } from "./src/lib/csp-policy.js";
 
 // Astro builds these as dist/404.html and dist/500.html; they are not routes.
@@ -178,7 +179,7 @@ export default defineConfig({
 	// Astro hashes its generated island bootstrap in each built page.
 	security: {
 		// Preview builds also allow the Vercel Toolbar (src/lib/csp-policy.ts).
-		csp: astroCsp(process.env.VERCEL_ENV),
+		csp: astroCsp(readBuildEnv(process.env).vercelEnv),
 	},
 
 	vite: {

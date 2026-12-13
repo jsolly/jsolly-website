@@ -1,5 +1,6 @@
 ---
 import { SITE_SEARCH_NOTE } from "../content/constants.js";
+import { readBuildEnv } from "../lib/build-env.js";
 import "../styles/main.css";
 import "../styles/update-notice.css";
 import noScriptStyles from "../styles/no-script.css?url";
@@ -13,7 +14,7 @@ interface Props {
   homeLink?: boolean;
 }
 const { section = "portfolio", homeLink = false } = Astro.props;
-const maintenance = process.env.MAINTENANCE_MODE === "true";
+const { maintenance } = readBuildEnv(process.env);
 ---
 {/* Context7 Ask verification: the search note for agents that read pages as
 text, hidden from people and screen readers. Keep data-context7-ask, and keep

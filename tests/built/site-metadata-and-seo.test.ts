@@ -241,16 +241,18 @@ beforeAll(async () => {
 });
 
 it("the built release identity names the exact build commit", async () => {
+	// The build's first release source: Vercel's, then GitHub Actions', then
+	// the checkout (docs/development.md → Website updates).
 	const { VERCEL_GIT_COMMIT_SHA, GITHUB_SHA } = process.env;
 	const expected =
-		VERCEL_GIT_COMMIT_SHA ||
-		GITHUB_SHA ||
+		VERCEL_GIT_COMMIT_SHA ??
+		GITHUB_SHA ??
 		execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-	const release = readJsonRecord(await readFile("dist/release.json", "utf8"));
-	const shaValue = prop(release, "sha");
-	const sha = typeof shaValue === "string" ? shaValue : "";
-	assert.match(sha, FULL_SHA);
-	assert.equal(sha, expected);
+	assert.match(expected, FULL_SHA);
+	assert.deepEqual(
+		readJsonRecord(await readFile("dist/release.json", "utf8")),
+		{ sha: expected },
+	);
 });
 
 it("the route manifest middleware ships lists exactly the pages the build wrote to dist/", async () => {
