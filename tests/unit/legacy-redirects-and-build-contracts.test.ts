@@ -1457,24 +1457,31 @@ describe("Cutover fetch transport", () => {
 		return {
 			calls,
 			fetch: (input, init = {}) => {
-				calls.push({ url: String(input), init });
+				calls.push({
+					url:
+						input instanceof Request
+							? input.url
+							: input instanceof URL
+								? input.href
+								: input,
+					init,
+				});
 				const { signal } = init;
 				if (!(signal instanceof AbortSignal)) {
 					return Promise.reject(new Error("fetch was called without a signal"));
 				}
+				// As fetch does, refuse at once when the deadline has already passed.
+				if (signal.aborted) return Promise.reject(signal.reason);
 				return respond(signal);
 			},
 		};
 	}
 
-	// A system error as Node's fetch names it: a TypeError whose cause carries
-	// the code.
-	const connectionError = (code: string | null): TypeError =>
+	// A failed connection as Node's fetch reports it: a TypeError whose cause is
+	// the system error, carrying its code.
+	const connectionError = (code: string): TypeError =>
 		new TypeError("fetch failed", {
-			cause:
-				code === null
-					? new Error("socket closed")
-					: Object.assign(new Error(`connect ${code}`), { code }),
+			cause: Object.assign(new Error(`read ${code}`), { code }),
 		});
 
 	// A body that fails with `error` once its first chunk is read.
@@ -1502,25 +1509,17 @@ describe("Cutover fetch transport", () => {
 
 	const open = (): AbortSignal => new AbortController().signal;
 
-	it("asks once without following a redirect, returns it as answered, and cancels the unread body", async () => {
-		const cancelled: unknown[] = [];
+	it("asks once without following a redirect and returns it as answered", async () => {
 		const { fetch, calls } = fakeFetch(() =>
 			Promise.resolve(
-				new Response(
-					new ReadableStream({
-						cancel(reason) {
-							cancelled.push(reason);
-						},
-					}),
-					{
-						status: 301,
-						headers: {
-							Location: "https://www.jsolly.com/blog/",
-							"Cache-Control": "no-store",
-							"X-Vercel-Mitigated": "challenge",
-						},
+				new Response(null, {
+					status: 301,
+					headers: {
+						Location: "https://www.jsolly.com/blog/",
+						"Cache-Control": "no-store",
+						"X-Vercel-Mitigated": "challenge",
 					},
-				),
+				}),
 			),
 		);
 		const answer = await fetchTransport({ fetch, deadline: open })(url, {
@@ -1538,7 +1537,31 @@ describe("Cutover fetch transport", () => {
 			calls.map((call) => [call.url, call.init.redirect]),
 			[[url, "manual"]],
 		);
-		assert.equal(cancelled.length, 1);
+	});
+
+	it("cancels an unread body, releasing its connection, before it answers", async () => {
+		const events: string[] = [];
+		const { fetch } = fakeFetch(() =>
+			Promise.resolve(
+				new Response(
+					new ReadableStream({
+						// Settles only after the transport has asked for the cancel,
+						// so the order below shows the transport waited for it.
+						cancel: () =>
+							Promise.resolve().then(() => {
+								events.push("body cancelled");
+							}),
+					}),
+				),
+			),
+		);
+		const answer = await fetchTransport({ fetch, deadline: open })(url, {
+			readBody: false,
+		});
+		events.push("answered");
+		assert.deepEqual(events, ["body cancelled", "answered"]);
+		assert.equal(answer.status, 200);
+		assert.equal(answer.body, null);
 	});
 
 	it("reads the body only when asked for it", async () => {
@@ -1557,42 +1580,52 @@ describe("Cutover fetch transport", () => {
 		assert.deepEqual(answer.body, new TextEncoder().encode("User-agent: *\n"));
 	});
 
-	it("reports a deadline that passes before the response, or while its body is read, as a timeout", async () => {
+	it("reports a deadline that passed before the request, before the response, or while its body is read, as a timeout caused by the deadline", async () => {
 		await Promise.all(
-			[false, true].map((readBody) => {
-				const deadline = new AbortController();
-				const { fetch } = fakeFetch((signal) =>
-					readBody
-						? Promise.resolve(new Response(hangingBody(signal)))
-						: new Promise((_resolve, reject) => {
-								signal.addEventListener("abort", () => reject(signal.reason), {
-									once: true,
-								});
-							}),
-				);
-				const pending = fetchTransport({
-					fetch,
-					deadline: () => deadline.signal,
-				})(url, { readBody });
-				deadline.abort(new DOMException("deadline passed", "TimeoutError"));
-				return assert.rejects(
-					pending,
-					{ name: "RequestFailure", url, code: "timeout" },
-					`readBody ${readBody}`,
-				);
-			}),
+			(["before the request", "before the response", "mid-body"] as const).map(
+				(when) => {
+					const deadline = new AbortController();
+					const reason = new DOMException("deadline passed", "TimeoutError");
+					if (when === "before the request") deadline.abort(reason);
+					const { fetch } = fakeFetch((signal) =>
+						when === "mid-body"
+							? Promise.resolve(new Response(hangingBody(signal)))
+							: new Promise((_resolve, reject) => {
+									signal.addEventListener(
+										"abort",
+										() => reject(signal.reason),
+										{ once: true },
+									);
+								}),
+					);
+					const pending = fetchTransport({
+						fetch,
+						deadline: () => deadline.signal,
+					})(url, { readBody: when === "mid-body" });
+					deadline.abort(reason);
+					return assert.rejects(
+						pending,
+						(error) =>
+							error instanceof RequestFailure &&
+							error.url === url &&
+							error.code === "timeout" &&
+							error.cause === reason,
+						when,
+					);
+				},
+			),
 		);
 	});
 
-	it("names the system error a failed connection reports, before the response or mid-body, and network when it names none", async () => {
+	it("names the system error a failed connection reports, before the response or mid-body", async () => {
 		const cases = [
-			{ code: "ECONNREFUSED", midBody: false, expected: "ECONNREFUSED" },
-			{ code: null, midBody: false, expected: "network" },
-			{ code: "UND_ERR_SOCKET", midBody: true, expected: "UND_ERR_SOCKET" },
-			{ code: null, midBody: true, expected: "network" },
+			{ code: "ECONNREFUSED", midBody: false },
+			{ code: "ENOTFOUND", midBody: false },
+			{ code: "UND_ERR_SOCKET", midBody: true },
+			{ code: "ECONNRESET", midBody: true },
 		];
 		await Promise.all(
-			cases.map(({ code, midBody, expected }) => {
+			cases.map(({ code, midBody }) => {
 				const failure = connectionError(code);
 				const { fetch } = fakeFetch(() =>
 					midBody
@@ -1604,28 +1637,69 @@ describe("Cutover fetch transport", () => {
 					(error) =>
 						error instanceof RequestFailure &&
 						error.url === url &&
-						error.code === expected &&
+						error.code === code &&
 						error.cause === failure,
-					`${code ?? "no code"}${midBody ? " mid-body" : ""}`,
+					`${code}${midBody ? " mid-body" : ""}`,
 				);
 			}),
 		);
 	});
 
-	it("lets any other rejection, and an unparsable URL, propagate unchanged", async () => {
-		const bug = new RangeError("a bug in the request path");
-		const { fetch, calls } = fakeFetch(() => Promise.reject(bug));
-		const request = fetchTransport({ fetch, deadline: open });
-		await assert.rejects(
-			request(url, { readBody: false }),
-			(error) => error === bug,
+	it("lets a rejection that names no failed connection propagate unchanged, even after the deadline passed", async () => {
+		// fetch refuses a request it cannot send with a TypeError that, unlike a
+		// failed connection, names no system error.
+		const refused = new TypeError(
+			'Headers.append: "a\nb" is an invalid header value.',
 		);
-		await assert.rejects(request("not a url", { readBody: false }), {
-			name: "TypeError",
+		const unusable = new TypeError("Body is unusable", {
+			cause: new Error("already read"),
 		});
-		assert.deepEqual(
-			calls.map((call) => call.url),
-			[url],
+		const bug = new RangeError("a bug in the request path");
+		const cases = [
+			{ name: "refused request", error: refused, midBody: false, late: false },
+			{
+				name: "uncoded body failure",
+				error: unusable,
+				midBody: true,
+				late: false,
+			},
+			{ name: "bug", error: bug, midBody: false, late: false },
+			{
+				name: "bug after the deadline",
+				error: bug,
+				midBody: false,
+				late: true,
+			},
+		];
+		await Promise.all(
+			cases.map(({ name, error, midBody, late }) => {
+				const deadline = new AbortController();
+				const { fetch } = fakeFetch(() => {
+					if (late) deadline.abort(new DOMException("late", "TimeoutError"));
+					return midBody
+						? Promise.resolve(new Response(failingBody(error)))
+						: Promise.reject(error);
+				});
+				return assert.rejects(
+					fetchTransport({ fetch, deadline: () => deadline.signal })(url, {
+						readBody: midBody,
+					}),
+					(rejection) => rejection === error,
+					name,
+				);
+			}),
+		);
+	});
+
+	it("rejects an unparsable URL as the caller's TypeError and sends no request", async () => {
+		const { fetch } = fakeFetch(() =>
+			Promise.reject(new Error("a request was sent")),
+		);
+		await assert.rejects(
+			fetchTransport({ fetch, deadline: open })("not a url", {
+				readBody: false,
+			}),
+			{ name: "TypeError", code: "ERR_INVALID_URL" },
 		);
 	});
 

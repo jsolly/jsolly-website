@@ -454,9 +454,11 @@ export function main(argv: readonly string[], io: RedirectsIo): 0 | 1 | 2 {
 
 if (import.meta.main) {
 	const root = fileURLToPath(new URL("..", import.meta.url));
-	process.exitCode = main(process.argv.slice(2), {
-		readText: (file) => readFileSync(join(root, file), "utf8"),
-		writeText: (file, text) => writeFileSync(join(root, file), text),
-		log: console,
-	});
+	process.exit(
+		main(process.argv.slice(2), {
+			readText: (file) => readFileSync(join(root, file), "utf8"),
+			writeText: (file, text) => writeFileSync(join(root, file), text),
+			log: console,
+		}),
+	);
 }
