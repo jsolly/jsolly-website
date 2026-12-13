@@ -9,6 +9,7 @@ import type {
 	Diagnostics,
 	KeyValueStore,
 	Random,
+	ReportFault,
 	Timers,
 } from "./ports.js";
 import {
@@ -34,15 +35,20 @@ export type PageSignal =
 	| { readonly type: "hide"; readonly persisted: boolean }
 	| { readonly type: "show" };
 
-/** The tab's visibility, connectivity and lifecycle events. */
+/** The tab's connectivity and lifecycle events. */
 export interface PageLifecycle {
-	visible(): boolean;
+	/** The tab is visible and online, so update checks may run. */
+	connected(): boolean;
+	/** The browser reports a network connection, whether or not the tab is visible. */
 	online(): boolean;
 	/** Delivers page signals to `listener` until `signal` aborts. */
 	subscribe(listener: (signal: PageSignal) => void, signal: AbortSignal): void;
 }
 
-/** The slice of a fetch `Response` a release read inspects. */
+/**
+ * The slice of a fetch `Response` a release read inspects. As with fetch,
+ * `json()` rejects with the abort reason once the request's signal aborts.
+ */
 export interface ReleaseResponse {
 	readonly ok: boolean;
 	readonly redirected: boolean;
@@ -61,6 +67,7 @@ export interface UpdatePorts {
 	readonly timers: Timers;
 	readonly random: Random;
 	readonly diagnostics: Diagnostics;
+	readonly reportFault: ReportFault;
 	readonly page: PageLifecycle;
 	readonly fetch: ReleaseFetch;
 	/** The page's origin; release metadata must come from it. */
@@ -75,8 +82,8 @@ export interface UpdatePorts {
 
 /**
  * Resolves whether the check reached the server. A check reports its own
- * failures, with the context only it has, and resolves `false`; it must not
- * reject.
+ * failures, with the context only it has, and resolves `false`; a rejection is
+ * a fault in the check, not a failed check.
  */
 export type UpdateCheck = (signal: AbortSignal) => Promise<boolean>;
 
@@ -106,21 +113,23 @@ export const errorName = (error: unknown) =>
  * Reads the deployed release from same-origin `/release.json`. Anything but an
  * unredirected, same-origin JSON response fails as "Release metadata is
  * unavailable", a body without a full SHA as "Invalid release metadata", and a
- * read still pending after eight seconds with a `TimeoutError`.
+ * read (headers or body) still pending after eight seconds with a
+ * `TimeoutError`. Aborting `signal` rejects with its reason; a signal that has
+ * already aborted sends no request.
  */
 export async function readRelease(
 	ports: Pick<UpdatePorts, "fetch" | "origin" | "timers">,
 	signal?: AbortSignal,
 ): Promise<ReleaseId> {
+	signal?.throwIfAborted();
 	const controller = new AbortController();
 	const abort = () => controller.abort(signal?.reason);
+	signal?.addEventListener("abort", abort, { once: true });
 	const cancelTimeout = ports.timers.after(RELEASE_TIMEOUT_MS, () =>
 		controller.abort(
 			new DOMException("Release metadata timed out", "TimeoutError"),
 		),
 	);
-	signal?.addEventListener("abort", abort, { once: true });
-	if (signal?.aborted) abort();
 	try {
 		const response = await ports.fetch(new URL(RELEASE_PATH, ports.origin), {
 			cache: "no-store",
@@ -149,11 +158,48 @@ export async function readRelease(
 	}
 }
 
-/** A response's URL is absolute, or empty when no network fetch produced it. */
-const fromOrigin = (url: string, origin: string) =>
-	url !== "" && new URL(url).origin === origin;
+/**
+ * A response's URL is absolute, or empty when no network fetch produced it;
+ * a URL that does not parse cannot prove the response came from `origin`.
+ */
+function fromOrigin(url: string, origin: string): boolean {
+	try {
+		return new URL(url).origin === origin;
+	} catch {
+		return false;
+	}
+}
 
 const idle = (): void => undefined;
+
+const outcomeOf = (signal: AbortSignal, reached: boolean): CheckOutcome => {
+	if (signal.aborted) return "aborted";
+	return reached ? "success" : "failure";
+};
+
+/** The watch events a page signal becomes. */
+type PageWatchEvent = Extract<
+	WatchEvent,
+	{ readonly type: PageSignal["type"] }
+>;
+
+function toWatchEvent(
+	signal: PageSignal,
+	page: Pick<PageLifecycle, "connected">,
+): PageWatchEvent {
+	switch (signal.type) {
+		case "resume":
+			return { type: "resume", connected: page.connected() };
+		case "show":
+			return { type: "show", connected: page.connected() };
+		case "hide":
+			return { type: "hide", persisted: signal.persisted };
+		default:
+			throw new TypeError(
+				`Unknown page signal: ${JSON.stringify(signal satisfies never)}`,
+			);
+	}
+}
 
 /**
  * Runs `check` at startup, after foreground and reconnect events (at most once
@@ -163,24 +209,26 @@ const idle = (): void => undefined;
  * function, stops it and removes every listener.
  *
  * The schedule lives in `reduceWatch`; this shell feeds it events, keeps one
- * timer for the next due check, and aborts a check the watch no longer
- * allows. It logs nothing when a check resolves `false`, because the check
- * reported that failure itself. A check that rejects breaks the `UpdateCheck`
- * contract: the watch reports the rejection and backs off as for a failure.
+ * timer for the next due check, and aborts the check in flight when the watch
+ * stops allowing it. It logs nothing when a check resolves `false`, because
+ * the check reported that failure itself. A fault (a check that rejects, or a
+ * port that breaks the watch's invariants) stops the watch for good and goes
+ * to `reportFault`, never into the failure backoff.
  */
 export function watchConnectedUpdates(
 	check: UpdateCheck,
 	ports: Pick<
 		UpdatePorts,
-		"clock" | "timers" | "random" | "diagnostics" | "page"
+		"clock" | "timers" | "random" | "reportFault" | "page"
 	>,
 ): () => void {
-	const { clock, timers, random, diagnostics, page } = ports;
-	const connected = () => page.visible() && page.online();
+	const { clock, timers, random, reportFault, page } = ports;
 	const lifetime = new AbortController();
-	let watch = openWatch(connected());
+	// Aborted, and replaced, whenever the watch stops allowing checks, so the
+	// check in flight learns that the tab hid, went offline or unloaded.
+	let allowance = new AbortController();
+	let watch = openWatch(page.connected());
 	let cancelTimer = idle;
-	let request: AbortController | null = null;
 
 	// Each event re-plans, so a timer always fires into the watch it was planned
 	// for; it fires early only if the clock moved back, and then re-plans.
@@ -191,44 +239,38 @@ export function watchConnectedUpdates(
 			delay === null
 				? idle
 				: timers.after(delay, () => {
-						if (checkDelay(watch, clock.now()) === 0) void run();
+						if (checkDelay(watch, clock.now()) === 0) run().catch(fault);
 						else plan();
 					});
 	}
 	function dispatch(event: WatchEvent) {
-		watch = reduceWatch(watch, event);
-		if (!mayCheck(watch)) request?.abort();
+		const next = reduceWatch(watch, event);
+		if (mayCheck(watch) && !mayCheck(next)) {
+			allowance.abort();
+			allowance = new AbortController();
+		}
+		watch = next;
 		if (watch.phase === "stopped") lifetime.abort();
 		plan();
 	}
 	async function run() {
-		const current = new AbortController();
-		request = current;
+		const { signal } = allowance;
 		dispatch({ type: "check-started", now: clock.now() });
-		let outcome: CheckOutcome = "failure";
-		try {
-			if (await check(current.signal)) outcome = "success";
-		} catch (error) {
-			diagnostics.error(
-				"Update check rejected instead of resolving false.",
-				errorName(error),
-			);
-		}
-		request = null;
+		const reached = await check(signal);
 		dispatch({
 			type: "check-finished",
-			outcome: current.signal.aborted ? "aborted" : outcome,
+			outcome: outcomeOf(signal, reached),
 			now: clock.now(),
 			jitter: random(),
 		});
 	}
+	function fault(error: unknown) {
+		dispatch({ type: "stop" });
+		reportFault(error);
+	}
 
 	page.subscribe((signal) => {
-		dispatch(
-			signal.type === "hide"
-				? signal
-				: { type: signal.type, connected: connected() },
-		);
+		dispatch(toWatchEvent(signal, page));
 	}, lifetime.signal);
 	plan();
 	return () => dispatch({ type: "stop" });
@@ -338,7 +380,7 @@ export function browserPageLifecycle(
 ): PageLifecycle {
 	const { document, navigator } = window;
 	return {
-		visible: () => !document.hidden,
+		connected: () => !document.hidden && navigator.onLine,
 		online: () => navigator.onLine,
 		subscribe(listener, signal) {
 			if (signal.aborted) return;
@@ -385,6 +427,7 @@ export function browserUpdatePorts(
 		},
 		random: () => window.Math.random(),
 		diagnostics: console,
+		reportFault: (error) => window.reportError(error),
 		page: browserPageLifecycle(window),
 		fetch: (url, init) => window.fetch(url, init),
 		origin: location.origin,

@@ -33,6 +33,12 @@ export interface Diagnostics {
 	error(message: string, ...details: readonly unknown[]): void;
 }
 
+/**
+ * Raises an error no caller can handle, as an uncaught exception would, so the
+ * page's error reporting sees it. A window's `reportError` satisfies it.
+ */
+export type ReportFault = (error: unknown) => void;
+
 /** String key-value storage. `sessionStorage` and `localStorage` satisfy it. */
 export interface KeyValueStore {
 	getItem(key: string): string | null;

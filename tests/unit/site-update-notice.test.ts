@@ -105,6 +105,7 @@ function mountNotice({
 
 	const time = createFakeTime();
 	const diagnostics = recordDiagnostics();
+	const faults: unknown[] = [];
 	const server: { release: ReleaseId | Error; reads: number } = {
 		release: A,
 		reads: 0,
@@ -140,8 +141,11 @@ function mountNotice({
 		timers: time,
 		random: () => 0.5,
 		diagnostics: diagnostics.port,
+		reportFault: (error) => {
+			faults.push(error);
+		},
 		page: {
-			visible: () => true,
+			connected: () => network.online,
 			online: () => network.online,
 			subscribe: () => undefined,
 		},
@@ -182,6 +186,7 @@ function mountNotice({
 		network,
 		workers,
 		diagnostics,
+		faults,
 		prompts,
 		announcements,
 		stop,
@@ -355,6 +360,7 @@ describe("site update notice", () => {
 		await failing.click(failing.elements.update);
 		assert.equal(failing.reloads, 0);
 		assert.deepEqual(failing.view(), { ...OFFERED, message: CHECK_FAILED });
+		assert.deepEqual([...offline.faults, ...failing.faults], []);
 	});
 
 	it("reports a failed scheduled check without changing what the visitor sees", async () => {
@@ -365,6 +371,7 @@ describe("site update notice", () => {
 		assert.deepEqual(notice.diagnostics.errors, [
 			["Site update check failed.", "TypeError"],
 		]);
+		assert.deepEqual(notice.faults, [], "a failed check is not a fault");
 	});
 
 	it("asks before discarding unsaved work, and a cancel keeps the tab and its focus", async () => {

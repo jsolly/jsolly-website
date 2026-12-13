@@ -60,7 +60,7 @@ function fakePage() {
 		for (const listener of [...listeners]) listener(signal);
 	};
 	const port: PageLifecycle = {
-		visible: () => visible,
+		connected: () => visible && online,
 		online: () => online,
 		subscribe(listener, signal) {
 			listeners.add(listener);
@@ -95,7 +95,7 @@ function startWatch(
 ) {
 	const time = createFakeTime();
 	const page = fakePage();
-	const diagnostics = recordDiagnostics();
+	const faults: unknown[] = [];
 	const checks: number[] = [];
 	const stop = watchConnectedUpdates(
 		(signal) => {
@@ -106,11 +106,13 @@ function startWatch(
 			clock: time,
 			timers: time,
 			random: () => jitter,
-			diagnostics: diagnostics.port,
+			reportFault: (error) => {
+				faults.push(error);
+			},
 			page: page.port,
 		},
 	);
-	return { time, page, diagnostics, checks, stop };
+	return { time, page, faults, checks, stop };
 }
 
 const succeed: UpdateCheck = () => Promise.resolve(true);
@@ -157,23 +159,37 @@ describe("connected update checks", () => {
 		);
 	});
 
-	it("leaves reporting a failed check to the check itself", async () => {
-		const { time, checks, diagnostics } = startWatch(fail);
+	it("backs a failed check off without raising a fault: the check reported it", async () => {
+		const { time, checks, faults } = startWatch(fail);
 		await time.advance(3 * MINUTE);
 		assert.deepEqual(checks, [0, 2 * MINUTE]);
-		assert.deepEqual(diagnostics.errors, []);
+		assert.deepEqual(faults, []);
 	});
 
-	it("reports a check that rejects, against its contract, and backs it off like a failure", async () => {
-		const { time, checks, diagnostics } = startWatch(() =>
-			Promise.reject(new TypeError("Failed to fetch")),
+	it("stops for good and raises the fault when a check rejects instead of resolving", async () => {
+		const bug = new TypeError("Cannot read properties of undefined");
+		const { time, page, checks, faults } = startWatch(() =>
+			Promise.reject(bug),
 		);
-		await time.advance(3 * MINUTE);
-		assert.deepEqual(checks, [0, 2 * MINUTE]);
-		assert.deepEqual(diagnostics.errors, [
-			["Update check rejected instead of resolving false.", "TypeError"],
-			["Update check rejected instead of resolving false.", "TypeError"],
-		]);
+		await time.advance(0);
+		assert.deepEqual(faults, [bug]);
+		assert.equal(page.listeners, 0);
+		assert.equal(time.pending, 0);
+		page.focus();
+		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0]);
+	});
+
+	it("stops for good and raises the fault when a port breaks the schedule's invariants", async () => {
+		const { time, page, checks, faults } = startWatch(succeed, { jitter: 1 });
+		await time.advance(0);
+		assert.equal(faults.length, 1);
+		assert.ok(faults[0] instanceof RangeError);
+		assert.match(faults[0].message, /jitter must be in \[0, 1\), got 1/u);
+		assert.equal(page.listeners, 0);
+		assert.equal(time.pending, 0);
+		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0]);
 	});
 
 	it("never overlaps checks: a check still in flight defers the next until it ends", async () => {
@@ -443,13 +459,25 @@ function serve(respond: () => ReleaseResponse) {
 	return { fetch, requests };
 }
 
-/** A fetch that never answers; it rejects with the abort reason. */
-const hanging: ReleaseFetch = (_url, init) =>
-	new Promise((_resolve, reject) => {
-		init.signal?.addEventListener("abort", () => {
-			reject(init.signal?.reason);
-		});
+/** Settles only when the request aborts, rejecting with its reason as fetch does. */
+function untilRequestAborts(init: RequestInit): Promise<never> {
+	const { signal } = init;
+	if (!signal) throw new Error("A release read must be abortable");
+	return new Promise((_resolve, reject) => {
+		const abort = () => {
+			reject(signal.reason);
+		};
+		if (signal.aborted) abort();
+		else signal.addEventListener("abort", abort, { once: true });
 	});
+}
+
+/** A server whose response headers never arrive. */
+const silentServer: ReleaseFetch = (_url, init) => untilRequestAborts(init);
+
+/** A server that sends JSON headers at once, then stalls the body. */
+const stalledBody: ReleaseFetch = (_url, init) =>
+	Promise.resolve(jsonResponse(null, { json: () => untilRequestAborts(init) }));
 
 function track<T>(promise: Promise<T>) {
 	const state: { settled: boolean; error?: unknown; value?: T } = {
@@ -485,13 +513,19 @@ describe("release reads", () => {
 		assert.equal(time.pending, 0, "the timeout is cleared");
 	});
 
-	it("rejects anything but a same-origin JSON response naming a full SHA", async () => {
+	it("fails as unavailable unless an unredirected same-origin JSON response answers", async () => {
 		const unavailable: [string, Partial<ReleaseResponse>][] = [
 			["an error status", { ok: false }],
 			["a redirect", { redirected: true }],
 			["another origin", { url: "https://cdn.example.com/release.json" }],
+			["a lookalike origin", { url: "https://www.jsolly.com.evil.example/" }],
 			["no final URL", { url: "" }],
+			["an unparsable final URL", { url: "http://[release.json" }],
 			["HTML", { headers: new Headers({ "content-type": "text/html" }) }],
+			[
+				"JSON-like text",
+				{ headers: new Headers({ "content-type": "application/jsonp" }) },
+			],
 			["no content type", { headers: new Headers() }],
 		];
 		await Promise.all(
@@ -502,19 +536,27 @@ describe("release reads", () => {
 						origin: ORIGIN,
 						timers: createFakeTime(),
 					}),
-					/Release metadata is unavailable/u,
+					{ name: "Error", message: "Release metadata is unavailable" },
 					label,
 				),
 			),
 		);
+	});
+
+	it("rejects a body that does not name a full lowercase hex SHA", async () => {
 		const invalid = [
 			null,
 			[],
 			"b".repeat(40),
+			42,
 			{},
-			{ sha: "b".repeat(39) },
-			{ sha: "B".repeat(40) },
+			{ release: B },
 			{ sha: 42 },
+			{ sha: "b".repeat(39) },
+			{ sha: "b".repeat(41) },
+			{ sha: "B".repeat(40) },
+			{ sha: "g".repeat(40) },
+			{ sha: ` ${B}` },
 		];
 		await Promise.all(
 			invalid.map((body) =>
@@ -524,36 +566,73 @@ describe("release reads", () => {
 						origin: ORIGIN,
 						timers: createFakeTime(),
 					}),
-					/Invalid release metadata/u,
+					{ name: "Error", message: "Invalid release metadata" },
 					JSON.stringify(body),
 				),
 			),
 		);
 	});
 
-	it("gives up after eight seconds", async () => {
+	it("gives up after eight seconds without response headers, aborting the request", async () => {
+		const time = createFakeTime();
+		const signals: AbortSignal[] = [];
+		const read = track(
+			readRelease({
+				fetch: (url, init) => {
+					if (init.signal) signals.push(init.signal);
+					return silentServer(url, init);
+				},
+				origin: ORIGIN,
+				timers: time,
+			}),
+		);
+		await time.advance(7_999);
+		assert.equal(read.settled, false);
+		assert.equal(signals[0]?.aborted, false);
+		await time.advance(1);
+		assert.equal(signals[0]?.aborted, true);
+		assert.ok(read.error instanceof DOMException);
+		assert.equal(read.error.name, "TimeoutError");
+	});
+
+	it("gives up after eight seconds when the body stalls behind its headers", async () => {
 		const time = createFakeTime();
 		const read = track(
-			readRelease({ fetch: hanging, origin: ORIGIN, timers: time }),
+			readRelease({ fetch: stalledBody, origin: ORIGIN, timers: time }),
 		);
 		await time.advance(7_999);
 		assert.equal(read.settled, false);
 		await time.advance(1);
-		assert.equal(read.settled, true);
 		assert.ok(read.error instanceof DOMException);
 		assert.equal(read.error.name, "TimeoutError");
+		assert.equal(time.pending, 0);
 	});
 
 	it("aborts with its caller", async () => {
 		const time = createFakeTime();
 		const caller = new AbortController();
 		const read = readRelease(
-			{ fetch: hanging, origin: ORIGIN, timers: time },
+			{ fetch: silentServer, origin: ORIGIN, timers: time },
 			caller.signal,
 		);
 		const reason = new Error("Tab hidden");
 		caller.abort(reason);
 		await assert.rejects(read, reason);
+		assert.equal(time.pending, 0);
+	});
+
+	it("sends no request for a caller that has already aborted", async () => {
+		const time = createFakeTime();
+		const server = serve(() => jsonResponse({ sha: B }));
+		const reason = new Error("Tab hidden");
+		await assert.rejects(
+			readRelease(
+				{ fetch: server.fetch, origin: ORIGIN, timers: time },
+				AbortSignal.abort(reason),
+			),
+			reason,
+		);
+		assert.deepEqual(server.requests, []);
 		assert.equal(time.pending, 0);
 	});
 });
@@ -726,7 +805,7 @@ describe("browser page lifecycle", () => {
 	it("maps window and document events to page signals until its signal aborts", () => {
 		const { window } = new JSDOM("", { pretendToBeVisual: true });
 		const lifecycle = browserPageLifecycle(window);
-		assert.equal(lifecycle.visible(), true);
+		assert.equal(lifecycle.connected(), true);
 		assert.equal(lifecycle.online(), true);
 		const signals: PageSignal[] = [];
 		const subscription = new AbortController();

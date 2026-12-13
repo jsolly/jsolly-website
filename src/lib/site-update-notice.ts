@@ -158,7 +158,7 @@ export function mountSiteUpdateNotice(
 		update.focus();
 	};
 	const onUpdate = () => {
-		void apply();
+		apply().catch(ports.reportFault);
 	};
 	later.addEventListener("click", onLater);
 	show.addEventListener("click", onShow);
