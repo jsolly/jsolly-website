@@ -1,6 +1,8 @@
 // Keep this module dependency-free: the no-install OIDC report job imports WIDTHS.
 // The viewport widths each page is audited at, desktop then mobile.
-export const WIDTHS = [1280, 390];
+export const WIDTHS = [1280, 390] as const;
+
+export type Width = (typeof WIDTHS)[number];
 
 // One route per page template, plus each variant a template renders differently,
 // audited at both widths in PR CI. `template` is the src/pages file that renders

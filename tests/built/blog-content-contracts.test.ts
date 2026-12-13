@@ -1,16 +1,8 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import {
-	copyFile,
-	readdir,
-	readFile,
-	realpath,
-	writeFile,
-} from "node:fs/promises";
+import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { stripVTControlCharacters } from "node:util";
 import { afterAll, beforeAll, it } from "vitest";
 import { stringify } from "yaml";
 import {
@@ -24,7 +16,7 @@ import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
 // Blog content contracts over an isolated temp copy of the working tree:
 // verifies PagesCMS frontmatter compatibility, CMS media uploads under
 // /blog/media/, empty active category rendering, and zero-byte draft exclusion
-// across both `astro build` and `build/markdown-build.mjs`.
+// from `astro build`'s pages, Markdown siblings and route manifest.
 const SITE = "https://www.jsolly.com";
 
 interface PostDraftInput {
@@ -60,6 +52,10 @@ const CMS_POST = {
 	draft: false,
 	published: "2026-10-02T14:00:23.123456-04:00",
 	updated: "2026-10-02T14:00:23.123456-04:00",
+	// Unmanaged keys PagesCMS keeps (settings.content.merge); the schema strips them.
+	legacyId: 42,
+	legacyImage: "post_metaimgs/cms-contract.webp",
+	legacyAuthorId: 2,
 	body: "<p>Retain this source.</p>\n\n<pre><code>  keep indentation\n</code></pre>\n",
 };
 
@@ -139,35 +135,6 @@ async function filesContaining(
 	return leaks.flat();
 }
 
-async function runMarkdownBuild(dir: string) {
-	const env: NodeJS.ProcessEnv = { ...process.env };
-	for (const key of ["DEV", "PROD", "MODE", "MAINTENANCE_MODE"]) {
-		Reflect.deleteProperty(env, key);
-	}
-	// Resolve symlinks (e.g. macOS /var -> /private/var) so argv[1] matches
-	// fileURLToPath(import.meta.url) inside build/markdown-build.mjs.
-	const script = await realpath(join(dir, "build/markdown-build.mjs"));
-	const result = spawnSync(process.execPath, [script], {
-		cwd: dir,
-		encoding: "utf8",
-		maxBuffer: 64 * 1024 * 1024,
-		env: {
-			...env,
-			NODE_ENV: "production",
-			NO_COLOR: "1",
-			FORCE_COLOR: "0",
-		},
-	});
-	if (result.error) {
-		throw result.error;
-	}
-	return {
-		command: `node build/markdown-build.mjs in ${dir}`,
-		status: result.status,
-		output: stripVTControlCharacters(`${result.stdout}${result.stderr}`),
-	};
-}
-
 let copy: TempCopy | undefined;
 let built: {
 	cms: {
@@ -233,7 +200,6 @@ beforeAll(async () => {
 		join(activeCopy.dir, "public", UPLOAD),
 	);
 	requireSuccess(activeCopy.astroBuild());
-	requireSuccess(await runMarkdownBuild(activeCopy.dir));
 
 	const [cms, draft, image, emptyCategory] = await Promise.all([
 		readCopy(`blog/${CMS_POST.slug}`, (document) => {

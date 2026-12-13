@@ -1,6 +1,6 @@
 import type { InferGetStaticPropsType } from "astro";
 import { loadRecipeLibrary } from "../../../../components/recipes/recipe-data.server.js";
-import { buildReleaseSha } from "../../../../lib/build-release.js";
+import { gitHead, releaseSha } from "../../../../lib/build-release.js";
 
 export function getStaticPaths() {
 	return loadRecipeLibrary().recipes.map((recipe) => ({
@@ -13,7 +13,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 export function GET({ props }: { props: Props }) {
 	return Response.json({
 		schemaVersion: 1,
-		releaseId: buildReleaseSha(),
+		releaseId: releaseSha(process.env, gitHead(process.cwd())),
 		recipe: props.recipe,
 	});
 }

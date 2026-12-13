@@ -45,7 +45,7 @@ first heartbeat arrives.
 
 The workflow's `report` job assumes
 `arn:aws:iam::730335616323:role/github-actions-scheduled-checks` through GitHub
-OIDC (us-east-1) and runs `monitoring/accessibility-report.mjs`. That script writes
+OIDC (us-east-1) and runs `monitoring/accessibility-report.ts`. That script writes
 JSON lines to the `/shared-infra/scheduled-checks` log group, in stream
 `jsolly-website/a11y/<run id>-<attempt>`. [shared-infra fields](shared-infra.md)
 lists each event's fields:
@@ -56,9 +56,12 @@ lists each event's fields:
 - `check-failed`, followed by the heartbeat, when the run has no complete,
   readable results: setup or the build failed, the audit stopped or was
   incomplete, the results file is unreadable or malformed (a result without a
-  route, or at a width other than 1280 or 390), the audit job published results
-  that never reached the report job (artifact handoff), or the audit job ended
-  unsuccessfully after a clean audit.
+  route, at a width other than 1280 or 390, or with a violation lacking its rule
+  id, impact or help text), the audit job published results that never reached
+  the report job (artifact handoff), or the audit job ended unsuccessfully after
+  a clean audit. A job result other than success, failure, cancelled or skipped,
+  or a missing or malformed run variable, fails the report job without writing
+  anything; the missing heartbeat then pages.
 
 The report job downloads the results by the artifact ID the audit job publishes,
 so re-running only a failed report job still reads the original audit.

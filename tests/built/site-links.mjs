@@ -7,6 +7,8 @@
 //   (b) legacyHostLinks: links and URL-bearing values on the old blog host;
 //   (c) miscasedLinks: mixed-case routes named in another case;
 //   (d) legacyRoots: root-anchored legacy paths.
+
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
@@ -16,8 +18,9 @@ import { JSDOM } from "jsdom";
 import { parse } from "parse5";
 import {
 	JSOLLY_ORIGIN,
-	readLegacyJson,
-} from "../../build/blogthedata-redirects.mjs";
+	LEGACY_PROJECT,
+	parseUrlMap,
+} from "../../build/blogthedata-redirects.ts";
 import { MARKDOWN_PATHS } from "../../src/content/agent-pages.ts";
 import { markdownSiblingPath } from "../../src/lib/accept-negotiate.ts";
 import { DIST, distFileFor, distFiles } from "./pages.mjs";
@@ -84,7 +87,12 @@ function legacyUrlPattern(hosts) {
 	);
 }
 
-const LEGACY_HOSTS = readLegacyJson("url-map.json").meta.hosts;
+const LEGACY_HOSTS = parseUrlMap(
+	readFileSync(
+		new URL(`../../${LEGACY_PROJECT}/url-map.json`, import.meta.url),
+		"utf8",
+	),
+).meta.hosts;
 const LEGACY_URL = legacyUrlPattern(LEGACY_HOSTS);
 // Attributes that hold prose for people, never a URL the page loads or links:
 // alt text may quote a URL shown in a screenshot.

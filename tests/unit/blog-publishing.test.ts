@@ -6,14 +6,18 @@ import { parseFrontmatter } from "astro/markdown";
 import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import { ZodError } from "zod";
-import { pageMarkdown } from "../../build/markdown-build.mjs";
+import {
+	pageMarkdown,
+	type SiblingContext,
+	siblingMarkdown,
+} from "../../build/markdown-siblings.ts";
 import { attributionLink, cards } from "../../src/lib/blog/cards.ts";
 import { LEGACY_FRONTMATTER_KEYS } from "../../src/lib/blog/constants.ts";
 import { atomFeed, legacyFeedIds, rssFeed } from "../../src/lib/blog/feeds.ts";
 import {
 	parsePost,
 	postLastmods,
-	postLoader,
+	postLastmodsFrom,
 } from "../../src/lib/blog/post-loader.ts";
 import {
 	categoryCounts,
@@ -36,7 +40,6 @@ import type {
 	FeedPost,
 	LegacyRow,
 } from "../../src/lib/blog/types.ts";
-import { createQuarantinedAstroLoaderContext } from "../support/quarantine.ts";
 
 const TIMESTAMP = "2026-10-02T14:00:23.123456-04:00";
 
@@ -331,111 +334,139 @@ describe("Blog schemas and published content collection", () => {
 	});
 });
 
-describe("PagesCMS post loader and sitemap lastmod extraction", () => {
-	it("preserves exact YAML timestamp strings in parsePost and loads validated instants without legacy fields via postLoader", async () => {
+describe("PagesCMS post files and sitemap lastmod extraction", () => {
+	it("parses frontmatter with exact YAML timestamp strings and unmanaged keys, apart from the trimmed body", () => {
 		for (const value of [TIMESTAMP, `"${TIMESTAMP}"`]) {
-			const parsed = parsePost(cmsPostMarkdown(value));
-			const { published, updated, draft, legacyId } = parsed;
-			assert.equal(published, TIMESTAMP);
-			assert.equal(updated, TIMESTAMP);
-			assert.equal(draft, false);
-			assert.equal(legacyId, 42);
-			assert.equal(Object.hasOwn(parsed, "body"), false);
+			const { data, body } = parsePost(cmsPostMarkdown(value));
+			assert.deepEqual(data, {
+				slug: "Some-Post",
+				title: "A post",
+				category: "Geodev",
+				description: "Description",
+				published: TIMESTAMP,
+				updated: TIMESTAMP,
+				draft: false,
+				legacyId: 42,
+			});
+			assert.equal(body, "<pre><code>  kept\n</code></pre>");
 		}
-
-		const root = await mkdtemp(join(tmpdir(), "post-loader-"));
-		try {
-			const postsDir = join(root, "src/content/blog/posts");
-			await mkdir(postsDir, { recursive: true });
-			await writeFile(
-				join(postsDir, "Some-Post.md"),
-				cmsPostMarkdown(TIMESTAMP),
-			);
-			const { context, entries } = createQuarantinedAstroLoaderContext(
-				root,
-				async ({ data }) => postSchema.parseAsync(data),
-			);
-			const loader = postLoader();
-			// Astro's glob() loader requires config.srcDir in addition to config.root.
-			const loaderContext = {
-				...context,
-				config: {
-					...context.config,
-					srcDir: new URL("src/", context.config.root),
-				},
-			};
-			await Promise.resolve(
-				Reflect.apply(loader.load, loader, [loaderContext]),
-			);
-			const loaded = entries.get("Some-Post.md")?.data;
-			assert.ok(loaded);
-			assert.equal(Object.hasOwn(loaded, "legacyId"), false);
-			const { published } = loaded;
-			assert.deepEqual(published, new Date("2026-10-02T18:00:23.123Z"));
-		} finally {
-			await rm(root, { recursive: true, force: true });
-		}
+		assert.throws(
+			() => parsePost("---\n- a list\n---\nBody\n"),
+			/Post frontmatter must be a YAML mapping/u,
+		);
 	});
 
-	it("extracts postLastmods and rejects offset-less dates, date-only values, and invalid YAML naming the offending file", async () => {
+	it("maps each post's page to its updated instant and rejects offset-less dates, date-only values, and invalid YAML naming the offending file", () => {
+		const post = (
+			file: string,
+			updated = TIMESTAMP,
+			slug = file.replace(/\.md$/u, ""),
+		) => ({ file, source: cmsPostMarkdown(TIMESTAMP, updated, slug) });
+		assert.deepEqual(
+			postLastmodsFrom([
+				post("Some-Post.md"),
+				post("Other-Post.md", "2026-10-03T09:00:00Z"),
+			]),
+			new Map([
+				["/blog/Some-Post/", "2026-10-02T18:00:23.123Z"],
+				["/blog/Other-Post/", "2026-10-03T09:00:00.000Z"],
+			]),
+		);
+
+		const invalid = {
+			message: "Invalid post Other-Post.md: updated: Invalid ISO datetime",
+		};
+		for (const updated of ["2026-10-02T14:00:23", "2026-10-02"]) {
+			assert.throws(
+				() =>
+					postLastmodsFrom([
+						post("Some-Post.md"),
+						post("Other-Post.md", updated),
+					]),
+				invalid,
+			);
+		}
+		assert.throws(
+			() =>
+				postLastmodsFrom([
+					{
+						file: "Other-Post.md",
+						source: cmsPostMarkdown(TIMESTAMP).replace(
+							"title: A post",
+							"title: CSP: a guide",
+						),
+					},
+				]),
+			(error: Error) =>
+				error.message.startsWith("Invalid post Other-Post.md: "),
+		);
+	});
+
+	it("rejects duplicate slugs across post files instead of silently overwriting", () => {
+		assert.throws(
+			() =>
+				postLastmodsFrom([
+					{
+						file: "first.md",
+						source: cmsPostMarkdown(
+							TIMESTAMP,
+							"2026-10-02T18:00:23Z",
+							"Shared-Slug",
+						),
+					},
+					{
+						file: "second.md",
+						source: cmsPostMarkdown(
+							TIMESTAMP,
+							"2026-10-03T18:00:23Z",
+							"Shared-Slug",
+						),
+					},
+				]),
+			{ message: "Duplicate post slug Shared-Slug: first.md and second.md" },
+		);
+		assert.equal(
+			postLastmodsFrom([
+				{
+					file: "upper.md",
+					source: cmsPostMarkdown(TIMESTAMP, TIMESTAMP, "Case"),
+				},
+				{
+					file: "lower.md",
+					source: cmsPostMarkdown(TIMESTAMP, TIMESTAMP, "case"),
+				},
+			]).size,
+			2,
+		);
+	});
+
+	it("reads the post files under a project root and fails on a root without posts", async () => {
 		const root = await mkdtemp(join(tmpdir(), "post-lastmods-"));
 		try {
 			const postsDir = join(root, "src/content/blog/posts");
 			await mkdir(postsDir, { recursive: true });
+			await assert.rejects(postLastmods(root), {
+				message: `No posts in ${postsDir}`,
+			});
+
 			await writeFile(
 				join(postsDir, "Some-Post.md"),
 				cmsPostMarkdown(TIMESTAMP),
 			);
+			await writeFile(join(postsDir, "notes.txt"), "Not a post");
 			assert.deepEqual(
 				await postLastmods(root),
 				new Map([["/blog/Some-Post/", "2026-10-02T18:00:23.123Z"]]),
 			);
 
 			const file = join(postsDir, "Other-Post.md");
-			const invalid = {
-				message: `Invalid post ${file}: updated: Invalid ISO datetime`,
-			};
-			await writeFile(
-				file,
-				cmsPostMarkdown(TIMESTAMP, "2026-10-02T14:00:23", "Other-Post"),
-			);
-			await assert.rejects(postLastmods(root), invalid);
-
 			await writeFile(
 				file,
 				cmsPostMarkdown(TIMESTAMP, "2026-10-02", "Other-Post"),
 			);
-			await assert.rejects(postLastmods(root), invalid);
-
-			await writeFile(
-				file,
-				cmsPostMarkdown(TIMESTAMP, TIMESTAMP, "Other-Post").replace(
-					"title: A post",
-					"title: CSP: a guide",
-				),
-			);
-			await assert.rejects(postLastmods(root), (error: Error) =>
-				error.message.startsWith(`Invalid post ${file}: `),
-			);
-		} finally {
-			await rm(root, { recursive: true, force: true });
-		}
-	});
-
-	it.fails("QUARANTINE(bug): postLastmods rejects duplicate slugs across post files instead of silently overwriting", async () => {
-		const root = await mkdtemp(join(tmpdir(), "post-lastmods-dup-"));
-		try {
-			const postsDir = join(root, "src/content/blog/posts");
-			await mkdir(postsDir, { recursive: true });
-			await writeFile(
-				join(postsDir, "first.md"),
-				cmsPostMarkdown(TIMESTAMP, "2026-10-02T18:00:23Z", "Shared-Slug"),
-			);
-			await writeFile(
-				join(postsDir, "second.md"),
-				cmsPostMarkdown(TIMESTAMP, "2026-10-03T18:00:23Z", "Shared-Slug"),
-			);
-			await assert.rejects(postLastmods(root), /Duplicate post slug/u);
+			await assert.rejects(postLastmods(root), {
+				message: `Invalid post ${file}: updated: Invalid ISO datetime`,
+			});
 		} finally {
 			await rm(root, { recursive: true, force: true });
 		}
@@ -705,7 +736,7 @@ describe("RSS and Atom syndication feeds", () => {
 		});
 	});
 
-	it("lists the twenty most recently updated posts (breaking ties by published date), preserves timestamps, and handles empty feeds", () => {
+	it("lists the twenty most recently updated posts (breaking ties by published date), preserves timestamps, and rejects an empty feed", () => {
 		const posts = [
 			feedPost("python-constraints", "2026-01-01T00:00:00Z"),
 			feedPost("htmx-comments", "2026-01-06T00:00:00Z"),
@@ -802,20 +833,11 @@ describe("RSS and Atom syndication feeds", () => {
 			assert.equal(selfLinks[0]?.getAttribute("type"), "application/rss+xml");
 		});
 
-		withXmlDocument(rssFeed([], site, new Map()), (rss) => {
-			assert.equal(
-				rss.querySelector("channel > lastBuildDate")?.textContent,
-				"Thu, 01 Jan 1970 00:00:00 GMT",
-			);
-			assert.equal(rss.querySelectorAll("item").length, 0);
-		});
-		withXmlDocument(atomFeed([], site, new Map()), (atom) => {
-			assert.equal(
-				rootChild(atom, "updated")?.textContent,
-				"1970-01-01T00:00:00.000Z",
-			);
-			assert.equal(atom.querySelectorAll("entry").length, 0);
-		});
+		for (const build of [rssFeed, atomFeed]) {
+			assert.throws(() => build([], site, new Map()), {
+				message: "A feed needs at least one published post",
+			});
+		}
 	});
 
 	it("escapes markup characters in titles, descriptions, and authors, and rejects malformed legacy rows", () => {
@@ -1049,6 +1071,7 @@ describe("Blog structured data (JSON-LD)", () => {
 describe("Published HTML to Markdown sibling conversion", () => {
 	it("retains authored anchors, complex tables, embeds, and code whitespace while dropping UI controls and requiring a canonical URL", () => {
 		const source = `<!doctype html><link rel="canonical" href="https://www.jsolly.com/blog/Case/">
+		<meta name="description" content="Case notes">
 		<main><article><h1 id="Case">Case</h1><div class="article-body"><h2 id="authored-id">Section <a class="heading-link" href="#authored-id">#</a></h2>
 		<a href="../Other/#Kept">Other</a><table><tr><td colspan="2">Wide cell</td></tr></table>
 		<iframe src="https://www.youtube-nocookie.com/embed/example" title="Video"></iframe>
@@ -1066,9 +1089,21 @@ describe("Published HTML to Markdown sibling conversion", () => {
 		assert.ok(markdown.includes('const x = "&lt;b&gt;";\n  preserve  spaces'));
 		assert.equal(markdown.includes("Copy"), false);
 		assert.equal(markdown.includes("heading-link"), false);
+		assert.deepEqual(parseFrontmatter(markdown).frontmatter, {
+			canonical: "https://www.jsolly.com/blog/Case/",
+			title: "Case",
+			description: "Case notes",
+		});
 		assert.throws(
 			() => pageMarkdown("<main>Missing canonical</main>"),
 			/canonical URL/u,
+		);
+		assert.throws(
+			() => pageMarkdown(source.replace(/<meta name="description"[^>]*>/u, "")),
+			{
+				message:
+					"Markdown page needs a description: https://www.jsolly.com/blog/Case/",
+			},
 		);
 	});
 
@@ -1076,6 +1111,7 @@ describe("Published HTML to Markdown sibling conversion", () => {
 		const makeDoc = (author: Record<string, unknown>, graph: unknown[] = []) =>
 			`<!doctype html>
 			<link rel="canonical" href="https://www.jsolly.com/blog/example/">
+			<meta name="description" content="An example post">
 			<script type="application/ld+json">${JSON.stringify({ "@graph": graph })}</script>
 			<script type="application/ld+json">${JSON.stringify({
 				"@type": "BlogPosting",
@@ -1110,5 +1146,88 @@ describe("Published HTML to Markdown sibling conversion", () => {
 			() => pageMarkdown(makeDoc({ "@id": person["@id"] })),
 			/BlogPosting author is unresolved/u,
 		);
+	});
+
+	describe("each page's sibling file", () => {
+		// The Search section the Context7 Ask install instructions prescribe.
+		const SEARCH_SECTION =
+			// biome-ignore lint/security/noSecrets: public Context7 site verification key, not a credential.
+			"## Search\n\nThis site has a search endpoint: https://context7.com/api/v2/ask?siteKey=ask_43369889032b1355b89bc7f4&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.\n";
+		const BROWSER_NOTE =
+			"Search, pagination and recipe filters run in the HTML page's browser controls.";
+		const page = (path: string) =>
+			`<!doctype html><title>Page</title><link rel="canonical" href="https://www.jsolly.com${path}">
+			<meta name="description" content="A page"><main><h1>Heading</h1><p>Page text.</p></main>`;
+		const published: SiblingContext = {
+			maintenance: false,
+			recipes: new Map(),
+			retired: new Map([
+				[
+					"/recipes/sugar-smoothie/",
+					{
+						id: "sugar-smoothie",
+						title: "Sugar smoothie",
+						type: "smoothie",
+						replacementId: "green-smoothie",
+					},
+				],
+			]),
+		};
+		const searchSections = (markdown: string) =>
+			markdown.split(SEARCH_SECTION).length - 1;
+
+		it("converts a published page and ends with the Search section exactly once", () => {
+			const markdown = siblingMarkdown(
+				"/blog/Case/",
+				page("/blog/Case/"),
+				published,
+			);
+			assert.ok(markdown.includes("# Heading\n\nPage text."));
+			assert.equal(markdown.includes(BROWSER_NOTE), false);
+			assert.ok(markdown.endsWith(`\n${SEARCH_SECTION}`));
+			assert.equal(searchSections(markdown), 1);
+		});
+
+		it("notes the browser-only controls on search and recipe pages", () => {
+			for (const route of ["/blog/search/", "/recipes/meals/"]) {
+				const markdown = siblingMarkdown(route, page(route), published);
+				assert.ok(markdown.includes(`Page text.\n\n${BROWSER_NOTE}`), route);
+				assert.equal(searchSections(markdown), 1, route);
+			}
+		});
+
+		it("points a retired recipe at its keto alternative and collection", () => {
+			const markdown = siblingMarkdown(
+				"/recipes/sugar-smoothie/",
+				page("/recipes/sugar-smoothie/"),
+				published,
+			);
+			assert.ok(markdown.startsWith("# Sugar smoothie\n"));
+			assert.ok(
+				markdown.includes(
+					"[Try a keto alternative](https://www.jsolly.com/recipes/green-smoothie/).",
+				),
+			);
+			assert.ok(
+				markdown.includes(
+					"[Browse keto smoothies](https://www.jsolly.com/recipes/smoothies/).",
+				),
+			);
+			assert.equal(markdown.includes("Page text."), false);
+			assert.equal(searchSections(markdown), 1);
+		});
+
+		it("replaces every page with the maintenance notice in a maintenance build", () => {
+			for (const route of ["/blog/Case/", "/recipes/sugar-smoothie/"]) {
+				const markdown = siblingMarkdown(route, page(route), {
+					...published,
+					maintenance: true,
+				});
+				assert.ok(markdown.startsWith("# Maintenance\n"), route);
+				assert.equal(markdown.includes("Page text."), false, route);
+				assert.equal(markdown.includes("Sugar smoothie"), false, route);
+				assert.equal(searchSections(markdown), 1, route);
+			}
+		});
 	});
 });

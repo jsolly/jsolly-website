@@ -24,6 +24,13 @@ export const ERROR_CATEGORIES = Object.freeze({
 	"blog-search": "Blog search failed.",
 });
 
+/** A failure the browser may report: one key of `ERROR_CATEGORIES`. */
+export type ErrorCategory = keyof typeof ERROR_CATEGORIES;
+
+export function isErrorCategory(value: string): value is ErrorCategory {
+	return Object.hasOwn(ERROR_CATEGORIES, value);
+}
+
 export const ERROR_REPORT_ORIGIN = "https://www.jsolly.com";
 
 // Sent only by the production smoke to prove reports still reach CloudWatch.

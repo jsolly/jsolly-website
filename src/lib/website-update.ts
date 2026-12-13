@@ -4,10 +4,12 @@
 //
 // Every browser capability enters through `UpdatePorts`; the two page entries
 // bind the real ones with `browserUpdatePorts(window)`.
+
+import { browserTimers } from "./browser-ports.js";
 import type {
 	Clock,
-	Diagnostics,
 	KeyValueStore,
+	Logger,
 	Random,
 	ReportFault,
 	Timers,
@@ -61,7 +63,7 @@ export interface UpdatePorts {
 	readonly clock: Clock;
 	readonly timers: Timers;
 	readonly random: Random;
-	readonly diagnostics: Diagnostics;
+	readonly log: Pick<Logger, "error">;
 	readonly reportFault: ReportFault;
 	readonly page: PageLifecycle;
 	readonly fetch: ReleaseFetch;
@@ -108,7 +110,7 @@ export class ReleaseMetadataError extends Error {
 }
 
 /**
- * What diagnostics may record about an error: its name, plus the message of a
+ * What the log may record about an error: its name, plus the message of a
  * `ReleaseMetadataError`. Other messages can carry URLs or visitor data.
  */
 export function errorDetails(error: unknown): readonly string[] {
@@ -453,7 +455,7 @@ const attemptKey = (lane: UpdateLane) => `website-update-${lane}`;
 export function staleUpdateAttempt(
 	lane: UpdateLane,
 	loaded: ReleaseId,
-	ports: Pick<UpdatePorts, "session" | "diagnostics">,
+	ports: Pick<UpdatePorts, "session" | "log">,
 ): ReleaseId | null {
 	const key = attemptKey(lane);
 	try {
@@ -461,12 +463,12 @@ export function staleUpdateAttempt(
 		if (stored === null) return null;
 		const attempt = parseAttempt(stored);
 		if (attempt === null)
-			ports.diagnostics.error("Discarded an invalid update attempt record.");
+			ports.log.error("Discarded an invalid update attempt record.");
 		else if (attempt.from === loaded && attempt.target !== loaded)
 			return attempt.target;
 		ports.session.removeItem(key);
 	} catch (error) {
-		ports.diagnostics.error(
+		ports.log.error(
 			"Could not read update attempt state from sessionStorage.",
 			...errorDetails(error),
 		);
@@ -503,12 +505,12 @@ export function reloadForUpdate(
 	lane: UpdateLane,
 	from: ReleaseId,
 	target: ReleaseId,
-	ports: Pick<UpdatePorts, "session" | "reload" | "diagnostics">,
+	ports: Pick<UpdatePorts, "session" | "reload" | "log">,
 ): void {
 	try {
 		ports.session.setItem(attemptKey(lane), JSON.stringify({ from, target }));
 	} catch (error) {
-		ports.diagnostics.error(
+		ports.log.error(
 			"Could not persist update attempt state to sessionStorage.",
 			...errorDetails(error),
 		);
@@ -564,14 +566,9 @@ export function browserUpdatePorts(
 	const { location, console } = window;
 	return {
 		clock: { now: () => window.Date.now() },
-		timers: {
-			after(delayMs, callback) {
-				const timer = window.setTimeout(callback, delayMs);
-				return () => window.clearTimeout(timer);
-			},
-		},
+		timers: browserTimers(window),
 		random: () => window.Math.random(),
-		diagnostics: console,
+		log: console,
 		reportFault: (error) => window.reportError(error),
 		page: browserPageLifecycle(window),
 		fetch: (url, init) => window.fetch(url, init),

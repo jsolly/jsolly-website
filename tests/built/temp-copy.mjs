@@ -100,7 +100,7 @@ function run(dir, file, args, command, extraEnv = {}) {
 			// production output built by the gate, including release notices.
 			NODE_ENV: "production",
 			GITHUB_SHA:
-				process.env.GITHUB_SHA ||
+				process.env.GITHUB_SHA ??
 				execFileSync("git", ["rev-parse", "HEAD"], {
 					cwd: ROOT,
 					encoding: "utf8",
@@ -144,7 +144,8 @@ export async function createTempCopy(label) {
 	}
 	return {
 		dir,
-		// Astro build and integration hooks, without the Markdown and PWA stages.
+		// Astro build and integration hooks, Markdown siblings and route
+		// manifest included, without the PWA stage.
 		astroBuild() {
 			return run(dir, process.execPath, [ASTRO_BIN, "build"], "astro build");
 		},

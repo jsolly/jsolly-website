@@ -1,13 +1,14 @@
 // Failures the recipe islands recover from: the reader keeps a working page,
 // monitoring learns the failure's category, and the console names its cause.
-import type { Diagnostics } from "../../lib/ports.ts";
-import { reportError } from "../../lib/report-error.mjs";
+import type { ErrorCategory } from "../../lib/error-categories.ts";
+import type { Logger } from "../../lib/ports.ts";
+import { reportError } from "../../lib/report-error.ts";
 
-/** The client-error categories (src/lib/error-categories.mjs) these failures report. */
-export type RecipeFailureCategory =
-	| "recipe-storage-read"
-	| "recipe-storage-write"
-	| "recipe-print";
+/** The client-error categories (src/lib/error-categories.ts) these failures report. */
+export type RecipeFailureCategory = Extract<
+	ErrorCategory,
+	"recipe-storage-read" | "recipe-storage-write" | "recipe-print"
+>;
 
 /**
  * Records a failure its caller recovers from. It must not throw: the caller
@@ -24,19 +25,21 @@ const errorName = (cause: unknown): string =>
 
 /**
  * Sends the category to the site's client-error monitoring and logs `message`
- * with the cause's error name to `diagnostics`. The cause's own message stays
+ * with the cause's error name to `log`. The cause's own message stays
  * out of both, since it can quote the reader's stored data. Monitoring runs in
- * the background; should it reject, `diagnostics` logs that too, so a report
+ * the background; should it reject, `log` logs that too, so a report
  * never leaves a rejection unhandled.
  */
-export function browserFailureReport(diagnostics: Diagnostics): ReportFailure {
+export function browserFailureReport(
+	log: Pick<Logger, "error">,
+): ReportFailure {
 	return (category, message, cause) => {
 		reportError(category).catch((error: unknown) =>
-			diagnostics.error(
+			log.error(
 				"Client error monitoring could not record a failure.",
 				errorName(error),
 			),
 		);
-		diagnostics.error(message, errorName(cause));
+		log.error(message, errorName(cause));
 	};
 }

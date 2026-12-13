@@ -1,6 +1,6 @@
 ---
-import { deploymentAssetPin } from "../../../build/vercel-static-assets.mjs";
-import { buildReleaseSha } from "../../lib/build-release.js";
+import { readBuildEnv } from "../../lib/build-env.js";
+import { gitHead, releaseSha } from "../../lib/build-release.js";
 import noScriptStyles from "../../styles/recipes/recipes-no-script.css?url";
 import RecipeCard from "./RecipeCard.svelte";
 import RecipeLibrary from "./RecipeLibrary.svelte";
@@ -12,17 +12,17 @@ import { createBrowsePage } from "./recipe-summary.js";
 
 interface Props { collection?: "meal" | "smoothie"; saved?: boolean; }
 const { collection = "meal", saved = false } = Astro.props;
-const release = buildReleaseSha();
+const release = releaseSha(process.env, gitHead(process.cwd()));
+const { maintenance, assetPin: deployment } = readBuildEnv(process.env);
 const { recipes } = loadRecipeLibrary();
 const state = parseBrowseParams(new URLSearchParams(), recipes);
-const deployment = deploymentAssetPin(process.env);
 const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchParams({ dpl: deployment })}` : "");
 const firstPage = createBrowsePage(saved ? [] : recipes, collection, state, release);
 // Saved pages still offer collection-wide control labels before their local records load.
 const filterChoices = saved ? createBrowsePage(recipes, collection, state, release).filterChoices : firstPage.filterChoices;
 const initial = { ...firstPage, filterChoices, summaryURL };
 const recipeIndex = recipes.map(({id,type,familyOptions}) => ({ id, type, familyOptions: familyOptions.map(({id: sideId}: {id: string}) => ({id: sideId})) }));
-if (import.meta.env.PROD && process.env.MAINTENANCE_MODE !== "true" && !saved) await writeBrowseFragments(RecipeCard, recipes, collection, release);
+if (import.meta.env.PROD && !maintenance && !saved) await writeBrowseFragments(RecipeCard, recipes, collection, release);
 ---
 <noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>
 <div class="recipe-experience"><RecipeLibrary initialCollection={collection} pathname={Astro.url.pathname} {initial} {recipeIndex} {saved} client:load /></div>

@@ -1,3 +1,4 @@
+import type { AgentPages } from "../lib/agent-response.js";
 import {
 	BLOG_DESCRIPTION,
 	RECIPE_PRIVACY_PARAGRAPHS,
@@ -5,29 +6,26 @@ import {
 	ROLE,
 	ROLE_STRATEGY,
 	SHORT_ROLE,
+	SITE_SEARCH_LINK,
 	SITE_SEARCH_MARKDOWN,
 } from "./constants.js";
 
-const PAGES: Record<string, (origin: string) => string> = {
-	"/": homeMarkdown,
-	"/about": aboutMarkdown,
-	"/contact": contactMarkdown,
-	"/privacy": privacyMarkdown,
-	"/terms": termsMarkdown,
-};
+const PAGES: ReadonlyMap<string, (origin: string) => string> = new Map([
+	["/", homeMarkdown],
+	["/about", aboutMarkdown],
+	["/contact", contactMarkdown],
+	["/privacy", privacyMarkdown],
+	["/terms", termsMarkdown],
+]);
 
 // These portfolio variants are rendered inline; blog and recipe variants are
 // generated from the published build and served from static siblings.
-export const MARKDOWN_PATHS = Object.keys(PAGES);
+export const MARKDOWN_PATHS: readonly string[] = [...PAGES.keys()];
 export const MARKDOWN_GUIDANCE =
 	"Every published portfolio, blog and recipe page supports Markdown. Browser controls remain on the HTML page.";
 
-export function markdownForPath(
-	pathname: string,
-	origin: string,
-): string | undefined {
-	const render = PAGES[pathname];
-	return render?.(origin);
+function markdownForPath(pageKey: string, origin: string): string | null {
+	return PAGES.get(pageKey)?.(origin) ?? null;
 }
 
 /** Every emitted Markdown body, maintenance and 404 included, ends with the Search section. */
@@ -42,7 +40,7 @@ jsolly.com is temporarily offline for maintenance. There is no product API. Try 
 `;
 }
 
-export function notFoundMarkdown(origin: string): string {
+function notFoundMarkdown(origin: string): string {
 	return `# Not found
 
 This path does not exist on jsolly.com.
@@ -223,3 +221,12 @@ The site is provided as-is, with no warranty. I am not liable for how you use it
 John Solly — [jsolly.com](${origin}/). Questions? [Get in touch](${origin}/contact/).
 `;
 }
+
+/** The published agent-facing Markdown, as the edge middleware asks for it. */
+export const AGENT_PAGES: AgentPages = {
+	page: markdownForPath,
+	notFound: notFoundMarkdown,
+	maintenance: maintenanceMarkdown,
+	withSearch: withSiteSearch,
+	searchLink: SITE_SEARCH_LINK,
+};

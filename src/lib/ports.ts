@@ -6,35 +6,43 @@
 // imports nothing and uses erasable syntax only, so Edge, browser, worker and
 // Node-run code can all depend on it.
 
-/**
- * The environment variables a module reads, named so the dependency is explicit:
- * `Env<"VERCEL_ENV" | "NODE_ENV">`. The string index lets `process.env`, or any
- * plain map a test builds, satisfy every `Env`.
- */
-export type Env<Name extends string> = Readonly<
-	Record<string, string | undefined>
-> & { readonly [Variable in Name]?: string | undefined };
+/** The environment variables a module reads: a read of any other name fails to compile. */
+export type Env<Name extends string> = {
+	readonly [Variable in Name]?: string | undefined;
+};
 
 /** Wall-clock time in epoch milliseconds, as `Date.now()` reports it. */
 export interface Clock {
 	now(): number;
 }
 
+/**
+ * Where a module writes what it reports: `info` for progress, `error` for a
+ * failure it handled instead of throwing, with any details that explain it. A
+ * command-line entry's `info` goes to standard output and its `error` to
+ * standard error. `console` satisfies it; a module that only reports failures
+ * takes `Pick<Logger, "error">`.
+ */
+export interface Logger {
+	info(line: string): void;
+	error(message: string, ...details: readonly unknown[]): void;
+}
+
+/**
+ * Bounds one operation: a signal that aborts once `ms` milliseconds pass, as
+ * `AbortSignal.timeout(ms)` returns. Use it where the signal is all the
+ * operation needs; work that must also cancel its bound or order it against
+ * other scheduled work takes `Timers`.
+ */
+export type Deadline = (ms: number) => AbortSignal;
+
 /** One-shot timers. `after` returns a function that cancels the timer; cancelling one that already fired does nothing. */
 export interface Timers {
 	after(delayMs: number, callback: () => void): () => void;
 }
 
-/** A signal that aborts once `delayMs` has passed, as `AbortSignal.timeout` returns it. */
-export type Deadline = (delayMs: number) => AbortSignal;
-
 /** A uniformly distributed number in [0, 1), as `Math.random()` returns it. */
 export type Random = () => number;
-
-/** Where a module reports a failure it handles instead of throwing. `console` satisfies it. */
-export interface Diagnostics {
-	error(message: string, ...details: readonly unknown[]): void;
-}
 
 /**
  * Raises an error no caller can handle, as an uncaught exception would, so the

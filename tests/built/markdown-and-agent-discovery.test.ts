@@ -5,8 +5,9 @@ import { parseFrontmatter } from "astro/markdown";
 import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { it } from "vitest";
-import middleware from "../../middleware.ts";
 import { markdownRoutes, routes } from "../../src/generated/route-manifest.js";
+import { siteRouter } from "../../src/lib/site-router.ts";
+import { ownResponse, PRODUCTION, sentHeaders } from "../support/routing.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import {
 	allPosts,
@@ -24,7 +25,12 @@ const SITE_VERIFICATION = "ask_43369889032b1355b89bc7f4";
 const SEARCH_NOTE_TEXT = `This site has a search endpoint: https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.`;
 const SEARCH_SECTION = `## Search\n\n${SEARCH_NOTE_TEXT}\n`;
 const SEARCH_LINK = `<https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}>; rel="search"; type="text/plain"; title="Search jsolly.com"`;
-// A no-JavaScript recipe search submission, which the middleware rewrites to the browse function.
+
+// The production deployment of this build, independent of the test runner's
+// environment.
+const router = siteRouter(new Map(markdownRoutes), PRODUCTION);
+
+// A no-JavaScript recipe search submission, which the router rewrites to the browse function.
 // biome-ignore lint/security/noSecrets: a recipe search URL, not a credential.
 const NATIVE_RECIPE_SEARCH = "/recipes/meals/?browse=1&q=salmon";
 
@@ -216,39 +222,43 @@ it("Context7 finds its verification meta tag and hidden search note on every bui
 });
 
 it("a browser or crawler fetching an HTML page or a no-JavaScript recipe search gets the search Link header, and static files and 406s do not", () => {
-	const answer = (path: string, accept = "text/html", method = "GET") =>
-		middleware(
+	const answer = (method: string, path: string, accept: string) =>
+		router(
 			new Request(`${SITE}${path}`, {
 				method,
 				headers: { accept },
 			}),
 		);
+	const link = (method: string, path: string, accept: string) =>
+		sentHeaders(answer(method, path, accept)).get("link");
 	for (const path of [
 		"/about/",
 		"/blog/",
 		"/recipes/greek-turkey-patties/",
 		NATIVE_RECIPE_SEARCH,
 	]) {
-		assert.equal(answer(path).headers.get("link"), SEARCH_LINK, path);
+		assert.equal(link("GET", path, "text/html"), SEARCH_LINK, path);
 	}
-	assert.ok(
-		answer(NATIVE_RECIPE_SEARCH).headers.get("x-middleware-rewrite"),
+	const search = answer("GET", NATIVE_RECIPE_SEARCH, "text/html");
+	assert.equal(
+		search.kind === "rewrite" ? search.destination.href : search.kind,
+		`${SITE}/api/recipe-browse/?browse=1&q=salmon&path=%2Frecipes%2Fmeals%2F`,
 		"the no-JavaScript search is the browse rewrite",
 	);
 	for (const path of ["/llms.txt", "/favicon.ico", "/blog/rss.xml"]) {
-		assert.equal(answer(path).headers.get("link"), null, path);
+		assert.equal(link("GET", path, "text/html"), null, path);
 	}
 	assert.equal(
-		answer("/about/", "text/html", "HEAD").headers.get("link"),
+		link("HEAD", "/about/", "text/html"),
 		SEARCH_LINK,
 		"a crawler's HEAD probe sees the search Link",
 	);
 	assert.equal(
-		answer("/about/", "text/html", "POST").headers.get("link"),
+		link("POST", "/about/", "text/html"),
 		null,
 		"a POST is not a page response",
 	);
-	const rejected = answer("/about/", "application/json");
+	const rejected = ownResponse(answer("GET", "/about/", "application/json"));
 	assert.equal(rejected.status, 406);
 	assert.equal(rejected.headers.get("link"), null);
 });
@@ -266,7 +276,7 @@ it("the privacy policy's HTML and Markdown variants share the same section struc
 		].map((paragraph) => paragraph.textContent.replace(/\s+/gu, " ").trim());
 		return { headings, recipeParagraphs };
 	});
-	const response = middleware(new Request(`${SITE}/privacy.md`));
+	const response = ownResponse(router(new Request(`${SITE}/privacy.md`)));
 	assert.equal(response.status, 200);
 	const markdown = await response.text();
 	const mdHeadings = [...markdown.matchAll(/^## (?<heading>.+)$/gmu)]

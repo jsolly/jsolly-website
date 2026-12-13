@@ -1,12 +1,13 @@
 // Shared readers, a static server and browser helpers for tests over a built
 // dist/ (the real one or a temp copy's).
 import { access, readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { next, rewrite } from "@vercel/edge";
 import { globby } from "globby";
 import { parse } from "parse5";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
+import { serveVercelSite } from "../support/vercel-site.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 // The built site, relative to the repo root the built suite runs from.
@@ -16,6 +17,7 @@ const CATEGORIES = new URL(
 	"../../src/content/blog/categories/",
 	import.meta.url,
 );
+const EVERY_PATH = /^/u;
 // Blog posts can embed third-party frames; browser tests answer every
 // off-origin request with these stand-ins so tests never touch the network.
 const OFF_ORIGIN_IMAGE =
@@ -121,98 +123,30 @@ export async function robotsMeta(path, root = DIST) {
 	return findRobots(document);
 }
 
-const CONTENT_TYPES = {
-	".css": "text/css",
-	".html": "text/html; charset=utf-8",
-	".ico": "image/x-icon",
-	".js": "text/javascript",
-	".json": "application/json",
-	".md": "text/markdown; charset=utf-8",
-	".png": "image/png",
-	".svg": "image/svg+xml",
-	".webmanifest": "application/manifest+json",
-	".webp": "image/webp",
-	".woff2": "font/woff2",
-};
-
-function createStaticRequestHandler(root, headers = {}) {
-	return async (request, response) => {
-		const url = new URL(request.url, "http://localhost");
-		const { pathname } = url;
-		const webRequest = new Request(url, {
-			method: request.method,
-			headers: request.headers,
-		});
-		const browse =
-			pathname === "/api/recipe-browse/"
-				? url
-				: recipeBrowseDestination(webRequest);
-		if (browse) {
-			const { browseResponse } = await import("../../api/recipe-browse.mjs");
-			const rendered = await browseResponse(
-				new Request(browse, {
-					method: request.method,
-					headers: request.headers,
-				}),
-				join(root, "recipes"),
-			);
-			const nativeHeaders = new Headers(headers);
-			for (const [name, value] of rendered.headers)
-				nativeHeaders.set(name, value);
-			response.writeHead(rendered.status, Object.fromEntries(nativeHeaders));
-			response.end(Buffer.from(await rendered.arrayBuffer()));
-			return;
-		}
-		// normalize() resolves "..", so the absolute path never leaves root.
-		let decodedPath;
-		try {
-			decodedPath = decodeURIComponent(pathname);
-		} catch {
-			response.writeHead(400, { ...headers, "Content-Type": "text/plain" });
-			response.end("bad request");
-			return;
-		}
-		const relative = normalize(decodedPath);
-		const file = join(
-			root,
-			relative.endsWith("/") ? `${relative}index.html` : relative,
-		);
-		try {
-			const body = await readFile(file);
-			response.writeHead(200, {
-				...headers,
-				"Content-Type":
-					CONTENT_TYPES[extname(file)] ?? "application/octet-stream",
-			});
-			response.end(body);
-		} catch {
-			response.writeHead(404, { ...headers, "Content-Type": "text/plain" });
-			response.end("not found");
-		}
-	};
+// The one middleware.ts decision these suites need from a static host: a
+// native recipe browse submission rewrites to the browse function.
+function browseRewrite(request) {
+	const destination = recipeBrowseDestination(request);
+	return destination === null ? next() : rewrite(destination);
 }
 
-// Serves `root` on a free local port the way a static host does: a path
-// ending in / answers with its index.html, anything missing with a plain 404.
-// `headers` go on every response, as vercel.ts's do. Resolves to
-// { origin, close }.
-export async function serveStatic(root, headers = {}) {
-	const server = createServer(createStaticRequestHandler(root, headers));
-	await new Promise((resolveListen, rejectListen) => {
-		server.once("error", rejectListen);
-		server.listen(0, "127.0.0.1", () => {
-			server.removeListener("error", rejectListen);
-			resolveListen();
-		});
+// Serves `root` on a free local port the way a static host does, through the
+// shared Vercel site (tests/support/vercel-site.ts) with only the native
+// browse rewrite and function: a path ending in / answers with its
+// index.html, anything missing with a plain 404. `headers` go on every
+// response, as vercel.ts's do. Resolves to { origin, close }.
+export function serveStatic(root, headers = {}) {
+	return serveVercelSite({
+		root,
+		routes: [{ regex: EVERY_PATH, status: undefined, headers, continue: true }],
+		middleware: { handler: browseRewrite },
+		functions: {
+			"/api/recipe-browse/": async (request) => {
+				const { browseResponse } = await import("../../api/recipe-browse.mjs");
+				return browseResponse(request, join(root, "recipes"));
+			},
+		},
 	});
-	return {
-		origin: `http://127.0.0.1:${server.address().port}`,
-		close: () =>
-			new Promise((resolveClose) => {
-				server.closeAllConnections();
-				server.close(() => resolveClose());
-			}),
-	};
 }
 
 // Collects console errors and uncaught page errors. Warnings can be included

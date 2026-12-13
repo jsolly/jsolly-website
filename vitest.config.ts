@@ -10,9 +10,9 @@ interface SuiteConfig {
 const SUITES = {
 	unit: { include: ["tests/unit/*.test.{ts,mjs}"], maxWorkers: 2 },
 	built: { include: ["tests/built/*.test.{ts,mjs}"], maxWorkers: 4 },
-	csp: { include: ["tests/built-csp.test.mjs"], maxWorkers: 1 },
+	csp: { include: ["tests/built-csp.test.ts"], maxWorkers: 1 },
 	production: {
-		include: ["tests/production-acceptance.test.mjs"],
+		include: ["tests/production-acceptance.test.ts"],
 		maxWorkers: 1,
 	},
 } satisfies Record<string, SuiteConfig>;

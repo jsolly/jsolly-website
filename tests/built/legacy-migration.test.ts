@@ -4,44 +4,44 @@ import { join } from "node:path";
 import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { beforeAll, it } from "vitest";
+import { z } from "zod";
 import {
-	destinationPaths,
-	readLegacyJson,
-} from "../../build/blogthedata-redirects.mjs";
+	LEGACY_PROJECT,
+	parseUrlMap,
+	type UrlRow,
+} from "../../build/blogthedata-redirects.ts";
 import { DIST, distFileFor, distFiles } from "./pages.mjs";
 
 const SITE = "https://www.jsolly.com";
 
-interface RedirectRow {
-	action: string;
-	source: string;
-	destination: string;
-}
+// fragment-ids.json: the fragment ids each old page offered.
+const fragmentIdsSchema = z.strictObject({
+	source_sha: z.string(),
+	pages: z.record(z.string(), z.array(z.string())),
+});
 
-interface UrlMapJson {
-	rows: RedirectRow[];
-}
-
-interface FragmentIdsJson {
-	pages: Record<string, string[]>;
+function legacyText(name: string): Promise<string> {
+	return readFile(
+		new URL(`../../${LEGACY_PROJECT}/${name}`, import.meta.url),
+		"utf8",
+	);
 }
 
 type DestinationLookup =
 	| { old: string; path: string; problem?: undefined }
 	| { old: string; problem: string; path?: undefined };
 
-function destination(rows: RedirectRow[], old: string): DestinationLookup {
-	const matches = rows.filter(
-		(row) => row.action === "redirect-301" && row.source === old,
+function destination(rows: readonly UrlRow[], old: string): DestinationLookup {
+	const matches = rows.flatMap((row) =>
+		row.action === "redirect-301" && row.source === old
+			? [row.destination]
+			: [],
 	);
-	if (matches.length !== 1) {
+	const [match] = matches;
+	if (matches.length !== 1 || match === undefined) {
 		return { old, problem: `${matches.length} redirect-301 rows` };
 	}
-	const match = matches[0];
-	if (!match) {
-		return { old, problem: "0 redirect-301 rows" };
-	}
-	const target = new URL(match.destination);
+	const target = new URL(match);
 	return target.origin === SITE
 		? { old, path: target.pathname }
 		: { old, problem: `redirects off ${SITE} (${target.href})` };
@@ -64,21 +64,30 @@ function collectElementIds(root: DefaultTreeAdapterTypes.Node): Set<string> {
 }
 
 let files: Set<string>;
-let urlMap: UrlMapJson;
+let mapRows: readonly UrlRow[];
 let fragmentPages: Record<string, string[]>;
 
 beforeAll(async () => {
 	files = await distFiles(DIST);
-	urlMap = readLegacyJson("url-map.json");
-	const fragments: FragmentIdsJson = readLegacyJson("fragment-ids.json");
-	fragmentPages = fragments.pages;
+	mapRows = parseUrlMap(await legacyText("url-map.json")).rows;
+	fragmentPages = fragmentIdsSchema.parse(
+		JSON.parse(await legacyText("fragment-ids.json")),
+	).pages;
 	if (!files.has("index.html")) {
 		throw new Error("dist/ is required: run `npm run build` first");
 	}
 });
 
 it("every blogthedata.com 301 redirect destination exists exact-case in dist/", () => {
-	const paths: string[] = destinationPaths(urlMap);
+	const paths = [
+		...new Set(
+			mapRows.flatMap((row) =>
+				row.action === "redirect-301"
+					? [new URL(row.destination).pathname]
+					: [],
+			),
+		),
+	];
 	assert.ok(paths.length > 0, "url-map.json has redirect destinations");
 	const missing = paths.filter((path) => !files.has(distFileFor(path)));
 	assert.deepEqual(missing, [], "redirect destinations missing from dist/");
@@ -88,7 +97,7 @@ it("every old blogthedata.com fragment id still exists on the page its URL now r
 	const oldPaths = Object.keys(fragmentPages);
 	assert.ok(oldPaths.length > 0, "fragment-ids.json lists old pages");
 
-	const mapped = oldPaths.map((old) => destination(urlMap.rows, old));
+	const mapped = oldPaths.map((old) => destination(mapRows, old));
 	const unmapped = mapped.filter((page) => page.problem !== undefined);
 	assert.deepEqual(
 		unmapped,

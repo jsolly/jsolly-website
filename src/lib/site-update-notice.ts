@@ -111,10 +111,7 @@ export function mountSiteUpdateNotice(
 			return true;
 		} catch (error) {
 			if (!signal.aborted)
-				ports.diagnostics.error(
-					"Site update check failed.",
-					...errorDetails(error),
-				);
+				ports.log.error("Site update check failed.", ...errorDetails(error));
 			return false;
 		}
 	}
@@ -144,7 +141,7 @@ export function mountSiteUpdateNotice(
 			}
 		} catch (error) {
 			if (mounted.signal.aborted) return;
-			ports.diagnostics.error(
+			ports.log.error(
 				"Site update reload check failed.",
 				...errorDetails(error),
 			);

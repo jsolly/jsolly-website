@@ -31,7 +31,7 @@ import {
 	createFakeTime,
 	type FakeTime,
 	memoryStore,
-	recordDiagnostics,
+	recordLog,
 } from "../support/fake-ports.ts";
 
 // docs/development.md "Website updates": checks at startup, on foreground and
@@ -900,7 +900,7 @@ describe("release reads", () => {
 	});
 });
 
-describe("error details for diagnostics", () => {
+describe("error details for the log", () => {
 	it("records a release metadata error's reason, and only the name of any other error", () => {
 		assert.deepEqual(
 			errorDetails(
@@ -922,16 +922,16 @@ describe("error details for diagnostics", () => {
 
 describe("update attempts across a reload", () => {
 	function attemptPorts(session: KeyValueStore) {
-		const diagnostics = recordDiagnostics();
+		const log = recordLog();
 		let reloads = 0;
 		return {
-			diagnostics,
+			log,
 			get reloads() {
 				return reloads;
 			},
 			ports: {
 				session,
-				diagnostics: diagnostics.port,
+				log: log.port,
 				reload: () => {
 					reloads += 1;
 				},
@@ -949,7 +949,7 @@ describe("update attempts across a reload", () => {
 			B,
 			"the retry notice persists until a reload succeeds",
 		);
-		assert.deepEqual(tab.diagnostics.errors, []);
+		assert.deepEqual(tab.log.errors, []);
 	});
 
 	it("forgets the attempt once the tab loads the target or another release", () => {
@@ -992,7 +992,7 @@ describe("update attempts across a reload", () => {
 			// Discarded: a later read finds no record, and reports nothing more.
 			assert.equal(staleUpdateAttempt("site", A, tab.ports), null, stored);
 			assert.deepEqual(
-				tab.diagnostics.errors,
+				tab.log.errors,
 				[["Discarded an invalid update attempt record."]],
 				stored,
 			);
@@ -1004,7 +1004,7 @@ describe("update attempts across a reload", () => {
 		assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
 		reloadForUpdate("site", A, B, tab.ports);
 		assert.equal(tab.reloads, 1);
-		assert.deepEqual(tab.diagnostics.errors, [
+		assert.deepEqual(tab.log.errors, [
 			[
 				"Could not read update attempt state from sessionStorage.",
 				"SecurityError",

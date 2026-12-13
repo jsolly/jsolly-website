@@ -3,13 +3,12 @@
 	"entry": [
 		"middleware.ts",
 		"tests/**/*.test.ts",
-		"tests/**/*.test.mjs",
 		"src/components/recipes/tools/audit-nutrition.ts",
 		"src/components/recipes/tools/audit-units.ts",
 		"src/components/recipes/tools/order-ingredients.ts",
 		"src/components/recipes/tools/reconcile-nutrition.ts",
 		"src/components/recipes/tools/refresh-nutrition.ts",
-		"api/**/*.mjs"
+		"api/**/*.{mjs,ts}"
 	],
 	"ignore": ["legacy/blogthedata/public/**"],
 	"ignoreBinaries": ["uvx"],

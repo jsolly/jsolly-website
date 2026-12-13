@@ -13,6 +13,7 @@ import {
 	parseBrowseSearch,
 } from "../src/components/recipes/recipe-browse-search.js";
 import { preferredType } from "../src/lib/accept-negotiate.js";
+import { isReleaseId } from "../src/lib/release-id.js";
 
 const libraries = new Map();
 function deployedLibrary(root, release, search = false) {
@@ -37,7 +38,6 @@ function deployedLibrary(root, release, search = false) {
 
 const STACK_FRAME = /^\s+at /u;
 const STACK_QUERY = /[?#]/u;
-const FULL_SHA = /^[a-f0-9]{40}$/u;
 const PAGES = new Map([
 	["/recipes/", { file: "index.html", collection: "meal" }],
 	["/recipes/meals/", { file: "meals/index.html", collection: "meal" }],
@@ -79,7 +79,7 @@ export async function browseResponse(
 		const { sha: release } = JSON.parse(
 			await readFile(join(dirname(root), "release.json"), "utf8"),
 		);
-		if (!FULL_SHA.test(release))
+		if (!isReleaseId(release))
 			throw new Error("Recipe browse release is missing or invalid.");
 		const params = new URLSearchParams(url.searchParams);
 		if (params.get("shuffle") === "1") {

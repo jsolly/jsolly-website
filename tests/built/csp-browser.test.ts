@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
-import type { Browser, Page } from "playwright";
+import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import { readHeaderPolicy } from "../../build/csp.mjs";
-import { launchTestBrowser } from "../browser.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { siteHeaderPolicy } from "../../src/lib/csp-policy.ts";
+import { config as vercelConfig } from "../../vercel.ts";
 import { collectErrors, DIST, serveStatic, stubOffOrigin } from "./pages.mjs";
 
 const RECIPES = "/recipes/";
 const UNLISTED_IMAGE = "https://example.invalid/x.png";
 const PROTEINS = /^Proteins:/u;
 const WAIT_MS = 15_000;
-const POLL_MS = 50;
 
 interface ServedSite {
 	origin: string;
@@ -106,23 +106,32 @@ const RECIPE_PAGES: readonly CspPageSpec[] = [
 	},
 ];
 
-function hostsRequested(
-	hosts: Set<string>,
+/**
+ * Settles once `context` has requested every `expected` host or given up on
+ * one, with an error naming each host it never requested within WAIT_MS (or
+ * before the context closed). It never rejects, so a visit that fails earlier
+ * leaves no stray rejection behind. Start it before navigating so no request
+ * goes unseen.
+ */
+async function missedHosts(
+	context: BrowserContext,
 	expected: readonly string[],
-): Promise<void> {
-	if (expected.every((host) => hosts.has(host))) return Promise.resolve();
-	return new Promise((resolve) => {
-		const started = Date.now();
-		const timer = setInterval(() => {
-			if (
-				expected.every((host) => hosts.has(host)) ||
-				Date.now() - started > WAIT_MS
-			) {
-				clearInterval(timer);
-				resolve();
-			}
-		}, POLL_MS);
-	});
+): Promise<readonly Error[]> {
+	const outcomes = await Promise.all(
+		expected.map((host) =>
+			context
+				.waitForEvent("request", {
+					predicate: (request) => new URL(request.url()).host === host,
+					timeout: WAIT_MS,
+				})
+				.then(
+					() => null,
+					(error: unknown) =>
+						new Error(`the page never requested ${host}`, { cause: error }),
+				),
+		),
+	);
+	return outcomes.filter((outcome) => outcome !== null);
 }
 
 async function visit({
@@ -148,6 +157,7 @@ async function visit({
 	const page = await context.newPage();
 	page.setDefaultTimeout(WAIT_MS);
 	const errors: string[] = collectErrors(page);
+	const missed = missedHosts(context, expected);
 	try {
 		const target = redirect ? `${site.origin}${redirect}` : undefined;
 		const redirected = target
@@ -180,7 +190,13 @@ async function visit({
 				!document.querySelector("astro-island[ssr]") &&
 				Array.from(document.images).every((image) => image.complete),
 		);
-		await hostsRequested(hosts, expected);
+		const misses = await missed;
+		if (misses.length > 0) {
+			throw new AggregateError(
+				misses,
+				misses.map(({ message }) => message).join("; "),
+			);
+		}
 		if (path.startsWith(RECIPES)) {
 			await page.waitForFunction(() => navigator.serviceWorker.controller);
 		}
@@ -217,9 +233,9 @@ async function visitAll(specs: readonly CspPageSpec[]) {
 }
 
 beforeAll(async () => {
-	headerPolicy = readHeaderPolicy();
+	headerPolicy = siteHeaderPolicy(vercelConfig);
 	site = await serveStatic(DIST, { "Content-Security-Policy": headerPolicy });
-	browser = await launchTestBrowser();
+	browser = await launchLoopbackBrowser();
 });
 
 afterAll(async () => {

@@ -3,8 +3,8 @@
 import type {
 	Clock,
 	Deadline,
-	Diagnostics,
 	KeyValueStore,
+	Logger,
 	Timers,
 } from "../../src/lib/ports.ts";
 
@@ -84,10 +84,10 @@ export function createFakeTime(start = 0): FakeTime {
 	};
 }
 
-/** Diagnostics that keep each reported failure as `[message, ...details]`. */
-export function recordDiagnostics() {
+/** An error log that keeps each reported failure as `[message, ...details]`. */
+export function recordLog() {
 	const errors: unknown[][] = [];
-	const port: Diagnostics = {
+	const port: Pick<Logger, "error"> = {
 		error: (message, ...details) => {
 			errors.push([message, ...details]);
 		},

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
 import { beforeAll, it } from "vitest";
-import middleware from "../../middleware.ts";
+import { markdownRoutes } from "../../src/generated/route-manifest.js";
 import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
 	type: "json",
 };
@@ -12,6 +12,8 @@ import {
 	parseSearchIndex,
 } from "../../src/lib/blog/search.ts";
 import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
+import { siteRouter } from "../../src/lib/site-router.ts";
+import { PRODUCTION, sentHeaders } from "../support/routing.ts";
 import {
 	allPosts,
 	categorySlugs,
@@ -22,6 +24,9 @@ import {
 } from "./pages.mjs";
 
 const SITE = "https://www.jsolly.com";
+// The production deployment of this build, independent of the test runner's
+// environment.
+const router = siteRouter(new Map(markdownRoutes), PRODUCTION);
 const LEGACY = "https://www.blogthedata.com";
 const URL_MAP = new URL(
 	"../../legacy/blogthedata/url-map.json",
@@ -414,11 +419,11 @@ it("retired categories keep noindex HTML and Markdown notices outside navigation
 					[path, "text/markdown"],
 					[`/blog/category/${slug}.md`, "*/*"],
 				] as const) {
-					const response = middleware(
+					const routing = router(
 						new Request(`${SITE}${url}`, { method, headers: { accept } }),
 					);
 					assert.equal(
-						response.headers.get("x-robots-tag"),
+						sentHeaders(routing).get("x-robots-tag"),
 						"noindex",
 						`${method} ${url} ${accept}`,
 					);
@@ -426,11 +431,9 @@ it("retired categories keep noindex HTML and Markdown notices outside navigation
 			}
 		}),
 	);
-	const activeResponse = middleware(
-		new Request(`${SITE}/blog/category/Geodev/`),
-	);
+	const activeRouting = router(new Request(`${SITE}/blog/category/Geodev/`));
 	assert.equal(
-		activeResponse.headers.get("x-robots-tag"),
+		sentHeaders(activeRouting).get("x-robots-tag"),
 		null,
 		"active categories stay indexable",
 	);

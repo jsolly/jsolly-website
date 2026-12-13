@@ -1,7 +1,7 @@
 <script>
 	import { onMount, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { reportError } from "../../lib/report-error.mjs";
+	import { reportError } from "../../lib/report-error.js";
 	import { browserRecipeStoragePorts } from "./recipe-offline.js";
 	import { pageRelease, saveRecipeOffline } from "./recipe-offline-save.js";
 

@@ -12,14 +12,13 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseFrontmatter } from "astro/markdown";
 import { JSDOM } from "jsdom";
 import sharp from "sharp";
 import ts from "typescript";
 import { describe, it, type TestContext } from "vitest";
 import { parseDocument } from "yaml";
 import { z } from "zod";
-import { checkBlogMedia } from "../../build/check-blog-media.mjs";
+import { checkBlogMedia } from "../../build/check-blog-media.ts";
 import {
 	CATEGORIES_DIR,
 	DEFAULT_IMAGE,
@@ -318,8 +317,8 @@ describe("Article HTML sanitization, heading anchors, and embeds", () => {
 		assert.ok(files.length > 0);
 		for (const name of files) {
 			const source = readFileSync(join(POSTS, name), "utf8");
-			postSchema.parse(parsePost(source));
-			const body = parseFrontmatter(source).content.trim();
+			const { data, body } = parsePost(source);
+			postSchema.parse(data);
 			const sourceFragment = JSDOM.fragment(body);
 			for (const frame of sourceFragment.querySelectorAll("iframe")) {
 				const src = frame.getAttribute("src") ?? "";
@@ -369,8 +368,7 @@ describe("Blog images, responsive manifest, and media validator", () => {
 		)) {
 			checkedPosts += 1;
 			const source = readFileSync(join(POSTS, file), "utf8");
-			const frontmatter = parsePost(source);
-			const body = parseFrontmatter(source).content;
+			const { data: frontmatter, body } = parsePost(source);
 			const bodyFragment = JSDOM.fragment(body);
 
 			const urls: string[] = [];
@@ -524,7 +522,7 @@ describe("PagesCMS configuration and Biome category serialization contract", () 
 		const postFiles = await readDir(POSTS_DIR, ".md");
 		assert.ok(postFiles.length > 0);
 		for (const { name, source } of postFiles) {
-			const managedKeys = Object.keys(parsePost(source)).filter(
+			const managedKeys = Object.keys(parsePost(source).data).filter(
 				(key) => !UNMANAGED_KEYS.has(key),
 			);
 			for (const key of managedKeys) {
@@ -630,7 +628,7 @@ describe("PagesCMS configuration and Biome category serialization contract", () 
 			);
 		assert.equal(posts.filename, "{fields.slug}.md");
 		for (const { name, source } of postFiles) {
-			const raw = parsePost(source);
+			const { data: raw } = parsePost(source);
 			const post = postSchema.parse(raw);
 			assert.ok(acceptsFilename(posts.filename, post.slug, name), name);
 			assert.match(post.slug, postSlug, name);

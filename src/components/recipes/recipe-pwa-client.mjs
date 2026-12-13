@@ -1,7 +1,7 @@
 // biome-ignore-all lint/suspicious/noUnnecessaryConditions: browser event callbacks mutate lifecycle flags after initialization.
 
 import { isReleaseId } from "../../lib/release-id.ts";
-import { reportError } from "../../lib/report-error.mjs";
+import { reportError } from "../../lib/report-error.ts";
 import {
 	browserUpdatePorts,
 	confirmUpdateReload,
