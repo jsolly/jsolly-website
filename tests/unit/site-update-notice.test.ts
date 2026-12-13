@@ -16,6 +16,7 @@ import {
 } from "../../src/lib/website-update.ts";
 import {
 	blockedStore,
+	bodyOf,
 	createFakeTime,
 	memoryStore,
 	recordDiagnostics,
@@ -74,7 +75,7 @@ interface NoticeOptions {
 
 function mountNotice({
 	loaded = A,
-	session = memoryStore().store,
+	session = memoryStore(),
 	controlled = false,
 	confirmAnswer = true,
 	page = "",
@@ -130,7 +131,7 @@ function mountNotice({
 			redirected: false,
 			url: `${ORIGIN}/release.json`,
 			headers: new Headers({ "content-type": "application/json" }),
-			json: () => Promise.resolve(body),
+			body: bodyOf(JSON.stringify(body)),
 		});
 	};
 	const network = { online: true };
@@ -417,7 +418,7 @@ describe("site update notice", () => {
 	});
 
 	it("leaves a manual retry notice when a reload still received the old release", async () => {
-		const { store } = memoryStore();
+		const store = memoryStore();
 		const previous = recordDiagnostics();
 		reloadForUpdate("site", A, B, {
 			session: store,
@@ -446,7 +447,7 @@ describe("site update notice", () => {
 	});
 
 	it("stays hidden on pages a recipe worker controls, and hides when one takes control", async () => {
-		const { store } = memoryStore();
+		const store = memoryStore();
 		reloadForUpdate("site", A, B, {
 			session: store,
 			diagnostics: recordDiagnostics().port,

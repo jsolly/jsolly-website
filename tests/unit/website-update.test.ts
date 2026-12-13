@@ -3,12 +3,11 @@ import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import type { KeyValueStore } from "../../src/lib/ports.ts";
 import {
-	checkDelay,
 	openWatch,
 	reduceWatch,
-	type UpdateWatch,
 	type WatchEffect,
 	type WatchEvent,
+	type WatchStep,
 } from "../../src/lib/update-watch.ts";
 import {
 	browserPageLifecycle,
@@ -25,11 +24,11 @@ import {
 	readRelease,
 	reloadForUpdate,
 	staleUpdateAttempt,
-	type UpdateCheck,
 	watchConnectedUpdates,
 } from "../../src/lib/website-update.ts";
 import {
 	blockedStore,
+	bodyOf,
 	createFakeTime,
 	memoryStore,
 	recordDiagnostics,
@@ -37,8 +36,10 @@ import {
 
 // docs/development.md "Website updates": checks at startup, on foreground and
 // reconnect events coalesced to one minute, and every five minutes with
-// jitter; failures back off up to thirty minutes; eight-second release reads.
+// jitter; failures back off up to thirty minutes; eight-second release reads
+// with a 4 KiB body limit.
 const MINUTE = 60_000;
+const BODY_LIMIT = 4_096;
 // Jitter spreads each delay over ±10%: 0 is the earliest (-10%), ON_TIME
 // lands exactly on the documented delay.
 const EARLIEST = 0;
@@ -97,18 +98,58 @@ function fakePage() {
 }
 
 /**
- * Starts a watch whose check records when it ran and answers with `respond`,
- * and whose random port always returns `jitter`.
+ * How one check goes:
+ * - `reached`: it reaches the release server and resolves `true`;
+ * - `unreached`: it cannot, reports that itself and resolves `false`;
+ * - `hangs`: its request hangs until the watch aborts it, then it resolves `false`;
+ * - a promise: it settles when the test settles the promise;
+ * - an error: the check itself is broken and rejects with it.
  */
-function startWatch(respond: UpdateCheck, jitter: number) {
+type Answer = "reached" | "unreached" | "hangs" | Promise<boolean> | Error;
+
+function settleCheck(scripted: Answer, signal: AbortSignal): Promise<boolean> {
+	if (scripted instanceof Error) return Promise.reject(scripted);
+	if (scripted instanceof Promise) return scripted;
+	switch (scripted) {
+		case "reached":
+			return Promise.resolve(true);
+		case "unreached":
+			return Promise.resolve(false);
+		case "hangs":
+			return new Promise((resolve) => {
+				signal.addEventListener("abort", () => resolve(false), { once: true });
+			});
+		default:
+			throw new TypeError(
+				`Unknown answer: ${String(scripted satisfies never)}`,
+			);
+	}
+}
+
+/**
+ * Starts a watch on a fake page and clock whose checks take the answers of
+ * `script` in turn, the last answering every check after it, and whose random
+ * port always returns `jitter`. `checks` holds when each check started, and
+ * `aborted` when each check the watch aborted had started.
+ */
+function startWatch(script: readonly Answer[], jitter: number) {
 	const time = createFakeTime();
 	const page = fakePage();
 	const faults: unknown[] = [];
 	const checks: number[] = [];
+	const aborted: number[] = [];
+	const answers = [...script];
+	let current: Answer | undefined;
 	const stop = watchConnectedUpdates(
 		(signal) => {
-			checks.push(time.now());
-			return respond(signal);
+			current = answers.shift() ?? current;
+			if (current === undefined) throw new Error("The script has no answers");
+			const started = time.now();
+			checks.push(started);
+			signal.addEventListener("abort", () => aborted.push(started), {
+				once: true,
+			});
+			return settleCheck(current, signal);
 		},
 		{
 			clock: time,
@@ -120,20 +161,15 @@ function startWatch(respond: UpdateCheck, jitter: number) {
 			page: page.port,
 		},
 	);
-	return { time, page, faults, checks, stop };
+	return { time, page, faults, checks, aborted, stop };
 }
 
-const succeed: UpdateCheck = () => Promise.resolve(true);
-const fail: UpdateCheck = () => Promise.resolve(false);
-/** A check that stays in flight until the watch aborts it. */
-const untilAborted: UpdateCheck = (signal) =>
-	new Promise((resolve) => {
-		signal.addEventListener("abort", () => resolve(true));
-	});
+const unreachedTimes = (count: number): Answer[] =>
+	Array.from({ length: count }, () => "unreached");
 
 describe("connected update checks", () => {
 	it("checks at startup and then every five minutes", async () => {
-		const { time, checks } = startWatch(succeed, ON_TIME);
+		const { time, checks } = startWatch(["reached"], ON_TIME);
 		await time.advance(15 * MINUTE);
 		assert.deepEqual(
 			checks,
@@ -142,60 +178,48 @@ describe("connected update checks", () => {
 	});
 
 	it("spreads the interval by up to ten percent either way", async () => {
-		const early = startWatch(succeed, EARLIEST);
+		const early = startWatch(["reached"], EARLIEST);
 		await early.time.advance(10 * MINUTE);
 		assert.deepEqual(early.checks, [0, 4.5 * MINUTE, 9 * MINUTE]);
 
-		const late = startWatch(succeed, 0.75);
+		const late = startWatch(["reached"], 0.75);
 		await late.time.advance(11 * MINUTE);
 		assert.deepEqual(late.checks, [0, 5.25 * MINUTE, 10.5 * MINUTE]);
 	});
 
 	it("backs failures off from two minutes to at most thirty, and a success restores the interval", async () => {
-		let failing = true;
-		const { time, checks } = startWatch(
-			() => Promise.resolve(!failing),
+		const { time, checks, faults } = startWatch(
+			[...unreachedTimes(7), "reached"],
 			ON_TIME,
 		);
-		await time.advance(90 * MINUTE);
+		await time.advance(125 * MINUTE);
 		assert.deepEqual(
 			checks,
-			[0, 2, 6, 14, 30, 60, 90].map((m) => m * MINUTE),
+			[0, 2, 6, 14, 30, 60, 90, 120, 125].map((m) => m * MINUTE),
 		);
-		failing = false;
-		await time.advance(35 * MINUTE);
-		assert.deepEqual(
-			checks.slice(-2),
-			[120, 125].map((m) => m * MINUTE),
-		);
-	});
-
-	it("backs a failed check off without raising a fault: the check reported it", async () => {
-		const { time, checks, faults } = startWatch(fail, ON_TIME);
-		await time.advance(3 * MINUTE);
-		assert.deepEqual(checks, [0, 2 * MINUTE]);
+		// A failed check reported its own failure: the watch raises no fault.
 		assert.deepEqual(faults, []);
 	});
 
 	it("stops for good and raises the fault when a check rejects instead of resolving", async () => {
 		const bug = new TypeError("Cannot read properties of undefined");
-		const { time, page, checks, faults } = startWatch(
-			() => Promise.reject(bug),
-			ON_TIME,
-		);
+		const { time, page, checks, faults } = startWatch([bug], ON_TIME);
 		await time.advance(0);
 		assert.deepEqual(faults, [bug]);
+		assert.equal(page.subscribers, 0);
+		assert.equal(time.pending, 0);
 		page.focus();
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
 	});
 
 	it("stops for good and raises the fault when a port breaks the schedule's invariants", async () => {
-		const { time, page, checks, faults } = startWatch(succeed, 1);
+		const { time, page, checks, faults } = startWatch(["reached"], 1);
 		await time.advance(0);
 		assert.equal(faults.length, 1);
 		assert.ok(faults[0] instanceof RangeError);
 		assert.match(faults[0].message, /jitter must be in \[0, 1\), got 1/u);
+		assert.equal(page.subscribers, 0);
 		page.focus();
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
@@ -203,7 +227,10 @@ describe("connected update checks", () => {
 
 	it("never overlaps checks: a check still in flight defers the next until it ends", async () => {
 		const first = Promise.withResolvers<boolean>();
-		const { time, page, checks } = startWatch(() => first.promise, ON_TIME);
+		const { time, page, checks } = startWatch(
+			[first.promise, "reached"],
+			ON_TIME,
+		);
 		await time.advance(0);
 		page.focus();
 		await time.advance(10 * MINUTE);
@@ -214,7 +241,7 @@ describe("connected update checks", () => {
 	});
 
 	it("coalesces foreground events to one check a minute after the last", async () => {
-		const { time, page, checks } = startWatch(succeed, ON_TIME);
+		const { time, page, checks } = startWatch(["reached"], ON_TIME);
 		await time.advance(30_000);
 		page.focus();
 		page.focus();
@@ -231,7 +258,7 @@ describe("connected update checks", () => {
 	});
 
 	it("keeps a failure's backoff when the tab comes to the foreground", async () => {
-		const { time, page, checks } = startWatch(fail, ON_TIME);
+		const { time, page, checks } = startWatch(["unreached"], ON_TIME);
 		await time.advance(30_000);
 		page.focus();
 		await time.advance(90_000);
@@ -239,7 +266,7 @@ describe("connected update checks", () => {
 	});
 
 	it("keeps no timer while hidden or offline, and checks on return", async () => {
-		const { time, page, checks } = startWatch(succeed, ON_TIME);
+		const { time, page, checks } = startWatch(["reached"], ON_TIME);
 		await time.advance(0);
 		page.setVisible(false);
 		assert.equal(time.pending, 0);
@@ -256,27 +283,27 @@ describe("connected update checks", () => {
 		assert.deepEqual(checks, [0, 60 * MINUTE, 120 * MINUTE]);
 	});
 
-	it("aborts an in-flight check when the tab hides, without counting a failure", async () => {
-		let respond = untilAborted;
-		const signals: AbortSignal[] = [];
-		const { time, page, checks } = startWatch((signal) => {
-			signals.push(signal);
-			return respond(signal);
-		}, ON_TIME);
+	it("aborts an in-flight check when the tab hides, and counts it as neither success nor failure", async () => {
+		const { time, page, checks, aborted, faults } = startWatch(
+			["hangs", "reached"],
+			ON_TIME,
+		);
 		await time.advance(10_000);
 		page.setVisible(false);
-		assert.equal(signals[0]?.aborted, true);
-		await time.advance(0);
+		assert.deepEqual(aborted, [0]);
+		await time.advance(20_000);
 
-		respond = succeed;
 		page.setVisible(true);
-		await time.advance(MINUTE);
-		// Back in a minute (the foreground rule), not after a two-minute backoff.
+		await time.advance(30_000);
+		// Back a minute after the aborted check started (the foreground rule),
+		// not after a two-minute failure backoff, and with no fault raised.
 		assert.deepEqual(checks, [0, MINUTE]);
+		assert.deepEqual(aborted, [0]);
+		assert.deepEqual(faults, []);
 	});
 
 	it("suspends in the back/forward cache and resumes on pageshow", async () => {
-		const { time, page, checks } = startWatch(succeed, ON_TIME);
+		const { time, page, checks } = startWatch(["reached"], ON_TIME);
 		await time.advance(0);
 		page.hide(true);
 		assert.equal(time.pending, 0);
@@ -288,14 +315,13 @@ describe("connected update checks", () => {
 	});
 
 	it("stops for good on unload, removing its listeners and aborting its check", async () => {
-		const signals: AbortSignal[] = [];
-		const { time, page, checks } = startWatch((signal) => {
-			signals.push(signal);
-			return untilAborted(signal);
-		}, ON_TIME);
+		const { time, page, checks, aborted, faults } = startWatch(
+			["hangs", "reached"],
+			ON_TIME,
+		);
 		await time.advance(0);
 		page.hide(false);
-		assert.equal(signals[0]?.aborted, true);
+		assert.deepEqual(aborted, [0]);
 		assert.equal(page.subscribers, 0);
 		assert.equal(time.pending, 0);
 		// No page event can revive it.
@@ -304,10 +330,11 @@ describe("connected update checks", () => {
 		page.setOnline(true);
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
+		assert.deepEqual(faults, []);
 	});
 
 	it("stops when its owner calls the returned function", async () => {
-		const { time, page, checks, stop } = startWatch(succeed, ON_TIME);
+		const { time, page, checks, stop } = startWatch(["reached"], ON_TIME);
 		await time.advance(0);
 		stop();
 		assert.equal(page.subscribers, 0);
@@ -320,44 +347,65 @@ describe("connected update checks", () => {
 });
 
 describe("update watch state", () => {
-	const at = (watch: UpdateWatch, ...events: WatchEvent[]) =>
-		events.reduce((current, event) => reduceWatch(current, event).watch, watch);
-	const effectsOf = (watch: UpdateWatch, event: WatchEvent) =>
-		reduceWatch(watch, event).effects;
-	const started = (now: number): WatchEvent => ({ type: "check-started", now });
-	const finished = (now: number, reached: boolean): WatchEvent => ({
+	/** Applies each `[event, now]` in turn, returning the last step. */
+	const play = (
+		step: WatchStep,
+		...events: readonly (readonly [WatchEvent, number])[]
+	): WatchStep =>
+		events.reduce(
+			(current, [event, now]) => reduceWatch(current.watch, event, now),
+			step,
+		);
+	const arm = (delay: number): WatchEffect => ({ type: "arm-timer", delay });
+	const disarm: WatchEffect = { type: "disarm-timer" };
+	const startCheck: WatchEffect = { type: "start-check" };
+	const abortCheck: WatchEffect = { type: "abort-check" };
+	const detach: WatchEffect = { type: "detach" };
+
+	const due: WatchEvent = { type: "due" };
+	const finished = (reached: boolean): WatchEvent => ({
 		type: "check-finished",
 		reached,
-		now,
 		jitter: ON_TIME,
 	});
 	/** The tab hid or went offline. */
 	const hidden: WatchEvent = { type: "resume", connected: false };
+	const resumed: WatchEvent = { type: "resume", connected: true };
 	const shown: WatchEvent = { type: "show", connected: true };
+	const cached: WatchEvent = { type: "hide", persisted: true };
 	const unload: WatchEvent = { type: "hide", persisted: false };
+	const stop: WatchEvent = { type: "stop" };
 
-	it("is due at once in a connected new document, and never while disconnected", () => {
-		assert.equal(checkDelay(openWatch(true), 0), 0);
-		assert.equal(checkDelay(openWatch(false), 0), null);
+	const opened = openWatch(true, 0);
+	const running = play(opened, [due, 0]);
+	/** Checked successfully at 0, so its timer is armed for five minutes. */
+	const checked = play(running, [finished(true), 0]);
+	/** Failed at 0, so its timer is armed for two minutes. */
+	const failed = play(running, [finished(false), 0]);
+
+	it("arms its timer at once in a connected new document, and only once connected", () => {
+		assert.deepEqual(opened.effects, [arm(0)]);
+		const offline = openWatch(false, 0);
+		assert.deepEqual(offline.effects, []);
+		assert.deepEqual(play(offline, [resumed, MINUTE]).effects, [arm(0)]);
 	});
 
-	it("plans the next check when one ends, and none while one runs", () => {
-		const running = at(openWatch(true), started(0));
-		assert.equal(checkDelay(running, 0), null);
-		assert.equal(checkDelay(at(running, finished(0, true)), 0), 5 * MINUTE);
-		assert.equal(checkDelay(at(running, finished(0, false)), 0), 2 * MINUTE);
+	it("starts a check when its timer fires, and arms the next when the check ends", () => {
+		assert.deepEqual(running.effects, [startCheck]);
+		assert.deepEqual(checked.effects, [arm(5 * MINUTE)]);
+		assert.deepEqual(failed.effects, [arm(2 * MINUTE)]);
 	});
 
 	it("doubles a failure backoff from two minutes and caps it at thirty", () => {
-		let watch = openWatch(true);
+		let step = opened;
 		let now = 0;
 		const delays: number[] = [];
 		while (delays.length < 7) {
-			watch = at(watch, started(now), finished(now, false));
-			const delay = checkDelay(watch, now);
-			assert.ok(delay !== null);
-			delays.push(delay);
-			now += delay;
+			step = play(step, [due, now], [finished(false), now]);
+			const [effect] = step.effects;
+			assert.ok(effect?.type === "arm-timer");
+			delays.push(effect.delay);
+			now += effect.delay;
 		}
 		assert.deepEqual(
 			delays,
@@ -366,116 +414,114 @@ describe("update watch state", () => {
 	});
 
 	it("aborts a running check the moment the watch stops allowing it", () => {
-		const running = at(openWatch(true), started(0));
-		const cached: WatchEvent = { type: "hide", persisted: true };
 		const expected: [WatchEvent, WatchEffect[]][] = [
-			[hidden, ["abort-check"]],
-			[cached, ["abort-check"]],
-			[unload, ["abort-check", "detach"]],
-			[{ type: "stop" }, ["abort-check", "detach"]],
-			[{ type: "resume", connected: true }, []],
+			[hidden, [abortCheck]],
+			[cached, [abortCheck]],
+			[unload, [abortCheck, detach]],
+			[stop, [abortCheck, detach]],
+			[resumed, []],
 		];
 		for (const [event, effects] of expected)
-			assert.deepEqual(effectsOf(running, event), effects, event.type);
+			assert.deepEqual(play(running, [event, 0]).effects, effects, event.type);
 	});
 
-	it("calls for no abort when no check is running", () => {
-		assert.deepEqual(effectsOf(openWatch(true), hidden), []);
-		const idleAgain = at(openWatch(true), started(0), finished(0, true));
-		assert.deepEqual(effectsOf(idleAgain, hidden), []);
-		assert.deepEqual(effectsOf(idleAgain, unload), ["detach"]);
-	});
-
-	it("counts an aborted check as neither success nor failure, even if the tab returns before it settles", () => {
-		const failed = at(openWatch(true), started(0), finished(0, false));
-		for (const reached of [true, false]) {
-			const settled = at(
-				failed,
-				started(2 * MINUTE),
-				hidden,
-				shown,
-				finished(2 * MINUTE, reached),
-			);
-			// The two-minute backoff stands: the abort neither reset nor extended it.
-			assert.equal(checkDelay(settled, 2 * MINUTE), 2 * MINUTE);
-		}
+	it("disarms its timer when the tab hides, leaves or stops, and rearms it on return", () => {
+		const expected: [WatchEvent, WatchEffect[]][] = [
+			[hidden, [disarm]],
+			[cached, [disarm]],
+			[unload, [disarm, detach]],
+			[stop, [disarm, detach]],
+		];
+		for (const [event, effects] of expected)
+			assert.deepEqual(play(checked, [event, 0]).effects, effects, event.type);
+		// Back two minutes later: the foreground rule makes the check due at once.
+		assert.deepEqual(
+			play(checked, [hidden, MINUTE], [resumed, 2 * MINUTE]).effects,
+			[arm(0)],
+		);
 	});
 
 	it("aborts a check only once, however often the tab hides while it settles", () => {
-		const aborted = at(openWatch(true), started(0), hidden);
-		assert.deepEqual(effectsOf(at(aborted, shown), hidden), []);
+		const aborted = play(running, [hidden, 0]);
+		const back = play(aborted, [shown, 0]);
+		// The aborted check is still in flight, so no timer is armed either.
+		assert.deepEqual(back.effects, []);
+		assert.deepEqual(play(back, [hidden, 0]).effects, []);
 	});
 
-	it("brings the next check to a minute after the last on foreground, never later", () => {
-		const resume: WatchEvent = { type: "resume", connected: true };
-		const checked = at(openWatch(true), started(0), finished(0, true));
-		assert.equal(checkDelay(at(checked, resume), 30_000), 30_000);
-		assert.equal(checkDelay(at(openWatch(true), resume), 0), 0);
-	});
-
-	it("never shortens a failure backoff on foreground", () => {
-		const failed = at(openWatch(true), started(0), finished(0, false));
-		const resume: WatchEvent = { type: "resume", connected: true };
-		assert.equal(checkDelay(at(failed, resume), 30_000), 90_000);
-		assert.equal(checkDelay(at(failed, shown), 30_000), 90_000);
-	});
-
-	it("suspends in the back/forward cache and runs again when shown", () => {
-		const cached = at(openWatch(true), { type: "hide", persisted: true });
-		assert.equal(cached.phase, "suspended");
-		assert.equal(checkDelay(cached, 0), null);
-		const back = at(cached, shown);
-		assert.equal(back.phase, "running");
-		assert.equal(checkDelay(back, 0), 0);
-	});
-
-	it("stays stopped, calling for nothing, whatever happens after an unload or a stop", () => {
-		for (const ending of [unload, { type: "stop" }] satisfies WatchEvent[]) {
-			const stopped = at(openWatch(true), started(0), ending);
-			assert.equal(stopped.phase, "stopped");
-			const later: WatchEvent[] = [
-				shown,
-				{ type: "resume", connected: true },
-				finished(MINUTE, true),
-				{ type: "stop" },
-			];
-			for (const event of later)
-				assert.deepEqual(reduceWatch(stopped, event), {
-					watch: stopped,
-					effects: [],
-				});
-			assert.equal(checkDelay(stopped, 60 * MINUTE), null);
+	it("counts an aborted check as neither success nor failure, even if the tab returns before it settles", () => {
+		for (const reached of [true, false]) {
+			const settled = play(
+				failed,
+				[due, 2 * MINUTE],
+				[hidden, 2 * MINUTE],
+				[shown, 2 * MINUTE],
+				[finished(reached), 2 * MINUTE],
+			);
+			// The two-minute backoff stands: the abort neither reset nor extended it.
+			assert.deepEqual(settled.effects, [arm(2 * MINUTE)]);
 		}
 	});
 
-	it("throws when a check starts before it is due, while disconnected, or over another", () => {
-		const checked = at(openWatch(true), started(0), finished(0, true));
-		assert.throws(() => at(checked, started(MINUTE)), /before it was due/u);
-		assert.throws(() => at(openWatch(false), started(0)), /before it was due/u);
-		assert.throws(
-			() => at(openWatch(true), started(0), started(0)),
-			/before it was due/u,
-		);
+	it("brings the next check to a minute after the last on foreground, never later", () => {
+		assert.deepEqual(play(checked, [resumed, 30_000]).effects, [
+			disarm,
+			arm(30_000),
+		]);
+		// Already due at once: the timer stands.
+		assert.deepEqual(play(opened, [resumed, 0]).effects, []);
+	});
+
+	it("never shortens a failure backoff on foreground", () => {
+		assert.deepEqual(play(failed, [resumed, 30_000]).effects, []);
+		assert.deepEqual(play(failed, [shown, 30_000]).effects, []);
+	});
+
+	it("suspends in the back/forward cache and runs again when shown", () => {
+		const suspended = play(opened, [cached, 0]);
+		assert.deepEqual(suspended.effects, [disarm]);
+		assert.deepEqual(play(suspended, [resumed, 0]).effects, []);
+		assert.deepEqual(play(suspended, [shown, 0]).effects, [arm(0)]);
+	});
+
+	it("re-arms a timer that fires early because the clock moved back", () => {
+		const early = play(checked, [due, 4 * MINUTE]);
+		assert.deepEqual(early.effects, [arm(MINUTE)]);
+		assert.deepEqual(play(early, [due, 5 * MINUTE]).effects, [startCheck]);
+	});
+
+	it("stays stopped, calling for nothing, whatever happens after an unload or a stop", () => {
+		for (const ending of [unload, stop]) {
+			const stopped = play(running, [ending, 0]).watch;
+			const later: WatchEvent[] = [shown, resumed, due, finished(true), stop];
+			for (const event of later)
+				assert.deepEqual(reduceWatch(stopped, event, 60 * MINUTE), {
+					watch: stopped,
+					effects: [],
+				});
+		}
+	});
+
+	it("throws when its timer fires while disarmed", () => {
+		for (const disarmed of [running, play(opened, [hidden, 0])])
+			assert.throws(
+				() => play(disarmed, [due, 0]),
+				/timer fired while disarmed/u,
+			);
 	});
 
 	it("throws when a check finishes without starting", () => {
 		assert.throws(
-			() => at(openWatch(true), finished(0, true)),
+			() => play(opened, [finished(true), 0]),
 			/finished without starting/u,
 		);
 	});
 
 	it("throws a RangeError for jitter outside [0, 1)", () => {
-		const running = at(openWatch(true), started(0));
 		for (const jitter of [-0.1, 1, Number.NaN])
 			assert.throws(
 				() =>
-					reduceWatch(running, {
-						type: "check-finished",
-						reached: true,
-						now: 0,
-						jitter,
-					}),
+					play(running, [{ type: "check-finished", reached: true, jitter }, 0]),
 				{
 					name: "RangeError",
 					message: `Update check jitter must be in [0, 1), got ${jitter}`,
@@ -533,7 +579,7 @@ function jsonResponse(
 		redirected: false,
 		url: RELEASE_URL,
 		headers: new Headers({ "content-type": "application/json; charset=utf-8" }),
-		json: () => Promise.resolve(body),
+		body: bodyOf(JSON.stringify(body)),
 		...overrides,
 	};
 }
@@ -550,10 +596,15 @@ function serve(respond: () => ReleaseResponse) {
 /** The signal of a caller that has no reason to abort. */
 const unaborted = new AbortController().signal;
 
-/** Settles only when the request aborts, rejecting with its reason as fetch does. */
-function untilRequestAborts(init: RequestInit): Promise<never> {
+function requestSignal(init: RequestInit): AbortSignal {
 	const { signal } = init;
 	if (!signal) throw new Error("A release read must be abortable");
+	return signal;
+}
+
+/** A server whose response headers never arrive: fetch rejects with the abort reason. */
+const silentServer: ReleaseFetch = (_url, init) => {
+	const signal = requestSignal(init);
 	return new Promise((_resolve, reject) => {
 		const abort = () => {
 			reject(signal.reason);
@@ -561,14 +612,23 @@ function untilRequestAborts(init: RequestInit): Promise<never> {
 		if (signal.aborted) abort();
 		else signal.addEventListener("abort", abort, { once: true });
 	});
-}
+};
 
-/** A server whose response headers never arrive. */
-const silentServer: ReleaseFetch = (_url, init) => untilRequestAborts(init);
-
-/** A server that sends JSON headers at once, then stalls the body. */
-const stalledBody: ReleaseFetch = (_url, init) =>
-	Promise.resolve(jsonResponse(null, { json: () => untilRequestAborts(init) }));
+/**
+ * A server that sends JSON headers at once, then stalls the body until the
+ * request aborts, when the body errors with the abort reason as fetch's does.
+ */
+const stalledBody: ReleaseFetch = (_url, init) => {
+	const signal = requestSignal(init);
+	const body = new ReadableStream<Uint8Array>({
+		start(controller) {
+			signal.addEventListener("abort", () => controller.error(signal.reason), {
+				once: true,
+			});
+		},
+	});
+	return Promise.resolve(jsonResponse(null, { body }));
+};
 
 function track<T>(promise: Promise<T>) {
 	const state: { settled: boolean; error?: unknown; value?: T } = {
@@ -637,6 +697,9 @@ describe("release reads", () => {
 				{ headers: new Headers() },
 				"must be application/json, got no content type",
 			],
+			[{ body: null }, "response has no body"],
+			[{ body: bodyOf("<!doctype html>") }, "is not valid JSON"],
+			[{ body: bodyOf("") }, "is not valid JSON"],
 		];
 		await Promise.all(
 			unavailable.map(([overrides, problem]) =>
@@ -674,6 +737,55 @@ describe("release reads", () => {
 				message: `Release metadata sha must be 40 lowercase hex digits, got "${"b".repeat(39)}"`,
 			},
 		);
+	});
+
+	it("accepts a body of up to 4 KiB", async () => {
+		const json = JSON.stringify({ sha: B });
+		const padded = json + " ".repeat(BODY_LIMIT - json.length);
+		assert.equal(
+			await readRelease(
+				{
+					fetch: serve(() => jsonResponse(null, { body: bodyOf(padded) }))
+						.fetch,
+					origin: ORIGIN,
+					timers: createFakeTime(),
+				},
+				unaborted,
+			),
+			B,
+		);
+	});
+
+	it("rejects a body over 4 KiB as soon as it runs over, cancelling the download", async () => {
+		const time = createFakeTime();
+		const download = { sent: 0, cancelled: false };
+		// An endless body, one kilobyte at a time.
+		const body = new ReadableStream<Uint8Array>({
+			pull(controller) {
+				download.sent += 1_024;
+				controller.enqueue(new Uint8Array(1_024).fill(0x20));
+			},
+			cancel() {
+				download.cancelled = true;
+			},
+		});
+		await assert.rejects(
+			readRelease(
+				{
+					fetch: serve(() => jsonResponse(null, { body })).fetch,
+					origin: ORIGIN,
+					timers: time,
+				},
+				unaborted,
+			),
+			{
+				name: "ReleaseMetadataError",
+				message: `Release metadata must be at most ${BODY_LIMIT} bytes`,
+			},
+		);
+		assert.equal(download.cancelled, true);
+		assert.ok(download.sent <= BODY_LIMIT + 2 * 1_024, `${download.sent}`);
+		assert.equal(time.pending, 0);
 	});
 
 	it("gives up after eight seconds without response headers, aborting the request", async () => {
@@ -786,7 +898,7 @@ describe("update attempts across a reload", () => {
 	}
 
 	it("offers a manual retry when the reload still receives the old release", () => {
-		const tab = attemptPorts(memoryStore().store);
+		const tab = attemptPorts(memoryStore());
 		reloadForUpdate("site", A, B, tab.ports);
 		assert.equal(tab.reloads, 1);
 		assert.equal(staleUpdateAttempt("site", A, tab.ports), B);
@@ -800,7 +912,7 @@ describe("update attempts across a reload", () => {
 
 	it("forgets the attempt once the tab loads the target or another release", () => {
 		for (const loaded of [B, C]) {
-			const tab = attemptPorts(memoryStore().store);
+			const tab = attemptPorts(memoryStore());
 			reloadForUpdate("site", A, B, tab.ports);
 			assert.equal(staleUpdateAttempt("site", loaded, tab.ports), null);
 			assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
@@ -808,10 +920,22 @@ describe("update attempts across a reload", () => {
 	});
 
 	it("keeps the site and recipe lanes apart", () => {
-		const tab = attemptPorts(memoryStore().store);
+		const tab = attemptPorts(memoryStore());
 		reloadForUpdate("recipes", A, B, tab.ports);
 		assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
 		assert.equal(staleUpdateAttempt("recipes", A, tab.ports), B);
+	});
+
+	it("reads the record an earlier release left in its documented format", () => {
+		// docs/development.md "Website updates": the attempt record format and
+		// keys are a cross-release contract.
+		const tab = attemptPorts(
+			memoryStore({
+				"website-update-recipes": JSON.stringify({ from: A, target: B }),
+			}),
+		);
+		assert.equal(staleUpdateAttempt("recipes", A, tab.ports), B);
+		assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
 	});
 
 	it("discards and reports a record it cannot read", () => {
@@ -821,14 +945,15 @@ describe("update attempts across a reload", () => {
 			JSON.stringify({ from: A }),
 			JSON.stringify({ from: A, target: "b" }),
 		]) {
-			const { entries, store } = memoryStore();
-			entries.set("website-update-site", stored);
-			const tab = attemptPorts(store);
+			const tab = attemptPorts(memoryStore({ "website-update-site": stored }));
 			assert.equal(staleUpdateAttempt("site", A, tab.ports), null, stored);
-			assert.equal(entries.size, 0, stored);
-			assert.deepEqual(tab.diagnostics.errors, [
-				["Discarded an invalid update attempt record."],
-			]);
+			// Discarded: a later read finds no record, and reports nothing more.
+			assert.equal(staleUpdateAttempt("site", A, tab.ports), null, stored);
+			assert.deepEqual(
+				tab.diagnostics.errors,
+				[["Discarded an invalid update attempt record."]],
+				stored,
+			);
 		}
 	});
 

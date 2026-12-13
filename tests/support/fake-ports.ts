@@ -82,9 +82,12 @@ export function recordDiagnostics() {
 	return { errors, port };
 }
 
-export function memoryStore() {
-	const entries = new Map<string, string>();
-	const store: KeyValueStore = {
+/** Storage in memory, holding `seed` to begin with, as a tab's earlier document left it. */
+export function memoryStore(
+	seed: Readonly<Record<string, string>> = {},
+): KeyValueStore {
+	const entries = new Map(Object.entries(seed));
+	return {
 		getItem: (key) => entries.get(key) ?? null,
 		setItem: (key, value) => {
 			entries.set(key, value);
@@ -93,7 +96,20 @@ export function memoryStore() {
 			entries.delete(key);
 		},
 	};
-	return { entries, store };
+}
+
+/**
+ * A response body holding `text`, as fetch would stream it, but readable
+ * within microtasks: no I/O, so fake time alone decides when a read ends.
+ */
+export function bodyOf(text: string): ReadableStream<Uint8Array> {
+	const bytes = new TextEncoder().encode(text);
+	return new ReadableStream({
+		start(controller) {
+			controller.enqueue(bytes);
+			controller.close();
+		},
+	});
 }
 
 const insecure = (): never => {

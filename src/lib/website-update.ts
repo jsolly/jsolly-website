@@ -13,7 +13,6 @@ import type {
 	Timers,
 } from "./ports.js";
 import {
-	checkDelay,
 	openWatch,
 	reduceWatch,
 	type WatchEffect,
@@ -45,8 +44,8 @@ export interface PageLifecycle {
 }
 
 /**
- * The slice of a fetch `Response` a release read inspects. As with fetch,
- * `json()` rejects with the abort reason once the request's signal aborts.
+ * The slice of a fetch `Response` a release read inspects. As with fetch, the
+ * body stream errors with the abort reason once the request's signal aborts.
  */
 export interface ReleaseResponse {
 	readonly ok: boolean;
@@ -54,7 +53,7 @@ export interface ReleaseResponse {
 	readonly redirected: boolean;
 	readonly url: string;
 	readonly headers: Pick<Headers, "get">;
-	json(): Promise<unknown>;
+	readonly body: ReadableStream<Uint8Array> | null;
 }
 
 export type ReleaseFetch = (
@@ -91,6 +90,8 @@ const FULL_SHA = /^[a-f0-9]{40}$/u;
 const JSON_TYPE = /^application\/json\b/iu;
 const RELEASE_PATH = "/release.json";
 const RELEASE_TIMEOUT_MS = 8_000;
+/** `/release.json` is one small object; anything larger is not release metadata. */
+const RELEASE_MAX_BYTES = 4_096;
 const DIRTY_COOKING = ".trn-ingredient.checked, .mobile-ingredient.checked";
 const UNEDITABLE_INPUT_TYPES: ReadonlySet<string> = new Set([
 	"hidden",
@@ -143,7 +144,10 @@ export function parseRelease(json: unknown): ReleaseId {
  * must be a successful, unredirected answer from `origin` with a JSON content
  * type.
  */
-function assertReleaseResponse(response: ReleaseResponse, origin: string) {
+function assertReleaseResponse(
+	response: ReleaseResponse,
+	origin: string,
+): void {
 	if (!response.ok)
 		throw new ReleaseMetadataError(
 			`Release metadata request failed with HTTP ${response.status}`,
@@ -175,11 +179,48 @@ function responseOrigin(url: string): string | null {
 }
 
 /**
+ * Reads a response body of at most `RELEASE_MAX_BYTES`, cancelling the
+ * download as soon as it runs over, and decodes it as JSON.
+ */
+async function readReleaseBody(
+	body: ReadableStream<Uint8Array> | null,
+): Promise<unknown> {
+	if (body === null)
+		throw new ReleaseMetadataError("Release metadata response has no body");
+	const reader = body.getReader();
+	const decoder = new TextDecoder();
+	let text = "";
+	let bytes = 0;
+	for (;;) {
+		// biome-ignore lint/performance/noAwaitInLoops: a stream yields its chunks one read at a time.
+		const chunk = await reader.read();
+		if (chunk.done) break;
+		bytes += chunk.value.byteLength;
+		if (bytes > RELEASE_MAX_BYTES) {
+			await reader.cancel();
+			throw new ReleaseMetadataError(
+				`Release metadata must be at most ${RELEASE_MAX_BYTES} bytes`,
+			);
+		}
+		text += decoder.decode(chunk.value, { stream: true });
+	}
+	text += decoder.decode();
+	try {
+		return JSON.parse(text);
+	} catch (error) {
+		throw new ReleaseMetadataError("Release metadata is not valid JSON", {
+			cause: error,
+		});
+	}
+}
+
+/**
  * Reads the deployed release from same-origin `/release.json`. A response or
- * body that fails validation rejects with a `ReleaseMetadataError` naming the
- * failed check; a read (headers or body) still pending after eight seconds
- * rejects with a `TimeoutError`. Aborting `signal` rejects with its reason; a
- * signal that has already aborted sends no request.
+ * body that fails validation, including a body over `RELEASE_MAX_BYTES`,
+ * rejects with a `ReleaseMetadataError` naming the failed check; a read
+ * (headers or body) still pending after eight seconds rejects with a
+ * `TimeoutError`. Aborting `signal` rejects with its reason; a signal that has
+ * already aborted sends no request.
  */
 export async function readRelease(
 	ports: Pick<UpdatePorts, "fetch" | "origin" | "timers">,
@@ -201,7 +242,7 @@ export async function readRelease(
 			signal: controller.signal,
 		});
 		assertReleaseResponse(response, ports.origin);
-		return parseRelease(await response.json());
+		return parseRelease(await readReleaseBody(response.body));
 	} finally {
 		cancelTimeout();
 		signal.removeEventListener("abort", abort);
@@ -242,11 +283,12 @@ function toWatchEvent(
  * function, stops it and removes every listener.
  *
  * The schedule and its rules live in `reduceWatch`; this shell feeds it
- * events, carries out the effects it returns, and keeps one timer for the next
- * due check. It logs nothing when a check resolves `false`, because the check
- * reported that failure itself. A fault (a check that rejects, or a port that
- * breaks the watch's invariants) stops the watch for good and goes to
- * `reportFault`, never into the failure backoff.
+ * events and carries out the effects it returns. It logs nothing when a check
+ * resolves `false`, because the check reported that failure itself. A fault (a
+ * check that rejects, or a port that breaks the reducer's invariants) stops
+ * the watch for good, so a check that never finished cannot outlive it, and
+ * then goes to `reportFault` (which must not throw), never into the failure
+ * backoff.
  */
 export function watchConnectedUpdates(
 	check: UpdateCheck,
@@ -256,35 +298,42 @@ export function watchConnectedUpdates(
 	>,
 ): () => void {
 	const { clock, timers, random, reportFault, page } = ports;
-	// Aborted by `detach`: ends the page subscription.
-	const lifetime = new AbortController();
-	let watch = openWatch(page.connected());
-	// The signal of the check in flight, or of the next one; `abort-check`
-	// aborts it and replaces it for the check after.
-	let allowance = new AbortController();
-	let cancelTimer = idle;
+	const subscription = new AbortController();
+	const opened = openWatch(page.connected(), clock.now());
+	let watch = opened.watch;
+	// Cancels whichever task is pending: the armed timer or the check in
+	// flight. The reducer never has both pending at once.
+	let cancelPending = idle;
 
-	// Each event re-plans, so a timer always fires into the watch it was planned
-	// for; it fires early only if the clock moved back, and then re-plans.
-	function plan() {
-		cancelTimer();
-		const delay = checkDelay(watch, clock.now());
-		cancelTimer =
-			delay === null
-				? idle
-				: timers.after(delay, () => {
-						if (checkDelay(watch, clock.now()) === 0) run().catch(fault);
-						else plan();
-					});
+	function dispatch(event: WatchEvent): void {
+		const step = reduceWatch(watch, event, clock.now());
+		watch = step.watch;
+		for (const effect of step.effects) perform(effect);
 	}
-	function perform(effect: WatchEffect) {
-		switch (effect) {
+	function perform(effect: WatchEffect): void {
+		switch (effect.type) {
+			case "arm-timer":
+				cancelPending = timers.after(effect.delay, () => {
+					try {
+						dispatch({ type: "due" });
+					} catch (error) {
+						fail(error);
+					}
+				});
+				return;
+			case "start-check": {
+				const controller = new AbortController();
+				cancelPending = () => controller.abort();
+				run(controller.signal).catch(fail);
+				return;
+			}
+			case "disarm-timer":
 			case "abort-check":
-				allowance.abort();
-				allowance = new AbortController();
+				cancelPending();
+				cancelPending = idle;
 				return;
 			case "detach":
-				lifetime.abort();
+				subscription.abort();
 				return;
 			default:
 				throw new TypeError(
@@ -292,32 +341,19 @@ export function watchConnectedUpdates(
 				);
 		}
 	}
-	function dispatch(event: WatchEvent) {
-		const step = reduceWatch(watch, event);
-		watch = step.watch;
-		for (const effect of step.effects) perform(effect);
-		plan();
-	}
-	async function run() {
-		const { signal } = allowance;
-		dispatch({ type: "check-started", now: clock.now() });
+	async function run(signal: AbortSignal): Promise<void> {
 		const reached = await check(signal);
-		dispatch({
-			type: "check-finished",
-			reached,
-			now: clock.now(),
-			jitter: random(),
-		});
+		dispatch({ type: "check-finished", reached, jitter: random() });
 	}
-	function fault(error: unknown) {
+	function fail(error: unknown): void {
 		dispatch({ type: "stop" });
 		reportFault(error);
 	}
 
 	page.subscribe((signal) => {
 		dispatch(toWatchEvent(signal, page));
-	}, lifetime.signal);
-	plan();
+	}, subscription.signal);
+	for (const effect of opened.effects) perform(effect);
 	return () => dispatch({ type: "stop" });
 }
 

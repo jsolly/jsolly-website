@@ -35,7 +35,9 @@ export interface Diagnostics {
 
 /**
  * Raises an error no caller can handle, as an uncaught exception would, so the
- * page's error reporting sees it. A window's `reportError` satisfies it.
+ * page's error reporting sees it. A window's `reportError` satisfies it. It
+ * is where a fault ends, so it must not throw: its caller has nowhere left to
+ * send the error.
  */
 export type ReportFault = (error: unknown) => void;
 

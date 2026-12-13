@@ -1,8 +1,8 @@
 // The connected update watch as a pure state machine: when a visible, online
-// tab next checks for a new website release, how page events and check results
-// move that time, and which effects the shell must carry out.
-// `watchConnectedUpdates` (website-update.ts) feeds it events and interprets
-// its effects with real timers, listeners and requests.
+// tab next checks for a new website release, how page events, its timer and
+// check results move that time, and which effects the shell must carry out.
+// `watchConnectedUpdates` (website-update.ts) feeds it events and carries out
+// its effects with a real timer, listeners and requests.
 
 const MINUTE_MS = 60_000;
 const INTERVAL_MS = 5 * MINUTE_MS;
@@ -14,15 +14,15 @@ const JITTER_SPAN = 0.2;
 interface UpdateSchedule {
 	/** Consecutive checks that failed; any success resets it. */
 	readonly failures: number;
-	/** Epoch ms the latest check started. */
+	/** Epoch ms the latest check started; -Infinity before the first. */
 	readonly lastAttempt: number;
-	/** Epoch ms before which no check may start. */
+	/** Epoch ms before which no check may start; -Infinity while due at once. */
 	readonly nextAttempt: number;
 }
 
 /**
  * `suspended` while the page sits in the back/forward cache; `stopped`, once
- * the page unloads or the owner stops the watch, is final.
+ * the page unloads or the watch's owner or a fault stops it, is final.
  */
 type WatchPhase = "running" | "suspended" | "stopped";
 
@@ -38,6 +38,12 @@ export interface UpdateWatch {
 	readonly connected: boolean;
 	readonly check: CheckState;
 	readonly schedule: UpdateSchedule;
+	/**
+	 * The `nextAttempt` the shell's timer is armed for, or `null` while it is
+	 * disarmed. It is armed exactly while a check may start and none is in
+	 * flight, so a timer and a check are never pending together.
+	 */
+	readonly timer: number | null;
 }
 
 /** How a check ended. An aborted check (the tab hid, went offline or unloaded) is neither. */
@@ -50,23 +56,28 @@ export type WatchEvent =
 	| { readonly type: "hide"; readonly persisted: boolean }
 	/** The page was shown, including on return from the back/forward cache. */
 	| { readonly type: "show"; readonly connected: boolean }
-	/** The watch's owner stopped it. */
+	/** The watch's owner stopped it, or a fault did. */
 	| { readonly type: "stop" }
-	| { readonly type: "check-started"; readonly now: number }
+	/** The armed timer fired. */
+	| { readonly type: "due" }
 	| {
 			readonly type: "check-finished";
 			/** The check resolved that it reached the server. */
 			readonly reached: boolean;
-			readonly now: number;
 			/** In [0, 1); spreads the next delay over ±10%. */
 			readonly jitter: number;
 	  };
 
 export type WatchEffect =
-	/** Abort the check in flight: the watch no longer allows it. */
-	| "abort-check"
+	/** Arm the timer to deliver `due` after `delay` ms. */
+	| { readonly type: "arm-timer"; readonly delay: number }
+	| { readonly type: "disarm-timer" }
+	/** Start a check, with a signal that only its `abort-check` aborts. */
+	| { readonly type: "start-check" }
+	/** Abort the check in flight; its `check-finished` still follows. */
+	| { readonly type: "abort-check" }
 	/** Stop listening to the page: the watch has stopped for good. */
-	| "detach";
+	| { readonly type: "detach" };
 
 /** The watch after one event, and the effects that event calls for, in order. */
 export interface WatchStep {
@@ -74,18 +85,20 @@ export interface WatchStep {
 	readonly effects: readonly WatchEffect[];
 }
 
-/** A new document's watch, due to check at once. */
-export function openWatch(connected: boolean): UpdateWatch {
-	return {
+/** A new document's watch at `now`: it has never checked, so it is due at once. */
+export function openWatch(connected: boolean, now: number): WatchStep {
+	const opened: UpdateWatch = {
 		phase: "running",
 		connected,
 		check: "idle",
 		schedule: {
 			failures: 0,
 			lastAttempt: Number.NEGATIVE_INFINITY,
-			nextAttempt: 0,
+			nextAttempt: Number.NEGATIVE_INFINITY,
 		},
+		timer: null,
 	};
+	return reconcile(opened, opened, now);
 }
 
 /** Whether a check may start or keep running. */
@@ -93,33 +106,26 @@ const mayCheck = (watch: UpdateWatch): boolean =>
 	watch.phase === "running" && watch.connected;
 
 /**
- * Milliseconds from `now` until the next check should start, or `null` while
- * none may: the page is suspended, stopped or disconnected, or a check is
- * still in flight (its `check-finished` plans the next), so checks never
- * overlap.
+ * Applies one event at `now`. A stopped watch ignores every event and calls
+ * for nothing. A running check the event disallows is aborted, the event that
+ * stops the watch detaches it, and the timer follows the schedule. A timer
+ * that fires while disarmed, a check that finishes without starting, or
+ * jitter outside [0, 1) throws.
  */
-export function checkDelay(watch: UpdateWatch, now: number): number | null {
-	if (!mayCheck(watch) || watch.check !== "idle") return null;
-	return Math.max(0, watch.schedule.nextAttempt - now);
-}
-
-/**
- * Applies one event. A stopped watch ignores every event and calls for
- * nothing. A running check the event disallows is aborted, and the event that
- * stops the watch detaches it from the page. Starting a check that is not
- * due, finishing one that never started, or jitter outside [0, 1) throws.
- */
-export function reduceWatch(watch: UpdateWatch, event: WatchEvent): WatchStep {
+export function reduceWatch(
+	watch: UpdateWatch,
+	event: WatchEvent,
+	now: number,
+): WatchStep {
 	if (watch.phase === "stopped") return { watch, effects: [] };
-	const next = transition(watch, event);
-	const aborts = next.check === "running" && !mayCheck(next);
-	const effects: WatchEffect[] = [];
-	if (aborts) effects.push("abort-check");
-	if (next.phase === "stopped") effects.push("detach");
-	return { watch: aborts ? { ...next, check: "aborted" } : next, effects };
+	return reconcile(watch, transition(watch, event, now), now);
 }
 
-function transition(watch: UpdateWatch, event: WatchEvent): UpdateWatch {
+function transition(
+	watch: UpdateWatch,
+	event: WatchEvent,
+	now: number,
+): UpdateWatch {
 	switch (event.type) {
 		case "resume":
 			return foreground({ ...watch, connected: event.connected });
@@ -133,13 +139,16 @@ function transition(watch: UpdateWatch, event: WatchEvent): UpdateWatch {
 			});
 		case "stop":
 			return { ...watch, phase: "stopped" };
-		case "check-started":
-			if (checkDelay(watch, event.now) !== 0)
-				throw new Error("An update check started before it was due");
+		case "due":
+			if (watch.timer === null)
+				throw new Error("The update watch's timer fired while disarmed");
+			// Early only when the clock moved back; `reconcile` re-arms it.
+			if (now < watch.schedule.nextAttempt) return { ...watch, timer: null };
 			return {
 				...watch,
 				check: "running",
-				schedule: { ...watch.schedule, lastAttempt: event.now },
+				schedule: { ...watch.schedule, lastAttempt: now },
+				timer: null,
 			};
 		case "check-finished":
 			return {
@@ -148,7 +157,7 @@ function transition(watch: UpdateWatch, event: WatchEvent): UpdateWatch {
 				schedule: finishAttempt(
 					watch.schedule,
 					outcomeOf(watch.check, event.reached),
-					event.now,
+					now,
 					event.jitter,
 				),
 			};
@@ -157,6 +166,36 @@ function transition(watch: UpdateWatch, event: WatchEvent): UpdateWatch {
 				`Unknown update watch event: ${JSON.stringify(event satisfies never)}`,
 			);
 	}
+}
+
+/**
+ * The effects that carry the shell from `before` to `after`, and `after` as
+ * they leave it: a check the watch no longer allows is aborted, and the timer
+ * is armed for the next check exactly while one may start.
+ */
+function reconcile(
+	before: UpdateWatch,
+	after: UpdateWatch,
+	now: number,
+): WatchStep {
+	const aborts = after.check === "running" && !mayCheck(after);
+	const starts = before.check === "idle" && after.check === "running";
+	const timer =
+		mayCheck(after) && after.check === "idle"
+			? after.schedule.nextAttempt
+			: null;
+	const effects: WatchEffect[] = [];
+	if (aborts) effects.push({ type: "abort-check" });
+	if (after.timer !== null && after.timer !== timer)
+		effects.push({ type: "disarm-timer" });
+	if (after.phase === "stopped") effects.push({ type: "detach" });
+	if (timer !== null && timer !== after.timer)
+		effects.push({ type: "arm-timer", delay: Math.max(0, timer - now) });
+	if (starts) effects.push({ type: "start-check" });
+	return {
+		watch: { ...after, check: aborts ? "aborted" : after.check, timer },
+		effects,
+	};
 }
 
 function outcomeOf(check: CheckState, reached: boolean): CheckOutcome {
