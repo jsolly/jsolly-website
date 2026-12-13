@@ -3,20 +3,40 @@ import { spawnSync } from "node:child_process";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "vitest";
+import type {
+	ModelLibrary,
+	ModelRecipe,
+	ModelRow,
+	NutritionModel,
+	RowMacros,
+} from "../../src/components/recipes/tools/nutrition-model.ts";
 import {
 	observedProfile,
+	type ReconcileSources,
+	main as reconcileMain,
 	reconcileNutrition,
-} from "../../src/components/recipes/tools/reconcile-nutrition.mjs";
-import { refreshModels } from "../../src/components/recipes/tools/refresh-nutrition.mjs";
+} from "../../src/components/recipes/tools/reconcile-nutrition.ts";
 import {
+	type RefreshFood,
+	main as refreshMain,
+	refreshModels,
+} from "../../src/components/recipes/tools/refresh-nutrition.ts";
+import {
+	fetchFood,
 	loadUsdaKey,
-	lookup,
-} from "../../src/components/recipes/tools/usda.mjs";
+	searchFoods,
+	type UsdaFetch,
+	type UsdaIO,
+	main as usdaMain,
+} from "../../src/components/recipes/tools/usda.ts";
+import { memoryCli } from "../support/fake-cli.ts";
+import { createFakeTime } from "../support/fake-ports.ts";
 
 const TOOLS_DIR = new URL(
 	"../../src/components/recipes/tools/",
 	import.meta.url,
 );
+const REPOSITORY = new URL("../../", import.meta.url);
 const USDA_KEY = "fixture-only-usda-key-not-a-real-key";
 const USDA_FOOD = {
 	fdcId: 168462,
@@ -27,53 +47,31 @@ const USDA_FOOD = {
 	],
 };
 
-function readKey<T>(record: Record<string, T>, key: string): T | undefined {
-	return record[key];
+/** `value`, which the test requires to be present. */
+function present<Value>(value: Value | undefined, what: string): Value {
+	if (value === undefined) throw new Error(`Missing ${what}`);
+	return value;
 }
-
-function callLookup(
-	args: string[],
-	options: {
-		readKey?: () => Promise<string> | string;
-		fetchImpl?: (url: string | URL, init?: RequestInit) => unknown;
-	},
-) {
-	return Reflect.apply(lookup, undefined, [args, options]);
-}
-
-function callLoadUsdaKey(input: unknown): Promise<string> {
-	return Reflect.apply(loadUsdaKey, undefined, [input]);
-}
-
-function callReconcile(
-	modelInput: unknown,
-	recipesInput: unknown,
-	deps: Record<string, unknown>,
-) {
-	return Reflect.apply(reconcileNutrition, undefined, [
-		modelInput,
-		recipesInput,
-		deps,
-	]);
-}
-
-function callRefresh(
-	modelInput: unknown,
-	recipesInput: unknown,
-	foods: Map<number, unknown>,
-	date: string,
-) {
-	return Reflect.apply(refreshModels, undefined, [
-		modelInput,
-		recipesInput,
-		foods,
-		date,
-	]);
-}
+/** The rows a model holds for `recipeId`. */
+const rowsOf = (
+	model: NutritionModel,
+	recipeId: string,
+	table: "recipes" | "familyOptions" = "recipes",
+): readonly ModelRow[] =>
+	present(model[table]?.[recipeId], `${table}.${recipeId} rows`);
+const firstRow = (model: NutritionModel, recipeId: string): ModelRow =>
+	present(rowsOf(model, recipeId)[0], `first ${recipeId} row`);
+const onlyRecipe = (library: ModelLibrary): ModelRecipe =>
+	present(library.recipes[0], "recipe");
 
 describe("nutrition reconciliation", () => {
-	const baseMacros = { kcal: 200, protein_g: 20, carbs_g: 4, fiber_g: 1 };
-	const baseModel = {
+	const baseMacros: RowMacros = {
+		kcal: 200,
+		protein_g: 20,
+		carbs_g: 4,
+		fiber_g: 1,
+	};
+	const baseModel: NutritionModel = {
 		nutrients: [],
 		recipes: {
 			meal: [
@@ -87,83 +85,72 @@ describe("nutrition reconciliation", () => {
 			],
 		},
 	};
-	interface ReconciliationRecipesFixture {
-		baseServings: number;
-		recipes: {
-			id: string;
-			ingredients: {
-				id: string;
-				name: string;
-				amount: number;
-				unit: string;
-				state: string;
-				scale: string;
-				measurementProvenance?: { massBasis: string };
-			}[];
-			familyOptions: Record<string, unknown>[];
-			nutrition: Record<string, number | null>;
-		}[];
-	}
-	const baseRecipes: ReconciliationRecipesFixture = {
-		baseServings: 4,
-		recipes: [
+	const baseRecipe: ModelRecipe = {
+		id: "meal",
+		ingredients: [
 			{
-				id: "meal",
-				ingredients: [
-					{
-						id: "meat",
-						name: "Bone-in meat",
-						amount: 100,
-						unit: "g",
-						state: "raw",
-						scale: "linear",
-						measurementProvenance: { massBasis: "as-purchased" },
-					},
-					{
-						id: "pepper",
-						name: "Black pepper",
-						amount: 2,
-						unit: "g",
-						state: "ground",
-						scale: "fixed",
-					},
-				],
-				familyOptions: [],
-				nutrition: {
-					kcal: 40,
-					protein_g: 4,
-					carbs_g: 0.8,
-					fiber_g: 0.2,
-					net_carbs_g: 0.6,
-				},
+				id: "meat",
+				name: "Bone-in meat",
+				amount: 100,
+				unit: "g",
+				state: "raw",
+				measurementProvenance: { massBasis: "as-purchased" },
+			},
+			{
+				id: "pepper",
+				name: "Black pepper",
+				amount: 2,
+				unit: "g",
+				state: "ground",
 			},
 		],
+		familyOptions: [],
+		nutrition: {
+			kcal: 40,
+			protein_g: 4,
+			carbs_g: 0.8,
+			fiber_g: 0.2,
+			net_carbs_g: 0.6,
+		},
 	};
-	const dependencies = {
-		gramsForIngredient: (ingredient: { amount: number }) => ingredient.amount,
-		macroProfile: () => baseMacros,
+	const baseRecipes: ModelLibrary = { baseServings: 4, recipes: [baseRecipe] };
+	const dependencies: ReconcileSources = {
+		gramsForIngredient: (ingredient) => ingredient.amount,
 		profileForIngredient: () => ({
 			macros: { kcal: 250, protein_g: 10, carbs_g: 60, fiber_g: 25 },
 			nutrients: { sodium: 20 },
 		}),
 	};
+	const withMeatAmount = (
+		library: ModelLibrary,
+		amount: number,
+	): ModelLibrary => ({
+		...library,
+		recipes: library.recipes.map((recipe) => ({
+			...recipe,
+			ingredients: recipe.ingredients.map((ingredient) =>
+				ingredient.id === "meat" ? { ...ingredient, amount } : ingredient,
+			),
+		})),
+	});
+	const withRecipe = (changes: Partial<ModelRecipe>): ModelLibrary => ({
+		...baseRecipes,
+		recipes: [{ ...baseRecipe, ...changes }],
+	});
 
 	it("keeps bone refuse out, stays repeatable, clears stale erythritol, and reconciles publisher claims and family additions", () => {
 		const before = JSON.stringify({ model: baseModel, recipes: baseRecipes });
-		const result = callReconcile(baseModel, baseRecipes, dependencies);
-		const rows = result.nutrition.recipes.meal;
+		const result = reconcileNutrition(baseModel, baseRecipes, dependencies);
+		const rows = rowsOf(result.nutrition, "meal");
 		assert.deepEqual(
-			rows.map((row: { ingredientId: string; grams: number }) => [
-				row.ingredientId,
-				row.grams,
-			]),
+			rows.map((row) => [row.ingredientId, row.grams]),
 			[
 				["meat", 80],
 				["pepper", 2],
 			],
 		);
-		assert.equal(rows[0].measurementReconciliation.edibleFraction, 0.8);
-		assert.deepEqual(result.recipes.recipes[0].nutrition, {
+		assert.equal(rows[0]?.measurementReconciliation?.edibleFraction, 0.8);
+		assert.deepEqual(onlyRecipe(result.recipes).nutrition, {
 			kcal: 41.25,
 			protein_g: 4.05,
 			carbs_g: 1.1,
@@ -171,7 +158,7 @@ describe("nutrition reconciliation", () => {
 			net_carbs_g: 0.7750000000000001,
 		});
 		assert.deepEqual(
-			callReconcile(result.nutrition, result.recipes, dependencies),
+			reconcileNutrition(result.nutrition, result.recipes, dependencies),
 			result,
 		);
 		assert.equal(
@@ -180,62 +167,64 @@ describe("nutrition reconciliation", () => {
 		);
 
 		const stale = structuredClone(result.recipes);
-		stale.recipes[0].nutrition.erythritol_g = 99;
+		onlyRecipe(stale).nutrition.erythritol_g = 99;
 		assert.equal(
 			Object.hasOwn(
-				callReconcile(result.nutrition, stale, dependencies).recipes.recipes[0]
-					.nutrition,
+				onlyRecipe(
+					reconcileNutrition(result.nutrition, stale, dependencies).recipes,
+				).nutrition,
 				"erythritol_g",
 			),
 			false,
 		);
-		const larger = structuredClone(result.recipes);
-		larger.recipes[0].ingredients[0].amount = 200;
 		assert.equal(
-			callReconcile(result.nutrition, larger, dependencies).nutrition.recipes
-				.meal[0].grams,
+			firstRow(
+				reconcileNutrition(
+					result.nutrition,
+					withMeatAmount(result.recipes, 200),
+					dependencies,
+				).nutrition,
+				"meal",
+			).grams,
 			160,
 		);
 
 		const unobservedModel = structuredClone(baseModel);
-		Reflect.set(unobservedModel.recipes.meal[0]?.macros ?? {}, "kcal", null);
-		const claimedRecipes = structuredClone(baseRecipes);
-		Reflect.set(claimedRecipes.recipes[0] ?? {}, "sourceRecipe", {
+		firstRow(unobservedModel, "meal").macros.kcal = null;
+		const sourceRecipe = {
 			sourceNutrition: { calories: "40 kcal" },
 			nutritionEstimate: { estimatedMacroFields: [] },
-		});
-		const claimedResult = callReconcile(
+		};
+		const claimedResult = reconcileNutrition(
 			unobservedModel,
-			claimedRecipes,
+			withRecipe({ sourceRecipe }),
 			dependencies,
 		);
-		assert.equal(claimedResult.recipes.recipes[0].nutrition.kcal, 41.25);
-		assert.deepEqual(
-			claimedResult.recipes.recipes[0].sourceRecipe.sourceNutrition,
-			{ calories: "40 kcal" },
-		);
-		assert.deepEqual(
-			claimedResult.recipes.recipes[0].sourceRecipe.nutritionEstimate
-				.publisherBaselineFields,
-			["kcal"],
-		);
-		const changedMass = structuredClone(claimedResult.recipes);
-		changedMass.recipes[0].ingredients[0].amount = 200;
+		const claimed = onlyRecipe(claimedResult.recipes);
+		assert.equal(claimed.nutrition.kcal, 41.25);
+		assert.partialDeepStrictEqual(claimed.sourceRecipe, {
+			sourceNutrition: { calories: "40 kcal" },
+			nutritionEstimate: { publisherBaselineFields: ["kcal"] },
+		});
 		assert.throws(
-			() => callReconcile(claimedResult.nutrition, changedMass, dependencies),
+			() =>
+				reconcileNutrition(
+					claimedResult.nutrition,
+					withMeatAmount(claimedResult.recipes, 200),
+					dependencies,
+				),
 			{ message: "Unobserved kcal changed mass: meal/meat" },
 		);
 
 		const orphanModel = structuredClone(baseModel);
-		if (orphanModel.recipes.meal[0]) {
-			orphanModel.recipes.meal[0].ingredientId = "orphan";
-		}
-		assert.throws(() => callReconcile(orphanModel, baseRecipes, dependencies), {
-			message: "Unlinked nutrition row: meal/orphan",
-		});
+		firstRow(orphanModel, "meal").ingredientId = "orphan";
+		assert.throws(
+			() => reconcileNutrition(orphanModel, baseRecipes, dependencies),
+			{ message: "Unlinked nutrition row: meal/orphan" },
+		);
 		assert.throws(
 			() =>
-				callReconcile(baseModel, baseRecipes, {
+				reconcileNutrition(baseModel, baseRecipes, {
 					...dependencies,
 					profileForIngredient: () => undefined,
 				}),
@@ -245,44 +234,38 @@ describe("nutrition reconciliation", () => {
 			},
 		);
 
-		const riceInput = structuredClone(baseRecipes);
-		if (riceInput.recipes[0]) {
-			riceInput.recipes[0].familyOptions = [
-				{ id: "rice", amount: 80, unit: "g" },
-			];
-		}
-		const riceResult = callReconcile(baseModel, riceInput, {
-			...dependencies,
-			familyProfile: () => ({
-				macros: { kcal: 130, protein_g: 2.69, carbs_g: 28.17, fiber_g: 0.4 },
-				nutrients: {},
-			}),
-		});
+		const riceResult = reconcileNutrition(
+			baseModel,
+			withRecipe({ familyOptions: [{ id: "rice", amount: 80, unit: "g" }] }),
+			{
+				...dependencies,
+				familyProfile: () => ({
+					macros: { kcal: 130, protein_g: 2.69, carbs_g: 28.17, fiber_g: 0.4 },
+					nutrients: {},
+				}),
+			},
+		);
 		assert.equal(
-			riceResult.recipes.recipes[0].familyOptions[0].nutrition.kcal,
+			onlyRecipe(riceResult.recipes).familyOptions[0]?.nutrition?.kcal,
 			104,
 		);
-		assert.equal(
-			riceResult.nutrition.familyOptions.meal[0].ingredientId,
-			"rice",
-		);
-		assert.equal(riceResult.nutrition.familyOptions.meal[0].grams, 80);
+		const [riceRow] = rowsOf(riceResult.nutrition, "meal", "familyOptions");
+		assert.equal(riceRow?.ingredientId, "rice");
+		assert.equal(riceRow.grams, 80);
 
-		const breadInput = structuredClone(baseRecipes);
-		if (breadInput.recipes[0]) {
-			breadInput.recipes[0].familyOptions = [
-				{ id: "bread", amount: 50, unit: "g" },
-			];
-		}
-		const breadResult = callReconcile(baseModel, breadInput, {
-			...dependencies,
-			familyProfile: () => ({
-				macros: { kcal: 200, protein_g: null, carbs_g: 30, fiber_g: null },
-				nutrients: {},
-			}),
-		});
+		const breadResult = reconcileNutrition(
+			baseModel,
+			withRecipe({ familyOptions: [{ id: "bread", amount: 50, unit: "g" }] }),
+			{
+				...dependencies,
+				familyProfile: () => ({
+					macros: { kcal: 200, protein_g: null, carbs_g: 30, fiber_g: null },
+					nutrients: {},
+				}),
+			},
+		);
 		assert.deepEqual(
-			breadResult.recipes.recipes[0].familyOptions[0].nutrition,
+			onlyRecipe(breadResult.recipes).familyOptions[0]?.nutrition,
 			{
 				kcal: 100,
 				protein_g: null,
@@ -292,7 +275,7 @@ describe("nutrition reconciliation", () => {
 			},
 		);
 		assert.equal(
-			breadResult.nutrition.familyOptions.meal[0].macros.fiber_g,
+			rowsOf(breadResult.nutrition, "meal", "familyOptions")[0]?.macros.fiber_g,
 			null,
 		);
 	});
@@ -313,9 +296,12 @@ describe("nutrition reconciliation", () => {
 			[{ key: "sodium", usdaId: 1093, unit: "mg" }],
 		);
 		assert.deepEqual(omegaRow.nutrients, {});
-		assert.equal(readKey(omegaRow.macros, "kcal"), 20);
-		assert.equal(readKey(omegaRow.macros, "protein_g"), null);
-		assert.ok(Math.abs(omegaRow.omega3RecordedGramsPer100g - 0.6) < 1e-12);
+		assert.equal(omegaRow.macros.kcal, 20);
+		assert.equal(omegaRow.macros.protein_g, null);
+		assert.ok(
+			Math.abs((omegaRow.omega3RecordedGramsPer100g ?? Number.NaN) - 0.6) <
+				1e-12,
+		);
 
 		const nutrients = [{ key: "sodium", usdaId: 1093, unit: "mg" }];
 		const nutrientSpecs: [number, string][] = [
@@ -325,24 +311,39 @@ describe("nutrition reconciliation", () => {
 		];
 		for (const [id, unitName] of nutrientSpecs) {
 			const valid = { nutrient: { id, unitName }, amount: 1 };
-			const food = {
-				fdcId: 123,
-				description: "Food",
-				foodNutrients: [valid, structuredClone(valid)],
-			};
-			assert.throws(() => observedProfile(food, nutrients), {
-				message: `Duplicate nutrient ${id} in FDC 123`,
-			});
-			food.foodNutrients = [
-				{ nutrient: { id, unitName: "invalid-unit" }, amount: 1 },
-			];
-			assert.throws(() => observedProfile(food, nutrients), {
-				message: `Invalid nutrient ${id} in FDC 123`,
-			});
-			food.foodNutrients = [{ nutrient: { id, unitName }, amount: -1 }];
-			assert.throws(() => observedProfile(food, nutrients), {
-				message: `Invalid nutrient ${id} in FDC 123`,
-			});
+			const food = { fdcId: 123, description: "Food" };
+			assert.throws(
+				() =>
+					observedProfile(
+						{ ...food, foodNutrients: [valid, structuredClone(valid)] },
+						nutrients,
+					),
+				{ message: `Duplicate nutrient ${id} in FDC 123` },
+			);
+			assert.throws(
+				() =>
+					observedProfile(
+						{
+							...food,
+							foodNutrients: [
+								{ nutrient: { id, unitName: "invalid-unit" }, amount: 1 },
+							],
+						},
+						nutrients,
+					),
+				{ message: `Invalid nutrient ${id} in FDC 123` },
+			);
+			assert.throws(
+				() =>
+					observedProfile(
+						{
+							...food,
+							foodNutrients: [{ nutrient: { id, unitName }, amount: -1 }],
+						},
+						nutrients,
+					),
+				{ message: `Invalid nutrient ${id} in FDC 123` },
+			);
 		}
 
 		const zeroVsMissing = observedProfile(
@@ -374,15 +375,16 @@ describe("nutrition reconciliation", () => {
 
 describe("USDA nutrition refresh", () => {
 	const source = "https://fdc.nal.usda.gov/food-details/123/nutrients";
-	const row = {
+	const row: ModelRow = {
 		food: "ingredient-1",
+		ingredientId: "ingredient-1",
 		source,
 		grams: 400,
 		nutrients: { iron: 1, fat: 2, vitamin_b12: null, vitamin_d: null },
 		macros: { kcal: 10, protein_g: 1, carbs_g: 2, fiber_g: 0 },
 		assumedMacroFields: ["fiber_g"],
 	};
-	const model = {
+	const model: NutritionModel = {
 		nutrients: [
 			{ key: "iron", usdaId: 1089, unit: "mg" },
 			{ key: "fat", usdaId: 1004, unit: "g" },
@@ -391,25 +393,24 @@ describe("USDA nutrition refresh", () => {
 		],
 		recipes: { one: [row] },
 	};
-	const recipes = {
-		baseServings: 4,
-		recipes: [
-			{
-				id: "one",
-				nutrition: {
-					kcal: 10,
-					protein_g: 9,
-					carbs_g: 2,
-					fiber_g: 0,
-					net_carbs_g: 2,
-				},
-				sourceRecipe: {
-					nutritionEstimate: { estimatedMacroFields: ["kcal"] },
-				},
-			},
-		],
+	const recipe: ModelRecipe = {
+		id: "one",
+		ingredients: [],
+		familyOptions: [],
+		nutrition: {
+			kcal: 10,
+			protein_g: 9,
+			carbs_g: 2,
+			fiber_g: 0,
+			net_carbs_g: 2,
+		},
+		sourceRecipe: {
+			nutritionEstimate: { estimatedMacroFields: ["kcal"] },
+		},
 	};
-	const food = {
+	const recipes: ModelLibrary = { baseServings: 4, recipes: [recipe] };
+	const noRecipes: ModelLibrary = { baseServings: 4, recipes: [] };
+	const food: RefreshFood = {
 		fdcId: 123,
 		dataType: "SR Legacy",
 		foodNutrients: [
@@ -420,87 +421,91 @@ describe("USDA nutrition refresh", () => {
 			{ nutrient: { id: 1079, unitName: "g" }, amount: 4 },
 		],
 	};
+	/** `food` with these observations added. */
+	const observing = (...added: RefreshFood["foodNutrients"]): RefreshFood => ({
+		...food,
+		foodNutrients: [...food.foodNutrients, ...added],
+	});
+	const withRows = (...rows: ModelRow[]): NutritionModel => ({
+		...model,
+		recipes: { one: rows },
+	});
 
 	it("recomputes macros, preserves assumed/brand/label/erythritol overrides, and rejects invalid USDA food records", () => {
-		const inputs = structuredClone(recipes);
-		if (inputs.recipes[0]) {
-			inputs.recipes[0].nutrition.carbs_g = 12;
-		}
-		const firstFood = structuredClone(food);
-		firstFood.foodNutrients.push(
+		const firstFood = observing(
 			{ nutrient: { id: 1003, unitName: "g" }, amount: 9 },
 			{ nutrient: { id: 1005, unitName: "g" }, amount: 12 },
 		);
-		const secondFood = structuredClone(firstFood);
-		secondFood.fdcId = 456;
-		const secondKcal = secondFood.foodNutrients.find(
-			(entry) => entry.nutrient.id === 1008,
-		);
-		const secondFiber = secondFood.foodNutrients.find(
-			(entry) => entry.nutrient.id === 1079,
-		);
-		assert.ok(secondKcal);
-		assert.ok(secondFiber);
-		secondKcal.amount = 40;
-		secondFiber.amount = 8;
+		const secondFood: RefreshFood = {
+			...firstFood,
+			fdcId: 456,
+			foodNutrients: firstFood.foodNutrients.map((entry) => {
+				if (entry.nutrient.id === 1008) return { ...entry, amount: 40 };
+				if (entry.nutrient.id === 1079) return { ...entry, amount: 8 };
+				return entry;
+			}),
+		};
 
-		const refreshed = callRefresh(
-			{
-				...model,
-				recipes: {
-					one: [
-						{
-							...structuredClone(row),
-							grams: 150,
-							macros: { kcal: 10, protein_g: 9, carbs_g: 12, fiber_g: 0 },
-						},
-						{
-							...structuredClone(row),
-							source: "https://fdc.nal.usda.gov/food-details/456/nutrients",
-							grams: 250,
-							macros: { kcal: 10, protein_g: 9, carbs_g: 12, fiber_g: 0 },
-							assumedMacroFields: [],
-						},
-					],
+		const refreshed = refreshModels(
+			withRows(
+				{
+					...structuredClone(row),
+					grams: 150,
+					macros: { kcal: 10, protein_g: 9, carbs_g: 12, fiber_g: 0 },
 				},
+				{
+					...structuredClone(row),
+					source: "https://fdc.nal.usda.gov/food-details/456/nutrients",
+					grams: 250,
+					macros: { kcal: 10, protein_g: 9, carbs_g: 12, fiber_g: 0 },
+					assumedMacroFields: [],
+				},
+			),
+			{
+				...recipes,
+				recipes: [
+					{ ...recipe, nutrition: { ...recipe.nutrition, carbs_g: 12 } },
+				],
 			},
-			inputs,
 			new Map([
 				[123, firstFood],
 				[456, secondFood],
 			]),
 			"2026-10-13",
 		);
-		assert.deepEqual(refreshed.nutrition.recipes.one[0].nutrients, {
+		const refreshedRow = firstRow(refreshed.nutrition, "one");
+		assert.deepEqual(refreshedRow.nutrients, {
 			iron: 3,
 			vitamin_b12: 0.4,
 			vitamin_d: null,
 		});
-		assert.equal(
-			refreshed.nutrition.recipes.one[0].nutrients.calcium,
-			undefined,
-		);
-		assert.equal(refreshed.nutrition.recipes.one[0].macros.fiber_g, 0);
-		assert.equal(refreshed.recipes.recipes[0].nutrition.kcal, 32.5);
-		assert.equal(refreshed.recipes.recipes[0].nutrition.fiber_g, 5);
-		assert.equal(refreshed.recipes.recipes[0].nutrition.net_carbs_g, 7);
-		assert.equal(refreshed.recipes.recipes[0].nutrition.protein_g, 9);
-		assert.equal(row.nutrients.iron, 1);
+		assert.equal(refreshedRow.macros.fiber_g, 0);
+		const refreshedRecipe = onlyRecipe(refreshed.recipes);
+		assert.equal(refreshedRecipe.nutrition.kcal, 32.5);
+		assert.equal(refreshedRecipe.nutrition.fiber_g, 5);
+		assert.equal(refreshedRecipe.nutrition.net_carbs_g, 7);
+		assert.equal(refreshedRecipe.nutrition.protein_g, 9);
+		assert.deepEqual(row.nutrients, {
+			iron: 1,
+			fat: 2,
+			vitamin_b12: null,
+			vitamin_d: null,
+		});
 
 		const hybrid = { ...row, food: "yeast" };
 		const brand = { ...row, source: "https://example.com/label" };
-		const skipped = callRefresh(
-			{ ...model, recipes: { one: [hybrid, brand] } },
-			{ ...recipes, recipes: [] },
+		const skipped = refreshModels(
+			withRows(hybrid, brand),
+			noRecipes,
 			new Map(),
 			"2026-10-13",
 		);
-		assert.deepEqual(skipped.nutrition.recipes.one, [hybrid, brand]);
+		assert.deepEqual(rowsOf(skipped.nutrition, "one"), [hybrid, brand]);
 		assert.equal(skipped.receipt.skippedRows.length, 2);
 
 		assert.throws(
 			() =>
-				callRefresh(
+				refreshModels(
 					model,
 					recipes,
 					new Map([[123, { ...food, dataType: "Branded" }]]),
@@ -510,7 +515,7 @@ describe("USDA nutrition refresh", () => {
 		);
 		assert.throws(
 			() =>
-				callRefresh(
+				refreshModels(
 					model,
 					recipes,
 					new Map([
@@ -530,7 +535,7 @@ describe("USDA nutrition refresh", () => {
 		);
 		assert.throws(
 			() =>
-				callRefresh(
+				refreshModels(
 					model,
 					recipes,
 					new Map([[123, { ...food, foodNutrients: [] }]]),
@@ -539,153 +544,190 @@ describe("USDA nutrition refresh", () => {
 			{ message: "Missing kcal observation for one" },
 		);
 
-		const labelResult = callRefresh(
-			{
-				...model,
-				recipes: {
-					one: [
-						{
-							...structuredClone(row),
-							macroSource: "https://example.com/reviewed-label",
-						},
-					],
-				},
-			},
-			{ ...recipes, recipes: [] },
+		const labelResult = refreshModels(
+			withRows({
+				...structuredClone(row),
+				macroSource: "https://example.com/reviewed-label",
+			}),
+			noRecipes,
 			new Map([[123, food]]),
 			"today",
 		);
-		assert.deepEqual(labelResult.nutrition.recipes.one[0].macros, row.macros);
-		assert.equal(labelResult.nutrition.recipes.one[0].nutrients.iron, 3);
+		assert.deepEqual(firstRow(labelResult.nutrition, "one").macros, row.macros);
+		assert.partialDeepStrictEqual(
+			firstRow(labelResult.nutrition, "one").nutrients,
+			{ iron: 3 },
+		);
 
-		const measured = structuredClone(recipes);
-		const firstMeasured = measured.recipes[0];
-		assert.ok(firstMeasured);
-		const baseline = structuredClone(firstMeasured.nutrition);
-		Reflect.set(firstMeasured, "measurementNutritionBaseline", baseline);
-		Reflect.set(firstMeasured, "familyOptions", [
-			{
-				id: "bread",
-				nutrition: {
-					kcal: 8,
-					protein_g: 0.8,
-					carbs_g: 1.6,
-					fiber_g: 0,
-					net_carbs_g: 1.6,
-				},
-			},
-		]);
-		const observed = structuredClone(food);
-		observed.foodNutrients.push(
+		const observed = observing(
 			{ nutrient: { id: 1003, unitName: "g" }, amount: 2 },
 			{ nutrient: { id: 1005, unitName: "g" }, amount: 3 },
 		);
-		const measuredResult = callRefresh(
+		const baseline = structuredClone(recipe.nutrition);
+		const measuredResult = refreshModels(
 			{
-				...model,
-				recipes: {
-					one: [
-						{
-							...structuredClone(row),
-							measurementBaseline: {
-								grams: 400,
-								macros: structuredClone(row.macros),
-							},
-						},
-					],
-				},
+				...withRows({
+					...structuredClone(row),
+					measurementBaseline: {
+						grams: 400,
+						macros: structuredClone(row.macros),
+					},
+				}),
 				familyOptions: {
 					one: [{ ...structuredClone(row), ingredientId: "bread", grams: 80 }],
 				},
 			},
-			measured,
+			{
+				...recipes,
+				recipes: [
+					{
+						...recipe,
+						measurementNutritionBaseline: baseline,
+						familyOptions: [
+							{
+								id: "bread",
+								amount: 1,
+								unit: "slice",
+								nutrition: {
+									kcal: 8,
+									protein_g: 0.8,
+									carbs_g: 1.6,
+									fiber_g: 0,
+									net_carbs_g: 1.6,
+								},
+							},
+						],
+					},
+				],
+			},
 			new Map([[123, observed]]),
 			"today",
 		);
-		assert.equal(measuredResult.recipes.recipes[0].nutrition.kcal, 20);
-		assert.equal(measuredResult.recipes.recipes[0].nutrition.protein_g, 2);
-		assert.equal(measuredResult.recipes.recipes[0].nutrition.net_carbs_g, 3);
-		assert.equal(
-			measuredResult.recipes.recipes[0].familyOptions[0].nutrition.kcal,
-			16,
+		const measured = onlyRecipe(measuredResult.recipes);
+		assert.equal(measured.nutrition.kcal, 20);
+		assert.equal(measured.nutrition.protein_g, 2);
+		assert.equal(measured.nutrition.net_carbs_g, 3);
+		assert.equal(measured.familyOptions[0]?.nutrition?.kcal, 16);
+		assert.equal(measured.familyOptions[0]?.nutrition?.protein_g, 1.6);
+		assert.partialDeepStrictEqual(
+			rowsOf(measuredResult.nutrition, "one", "familyOptions")[0]?.nutrients,
+			{ iron: 3 },
 		);
-		assert.equal(
-			measuredResult.recipes.recipes[0].familyOptions[0].nutrition.protein_g,
-			1.6,
-		);
-		assert.equal(
-			measuredResult.nutrition.familyOptions.one[0].nutrients.iron,
-			3,
-		);
-		assert.deepEqual(
-			measuredResult.recipes.recipes[0].measurementNutritionBaseline,
-			baseline,
-		);
+		assert.deepEqual(measured.measurementNutritionBaseline, baseline);
 
-		const brandFatResult = callRefresh(
-			{
-				...model,
-				recipes: {
-					one: [
-						{
-							...structuredClone(row),
-							nutrientSources: { fat: "https://example.com/brand-label" },
-						},
-					],
-				},
-			},
-			{ ...recipes, recipes: [] },
+		const brandFatResult = refreshModels(
+			withRows({
+				...structuredClone(row),
+				nutrientSources: { fat: "https://example.com/brand-label" },
+			}),
+			noRecipes,
 			new Map([[123, food]]),
 			"2026-10-15",
 		);
-		assert.equal(brandFatResult.nutrition.recipes.one[0].nutrients.fat, 2);
-		assert.equal(brandFatResult.nutrition.recipes.one[0].nutrients.iron, 3);
+		assert.partialDeepStrictEqual(
+			firstRow(brandFatResult.nutrition, "one").nutrients,
+			{ fat: 2, iron: 3 },
+		);
 
-		const brandedRecipe = structuredClone(recipes.recipes[0]);
-		assert.ok(brandedRecipe);
-		Reflect.set(brandedRecipe, "measurementNutritionBaseline", {
-			...brandedRecipe.nutrition,
-		});
-		Reflect.set(brandedRecipe, "familyOptions", []);
-		const brandedFood = structuredClone(observed);
-		brandedFood.dataType = "Branded";
-		const brandedResult = callRefresh(
+		const brandedResult = refreshModels(
+			withRows({
+				...structuredClone(row),
+				reviewedDataType: "Branded",
+				macros: { ...row.macros, erythritol_g: 1 },
+				measurementBaseline: { grams: row.grams, macros: { ...row.macros } },
+			}),
 			{
-				...model,
-				recipes: {
-					one: [
-						{
-							...structuredClone(row),
-							reviewedDataType: "Branded",
-							macros: { ...row.macros, erythritol_g: 1 },
-							measurementBaseline: {
-								grams: row.grams,
-								macros: { ...row.macros },
-							},
-						},
-					],
-				},
+				...recipes,
+				recipes: [
+					{ ...recipe, measurementNutritionBaseline: { ...recipe.nutrition } },
+				],
 			},
-			{ ...recipes, recipes: [brandedRecipe] },
-			new Map([[123, brandedFood]]),
+			new Map([[123, { ...observed, dataType: "Branded" }]]),
 			"2026-10-15",
 		);
-		assert.equal(brandedResult.recipes.recipes[0].nutrition.kcal, 20);
-		assert.equal(brandedResult.recipes.recipes[0].nutrition.erythritol_g, 1);
-		assert.equal(brandedResult.recipes.recipes[0].nutrition.net_carbs_g, 2);
+		const branded = onlyRecipe(brandedResult.recipes);
+		assert.equal(branded.nutrition.kcal, 20);
+		assert.equal(branded.nutrition.erythritol_g, 1);
+		assert.equal(branded.nutrition.net_carbs_g, 2);
+	});
+
+	it("refuses unsafe refresh and reconcile arguments before reading a registry, a cache or the key", async () => {
+		const cases: [string[], RegExp][] = [
+			[[], /^Usage:/u],
+			[["--cache"], /^Usage:/u],
+			[["--cache", "/tmp/cache", "--delay", "1"], /^Usage:/u],
+			[["--cache", "relative/cache"], /absolute cache path/u],
+			[
+				["--cache", "/tmp/cache", "--delay-ms", "-1"],
+				/integer from 0 to 60000/u,
+			],
+			[
+				["--cache", "/tmp/cache", "--delay-ms", "60001"],
+				/integer from 0 to 60000/u,
+			],
+			[
+				["--cache", "/tmp/cache", "--delay-ms", "1.5"],
+				/integer from 0 to 60000/u,
+			],
+			[
+				["--cache", fileURLToPath(new URL("usda-cache", REPOSITORY))],
+				/must be outside the repository/u,
+			],
+		];
+		for (const [argv, message] of cases) {
+			const cli = memoryCli();
+			const time = createFakeTime();
+			// biome-ignore lint/performance/noAwaitInLoops: each case runs against its own fresh IO.
+			await assert.rejects(
+				refreshMain(argv, {
+					...cli.io,
+					readKey: () => Promise.reject(new Error("credentials touched")),
+					fetch: () => Promise.reject(new Error("network touched")),
+					clock: time,
+					timers: time,
+				}),
+				{ message },
+			);
+			assert.deepEqual([...cli.written.keys()], []);
+			assert.deepEqual(cli.stdout, []);
+		}
+		for (const argv of [
+			[],
+			["/tmp/cache"],
+			["relative/cache", "/tmp/out.json"],
+			["/tmp/cache", "relative/out.json"],
+			["/tmp/cache", "/tmp/out.json", "extra"],
+		]) {
+			const cli = memoryCli();
+			// biome-ignore lint/performance/noAwaitInLoops: each case runs against its own fresh IO.
+			await assert.rejects(reconcileMain(argv, cli.io), {
+				message: /^Usage:/u,
+			});
+			assert.deepEqual([...cli.written.keys()], []);
+		}
 	});
 });
 
 describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
+	const client = (fetch: UsdaFetch): UsdaIO => ({
+		...memoryCli().io,
+		readKey: () => Promise.resolve(USDA_KEY),
+		fetch,
+	});
+
 	it("reads one protected API key from stdin, refuses terminals and oversized streams, and never leaks the key", async () => {
 		const inputError = /requires one protected API key on stdin/u;
 		for (const text of [USDA_KEY, `${USDA_KEY}\n`, `${USDA_KEY}\r\n`]) {
 			// biome-ignore lint/performance/noAwaitInLoops: sequential stdin stream verification
-			const loaded = await callLoadUsdaKey(
+			const loaded = await loadUsdaKey(
 				Readable.from([text.slice(0, 9), text.slice(9)]),
 			);
 			assert.equal(loaded, USDA_KEY);
 		}
+		assert.equal(
+			await loadUsdaKey(Readable.from([new TextEncoder().encode(USDA_KEY)])),
+			USDA_KEY,
+		);
 
 		await Promise.all(
 			[
@@ -697,7 +739,7 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 				"a".repeat(257),
 			].map((badText) =>
 				assert.rejects(
-					callLoadUsdaKey(Readable.from([badText])),
+					loadUsdaKey(Readable.from([badText])),
 					(error: unknown) => {
 						assert.ok(error instanceof Error);
 						assert.match(error.message, inputError);
@@ -710,7 +752,7 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 		);
 
 		await assert.rejects(
-			callLoadUsdaKey({
+			loadUsdaKey({
 				isTTY: true,
 				[Symbol.asyncIterator]() {
 					throw new Error("must not read");
@@ -727,7 +769,7 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 				});
 			})(),
 		);
-		await assert.rejects(callLoadUsdaKey(failingStream), (error: unknown) => {
+		await assert.rejects(loadUsdaKey(failingStream), (error: unknown) => {
 			assert.ok(error instanceof Error);
 			assert.match(error.message, inputError);
 			assert.ok(!error.message.includes(USDA_KEY));
@@ -736,66 +778,72 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 		});
 
 		let reads = 0;
-		const oversized = (function* () {
+		const oversized = (async function* () {
 			reads += 1;
 			yield "x".repeat(259);
 			reads += 1;
+			await Promise.resolve();
 			throw new Error("must not continue");
 		})();
-		await assert.rejects(callLoadUsdaKey(oversized), inputError);
+		await assert.rejects(loadUsdaKey(oversized), inputError);
 		assert.equal(reads, 1);
 	});
 
 	it("validates lookup arguments before reading credentials, sends header-only auth, and sanitizes all failures", async () => {
+		const untouched: UsdaIO = {
+			...memoryCli().io,
+			readKey: () => Promise.reject(new Error("credentials touched")),
+			fetch: () => Promise.reject(new Error("network touched")),
+		};
 		await Promise.all(
 			[
 				[],
+				["food"],
 				["food", "../secret"],
+				["food", "0168462"],
 				["food", "168462", "extra"],
+				["search"],
 				["search", " "],
+				["search", "x".repeat(201)],
+				["recipe", "168462"],
 			].map((args) =>
-				assert.rejects(
-					callLookup(args, {
-						readKey: () => {
-							throw new Error("credentials touched");
-						},
-					}),
-					/Usage:/u,
-				),
+				assert.rejects(usdaMain(args, untouched), { message: /^Usage:/u }),
 			),
 		);
 
-		const calls: { url: string; init: RequestInit | undefined }[] = [];
-		const fetchImpl = (url: string | URL, init?: RequestInit) => {
-			calls.push({ url: String(url), init });
-			return {
+		const calls: { url: string; init: RequestInit }[] = [];
+		const fetch: UsdaFetch = (url, init) => {
+			calls.push({ url: url.href, init });
+			return Promise.resolve({
 				ok: true,
+				status: 200,
 				json: () =>
 					Promise.resolve(
-						init?.method === "POST"
+						init.method === "POST"
 							? { totalHits: 1, foods: [USDA_FOOD] }
 							: USDA_FOOD,
 					),
-			};
+			});
 		};
-		const foodResult = await callLookup(["food", "168462"], {
-			readKey: () => Promise.resolve(USDA_KEY),
-			fetchImpl,
+		const foodResult = await fetchFood(168462, client(fetch));
+		assert.equal(foodResult.foodNutrients[0]?.amount, 2.86);
+		assert.deepEqual(foodResult.foodNutrients[0]?.nutrient, {
+			id: 1003,
+			name: "Protein",
+			unitName: "g",
 		});
-		assert.equal(foodResult.foodNutrients[0].amount, 2.86);
-		assert.equal(foodResult.foodNutrients[0].nutrient.unitName, "g");
 		assert.equal(
 			foodResult.sourceUrl,
 			"https://fdc.nal.usda.gov/food-details/168462/nutrients",
 		);
 
-		const searchResult = await callLookup(["search", "raw", "spinach"], {
-			readKey: () => Promise.resolve(USDA_KEY),
-			fetchImpl,
-		});
-		assert.equal(searchResult.foods[0].fdcId, 168462);
-		assert.equal(searchResult.foods[0].foodNutrients, undefined);
-		const postBody = calls[1]?.init?.body;
+		const searchResult = await searchFoods("raw spinach", client(fetch));
+		assert.equal(searchResult.foods[0]?.fdcId, 168462);
+		assert.equal(
+			Object.hasOwn(searchResult.foods[0] ?? {}, "foodNutrients"),
+			false,
+		);
+		const postBody = calls[1]?.init.body;
 		assert.equal(typeof postBody, "string");
 		assert.deepEqual(JSON.parse(String(postBody)), {
 			query: "raw spinach",
@@ -804,53 +852,64 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 		for (const { url, init } of calls) {
 			assert.ok(url.startsWith("https://api.nal.usda.gov/fdc/v1/"));
 			assert.ok(!url.includes(USDA_KEY));
-			const headers = init?.headers;
-			assert.ok(
-				headers && typeof headers === "object" && !Array.isArray(headers),
-			);
-			const keyHeader = "X-Api-Key";
-			assert.equal(Reflect.get(headers, keyHeader), USDA_KEY);
-			assert.equal(init?.redirect, "error");
-			assert.ok(init?.signal instanceof AbortSignal);
+			assert.equal(new Headers(init.headers).get("X-Api-Key"), USDA_KEY);
+			assert.equal(init.redirect, "error");
+			assert.ok(init.signal instanceof AbortSignal);
 		}
 
+		const cli = memoryCli();
+		assert.equal(
+			await usdaMain(["food", "168462"], {
+				...cli.io,
+				readKey: () => Promise.resolve(USDA_KEY),
+				fetch,
+			}),
+			0,
+		);
+		assert.partialDeepStrictEqual(JSON.parse(cli.stdout.join("\n")), {
+			fdcId: 168462,
+			description: "Spinach, raw",
+			sourceUrl: "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+		});
+		assert.deepEqual(cli.stderr, []);
+
+		const failingFetches: UsdaFetch[] = [
+			() => {
+				throw new Error(`network failure ${USDA_KEY}`);
+			},
+			() =>
+				Promise.resolve({
+					ok: false,
+					status: 403,
+					json: () => {
+						throw new Error(USDA_KEY);
+					},
+				}),
+			() =>
+				Promise.resolve({
+					ok: true,
+					status: 200,
+					json: () => {
+						throw new Error(USDA_KEY);
+					},
+				}),
+			() =>
+				Promise.resolve({
+					ok: true,
+					status: 200,
+					json: () => Promise.resolve({ ...USDA_FOOD, description: USDA_KEY }),
+				}),
+			() =>
+				Promise.resolve({
+					ok: true,
+					status: 200,
+					json: () => Promise.resolve({ ...USDA_FOOD, foodNutrients: null }),
+				}),
+		];
 		await Promise.all(
-			[
-				() => {
-					throw new Error(`network failure ${USDA_KEY}`);
-				},
-				() =>
-					Promise.resolve({
-						ok: false,
-						status: 403,
-						json: () => {
-							throw new Error(USDA_KEY);
-						},
-					}),
-				() =>
-					Promise.resolve({
-						ok: true,
-						json: () => {
-							throw new Error(USDA_KEY);
-						},
-					}),
-				() =>
-					Promise.resolve({
-						ok: true,
-						json: () =>
-							Promise.resolve({ ...USDA_FOOD, description: USDA_KEY }),
-					}),
-				() =>
-					Promise.resolve({
-						ok: true,
-						json: () => Promise.resolve({ ...USDA_FOOD, foodNutrients: null }),
-					}),
-			].map((failingFetch) =>
+			failingFetches.map((failingFetch) =>
 				assert.rejects(
-					callLookup(["food", "168462"], {
-						readKey: () => Promise.resolve(USDA_KEY),
-						fetchImpl: failingFetch,
-					}),
+					fetchFood(168462, client(failingFetch)),
 					(error: unknown) =>
 						error instanceof Error &&
 						error.message.startsWith("USDA lookup failed.") &&
@@ -863,9 +922,10 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 
 	it("runs the safe read-only recipe CLI tools against real repo paths and exits cleanly", () => {
 		const readOnlyTools: [string, string[]][] = [
-			["sync-assistant-data.mjs", ["--check"]],
-			["audit-units.mjs", []],
-			["audit-nutrition.mjs", []],
+			["sync-assistant-data.ts", ["--check"]],
+			["audit-units.ts", []],
+			["audit-nutrition.ts", []],
+			["order-ingredients.ts", []],
 		];
 		for (const [script, args] of readOnlyTools) {
 			const scriptPath = fileURLToPath(new URL(script, TOOLS_DIR));

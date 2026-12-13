@@ -7,7 +7,7 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,7 +29,9 @@ import { savedVersionResponse } from "../../src/components/recipes/saved-version
 import {
 	drift,
 	generate,
-} from "../../src/components/recipes/tools/sync-assistant-data.mjs";
+	main as syncMain,
+} from "../../src/components/recipes/tools/sync-assistant-data.ts";
+import { memoryCli } from "../support/fake-cli.ts";
 
 const data = loadRecipeLibrary();
 const PUBLIC_ROOT = fileURLToPath(new URL("../../public", import.meta.url));
@@ -43,11 +45,9 @@ function namedError(name: string, message: string): Error {
 	return error;
 }
 
-function callReadRegistrationCause(
-	payload: Record<string, unknown>,
-): ReturnType<typeof readRegistrationCause> {
-	return Reflect.apply(readRegistrationCause, undefined, [payload]);
-}
+/** A telemetry body as the endpoint receives it: any JSON object. */
+const readBodyCause = (body: Readonly<Record<string, unknown>>) =>
+	readRegistrationCause(body);
 
 function writeTree(root: string, files: Record<string, string>) {
 	for (const [relativePath, contents] of Object.entries(files)) {
@@ -385,7 +385,7 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 
 	it("keeps assistant downloads structured and drift-checked and matches manifest.webmanifest constants", async () => {
 		const headingPattern = /^(?<marks>#+) (?<text>.*)$/u;
-		const generated = generate();
+		const generated = generate(data.recipes);
 		const markdown = generated.get("recipe-library.md");
 		assert.ok(typeof markdown === "string");
 		const marksKey = "marks";
@@ -414,26 +414,40 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 		);
 		assert.equal(markdown.split("\n---\n").length - 1, data.recipes.length - 1);
 
-		const tempDir = await mkdtemp(join(tmpdir(), "recipe-data-"));
-		try {
-			const files = [...generated];
-			await Promise.all(
-				files.map(([name, content]) => writeFile(join(tempDir, name), content)),
-			);
-			assert.deepEqual(await drift(tempDir), []);
-			const firstEntry = files[0];
-			const secondEntry = files[1];
-			assert.ok(firstEntry);
-			assert.ok(secondEntry);
-			const [jsonName] = firstEntry;
-			const [markdownName, markdownBody] = secondEntry;
-			await writeFile(join(tempDir, markdownName), `${markdownBody}edited\n`);
-			assert.deepEqual(await drift(tempDir), [markdownName]);
-			await rm(join(tempDir, jsonName));
-			assert.deepEqual(await drift(tempDir), [jsonName, markdownName]);
-		} finally {
-			await rm(tempDir, { recursive: true, force: true });
-		}
+		const files = new Map(generated);
+		const read = (name: string) => Promise.resolve(files.get(name) ?? null);
+		assert.deepEqual(await drift(generated, read), []);
+		const [jsonName, markdownName] = [...generated.keys()];
+		assert.ok(jsonName !== undefined && markdownName !== undefined);
+		files.set(markdownName, `${markdown}edited\n`);
+		assert.deepEqual(await drift(generated, read), [markdownName]);
+		files.delete(jsonName);
+		assert.deepEqual(await drift(generated, read), [jsonName, markdownName]);
+
+		const OUT_DIR = new URL("../../public/recipes/data/", import.meta.url);
+		const repository = memoryCli(new Map(), (file) => readFile(file, "utf8"));
+		assert.equal(await syncMain(["--check"], repository.io), 0);
+		assert.deepEqual(repository.stdout, [
+			"✓ public/recipes/data matches recipes.json.",
+		]);
+		const empty = memoryCli();
+		assert.equal(await syncMain(["--check"], empty.io), 1);
+		assert.equal(
+			empty.stderr.at(-1),
+			"Run npm run recipes:sync and commit the result.",
+		);
+		assert.equal(await syncMain([], empty.io), 0);
+		assert.deepEqual(
+			[...empty.written],
+			[...generated].map(([name, content]) => [
+				new URL(name, OUT_DIR).href,
+				content,
+			]),
+		);
+		assert.equal(await syncMain(["--check"], empty.io), 0);
+		await assert.rejects(syncMain(["--write"], empty.io), {
+			message: /^Usage:/u,
+		});
 
 		const manifest = JSON.parse(
 			await readFile(
@@ -782,14 +796,14 @@ describe("service worker registration error classification and telemetry contrac
 
 		const page = "/recipes/meals/";
 		assert.equal(
-			callReadRegistrationCause({
+			readBodyCause({
 				category: "recipe-update-registration",
 				page,
 			}),
 			"legacy",
 		);
 		assert.deepEqual(
-			callReadRegistrationCause({
+			readBodyCause({
 				category: "recipe-update-registration",
 				page,
 				causeName: "TypeError",
@@ -833,12 +847,9 @@ describe("service worker registration error classification and telemetry contrac
 				causeMessage: "Service worker script returned HTTP 404.",
 			},
 		]) {
-			assert.equal(callReadRegistrationCause(invalidPayload), "invalid");
+			assert.equal(readRegistrationCause(invalidPayload), "invalid");
 		}
-		assert.equal(
-			callReadRegistrationCause({ category: "recipe-print", page }),
-			null,
-		);
+		assert.equal(readBodyCause({ category: "recipe-print", page }), null);
 		assert.equal(registrationCauseMessage("TypeError", "private text"), null);
 	});
 });

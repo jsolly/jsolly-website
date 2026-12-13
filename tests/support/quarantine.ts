@@ -418,9 +418,7 @@ if (args[1] === "put-log-events")
  *   process.env.VERCEL_ENV read blocking direct createMiddleware() unit testing
  * - monitoring/production-smoke.mjs: hardcoded artifactsDir + built-site smoke
  *   omitting serviceWorker/verifyRecipeWorker second context
- * - src/components/recipes/tools/order-ingredients.mjs: top-level readFile/writeFile
- *   side effects on import with no argv[1] guard; audit-units.mjs,
- *   reconcile-nutrition.mjs, and build/markdown-build.mjs omit realpathSync on argv[1]
+ * - build/markdown-build.mjs: omits realpathSync on argv[1]
  * - src/components/recipes/FilterMultiSelect.svelte & NutritionHelp.svelte:
  *   bits-ui 2.19.5 FocusScope remount timing workarounds
  */

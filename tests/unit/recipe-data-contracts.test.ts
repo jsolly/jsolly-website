@@ -61,12 +61,12 @@ import {
 	auditNutrition,
 	energyAudit,
 	ingredientFatAudit,
-} from "../../src/components/recipes/tools/audit-nutrition.mjs";
-import { unitAudit } from "../../src/components/recipes/tools/audit-units.mjs";
+} from "../../src/components/recipes/tools/audit-nutrition.ts";
+import { main as unitAuditMain } from "../../src/components/recipes/tools/audit-units.ts";
 import {
 	validateRecipeImage,
 	webpDimensions,
-} from "../../src/components/recipes/tools/image-contract.mjs";
+} from "../../src/components/recipes/tools/image-contract.ts";
 import {
 	flowGrid,
 	gridHtml,
@@ -80,9 +80,13 @@ import type {
 	RecipeLibrary,
 	SourceRecipe,
 } from "../../src/components/recipes/types.ts";
+import { memoryCli } from "../support/fake-cli.ts";
 
 const data = loadRecipeLibrary();
 const PUBLIC_ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
+/** The bytes at a site path in `public/`. */
+const readPublicAsset = (sitePath: string) =>
+	readFileSync(resolve(PUBLIC_ROOT, sitePath.slice(1)));
 const RETIRED_IDS = new Set(retired.map(({ id }) => id));
 const NUTRITION_RECIPES: Record<
 	string,
@@ -1624,7 +1628,8 @@ describe("recipe data contracts", () => {
 
 	it("validates the WebP responsive 4:3 image contract, alt/caption quality, and asset integrity for every canonical recipe", () => {
 		const validRef = referenceImageRecipe();
-		assert.equal(validateRecipeImage(validRef), true);
+		const publicAssets = { read: readPublicAsset };
+		assert.doesNotThrow(() => validateRecipeImage(validRef, publicAssets));
 
 		const invalidMetadataCases: [
 			(recipe: ReturnType<typeof referenceImageRecipe>) => void,
@@ -1726,18 +1731,22 @@ describe("recipe data contracts", () => {
 		];
 		const { image: _image, ...imageless } = referenceImageRecipe();
 		assert.throws(
-			() => validateRecipeImage(imageless),
+			() => validateRecipeImage(imageless, publicAssets),
 			/Missing recipe image/u,
 		);
 		const { styleVersion: _styleVersion, ...unversioned } = validRef.image;
 		assert.throws(
-			() => validateRecipeImage({ ...validRef, image: unversioned }),
+			() =>
+				validateRecipeImage({ ...validRef, image: unversioned }, publicAssets),
 			/styleVersion/u,
 		);
 		for (const [mutate, expectedMessage] of invalidMetadataCases) {
 			const candidate = referenceImageRecipe();
 			mutate(candidate);
-			assert.throws(() => validateRecipeImage(candidate), expectedMessage);
+			assert.throws(
+				() => validateRecipeImage(candidate, publicAssets),
+				expectedMessage,
+			);
 		}
 
 		const tempRoot = mkdtempSync(join(tmpdir(), "recipe-image-contract-"));
@@ -1747,16 +1756,17 @@ describe("recipe data contracts", () => {
 			const src480 = resolve(PUBLIC_ROOT, validRef.image.cardSrc.slice(1));
 			const src960 = resolve(PUBLIC_ROOT, validRef.image.src.slice(1));
 			const src1440 = src960.replace("-960.webp", "-1440.webp");
+			const tempAssets = {
+				read: (sitePath: string) =>
+					readFileSync(join(tempRoot, sitePath.slice(1))),
+			};
 			copyFileSync(src480, join(mediaDir, basename(src480)));
 			copyFileSync(src960, join(mediaDir, basename(src960)));
-			assert.throws(
-				() => validateRecipeImage(validRef, { root: tempRoot }),
-				/ENOENT/u,
-			);
+			assert.throws(() => validateRecipeImage(validRef, tempAssets), /ENOENT/u);
 			copyFileSync(src1440, join(mediaDir, basename(src1440)));
 			copyFileSync(src960, join(mediaDir, basename(src480)));
 			assert.throws(
-				() => validateRecipeImage(validRef, { root: tempRoot }),
+				() => validateRecipeImage(validRef, tempAssets),
 				/pixels must match/u,
 			);
 		} finally {
@@ -1774,11 +1784,11 @@ describe("recipe data contracts", () => {
 			/RIFF length/u,
 		);
 
-		const cache = new Map();
+		const sharedAssets = { read: readPublicAsset, measured: new Map() };
 		const failures: string[] = [];
 		for (const recipe of data.recipes) {
 			try {
-				validateRecipeImage(recipe, { cache });
+				validateRecipeImage(recipe, sharedAssets);
 			} catch (error) {
 				const message = error instanceof Error ? error.message : String(error);
 				failures.push(`${recipe.id}: ${message.split("\n")[0] ?? ""}`);
@@ -1792,17 +1802,28 @@ describe("recipe data contracts", () => {
 	});
 
 	it("keeps docs/recipe-units-audit.json fresh and passes fat and 4/4/9 Atwater nutrition audits across all supported portions", async () => {
-		const committed = await readFile(
-			new URL("../../docs/recipe-units-audit.json", import.meta.url),
-			"utf8",
+		const AUDIT = new URL(
+			"../../docs/recipe-units-audit.json",
+			import.meta.url,
 		);
-		assert.equal(
-			committed === unitAudit(),
-			true,
-			"Stale recipe unit audit. Run node src/components/recipes/tools/audit-units.mjs --write.",
-		);
+		const committed = await readFile(AUDIT, "utf8");
+		const fresh = memoryCli(new Map(), (file) => readFile(file, "utf8"));
+		assert.equal(await unitAuditMain([], fresh.io), 0, fresh.stderr.join("\n"));
+		assert.deepEqual(fresh.stderr, []);
 
-		const audit = auditNutrition();
+		const stale = memoryCli(new Map([[AUDIT, `${committed}\n`]]));
+		assert.equal(await unitAuditMain([], stale.io), 1);
+		assert.deepEqual(stale.stderr, [
+			"Stale recipe unit audit. Run node src/components/recipes/tools/audit-units.ts --write.",
+		]);
+		assert.equal(await unitAuditMain(["--write"], stale.io), 0);
+		assert.equal(stale.written.get(AUDIT.href), committed);
+		assert.equal(await unitAuditMain([], stale.io), 0);
+		await assert.rejects(unitAuditMain(["--check"], stale.io), {
+			message: /^Usage:/u,
+		});
+
+		const audit = auditNutrition(data);
 		assert.equal(audit.recipeCount, data.recipes.length);
 		assert.equal(
 			audit.ingredientCount,
@@ -1912,7 +1933,7 @@ describe("recipe data contracts", () => {
 				stirFry.nutrition.carbs_g - stirFry.nutrition.fiber_g - 6,
 			),
 		);
-		assert.equal(
+		assert.partialDeepStrictEqual(
 			energyAudit({
 				kcal: 0,
 				protein_g: 0,
@@ -1920,8 +1941,8 @@ describe("recipe data contracts", () => {
 				fiber_g: 0,
 				fat_g: 0,
 				erythritol_g: 8,
-			}).differenceKcal,
-			0,
+			}),
+			{ differenceKcal: 0 },
 		);
 	});
 });
