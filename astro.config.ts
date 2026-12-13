@@ -7,6 +7,10 @@ import tailwindcss from "@tailwindcss/vite";
 import type { AstroConfig, AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import { globby } from "globby";
+import {
+	siblingContext,
+	writeMarkdownSiblings,
+} from "./build/markdown-siblings.js";
 import { pinStylesheets } from "./build/vercel-static-assets.js";
 import retiredRecipes from "./src/components/recipes/retired-recipes.json" with {
 	type: "json",
@@ -37,13 +41,29 @@ const POST_LASTMODS = await postLastmods(
 	fileURLToPath(new URL("./", import.meta.url)),
 );
 
+// Each page the build emitted as `/path/` ("/" for the index), error pages
+// excluded, sorted.
+function builtRoutes(pathnames: readonly string[]): string[] {
+	const routes = new Set(
+		pathnames.map((pathname) => {
+			const path = pathname.replace(EDGE_SLASHES, "");
+			return path === "" ? "/" : `/${path}/`;
+		}),
+	);
+	return [...routes]
+		.filter((route) => !ERROR_ROUTES.has(route))
+		.toSorted((a, b) => a.localeCompare(b, "en"));
+}
+
 /**
- * Writes the gitignored src/generated/route-manifest.js from the pages this
- * build emitted, one `/path/` per page ("/" for the index). middleware.ts
- * uses the published route list; markdown-build.mjs adds static sibling pairs;
- * Vercel bundles the middleware after `npm run build`, so it gets this list.
+ * Writes each published blog and recipe page's static Markdown sibling, then
+ * the gitignored src/generated/route-manifest.js: `routes`, one per page the
+ * build emitted, and `markdownRoutes`, the page-to-sibling pairs.
+ * middleware.ts imports both, and Vercel bundles the middleware after
+ * `npm run build`, so it ships this build's lists. Registered last, so the
+ * siblings convert the pages every other integration has finished.
  */
-function routeManifest(): AstroIntegration {
+function routeManifest(maintenance: boolean): AstroIntegration {
 	let output: URL | undefined;
 	return {
 		name: "route-manifest",
@@ -51,23 +71,20 @@ function routeManifest(): AstroIntegration {
 			"astro:config:done": ({ config }) => {
 				output = new URL("src/generated/route-manifest.js", config.root);
 			},
-			"astro:build:done": async ({ pages }) => {
+			"astro:build:done": async ({ dir, pages, logger }) => {
 				if (!output) throw new Error("route-manifest: config:done never ran");
-				const routes = [
-					...new Set(
-						pages.map(({ pathname }) => {
-							const path = pathname.replace(EDGE_SLASHES, "");
-							return path === "" ? "/" : `/${path}/`;
-						}),
-					),
-				]
-					.filter((route) => !ERROR_ROUTES.has(route))
-					.sort((a, b) => a.localeCompare(b, "en"));
+				const routes = builtRoutes(pages.map(({ pathname }) => pathname));
+				const markdownRoutes = await writeMarkdownSiblings(
+					fileURLToPath(dir),
+					routes,
+					siblingContext(maintenance),
+				);
 				await mkdir(new URL(".", output), { recursive: true });
 				await writeFile(
 					output,
-					`// Written by astro build (routeManifest in astro.config.ts). Do not edit.\nexport const routes = ${JSON.stringify(routes, null, "\t")};\n`,
+					`// Written by astro build (routeManifest in astro.config.ts). Do not edit.\nexport const routes = ${JSON.stringify(routes, null, "\t")};\nexport const markdownRoutes = ${JSON.stringify(markdownRoutes, null, "\t")};\n`,
 				);
+				logger.info(`Wrote ${markdownRoutes.length} Markdown page siblings.`);
 			},
 		},
 	};
@@ -159,8 +176,8 @@ export default defineConfig({
 				return lastmod ? { ...item, lastmod } : item;
 			},
 		}),
-		routeManifest(),
 		vercelStaticAssets(buildEnv.assetPin),
+		routeManifest(buildEnv.maintenance),
 	],
 
 	// Prism highlights with classes; Shiki would emit inline style attributes under CSP.

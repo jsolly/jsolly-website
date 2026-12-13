@@ -49,13 +49,17 @@ function feedPosts(posts: FeedPost[]) {
 }
 
 // The listed posts, each with its link on `site` and its legacy id (or
-// undefined for a post written on jsolly.com).
+// undefined for a post written on jsolly.com), and the feed's own update
+// time, its newest post's. A feed of no posts has no update time, so it throws.
 function feedItems(
 	posts: FeedPost[],
 	site: URL,
 	legacyIds: Map<string, string>,
 ) {
-	return feedPosts(posts).map(({ data }) => {
+	const listed = feedPosts(posts);
+	const [newest] = listed;
+	if (!newest) throw new Error("A feed needs at least one published post");
+	const items = listed.map(({ data }) => {
 		const path = postHref(data.slug);
 		return {
 			data,
@@ -63,6 +67,7 @@ function feedItems(
 			legacyId: legacyIds.get(path),
 		};
 	});
+	return { items, updated: newest.data.updated };
 }
 
 export function rssFeed(
@@ -71,7 +76,7 @@ export function rssFeed(
 	legacyIds: Map<string, string>,
 ) {
 	const feed = feedItems(posts, site, legacyIds);
-	const items = feed.map(({ data, link, legacyId }) => {
+	const items = feed.items.map(({ data, link, legacyId }) => {
 		// The old URL is no longer the permalink, so its guid says so.
 		const guid =
 			legacyId === undefined
@@ -81,7 +86,7 @@ export function rssFeed(
 		return `<item><title>${xml(data.title)}</title><link>${link}</link><description>${xml(escapeText(data.description))}</description>${guid}<pubDate>${data.published.toUTCString()}</pubDate></item>`;
 	});
 	const feedUrl = new URL(FEEDS.rss.path, site).href;
-	const updated = (feed[0]?.data.updated ?? new Date(0)).toUTCString();
+	const updated = feed.updated.toUTCString();
 	return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${xml(FEED_TITLE)}</title><link>${feedUrl}</link><description>${xml(FEED_DESCRIPTION)}</description><language>en-us</language><atom:link href="${feedUrl}" rel="self" type="${FEEDS.rss.type}"/><lastBuildDate>${updated}</lastBuildDate>${items.join("")}</channel></rss>`;
 }
 
@@ -90,12 +95,12 @@ export function atomFeed(
 	site: URL,
 	legacyIds: Map<string, string>,
 ) {
-	const items = feedItems(posts, site, legacyIds);
-	const entries = items.map(
+	const feed = feedItems(posts, site, legacyIds);
+	const entries = feed.items.map(
 		({ data, link, legacyId }) =>
 			`<entry><title>${xml(data.title)}</title><link href="${link}" rel="alternate"/><id>${legacyId ?? link}</id><summary type="text">${xml(data.description)}</summary><author><name>${xml(data.feedAuthor)}</name></author><published>${data.published.toISOString()}</published><updated>${data.updated.toISOString()}</updated></entry>`,
 	);
 	const feedUrl = new URL(FEEDS.atom.path, site).href;
-	const updated = (items[0]?.data.updated ?? new Date(0)).toISOString();
+	const updated = feed.updated.toISOString();
 	return `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>${xml(FEED_TITLE)}</title><subtitle>${xml(FEED_DESCRIPTION)}</subtitle><id>${ATOM_FEED_ID}</id><link href="${feedUrl}" rel="self"/><updated>${updated}</updated>${entries.join("")}</feed>`;
 }

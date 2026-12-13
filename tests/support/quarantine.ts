@@ -5,7 +5,6 @@
 // HTTP/AWS transport, DOM/storage, or cache). Phase 2 (/gauntlet-loop) must
 // refactor the supporting code to expose clean Sans-I/O seams, rewrite the
 // callers to use those native seams, and delete this file completely.
-import { pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
 import { vi } from "vitest";
 
@@ -151,84 +150,6 @@ export function nextQuarantinedReleaseSha(): string {
 	return hex;
 }
 
-/**
- * QUARANTINE(phase-2): Hand-rolled Astro `LoaderContext` double because
- * `src/lib/blog/post-loader.ts:28-53` couples frontmatter validation directly
- * to Astro's `glob()` loader instead of exposing a pure `loadPostFile()` seam.
- */
-export function createQuarantinedAstroLoaderContext(
-	baseDir: string,
-	parseDataImpl: (entry: {
-		id: string;
-		data: Record<string, unknown>;
-		filePath?: string;
-	}) => Promise<Record<string, unknown>>,
-) {
-	const entries = new Map<
-		string,
-		{ id: string; data: Record<string, unknown>; body?: string }
-	>();
-	return {
-		entries,
-		context: {
-			collection: "blog",
-			store: {
-				get: (id: string) => entries.get(id),
-				entries: () => [...entries.entries()],
-				set: (entry: {
-					id: string;
-					data: Record<string, unknown>;
-					body?: string;
-				}) => {
-					entries.set(entry.id, entry);
-					return true;
-				},
-				values: () => [...entries.values()],
-				keys: () => [...entries.keys()],
-				delete: (id: string) => {
-					entries.delete(id);
-				},
-				clear: () => {
-					entries.clear();
-				},
-				has: (id: string) => entries.has(id),
-			},
-			meta: new Map<string, string>(),
-			logger: {
-				info: () => undefined,
-				warn: () => undefined,
-				error: () => undefined,
-				debug: () => undefined,
-				fork: () => ({
-					info: () => undefined,
-					warn: () => undefined,
-					error: () => undefined,
-					debug: () => undefined,
-				}),
-			},
-			config: {
-				root: pathToFileURL(`${baseDir}/`),
-				srcDir: new URL("src/", pathToFileURL(`${baseDir}/`)),
-			},
-			parseData: parseDataImpl,
-			generateDigest: (data: unknown) => JSON.stringify(data),
-			entryTypes: new Map([
-				[
-					".md",
-					{
-						extensions: [".md"],
-						getEntryInfo: ({ contents }: { contents: string }) => ({
-							data: {},
-							body: contents,
-							rawData: "",
-						}),
-					},
-				],
-			]),
-		},
-	};
-}
-
 /*
  * Additional browser/tooling quarantines that cannot be expressed as a single
  * helper function and MUST be resolved and eliminated in Phase 2 (/gauntlet-loop):
@@ -246,8 +167,8 @@ export function createQuarantinedAstroLoaderContext(
  * - monitoring/production-smoke.mjs: hardcoded artifactsDir + built-site smoke
  *   omitting serviceWorker/verifyRecipeWorker second context
  * - src/components/recipes/tools/order-ingredients.mjs: top-level readFile/writeFile
- *   side effects on import with no argv[1] guard; audit-units.mjs,
- *   reconcile-nutrition.mjs, and build/markdown-build.mjs omit realpathSync on argv[1]
+ *   side effects on import with no argv[1] guard; audit-units.mjs and
+ *   reconcile-nutrition.mjs omit realpathSync on argv[1]
  * - src/components/recipes/FilterMultiSelect.svelte & NutritionHelp.svelte:
  *   bits-ui 2.19.5 FocusScope remount timing workarounds
  */
