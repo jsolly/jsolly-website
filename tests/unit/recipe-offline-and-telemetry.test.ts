@@ -25,7 +25,7 @@ import {
 	readRegistrationCause,
 	registrationCauseMessage,
 } from "../../src/components/recipes/recipe-registration-report.mjs";
-import { savedVersionResponse } from "../../src/components/recipes/saved-version-notice.mjs";
+import { savedVersionResponse } from "../../src/components/recipes/saved-version-notice.ts";
 import {
 	drift,
 	generate,
@@ -368,12 +368,13 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 		assert.match(await servedMarkdown.text(), /^> This is a saved recipe/u);
 		assert.equal(await cachedMarkdown.text(), "# Saved recipe\n\nIngredients.");
 
+		const passThrough = [
+			["current", "/recipes/test/"],
+			["old", "/recipes/data/packs/test.json"],
+			["old", "/old-runtime.js"],
+		] as const;
 		await Promise.all(
-			[
-				["current", "/recipes/test/"],
-				["old", "/recipes/data/packs/test.json"],
-				["old", "/old-runtime.js"],
-			].map(async ([version, assetPath]) => {
+			passThrough.map(async ([version, assetPath]) => {
 				const response = new Response("unchanged");
 				assert.equal(
 					await savedVersionResponse(response, version, "current", assetPath),
