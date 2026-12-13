@@ -12,7 +12,8 @@ import {
 	parseSearchIndex,
 } from "../../src/lib/blog/search.ts";
 import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
-import { PRODUCTION, sentHeaders, siteRouter } from "../support/site-router.ts";
+import { siteRouter } from "../../src/lib/site-router.ts";
+import { PRODUCTION, sentHeaders } from "../support/routing.ts";
 import {
 	allPosts,
 	categorySlugs,
@@ -25,7 +26,7 @@ import {
 const SITE = "https://www.jsolly.com";
 // The production deployment of this build, independent of the test runner's
 // environment.
-const router = siteRouter(markdownRoutes, PRODUCTION);
+const router = siteRouter(new Map(markdownRoutes), PRODUCTION);
 const LEGACY = "https://www.blogthedata.com";
 const URL_MAP = new URL(
 	"../../legacy/blogthedata/url-map.json",

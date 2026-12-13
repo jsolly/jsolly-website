@@ -7,7 +7,8 @@ import { parse } from "parse5";
 import { afterAll, beforeAll, it } from "vitest";
 import { z } from "zod";
 import type { Routing } from "../../src/lib/edge-routing.ts";
-import { ownResponse, siteRouter } from "../support/site-router.ts";
+import { siteRouter } from "../../src/lib/site-router.ts";
+import { ownResponse } from "../support/routing.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import { exists, readBuiltPages } from "./pages.mjs";
 import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
@@ -108,7 +109,7 @@ beforeAll(async () => {
 	);
 	// The router a MAINTENANCE_MODE=true production deployment of this build
 	// runs.
-	maintenanceRouter = siteRouter(manifestModule.markdownRoutes, {
+	maintenanceRouter = siteRouter(new Map(manifestModule.markdownRoutes), {
 		VERCEL_ENV: "production",
 		MAINTENANCE_MODE: "true",
 	});

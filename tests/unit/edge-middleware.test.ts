@@ -38,14 +38,10 @@ import {
 import { createRouter } from "../../src/lib/edge-middleware.ts";
 import type { HeaderFields, Routing } from "../../src/lib/edge-routing.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
+import { siteRouter } from "../../src/lib/site-router.ts";
 import { vercelMiddleware } from "../../src/lib/vercel-middleware.ts";
 import { config as vercelConfig } from "../../vercel.ts";
-import {
-	ownResponse,
-	PRODUCTION,
-	sentHeaders,
-	siteRouter,
-} from "../support/site-router.ts";
+import { ownResponse, PRODUCTION, sentHeaders } from "../support/routing.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ORIGIN = "https://www.jsolly.com";
@@ -663,13 +659,14 @@ describe("Injected content, route manifest and page headers", () => {
 		readonly retiredPaths?: ReadonlySet<string>;
 		readonly markdownRoutes?: ReadonlyMap<string, string>;
 		readonly pageHeaders?: HeaderFields;
+		readonly pages?: AgentPages;
 	}) =>
 		createRouter({
 			markdownRoutes:
 				options.markdownRoutes ?? new Map([["/notes", "/notes.md"]]),
-			pages,
+			pages: options.pages ?? pages,
 			retiredPaths: options.retiredPaths ?? new Set(),
-			pageHeaders: options.pageHeaders ?? { "x-policy": "strict" },
+			pageHeaders: options.pageHeaders ?? { "X-Policy": "strict" },
 			maintenance: options.maintenance ?? false,
 		});
 	const get = (path: string, accept: string) =>
@@ -692,64 +689,61 @@ describe("Injected content, route manifest and page headers", () => {
 		},
 	);
 
-	it("rewrites to the injected route's sibling with the Markdown headers and no page headers", () => {
-		const routing = site({})(get("/notes/", "text/markdown"));
-		assert.deepEqual(view(routing), {
-			kind: "rewrite",
-			destination: `${ORIGIN}/notes.md`,
-			status: null,
-			type: "text/markdown; charset=utf-8",
-			cache: "public, max-age=0, must-revalidate",
-			vary: "Accept",
-			link: FIND_LINK,
-			robots: null,
-		});
-		assert.equal(sentHeaders(routing).get("x-policy"), null);
-	});
-
-	it("continues to an HTML page with the page headers, Vary: Accept and the search Link", () => {
-		const routing = site({})(get("/notes/", "text/html"));
-		assert.deepEqual(view(routing), {
-			kind: "continue",
-			destination: null,
-			status: null,
-			type: null,
-			cache: null,
-			vary: "Accept",
-			link: FIND_LINK,
-			robots: null,
-		});
-		assert.equal(sentHeaders(routing).get("x-policy"), "strict");
-	});
-
-	it("continues to a static file with only the page headers", () => {
-		const routing = site({})(get("/notes/figure.png", "image/png"));
-		assert.deepEqual(view(routing), {
-			kind: "continue",
-			destination: null,
-			status: null,
-			type: null,
-			cache: null,
-			vary: null,
-			link: null,
-			robots: null,
-		});
-		assert.equal(sentHeaders(routing).get("x-policy"), "strict");
-	});
-
-	it("rewrites a browse submission to the browse function, uncached, with the page headers, Vary: Accept and the search Link", () => {
-		const routing = site({})(get("/recipes/smoothies/?browse=1", "text/html"));
-		assert.deepEqual(view(routing), {
-			kind: "rewrite",
-			destination: `${ORIGIN}/api/recipe-browse/?browse=1&path=%2Frecipes%2Fsmoothies%2F`,
-			status: null,
-			type: null,
-			cache: "no-store",
-			vary: "Accept",
-			link: FIND_LINK,
-			robots: null,
-		});
-		assert.equal(sentHeaders(routing).get("x-policy"), "strict");
+	const CONTINUE: RoutingView = { ...PASS_THROUGH };
+	const MARKDOWN: RoutingView = {
+		...PASS_THROUGH,
+		type: MARKDOWN_TYPE,
+		cache: REVALIDATE,
+		vary: "Accept",
+		link: FIND_LINK,
+	};
+	it.for<readonly [string, string, string, RoutingView, string | null]>([
+		[
+			"a page to its injected sibling, with the Markdown headers",
+			"/notes/",
+			"text/markdown",
+			{ ...MARKDOWN, kind: "rewrite", destination: `${ORIGIN}/notes.md` },
+			null,
+		],
+		[
+			"a request for the sibling itself to it, with the Markdown headers",
+			"/notes.md",
+			"text/html",
+			MARKDOWN,
+			null,
+		],
+		[
+			"an HTML page with the page headers, Vary: Accept and the search Link",
+			"/notes/",
+			"text/html",
+			{ ...CONTINUE, vary: "Accept", link: FIND_LINK },
+			"strict",
+		],
+		[
+			"a static file with only the page headers",
+			"/notes/figure.png",
+			"image/png",
+			CONTINUE,
+			"strict",
+		],
+		[
+			"a browse submission to the browse function, uncached, with the page headers, Vary: Accept and the search Link",
+			"/recipes/smoothies/?browse=1",
+			"text/html",
+			{
+				...CONTINUE,
+				kind: "rewrite",
+				destination: `${ORIGIN}/api/recipe-browse/?browse=1&path=%2Frecipes%2Fsmoothies%2F`,
+				cache: "no-store",
+				vary: "Accept",
+				link: FIND_LINK,
+			},
+			"strict",
+		],
+	])("sends %s", ([, path, accept, expected, policy]) => {
+		const routing = site({})(get(path, accept));
+		assert.deepEqual(view(routing), expected);
+		assert.equal(sentHeaders(routing).get("x-policy"), policy);
 	});
 
 	describe("for a retired page", () => {
@@ -761,6 +755,7 @@ describe("Injected content, route manifest and page headers", () => {
 			["a Markdown rewrite", "/notes/", "text/markdown", "rewrite"],
 			["a 406", "/notes/", "application/json", "respond"],
 			["an HTML continuation", "/notes/", "text/html", "continue"],
+			["its sibling served in place", "/notes.md", "text/html", "continue"],
 			[
 				"a browse rewrite",
 				"/recipes/smoothies/?browse=1",
@@ -847,16 +842,40 @@ describe("Injected content, route manifest and page headers", () => {
 		([name, lowerCase]) => {
 			assert.throws(
 				() => site({ pageHeaders: { [name]: "anything" } }),
-				refusal(JSON.stringify(lowerCase)),
+				refusal(JSON.stringify(lowerCase), "two field sets"),
+			);
+		},
+	);
+
+	it.for([
+		["a name that is not a token", { "X Policy": "strict" }, '"X Policy"'],
+		["an empty value", { "X-Policy": "" }, '"x-policy"'],
+		["a padded value", { "X-Policy": " strict" }, '"x-policy"'],
+		[
+			"a value with a line break",
+			{ "X-Policy": "a\r\nSet-Cookie: b" },
+			'"x-policy"',
+		],
+		["a value with a NUL", { "X-Policy": "a\u0000b" }, '"x-policy"'],
+	] as const)("refuses page headers with %s", ([, pageHeaders, named]) => {
+		assert.throws(() => site({ pageHeaders }), refusal(named));
+	});
+
+	it.for(["", "<https://search.example/>\nX-Injected: 1"])(
+		"refuses the search Link %j",
+		(searchLink) => {
+			assert.throws(
+				() => site({ pages: { ...pages, searchLink } }),
+				refusal('"link"', JSON.stringify(searchLink)),
 			);
 		},
 	);
 });
 
 describe("Vercel Routing Middleware boundary", () => {
-	// Vercel documents only that `next()` continues to the requested page and
-	// `rewrite(url)` serves `url` instead, both sending the headers they are
-	// given; the built production smoke test reads where Vercel takes them.
+	// Vercel documents that `next()` continues to the requested page and
+	// `rewrite(url)` serves `url` instead, each signalled by its own
+	// `x-middleware-*` header beside the headers it is given.
 	const decided = (routing: Routing) => vercelMiddleware(() => routing);
 	const request = new Request(`${ORIGIN}/about/`);
 
@@ -869,21 +888,26 @@ describe("Vercel Routing Middleware boundary", () => {
 		assert.equal(await response.text(), "gone");
 	});
 
-	it.for([
-		[
-			"continue",
-			{ kind: "continue", headers: new Headers({ vary: "Accept" }) },
-		],
-		[
-			"rewrite",
-			{
-				kind: "rewrite",
-				destination: new URL(`${ORIGIN}/about.md`),
-				headers: new Headers({ vary: "Accept" }),
-			},
-		],
-	] as const)("sends a %s decision's headers", ([, routing]) => {
-		assert.equal(decided(routing)(request).headers.get("vary"), "Accept");
+	it("continues to the requested page with the decision's headers", () => {
+		const { headers } = decided({
+			kind: "continue",
+			headers: { vary: "Accept" },
+		})(request);
+		assert.equal(headers.get("x-middleware-next"), "1");
+		assert.equal(headers.get("x-middleware-rewrite"), null);
+		assert.equal(headers.get("vary"), "Accept");
+	});
+
+	it("serves the destination in the request's place with the decision's headers", () => {
+		const destination = new URL(`${ORIGIN}/about.md`);
+		const { headers } = decided({
+			kind: "rewrite",
+			destination,
+			headers: { vary: "Accept" },
+		})(request);
+		assert.equal(headers.get("x-middleware-rewrite"), `${ORIGIN}/about.md`);
+		assert.equal(headers.get("x-middleware-next"), null);
+		assert.equal(headers.get("vary"), "Accept");
 	});
 });
 

@@ -6,12 +6,8 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { it } from "vitest";
 import { markdownRoutes, routes } from "../../src/generated/route-manifest.js";
-import {
-	ownResponse,
-	PRODUCTION,
-	sentHeaders,
-	siteRouter,
-} from "../support/site-router.ts";
+import { siteRouter } from "../../src/lib/site-router.ts";
+import { ownResponse, PRODUCTION, sentHeaders } from "../support/routing.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import {
 	allPosts,
@@ -32,7 +28,7 @@ const SEARCH_LINK = `<https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATIO
 
 // The production deployment of this build, independent of the test runner's
 // environment.
-const router = siteRouter(markdownRoutes, PRODUCTION);
+const router = siteRouter(new Map(markdownRoutes), PRODUCTION);
 
 // A no-JavaScript recipe search submission, which the router rewrites to the browse function.
 // biome-ignore lint/security/noSecrets: a recipe search URL, not a credential.
