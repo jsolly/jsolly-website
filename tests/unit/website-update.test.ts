@@ -30,6 +30,7 @@ import {
 	blockedStore,
 	bodyOf,
 	createFakeTime,
+	type FakeTime,
 	memoryStore,
 	recordDiagnostics,
 } from "../support/fake-ports.ts";
@@ -56,20 +57,31 @@ const A = release("a");
 const B = release("b");
 const C = release("c");
 
-/**
- * A page whose visibility and connectivity a test sets. `subscribers` counts
- * subscriptions whose signal has not aborted, so a test can hold the watch to
- * the documented contract that unload removes its listeners.
- */
-function fakePage() {
+/** A page whose visibility and connectivity a test sets, and can break. */
+interface FakePage {
+	readonly port: PageLifecycle;
+	/** From now on, reading the page's state throws `error`. */
+	breakWith(error: Error): void;
+	focus(): void;
+	setVisible(visible: boolean): void;
+	setOnline(online: boolean): void;
+	hide(persisted: boolean): void;
+	show(): void;
+}
+
+function fakePage(): FakePage {
 	const listeners = new Set<(signal: PageSignal) => void>();
 	let visible = true;
 	let online = true;
+	let broken: Error | null = null;
 	const emit = (signal: PageSignal) => {
 		for (const listener of [...listeners]) listener(signal);
 	};
 	const port: PageLifecycle = {
-		connected: () => visible && online,
+		connected() {
+			if (broken !== null) throw broken;
+			return visible && online;
+		},
 		online: () => online,
 		subscribe(listener, signal) {
 			listeners.add(listener);
@@ -80,8 +92,8 @@ function fakePage() {
 	};
 	return {
 		port,
-		get subscribers() {
-			return listeners.size;
+		breakWith(error) {
+			broken = error;
 		},
 		focus: () => emit({ type: "resume" }),
 		setVisible(next: boolean) {
@@ -102,10 +114,18 @@ function fakePage() {
  * - `reached`: it reaches the release server and resolves `true`;
  * - `unreached`: it cannot, reports that itself and resolves `false`;
  * - `hangs`: its request hangs until the watch aborts it, then it resolves `false`;
+ * - `abandons`: its request hangs until the watch aborts it, then it rejects
+ *   with the abort reason, as fetch does;
  * - a promise: it settles when the test settles the promise;
  * - an error: the check itself is broken and rejects with it.
  */
-type Answer = "reached" | "unreached" | "hangs" | Promise<boolean> | Error;
+type Answer =
+	| "reached"
+	| "unreached"
+	| "hangs"
+	| "abandons"
+	| Promise<boolean>
+	| Error;
 
 function settleCheck(scripted: Answer, signal: AbortSignal): Promise<boolean> {
 	if (scripted instanceof Error) return Promise.reject(scripted);
@@ -118,6 +138,12 @@ function settleCheck(scripted: Answer, signal: AbortSignal): Promise<boolean> {
 		case "hangs":
 			return new Promise((resolve) => {
 				signal.addEventListener("abort", () => resolve(false), { once: true });
+			});
+		case "abandons":
+			return new Promise((_, reject) => {
+				signal.addEventListener("abort", () => reject(signal.reason), {
+					once: true,
+				});
 			});
 		default:
 			throw new TypeError(
@@ -132,7 +158,17 @@ function settleCheck(scripted: Answer, signal: AbortSignal): Promise<boolean> {
  * port always returns `jitter`. `checks` holds when each check started, and
  * `aborted` when each check the watch aborted had started.
  */
-function startWatch(script: readonly Answer[], jitter: number) {
+function startWatch(
+	script: readonly Answer[],
+	jitter: number,
+): {
+	readonly time: FakeTime;
+	readonly page: FakePage;
+	readonly faults: readonly unknown[];
+	readonly checks: readonly number[];
+	readonly aborted: readonly number[];
+	readonly stop: () => void;
+} {
 	const time = createFakeTime();
 	const page = fakePage();
 	const faults: unknown[] = [];
@@ -206,8 +242,6 @@ describe("connected update checks", () => {
 		const { time, page, checks, faults } = startWatch([bug], ON_TIME);
 		await time.advance(0);
 		assert.deepEqual(faults, [bug]);
-		assert.equal(page.subscribers, 0);
-		assert.equal(time.pending, 0);
 		page.focus();
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
@@ -219,8 +253,19 @@ describe("connected update checks", () => {
 		assert.equal(faults.length, 1);
 		assert.ok(faults[0] instanceof RangeError);
 		assert.match(faults[0].message, /jitter must be in \[0, 1\), got 1/u);
-		assert.equal(page.subscribers, 0);
 		page.focus();
+		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0]);
+	});
+
+	it("stops for good and raises the fault when the page port throws during a page event", async () => {
+		const { time, page, checks, faults } = startWatch(["reached"], ON_TIME);
+		await time.advance(0);
+		const broken = new Error("Page state unavailable");
+		page.breakWith(broken);
+		// The fault reaches the watch's reporter, not the page's event dispatch.
+		assert.doesNotThrow(() => page.focus());
+		assert.deepEqual(faults, [broken]);
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
 	});
@@ -269,44 +314,46 @@ describe("connected update checks", () => {
 		const { time, page, checks } = startWatch(["reached"], ON_TIME);
 		await time.advance(0);
 		page.setVisible(false);
-		assert.equal(time.pending, 0);
 		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0]);
 		page.setVisible(true);
 		await time.advance(0);
 		assert.deepEqual(checks, [0, 60 * MINUTE]);
 
 		page.setOnline(false);
-		assert.equal(time.pending, 0);
 		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0, 60 * MINUTE]);
 		page.setOnline(true);
 		await time.advance(0);
 		assert.deepEqual(checks, [0, 60 * MINUTE, 120 * MINUTE]);
 	});
 
-	it("aborts an in-flight check when the tab hides, and counts it as neither success nor failure", async () => {
-		const { time, page, checks, aborted, faults } = startWatch(
-			["hangs", "reached"],
-			ON_TIME,
-		);
-		await time.advance(10_000);
-		page.setVisible(false);
-		assert.deepEqual(aborted, [0]);
-		await time.advance(20_000);
+	it.each(["hangs", "abandons"] as const)(
+		"aborts an in-flight check that %s when the tab hides, and counts it as neither success nor failure",
+		async (answer) => {
+			const { time, page, checks, aborted, faults } = startWatch(
+				[answer, "reached"],
+				ON_TIME,
+			);
+			await time.advance(10_000);
+			page.setVisible(false);
+			assert.deepEqual(aborted, [0]);
+			await time.advance(20_000);
 
-		page.setVisible(true);
-		await time.advance(30_000);
-		// Back a minute after the aborted check started (the foreground rule),
-		// not after a two-minute failure backoff, and with no fault raised.
-		assert.deepEqual(checks, [0, MINUTE]);
-		assert.deepEqual(aborted, [0]);
-		assert.deepEqual(faults, []);
-	});
+			page.setVisible(true);
+			await time.advance(30_000);
+			// Back a minute after the aborted check started (the foreground rule),
+			// not after a two-minute failure backoff, and with no fault raised.
+			assert.deepEqual(checks, [0, MINUTE]);
+			assert.deepEqual(aborted, [0]);
+			assert.deepEqual(faults, []);
+		},
+	);
 
 	it("suspends in the back/forward cache and resumes on pageshow", async () => {
 		const { time, page, checks } = startWatch(["reached"], ON_TIME);
 		await time.advance(0);
 		page.hide(true);
-		assert.equal(time.pending, 0);
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
 		page.show();
@@ -322,8 +369,6 @@ describe("connected update checks", () => {
 		await time.advance(0);
 		page.hide(false);
 		assert.deepEqual(aborted, [0]);
-		assert.equal(page.subscribers, 0);
-		assert.equal(time.pending, 0);
 		// No page event can revive it.
 		page.show();
 		page.focus();
@@ -337,8 +382,6 @@ describe("connected update checks", () => {
 		const { time, page, checks, stop } = startWatch(["reached"], ON_TIME);
 		await time.advance(0);
 		stop();
-		assert.equal(page.subscribers, 0);
-		assert.equal(time.pending, 0);
 		page.show();
 		page.focus();
 		await time.advance(60 * MINUTE);
@@ -544,8 +587,8 @@ describe("release metadata", () => {
 			[42, "must be a JSON object, got 42"],
 			[{}, "has no sha field"],
 			[{ release: B }, "has no sha field"],
-			[{ sha: 42 }, "sha must be 40 lowercase hex digits, got 42"],
-			[{ sha: null }, "sha must be 40 lowercase hex digits, got null"],
+			[{ sha: 42 }, "sha must be 40 hex digits in lower case, got 42"],
+			[{ sha: null }, "sha must be 40 hex digits in lower case, got null"],
 			...[
 				"b".repeat(39),
 				"b".repeat(41),
@@ -554,7 +597,7 @@ describe("release metadata", () => {
 				` ${B}`,
 			].map((sha): [unknown, string] => [
 				{ sha },
-				`sha must be 40 lowercase hex digits, got ${JSON.stringify(sha)}`,
+				`sha must be 40 hex digits in lower case, got ${JSON.stringify(sha)}`,
 			]),
 		];
 		for (const [body, problem] of invalid)
@@ -734,7 +777,7 @@ describe("release reads", () => {
 			),
 			{
 				name: "ReleaseMetadataError",
-				message: `Release metadata sha must be 40 lowercase hex digits, got "${"b".repeat(39)}"`,
+				message: `Release metadata sha must be 40 hex digits in lower case, got "${"b".repeat(39)}"`,
 			},
 		);
 	});

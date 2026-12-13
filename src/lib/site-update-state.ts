@@ -71,7 +71,7 @@ export function observeRelease(
 	return { ...state, detected: release, problem: null };
 }
 
-/** Later: collapse the actions for the detected release only. */
+/** Later: fold away the actions for the detected release only. */
 export function dismiss(state: NoticeState): NoticeState {
 	return { ...state, dismissed: state.detected };
 }

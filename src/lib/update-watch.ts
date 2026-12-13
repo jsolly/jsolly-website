@@ -69,7 +69,11 @@ export type WatchEvent =
 	  };
 
 export type WatchEffect =
-	/** Arm the timer to deliver `due` after `delay` ms. */
+	/**
+	 * Arm the timer to deliver `due` after `delay` ms. A check already due
+	 * arms a zero delay rather than starting at once, so it never starts
+	 * inside the event, or the mount, that made it due.
+	 */
 	| { readonly type: "arm-timer"; readonly delay: number }
 	| { readonly type: "disarm-timer" }
 	/** Start a check, with a signal that only its `abort-check` aborts. */
@@ -171,7 +175,9 @@ function transition(
 /**
  * The effects that carry the shell from `before` to `after`, and `after` as
  * they leave it: a check the watch no longer allows is aborted, and the timer
- * is armed for the next check exactly while one may start.
+ * is armed for the next check exactly while one may start. A next check that
+ * is already past due, after a foreground event or on return from the
+ * back/forward cache, arms a zero delay: due now, on the shell's next task.
  */
 function reconcile(
 	before: UpdateWatch,

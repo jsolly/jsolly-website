@@ -134,7 +134,7 @@ export function parseRelease(json: unknown): ReleaseId {
 		throw new ReleaseMetadataError("Release metadata has no sha field");
 	if (!isReleaseId(json.sha))
 		throw new ReleaseMetadataError(
-			`Release metadata sha must be 40 lowercase hex digits, got ${JSON.stringify(json.sha)}`,
+			`Release metadata sha must be 40 hex digits in lower case, got ${JSON.stringify(json.sha)}`,
 		);
 	return json.sha;
 }
@@ -249,7 +249,16 @@ export async function readRelease(
 	}
 }
 
-const idle = (): void => undefined;
+/**
+ * The one task the watch has pending: its armed timer, or its check in flight
+ * (aborted or not) until that check settles. The reducer arms a timer only
+ * while no check is in flight, so one slot holds both.
+ */
+interface PendingTask {
+	readonly kind: "timer" | "check";
+	/** Clears the timer, or aborts the check. */
+	readonly cancel: () => void;
+}
 
 /** The watch events a page signal becomes. */
 type PageWatchEvent = Extract<
@@ -275,6 +284,10 @@ function toWatchEvent(
 	}
 }
 
+/** Whether `error` is the reason the watch itself aborted a check with. */
+const abortedBy = (signal: AbortSignal, error: unknown): boolean =>
+	signal.aborted && error === signal.reason;
+
 /**
  * Runs `check` at startup, after foreground and reconnect events (at most once
  * a minute), and every five minutes with jitter; failures back off to thirty
@@ -284,11 +297,12 @@ function toWatchEvent(
  *
  * The schedule and its rules live in `reduceWatch`; this shell feeds it
  * events and carries out the effects it returns. It logs nothing when a check
- * resolves `false`, because the check reported that failure itself. A fault (a
- * check that rejects, or a port that breaks the reducer's invariants) stops
- * the watch for good, so a check that never finished cannot outlive it, and
- * then goes to `reportFault` (which must not throw), never into the failure
- * backoff.
+ * resolves `false`, because the check reported that failure itself, and a
+ * check that rejects with the reason the watch aborted it with ended as an
+ * aborted check. Any other fault (a check that rejects, or a port that throws
+ * or breaks the reducer's invariants) stops the watch for good, so a check
+ * that never finished cannot outlive it, and goes to `reportFault` (which must
+ * not throw), never into the failure backoff.
  */
 export function watchConnectedUpdates(
 	check: UpdateCheck,
@@ -301,36 +315,68 @@ export function watchConnectedUpdates(
 	const subscription = new AbortController();
 	const opened = openWatch(page.connected(), clock.now());
 	let watch = opened.watch;
-	// Cancels whichever task is pending: the armed timer or the check in
-	// flight. The reducer never has both pending at once.
-	let cancelPending = idle;
+	let pending: PendingTask | null = null;
 
-	function dispatch(event: WatchEvent): void {
+	/** Every way in: the page, the timer, a settled check and the owner. */
+	function guarded(handle: () => void): void {
+		try {
+			handle();
+		} catch (error) {
+			fail(error);
+		}
+	}
+	function fail(error: unknown): void {
+		try {
+			dispatch({ type: "stop" });
+		} finally {
+			reportFault(error);
+		}
+	}
+	/**
+	 * Applies `event`, which ends `settled` when it is the timer firing or the
+	 * check finishing. The task is released only once the reducer accepts the
+	 * event, so a fault leaves the shell and the reducer agreeing on it.
+	 */
+	function dispatch(
+		event: WatchEvent,
+		settled: PendingTask | null = null,
+	): void {
 		const step = reduceWatch(watch, event, clock.now());
+		if (settled !== null) settle(settled);
 		watch = step.watch;
 		for (const effect of step.effects) perform(effect);
 	}
 	function perform(effect: WatchEffect): void {
 		switch (effect.type) {
-			case "arm-timer":
-				cancelPending = timers.after(effect.delay, () => {
-					try {
-						dispatch({ type: "due" });
-					} catch (error) {
-						fail(error);
-					}
-				});
+			case "arm-timer": {
+				expectNothingPending("timer");
+				const timer: PendingTask = {
+					kind: "timer",
+					cancel: timers.after(effect.delay, () =>
+						guarded(() => dispatch({ type: "due" }, timer)),
+					),
+				};
+				pending = timer;
 				return;
+			}
 			case "start-check": {
+				expectNothingPending("check");
 				const controller = new AbortController();
-				cancelPending = () => controller.abort();
-				run(controller.signal).catch(fail);
+				const task: PendingTask = {
+					kind: "check",
+					cancel: () => controller.abort(),
+				};
+				pending = task;
+				run(task, controller.signal).catch(fail);
 				return;
 			}
 			case "disarm-timer":
+				pendingTask("timer").cancel();
+				pending = null;
+				return;
 			case "abort-check":
-				cancelPending();
-				cancelPending = idle;
+				// The aborted check stays pending until it settles.
+				pendingTask("check").cancel();
 				return;
 			case "detach":
 				subscription.abort();
@@ -341,20 +387,46 @@ export function watchConnectedUpdates(
 				);
 		}
 	}
-	async function run(signal: AbortSignal): Promise<void> {
-		const reached = await check(signal);
-		dispatch({ type: "check-finished", reached, jitter: random() });
+	async function run(task: PendingTask, signal: AbortSignal): Promise<void> {
+		let reached: boolean;
+		try {
+			reached = await check(signal);
+		} catch (error) {
+			if (!abortedBy(signal, error)) throw error;
+			// The reducer already counts this check as aborted, whatever it reached.
+			reached = false;
+		}
+		guarded(() =>
+			dispatch({ type: "check-finished", reached, jitter: random() }, task),
+		);
 	}
-	function fail(error: unknown): void {
-		dispatch({ type: "stop" });
-		reportFault(error);
+	function expectNothingPending(kind: PendingTask["kind"]): void {
+		if (pending !== null)
+			throw new Error(
+				`The update watch cannot start a ${kind} while its ${pending.kind} is pending`,
+			);
+	}
+	function pendingTask(kind: PendingTask["kind"]): PendingTask {
+		if (pending?.kind !== kind)
+			throw new Error(`The update watch has no pending ${kind}`);
+		return pending;
+	}
+	function settle(task: PendingTask): void {
+		if (pending !== task)
+			throw new Error(
+				`The update watch's ${task.kind} settled while not pending`,
+			);
+		pending = null;
 	}
 
-	page.subscribe((signal) => {
-		dispatch(toWatchEvent(signal, page));
-	}, subscription.signal);
-	for (const effect of opened.effects) perform(effect);
-	return () => dispatch({ type: "stop" });
+	guarded(() => {
+		page.subscribe(
+			(signal) => guarded(() => dispatch(toWatchEvent(signal, page))),
+			subscription.signal,
+		);
+		for (const effect of opened.effects) perform(effect);
+	});
+	return () => guarded(() => dispatch({ type: "stop" }));
 }
 
 /**
