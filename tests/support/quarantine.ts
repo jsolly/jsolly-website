@@ -43,15 +43,17 @@ export async function withQuarantinedEnv<T>(
 	overrides: Partial<Record<QuarantinedEnvVar, string | undefined>>,
 	fn: () => Promise<T> | T,
 ): Promise<T> {
+	// src/env.d.ts declares these variables read-only for production code.
+	const env: Record<string, string | undefined> = process.env;
 	const previous = new Map<QuarantinedEnvVar, string | undefined>();
 	for (const key of QUARANTINED_ENV_KEYS) {
 		if (!Object.hasOwn(overrides, key)) continue;
 		const value = overrides[key];
-		previous.set(key, process.env[key]);
+		previous.set(key, env[key]);
 		if (value === undefined) {
-			Reflect.deleteProperty(process.env, key);
+			Reflect.deleteProperty(env, key);
 		} else {
-			process.env[key] = value;
+			env[key] = value;
 		}
 	}
 	try {
@@ -59,9 +61,9 @@ export async function withQuarantinedEnv<T>(
 	} finally {
 		for (const [key, value] of previous) {
 			if (value === undefined) {
-				Reflect.deleteProperty(process.env, key);
+				Reflect.deleteProperty(env, key);
 			} else {
-				process.env[key] = value;
+				env[key] = value;
 			}
 		}
 	}

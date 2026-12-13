@@ -1,6 +1,6 @@
 # Configuration
 
-Standard tool configuration files live at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.mjs`, `tsconfig.json`, `tsconfig.tests.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`).
+Standard tool configuration files live at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`).
 
 `config/` holds only repository-owned manifests and domain configuration that third-party CLIs do not auto-discover:
 
@@ -16,10 +16,10 @@ Standard tool configuration files live at the repository root where each tool, e
 | `.nvmrc` | Pinned Node major (`26`) for local version managers and GitHub Actions (`actions/setup-node`). |
 | `.npmrc` | npm per-project settings (`yes=false`, `min-release-age`). |
 | `astro.config.ts` | Astro, sitemap, Markdown rendering, CSP, route manifest, and Vite settings. |
-| `tsconfig.json`, `tsconfig.tests.json` | Strict TypeScript compiler settings for Astro/Svelte/site code and Node monitoring/test TS. |
+| `tsconfig.json`, `tsconfig.node.json` | Strict, erasable-syntax-only TypeScript: `tsconfig.json` for the Astro/Svelte app, Edge middleware and Vercel config; `tsconfig.node.json` extends it with Node types for `api/`, `build/`, `monitoring/`, `scripts/`, `tests/` and `vitest.config.ts`. |
 | `biome.jsonc` | Biome lint/format rules, globs, and PagesCMS category formatting exception. |
 | `knip.json` | Dead-code analysis entry points and ignores. |
-| `vitest.config.mjs` | Vitest suite selection (`unit`, `built`, `csp`, `production`) and timeouts. |
+| `vitest.config.ts` | Vitest suite selection (`unit`, `built`, `csp`, `production`) and timeouts. |
 | `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`, `.gitleaks.toml` | Markdown, YAML, Semgrep, and Gitleaks scan policies. |
 | `components.json` | shadcn-svelte project configuration. |
 | `.pages.yml` | PagesCMS content formats and media paths. |

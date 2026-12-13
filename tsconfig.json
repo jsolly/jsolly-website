@@ -17,6 +17,7 @@
 		"exactOptionalPropertyTypes": true,
 		"noPropertyAccessFromIndexSignature": true,
 		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
 		"plugins": [
 			{
 				"name": "@astrojs/ts-plugin"

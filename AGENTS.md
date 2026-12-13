@@ -72,7 +72,7 @@ npm run preview             # Preview the production build locally
 npm run worktree:init       # npm ci + configure core.hooksPath to .git-hooks
 npm run browser:install     # Playwright's install of the pinned Chromium headless shell (docs/development.md)
 npm run check:fix           # biome check --write
-npm run check:ts            # astro check + svelte-check + tsc for test/monitoring TS (errors only)
+npm run check:ts            # astro check + svelte-check + tsc -p tsconfig.node.json for Node-run and test TS (errors only)
 npm run check:knip          # dead-code and unused export check
 npm run check:actions       # pinned actionlint + shellcheck over .github/workflows/
 npm run check:semgrep       # pinned Semgrep p/default scan via uvx
@@ -91,7 +91,7 @@ npm run check:a11y:sample   # the PR CI axe sample: one page per template (monit
 
 ## Tests
 
-Vitest runs directly via root `vitest.config.mjs`, selected by `TEST_SUITE`: `unit` (`npm test`: `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.mjs`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.mjs`).
+Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.mjs`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.mjs`).
 
 - Built tests read `dist/` through `tests/built/pages.mjs` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Local browser launches use `tests/browser.mjs`, which blocks external DNS via Chromium `--host-resolver-rules`.
 - A built test that needs its own build uses a `tests/built/temp-copy.mjs` copy of the working tree, never the real tree.
@@ -203,7 +203,7 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 - **Blog stylesheets are layered.** Every blog and recipe stylesheet and every recipe component `<style>` block declares `@layer properties, theme, base, components, utilities, blog, blog-no-script;`. Ported rules sit in `blog` (or `blog-no-script`), declared last, so the relative cascade is unchanged.
 - **Whitespace is lossless.** `astro.config.ts` sets `compressHTML: true`; Astro 7's default `"jsx"` drops line-break whitespace next to elements and glues prose to inline links and code. `tests/built/site-metadata-and-seo.test.ts` checks the rendered text of the portfolio pages.
 - **Heading IDs are stable source attributes.** Portfolio headings declare their existing fragment ids explicitly, independent of later text edits. Blog and recipe pages own their ids separately (Invariants → heading-fragment algorithm).
-- **Code layout.** Pure logic lives in tested modules (`src/lib/blog/*.ts`, `src/components/recipes/*.mjs`), with types in `types.ts` and literals in `constants.ts`. `content.ts` is collection wiring only. Pages stay flat where Astro routing allows.
+- **Code layout.** Pure logic lives in tested modules (`src/lib/blog/*.ts`, `src/components/recipes/*.mjs`), with types in `types.ts` and literals in `constants.ts`. `content.ts` is collection wiring only. Pages stay flat where Astro routing allows. Modules take the environment and other I/O as typed parameters (shared seam types live in `src/lib/ports.ts`, which imports nothing); only an outermost entry binds the production value.
 
 ## Local UI verification
 
@@ -261,7 +261,7 @@ This repo owns thin direct hooks in `.git-hooks/` (`pre-commit` and `pre-push`) 
 
 ## Configuration
 
-Keep standard tool configuration files at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.mjs`, `tsconfig.json`, `tsconfig.tests.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`). Use `config/` only for repository-owned manifests (`config/aws/`, `config/security/`). See [configuration guidance](config/README.md).
+Keep standard tool configuration files at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`). Use `config/` only for repository-owned manifests (`config/aws/`, `config/security/`). See [configuration guidance](config/README.md).
 
 ## Repository ownership
 
