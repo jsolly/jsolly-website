@@ -9,6 +9,7 @@ import {
 	joinHeaderFields,
 	type Routing,
 	RoutingConfigError,
+	type RoutingConfigProblem,
 } from "./edge-routing.js";
 import { recipeBrowseDestination } from "./recipe-browse-route.mjs";
 
@@ -20,27 +21,33 @@ export interface RouterOptions {
 	readonly pages: AgentPages;
 	/** Page keys that remain only as `noindex` retirement notices. */
 	readonly retiredPaths: ReadonlySet<string>;
-	/** Fields every HTML page and browse rewrite carries, such as a deployment's own policy. */
+	/** Header fields every page, file and browse rewrite carries, such as a deployment's own policy. */
 	readonly pageHeaders: HeaderFields;
 	/** Markdown answers become the 503 maintenance notice. */
 	readonly maintenance: boolean;
 }
 
-const NONE: HeaderFields = {};
-const RETIRED: HeaderFields = { "x-robots-tag": "noindex" };
-const UNCACHED: HeaderFields = { "cache-control": "no-store" };
+// Every constant set is joined like any other, so each is checked and frozen.
+const INDEXABLE = joinHeaderFields();
+const RETIRED = joinHeaderFields({ "x-robots-tag": "noindex" });
+const UNCACHED = joinHeaderFields({ "cache-control": "no-store" });
 const UNSAFE_IN_SEGMENT = /[?#\\]/u;
 
+type PageKeyRole = Extract<
+	RoutingConfigProblem,
+	{ reason: "page-key" }
+>["role"];
+
 /**
- * The site's request router, a pure Request to Routing function:
+ * The site's request router, a pure function from Request to Routing:
  * - the same URL serves HTML or Markdown by `Accept`, with `Vary: Accept`;
  * - an explicit recipe browse submission rewrites to the browse function, uncached;
  * - every answer for a retired page is `noindex`.
  *
- * Every option is checked and every answer's header fields joined here, once:
- * a page key or retired path not in `normalizePagePath` form, a sibling other
- * than the key's own `.md` path, or a header field that is malformed or set
- * twice throws a RoutingConfigError before any request.
+ * All checks run here, before the first request, and throw a
+ * RoutingConfigError: a Markdown route key or retired path not written as
+ * `normalizePagePath` writes it, a route whose sibling is not the key's own
+ * `.md` path, or a header field that is malformed or set twice in one answer.
  */
 export function createRouter({
 	markdownRoutes,
@@ -49,19 +56,28 @@ export function createRouter({
 	pageHeaders,
 	maintenance,
 }: RouterOptions): (request: Request) => Routing {
-	for (const [pageKey, sibling] of markdownRoutes) {
-		requirePageKey(pageKey, "Markdown route");
-		const expected = markdownSiblingPath(pageKey);
+	for (const [key, sibling] of markdownRoutes) {
+		requirePageKey(key, "Markdown route");
+		const expected = markdownSiblingPath(key);
 		if (sibling !== expected) {
-			throw new RoutingConfigError(
-				`The Markdown route ${JSON.stringify(pageKey)} must map to ${JSON.stringify(expected)}, but maps to ${JSON.stringify(sibling)}.`,
-			);
+			throw new RoutingConfigError({
+				reason: "markdown-sibling",
+				key,
+				sibling,
+				expected,
+			});
 		}
 	}
-	for (const pageKey of retiredPaths) requirePageKey(pageKey, "retired page");
+	for (const key of retiredPaths) requirePageKey(key, "retired page");
 
-	const negotiated: HeaderFields = { vary: "Accept", link: pages.searchLink };
-	const answers = (indexing: HeaderFields) => ({
+	const negotiated = joinHeaderFields({
+		vary: "Accept",
+		link: pages.searchLink,
+	});
+	// Each kind of answer, with `indexing` added to its headers. `agentRouter`
+	// joins its own answers' headers when it is built, so building it for live
+	// and for retired pages checks those twice, both times before any request.
+	const answersFor = (indexing: HeaderFields) => ({
 		agent: agentRouter({
 			markdownRoutes,
 			pages,
@@ -72,11 +88,15 @@ export function createRouter({
 		page: joinHeaderFields(pageHeaders, negotiated, indexing),
 		file: joinHeaderFields(pageHeaders, indexing),
 	});
-	const live = answers(NONE);
-	const retired = answers(RETIRED);
+	const live = answersFor(INDEXABLE);
+	const retired = answersFor(RETIRED);
 
 	return function route(request) {
 		const { pathname } = new URL(request.url);
+		// `normalizePagePath` never throws: a path with a malformed escape keeps
+		// its raw spelling, so it is retired only if that exact spelling is
+		// listed, and otherwise is an unknown page (the Markdown 404, or the
+		// static host's own answer).
 		const { agent, browse, page, file } = retiredPaths.has(
 			normalizePagePath(pathname),
 		)
@@ -103,7 +123,7 @@ export function createRouter({
  * empty, `.` or `..`, and none holding `?`, `#` or `\`, which a URL would read
  * as something other than a page.
  */
-function requirePageKey(key: string, role: string): void {
+function requirePageKey(key: string, role: PageKeyRole): void {
 	const [root, ...segments] = key.split("/");
 	const isPageKey =
 		key === "/" ||
@@ -117,8 +137,6 @@ function requirePageKey(key: string, role: string): void {
 			) &&
 			normalizePagePath(key) === key);
 	if (!isPageKey) {
-		throw new RoutingConfigError(
-			`The ${role} ${JSON.stringify(key)} is not a page key: "/" or decoded "/"-separated names, without a trailing slash, ".md", "." or ".." segments, "?", "#" or "\\".`,
-		);
+		throw new RoutingConfigError({ reason: "page-key", role, key });
 	}
 }

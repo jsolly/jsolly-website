@@ -1,8 +1,8 @@
-// The vocabulary the site's request router decides in, independent of any
-// host: the Vercel boundary (src/lib/vercel-middleware.ts) is the one module
-// that turns a decision into the platform's response conventions.
+// What the site's request router decides, with no platform in it: the Vercel
+// boundary (src/lib/vercel-middleware.ts) is the one module that turns a
+// decision into a platform response.
 
-/** Header names to values; `joinHeaderFields` checks a set, writes its names in lower case and freezes it. */
+/** Response header fields, name to value. */
 export type HeaderFields = Readonly<Record<string, string>>;
 
 /**
@@ -20,9 +20,61 @@ export type Routing =
 	  }
 	| { readonly kind: "respond"; readonly response: Response };
 
-/** A routing option or header field the router refuses to start with. */
+/**
+ * Why the router refused an option. `header` is spelled as the refused part
+ * wrote it: for `header-twice`, the second part that set the header.
+ */
+export type RoutingConfigProblem =
+	| { readonly reason: "header-name"; readonly header: string }
+	| {
+			readonly reason: "header-value";
+			readonly header: string;
+			readonly value: string;
+	  }
+	| { readonly reason: "header-twice"; readonly header: string }
+	| {
+			readonly reason: "page-key";
+			readonly role: "Markdown route" | "retired page";
+			readonly key: string;
+	  }
+	| {
+			readonly reason: "markdown-sibling";
+			readonly key: string;
+			readonly sibling: string;
+			readonly expected: string;
+	  };
+
+/** A router option the router refuses to start with; `problem` says why. */
 export class RoutingConfigError extends Error {
 	override readonly name = "RoutingConfigError";
+	readonly problem: RoutingConfigProblem;
+
+	constructor(problem: RoutingConfigProblem) {
+		super(describe(problem));
+		this.problem = problem;
+	}
+}
+
+function describe(problem: RoutingConfigProblem): string {
+	switch (problem.reason) {
+		case "header-name":
+			return `The header name ${JSON.stringify(problem.header)} is not an HTTP token.`;
+		case "header-value":
+			return `The header ${JSON.stringify(problem.header)} has the value ${JSON.stringify(problem.value)}, which is empty, padded or holds a control character.`;
+		case "header-twice":
+			return `The header ${JSON.stringify(problem.header)} is set twice in one answer.`;
+		case "page-key":
+			return `The ${problem.role} ${JSON.stringify(problem.key)} is not a page key: "/" or decoded "/"-separated names, without a trailing slash, ".md", "." or ".." segments, "?", "#" or "\\".`;
+		case "markdown-sibling":
+			return `The Markdown route ${JSON.stringify(problem.key)} must map to ${JSON.stringify(problem.expected)}, but maps to ${JSON.stringify(problem.sibling)}.`;
+		default:
+			return unknownProblem(problem);
+	}
+}
+
+/** Compile-time proof that every problem has a message above. */
+function unknownProblem({ reason }: { readonly reason: never }): never {
+	throw new Error(`No message for the routing problem ${String(reason)}.`);
 }
 
 // Field names are RFC 9110 tokens. The values this site sends are printable
@@ -31,32 +83,27 @@ const FIELD_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/u;
 const FIELD_VALUE = /^[!-~](?:[\t -~]*[!-~])?$/u;
 
 /**
- * The fields of sets that each own different headers, as one frozen set. No
- * set overrides another, so their order never decides what is sent: a name
- * given twice in any letter case, a name that is not a token, or a value that
- * is empty, padded or holds a control character throws a RoutingConfigError.
+ * Merges the parts of one answer's header fields into a single frozen object
+ * with lower-case names. Each part sets different headers, so the order of
+ * the parts never changes the result. Throws a RoutingConfigError when a name
+ * is not an HTTP token, when a value is empty, padded or holds a control
+ * character, or when two parts set the same header in any letter case.
  */
 export function joinHeaderFields(
-	...fieldSets: readonly HeaderFields[]
+	...parts: readonly HeaderFields[]
 ): HeaderFields {
 	const joined = new Map<string, string>();
-	for (const fields of fieldSets) {
-		for (const [name, value] of Object.entries(fields)) {
-			const key = name.toLowerCase();
-			if (!FIELD_NAME.test(name)) {
-				throw new RoutingConfigError(
-					`The header name ${JSON.stringify(name)} is not an HTTP token.`,
-				);
+	for (const part of parts) {
+		for (const [header, value] of Object.entries(part)) {
+			if (!FIELD_NAME.test(header)) {
+				throw new RoutingConfigError({ reason: "header-name", header });
 			}
 			if (!FIELD_VALUE.test(value)) {
-				throw new RoutingConfigError(
-					`The header ${JSON.stringify(key)} has the value ${JSON.stringify(value)}, which is empty, padded or holds a control character.`,
-				);
+				throw new RoutingConfigError({ reason: "header-value", header, value });
 			}
+			const key = header.toLowerCase();
 			if (joined.has(key)) {
-				throw new RoutingConfigError(
-					`The header ${JSON.stringify(key)} is set by two field sets.`,
-				);
+				throw new RoutingConfigError({ reason: "header-twice", header });
 			}
 			joined.set(key, value);
 		}

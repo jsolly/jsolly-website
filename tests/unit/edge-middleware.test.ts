@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import type { VercelConfig } from "@vercel/config/v1";
 import { pathToRegexp } from "@vercel/routing-utils";
 import ts from "typescript";
@@ -36,7 +37,12 @@ import {
 	siteHeaderPolicy,
 } from "../../src/lib/csp-policy.ts";
 import { createRouter } from "../../src/lib/edge-middleware.ts";
-import type { HeaderFields, Routing } from "../../src/lib/edge-routing.ts";
+import {
+	type HeaderFields,
+	type Routing,
+	RoutingConfigError,
+	type RoutingConfigProblem,
+} from "../../src/lib/edge-routing.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { vercelMiddleware } from "../../src/lib/vercel-middleware.ts";
@@ -242,26 +248,26 @@ function resolveLocalModule(
 	);
 }
 
-interface LocalImportRecord {
+interface ImportRecord {
 	specifier: string;
 	hasAttributes: boolean;
 	statementText: string;
 }
 
-function collectLocalImports(file: string): LocalImportRecord[] {
+/** Every static and dynamic import with a string specifier in `file`. */
+function collectImports(file: string): ImportRecord[] {
 	const source = ts.createSourceFile(
 		file,
 		readFileSync(file, "utf8"),
 		ts.ScriptTarget.Latest,
 		true,
 	);
-	const imports: LocalImportRecord[] = [];
+	const imports: ImportRecord[] = [];
 	const visit = (node: ts.Node) => {
 		if (
 			(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
 			node.moduleSpecifier &&
-			ts.isStringLiteral(node.moduleSpecifier) &&
-			node.moduleSpecifier.text.startsWith(".")
+			ts.isStringLiteral(node.moduleSpecifier)
 		) {
 			imports.push({
 				specifier: node.moduleSpecifier.text,
@@ -273,11 +279,7 @@ function collectLocalImports(file: string): LocalImportRecord[] {
 			node.expression.kind === ts.SyntaxKind.ImportKeyword
 		) {
 			const [firstArg, secondArg] = node.arguments;
-			if (
-				firstArg &&
-				ts.isStringLiteral(firstArg) &&
-				firstArg.text.startsWith(".")
-			) {
+			if (firstArg && ts.isStringLiteral(firstArg)) {
 				imports.push({
 					specifier: firstArg.text,
 					hasAttributes: secondArg !== undefined,
@@ -779,12 +781,27 @@ describe("Injected content, route manifest and page headers", () => {
 		});
 	});
 
-	const refusal =
-		(...parts: readonly string[]) =>
-		(error: unknown) =>
-			error instanceof Error &&
-			error.name === "RoutingConfigError" &&
-			parts.every((part) => error.message.includes(part));
+	it.for([
+		["/notes%E0%A4%A/", "text/markdown", "respond", 404],
+		["/notes/%E0%A4%A/", "text/markdown", "respond", 404],
+		["/notes%E0%A4%A/", "text/html", "continue", null],
+	] as const)(
+		"treats %s (Accept: %s), whose escape does not decode, as an unknown page, not as retired /notes",
+		([path, accept, kind, status]) => {
+			const routing = view(
+				site({ retiredPaths: new Set(["/notes"]) })(get(path, accept)),
+			);
+			assert.deepEqual(
+				[routing.kind, routing.status, routing.robots],
+				[kind, status, null],
+			);
+		},
+	);
+
+	/** Accepts only a RoutingConfigError that names exactly `problem`. */
+	const refusal = (problem: RoutingConfigProblem) => (error: unknown) =>
+		error instanceof RoutingConfigError &&
+		isDeepStrictEqual(error.problem, problem);
 
 	it.for([
 		"",
@@ -799,7 +816,12 @@ describe("Injected content, route manifest and page headers", () => {
 	])("refuses a route manifest that maps /notes to %j", (sibling) => {
 		assert.throws(
 			() => site({ markdownRoutes: new Map([["/notes", sibling]]) }),
-			refusal('"/notes"', JSON.stringify(sibling)),
+			refusal({
+				reason: "markdown-sibling",
+				key: "/notes",
+				sibling,
+				expected: "/notes.md",
+			}),
 		);
 	});
 
@@ -821,44 +843,45 @@ describe("Injected content, route manifest and page headers", () => {
 	it.for(MALFORMED_KEYS)("refuses the Markdown route key %j", (key) => {
 		assert.throws(
 			() => site({ markdownRoutes: new Map([[key, `${key}.md`]]) }),
-			refusal(JSON.stringify(key)),
+			refusal({ reason: "page-key", role: "Markdown route", key }),
 		);
 	});
 
 	it.for(MALFORMED_KEYS)("refuses the retired page %j", (key) => {
 		assert.throws(
 			() => site({ retiredPaths: new Set([key]) }),
-			refusal(JSON.stringify(key)),
+			refusal({ reason: "page-key", role: "retired page", key }),
 		);
 	});
 
-	it.for([
-		["Vary", "vary"],
-		["Link", "link"],
-		["Cache-Control", "cache-control"],
-		["X-Robots-Tag", "x-robots-tag"],
-	] as const)(
+	// The router writes its own header names in lower case, and the problem
+	// names the header as the second of the two sets wrote it.
+	it.for(["Vary", "Link", "Cache-Control", "X-Robots-Tag"])(
 		"refuses page headers that set %s, which the router sets itself",
-		([name, lowerCase]) => {
+		(name) => {
 			assert.throws(
 				() => site({ pageHeaders: { [name]: "anything" } }),
-				refusal(JSON.stringify(lowerCase), "two field sets"),
+				refusal({ reason: "header-twice", header: name.toLowerCase() }),
 			);
 		},
 	);
 
-	it.for([
-		["a name that is not a token", { "X Policy": "strict" }, '"X Policy"'],
-		["an empty value", { "X-Policy": "" }, '"x-policy"'],
-		["a padded value", { "X-Policy": " strict" }, '"x-policy"'],
+	it.for<readonly [string, HeaderFields, RoutingConfigProblem]>([
 		[
-			"a value with a line break",
-			{ "X-Policy": "a\r\nSet-Cookie: b" },
-			'"x-policy"',
+			"a name that is not a token",
+			{ "X Policy": "strict" },
+			{ reason: "header-name", header: "X Policy" },
 		],
-		["a value with a NUL", { "X-Policy": "a\u0000b" }, '"x-policy"'],
-	] as const)("refuses page headers with %s", ([, pageHeaders, named]) => {
-		assert.throws(() => site({ pageHeaders }), refusal(named));
+		...["", " strict", "strict ", "a\r\nSet-Cookie: b", "a\u0000b"].map(
+			(value) =>
+				[
+					`the value ${JSON.stringify(value)}`,
+					{ "X-Policy": value },
+					{ reason: "header-value", header: "X-Policy", value },
+				] as const,
+		),
+	])("refuses page headers with %s", ([, pageHeaders, problem]) => {
+		assert.throws(() => site({ pageHeaders }), refusal(problem));
 	});
 
 	it.for(["", "<https://search.example/>\nX-Injected: 1"])(
@@ -866,7 +889,7 @@ describe("Injected content, route manifest and page headers", () => {
 		(searchLink) => {
 			assert.throws(
 				() => site({ pages: { ...pages, searchLink } }),
-				refusal('"link"', JSON.stringify(searchLink)),
+				refusal({ reason: "header-value", header: "link", value: searchLink }),
 			);
 		},
 	);
@@ -908,6 +931,60 @@ describe("Vercel Routing Middleware boundary", () => {
 		assert.equal(headers.get("x-middleware-rewrite"), `${ORIGIN}/about.md`);
 		assert.equal(headers.get("x-middleware-next"), null);
 		assert.equal(headers.get("vary"), "Accept");
+	});
+
+	describe("with the site's router", () => {
+		// The deployed composition, driven with plain Requests: every kind of
+		// decision reaches the client as Vercel's documented signals.
+		const middleware = vercelMiddleware(router);
+		const sent = (path: string, accept: string) =>
+			middleware(new Request(`${ORIGIN}${path}`, { headers: { accept } }));
+
+		it("continues to an HTML page with Vary: Accept and the search Link", () => {
+			const { headers } = sent("/about/", "text/html");
+			assert.equal(headers.get("x-middleware-next"), "1");
+			assert.equal(headers.get("vary"), "Accept");
+			assert.equal(headers.get("link"), SEARCH_LINK);
+			assert.equal(headers.get("x-robots-tag"), null);
+		});
+
+		it("rewrites a Markdown request to the page's static sibling", () => {
+			const { headers } = sent("/recipes/meals/", "text/markdown");
+			assert.equal(
+				headers.get("x-middleware-rewrite"),
+				`${ORIGIN}/recipes/meals.md`,
+			);
+			assert.equal(headers.get("content-type"), MARKDOWN_TYPE);
+			assert.equal(headers.get("vary"), "Accept");
+		});
+
+		it("rewrites a browse submission to the browse function, uncached", () => {
+			const { headers } = sent("/recipes/meals/?browse=1", "text/html");
+			assert.equal(
+				headers.get("x-middleware-rewrite"),
+				`${ORIGIN}/api/recipe-browse/?browse=1&path=%2Frecipes%2Fmeals%2F`,
+			);
+			assert.equal(headers.get("cache-control"), "no-store");
+			assert.equal(headers.get("vary"), "Accept");
+		});
+
+		it("answers a portfolio page's Markdown itself", async () => {
+			const response = sent("/about/", "text/markdown");
+			assert.equal(response.status, 200);
+			assert.equal(response.headers.get("x-middleware-next"), null);
+			assert.equal(response.headers.get("content-type"), MARKDOWN_TYPE);
+			assert.ok((await response.text()).endsWith(SEARCH_SECTION));
+		});
+
+		it.for(
+			retiredRecipes.flatMap(({ id }) =>
+				(["text/html", "text/markdown"] as const).map(
+					(accept) => [`/recipes/${id}/`, accept] as const,
+				),
+			),
+		)("marks the retired page %s (Accept: %s) noindex", ([path, accept]) => {
+			assert.equal(sent(path, accept).headers.get("x-robots-tag"), "noindex");
+		});
 	});
 });
 
@@ -1354,15 +1431,28 @@ describe("Vercel middleware matcher and Edge bundling constraints", () => {
 		}
 	});
 
-	it("uses no import attributes or .ts specifiers across middleware.ts and its transitive local imports (AST)", () => {
+	/** middleware.ts and every local module it reaches, each with its imports. */
+	function middlewareGraph(): ReadonlyMap<string, readonly ImportRecord[]> {
+		const graph = new Map<string, readonly ImportRecord[]>();
 		const pending = [resolve(ROOT, "middleware.ts")];
-		const seen = new Set<string>();
-		while (pending.length > 0) {
-			const file = pending.pop();
-			if (!file || seen.has(file)) continue;
-			seen.add(file);
-			if (!/\.(?:ts|mjs|js)$/u.test(file)) continue;
-			for (const record of collectLocalImports(file)) {
+		for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+			if (graph.has(file) || !/\.(?:ts|mjs|js)$/u.test(file)) continue;
+			const imports = collectImports(file);
+			graph.set(file, imports);
+			for (const { specifier } of imports) {
+				if (!specifier.startsWith(".")) continue;
+				const target = resolveLocalModule(file, specifier);
+				if (target) pending.push(target);
+			}
+		}
+		return graph;
+	}
+
+	it("uses no import attributes or .ts specifiers across middleware.ts and its transitive local imports (AST)", () => {
+		const graph = middlewareGraph();
+		for (const [file, imports] of graph) {
+			for (const record of imports) {
+				if (!record.specifier.startsWith(".")) continue;
 				assert.equal(
 					record.hasAttributes,
 					false,
@@ -1373,17 +1463,24 @@ describe("Vercel middleware matcher and Edge bundling constraints", () => {
 					false,
 					`${relative(ROOT, file)}: use .js instead of .ts for Vercel Edge bundling (${record.statementText})`,
 				);
-				const target = resolveLocalModule(file, record.specifier);
-				if (target) pending.push(target);
 			}
 		}
 		assert.ok(
-			seen.has(resolve(ROOT, "vercel.ts")),
+			graph.has(resolve(ROOT, "vercel.ts")),
 			"middleware reads vercel.ts",
 		);
 		assert.ok(
-			seen.has(resolve(ROOT, "src/content/agent-pages.ts")),
+			graph.has(resolve(ROOT, "src/content/agent-pages.ts")),
 			"middleware reads src/content/agent-pages.ts",
 		);
+	});
+
+	it("imports the Vercel platform API only in the boundary module (AST)", () => {
+		const platformImporters = [...middlewareGraph()]
+			.filter(([, imports]) =>
+				imports.some(({ specifier }) => specifier.startsWith("@vercel/edge")),
+			)
+			.map(([file]) => relative(ROOT, file));
+		assert.deepEqual(platformImporters, ["src/lib/vercel-middleware.ts"]);
 	});
 });

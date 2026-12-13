@@ -1,5 +1,7 @@
-// The one module that knows Vercel Routing Middleware: it turns each of the
-// router's decisions (src/lib/edge-routing.ts) into the platform's answer.
+// The one module that knows Vercel Routing Middleware, and the only one that
+// imports @vercel/edge (tests/unit/edge-middleware.test.ts walks the
+// middleware graph to hold that): it turns each of the router's decisions
+// (src/lib/edge-routing.ts) into the platform's answer.
 import { next, rewrite } from "@vercel/edge";
 import type { Routing } from "./edge-routing.js";
 
