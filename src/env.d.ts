@@ -15,7 +15,3 @@ declare namespace NodeJS {
 		readonly TEST_SUITE?: string;
 	}
 }
-
-interface ImportMetaEnv {
-	readonly VERCEL_ENV?: string;
-}

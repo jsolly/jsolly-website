@@ -1,6 +1,5 @@
 import type { DefaultTreeAdapterTypes } from "parse5";
 import { defaultTreeAdapter, parse } from "parse5";
-import type { Env } from "../src/lib/ports.ts";
 
 type Node = DefaultTreeAdapterTypes.Node;
 type Element = DefaultTreeAdapterTypes.Element;
@@ -10,31 +9,6 @@ interface Edit {
 	readonly start: number;
 	readonly end: number;
 	readonly value: string;
-}
-
-/**
- * The deployment ID that build assets carry as `?dpl=` so Vercel Skew
- * Protection serves each page the assets it was built with. Local and CI
- * builds (no `VERCEL`) stay portable and get none; a Vercel build without a
- * usable pin fails instead of shipping unpinned assets.
- */
-export function deploymentAssetPin(
-	env: Env<
-		"VERCEL" | "VERCEL_SKEW_PROTECTION_ENABLED" | "VERCEL_DEPLOYMENT_ID"
-	>,
-): string | undefined {
-	if (env.VERCEL === undefined) return;
-	if (env.VERCEL !== "1") {
-		throw new Error(
-			`VERCEL must be "1" on Vercel builds, but is ${JSON.stringify(env.VERCEL)}.`,
-		);
-	}
-	if (env.VERCEL_SKEW_PROTECTION_ENABLED !== "1" || !env.VERCEL_DEPLOYMENT_ID) {
-		throw new Error(
-			"Vercel asset pinning requires enabled Skew Protection and VERCEL_DEPLOYMENT_ID.",
-		);
-	}
-	return env.VERCEL_DEPLOYMENT_ID;
 }
 
 /**

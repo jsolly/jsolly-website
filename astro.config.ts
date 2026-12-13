@@ -7,10 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import type { AstroConfig, AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import { globby } from "globby";
-import {
-	deploymentAssetPin,
-	pinStylesheets,
-} from "./build/vercel-static-assets.js";
+import { pinStylesheets } from "./build/vercel-static-assets.js";
 import retiredRecipes from "./src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
@@ -20,6 +17,8 @@ import retiredCategories from "./src/lib/blog/retired-categories.json" with {
 };
 import { readBuildEnv } from "./src/lib/build-env.js";
 import { astroCsp } from "./src/lib/csp-policy.js";
+
+const buildEnv = readBuildEnv(process.env);
 
 // Astro builds these as dist/404.html and dist/500.html; they are not routes.
 const ERROR_ROUTES = new Set(["/404/", "/500/"]);
@@ -76,8 +75,9 @@ function routeManifest(): AstroIntegration {
 
 // Keep Vercel's existing static builder, API functions and routing middleware.
 // Astro owns pinning HTML resources and generated inter-chunk imports.
-function vercelStaticAssets(): AstroIntegration {
-	const deploymentId = deploymentAssetPin(process.env);
+function vercelStaticAssets(
+	deploymentId: string | undefined,
+): AstroIntegration {
 	type AssetUrlRenderer = NonNullable<
 		NonNullable<AstroConfig["vite"]["experimental"]>["renderBuiltUrl"]
 	>;
@@ -160,7 +160,7 @@ export default defineConfig({
 			},
 		}),
 		routeManifest(),
-		vercelStaticAssets(),
+		vercelStaticAssets(buildEnv.assetPin),
 	],
 
 	// Prism highlights with classes; Shiki would emit inline style attributes under CSP.
@@ -179,7 +179,7 @@ export default defineConfig({
 	// Astro hashes its generated island bootstrap in each built page.
 	security: {
 		// Preview builds also allow the Vercel Toolbar (src/lib/csp-policy.ts).
-		csp: astroCsp(readBuildEnv(process.env).vercelEnv),
+		csp: astroCsp(buildEnv.vercelEnv),
 	},
 
 	vite: {

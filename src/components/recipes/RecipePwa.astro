@@ -4,9 +4,10 @@
 // on every recipe page, with the app's manifest and icons in the head. The
 // aside is visible offline or when an update needs attention. Preview builds omit the status
 // element so the client never registers a cache-first offline worker there.
+import { readBuildEnv } from "../../lib/build-env.js";
 import Button from "../../lib/components/ui/button.svelte";
 
-const isPreview = import.meta.env.VERCEL_ENV === "preview";
+const isPreview = readBuildEnv(process.env).vercelEnv === "preview";
 ---
 
 {!isPreview && <aside class="recipe-pwa update-notice" hidden aria-label="Recipe app status">

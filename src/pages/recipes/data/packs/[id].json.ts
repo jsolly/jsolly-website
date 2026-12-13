@@ -13,7 +13,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 export function GET({ props }: { props: Props }) {
 	return Response.json({
 		schemaVersion: 1,
-		releaseId: releaseSha(process.env, gitHead),
+		releaseId: releaseSha(process.env, gitHead(process.cwd())),
 		recipe: props.recipe,
 	});
 }

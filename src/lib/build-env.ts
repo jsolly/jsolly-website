@@ -1,26 +1,41 @@
 import type { Env } from "./ports.js";
 
+/** Vercel's deployment target. */
 type VercelEnv = "production" | "preview" | "development";
 
 /** The build-time switches the deployment environment sets, parsed. */
-interface BuildEnv {
+export interface BuildEnv {
 	/** `MAINTENANCE_MODE=true`: every page renders only the maintenance notice. */
 	readonly maintenance: boolean;
 	/** Vercel's deployment target; `undefined` for local and CI builds. */
 	readonly vercelEnv: VercelEnv | undefined;
+	/**
+	 * The deployment ID build assets carry as `?dpl=` so Vercel Skew Protection
+	 * serves each page the assets it was built with; `undefined` for local and
+	 * CI builds, which stay portable.
+	 */
+	readonly assetPin: string | undefined;
 }
 
 /**
  * Parses the build's switches. A value outside each variable's documented
  * spellings fails the build: a typo must not silently publish the live site
- * during maintenance or ship a Preview build as Production.
+ * during maintenance, ship a Preview build as Production or ship a Vercel
+ * build with unpinned assets.
  */
 export function readBuildEnv(
-	env: Env<"MAINTENANCE_MODE" | "VERCEL_ENV">,
+	env: Env<
+		| "MAINTENANCE_MODE"
+		| "VERCEL_ENV"
+		| "VERCEL"
+		| "VERCEL_SKEW_PROTECTION_ENABLED"
+		| "VERCEL_DEPLOYMENT_ID"
+	>,
 ): BuildEnv {
 	return {
 		maintenance: parseMaintenanceMode(env.MAINTENANCE_MODE),
 		vercelEnv: parseVercelEnv(env.VERCEL_ENV),
+		assetPin: parseAssetPin(env),
 	};
 }
 
@@ -50,4 +65,27 @@ function parseVercelEnv(value: string | undefined): VercelEnv | undefined {
 				`VERCEL_ENV must be "production", "preview" or "development", but is ${JSON.stringify(value)}.`,
 			);
 	}
+}
+
+function parseAssetPin(
+	env: Env<
+		"VERCEL" | "VERCEL_SKEW_PROTECTION_ENABLED" | "VERCEL_DEPLOYMENT_ID"
+	>,
+): string | undefined {
+	if (env.VERCEL === undefined) return;
+	if (env.VERCEL !== "1") {
+		throw new Error(
+			`VERCEL must be "1" on Vercel builds, but is ${JSON.stringify(env.VERCEL)}.`,
+		);
+	}
+	if (
+		env.VERCEL_SKEW_PROTECTION_ENABLED !== "1" ||
+		env.VERCEL_DEPLOYMENT_ID === undefined ||
+		env.VERCEL_DEPLOYMENT_ID === ""
+	) {
+		throw new Error(
+			"Vercel asset pinning requires enabled Skew Protection and VERCEL_DEPLOYMENT_ID.",
+		);
+	}
+	return env.VERCEL_DEPLOYMENT_ID;
 }

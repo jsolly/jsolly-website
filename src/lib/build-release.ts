@@ -1,20 +1,26 @@
 import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import type { Env } from "./ports.js";
 
 const FULL_SHA = /^[a-f0-9]{40}$/u;
 
-/** Reads the commit the working tree has checked out. */
+type ReleaseVariable = "VERCEL_GIT_COMMIT_SHA" | "GITHUB_SHA";
+
+/** Where a build's release SHA came from, as its error names it. */
+type ReleaseSource = ReleaseVariable | "git HEAD";
+
+/** Reads the commit a checkout has at HEAD. */
 export type GitHead = () => string;
 
 /**
  * The full commit SHA this build ships as its release (`/release.json`, the
  * update notice and the recipe data paths). The first source the build
  * environment sets wins: Vercel's, then GitHub Actions', then the checkout.
- * Whatever that source holds must be a full lowercase SHA; a variable that is
- * set but empty fails the build rather than falling through to the next one.
+ * Whatever that source holds must be a full 40-hex-digit SHA; a variable that
+ * is set but empty fails the build rather than falling through to the next.
  */
 export function releaseSha(
-	env: Env<"VERCEL_GIT_COMMIT_SHA" | "GITHUB_SHA">,
+	env: Env<ReleaseVariable>,
 	readGitHead: GitHead,
 ): string {
 	const [source, sha] = firstReleaseSource(env, readGitHead);
@@ -27,9 +33,9 @@ export function releaseSha(
 }
 
 function firstReleaseSource(
-	env: Env<"VERCEL_GIT_COMMIT_SHA" | "GITHUB_SHA">,
+	env: Env<ReleaseVariable>,
 	readGitHead: GitHead,
-): readonly [source: string, sha: string] {
+): readonly [source: ReleaseSource, sha: string] {
 	if (env.VERCEL_GIT_COMMIT_SHA !== undefined) {
 		return ["VERCEL_GIT_COMMIT_SHA", env.VERCEL_GIT_COMMIT_SHA];
 	}
@@ -37,6 +43,17 @@ function firstReleaseSource(
 	return ["git HEAD", readGitHead()];
 }
 
-/** The production `GitHead`: `git rev-parse HEAD` in the build's directory. */
-export const gitHead: GitHead = () =>
-	execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+/**
+ * The production `GitHead`: `git rev-parse HEAD` in the repository rooted at
+ * `checkout`. The explicit `--git-dir` outranks any `GIT_DIR` the process
+ * inherited (Git exports one to its hooks), and outside a repository Git's
+ * own error, its stderr included, fails the build.
+ */
+export function gitHead(checkout: string): GitHead {
+	return () =>
+		execFileSync(
+			"git",
+			["--git-dir", join(checkout, ".git"), "rev-parse", "HEAD"],
+			{ encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+		).trim();
+}

@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { describe, it } from "vitest";
-import {
-	deploymentAssetPin,
-	pinStylesheets,
-} from "../../build/vercel-static-assets.ts";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, it } from "vitest";
+import { pinStylesheets } from "../../build/vercel-static-assets.ts";
 import { readBuildEnv } from "../../src/lib/build-env.ts";
 import { gitHead, releaseSha } from "../../src/lib/build-release.ts";
 
-describe("Release identity (releaseSha)", () => {
+describe("Release identity", () => {
 	const VERCEL = "a".repeat(40);
 	const GITHUB = "b".repeat(40);
 	const CHECKOUT = "c".repeat(40);
@@ -18,7 +19,8 @@ describe("Release identity (releaseSha)", () => {
 			"git must not be read while the environment names a release",
 		);
 	};
-	const invalidBuildSha = /Build requires a full git release SHA/u;
+	// Malformed, so each failure names the source the build actually read.
+	const unresolvedCheckout = () => "HEAD";
 
 	it("takes the first release source the build environment sets: Vercel, then GitHub Actions, then the checkout", () => {
 		assert.equal(
@@ -32,71 +34,116 @@ describe("Release identity (releaseSha)", () => {
 		assert.equal(releaseSha({}, checkout), CHECKOUT);
 	});
 
-	it("releaseSha rejects explicit empty VERCEL_GIT_COMMIT_SHA instead of silently falling through", () => {
-		assert.throws(
-			() =>
-				releaseSha(
-					{ VERCEL_GIT_COMMIT_SHA: "", GITHUB_SHA: GITHUB },
-					unreachable,
-				),
-			invalidBuildSha,
-		);
-	});
-
-	it("rejects an explicit empty GITHUB_SHA instead of falling through to the checkout", () => {
-		assert.throws(
-			() => releaseSha({ GITHUB_SHA: "" }, checkout),
-			invalidBuildSha,
-		);
-	});
-
 	it.for([
 		[
-			"a short Vercel SHA",
+			{ VERCEL_GIT_COMMIT_SHA: "", GITHUB_SHA: GITHUB },
+			'Build requires a full git release SHA, but VERCEL_GIT_COMMIT_SHA is "".',
+		],
+		[
+			{ GITHUB_SHA: "" },
+			'Build requires a full git release SHA, but GITHUB_SHA is "".',
+		],
+		[
 			{ VERCEL_GIT_COMMIT_SHA: "short", GITHUB_SHA: GITHUB },
+			'Build requires a full git release SHA, but VERCEL_GIT_COMMIT_SHA is "short".',
 		],
-		["a short GitHub SHA", { GITHUB_SHA: "short" }],
 		[
-			"an uppercase SHA",
+			{ GITHUB_SHA: "short" },
+			'Build requires a full git release SHA, but GITHUB_SHA is "short".',
+		],
+		[
 			{ VERCEL_GIT_COMMIT_SHA: "A".repeat(40), GITHUB_SHA: GITHUB },
+			`Build requires a full git release SHA, but VERCEL_GIT_COMMIT_SHA is "${"A".repeat(40)}".`,
 		],
 		[
-			"a 41-character SHA",
 			{ VERCEL_GIT_COMMIT_SHA: "a".repeat(41), GITHUB_SHA: GITHUB },
+			`Build requires a full git release SHA, but VERCEL_GIT_COMMIT_SHA is "${"a".repeat(41)}".`,
 		],
-	] as const)("rejects %s", ([, env]) => {
-		assert.throws(() => releaseSha(env, unreachable), invalidBuildSha);
+		[{}, 'Build requires a full git release SHA, but git HEAD is "HEAD".'],
+	] as const)("fails the build on %o", ([env, message]) => {
+		assert.throws(() => releaseSha(env, unresolvedCheckout), {
+			name: "Error",
+			message,
+		});
+	});
+});
+
+describe("Release from the checkout", () => {
+	const NAME = "Fixture";
+	const EMAIL = "fixture@example.com";
+	const DATE = "1767225600 +0000";
+	const MESSAGE = "Fixture release";
+
+	// A Git object's ID is the SHA-1 of "<type> <byte length>\0<body>"
+	// (https://git-scm.com/book/en/v2/Git-Internals-Git-Objects).
+	const objectId = (type: string, body: string) =>
+		createHash("sha1")
+			.update(`${type} ${Buffer.byteLength(body)}\0${body}`)
+			.digest("hex");
+	const signature = `${NAME} <${EMAIL}> ${DATE}`;
+	const FIXTURE_COMMIT = objectId(
+		"commit",
+		`tree ${objectId("tree", "")}\nauthor ${signature}\ncommitter ${signature}\n\n${MESSAGE}\n`,
+	);
+
+	const FIXTURE_GIT_ENV = {
+		// Without what Git exports to its hooks (GIT_DIR, GIT_INDEX_FILE), the
+		// fixture commands act on the fixture even when a commit hook runs them.
+		...Object.fromEntries(
+			Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+		),
+		GIT_CONFIG_GLOBAL: devNull,
+		GIT_CONFIG_NOSYSTEM: "1",
+		GIT_AUTHOR_NAME: NAME,
+		GIT_AUTHOR_EMAIL: EMAIL,
+		GIT_AUTHOR_DATE: DATE,
+		GIT_COMMITTER_NAME: NAME,
+		GIT_COMMITTER_EMAIL: EMAIL,
+		GIT_COMMITTER_DATE: DATE,
+	};
+	const fixtureGit = (cwd: string, ...args: readonly string[]) =>
+		execFileSync("git", args, { cwd, env: FIXTURE_GIT_ENV, stdio: "ignore" });
+
+	let root = "";
+	let repository = "";
+	let notRepository = "";
+
+	beforeAll(() => {
+		root = mkdtempSync(join(tmpdir(), "git-head-"));
+		repository = join(root, "repository");
+		notRepository = join(root, "not-a-repository");
+		mkdirSync(repository);
+		mkdirSync(notRepository);
+		fixtureGit(repository, "init", "-q", "--object-format=sha1");
+		fixtureGit(repository, "commit", "-q", "--allow-empty", "-m", MESSAGE);
 	});
 
-	it("rejects a checkout that does not resolve to a full commit", () => {
-		assert.throws(() => releaseSha({}, () => "HEAD"), invalidBuildSha);
+	afterAll(() => {
+		rmSync(root, { recursive: true, force: true });
 	});
 
-	it("names the source that held the malformed release", () => {
+	it("releases the commit the checkout has at HEAD when the environment names none", () => {
+		assert.equal(releaseSha({}, gitHead(repository)), FIXTURE_COMMIT);
+	});
+
+	it("fails the build when the checkout is not a git repository", () => {
 		assert.throws(
-			() => releaseSha({ VERCEL_GIT_COMMIT_SHA: "" }, unreachable),
-			/VERCEL_GIT_COMMIT_SHA is ""/u,
-		);
-		assert.throws(
-			() => releaseSha({ GITHUB_SHA: "short" }, unreachable),
-			/GITHUB_SHA is "short"/u,
-		);
-		assert.throws(() => releaseSha({}, () => "HEAD"), /git HEAD is "HEAD"/u);
-	});
-
-	it("falls back to the commit this repository has checked out", () => {
-		assert.equal(
-			releaseSha({}, gitHead),
-			execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+			() => releaseSha({}, gitHead(notRepository)),
+			/not a git repository/u,
 		);
 	});
 });
 
-describe("Build switches: MAINTENANCE_MODE and VERCEL_ENV", () => {
-	it("builds the live site outside Vercel when neither switch is set", () => {
+describe("Build switches", () => {
+	const DEPLOYMENT = "dpl_fixture_A";
+	const PINNING =
+		"Vercel asset pinning requires enabled Skew Protection and VERCEL_DEPLOYMENT_ID.";
+
+	it("builds the live, unpinned site outside Vercel when no switch is set", () => {
 		assert.deepEqual(readBuildEnv({}), {
 			maintenance: false,
 			vercelEnv: undefined,
+			assetPin: undefined,
 		});
 	});
 
@@ -114,6 +161,17 @@ describe("Build switches: MAINTENANCE_MODE and VERCEL_ENV", () => {
 			assert.equal(readBuildEnv({ VERCEL_ENV: target }).vercelEnv, target);
 		},
 	);
+
+	it("pins a Vercel build's assets to its deployment under Skew Protection", () => {
+		assert.equal(
+			readBuildEnv({
+				VERCEL: "1",
+				VERCEL_SKEW_PROTECTION_ENABLED: "1",
+				VERCEL_DEPLOYMENT_ID: DEPLOYMENT,
+			}).assetPin,
+			DEPLOYMENT,
+		);
+	});
 
 	it.for([
 		[
@@ -140,55 +198,39 @@ describe("Build switches: MAINTENANCE_MODE and VERCEL_ENV", () => {
 			{ VERCEL_ENV: "" },
 			'VERCEL_ENV must be "production", "preview" or "development", but is "".',
 		],
+		[
+			{
+				VERCEL: "true",
+				VERCEL_SKEW_PROTECTION_ENABLED: "1",
+				VERCEL_DEPLOYMENT_ID: DEPLOYMENT,
+			},
+			'VERCEL must be "1" on Vercel builds, but is "true".',
+		],
+		[{ VERCEL: "1", VERCEL_DEPLOYMENT_ID: DEPLOYMENT }, PINNING],
+		[
+			{
+				VERCEL: "1",
+				VERCEL_SKEW_PROTECTION_ENABLED: "0",
+				VERCEL_DEPLOYMENT_ID: DEPLOYMENT,
+			},
+			PINNING,
+		],
+		[{ VERCEL: "1", VERCEL_SKEW_PROTECTION_ENABLED: "1" }, PINNING],
+		[
+			{
+				VERCEL: "1",
+				VERCEL_SKEW_PROTECTION_ENABLED: "1",
+				VERCEL_DEPLOYMENT_ID: "",
+			},
+			PINNING,
+		],
 	] as const)("fails the build on %o", ([env, message]) => {
 		assert.throws(() => readBuildEnv(env), { name: "Error", message });
 	});
 });
 
-describe("Vercel static asset pinning", () => {
+describe("Stylesheet pinning", () => {
 	const DEPLOYMENT = "dpl_fixture_A";
-
-	it("pins assets only on Vercel, which must enable Skew Protection and name the deployment", () => {
-		assert.equal(deploymentAssetPin({}), undefined);
-		assert.equal(
-			deploymentAssetPin({
-				VERCEL: "1",
-				VERCEL_SKEW_PROTECTION_ENABLED: "1",
-				VERCEL_DEPLOYMENT_ID: DEPLOYMENT,
-			}),
-			DEPLOYMENT,
-		);
-		assert.throws(
-			() => deploymentAssetPin({ VERCEL: "1" }),
-			/Skew Protection/u,
-		);
-		assert.throws(
-			() =>
-				deploymentAssetPin({
-					VERCEL: "1",
-					VERCEL_SKEW_PROTECTION_ENABLED: "1",
-				}),
-			/VERCEL_DEPLOYMENT_ID/u,
-		);
-		assert.throws(
-			() =>
-				deploymentAssetPin({
-					VERCEL: "1",
-					VERCEL_SKEW_PROTECTION_ENABLED: "1",
-					VERCEL_DEPLOYMENT_ID: "",
-				}),
-			/VERCEL_DEPLOYMENT_ID/u,
-		);
-		assert.throws(
-			() =>
-				deploymentAssetPin({
-					VERCEL: "true",
-					VERCEL_SKEW_PROTECTION_ENABLED: "1",
-					VERCEL_DEPLOYMENT_ID: DEPLOYMENT,
-				}),
-			/VERCEL must be "1"/u,
-		);
-	});
 
 	it("pins same-origin stylesheet links and keeps every other byte, scripts and hydration comments included", () => {
 		const script =

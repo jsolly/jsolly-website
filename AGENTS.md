@@ -186,7 +186,7 @@ Production deploy is owned by **Vercel's GitHub integration** — a merge to `ma
 
 If a green merge creates no Vercel deployment, verify that the project's Git connection uses the current GitHub repository ID. Recreating a repository under the same name can leave Vercel linked to the old ID. Reconnect the current repository through Vercel's Git settings; the repository name alone does not prove the connection is current.
 
-`npm run build:maintenance` swaps in the maintenance page. To take the site offline temporarily, set `MAINTENANCE_MODE=true` in the Vercel project env (or redeploy from the Vercel dashboard with that env) — not via a local CLI deploy. `src/lib/build-env.ts` parses the build's switches: `MAINTENANCE_MODE` accepts only `true` or `false`, `VERCEL_ENV` only Vercel's `production`, `preview` or `development`, and any other value fails the build.
+`npm run build:maintenance` swaps in the maintenance page. To take the site offline temporarily, set `MAINTENANCE_MODE=true` in the Vercel project env (or redeploy from the Vercel dashboard with that env) — not via a local CLI deploy. `src/lib/build-env.ts` parses the build's switches: `MAINTENANCE_MODE` accepts only `true` or `false`, `VERCEL_ENV` only Vercel's `production`, `preview` or `development`, and a Vercel build (`VERCEL=1`) needs Skew Protection on and a `VERCEL_DEPLOYMENT_ID` to pin its assets; any other value fails the build.
 
 ## CI and local checks
 
