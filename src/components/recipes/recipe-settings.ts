@@ -32,6 +32,8 @@ export const UNIT_LABELS: Readonly<Record<UnitPreference, string>> = {
 
 const COUNT = /^\d{1,2}$/u;
 
+// Widened, not cast: reading the choices as unknown[] lets `includes` test
+// an unchecked value, and the guard below narrows it.
 const SERVINGS: readonly unknown[] = SERVING_CHOICES;
 const isServingChoice = (value: unknown): value is ServingChoice =>
 	SERVINGS.includes(value);
@@ -82,11 +84,17 @@ export function validateSettings({
 	const validServings = isServingChoice(servings) ? servings : BASE_SERVINGS;
 	return {
 		servings: validServings,
-		familyDiners: isInteger(familyDiners)
-			? Math.max(0, Math.min(validServings, familyDiners))
-			: 0,
+		familyDiners: clampDiners(validServings, familyDiners),
 		units: unitPreference(units),
 	};
+}
+
+/**
+ * Side diners for validated servings: a whole number of people from none to
+ * every serving. Anything that is not a whole number is none.
+ */
+export function clampDiners(servings: ServingChoice, value: unknown): number {
+	return isInteger(value) ? Math.max(0, Math.min(servings, value)) : 0;
 }
 
 export function formatNutrition(
@@ -158,16 +166,15 @@ function offeredSides(
 	value: unknown,
 	recipes: readonly RecipeIndexEntry[],
 ): Record<string, string> {
+	const offered = new Map(
+		recipes.map((recipe) => [
+			recipe.id,
+			new Set(recipe.familyOptions.map((option) => option.id)),
+		]),
+	);
 	const sides: Record<string, string> = {};
-	for (const [id, side] of Object.entries(fieldsOf(value))) {
-		if (
-			isString(side) &&
-			recipes
-				.find((recipe) => recipe.id === id)
-				?.familyOptions.some((option) => option.id === side)
-		)
-			sides[id] = side;
-	}
+	for (const [id, side] of Object.entries(fieldsOf(value)))
+		if (isString(side) && offered.get(id)?.has(side)) sides[id] = side;
 	return sides;
 }
 
@@ -197,13 +204,12 @@ export function parseSavedSettings(
 		servings: savedServings,
 		units: savedUnits,
 	});
-	const { familyDiners } = validateSettings({
+	const familyDiners = clampDiners(
 		servings,
-		familyDiners:
-			savedDiners === undefined && Object.keys(familyChoice).length
-				? servings
-				: savedDiners,
-	});
+		savedDiners === undefined && Object.keys(familyChoice).length
+			? servings
+			: savedDiners,
+	);
 	return {
 		servings,
 		familyDiners,

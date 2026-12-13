@@ -169,7 +169,7 @@ export function parseBrowseLibrary(
 		!isArrayOf(recipes, isSummaryRecipe) ||
 		new Set(recipes.map(({ id }) => id)).size !== recipes.length
 	)
-		throw new BrowseDownloadError("RECIPE_DOWNLOAD_INCOMPLETE");
+		throw new BrowseDownloadError("RECIPE_LIBRARY_INCOMPLETE");
 	return { schemaVersion, release, recipes };
 }
 
@@ -177,4 +177,5 @@ export function parseBrowseLibrary(
 export const browseLibraryDownload: ReleaseDownload<BrowseLibrary> = {
 	path: browseLibraryPath,
 	parse: parseBrowseLibrary,
+	incomplete: "RECIPE_LIBRARY_INCOMPLETE",
 };

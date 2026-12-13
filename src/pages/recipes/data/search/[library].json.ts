@@ -1,10 +1,10 @@
 import { buildBrowseSearch } from "../../../../components/recipes/recipe-browse-library.server.js";
 import { loadRecipeLibrary } from "../../../../components/recipes/recipe-data.server.js";
 import { buildReleaseSha } from "../../../../lib/build-release.js";
-import { parseReleaseId, type ReleaseId } from "../../../../lib/release-id.js";
+import type { ReleaseId } from "../../../../lib/release-id.js";
 
 export function getStaticPaths() {
-	const release = parseReleaseId(buildReleaseSha());
+	const release = buildReleaseSha();
 	return [{ params: { library: `index-${release}` }, props: { release } }];
 }
 

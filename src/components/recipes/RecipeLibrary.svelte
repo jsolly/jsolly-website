@@ -70,9 +70,10 @@
 	let downloadLibrary;
 	let downloadSearch;
 	const DOWNLOAD_FAILURES = {
-		RECIPE_RELEASE_MISMATCH: "A different recipe library is now available. Update and reload to continue.",
+		RECIPE_RELEASE_MISMATCH: "A newer recipe library is available. Update and reload to continue.",
 		RECIPE_RELEASE_RETIRED: "This recipe library version is no longer available. Update and reload to continue.",
-		RECIPE_DOWNLOAD_INCOMPLETE: "The recipe library download is incomplete. Try again.",
+		RECIPE_LIBRARY_INCOMPLETE: "The recipe library download is incomplete. Try again.",
+		RECIPE_SEARCH_INCOMPLETE: "The recipe search download is incomplete. Try again.",
 		RECIPE_DOWNLOAD_UNAVAILABLE: "Recipes could not be loaded. Your current results are still here.",
 	};
 	const SLOW_CONNECTION = /^(?:slow-2g|2g|3g)$/u;

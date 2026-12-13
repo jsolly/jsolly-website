@@ -16,8 +16,10 @@ export type BrowseDownloadFailure =
 	| "RECIPE_RELEASE_MISMATCH"
 	/** The page's release has no download any more (404). */
 	| "RECIPE_RELEASE_RETIRED"
-	/** The body is not JSON, or misses a field browsing reads. */
-	| "RECIPE_DOWNLOAD_INCOMPLETE"
+	/** The summary body is not JSON, or misses a field browsing reads. */
+	| "RECIPE_LIBRARY_INCOMPLETE"
+	/** The search body is not JSON, or misses an index a servings choice reads. */
+	| "RECIPE_SEARCH_INCOMPLETE"
 	/** No usable response: a network error, a time-out or another status. */
 	| "RECIPE_DOWNLOAD_UNAVAILABLE";
 
@@ -55,6 +57,11 @@ export interface ReleaseDownload<Artifact> {
 	path(release: ReleaseId): string;
 	/** Throws a BrowseDownloadError unless `value` is this release's artifact. */
 	parse(value: unknown, release: ReleaseId): Artifact;
+	/** The failure a body that is not JSON raises. */
+	readonly incomplete: Extract<
+		BrowseDownloadFailure,
+		"RECIPE_LIBRARY_INCOMPLETE" | "RECIPE_SEARCH_INCOMPLETE"
+	>;
 }
 
 /**
@@ -114,9 +121,7 @@ export function createBrowseDownloader<Artifact>(
 			return await response.json();
 		} catch (cause) {
 			throw new BrowseDownloadError(
-				signal.aborted
-					? "RECIPE_DOWNLOAD_UNAVAILABLE"
-					: "RECIPE_DOWNLOAD_INCOMPLETE",
+				signal.aborted ? "RECIPE_DOWNLOAD_UNAVAILABLE" : download.incomplete,
 				{ cause },
 			);
 		}

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { Browser, Locator, Page } from "playwright";
+import type { Browser, Locator, Page, Route } from "playwright";
 import { afterAll as after, beforeAll as before, describe, it } from "vitest";
 import { collectErrors } from "./pages.mjs";
 import {
@@ -14,6 +14,7 @@ import {
 	startBrowser,
 	startStaticSite,
 	waitForLibraryReady,
+	waitForPageHydration,
 	waitForRecipeReady,
 } from "./recipes-helpers.ts";
 
@@ -580,6 +581,159 @@ it("interactive search, active filter chips, shuffle, and Back history restorati
 	} finally {
 		await session.close();
 	}
+});
+
+describe("browse download failures, as the reader reads them", () => {
+	const LIBRARY =
+		/\/recipes\/data\/summaries\/library-(?<release>[a-f0-9]{40})\.json/u;
+	const SEARCH =
+		/\/recipes\/data\/search\/index-(?<release>[a-f0-9]{40})\.json/u;
+	const OTHER_RELEASE = "0".repeat(40);
+	const RETRY = "Retry";
+	const UPDATE = "Check for update";
+
+	/** How a download request is answered, given the release its URL names. */
+	type Answer = (route: Route, release: string) => Promise<void>;
+
+	const json =
+		(body: unknown): Answer =>
+		(route) =>
+			route.fulfill({ status: 200, json: body });
+
+	/**
+	 * Opens the meal library with every request for `download` answered by
+	 * `answer`, asks for more recipes (or searches for `query`), and returns
+	 * the failure the library shows and the actions it offers.
+	 */
+	async function failureShown(
+		download: RegExp,
+		answer: Answer,
+		query?: string,
+	): Promise<{ readonly copy: string; readonly actions: readonly string[] }> {
+		if (!(site && browser)) throw new Error("The site and browser start first");
+		const context = await browser.newContext({
+			serviceWorkers: "block",
+			viewport: DESKTOP_VIEWPORT,
+			reducedMotion: "reduce",
+		});
+		try {
+			await context.route(download, (route) => {
+				const { release = "" } =
+					download.exec(route.request().url())?.groups ?? {};
+				return answer(route, release);
+			});
+			const page = await context.newPage();
+			await page.goto(`${site.origin}/recipes/meals/`);
+			await waitForPageHydration(page);
+			await page.locator("[data-hydrated=true]").waitFor();
+			if (query === undefined)
+				await page.getByRole("button", { name: "Load more recipes" }).click();
+			else
+				await page
+					.getByRole("searchbox", { name: "Search recipes" })
+					.fill(query);
+			const results = page.locator("#meal-results");
+			const alert = results.getByRole("alert");
+			await alert.waitFor();
+			const actions = await results
+				.getByRole("button", {
+					name: new RegExp(`^(?:${RETRY}|${UPDATE})$`, "u"),
+				})
+				.allTextContents();
+			return {
+				copy: (await alert.textContent()) ?? "",
+				actions,
+			};
+		} finally {
+			await context.close();
+		}
+	}
+
+	it("asks for an update when the library download belongs to another release", async () => {
+		assert.deepEqual(
+			await failureShown(
+				LIBRARY,
+				json({ schemaVersion: 1, release: OTHER_RELEASE, recipes: [] }),
+			),
+			{
+				copy: "A newer recipe library is available. Update and reload to continue.",
+				actions: [UPDATE],
+			},
+		);
+	});
+
+	it("asks for an update when the page's release has no library any more", async () => {
+		assert.deepEqual(
+			await failureShown(LIBRARY, (route) => route.fulfill({ status: 404 })),
+			{
+				copy: "This recipe library version is no longer available. Update and reload to continue.",
+				actions: [UPDATE],
+			},
+		);
+	});
+
+	it("offers a retry when the library download misses fields browsing reads", async () => {
+		assert.deepEqual(
+			await failureShown(LIBRARY, (route, release) =>
+				json({ schemaVersion: 2, release, recipes: [] })(route, release),
+			),
+			{
+				copy: "The recipe library download is incomplete. Try again.",
+				actions: [RETRY],
+			},
+		);
+	});
+
+	it("offers a retry when the library download is not JSON", async () => {
+		assert.deepEqual(
+			await failureShown(LIBRARY, (route) =>
+				route.fulfill({
+					status: 200,
+					contentType: "text/html",
+					body: "<!doctype html><title>Not JSON</title>",
+				}),
+			),
+			{
+				copy: "The recipe library download is incomplete. Try again.",
+				actions: [RETRY],
+			},
+		);
+	});
+
+	it("offers a retry and keeps the shown results when the server fails or the network drops", async () => {
+		const unavailable = {
+			copy: "Recipes could not be loaded. Your current results are still here.",
+			actions: [RETRY],
+		};
+		assert.deepEqual(
+			await failureShown(LIBRARY, (route) => route.fulfill({ status: 503 })),
+			unavailable,
+		);
+		assert.deepEqual(
+			await failureShown(LIBRARY, (route) =>
+				route.abort("internetdisconnected"),
+			),
+			unavailable,
+		);
+	});
+
+	it("names the search download when its indexes are incomplete", async () => {
+		assert.deepEqual(
+			await failureShown(
+				SEARCH,
+				(route, release) =>
+					json({ schemaVersion: 1, release, indexes: [], searchIndexes: {} })(
+						route,
+						release,
+					),
+				"salmon",
+			),
+			{
+				copy: "The recipe search download is incomplete. Try again.",
+				actions: [RETRY],
+			},
+		);
+	});
 });
 
 describe("QUARANTINE(phase-2): bits-ui FocusScope popover regression guards", () => {

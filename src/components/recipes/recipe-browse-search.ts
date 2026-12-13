@@ -88,11 +88,11 @@ export function parseBrowseSearch(
 	const { schemaVersion, indexes, searchIndexes } = fieldsOf(value);
 	const positions = fieldsOf(searchIndexes);
 	if (schemaVersion !== 1 || !isArrayOf(indexes, isSerializedIndex))
-		throw new BrowseDownloadError("RECIPE_DOWNLOAD_INCOMPLETE");
+		throw new BrowseDownloadError("RECIPE_SEARCH_INCOMPLETE");
 	const serialized = byServings((servings) => {
 		const position = positions[servings];
 		const index = isInteger(position) ? indexes[position] : undefined;
-		if (!index) throw new BrowseDownloadError("RECIPE_DOWNLOAD_INCOMPLETE");
+		if (!index) throw new BrowseDownloadError("RECIPE_SEARCH_INCOMPLETE");
 		return index;
 	});
 	const restored = new Map<AsPlainObject, RecipeSearchIndex>();
@@ -113,6 +113,7 @@ export function parseBrowseSearch(
 export const browseSearchDownload: ReleaseDownload<BrowseSearch> = {
 	path: browseSearchPath,
 	parse: parseBrowseSearch,
+	incomplete: "RECIPE_SEARCH_INCOMPLETE",
 };
 
 /**

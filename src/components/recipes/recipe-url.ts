@@ -3,7 +3,11 @@
 // the same way, so every parameter is parsed explicitly here.
 import { BASE_SERVINGS, COLLECTION_PATHS } from "./constants.ts";
 import { isRecipeType } from "./guards.ts";
-import { parseCount, validateSettings } from "./recipe-settings.ts";
+import {
+	clampDiners,
+	parseCount,
+	validateSettings,
+} from "./recipe-settings.ts";
 import retired from "./retired-recipes.json" with { type: "json" };
 import type {
 	RecipeIndexEntry,
@@ -38,6 +42,10 @@ const offers = (
  * Reads a recipe link's settings and target (its /recipes/<id>/ page or
  * #<id> hash). Explicit settings override the addressed recipe's saved side,
  * including older shares that represent None by omitting starch.
+ *
+ * A setting the link names wins over the reader's saved one even when the
+ * link's value is unreadable: `servings=lots` means the library's four
+ * servings, not the reader's saved choice, as links have always read.
  */
 export function readRecipeURL(
 	url: URL,
@@ -45,7 +53,8 @@ export function readRecipeURL(
 	defaults: SettingsInput = { servings: BASE_SERVINGS },
 ): RecipeLink {
 	const { searchParams: params } = url;
-	const recipeById = (id: string) => recipes.find((recipe) => recipe.id === id);
+	const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+	const recipeById = (id: string) => byId.get(id);
 	const { servings, units } = validateSettings({
 		servings: params.has("servings")
 			? parseCount(params.get("servings"))
@@ -80,14 +89,14 @@ export function readRecipeURL(
 	}
 	// Old links selected a side for every diner. New shared links carry an
 	// explicit count, while an ordinary visit can retain the saved preference.
-	const { familyDiners } = validateSettings({
+	const familyDiners = clampDiners(
 		servings,
-		familyDiners: params.has("sideDiners")
+		params.has("sideDiners")
 			? parseCount(params.get("sideDiners"))
 			: explicitSide
 				? servings
 				: defaults.familyDiners,
-	});
+	);
 	return { servings, units, familyDiners, familyChoice, recipeId };
 }
 
@@ -112,12 +121,7 @@ function settingsParams(
 	if (sides.length)
 		params.set(
 			"sideDiners",
-			String(
-				validateSettings({
-					...settings,
-					familyDiners: settings.familyDiners ?? servings,
-				}).familyDiners,
-			),
+			String(clampDiners(servings, settings.familyDiners ?? servings)),
 		);
 	return params;
 }
