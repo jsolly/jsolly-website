@@ -5,8 +5,8 @@ import { pathToFileURL } from "node:url";
 import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { afterAll, beforeAll, it } from "vitest";
-import { agentResponse } from "../../src/lib/agent-response.ts";
-import { withQuarantinedEnv } from "../support/quarantine.ts";
+import { z } from "zod";
+import { createMiddleware } from "../../src/lib/edge-middleware.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import { exists, readBuiltPages } from "./pages.mjs";
 import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
@@ -23,6 +23,11 @@ const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 const SITE_VERIFICATION = "ask_43369889032b1355b89bc7f4";
 const SEARCH_SECTION = `## Search\n\nThis site has a search endpoint: https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.\n`;
 const SEARCH_LINK = `<https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}>; rel="search"; type="text/plain"; title="Search jsolly.com"`;
+
+// The generated module's shape, as src/generated/route-manifest.d.ts declares it.
+const ROUTE_MANIFEST = z.object({
+	markdownRoutes: z.array(z.tuple([z.string(), z.string()])),
+});
 
 type TempCopy = Awaited<ReturnType<typeof createTempCopy>>;
 
@@ -87,15 +92,25 @@ let copy: TempCopy | undefined;
 let pages: MaintenancePageFacts[];
 let workerBuilt: boolean;
 let markdownPages: MaintenanceMarkdown[];
+let maintenanceMiddleware: (request: Request) => Response;
 
 beforeAll(async () => {
 	const activeCopy = await createTempCopy("maintenance");
 	copy = activeCopy;
 	requireSuccess(activeCopy.npmRun("build:maintenance"));
 	const dist = join(activeCopy.dir, "dist");
-	const manifestModule: { markdownRoutes: [string, string][] } = await import(
-		pathToFileURL(join(activeCopy.dir, "src/generated/route-manifest.js")).href
+	const manifestModule = ROUTE_MANIFEST.parse(
+		await import(
+			pathToFileURL(join(activeCopy.dir, "src/generated/route-manifest.js"))
+				.href
+		),
 	);
+	// The middleware a MAINTENANCE_MODE=true deployment of this build runs.
+	maintenanceMiddleware = createMiddleware({
+		markdownRoutes: new Map(manifestModule.markdownRoutes),
+		vercelEnv: undefined,
+		maintenance: true,
+	});
 	markdownPages = await Promise.all(
 		manifestModule.markdownRoutes.map(async ([key, file]) => ({
 			key,
@@ -137,42 +152,39 @@ it("maintenance hides every generated Markdown body and answers direct or negoti
 		).length,
 		"the maintenance contract covers every generated section page",
 	);
-	await withQuarantinedEnv({ MAINTENANCE_MODE: "true" }, async () => {
-		await Promise.all(
-			markdownPages.map(async ({ key, file, body }) => {
-				assert.ok(
-					body.startsWith("# Maintenance\n"),
-					`${file} contains only maintenance Markdown`,
-				);
-				assert.ok(!body.includes(POST_TEXT));
-				assert.ok(
-					body.endsWith(`\n\n${SEARCH_SECTION}`),
-					`${file} still offers the Context7 search`,
-				);
-				await Promise.all(
-					["GET", "HEAD"].flatMap((method) =>
-						[`${key}/`, file].map(async (path) => {
-							const response = agentResponse(
-								new Request(`https://www.jsolly.com${path}`, {
-									method,
-									headers: { accept: "text/markdown" },
-								}),
-								new Map(),
-							);
-							assert.equal(response?.status, 503, `${method} ${path}`);
-							assert.equal(response?.headers.get("vary"), "Accept");
-							assert.equal(response?.headers.get("link"), SEARCH_LINK);
-							assert.equal(
-								await response?.text(),
-								method === "HEAD" ? "" : body,
-								`${method} ${path} serves the maintenance body`,
-							);
-						}),
-					),
-				);
-			}),
-		);
-	});
+	await Promise.all(
+		markdownPages.map(async ({ key, file, body }) => {
+			assert.ok(
+				body.startsWith("# Maintenance\n"),
+				`${file} contains only maintenance Markdown`,
+			);
+			assert.ok(!body.includes(POST_TEXT));
+			assert.ok(
+				body.endsWith(`\n\n${SEARCH_SECTION}`),
+				`${file} still offers the Context7 search`,
+			);
+			await Promise.all(
+				["GET", "HEAD"].flatMap((method) =>
+					[`${key}/`, file].map(async (path) => {
+						const response = maintenanceMiddleware(
+							new Request(`https://www.jsolly.com${path}`, {
+								method,
+								headers: { accept: "text/markdown" },
+							}),
+						);
+						assert.equal(response.status, 503, `${method} ${path}`);
+						assert.equal(response.headers.get("vary"), "Accept");
+						assert.equal(response.headers.get("link"), SEARCH_LINK);
+						assert.equal(
+							await response.text(),
+							method === "HEAD" ? "" : body,
+							`${method} ${path} serves the maintenance body`,
+						);
+					}),
+				),
+			);
+		}),
+	);
 });
 
 it("a maintenance build shows only the maintenance notice on every page, keeps the Context7 outline, and ships no recipe service worker or manifest", () => {

@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 import { pathToRegexp } from "@vercel/routing-utils";
 import ts from "typescript";
 import { describe, it } from "vitest";
+import retiredRecipes from "../../src/components/recipes/retired-recipes.json" with {
+	type: "json",
+};
 import {
 	MARKDOWN_GUIDANCE,
 	MARKDOWN_PATHS,
@@ -21,15 +24,16 @@ import {
 	preferredType,
 	shouldNegotiate,
 } from "../../src/lib/accept-negotiate.ts";
-import { agentResponse } from "../../src/lib/agent-response.ts";
+import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
+	type: "json",
+};
 import {
 	astroCsp,
-	previewResponseHeaders,
+	parseDirectives,
 	siteHeaderPolicy,
 } from "../../src/lib/csp-policy.ts";
+import { createMiddleware } from "../../src/lib/edge-middleware.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
-import { config as vercelConfig } from "../../vercel.ts";
-import { withQuarantinedEnv } from "../support/quarantine.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ORIGIN = "https://www.jsolly.com";
@@ -42,11 +46,14 @@ const ROUTES = new Map(
 		"/blog/Real-Post/",
 		"/blog/café-au-lait/",
 		"/blog/c++-tips/",
-		"/recipes/chicken-posole/",
+		"/recipes/greek-turkey-patties/",
+		"/recipes/meals/",
 	].map((path) => [normalizePagePath(path), markdownSiblingPath(path)]),
 );
 
 const OLD_BLOG_HOST = /blogthedata\.com/u;
+const MARKDOWN_TYPE = "text/markdown; charset=utf-8";
+const REVALIDATE = "public, max-age=0, must-revalidate";
 
 // Copied from the Context7 Ask install instructions, not from constants.ts.
 const SEARCH_SECTION =
@@ -55,6 +62,50 @@ const SEARCH_SECTION =
 const SEARCH_LINK =
 	// biome-ignore lint/security/noSecrets: public site verification key, not a credential
 	'<https://context7.com/api/v2/ask?siteKey=ask_43369889032b1355b89bc7f4>; rel="search"; type="text/plain"; title="Search jsolly.com"';
+
+// The production deployment's middleware over the injected routes.
+const middleware = createMiddleware({
+	markdownRoutes: ROUTES,
+	vercelEnv: undefined,
+	maintenance: false,
+});
+
+function answer(path: string, accept: string, method = "GET"): Response {
+	return middleware(
+		new Request(`${ORIGIN}${path}`, { method, headers: { accept } }),
+	);
+}
+
+/** What Vercel and the client see of a middleware answer, minus its body. */
+function routing(response: Response) {
+	return {
+		status: response.status,
+		next: response.headers.get("x-middleware-next") === "1",
+		rewrite: response.headers.get("x-middleware-rewrite"),
+		type: response.headers.get("content-type"),
+		vary: response.headers.get("vary"),
+		link: response.headers.get("link"),
+		robots: response.headers.get("x-robots-tag"),
+	};
+}
+
+/** Vercel serves the static file or page unchanged. */
+const PASS_THROUGH: ReturnType<typeof routing> = {
+	status: 200,
+	next: true,
+	rewrite: null,
+	type: null,
+	vary: null,
+	link: null,
+	robots: null,
+};
+
+/** Vercel serves the HTML page, marked as one of the URL's negotiated variants. */
+const NEGOTIATED_PAGE: ReturnType<typeof routing> = {
+	...PASS_THROUGH,
+	vary: "Accept",
+	link: SEARCH_LINK,
+};
 
 const LLMS_TXT = readFileSync(resolve(ROOT, "public/llms.txt"), "utf8");
 
@@ -216,7 +267,7 @@ describe("Accept content negotiation and path normalization", () => {
 			["/no-such-page", "GET"],
 			["/apiculture/", "GET"],
 			["/blog/Real-Post/", "GET"],
-			["/recipes/chicken-posole/", "GET"],
+			["/recipes/greek-turkey-patties/", "GET"],
 			["/blog/nope/", "GET"],
 			["/recipes/nope/", "GET"],
 		] as const) {
@@ -240,19 +291,12 @@ describe("Accept content negotiation and path normalization", () => {
 });
 
 describe("Agent Markdown responses, rewrites, and exemptions", () => {
-	const request = (path: string, accept: string, method = "GET") =>
-		new Request(`${ORIGIN}${path}`, { method, headers: { accept } });
-
 	it("serves inline portfolio Markdown with Vary: Accept, revalidation cache-control, and on-site links", async () => {
-		const home = agentResponse(request("/", "text/markdown"), ROUTES);
-		assert.ok(home);
+		const home = answer("/", "text/markdown");
 		assert.equal(home.status, 200);
-		assert.match(home.headers.get("content-type") ?? "", /text\/markdown/u);
-		assert.match(home.headers.get("vary") ?? "", /Accept/iu);
-		assert.equal(
-			home.headers.get("cache-control"),
-			"public, max-age=0, must-revalidate",
-		);
+		assert.equal(home.headers.get("content-type"), MARKDOWN_TYPE);
+		assert.equal(home.headers.get("vary"), "Accept");
+		assert.equal(home.headers.get("cache-control"), REVALIDATE);
 		const homeBody = await home.text();
 		assert.match(homeBody, /^# Hi, I'm John Solly/mu);
 		assert.ok(homeBody.includes(`](${ORIGIN}/blog/)`));
@@ -260,8 +304,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		assert.doesNotMatch(homeBody, OLD_BLOG_HOST);
 
 		const readPortfolioBody = (path: string) => {
-			const res = agentResponse(request(path, "text/markdown"), ROUTES);
-			assert.ok(res, path);
+			const res = answer(path, "text/markdown");
 			assert.equal(res.status, 200, path);
 			return res.text();
 		};
@@ -282,103 +325,142 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 
 	it("serves explicit .md siblings regardless of Accept and returns empty HEAD bodies", async () => {
 		for (const accept of ["text/html", "application/json"]) {
-			const res = agentResponse(request("/about.md", accept), ROUTES);
-			assert.ok(res, accept);
+			const res = answer("/about.md", accept);
 			assert.equal(res.status, 200, accept);
-			assert.match(res.headers.get("content-type") ?? "", /text\/markdown/u);
+			assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE, accept);
 			// biome-ignore lint/performance/noAwaitInLoops: checking two sequential responses
 			assert.match(await res.text(), /^# John Solly/mu);
 		}
 
-		const head = agentResponse(request("/", "text/markdown", "HEAD"), ROUTES);
-		assert.ok(head);
+		const head = answer("/", "text/markdown", "HEAD");
 		assert.equal(head.status, 200);
-		assert.match(head.headers.get("content-type") ?? "", /text\/markdown/u);
+		assert.equal(head.headers.get("content-type"), MARKDOWN_TYPE);
 		assert.equal(await head.text(), "");
 	});
 
-	it("falls through for browser HTML Accept and returns 406 with Vary: Accept when unacceptable", async () => {
-		assert.equal(
-			agentResponse(
-				request(
+	it("passes browser HTML Accept through to the page with Vary: Accept, and answers 406 with Vary but no search Link when unacceptable", async () => {
+		assert.deepEqual(
+			routing(
+				answer(
 					"/",
 					"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 				),
-				ROUTES,
 			),
-			null,
+			NEGOTIATED_PAGE,
 		);
 
-		const rejected = agentResponse(request("/", "application/json"), ROUTES);
-		assert.ok(rejected);
-		assert.equal(rejected.status, 406);
-		assert.match(rejected.headers.get("vary") ?? "", /Accept/iu);
-
-		const headRejected = agentResponse(
-			request("/blog/", "application/json", "HEAD"),
-			ROUTES,
+		const rejected = answer("/", "application/json");
+		assert.deepEqual(routing(rejected), {
+			...PASS_THROUGH,
+			status: 406,
+			next: false,
+			type: "text/plain; charset=utf-8",
+			vary: "Accept",
+		});
+		assert.equal(
+			await rejected.text(),
+			"Not Acceptable. This resource is available as text/html or text/markdown.",
 		);
-		assert.equal(headRejected?.status, 406);
-		assert.equal(await headRejected?.text(), "");
+
+		const headRejected = answer("/blog/", "application/json", "HEAD");
+		assert.equal(headRejected.status, 406);
+		assert.equal(await headRejected.text(), "");
 	});
 
-	it("serves 503 Maintenance Markdown without leaking page content when MAINTENANCE_MODE is enabled", async () => {
-		await withQuarantinedEnv({ MAINTENANCE_MODE: "true" }, async () => {
-			const res = agentResponse(request("/about/", "text/markdown"), ROUTES);
-			assert.ok(res);
-			assert.equal(res.status, 503);
-			const body = await res.text();
-			assert.match(body, /^# Maintenance/mu);
-			assert.doesNotMatch(body, /^# John Solly/mu);
+	it("answers every Markdown request with the 503 maintenance notice, never page content, while HTML still reaches the built maintenance page", async () => {
+		const maintenance = createMiddleware({
+			markdownRoutes: ROUTES,
+			vercelEnv: undefined,
+			maintenance: true,
 		});
+		const notice = {
+			...PASS_THROUGH,
+			status: 503,
+			next: false,
+			type: MARKDOWN_TYPE,
+			vary: "Accept",
+			link: SEARCH_LINK,
+		};
+		for (const [path, accept] of [
+			["/about/", "text/markdown"],
+			["/about.md", "text/html"],
+			["/blog/Real-Post/", "text/markdown"],
+			["/no-such-page", "text/markdown"],
+		] as const) {
+			const label = `${path} ${accept}`;
+			const res = maintenance(
+				new Request(`${ORIGIN}${path}`, { headers: { accept } }),
+			);
+			assert.deepEqual(routing(res), notice, label);
+			// biome-ignore lint/performance/noAwaitInLoops: checking sequential responses
+			const body = await res.text();
+			assert.match(body, /^# Maintenance/mu, label);
+			assert.doesNotMatch(body, /^# John Solly/mu, label);
+			assert.ok(body.endsWith(`\n\n${SEARCH_SECTION}`), label);
+		}
+		const head = maintenance(
+			new Request(`${ORIGIN}/about/`, {
+				method: "HEAD",
+				headers: { accept: "text/markdown" },
+			}),
+		);
+		assert.deepEqual(routing(head), notice);
+		assert.equal(await head.text(), "");
+		assert.deepEqual(
+			routing(
+				maintenance(
+					new Request(`${ORIGIN}/about/`, { headers: { accept: "text/html" } }),
+				),
+			),
+			NEGOTIATED_PAGE,
+		);
 	});
 
 	it("rewrites published blog and recipe routes to static .md siblings and preserves case-sensitive percent-decoding", () => {
-		for (const path of [
-			"/blog/",
-			"/blog/Real-Post/",
-			"/blog/Real-Post",
-			"/recipes/chicken-posole/",
-		]) {
-			const res = agentResponse(request(path, "text/markdown"), ROUTES);
-			assert.ok(res, path);
-			assert.equal(
-				res.headers.get("x-middleware-rewrite"),
-				`${ORIGIN}${markdownSiblingPath(path)}`,
+		for (const [path, sibling] of [
+			["/blog/", "/blog.md"],
+			["/blog/Real-Post/", "/blog/Real-Post.md"],
+			["/blog/Real-Post", "/blog/Real-Post.md"],
+			["/recipes/greek-turkey-patties/", "/recipes/greek-turkey-patties.md"],
+			["/blog/caf%C3%A9-au-lait/", "/blog/caf%C3%A9-au-lait.md"],
+			["/blog/c%2B%2B-tips/", "/blog/c%2B%2B-tips.md"],
+		] as const) {
+			assert.deepEqual(
+				routing(answer(path, "text/markdown")),
+				{
+					...PASS_THROUGH,
+					next: false,
+					rewrite: `${ORIGIN}${sibling}`,
+					type: MARKDOWN_TYPE,
+					vary: "Accept",
+					link: SEARCH_LINK,
+				},
+				path,
 			);
-			assert.match(res.headers.get("content-type") ?? "", /text\/markdown/u);
-			assert.match(res.headers.get("vary") ?? "", /Accept/iu);
-			assert.equal(
-				agentResponse(request(path, "application/json"), ROUTES)?.status,
-				406,
-			);
-			assert.equal(agentResponse(request(path, "text/html"), ROUTES), null);
-		}
-
-		for (const path of ["/blog/caf%C3%A9-au-lait/", "/blog/c%2B%2B-tips/"]) {
-			const res = agentResponse(request(path, "text/markdown"), ROUTES);
-			assert.ok(res, path);
-			assert.equal(
-				res.headers.get("x-middleware-rewrite"),
-				`${ORIGIN}${path.slice(0, -1)}.md`,
+			assert.equal(answer(path, "application/json").status, 406, path);
+			assert.deepEqual(
+				routing(answer(path, "text/html")),
+				NEGOTIATED_PAGE,
+				path,
 			);
 		}
 
-		const directMd = agentResponse(
-			request("/blog/Real-Post.md", "application/json"),
-			ROUTES,
+		assert.deepEqual(
+			routing(answer("/blog/Real-Post.md", "application/json")),
+			{
+				...PASS_THROUGH,
+				type: MARKDOWN_TYPE,
+				vary: "Accept",
+				link: SEARCH_LINK,
+			},
 		);
-		assert.ok(directMd);
-		assert.equal(directMd.headers.get("x-middleware-next"), "1");
-		assert.match(directMd.headers.get("content-type") ?? "", /text\/markdown/u);
-		assert.equal(directMd.headers.get("link"), SEARCH_LINK);
-
-		assert.equal(
-			agentResponse(
-				new Request(`${ORIGIN}/blog/Real-Post.md`, { method: "POST" }),
-				ROUTES,
+		assert.deepEqual(
+			routing(
+				middleware(
+					new Request(`${ORIGIN}/blog/Real-Post.md`, { method: "POST" }),
+				),
 			),
-			null,
+			PASS_THROUGH,
 		);
 	});
 
@@ -395,10 +477,9 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		];
 		const bodies = await Promise.all(
 			paths.map((path) => {
-				const res = agentResponse(request(path, "text/markdown"), ROUTES);
-				assert.ok(res, path);
+				const res = answer(path, "text/markdown");
 				assert.equal(res.status, 404, path);
-				assert.match(res.headers.get("content-type") ?? "", /text\/markdown/u);
+				assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE, path);
 				return res.text();
 			}),
 		);
@@ -410,25 +491,19 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		}
 	});
 
-	it("leaves API routes, /recipes/data/ files, asset namespaces, media, feeds, and site text files untouched", () => {
+	it("passes API routes, /recipes/data/ files, asset namespaces, media, feeds, and site text files through untouched", () => {
+		const untouched: (readonly [string, string])[] = [];
 		for (const path of [
 			"/api/recipe-browse",
 			"/api/recipe-browse/",
 			"/api/other.md",
 		]) {
 			for (const accept of ["application/json", "text/markdown"]) {
-				assert.equal(agentResponse(request(path, accept), ROUTES), null, path);
+				untouched.push([path, accept]);
 			}
 		}
 		for (const accept of ["text/markdown", "text/html", "application/json"]) {
-			assert.equal(
-				agentResponse(
-					request("/recipes/data/recipe-library.md", accept),
-					ROUTES,
-				),
-				null,
-				accept,
-			);
+			untouched.push(["/recipes/data/recipe-library.md", accept]);
 		}
 		for (const path of [
 			"/_astro/example.md",
@@ -439,11 +514,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 			"/recipes/media/chicken-posole-960.avif",
 			"/blog/media/clip.mp4",
 		]) {
-			assert.equal(
-				agentResponse(request(path, "application/json"), ROUTES),
-				null,
-				path,
-			);
+			untouched.push([path, "application/json"]);
 		}
 		for (const path of [
 			"/blog/rss.xml",
@@ -459,14 +530,84 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 				"application/atom+xml",
 				"text/markdown",
 			]) {
+				untouched.push([path, accept]);
+			}
+		}
+		for (const [path, accept] of untouched) {
+			assert.deepEqual(
+				routing(answer(path, accept)),
+				PASS_THROUGH,
+				`${path} ${accept}`,
+			);
+		}
+	});
+});
+
+describe("Retired pages and native recipe browse submissions", () => {
+	const [retiredRecipe] = retiredRecipes;
+	const [retiredCategory] = retiredCategories;
+
+	it("marks retired recipes and categories noindex in every representation and leaves active pages indexable", () => {
+		assert.ok(retiredRecipe && retiredCategory, "retired fixtures exist");
+		for (const path of [
+			`/recipes/${retiredRecipe.id}/`,
+			`/blog/category/${retiredCategory.slug}/`,
+		]) {
+			for (const [url, accept] of [
+				[path, "text/html"],
+				[path, "text/markdown"],
+				[`${path.slice(0, -1)}.md`, "*/*"],
+			] as const) {
+				for (const method of ["GET", "HEAD"]) {
+					assert.equal(
+						answer(url, accept, method).headers.get("x-robots-tag"),
+						"noindex",
+						`${method} ${url} ${accept}`,
+					);
+				}
+			}
+		}
+		for (const path of [
+			"/recipes/greek-turkey-patties/",
+			"/blog/category/Geodev/",
+		]) {
+			for (const accept of ["text/html", "text/markdown"]) {
 				assert.equal(
-					agentResponse(request(path, accept), ROUTES),
+					answer(path, accept).headers.get("x-robots-tag"),
 					null,
 					`${path} ${accept}`,
 				);
 			}
-			assert.equal(shouldNegotiate(path, "GET"), false, path);
 		}
+	});
+
+	it("rewrites an explicit collection search to the browse function, uncached, with Vary: Accept and the search Link", () => {
+		const search = `/recipes/meals/?${new URLSearchParams({ browse: "1", q: "fish" })}`;
+		for (const method of ["GET", "HEAD"]) {
+			const res = middleware(
+				new Request(`${ORIGIN}${search}`, {
+					method,
+					headers: { accept: "text/html" },
+				}),
+			);
+			assert.deepEqual(
+				routing(res),
+				{
+					...PASS_THROUGH,
+					next: false,
+					rewrite: `${ORIGIN}/api/recipe-browse/?browse=1&q=fish&path=%2Frecipes%2Fmeals%2F`,
+					vary: "Accept",
+					link: SEARCH_LINK,
+				},
+				method,
+			);
+			assert.equal(res.headers.get("cache-control"), "no-store", method);
+		}
+		assert.equal(
+			answer(search, "text/markdown").headers.get("x-middleware-rewrite"),
+			`${ORIGIN}/recipes/meals.md`,
+			"Markdown negotiation runs before the browse rewrite",
+		);
 	});
 });
 
@@ -476,13 +617,7 @@ describe("Context7 Ask search discovery and public/llms.txt parity", () => {
 			["/about/", 200],
 			["/no-such-page", 404],
 		] as const) {
-			const res = agentResponse(
-				new Request(`${ORIGIN}${path}`, {
-					headers: { accept: "text/markdown" },
-				}),
-				ROUTES,
-			);
-			assert.ok(res);
+			const res = answer(path, "text/markdown");
 			assert.equal(res.status, status);
 			assert.equal(res.headers.get("link"), SEARCH_LINK);
 			// biome-ignore lint/performance/noAwaitInLoops: checking two sequential responses
@@ -499,17 +634,14 @@ describe("Context7 Ask search discovery and public/llms.txt parity", () => {
 		}
 
 		for (const method of ["GET", "HEAD"]) {
-			const res = agentResponse(
-				new Request(`${ORIGIN}/recipes/chicken-posole/`, {
-					method,
-					headers: { accept: "text/markdown" },
-				}),
-				ROUTES,
+			const res = answer(
+				"/recipes/greek-turkey-patties/",
+				"text/markdown",
+				method,
 			);
-			assert.ok(res);
 			assert.equal(
 				res.headers.get("x-middleware-rewrite"),
-				`${ORIGIN}/recipes/chicken-posole.md`,
+				`${ORIGIN}/recipes/greek-turkey-patties.md`,
 				method,
 			);
 			assert.equal(res.headers.get("link"), SEARCH_LINK, method);
@@ -544,12 +676,25 @@ describe("Context7 Ask search discovery and public/llms.txt parity", () => {
 });
 
 describe("Content-Security-Policy configuration for production and Preview", () => {
+	// The vercel.ts header policy with the Vercel Toolbar hosts the Preview
+	// deployment needs, as the toolbar documentation lists them.
+	const PREVIEW_HEADER_POLICY = [
+		"img-src 'self' data: https://vercel.live https://vercel.com blob:",
+		"style-src 'self' 'unsafe-inline' https://vercel.live",
+		"font-src 'self' https://vercel.live https://assets.vercel.com",
+		"base-uri 'self'",
+		"form-action 'self'",
+		"object-src 'none'",
+		"frame-ancestors 'self'",
+		"upgrade-insecure-requests",
+	].join("; ");
+
 	it("keeps the strict same-origin meta policy outside Vercel Preview builds", () => {
 		const expectedProduction = {
 			directives: ["default-src 'self'"],
 			styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
 		};
-		for (const env of [undefined, "", "production", "development", "Preview"]) {
+		for (const env of [undefined, "production", "development"] as const) {
 			assert.deepEqual(astroCsp(env), expectedProduction, `VERCEL_ENV=${env}`);
 		}
 	});
@@ -616,27 +761,50 @@ describe("Content-Security-Policy configuration for production and Preview", () 
 		}
 	});
 
-	it("widens only toolbar header directives on Preview deployments and enforces a single vercel.ts CSP rule", () => {
-		for (const env of [undefined, "", "production", "development", "Preview"]) {
-			assert.deepEqual(previewResponseHeaders(env, vercelConfig), {}, `${env}`);
+	it("sends the toolbar-widened header policy on Preview page and browse responses, and no policy of its own anywhere else", () => {
+		const preview = createMiddleware({
+			markdownRoutes: ROUTES,
+			vercelEnv: "preview",
+			maintenance: false,
+		});
+		const page = new Request(`${ORIGIN}/about/`, {
+			headers: { accept: "text/html" },
+		});
+		const browse = new Request(`${ORIGIN}/recipes/?browse=1`);
+		for (const request of [page, browse]) {
+			assert.equal(
+				preview(request).headers.get("content-security-policy"),
+				PREVIEW_HEADER_POLICY,
+				request.url,
+			);
 		}
-
 		assert.equal(
-			previewResponseHeaders("preview", vercelConfig)[
-				"Content-Security-Policy"
-			],
-			[
-				"img-src 'self' data: https://vercel.live https://vercel.com blob:",
-				"style-src 'self' 'unsafe-inline' https://vercel.live",
-				"font-src 'self' https://vercel.live https://assets.vercel.com",
-				"base-uri 'self'",
-				"form-action 'self'",
-				"object-src 'none'",
-				"frame-ancestors 'self'",
-				"upgrade-insecure-requests",
-			].join("; "),
+			preview(
+				new Request(`${ORIGIN}/about/`, {
+					headers: { accept: "text/markdown" },
+				}),
+			).headers.get("content-security-policy"),
+			null,
+			"Markdown answers carry no page policy",
 		);
 
+		for (const vercelEnv of [undefined, "production", "development"] as const) {
+			const deployed = createMiddleware({
+				markdownRoutes: ROUTES,
+				vercelEnv,
+				maintenance: false,
+			});
+			for (const request of [page, browse]) {
+				assert.equal(
+					deployed(request).headers.get("content-security-policy"),
+					null,
+					`${vercelEnv} ${request.url}`,
+				);
+			}
+		}
+	});
+
+	it("reads exactly one vercel.ts CSP rule, on every route", () => {
 		const rule = (source: string) => ({
 			source,
 			headers: [{ key: "Content-Security-Policy", value: "img-src 'self'" }],
@@ -653,6 +821,24 @@ describe("Content-Security-Policy configuration for production and Preview", () 
 			assert.throws(() => siteHeaderPolicy({ headers }), /exactly one/u);
 		}
 		assert.throws(() => siteHeaderPolicy({}), /exactly one/u);
+	});
+
+	it("parses a policy into case-insensitive directives and rejects a repeated directive browsers would ignore", () => {
+		assert.deepEqual(
+			[
+				...parseDirectives(
+					" IMG-SRC 'self'  data: ;; upgrade-insecure-requests; ",
+				),
+			],
+			[
+				["img-src", ["'self'", "data:"]],
+				["upgrade-insecure-requests", []],
+			],
+		);
+		assert.throws(
+			() => parseDirectives("img-src 'self'; Img-Src data:"),
+			/img-src appears twice/u,
+		);
 	});
 });
 

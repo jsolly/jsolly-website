@@ -1,20 +1,6 @@
-import { next, rewrite } from "@vercel/edge";
-// biome-ignore lint/correctness/useJsonImportAttributes: Vercel's middleware bundler rejects import attributes (tests/unit/middleware-bundle.test.mjs).
-import retiredRecipes from "./src/components/recipes/retired-recipes.json";
-import { SITE_SEARCH_LINK } from "./src/content/constants.js";
-// Written by astro build (routeManifest in astro.config.ts); gitignored, typed by the tracked .d.ts.
-import { markdownRoutes as builtMarkdownRoutes } from "./src/generated/route-manifest.js";
-import {
-	appendVaryAccept,
-	normalizePagePath,
-	shouldNegotiate,
-} from "./src/lib/accept-negotiate.js";
-import { agentResponse } from "./src/lib/agent-response.js";
-// biome-ignore lint/correctness/useJsonImportAttributes: Vercel's middleware bundler rejects import attributes (tests/unit/middleware-bundle.test.mjs).
-import retiredCategories from "./src/lib/blog/retired-categories.json";
-import { previewResponseHeaders } from "./src/lib/csp-policy.js";
-import { recipeBrowseDestination } from "./src/lib/recipe-browse-route.mjs";
-import { config as vercelConfig } from "./vercel.js";
+import { markdownRoutes } from "./src/generated/route-manifest.js";
+import { parseMaintenanceMode, parseVercelEnv } from "./src/lib/build-env.js";
+import { createMiddleware } from "./src/lib/edge-middleware.js";
 
 // Vercel statically extracts these literals before bundling. Keep both patterns
 // aligned with shouldNegotiate: extensionless misses still need Markdown 404s,
@@ -26,44 +12,12 @@ export const config = {
 	],
 };
 
-const markdownRoutes = new Map(builtMarkdownRoutes);
-// Preview deployments widen the header CSP for the Vercel Toolbar; empty in production.
-const previewHeaders = previewResponseHeaders(
-	process.env.VERCEL_ENV,
-	vercelConfig,
-);
-const retiredPaths = new Set([
-	...retiredRecipes.map(({ id }) => `/recipes/${id}`),
-	...retiredCategories.map(({ slug }) => `/blog/category/${slug}`),
-]);
-
-/** Same URL serves HTML or Markdown based on Accept, with Vary keeping CDN variants apart. */
-export default function middleware(request: Request) {
-	const url = new URL(request.url);
-	const retired = retiredPaths.has(normalizePagePath(url.pathname));
-
-	const negotiated = agentResponse(request, markdownRoutes);
-	if (negotiated) {
-		if (retired) negotiated.headers.set("X-Robots-Tag", "noindex");
-		return negotiated;
-	}
-
-	const browse = recipeBrowseDestination(request);
-	if (browse)
-		return rewrite(browse, {
-			headers: {
-				"Cache-Control": "no-store",
-				Vary: "Accept",
-				Link: SITE_SEARCH_LINK,
-				...previewHeaders,
-			},
-		});
-
-	const response = next({ headers: previewHeaders });
-	if (retired) response.headers.set("X-Robots-Tag", "noindex");
-	if (shouldNegotiate(url.pathname, request.method)) {
-		appendVaryAccept(response.headers);
-		response.headers.append("Link", SITE_SEARCH_LINK);
-	}
-	return response;
-}
+// The Vercel boundary: the route manifest `astro build` writes (gitignored,
+// typed by the tracked .d.ts) and the deployment's switches, read by name so
+// the Edge bundler exposes them. An unknown value fails every request loudly,
+// as it fails the build.
+export default createMiddleware({
+	markdownRoutes: new Map(markdownRoutes),
+	vercelEnv: parseVercelEnv(process.env.VERCEL_ENV),
+	maintenance: parseMaintenanceMode(process.env.MAINTENANCE_MODE),
+});

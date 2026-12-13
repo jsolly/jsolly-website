@@ -1,7 +1,7 @@
 import type { Env } from "./ports.js";
 
 /** Vercel's deployment target. */
-type VercelEnv = "production" | "preview" | "development";
+export type VercelEnv = "production" | "preview" | "development";
 
 /** The build-time switches the deployment environment sets, parsed. */
 export interface BuildEnv {
@@ -39,7 +39,12 @@ export function readBuildEnv(
 	};
 }
 
-function parseMaintenanceMode(value: string | undefined): boolean {
+/**
+ * `MAINTENANCE_MODE`, which the build and the edge middleware both read: only
+ * `"true"` takes the site offline, and any spelling but `"true"` or `"false"`
+ * throws.
+ */
+export function parseMaintenanceMode(value: string | undefined): boolean {
 	switch (value) {
 		case undefined:
 		case "false":
@@ -53,7 +58,10 @@ function parseMaintenanceMode(value: string | undefined): boolean {
 	}
 }
 
-function parseVercelEnv(value: string | undefined): VercelEnv | undefined {
+/** `VERCEL_ENV`, which the build and the edge middleware both read; an unknown target throws. */
+export function parseVercelEnv(
+	value: string | undefined,
+): VercelEnv | undefined {
 	switch (value) {
 		case undefined:
 		case "production":

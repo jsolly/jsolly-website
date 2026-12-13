@@ -30,7 +30,6 @@ export type QuarantinedEnvVar = (typeof QUARANTINED_ENV_KEYS)[number];
 /**
  * QUARANTINE(phase-2): Mutates `process.env` because production modules read
  * global `process.env` directly:
- * - `src/lib/agent-response.ts:28` (`MAINTENANCE_MODE`)
  * - `api/recipe-browse.mjs:77` (`MAINTENANCE_MODE`)
  */
 export async function withQuarantinedEnv<T>(
@@ -475,8 +474,6 @@ if (args[1] === "put-log-events")
  *   ServiceWorker.prototype.postMessage proxying and #meal-results data-match-count
  * - api/recipe-browse.mjs: unseeded randomBytes(8) shuffle, process-global libraries
  *   Map cache, process.env.MAINTENANCE_MODE read, and process.cwd() defaults
- * - middleware.ts: eager module-load import of gitignored route-manifest.js and
- *   process.env.VERCEL_ENV read blocking direct createMiddleware() unit testing
  * - monitoring/production-smoke.mjs: hardcoded artifactsDir + built-site smoke
  *   omitting serviceWorker/verifyRecipeWorker second context
  * - src/components/recipes/tools/order-ingredients.mjs: top-level readFile/writeFile

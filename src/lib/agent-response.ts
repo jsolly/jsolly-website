@@ -14,38 +14,36 @@ import {
 	TRAILING_SLASHES_RE,
 } from "./accept-negotiate.js";
 
-/**
- * Markdown / 406 response, or null to fall through to HTML or the static file.
- * `markdownRoutes` lists generated static siblings; bodies never enter the edge bundle.
- */
+/** What the deployment decides about every Markdown answer. */
+export interface AgentResponseOptions {
+	/**
+	 * Published page key to its generated static `.md` sibling. Only the
+	 * route/file pairs enter the edge bundle, never the bodies.
+	 */
+	readonly markdownRoutes: ReadonlyMap<string, string>;
+	/** `MAINTENANCE_MODE`: every Markdown answer is the 503 maintenance notice. */
+	readonly maintenance: boolean;
+}
+
+/** Markdown / 406 response, or null to fall through to HTML or the static file. */
 export function agentResponse(
 	request: Request,
-	markdownRoutes: ReadonlyMap<string, string>,
+	{ markdownRoutes, maintenance }: AgentResponseOptions,
 ): Response | null {
-	if (!["GET", "HEAD"].includes(request.method.toUpperCase())) return null;
 	const url = new URL(request.url);
 	if (!shouldNegotiate(url.pathname, request.method)) return null;
-	const maintenance = process.env.MAINTENANCE_MODE === "true";
 
 	const pathNoSlash = url.pathname.replace(TRAILING_SLASHES_RE, "") || "/";
-	if (pathNoSlash.toLowerCase().endsWith(".md")) {
-		if (maintenance) {
-			return markdownBody(request, maintenanceMarkdown(url.origin), 503);
-		}
-		return markdownResponse(request, url, markdownRoutes);
+	const explicitMarkdown = pathNoSlash.toLowerCase().endsWith(".md");
+	if (!explicitMarkdown) {
+		const chosen = preferredType(request.headers.get("accept"));
+		if (chosen === null) return notAcceptable(request);
+		if (chosen === "text/html") return null;
 	}
-
-	const chosen = preferredType(request.headers.get("accept"));
-	if (chosen === null) {
-		return notAcceptable(request);
+	if (maintenance) {
+		return markdownBody(request, maintenanceMarkdown(url.origin), 503);
 	}
-	if (chosen === "text/markdown") {
-		if (maintenance) {
-			return markdownBody(request, maintenanceMarkdown(url.origin), 503);
-		}
-		return markdownResponse(request, url, markdownRoutes);
-	}
-	return null;
+	return markdownResponse(request, url, markdownRoutes);
 }
 
 function markdownResponse(
