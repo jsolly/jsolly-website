@@ -1,25 +1,27 @@
 ---
 import { deploymentAssetPin } from "../../../build/vercel-static-assets.mjs";
 import { buildReleaseSha } from "../../lib/build-release.js";
+import { parseReleaseId } from "../../lib/release-id.js";
 import noScriptStyles from "../../styles/recipes/recipes-no-script.css?url";
 import RecipeCard from "./RecipeCard.svelte";
 import RecipeLibrary from "./RecipeLibrary.svelte";
-import { parseBrowseParams } from "./recipe-browse.mjs";
+import { parseBrowseParams } from "./recipe-browse.js";
 import { writeBrowseFragments } from "./recipe-browse-fragments.server.mjs";
-import { browseLibraryPath } from "./recipe-browse-library.mjs";
+import { browseLibraryPath } from "./recipe-browse-library.js";
 import { loadRecipeLibrary } from "./recipe-data.server.js";
-import { createBrowsePage } from "./recipe-summary.mjs";
+import { createBrowsePage } from "./recipe-summary.js";
 
 interface Props { collection?: "meal" | "smoothie"; saved?: boolean; }
 const { collection = "meal", saved = false } = Astro.props;
-const release = buildReleaseSha();
+const release = parseReleaseId(buildReleaseSha());
 const { recipes } = loadRecipeLibrary();
 const state = parseBrowseParams(new URLSearchParams(), recipes);
 const deployment = deploymentAssetPin(process.env);
 const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchParams({ dpl: deployment })}` : "");
-const initial = { ...createBrowsePage(saved ? [] : recipes, collection, state, release), summaryURL };
+const firstPage = createBrowsePage(saved ? [] : recipes, collection, state, release);
 // Saved pages still offer collection-wide control labels before their local records load.
-if (saved) initial.filterChoices = createBrowsePage(recipes, collection, state, release).filterChoices;
+const filterChoices = saved ? createBrowsePage(recipes, collection, state, release).filterChoices : firstPage.filterChoices;
+const initial = { ...firstPage, filterChoices, summaryURL };
 const recipeIndex = recipes.map(({id,type,familyOptions}) => ({ id, type, familyOptions: familyOptions.map(({id: sideId}: {id: string}) => ({id: sideId})) }));
 if (import.meta.env.PROD && process.env.MAINTENANCE_MODE !== "true" && !saved) await writeBrowseFragments(RecipeCard, recipes, collection, release);
 ---

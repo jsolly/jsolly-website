@@ -2,7 +2,7 @@ import { KETO_NET_CARBS_MAX } from "./constants.ts";
 import type { NutritionSubject } from "./nutrition.ts";
 import { RecipeLibraryError } from "./recipe-library-error.ts";
 import { displayNutrition } from "./recipe-logic.ts";
-import { retiredRecipePath } from "./recipe-url.mjs";
+import { retiredRecipePath } from "./recipe-url.ts";
 import type { RecipeNutrition, RecipeType } from "./types.ts";
 
 const isObject = (value: unknown): value is object =>

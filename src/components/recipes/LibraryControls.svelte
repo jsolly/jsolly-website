@@ -15,7 +15,7 @@
 	} from "./constants.js";
 	import FilterMultiSelect from "./FilterMultiSelect.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
-	import { choiceUnavailable } from "./recipe-settings.mjs";
+	import { choiceUnavailable } from "./recipe-settings.js";
 
 	// The recipe library's controls: the collection links, servings, the
 	// appliances on hand, the filters (protein and carb or ingredient choices,

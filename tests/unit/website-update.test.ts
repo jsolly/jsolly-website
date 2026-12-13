@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import type { KeyValueStore } from "../../src/lib/ports.ts";
+import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import {
 	openWatch,
 	reduceWatch,
@@ -13,12 +14,10 @@ import {
 	browserPageLifecycle,
 	confirmUpdateReload,
 	errorDetails,
-	isReleaseId,
 	type PageLifecycle,
 	type PageSignal,
 	parseRelease,
 	type ReleaseFetch,
-	type ReleaseId,
 	ReleaseMetadataError,
 	type ReleaseResponse,
 	readRelease,

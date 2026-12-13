@@ -5,7 +5,6 @@ import {
 	type dietaryLabels,
 	FLUID_OUNCE_ML,
 	KETO_NET_CARBS_MAX,
-	SERVING_CHOICES,
 } from "./constants.ts";
 import {
 	ingredientGrams,
@@ -19,13 +18,11 @@ import {
 	type ScalableIngredient,
 	type ServingNutrition,
 } from "./nutrition.ts";
-import { UNIT_LABELS, validateSettings } from "./recipe-settings.mjs";
+import { validateSettings } from "./recipe-settings.ts";
 import type {
 	CanonicalIngredient,
 	MacroProfile,
-	RecipeSettings,
 	RecipeType,
-	SettingsInput,
 	UnitPreference,
 } from "./types.ts";
 
@@ -45,8 +42,6 @@ export interface SideSubject extends NutritionSubject {
 
 const finite = (value: number | null | undefined): value is number =>
 	typeof value === "number" && Number.isFinite(value);
-const isUnitPreference = (value: string): value is UnitPreference =>
-	Object.hasOwn(UNIT_LABELS, value);
 
 // Kitchen fractions, each with the glyph formatQuantity shows for it.
 const FRACTION_GLYPHS: readonly (readonly [number, string])[] = [
@@ -64,19 +59,6 @@ const FRACTION_GLYPHS: readonly (readonly [number, string])[] = [
 	[7 / 8, "⅞"],
 	[1, ""],
 ];
-
-/**
- * Normalize reader settings. recipe-settings.mjs validates them as untyped
- * JavaScript; this narrows its result to the domain's serving and unit types.
- */
-export function cookingSettings(input: SettingsInput = {}): RecipeSettings {
-	const { servings, familyDiners, units } = validateSettings(input);
-	const choice = SERVING_CHOICES.find((candidate) => candidate === servings);
-	if (choice === undefined || !isUnitPreference(units)) {
-		throw new Error(`Unsupported recipe settings: ${servings}, ${units}`);
-	}
-	return { servings: choice, familyDiners, units };
-}
 
 /** Use familiar fractions for kitchen measures; retain two decimals otherwise. */
 export function formatQuantity(value: number): string {
@@ -104,7 +86,7 @@ export function ingredientAmount(
 	servings: number,
 ): number {
 	const { amount, scale } = ingredient;
-	const validServings = cookingSettings({ servings }).servings;
+	const validServings = validateSettings({ servings }).servings;
 	if (scale === "fixed") return amount;
 	if (scale === "whole-batch") {
 		return amount * Math.ceil(validServings / BASE_SERVINGS);
@@ -147,7 +129,7 @@ export function servingNutrition(
 ): ServingNutrition {
 	return macroNutrition(
 		recipe,
-		cookingSettings({ servings }).servings,
+		validateSettings({ servings }).servings,
 		ingredientAmount,
 	);
 }
@@ -223,14 +205,15 @@ export function nutritionPortionLabel(
 ): string {
 	return recipe.type === "smoothie"
 		? "per estimated 8 fl oz (237 mL) glass"
-		: `per serving (1/${cookingSettings({ servings }).servings} of prepared batch)`;
+		: `per serving (1/${validateSettings({ servings }).servings} of prepared batch)`;
 }
 export function smoothieYieldNote(
 	recipe: NutritionSubject,
 	servings: number = BASE_SERVINGS,
 ): string {
 	const glasses =
-		(smoothieGlassesPerBatch(recipe) * cookingSettings({ servings }).servings) /
+		(smoothieGlassesPerBatch(recipe) *
+			validateSettings({ servings }).servings) /
 		BASE_SERVINGS;
 	return `This batch makes about ${glasses.toFixed(1)} eight-fluid-ounce glasses. Yield is estimated; added liquid and blending affect actual volume.`;
 }
@@ -247,7 +230,7 @@ export function sideNutrition(
 }
 
 export function capacityNote(servings: number) {
-	const count = cookingSettings({ servings }).servings;
+	const count = validateSettings({ servings }).servings;
 	if (count > BASE_SERVINGS) {
 		return "More than four servings may need extra pan or basket batches. Keep the stated food thickness and thermometer endpoint; total time can increase.";
 	}

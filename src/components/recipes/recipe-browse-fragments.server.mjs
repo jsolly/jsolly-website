@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { render } from "svelte/server";
 import { SERVING_CHOICES } from "./constants.ts";
-import { recipeCardSummary } from "./recipe-summary.mjs";
+import { recipeCardSummary } from "./recipe-summary.ts";
 
 const writes = new Map();
 /** RecipeExperience calls this during the Astro build; fragments never enter dist. */

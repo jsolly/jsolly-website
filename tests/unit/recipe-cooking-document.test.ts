@@ -43,7 +43,7 @@ import {
 	totalTimeLabel,
 } from "../../src/components/recipes/recipe-logic.ts";
 import { parseWeightRegistry } from "../../src/components/recipes/recipe-schema.server.ts";
-import { formatNutrition } from "../../src/components/recipes/recipe-settings.mjs";
+import { formatNutrition } from "../../src/components/recipes/recipe-settings.ts";
 import { recipeStructuredData } from "../../src/components/recipes/recipe-structured-data.ts";
 import {
 	type FlowSubject,

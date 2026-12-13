@@ -12,7 +12,6 @@ import {
 } from "./nutrition.ts";
 import {
 	capacityNote,
-	cookingSettings,
 	dietaryClass,
 	displayNutrition,
 	formatIngredient,
@@ -27,7 +26,11 @@ import {
 	smoothieYieldNote,
 	totalTimeLabel,
 } from "./recipe-logic.ts";
-import { formatNutrition, UNIT_LABELS } from "./recipe-settings.mjs";
+import {
+	formatNutrition,
+	UNIT_LABELS,
+	validateSettings,
+} from "./recipe-settings.ts";
 import { type FlowCell, flowGrid, gridHtml } from "./trn-logic.ts";
 import type {
 	NutritionEstimate,
@@ -200,7 +203,7 @@ export function recipeDocument(
 	settings: SettingsInput = {},
 ): RecipeDocument {
 	const smoothie = recipe.type === "smoothie";
-	const valid = cookingSettings(settings);
+	const valid = validateSettings(settings);
 	const { servings, units } = valid;
 	const option =
 		valid.familyDiners > 0
@@ -461,7 +464,7 @@ export function recipeBundle(
 	return {
 		schemaVersion: 2,
 		baseServings: BASE_SERVINGS,
-		settings: cookingSettings(settings),
+		settings: validateSettings(settings),
 		disclaimer: recipeDisclaimer,
 		recipes: recipes.map((recipe) => recipeDocument(recipe, settings)),
 	};

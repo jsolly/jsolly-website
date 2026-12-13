@@ -4,21 +4,21 @@
 	import { flushSync, onMount, tick, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
 	import { reportError } from "../../lib/report-error.mjs";
-	import { activeFilters, withoutFilter, withoutFilters } from "./active-filters.mjs";
+	import { activeFilters, withoutFilter, withoutFilters } from "./active-filters.js";
 	import { BASE_SERVINGS, DEFAULT_FILTERS, defaultAppliances, RECIPE_BATCH_SIZE, STORAGE_KEY } from "./constants.js";
 	import LibraryControls from "./LibraryControls.svelte";
 	import NativeRecipeControls from "./NativeRecipeControls.svelte";
 	import RecipeCard from "./RecipeCard.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
 	import { withRecipeBrowse } from "./recipe-browse-coordination.mjs";
-	import { loadBrowseLibrary } from "./recipe-browse-library.mjs";
+	import { loadBrowseLibrary } from "./recipe-browse-library.js";
 	import { madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.mjs";
 	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.mjs";
 	import { orderRecipeIds } from "./recipe-order.js";
 	import { loadRecipePack } from "./recipe-pack.mjs";
 	import { createRecipePrintSession } from "./recipe-print-session.mjs";
-	import { parseSavedSettings, validateSettings } from "./recipe-settings.mjs";
-	import { collectionHref, readRecipeURL, recipeBrowseHref, recipeHref, retiredRecipePath } from "./recipe-url.mjs";
+	import { parseCount, parseSavedSettings, validateSettings } from "./recipe-settings.js";
+	import { collectionHref, readRecipeURL, recipeBrowseHref, recipeHref, retiredRecipePath } from "./recipe-url.js";
 
 	
 	
@@ -95,10 +95,10 @@
 			try {
 				const next = await withRecipeBrowse(signal, async () => {
 					const library = await loadBrowseLibrary(initial.release, { url: initial.summaryURL });
-					const { createBrowseLibraryPage } = await import("./recipe-summary.mjs");
+					const { createBrowseLibraryPage } = await import("./recipe-summary.js");
 					let nextState = { ...state, seed: shuffle ? crypto.randomUUID() : seed, page: 1 };
 					if (state.query.trim()) {
-						const { browseLibraryState, browseSearchPath, loadBrowseSearch } = await import("./recipe-browse-search.mjs");
+						const { browseLibraryState, browseSearchPath, loadBrowseSearch } = await import("./recipe-browse-search.js");
 						const search = await loadBrowseSearch(initial.release, { url: browseSearchPath(initial.release) + new URL(initial.summaryURL, location.origin).search });
 						nextState = browseLibraryState(search, nextState);
 					}
@@ -132,7 +132,7 @@
 			unsupportedSavedRecords = records.filter((record) => record.schemaVersion !== 1);
 			savedRecords = records.filter((record) => record.schemaVersion === 1);
 			if (!savedRecords.length) { summaries = []; result = { ...initial, cards: [], total: 0, nextPage: null }; failure = ""; return; }
-			const { createBrowseLibraryPage } = await import("./recipe-summary.mjs");
+			const { createBrowseLibraryPage } = await import("./recipe-summary.js");
 			if (own !== savedGeneration || stopped) return;
 			const recipes = savedRecords.map((record) => record.recipe);
 			const next = createBrowseLibraryPage(recipes, collection, state, initial.release);
@@ -243,7 +243,7 @@
 		await tick();
 		listHeading?.focus();
 	}
-	function setServings(value) { ({ servings, familyDiners } = validateSettings({ servings: Number(value), familyDiners })); }
+	function setServings(value) { ({ servings, familyDiners } = validateSettings({ servings: parseCount(value), familyDiners })); }
 	async function saveOpened(recipe) {
 		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
 		try {

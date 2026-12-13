@@ -524,7 +524,7 @@ The library's **Filters** section holds the protein and carb choices (ingredient
 on smoothies) above the nutrition checks; appliances on hand sit above it as the
 reader's kitchen, not a filter. Because filters persist, the interactive library
 shows each active filter and the search as a removable chip under the results
-heading (`active-filters.mjs`), with **Clear all**, which removes every shown
+heading (`active-filters.ts`), with **Clear all**, which removes every shown
 chip. Chips count only filters the browse applies, so meal choices kept while
 viewing smoothies stay saved, and appliances are never cleared. Removing a
 chip moves keyboard focus to the chip now in its place (the new last chip when

@@ -11,8 +11,8 @@
 	import { madeDateFor, madeDateLabel, readMadeRecipes, todayMadeDate, watchMadeRecipes, writeMadeRecipe } from "./recipe-made.mjs";
 	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.mjs";
 	import { createRecipePrintSession } from "./recipe-print-session.mjs";
-	import { validateSettings } from "./recipe-settings.mjs";
-	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.mjs";
+	import { parseCount, validateSettings } from "./recipe-settings.js";
+	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.js";
 	import ShareRecipe from "./ShareRecipe.svelte";
 	import { readRecipePreferences, writeRecipePreferences } from "./unit-preference.mjs";
 
@@ -58,7 +58,7 @@
 	}
 
 	function setServings(value) {
-		settings = { ...settings, ...validateSettings({ ...settings, servings: Number(value) }) };
+		settings = { ...settings, ...validateSettings({ ...settings, servings: parseCount(value) }) };
 		replacePageURL();
 		persistPreferences();
 	}

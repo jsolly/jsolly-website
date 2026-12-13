@@ -2,6 +2,8 @@
 // connected-update watch to the pure state in site-update-state.ts and renders
 // it. Recipe pages controlled by the offline worker hide this notice; the
 // recipe app announces its own updates.
+
+import { isReleaseId, type ReleaseId } from "./release-id.js";
 import {
 	beginApply,
 	decideApply,
@@ -17,8 +19,6 @@ import {
 import {
 	confirmUpdateReload,
 	errorDetails,
-	isReleaseId,
-	type ReleaseId,
 	readRelease,
 	reloadForUpdate,
 	staleUpdateAttempt,

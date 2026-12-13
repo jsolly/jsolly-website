@@ -6,11 +6,11 @@ import {
 	ingredientMeasure,
 } from "./ingredient-units.ts";
 import {
-	cookingSettings,
 	formatQuantity,
 	ingredientAmount,
 	purchaseNote,
 } from "./recipe-logic.ts";
+import { validateSettings } from "./recipe-settings.ts";
 import type {
 	FamilyOption,
 	FlowLeaf,
@@ -211,7 +211,7 @@ export function flowGrid(
 	settings: SettingsInput = {},
 ): FlowGrid {
 	validateFlow(recipe);
-	const { servings, units, familyDiners } = cookingSettings(settings);
+	const { servings, units, familyDiners } = validateSettings(settings);
 	const text = (value: string) =>
 		cookingText(recipe, value, { servings, units });
 

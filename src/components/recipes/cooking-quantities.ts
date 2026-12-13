@@ -1,11 +1,8 @@
 import { cookText } from "./display-units.ts";
 import { ingredientMeasure, type Measurable } from "./ingredient-units.ts";
 import type { ScalableIngredient } from "./nutrition.ts";
-import {
-	cookingSettings,
-	formatQuantity,
-	ingredientAmount,
-} from "./recipe-logic.ts";
+import { formatQuantity, ingredientAmount } from "./recipe-logic.ts";
+import { validateSettings } from "./recipe-settings.ts";
 import type { MeasureUnit, SettingsInput } from "./types.ts";
 
 /** What instruction quantities read: the recipe's measured ingredients. */
@@ -46,7 +43,7 @@ export function cookingText(
 	value: string,
 	settings: SettingsInput = {},
 ): string {
-	const { servings, units } = cookingSettings(settings);
+	const { servings, units } = validateSettings(settings);
 	const portionText = value.replace(
 		PORTION,
 		(_token, key: string, unitName: string, amountText: string) => {

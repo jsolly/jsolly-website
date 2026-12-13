@@ -1,6 +1,6 @@
 // Recipe library constants shared by the recipe modules, their tests and
 // src/components/recipes/tools.
-import type { RecipeFilters } from "./types.ts";
+import type { RecipeFilters, RecipeType } from "./types.ts";
 
 /** Recipe ingredient amounts and timings are written for this many adults. */
 export const BASE_SERVINGS = 4;
@@ -68,6 +68,11 @@ export const applianceNeeds = { "Two air fryers": 2 } as const;
 
 /** The recipe library's landing page; the recipe app's id, start URL and scope. */
 export const RECIPES_PATH = "/recipes/";
+/** Each collection's library page. */
+export const COLLECTION_PATHS = {
+	meal: "/recipes/meals/",
+	smoothie: "/recipes/smoothies/",
+} as const satisfies Readonly<Record<RecipeType, string>>;
 /** The recipe app's service worker, which build/recipes/pwa-build.mjs writes. */
 export const PWA_WORKER_PATH = "/recipes/service-worker.js";
 /** The recipe app's manifest and icons. */

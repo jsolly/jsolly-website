@@ -1,7 +1,7 @@
 // The site update notice as plain state: what the tab loaded, which newer
 // release it detected, and what the visitor chose. Pure; the controller in
 // site-update-notice.ts applies `noticeView` to the DOM.
-import type { ReleaseId } from "./website-update.js";
+import type { ReleaseId } from "./release-id.js";
 
 /** Why the notice shows a message other than the plain announcement. */
 type NoticeProblem = "stale-shell" | "target-changed" | "check-failed";

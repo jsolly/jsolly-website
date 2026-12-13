@@ -9,7 +9,7 @@
 	import { dailyNutrition } from "./nutrition.js";
 	import RecipeFlow from "./RecipeFlow.svelte";
 	import { displayNutrition, formatQuantity, ingredientAmount, nutritionHeading, nutritionPortionLabel, selectedSide, sideNutrition, totalTimeLabel } from "./recipe-logic.js";
-import { formatNutrition } from "./recipe-settings.mjs";
+import { formatNutrition } from "./recipe-settings.js";
 
 	// A recipe's appliances, facts, photo, family side, cooking flow and
 	// nutrition, shared by the recipe page and printed card packets.

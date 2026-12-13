@@ -4,8 +4,8 @@
 	import ApplianceIcon from "./ApplianceIcon.svelte";
 	import NutritionPills from "./NutritionPills.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
-	import { formatNutrition } from "./recipe-settings.mjs";
-	import { recipeHref } from "./recipe-url.mjs";
+	import { formatNutrition } from "./recipe-settings.js";
+	import { recipeHref } from "./recipe-url.js";
 
 	// One recipe's card in the library grid: its group, photo, title, active
 	// time, net carbs per serving and appliances. `href` is the

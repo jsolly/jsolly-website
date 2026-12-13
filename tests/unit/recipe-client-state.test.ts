@@ -28,18 +28,22 @@ import {
 	recipeFromPack,
 } from "../../src/components/recipes/recipe-pack.mjs";
 import { createRecipePrintSession } from "../../src/components/recipes/recipe-print-session.mjs";
-import { unitPreference } from "../../src/components/recipes/recipe-settings.mjs";
+import { unitPreference } from "../../src/components/recipes/recipe-settings.ts";
 import {
 	collectionHref,
 	readRecipeURL,
 	recipeBrowseHref,
 	recipeHref,
 	recipePageURL,
-} from "../../src/components/recipes/recipe-url.mjs";
+} from "../../src/components/recipes/recipe-url.ts";
 import {
 	needsSafariPrint,
 	safariPrintLinks,
 } from "../../src/components/recipes/safari-print.mjs";
+import type {
+	RecipeIndexEntry,
+	SettingsInput,
+} from "../../src/components/recipes/types.ts";
 import {
 	readRecipePreferences,
 	writeRecipePreferences,
@@ -54,18 +58,21 @@ const data = loadRecipeLibrary();
 const SITE = "https://www.jsolly.com";
 const PACK_ID = /packs\/(?<id>[^/]+)\.json$/u;
 
-const PATTIES = {
+const PATTIES: RecipeIndexEntry = {
 	id: "greek-turkey-patties",
+	type: "meal",
 	familyOptions: [{ id: "pita_one" }, { id: "bun_one" }],
 };
-const FRITTATA = {
+const FRITTATA: RecipeIndexEntry = {
 	id: "spinach-feta-and-hemp-frittata",
+	type: "meal",
 	familyOptions: [],
 };
 const SAMPLE_RECIPES = [PATTIES, FRITTATA];
 
-const SIDE_RECIPE = {
+const SIDE_RECIPE: RecipeIndexEntry = {
 	id: "bowl",
+	type: "meal",
 	familyOptions: [{ id: "rice" }, { id: "pita" }],
 };
 
@@ -133,14 +140,6 @@ function createSingleValueStorage(initial: string): {
 			},
 		},
 	};
-}
-
-function readRecipeUrlWithDefaults(
-	url: URL,
-	recipesList: unknown[],
-	defaults: Record<string, unknown>,
-): ReturnType<typeof readRecipeURL> {
-	return Reflect.apply(readRecipeURL, undefined, [url, recipesList, defaults]);
 }
 
 function loadPacksWithOptions<T>(
@@ -330,7 +329,7 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 		}
 
 		const path = `/recipes/${PATTIES.id}/`;
-		const pageParams = (search: string, settings: Record<string, unknown>) =>
+		const pageParams = (search: string, settings: SettingsInput) =>
 			Object.fromEntries(
 				recipePageURL(new URL(`${path}${search}`, SITE), PATTIES, settings)
 					.searchParams,
@@ -438,9 +437,10 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 		assert.deepEqual(saved, snapshot);
 	});
 
-	it.fails("QUARANTINE(bug): collectionHref throws on an unknown collection instead of returning undefined?...", () => {
-		assert.throws(() =>
-			collectionHref("unknown", { servings: 4, units: "us" }, []),
+	it("collectionHref throws on an unknown collection", () => {
+		assert.throws(
+			() => collectionHref("unknown", { servings: 4, units: "us" }, []),
+			/Unknown recipe collection: unknown/u,
 		);
 	});
 
@@ -481,8 +481,9 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 			false,
 		);
 
-		const singleRecipe = {
+		const singleRecipe: RecipeIndexEntry = {
 			id: "greek-turkey-patties",
+			type: "meal",
 			familyOptions: [{ id: "pita_one" }],
 		};
 		for (const units of ["us", "grams", "metric"]) {
@@ -520,8 +521,8 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 			starch: "",
 		});
 
-		const collectionRecipes = [
-			{ ...singleRecipe, type: "meal" },
+		const collectionRecipes: RecipeIndexEntry[] = [
+			singleRecipe,
 			{
 				id: "shawarma-chicken-bowls",
 				type: "meal",
@@ -628,7 +629,7 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 		const sampleRecipe = data.recipes[0];
 		assert.ok(sampleRecipe);
 		for (const units of ["grams", "us", "metric"]) {
-			const parsed = readRecipeUrlWithDefaults(
+			const parsed = readRecipeURL(
 				new URL(recipeHref(sampleRecipe, { units, servings: 6 }), SITE),
 				[sampleRecipe],
 				{ units: "metric" },

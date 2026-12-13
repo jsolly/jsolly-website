@@ -1,6 +1,6 @@
 import { reportError } from "../../lib/report-error.mjs";
 import { BASE_SERVINGS, STORAGE_KEY } from "./constants.ts";
-import { validateSettings } from "./recipe-settings.mjs";
+import { validateSettings } from "./recipe-settings.ts";
 
 /** Retire obsolete switches without pruning unrelated collection preferences. */
 function currentRecipePreferences(value) {

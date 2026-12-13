@@ -1,6 +1,6 @@
 import { recipeDocument } from "./recipe-export.ts";
 import { smoothieGlassesPerBatch } from "./recipe-logic.ts";
-import { formatNutrition } from "./recipe-settings.mjs";
+import { formatNutrition } from "./recipe-settings.ts";
 import type { Recipe } from "./types.ts";
 
 // This is the four-portion document shown before saved preferences load.

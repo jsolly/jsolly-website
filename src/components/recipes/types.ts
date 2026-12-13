@@ -2,10 +2,15 @@
 // ingredient-weights.json and nutrition-data.json, which recipe-schema.server.ts
 // validates) and the published recipe the pure recipe modules consume.
 // Type-only and erasable, so Node, Vite and the islands share it.
-import type { SERVING_CHOICES } from "./constants.ts";
+import type {
+	applianceChoices,
+	dietaryLabels,
+	nutritionHighlights,
+	SERVING_CHOICES,
+} from "./constants.ts";
 
 export type RecipeType = "meal" | "smoothie";
-type ServingChoice = (typeof SERVING_CHOICES)[number];
+export type ServingChoice = (typeof SERVING_CHOICES)[number];
 export type UnitPreference = "grams" | "us" | "metric";
 
 /** How an ingredient amount follows the chosen servings (see ingredientAmount). */
@@ -479,6 +484,14 @@ export interface RecipeLibrary extends Omit<CanonicalLibrary, "recipes"> {
 	readonly recipes: readonly Recipe[];
 }
 
+/** The filters that choose ids from a category, any of which a recipe may match. */
+export type ChoiceFilter =
+	| "proteinChoice"
+	| "starchChoice"
+	| "ingredientChoice";
+/** The on/off filters a recipe must each satisfy. */
+export type CheckFilter = Exclude<keyof RecipeFilters, ChoiceFilter>;
+
 /** The library's filters: chosen ids per category, then on/off nutrition checks. */
 export interface RecipeFilters {
 	readonly proteinChoice: readonly string[];
@@ -505,3 +518,81 @@ export interface RecipeSettings {
 	readonly familyDiners: number;
 	readonly units: UnitPreference;
 }
+
+/** An appliance a recipe can need and a reader can have on hand. */
+export type ApplianceKey = keyof typeof applianceChoices;
+/** How many of each appliance the reader has on hand. */
+export type ApplianceInventory = Readonly<Record<ApplianceKey, number>>;
+
+/** Everything the library saves for a reader (localStorage recipes-settings-v1). */
+export interface SavedSettings extends RecipeSettings {
+	readonly filters: RecipeFilters;
+	readonly appliancesOnHand: ApplianceInventory;
+	/** The chosen optional side, by recipe id; only sides the recipe offers. */
+	readonly familyChoice: Readonly<Record<string, string>>;
+}
+
+/** What links and saved settings read of a recipe: its collection and its optional sides. */
+export interface RecipeIndexEntry {
+	readonly id: string;
+	readonly type: RecipeType;
+	readonly familyOptions: readonly { readonly id: string }[];
+}
+
+/** A nutrition highlight a recipe can earn (constants.ts nutritionHighlights). */
+export type NutritionHighlight = keyof typeof nutritionHighlights;
+/** Which nutrition highlights a recipe earns at one servings choice. */
+export type NutrientFlags = Readonly<Record<NutritionHighlight, boolean>>;
+export interface NutritionPill {
+	readonly key: NutritionHighlight;
+	readonly label: string;
+	readonly description: string;
+}
+type DietaryClass = keyof typeof dietaryLabels;
+
+/** A library card: no ingredients, cooking method or calculation tables. */
+export interface RecipeCardSummary {
+	readonly id: string;
+	readonly type: RecipeType;
+	readonly title: string;
+	readonly image: {
+		readonly cardSrc: string;
+		readonly cardSrcset: string;
+		readonly width: number;
+		readonly height: number;
+		readonly alt: string;
+	} | null;
+	readonly activeMinutes: number | null;
+	readonly sourceRecipe: boolean;
+	readonly appliancesNeeded: readonly string[];
+	readonly familyOptions: readonly { readonly id: string }[];
+	readonly netCarbs: number | null;
+	readonly nutritionPills: readonly NutritionPill[];
+	readonly dietaryPills: readonly {
+		readonly key: DietaryClass;
+		readonly label: string;
+	}[];
+}
+
+/**
+ * One recipe of a release's summary download: the facets the library filters
+ * on, its card, and its nutrition highlights at every servings choice, so
+ * browsing never needs the recipe's cooking or nutrition tables.
+ */
+export interface SummaryRecipe extends RecipeIndexEntry {
+	readonly proteinType: string;
+	readonly vegetarian: boolean;
+	readonly dumpAndGo: boolean;
+	readonly starches: readonly string[];
+	readonly appliancesNeeded: readonly string[];
+	readonly ingredients: readonly {
+		readonly id: string;
+		readonly name: string;
+	}[];
+	readonly browse: {
+		readonly card: RecipeCardSummary;
+		readonly flags: Readonly<Record<ServingChoice, NutrientFlags>>;
+	};
+}
+/** A recipe the library can browse: published in full, or summarized. */
+export type BrowseRecipe = Recipe | SummaryRecipe;

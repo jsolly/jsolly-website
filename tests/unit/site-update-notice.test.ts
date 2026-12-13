@@ -2,15 +2,14 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import type { KeyValueStore } from "../../src/lib/ports.ts";
+import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import {
 	browserWorkerControl,
 	mountSiteUpdateNotice,
 	type SiteUpdateElements,
 } from "../../src/lib/site-update-notice.ts";
 import {
-	isReleaseId,
 	type ReleaseFetch,
-	type ReleaseId,
 	reloadForUpdate,
 	staleUpdateAttempt,
 } from "../../src/lib/website-update.ts";

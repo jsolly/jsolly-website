@@ -50,7 +50,7 @@ import {
 	parseNutritionRegistry,
 	parseWeightRegistry,
 } from "../../src/components/recipes/recipe-schema.server.ts";
-import { retiredRecipePath } from "../../src/components/recipes/recipe-url.mjs";
+import { retiredRecipePath } from "../../src/components/recipes/recipe-url.ts";
 import canonicalData from "../../src/components/recipes/recipes.json" with {
 	type: "json",
 };
@@ -1077,7 +1077,7 @@ describe("recipe data contracts", () => {
 			);
 			assert.ok(!markdown.includes("## Ingredients"));
 		}
-		for (const id of ["missing", "../carrot-cake", "CARROT-CAKE", undefined]) {
+		for (const id of ["missing", "../carrot-cake", "CARROT-CAKE"]) {
 			assert.equal(retiredRecipePath(id), null);
 		}
 	});

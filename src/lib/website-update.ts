@@ -12,17 +12,13 @@ import type {
 	ReportFault,
 	Timers,
 } from "./ports.js";
+import { isReleaseId, type ReleaseId } from "./release-id.js";
 import {
 	openWatch,
 	reduceWatch,
 	type WatchEffect,
 	type WatchEvent,
 } from "./update-watch.js";
-
-declare const releaseIdBrand: unique symbol;
-
-/** A full 40-hex git commit SHA naming one deployment. */
-export type ReleaseId = string & { readonly [releaseIdBrand]: true };
 
 /** Which client owns an update attempt; each keeps its own retry record. */
 export type UpdateLane = "site" | "recipes";
@@ -86,7 +82,6 @@ export interface UpdatePorts {
  */
 export type UpdateCheck = (signal: AbortSignal) => Promise<boolean>;
 
-const FULL_SHA = /^[a-f0-9]{40}$/u;
 const JSON_TYPE = /^application\/json\b/iu;
 const RELEASE_PATH = "/release.json";
 const RELEASE_TIMEOUT_MS = 8_000;
@@ -102,9 +97,6 @@ const UNEDITABLE_INPUT_TYPES: ReadonlySet<string> = new Set([
 ]);
 const DISCARD_PROMPT =
 	"Reload this tab and discard unsaved cooking checks or form changes? Saved recipe preferences will be kept.";
-
-export const isReleaseId = (value: unknown): value is ReleaseId =>
-	typeof value === "string" && FULL_SHA.test(value);
 
 /**
  * The server answered a release read, but not with release metadata. The

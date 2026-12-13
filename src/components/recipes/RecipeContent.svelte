@@ -1,7 +1,7 @@
 <script>
 	import { dietaryLabels } from "./constants.js";
  import NutritionPills from "./NutritionPills.svelte";
-	import { nutrientFilters } from "./nutrient-filters.mjs";
+	import { nutrientFilters } from "./nutrient-filters.js";
 	import RecipeAttribution from "./RecipeAttribution.svelte";
 	import RecipeBody from "./RecipeBody.svelte";
 	import { dietaryClass } from "./recipe-logic.js";

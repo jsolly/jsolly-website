@@ -239,8 +239,9 @@ export async function inspectQuarantinedAwsClientConfig(client: {
 
 /**
  * QUARANTINE(phase-2): Synthesizes a 40-hex release SHA per test case because
- * `src/components/recipes/recipe-pack.mjs:3` and
- * `src/components/recipes/recipe-browse-library.mjs:6` hold unresettable
+ * `src/components/recipes/recipe-pack.mjs:3`,
+ * `src/components/recipes/recipe-browse-library.ts` (`libraries`) and
+ * `src/components/recipes/recipe-browse-search.ts` (`searches`) hold unresettable
  * module-level singleton `Map` caches keyed by `releaseId`.
  */
 let nextQuarantinedShaCounter = 1;

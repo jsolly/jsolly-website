@@ -1,17 +1,17 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { parseBrowseParams } from "../src/components/recipes/recipe-browse.mjs";
-import { renderBrowseHTML } from "../src/components/recipes/recipe-browse-html.mjs";
+import { parseBrowseParams } from "../src/components/recipes/recipe-browse.js";
+import { renderBrowseHTML } from "../src/components/recipes/recipe-browse-html.js";
 import {
 	browseLibraryPath,
 	parseBrowseLibrary,
-} from "../src/components/recipes/recipe-browse-library.mjs";
+} from "../src/components/recipes/recipe-browse-library.js";
 import {
 	browseLibraryState,
 	browseSearchPath,
 	parseBrowseSearch,
-} from "../src/components/recipes/recipe-browse-search.mjs";
+} from "../src/components/recipes/recipe-browse-search.js";
 import { preferredType } from "../src/lib/accept-negotiate.js";
 
 const libraries = new Map();
