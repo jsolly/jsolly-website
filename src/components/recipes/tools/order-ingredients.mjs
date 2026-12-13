@@ -2,7 +2,7 @@
 // first appearance of each ingredient in the cooking flow. Historical evidence
 // and independent branch order stay unchanged.
 import { readFile, writeFile } from "node:fs/promises";
-import { validateFlow } from "../trn-logic.mjs";
+import { validateFlow } from "../trn-logic.ts";
 
 const file = new URL("../recipes.json", import.meta.url);
 const data = JSON.parse(await readFile(file, "utf8"));

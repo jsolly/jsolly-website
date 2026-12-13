@@ -18,8 +18,8 @@ import {
 	PWA_NAME,
 	PWA_THEME_COLOR,
 	RECIPES_PATH,
-} from "../../src/components/recipes/constants.mjs";
-import data from "../../src/components/recipes/recipe-data.server.mjs";
+} from "../../src/components/recipes/constants.ts";
+import { loadRecipeLibrary } from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	classifyRegistrationFailure,
 	readRegistrationCause,
@@ -31,6 +31,7 @@ import {
 	generate,
 } from "../../src/components/recipes/tools/sync-assistant-data.mjs";
 
+const data = loadRecipeLibrary();
 const PUBLIC_ROOT = fileURLToPath(new URL("../../public", import.meta.url));
 const CHROME_PREFIX =
 	"Failed to register a ServiceWorker for scope ('https://www.jsolly.com/recipes/') with script ('https://www.jsolly.com/recipes/service-worker.js'): ";

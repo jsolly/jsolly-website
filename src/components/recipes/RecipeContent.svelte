@@ -1,10 +1,10 @@
 <script>
-	import { dietaryLabels } from "./constants.mjs";
+	import { dietaryLabels } from "./constants.js";
  import NutritionPills from "./NutritionPills.svelte";
-	import { nutrientFilters } from "./nutrient-filters.mjs";
+	import { nutrientFilters } from "./nutrient-filters.js";
 	import RecipeAttribution from "./RecipeAttribution.svelte";
 	import RecipeBody from "./RecipeBody.svelte";
-	import { dietaryClass } from "./recipe-logic.mjs";
+	import { dietaryClass } from "./recipe-logic.js";
 
 	// One cooking document for recipe pages and printed card packets.
 	let { recipe, settings, interactive = true, printOnly = false, onSideChange, onSideDinersChange, controls } = $props();

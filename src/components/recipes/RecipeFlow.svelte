@@ -6,10 +6,10 @@
 	import DialogDescription from "../../lib/components/ui/dialog-description.svelte";
 	import DialogTitle from "../../lib/components/ui/dialog-title.svelte";
 	import ApplianceIcon from "./ApplianceIcon.svelte";
-	import { cookingNotes, OMITTED_PREPARATION } from "./cooking-notes.mjs";
-	import { cookingText } from "./cooking-quantities.mjs";
+	import { cookingNotes, OMITTED_PREPARATION } from "./cooking-notes.js";
+	import { cookingText } from "./cooking-quantities.js";
 	import { ingredientIcon } from "./ingredient-icon.js";
-	import { flowGrid } from "./trn-logic.mjs";
+	import { flowGrid } from "./trn-logic.js";
 
 	// The recipe's Tabular Recipe Notation table. Interactive, each ingredient
 	// row has a check to tick as it goes in; the printed copy has plain boxes.

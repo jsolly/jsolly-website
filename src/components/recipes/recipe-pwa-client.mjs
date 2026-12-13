@@ -1,13 +1,15 @@
 // biome-ignore-all lint/suspicious/noUnnecessaryConditions: browser event callbacks mutate lifecycle flags after initialization.
-import { reportError } from "../../lib/report-error.js";
+
+import { isReleaseId } from "../../lib/release-id.ts";
+import { reportError } from "../../lib/report-error.ts";
 import {
+	browserUpdatePorts,
 	confirmUpdateReload,
 	reloadForUpdate,
 	staleUpdateAttempt,
-	validRelease,
 	watchConnectedUpdates,
-} from "../../lib/website-update.mjs";
-import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.mjs";
+} from "../../lib/website-update.ts";
+import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.ts";
 import { withRecipeActivation } from "./recipe-browse-coordination.mjs";
 
 const status = document.querySelector("#recipe-offline-status");
@@ -19,11 +21,16 @@ const show = document.querySelector("#recipe-update-show");
 const instructions = status?.textContent ?? "";
 const loadedRelease = document.querySelector("#site-update-notice")?.dataset
 	.release;
+const updatePorts = browserUpdatePorts(window);
 let registration;
 let observed;
 let refreshSequence = 0;
 let applying = false;
-let availableRelease = staleUpdateAttempt("recipes", loadedRelease);
+let availableRelease = staleUpdateAttempt(
+	"recipes",
+	loadedRelease,
+	updatePorts,
+);
 let dismissedRelease = null;
 let problem = availableRelease
 	? "This tab still has an older version. Try Update and reload again."
@@ -103,7 +110,7 @@ function version(worker) {
 			5_000,
 		);
 		channel.port1.onmessage = (event) => {
-			if (!validRelease(event.data?.release))
+			if (!isReleaseId(event.data?.release))
 				finish(new Error("Invalid recipe worker identity"));
 			else finish(null, event.data.release);
 		};
@@ -285,7 +292,7 @@ async function register() {
 		} finally {
 			clearTimeout(timer);
 		}
-	});
+	}, updatePorts);
 }
 if (status) {
 	later.addEventListener("click", () => {
@@ -300,7 +307,7 @@ if (status) {
 	});
 	button.addEventListener("click", async () => {
 		if (applying || !availableRelease) return;
-		if (!confirmUpdateReload()) {
+		if (!confirmUpdateReload(updatePorts)) {
 			button.focus();
 			return;
 		}
@@ -336,7 +343,12 @@ if (status) {
 				return release;
 			});
 			if (activatedRelease)
-				reloadForUpdate("recipes", loadedRelease, activatedRelease);
+				reloadForUpdate(
+					"recipes",
+					loadedRelease,
+					activatedRelease,
+					updatePorts,
+				);
 		} catch (error) {
 			problem =
 				"The recipe update could not be applied. Try Update and reload again.";

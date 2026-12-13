@@ -2,8 +2,8 @@
 import type { InferGetStaticPropsType } from "astro";
 import Breadcrumbs from "../../components/blog/Breadcrumbs.astro";
 import RecipePage from "../../components/recipes/RecipePage.svelte";
-import data from "../../components/recipes/recipe-data.server.mjs";
-import { recipeStructuredData } from "../../components/recipes/recipe-structured-data.mjs";
+import { loadRecipeLibrary } from "../../components/recipes/recipe-data.server.js";
+import { recipeStructuredData } from "../../components/recipes/recipe-structured-data.js";
 import retiredRecipes from "../../components/recipes/retired-recipes.json" with { type: "json" };
 import RecipeLayout from "../../layouts/RecipeLayout.astro";
 import { breadcrumbList, jsonLd } from "../../lib/blog/structured-data.js";
@@ -11,14 +11,19 @@ import { breadcrumbList, jsonLd } from "../../lib/blog/structured-data.js";
 // One page per recipe at /recipes/<id>/, the same path as on blogthedata.com.
 // Its section id is the recipe id, so old /recipes/<id>/#<id> links still land.
 export function getStaticPaths() {
+	const { recipes } = loadRecipeLibrary();
 	return [
-		...data.recipes.map((item) => ({
+		...recipes.map((item) => ({
 			params: { slug: item.id },
 			props: { kind: "recipe" as const, recipe: item },
 		})),
 		...retiredRecipes.map((item) => ({
 			params: { slug: item.id },
-			props: { kind: "retired" as const, retired: item },
+			props: {
+				kind: "retired" as const,
+				retired: item,
+				replacement: recipes.find(({ id }) => id === item.replacementId) ?? null,
+			},
 		})),
 	];
 }
@@ -29,9 +34,7 @@ const entry = Astro.props;
 const recipe = entry.kind === "recipe" ? entry.recipe : null;
 const retired = entry.kind === "retired" ? entry.retired : null;
 const collection = (recipe?.type ?? retired?.type) === "smoothie" ? "smoothies" : "meals";
-const replacement = retired?.replacementId
-	? data.recipes.find(({ id }) => id === retired.replacementId)
-	: null;
+const replacement = entry.kind === "retired" ? entry.replacement : null;
 const site = Astro.site ?? new URL("https://www.jsolly.com/");
 const crumbs = recipe ? [
 	{ name: "Home", href: "/" },

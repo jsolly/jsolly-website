@@ -2,7 +2,7 @@
 	import CollapsibleRoot from "../../lib/components/ui/collapsible.svelte";
 	import CollapsibleContent from "../../lib/components/ui/collapsible-content.svelte";
 	import CollapsibleTrigger from "../../lib/components/ui/collapsible-trigger.svelte";
-	import { nutrientAmount } from "./nutrition.mjs";
+	import { nutrientAmount } from "./nutrition.js";
 
 	// The vitamins and minerals behind a disclosure, highest daily value first;
 	// the trigger previews the top three. Without JavaScript it is a <details>.

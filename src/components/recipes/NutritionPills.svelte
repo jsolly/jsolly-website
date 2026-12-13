@@ -1,5 +1,5 @@
 <script>
-	import { nutritionHighlights } from "./constants.mjs";
+	import { nutritionHighlights } from "./constants.js";
 
 	let { flags } = $props();
 	const highlights = $derived(

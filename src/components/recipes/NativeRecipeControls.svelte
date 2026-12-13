@@ -2,7 +2,7 @@
 	import Button from "../../lib/components/ui/button.svelte";
 	import Input from "../../lib/components/ui/input.svelte";
 	import NativeSelect from "../../lib/components/ui/native-select.svelte";
-	import { applianceChoices, applianceLimits, BASE_SERVINGS, DEFAULT_FILTERS, defaultAppliances, nutritionThresholds, proteins, starchOptions } from "./constants.mjs";
+	import { applianceChoices, applianceLimits, BASE_SERVINGS, DEFAULT_FILTERS, defaultAppliances, nutritionThresholds, proteins, starchOptions } from "./constants.js";
 
 	let { collection, pathname, metadata, settings = { servings: BASE_SERVINGS, units: "us", filters: DEFAULT_FILTERS, appliancesOnHand: defaultAppliances }, query = "", seed = "" } = $props();
 	const ingredients = $derived(metadata.smoothieIngredients);

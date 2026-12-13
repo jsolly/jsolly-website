@@ -25,8 +25,8 @@ import {
 	PWA_FILES_PATH,
 	PWA_WORKER_PATH,
 	RECIPES_PATH,
-} from "../../src/components/recipes/constants.mjs";
-import { retiredRecipePath } from "../../src/components/recipes/recipe-url.mjs";
+} from "../../src/components/recipes/constants.ts";
+import { retiredRecipePath } from "../../src/components/recipes/recipe-url.ts";
 
 const WORKER_SOURCE = new URL("service-worker.js", import.meta.url);
 // Release shell names share a prefix; complete historical shells remain read-only.

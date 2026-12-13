@@ -1,8 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import type { Env } from "./ports.js";
-
-const FULL_SHA = /^[a-f0-9]{40}$/u;
+import { isReleaseId, type ReleaseId } from "./release-id.js";
 
 type ReleaseVariable = "VERCEL_GIT_COMMIT_SHA" | "GITHUB_SHA";
 
@@ -22,9 +21,9 @@ export type GitHead = () => string;
 export function releaseSha(
 	env: Env<ReleaseVariable>,
 	readGitHead: GitHead,
-): string {
+): ReleaseId {
 	const [source, sha] = firstReleaseSource(env, readGitHead);
-	if (!FULL_SHA.test(sha)) {
+	if (!isReleaseId(sha)) {
 		throw new Error(
 			`Build requires a full git release SHA, but ${source} is ${JSON.stringify(sha)}.`,
 		);

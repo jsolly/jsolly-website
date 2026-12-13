@@ -1,9 +1,9 @@
 import type { InferGetStaticPropsType } from "astro";
-import data from "../../../../components/recipes/recipe-data.server.mjs";
+import { loadRecipeLibrary } from "../../../../components/recipes/recipe-data.server.js";
 import { gitHead, releaseSha } from "../../../../lib/build-release.js";
 
 export function getStaticPaths() {
-	return data.recipes.map((recipe) => ({
+	return loadRecipeLibrary().recipes.map((recipe) => ({
 		params: { id: recipe.id },
 		props: { recipe },
 	}));

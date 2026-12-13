@@ -141,9 +141,8 @@ export async function withQuarantinedJsdomGlobals<T>(
 
 /**
  * QUARANTINE(phase-2): Synthesizes a 40-hex release SHA per test case because
- * `src/components/recipes/recipe-pack.mjs:3` and
- * `src/components/recipes/recipe-browse-library.mjs:6` hold unresettable
- * module-level singleton `Map` caches keyed by `releaseId`.
+ * `src/components/recipes/recipe-pack.mjs:3` holds an unresettable
+ * module-level singleton `Map` cache keyed by `releaseId`.
  */
 let nextQuarantinedShaCounter = 1;
 export function nextQuarantinedReleaseSha(): string {

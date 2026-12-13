@@ -21,6 +21,10 @@ const POST_TEXT = "I freaking love MDN";
 const BLOG_PAGE = "blog/works-cited/index.html";
 const RECIPE_WORKER = "recipes/service-worker.js";
 const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
+// The setup runs a whole production build (Astro, Markdown siblings, the
+// recipe worker and the CSP suite) in a copy: about 45 seconds alone, and
+// often past the suite's one-minute hook default beside three other workers.
+const MAINTENANCE_BUILD_TIMEOUT_MS = 180_000;
 // biome-ignore lint/security/noSecrets: public Context7 site verification key, not a credential.
 const SITE_VERIFICATION = "ask_43369889032b1355b89bc7f4";
 const SEARCH_SECTION = `## Search\n\nThis site has a search endpoint: https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.\n`;
@@ -140,7 +144,7 @@ beforeAll(async () => {
 			hasContext7Note,
 		};
 	});
-});
+}, MAINTENANCE_BUILD_TIMEOUT_MS);
 
 afterAll(async () => {
 	await copy?.remove();

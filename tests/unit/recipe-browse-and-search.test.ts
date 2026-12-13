@@ -9,90 +9,228 @@ import { afterAll, beforeAll, describe, it } from "vitest";
 import { browseResponse } from "../../api/recipe-browse.mjs";
 import {
 	activeFilters,
+	type ChipContext,
 	withoutFilter,
 	withoutFilters,
-} from "../../src/components/recipes/active-filters.mjs";
+} from "../../src/components/recipes/active-filters.ts";
 import {
 	DEFAULT_FILTERS,
-	defaultAppliances,
 	SERVING_CHOICES,
 	starchOptions,
 	starchTypes,
-} from "../../src/components/recipes/constants.mjs";
+} from "../../src/components/recipes/constants.ts";
 import {
 	hasAppliances,
 	matchesRecipe,
 	nutrientFilters,
 	smoothieIngredientChoices,
-} from "../../src/components/recipes/nutrient-filters.mjs";
-import { recordedOmega3 } from "../../src/components/recipes/nutrition.mjs";
+} from "../../src/components/recipes/nutrient-filters.ts";
+import { recordedOmega3 } from "../../src/components/recipes/nutrition.ts";
 import {
+	type BrowsePage,
 	browseFormValues,
 	filterBrowseRecipes,
 	paginateBrowseRecipes,
 	parseBrowseParams,
-} from "../../src/components/recipes/recipe-browse.mjs";
+} from "../../src/components/recipes/recipe-browse.ts";
 import {
-	browseLibraryPath,
-	loadBrowseLibrary,
-	parseBrowseLibrary,
-} from "../../src/components/recipes/recipe-browse-library.mjs";
+	BrowseDownloadError,
+	type BrowseDownloadFailure,
+	type BrowseDownloadPorts,
+	createBrowseDownloader,
+	type ReleaseDownload,
+} from "../../src/components/recipes/recipe-browse-download.ts";
 import {
 	buildBrowseLibrary,
 	buildBrowseSearch,
-} from "../../src/components/recipes/recipe-browse-library.server.mjs";
+} from "../../src/components/recipes/recipe-browse-library.server.ts";
+import {
+	browseLibraryDownload,
+	browseLibraryPath,
+	parseBrowseLibrary,
+} from "../../src/components/recipes/recipe-browse-library.ts";
 import {
 	browseLibraryState,
+	browseSearchDownload,
 	browseSearchPath,
-	loadBrowseSearch,
 	parseBrowseSearch,
-} from "../../src/components/recipes/recipe-browse-search.mjs";
+} from "../../src/components/recipes/recipe-browse-search.ts";
 import {
 	recipeCatalog,
 	recipeCatalogItemList,
-} from "../../src/components/recipes/recipe-catalog.mjs";
-import data from "../../src/components/recipes/recipe-data.server.mjs";
+} from "../../src/components/recipes/recipe-catalog.ts";
+import { loadRecipeLibrary } from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	displayNutrition,
 	ingredientAmount,
-} from "../../src/components/recipes/recipe-logic.mjs";
+} from "../../src/components/recipes/recipe-logic.ts";
 import { orderRecipeIds } from "../../src/components/recipes/recipe-order.ts";
-import { createRecipeSearch } from "../../src/components/recipes/recipe-search.mjs";
+import {
+	buildRecipeSearchIndex,
+	searchRecipes,
+} from "../../src/components/recipes/recipe-search.ts";
 import {
 	availableAppliances,
 	normalizeSelection,
 	parseSavedSettings,
 	validateSettings,
-} from "../../src/components/recipes/recipe-settings.mjs";
-import { createBrowsePage } from "../../src/components/recipes/recipe-summary.mjs";
+} from "../../src/components/recipes/recipe-settings.ts";
+import { createBrowsePage } from "../../src/components/recipes/recipe-summary.ts";
 import retired from "../../src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
-import {
-	nextQuarantinedReleaseSha,
-	withQuarantinedEnv,
-} from "../support/quarantine.ts";
+import type {
+	ApplianceInventory,
+	NutritionRow,
+	Recipe,
+	ScaleMode,
+	ServingChoice,
+} from "../../src/components/recipes/types.ts";
+import type { Timers } from "../../src/lib/ports.ts";
+import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
+import { withQuarantinedEnv } from "../support/quarantine.ts";
 
-const { recipes } = data;
+const { recipes } = loadRecipeLibrary();
 const MEALS = recipes.filter((recipe) => recipe.type === "meal");
 const SMOOTHIES = recipes.filter((recipe) => recipe.type === "smoothie");
 const SMOOTHIE_INGREDIENTS = smoothieIngredientChoices(recipes);
 const SETTINGS_CONTEXT = { recipes, ingredients: SMOOTHIE_INGREDIENTS };
+
+/**
+ * The inventory a reader starts with: every appliance the library knows,
+ * and both air fryers.
+ */
+const STARTING_KITCHEN: ApplianceInventory = {
+	"Instant Pot": 1,
+	Oven: 1,
+	Pans: 1,
+	Microwave: 1,
+	"Two air fryers": 2,
+	Blender: 1,
+	Stovetop: 1,
+	Grill: 1,
+	"Slow cooker": 1,
+	"Waffle iron": 1,
+};
+
+type NutrientKey = keyof NutritionRow["nutrients"];
+
+/** The nutrients the immune-support highlight counts (its reader-facing threshold names them). */
+const IMMUNE_NUTRIENTS: readonly NutrientKey[] = [
+	"vitamin_a",
+	"vitamin_c",
+	"vitamin_d",
+	"zinc",
+	"selenium",
+];
+
+/** recipes.json measures every recipe, and its calculation rows, for four servings. */
+const MEASURED_SERVINGS = 4;
+
+/**
+ * The share of its four-serving amount an ingredient uses at a servings
+ * choice, as its `scale` in recipes.json declares: in proportion, a fixed
+ * amount, at least the four-serving amount, or one whole batch per four.
+ */
+const SCALE_SHARE: Readonly<Record<ScaleMode, (servings: number) => number>> = {
+	linear: (servings) => servings / MEASURED_SERVINGS,
+	fixed: () => 1,
+	minimum: (servings) => Math.max(1, servings / MEASURED_SERVINGS),
+	"whole-batch": (servings) => Math.ceil(servings / MEASURED_SERVINGS),
+};
+
+/**
+ * A meal's per-serving amount of a value its calculation rows record per
+ * 100 g: grams x value / 100 for each scaled ingredient, shared among the
+ * servings. A row that does not record the value leaves the amount unknown.
+ */
+function mealPerServing(
+	recipe: Recipe,
+	servings: ServingChoice,
+	per100g: (row: NutritionRow) => number | null | undefined,
+): number | null {
+	if (recipe.type !== "meal") throw new Error(`${recipe.id} is not a meal`);
+	let batch = 0;
+	for (const row of recipe.calculation.rows) {
+		const value = per100g(row);
+		if (typeof value !== "number") return null;
+		const ingredient = recipe.ingredients.find(
+			({ id }) => id === row.ingredientId,
+		);
+		if (!ingredient)
+			throw new Error(`${recipe.id} has no ingredient ${row.ingredientId}`);
+		batch +=
+			((value * row.grams) / 100) * SCALE_SHARE[ingredient.scale](servings);
+	}
+	return batch / servings;
+}
+
+/** A meal's per-serving share of a nutrient's Daily Value; an unknown amount earns none. */
+function dailyValueShare(
+	recipe: Recipe,
+	servings: ServingChoice,
+	key: NutrientKey,
+): number {
+	const nutrient = recipe.calculation.nutrients.find(
+		(definition) => definition.key === key,
+	);
+	if (!nutrient)
+		throw new Error(`${recipe.id} lists no Daily Value for ${key}`);
+	const amount = mealPerServing(recipe, servings, (row) => row.nutrients[key]);
+	return amount === null ? 0 : amount / nutrient.dailyValue;
+}
+
+/** A meal's recorded omega-3 grams per serving; an unrecorded row adds none. */
+const omega3PerServing = (recipe: Recipe, servings: ServingChoice): number =>
+	mealPerServing(
+		recipe,
+		servings,
+		(row) => row.omega3RecordedGramsPer100g ?? 0,
+	) ?? 0;
 
 const sortStrings = (values: string[]) =>
 	[...values].sort((first, second) =>
 		first < second ? -1 : first > second ? 1 : 0,
 	);
 
-const readKey = <T>(record: Record<string, T>, key: string): T | undefined =>
-	record[key];
+function releaseId(id: string): ReleaseId {
+	if (!isReleaseId(id)) throw new Error(`${id} is not a release id`);
+	return id;
+}
 
-const matchesWith = (
-	recipe: unknown,
-	servings: number,
-	filters: Record<string, unknown>,
-): boolean =>
-	Reflect.apply(matchesRecipe, undefined, [recipe, servings, filters]);
+const release = releaseId("1".repeat(40));
+const OTHER_RELEASE = releaseId("2".repeat(40));
+
+/** A validator for assert.throws/rejects that accepts only this download failure. */
+const failsWith =
+	(code: BrowseDownloadFailure) =>
+	(error: unknown): boolean =>
+		error instanceof BrowseDownloadError && error.code === code;
+
+interface ManualTimer {
+	readonly delayMs: number;
+	readonly callback: () => void;
+}
+
+/** Timers that never fire on their own: a test runs an armed callback itself. */
+function manualTimers(): {
+	readonly timers: Timers;
+	readonly armed: Set<ManualTimer>;
+} {
+	const armed = new Set<ManualTimer>();
+	return {
+		armed,
+		timers: {
+			after(delayMs, callback) {
+				const timer = { delayMs, callback };
+				armed.add(timer);
+				return () => {
+					armed.delete(timer);
+				};
+			},
+		},
+	};
+}
 
 describe("recipe filters, settings, search, catalog, and browse logic", () => {
 	it("computes nutrition, omega-3 (0.5 g boundary), protein, starch, vegetarian, dump-and-go, and appliance filters from recipe invariants", () => {
@@ -116,7 +254,8 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 			iron: false,
 			omega: true,
 		});
-		assert.deepEqual(nutrientFilters({ id: "missing", ingredients: [] }, 4), {
+		const { calculation: _codCalculation, ...unmeasuredCod } = cod;
+		assert.deepEqual(nutrientFilters(unmeasuredCod, 4), {
 			immune: false,
 			iron: false,
 			omega: false,
@@ -128,14 +267,14 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		assert.ok(expectedOmegaIds.length > 0);
 		assert.deepEqual(
 			recipes
-				.filter((recipe) => matchesWith(recipe, 4, { omega: true }))
+				.filter((recipe) => matchesRecipe(recipe, 4, { omega: true }))
 				.map((recipe) => recipe.id),
 			expectedOmegaIds,
 		);
-		for (const servings of [2, 6, 8]) {
+		for (const servings of SERVING_CHOICES.filter((choice) => choice !== 4)) {
 			assert.deepEqual(
 				recipes
-					.filter((recipe) => matchesWith(recipe, servings, { omega: true }))
+					.filter((recipe) => matchesRecipe(recipe, servings, { omega: true }))
 					.map((recipe) => recipe.id),
 				recipes
 					.filter(
@@ -166,6 +305,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		);
 		assert.ok(hempSmoothie);
 		const recorded = recordedOmega3(hempSmoothie, 4, ingredientAmount);
+		assert.ok(hempSmoothie.estimatedYieldMl);
 		const boundaryYield = (hempSmoothie.estimatedYieldMl * recorded) / 0.5;
 		const boundary = { ...hempSmoothie, estimatedYieldMl: boundaryYield };
 		assert.ok(
@@ -179,11 +319,10 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 			).omega,
 			false,
 		);
+		const { calculation: _boundaryCalculation, ...unobserved } = boundary;
 		assert.equal(
-			nutrientFilters(
-				{ ...boundary, id: "unobserved-omega-fixture", calculation: undefined },
-				4,
-			).omega,
+			nutrientFilters({ ...unobserved, id: "unobserved-omega-fixture" }, 4)
+				.omega,
 			false,
 		);
 
@@ -206,7 +345,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		)) {
 			assert.deepEqual(
 				recipes
-					.filter((recipe) => matchesWith(recipe, 4, { protein: [protein] }))
+					.filter((recipe) => matchesRecipe(recipe, 4, { protein: [protein] }))
 					.map((recipe) => recipe.id),
 				recipes
 					.filter((recipe) => recipe.proteinType === protein)
@@ -218,7 +357,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		)) {
 			assert.deepEqual(
 				recipes
-					.filter((recipe) => matchesWith(recipe, 4, { starch: [starch] }))
+					.filter((recipe) => matchesRecipe(recipe, 4, { starch: [starch] }))
 					.map((recipe) => recipe.id),
 				recipes
 					.filter((recipe) => recipe.starches.includes(starch))
@@ -230,7 +369,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		assert.deepEqual(
 			recipes
 				.filter((recipe) =>
-					matchesWith(recipe, 4, {
+					matchesRecipe(recipe, 4, {
 						protein: ["fish", "chicken"],
 						starch: ["rice"],
 					}),
@@ -247,7 +386,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		);
 		assert.equal(
 			recipes.filter((recipe) =>
-				matchesWith(recipe, 4, { protein: [], starch: [] }),
+				matchesRecipe(recipe, 4, { protein: [], starch: [] }),
 			).length,
 			recipes.length,
 		);
@@ -259,7 +398,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 
 		// Vegetarian & dump-and-go invariants.
 		const vegetarianMeals = MEALS.filter((recipe) =>
-			matchesWith(recipe, 4, { vegetarian: true }),
+			matchesRecipe(recipe, 4, { vegetarian: true }),
 		);
 		assert.deepEqual(
 			vegetarianMeals.map((recipe) => recipe.id),
@@ -267,9 +406,10 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 				(recipe) => recipe.id,
 			),
 		);
-		assert.ok(vegetarianMeals.length > 0);
+		const [vegetarianMeal] = vegetarianMeals;
+		assert.ok(vegetarianMeal);
 		assert.equal(
-			matchesWith(vegetarianMeals[0], 4, {
+			matchesRecipe(vegetarianMeal, 4, {
 				vegetarian: true,
 				protein: ["chicken"],
 			}),
@@ -277,7 +417,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		);
 
 		const dumpAndGoRecipes = recipes.filter((recipe) =>
-			matchesWith(recipe, 4, { dumpAndGo: true }),
+			matchesRecipe(recipe, 4, { dumpAndGo: true }),
 		);
 		assert.deepEqual(
 			dumpAndGoRecipes.map((recipe) => recipe.id),
@@ -285,9 +425,10 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 				.filter((recipe) => recipe.dumpAndGo === true)
 				.map((recipe) => recipe.id),
 		);
-		assert.ok(dumpAndGoRecipes.length > 0);
+		const [dumpAndGoRecipe] = dumpAndGoRecipes;
+		assert.ok(dumpAndGoRecipe);
 		assert.equal(
-			matchesWith(dumpAndGoRecipes[0], 4, {
+			matchesRecipe(dumpAndGoRecipe, 4, {
 				dumpAndGo: true,
 				protein: ["fish"],
 			}),
@@ -302,30 +443,31 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		assert.ok(fry);
 		assert.ok(pan);
 		assert.equal(
-			hasAppliances(fry, { ...defaultAppliances, "Two air fryers": 1 }),
+			hasAppliances(fry, { ...STARTING_KITCHEN, "Two air fryers": 1 }),
 			false,
 		);
-		assert.equal(hasAppliances(fry, defaultAppliances), true);
-		assert.equal(hasAppliances(pan, defaultAppliances), true);
-		assert.equal(hasAppliances(pan, { ...defaultAppliances, Oven: 0 }), true);
+		assert.equal(hasAppliances(fry, STARTING_KITCHEN), true);
+		assert.equal(hasAppliances(pan, STARTING_KITCHEN), true);
+		assert.equal(hasAppliances(pan, { ...STARTING_KITCHEN, Oven: 0 }), true);
 		assert.equal(
-			hasAppliances(pan, { ...defaultAppliances, Stovetop: 0 }),
+			hasAppliances(pan, { ...STARTING_KITCHEN, Stovetop: 0 }),
 			false,
 		);
 		assert.equal(availableAppliances({ "Instant Pot": 8 })["Instant Pot"], 2);
-		assert.equal(readKey(availableAppliances({ Oven: 0 }), "Oven"), 0);
-		assert.deepEqual(availableAppliances(null), defaultAppliances);
+		assert.equal(availableAppliances({ Oven: 0 }).Oven, 0);
+		assert.deepEqual(availableAppliances(null), STARTING_KITCHEN);
 		assert.ok(SMOOTHIES.length > 0);
 		assert.ok(
 			SMOOTHIES.every((recipe) => recipe.appliancesNeeded.includes("Blender")),
 		);
 		assert.equal("water" in SMOOTHIE_INGREDIENTS, false);
 		assert.equal("yogurt" in SMOOTHIE_INGREDIENTS, false);
-		assert.equal(readKey(SMOOTHIE_INGREDIENTS, "hemp"), "Hulled hemp hearts");
-		assert.equal(readKey(SMOOTHIE_INGREDIENTS, "spinach"), "Raw spinach");
+		const { hemp, spinach } = SMOOTHIE_INGREDIENTS;
+		assert.equal(hemp, "Hulled hemp hearts");
+		assert.equal(spinach, "Raw spinach");
 		assert.deepEqual(
 			SMOOTHIES.filter((recipe) =>
-				matchesWith(recipe, 4, { ingredients: ["hemp", "spinach"] }),
+				matchesRecipe(recipe, 4, { ingredients: ["hemp", "spinach"] }),
 			).map((recipe) => recipe.id),
 			SMOOTHIES.filter((recipe) =>
 				recipe.ingredients.some(
@@ -334,34 +476,33 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 			).map((recipe) => recipe.id),
 		);
 		assert.equal(
-			SMOOTHIES.filter((recipe) => matchesWith(recipe, 4, { ingredients: [] }))
-				.length,
+			SMOOTHIES.filter((recipe) =>
+				matchesRecipe(recipe, 4, { ingredients: [] }),
+			).length,
 			SMOOTHIES.length,
 		);
 
-		// Retired dietary filters do not change current matches.
+		// Every recipe is keto, so retired dietary filters cannot narrow a browse.
 		for (const recipe of recipes) {
-			assert.ok(displayNutrition(recipe).net_carbs_g <= 12.5, recipe.id);
-			for (const value of ["keto", "nonketo"]) {
-				assert.equal(
-					matchesWith(recipe, 4, { carb: [value] }),
-					true,
-					recipe.id,
-				);
-			}
+			const netCarbs = displayNutrition(recipe).net_carbs_g;
+			assert.ok(netCarbs !== null && netCarbs <= 12.5, recipe.id);
+		}
+		for (const retiredQuery of [
+			"carb=keto",
+			"carb=nonketo",
+			"mealKetoOnly=1",
+			"smoothieKetoOnly=1",
+			"mealStyle=nonketo",
+		]) {
+			assert.deepEqual(
+				parseBrowseParams(new URLSearchParams(retiredQuery), recipes),
+				parseBrowseParams(new URLSearchParams(), recipes),
+				retiredQuery,
+			);
 		}
 	});
 
-	it("validates settings, restores valid saved settings, drops retired keys, and manages active-filter chips", () => {
-		assert.deepEqual(
-			validateSettings({ servings: 5, familyDiners: -1, units: "cups" }),
-			{ servings: 4, familyDiners: 0, units: "us" },
-		);
-		assert.deepEqual(
-			validateSettings({ servings: 6, familyDiners: 20, units: "metric" }),
-			{ servings: 6, familyDiners: 6, units: "metric" },
-		);
-
+	describe("reader settings", () => {
 		const saved = {
 			servings: 8,
 			familyDiners: 2,
@@ -376,94 +517,136 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 				omega3: true,
 				dumpAndGo: true,
 			},
-			appliancesOnHand: { ...defaultAppliances, Oven: 0, "Two air fryers": 1 },
+			appliancesOnHand: { ...STARTING_KITCHEN, Oven: 0, "Two air fryers": 1 },
 			familyChoice: { "shawarma-chicken-bowls": "pita_one" },
 		};
-		assert.deepEqual(
-			parseSavedSettings(JSON.parse(JSON.stringify(saved)), SETTINGS_CONTEXT),
-			saved,
-		);
-		assert.equal(
-			parseSavedSettings(
-				{ ...saved, familyDiners: undefined },
-				SETTINGS_CONTEXT,
-			).familyDiners,
-			8,
-		);
-		assert.equal(
-			parseSavedSettings({ ...saved, familyDiners: 0 }, SETTINGS_CONTEXT)
-				.familyDiners,
-			0,
-		);
-		assert.equal(
-			parseSavedSettings({ ...saved, familyDiners: 99 }, SETTINGS_CONTEXT)
-				.familyDiners,
-			8,
-		);
-
 		const defaults = {
 			servings: 4,
 			familyDiners: 0,
 			units: "us",
 			filters: DEFAULT_FILTERS,
-			appliancesOnHand: defaultAppliances,
+			appliancesOnHand: STARTING_KITCHEN,
 			familyChoice: {},
 		};
-		for (const malformed of [null, "settings", [], 7]) {
+
+		it("validateSettings restores the default for an unoffered servings choice, a negative diner count and an unknown unit", () => {
 			assert.deepEqual(
-				parseSavedSettings(malformed, SETTINGS_CONTEXT),
-				defaults,
+				validateSettings({ servings: 5, familyDiners: -1, units: "cups" }),
+				{ servings: 4, familyDiners: 0, units: "us" },
 			);
-		}
-		assert.deepEqual(
-			parseSavedSettings(
+		});
+
+		it("validateSettings caps side diners at the servings", () => {
+			assert.deepEqual(
+				validateSettings({ servings: 6, familyDiners: 20, units: "metric" }),
+				{ servings: 6, familyDiners: 6, units: "metric" },
+			);
+		});
+
+		it("parseSavedSettings restores every setting a valid record saved", () => {
+			assert.deepEqual(
+				parseSavedSettings(JSON.parse(JSON.stringify(saved)), SETTINGS_CONTEXT),
+				saved,
+			);
+		});
+
+		it("parseSavedSettings serves every diner a side saved before side diners were counted", () => {
+			assert.equal(
+				parseSavedSettings(
+					{ ...saved, familyDiners: undefined },
+					SETTINGS_CONTEXT,
+				).familyDiners,
+				8,
+			);
+			assert.equal(
+				parseSavedSettings({ ...saved, familyDiners: 0 }, SETTINGS_CONTEXT)
+					.familyDiners,
+				0,
+			);
+		});
+
+		it("parseSavedSettings caps saved side diners at the saved servings", () => {
+			assert.equal(
+				parseSavedSettings({ ...saved, familyDiners: 99 }, SETTINGS_CONTEXT)
+					.familyDiners,
+				8,
+			);
+		});
+
+		it("parseSavedSettings restores every default for a record that is not an object", () => {
+			for (const malformed of [null, "settings", [], 7]) {
+				assert.deepEqual(
+					parseSavedSettings(malformed, SETTINGS_CONTEXT),
+					defaults,
+					JSON.stringify(malformed),
+				);
+			}
+		});
+
+		it("parseSavedSettings resets each malformed setting to its default and keeps the valid ones", () => {
+			assert.deepEqual(
+				parseSavedSettings(
+					{
+						servings: "lots",
+						filters: {
+							proteinChoice: "fish",
+							starchChoice: { rice: true },
+							ingredientChoice: ["hemp", "gravel"],
+							vegetarianOnly: "true",
+							ironRich: 1,
+							dumpAndGo: "true",
+						},
+						appliancesOnHand: null,
+						familyChoice: "pita",
+					},
+					SETTINGS_CONTEXT,
+				),
 				{
-					servings: "lots",
+					...defaults,
+					filters: { ...DEFAULT_FILTERS, ingredientChoice: ["hemp"] },
+				},
+			);
+		});
+
+		it("parseSavedSettings drops the retired keto and meal-style switches", () => {
+			const parsed = parseSavedSettings(
+				{
 					filters: {
-						proteinChoice: "fish",
-						starchChoice: { rice: true },
-						ingredientChoice: ["hemp", "gravel"],
-						mealKetoOnly: ["keto"],
-						vegetarianOnly: "true",
-						smoothieKetoOnly: "yes",
-						ironRich: 1,
-						dumpAndGo: "true",
+						mealKetoOnly: true,
+						smoothieKetoOnly: true,
 						mealStyle: "nonketo",
 					},
-					appliancesOnHand: null,
-					familyChoice: "pita",
 				},
 				SETTINGS_CONTEXT,
-			),
-			{
-				...defaults,
-				filters: { ...DEFAULT_FILTERS, ingredientChoice: ["hemp"] },
-			},
-		);
-		const retiredDropped = parseSavedSettings(
-			{ filters: { mealKetoOnly: true, smoothieKetoOnly: true } },
-			SETTINGS_CONTEXT,
-		);
-		assert.equal(Object.hasOwn(retiredDropped.filters, "mealKetoOnly"), false);
-		assert.equal(
-			Object.hasOwn(retiredDropped.filters, "smoothieKetoOnly"),
-			false,
-		);
-		assert.deepEqual(
-			parseSavedSettings(
-				{
-					filters: "keto",
-					familyChoice: {
-						"shawarma-chicken-bowls": "naan",
-						"greek-turkey-patties": "bun_one",
-						"no-such-recipe": "bun_one",
-					},
-				},
-				SETTINGS_CONTEXT,
-			).familyChoice,
-			{ "greek-turkey-patties": "bun_one" },
-		);
+			);
+			assert.deepEqual(parsed.filters, DEFAULT_FILTERS);
+			for (const retiredKey of [
+				"mealKetoOnly",
+				"smoothieKetoOnly",
+				"mealStyle",
+			])
+				assert.equal(Object.hasOwn(parsed.filters, retiredKey), false);
+		});
 
+		it("parseSavedSettings keeps only the sides their recipe still offers", () => {
+			assert.deepEqual(
+				parseSavedSettings(
+					{
+						filters: "keto",
+						familyChoice: {
+							"shawarma-chicken-bowls": "naan",
+							"greek-turkey-patties": "bun_one",
+							"no-such-recipe": "bun_one",
+						},
+					},
+					SETTINGS_CONTEXT,
+				).familyChoice,
+				{ "greek-turkey-patties": "bun_one" },
+			);
+		});
+	});
+
+	describe("active-filter chips", () => {
 		const chipFilters = {
 			...DEFAULT_FILTERS,
 			proteinChoice: ["chicken", "fish"],
@@ -475,70 +658,90 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 			ironRich: true,
 			omega3: true,
 		};
-		const mealChips = {
+		const mealChips: ChipContext = {
 			collection: "meal",
 			hasIron: true,
 			ingredientLabels: {},
 		};
-		const smoothieChips = {
+		const smoothieChips: ChipContext = {
 			collection: "smoothie",
 			hasIron: false,
 			ingredientLabels: { spinach: "Baby spinach" },
 		};
-		assert.deepEqual(activeFilters(chipFilters, "  garlic ", mealChips), [
-			{ key: "proteinChoice", value: "chicken", label: "Chicken" },
-			{ key: "proteinChoice", value: "fish", label: "Fish" },
-			{ key: "starchChoice", value: "rice", label: "Rice" },
-			{ key: "vegetarianOnly", label: "Vegetarian" },
-			{ key: "dumpAndGo", label: "Dump and go" },
-			{ key: "immuneSupport", label: "Immune support" },
-			{ key: "ironRich", label: "Iron-rich" },
-			{ key: "omega3", label: "High in Omega-3s" },
-			{ key: "query", label: "“garlic”" },
-		]);
-		assert.deepEqual(activeFilters(DEFAULT_FILTERS, "   ", mealChips), []);
-		assert.deepEqual(activeFilters(chipFilters, "", smoothieChips), [
-			{ key: "ingredientChoice", value: "spinach", label: "Baby spinach" },
-			{ key: "immuneSupport", label: "Immune support" },
-			{ key: "omega3", label: "High in Omega-3s" },
-		]);
-		assert.deepEqual(
-			withoutFilter(chipFilters, { key: "proteinChoice", value: "chicken" })
-				.proteinChoice,
-			["fish"],
-		);
-		assert.equal(
-			withoutFilter(chipFilters, { key: "vegetarianOnly" }).vegetarianOnly,
-			false,
-		);
-		assert.equal(withoutFilter(chipFilters, { key: "query" }), chipFilters);
-		assert.deepEqual(chipFilters.proteinChoice, ["chicken", "fish"]);
-		assert.deepEqual(
-			withoutFilters(
-				chipFilters,
-				activeFilters(chipFilters, "garlic", smoothieChips),
-			),
-			{
-				...chipFilters,
-				ingredientChoice: [],
-				immuneSupport: false,
-				omega3: false,
-			},
-		);
-		assert.deepEqual(
-			withoutFilters(chipFilters, activeFilters(chipFilters, "", mealChips)),
-			{ ...DEFAULT_FILTERS, ingredientChoice: ["spinach"] },
-		);
+
+		it("lists a meal collection's filters and trimmed search in control order", () => {
+			assert.deepEqual(activeFilters(chipFilters, "  garlic ", mealChips), [
+				{ key: "proteinChoice", value: "chicken", label: "Chicken" },
+				{ key: "proteinChoice", value: "fish", label: "Fish" },
+				{ key: "starchChoice", value: "rice", label: "Rice" },
+				{ key: "vegetarianOnly", label: "Vegetarian" },
+				{ key: "dumpAndGo", label: "Dump and go" },
+				{ key: "immuneSupport", label: "Immune support" },
+				{ key: "ironRich", label: "Iron-rich" },
+				{ key: "omega3", label: "High in Omega-3s" },
+				{ key: "query", label: "“garlic”" },
+			]);
+		});
+
+		it("lists nothing for the default filters and a blank search", () => {
+			assert.deepEqual(activeFilters(DEFAULT_FILTERS, "   ", mealChips), []);
+		});
+
+		it("lists only the filters a smoothie collection offers, by ingredient label", () => {
+			assert.deepEqual(activeFilters(chipFilters, "", smoothieChips), [
+				{ key: "ingredientChoice", value: "spinach", label: "Baby spinach" },
+				{ key: "immuneSupport", label: "Immune support" },
+				{ key: "omega3", label: "High in Omega-3s" },
+			]);
+		});
+
+		it("removing one chip clears that choice or switch without changing the filters it was given", () => {
+			assert.deepEqual(
+				withoutFilter(chipFilters, { key: "proteinChoice", value: "chicken" })
+					.proteinChoice,
+				["fish"],
+			);
+			assert.equal(
+				withoutFilter(chipFilters, { key: "vegetarianOnly" }).vegetarianOnly,
+				false,
+			);
+			assert.deepEqual(chipFilters.proteinChoice, ["chicken", "fish"]);
+			assert.equal(chipFilters.vegetarianOnly, true);
+		});
+
+		it("removing the search chip leaves the filters as they are", () => {
+			assert.equal(withoutFilter(chipFilters, { key: "query" }), chipFilters);
+		});
+
+		it("removing every listed chip clears exactly the filters the collection showed", () => {
+			assert.deepEqual(
+				withoutFilters(
+					chipFilters,
+					activeFilters(chipFilters, "garlic", smoothieChips),
+				),
+				{
+					...chipFilters,
+					ingredientChoice: [],
+					immuneSupport: false,
+					omega3: false,
+				},
+			);
+			assert.deepEqual(
+				withoutFilters(chipFilters, activeFilters(chipFilters, "", mealChips)),
+				{ ...DEFAULT_FILTERS, ingredientChoice: ["spinach"] },
+			);
+		});
 	});
 
-	it.fails("QUARANTINE(bug): validateSettings rejects boolean familyDiners instead of coercing true to 1", () => {
+	it("validateSettings rejects boolean familyDiners instead of coercing true to 1", () => {
 		assert.equal(validateSettings({ familyDiners: true }).familyDiners, 0);
 	});
 
 	it("ranks MiniSearch queries with accents, prefixes, typos, and shared-table text, and orders catalog and seeded shuffles deterministically", () => {
-		const search = createRecipeSearch(recipes);
-		const ids = (query: string) =>
-			search(query).map((recipe: { id: string }) => recipe.id);
+		const searchIndex = buildRecipeSearchIndex(recipes, 4);
+		const search = (query: string) =>
+			searchRecipes(recipes, searchIndex, query);
+		const ids = (query: string) => search(query).map((recipe) => recipe.id);
 
 		assert.ok(
 			ids("jalapeno").includes(
@@ -552,7 +755,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		);
 		assert.ok(ids("aspar").includes("lemon-salmon-and-asparagus"));
 		assert.ok(
-			search("chikcen").some((recipe: { title: string }) =>
+			search("chikcen").some((recipe) =>
 				recipe.title.toLowerCase().includes("chicken"),
 			),
 		);
@@ -569,7 +772,11 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 			sharedTable: "Offer pumpernickel separately.",
 		};
 		assert.equal(
-			createRecipeSearch([sharedTableRecipe])("pumpernickel")[0]?.id,
+			searchRecipes(
+				[sharedTableRecipe],
+				buildRecipeSearchIndex([sharedTableRecipe], 4),
+				"pumpernickel",
+			)[0]?.id,
 			sharedTableRecipe.id,
 		);
 		assert.equal(
@@ -655,191 +862,297 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		);
 	});
 
-	it("parses browse params, matches hydrated filters, roundtrips form values, and paginates six cards per page in seeded order", () => {
+	describe("browse params, filtering and pages", () => {
 		const parse = (query: string) =>
 			parseBrowseParams(new URLSearchParams(query), recipes);
+		const ids = (matched: readonly { readonly id: string }[]) =>
+			matched.map(({ id }) => id);
 
-		const defaults = parse("");
-		assert.equal(defaults.settings.servings, 4);
-		assert.equal(defaults.settings.units, "us");
-		assert.deepEqual(defaults.settings.appliancesOnHand, defaultAppliances);
+		it("starts from four servings, US units and the starting kitchen", () => {
+			const { settings } = parse("");
+			assert.equal(settings.servings, 4);
+			assert.equal(settings.units, "us");
+			assert.deepEqual(settings.appliancesOnHand, STARTING_KITCHEN);
+		});
 
-		const malformed = parse(
-			`servings=99&units=invalid&mealStyle=other&proteinChoice=fish&proteinChoice=fish&proteinChoice=bogus&appliance.Instant+Pot=999&omega3=true&seed=%3Cscript%3E&q=${"a".repeat(500)}`,
-		);
-		assert.equal(malformed.settings.servings, 4);
-		assert.equal(malformed.settings.units, "us");
-		assert.deepEqual(malformed.settings.filters.proteinChoice, ["fish"]);
-		assert.equal(malformed.settings.filters.omega3, false);
-		assert.equal(malformed.settings.appliancesOnHand["Instant Pot"], 1);
-		assert.equal(malformed.query.length, 200);
-		assert.equal(malformed.seed, "");
+		it("drops unknown, repeated and out-of-range params and caps the search at the search field's 200 characters", () => {
+			const malformed = parse(
+				`servings=99&units=invalid&mealStyle=other&proteinChoice=fish&proteinChoice=fish&proteinChoice=bogus&appliance.Instant+Pot=999&omega3=true&seed=%3Cscript%3E&q=${"a".repeat(500)}`,
+			);
+			assert.equal(malformed.settings.servings, 4);
+			assert.equal(malformed.settings.units, "us");
+			assert.deepEqual(malformed.settings.filters.proteinChoice, ["fish"]);
+			assert.equal(malformed.settings.filters.omega3, false);
+			assert.equal(malformed.settings.appliancesOnHand["Instant Pot"], 1);
+			assert.equal(malformed.query.length, 200);
+			assert.equal(malformed.seed, "");
+		});
 
-		const filterQueries = [
-			"proteinChoice=fish&proteinChoice=chicken",
-			"starchChoice=rice",
-			"vegetarianOnly=1",
-			"mealKetoOnly=1",
-			["mealKetoOnly=1", "vegetarianOnly=1"].join("&"),
-			"dumpAndGo=1",
-			"immuneSupport=1",
-			"ironRich=1",
-			"omega3=1",
-			["appliance.Two", "air", "fryers=1"].join("+"),
-			"appliance.Oven=0",
-			["servings=2", "ironRich=1"].join("&"),
-		];
-		for (const query of filterQueries) {
-			const state = parse(query);
-			const { filters, servings, appliancesOnHand } = state.settings;
-			const expected = MEALS.filter((recipe) =>
-				matchesWith(recipe, servings, {
-					protein: filters.proteinChoice,
-					starch: filters.starchChoice,
-					vegetarian: filters.vegetarianOnly,
-					dumpAndGo: filters.dumpAndGo,
-					immune: filters.immuneSupport,
-					iron: filters.ironRich,
-					omega: filters.omega3,
-					appliances: appliancesOnHand,
-				}),
+		it("reads a malformed page number as the first page", () => {
+			for (const badPage of ["0", "-1", "1.5", "NaN", "99999999999"])
+				assert.equal(parse(`page=${badPage}`).page, 1, badPage);
+		});
+
+		// Each query's expected meals, read from the recipes' own fields: a
+		// recipe fits the kitchen when the reader has every appliance it needs
+		// (both air fryers for a two-air-fryer recipe), and a nutrition
+		// highlight needs 20% of the Daily Value per serving (two of the five
+		// immune nutrients) or 0.5 g of recorded omega-3.
+		const fits =
+			(inventory: Readonly<Record<string, number>>) => (recipe: Recipe) =>
+				recipe.appliancesNeeded.every(
+					(key: string) =>
+						(inventory[key] ?? 0) >= (key === "Two air fryers" ? 2 : 1),
+				);
+		const meals = (
+			matches: (recipe: Recipe) => boolean,
+			inventory: Readonly<Record<string, number>> = STARTING_KITCHEN,
+		) =>
+			ids(MEALS.filter((recipe) => fits(inventory)(recipe) && matches(recipe)));
+		const rich = (recipe: Recipe, servings: ServingChoice, key: NutrientKey) =>
+			dailyValueShare(recipe, servings, key) >= 0.2;
+		const immune = (recipe: Recipe) =>
+			IMMUNE_NUTRIENTS.filter((key) => rich(recipe, 4, key)).length >= 2;
+		const filterCases: readonly (readonly [string, () => readonly string[]])[] =
+			[
+				[
+					"proteinChoice=fish&proteinChoice=chicken",
+					() =>
+						meals(({ proteinType }) =>
+							["fish", "chicken"].includes(proteinType),
+						),
+				],
+				[
+					"starchChoice=rice",
+					() => meals(({ starches }) => starches.includes("rice")),
+				],
+				[
+					"vegetarianOnly=1",
+					() => meals(({ vegetarian }) => vegetarian === true),
+				],
+				["mealKetoOnly=1", () => meals(() => true)],
+				[
+					["mealKetoOnly=1", "vegetarianOnly=1"].join("&"),
+					() => meals(({ vegetarian }) => vegetarian === true),
+				],
+				["dumpAndGo=1", () => meals(({ dumpAndGo }) => dumpAndGo === true)],
+				["immuneSupport=1", () => meals(immune)],
+				["ironRich=1", () => meals((recipe) => rich(recipe, 4, "iron"))],
+				[
+					"omega3=1",
+					() => meals((recipe) => omega3PerServing(recipe, 4) >= 0.5),
+				],
+				[
+					["appliance.Two", "air", "fryers=1"].join("+"),
+					() => meals(() => true, { ...STARTING_KITCHEN, "Two air fryers": 1 }),
+				],
+				[
+					"appliance.Oven=0",
+					() => meals(() => true, { ...STARTING_KITCHEN, Oven: 0 }),
+				],
+				[
+					["servings=2", "ironRich=1"].join("&"),
+					() => meals((recipe) => rich(recipe, 2, "iron")),
+				],
+			];
+		for (const [query, expectedMeals] of filterCases)
+			it(`matches the meals the recipes' own data selects for ${query}`, () => {
+				const expected = expectedMeals();
+				assert.ok(expected.length > 0);
+				assert.deepEqual(
+					ids(filterBrowseRecipes(recipes, "meal", parse(query))),
+					expected,
+				);
+			});
+
+		it("the immune-support and no-oven queries each leave some meals out", () => {
+			assert.ok(meals(immune).length < MEALS.length);
+			assert.ok(
+				meals(() => true, { ...STARTING_KITCHEN, Oven: 0 }).length <
+					MEALS.length,
+			);
+		});
+
+		it("counts a whole-batch recipe's full batch toward each of two servings", () => {
+			// A roast chicken cooks one whole bird for up to four, so two servings
+			// share the batch four would: twice the iron per serving.
+			const chicken = MEALS.find(
+				({ id }) => id === "source-perfect-roast-chicken",
+			);
+			assert.ok(chicken);
+			assert.ok(
+				chicken.ingredients.every(({ scale }) => scale === "whole-batch"),
+			);
+			assert.equal(rich(chicken, 4, "iron"), false);
+			assert.equal(rich(chicken, 2, "iron"), true);
+			const ironAtTwo = ids(
+				filterBrowseRecipes(
+					recipes,
+					"meal",
+					parse(["servings=2", "ironRich=1"].join("&")),
+				),
+			);
+			assert.ok(ironAtTwo.includes(chicken.id));
+			assert.equal(
+				ids(filterBrowseRecipes(recipes, "meal", parse("ironRich=1"))).includes(
+					chicken.id,
+				),
+				false,
+			);
+		});
+
+		it("matches smoothies holding any chosen ingredient and ignores a meal-only protein filter", () => {
+			const smoothieChoices = Object.keys(SMOOTHIE_INGREDIENTS).slice(0, 2);
+			const smoothieState = parse(
+				`ingredientChoice=${smoothieChoices[0]}&ingredientChoice=${smoothieChoices[1]}&smoothieKetoOnly=1&proteinChoice=fish`,
+			);
+			const expectedSmoothies = ids(
+				SMOOTHIES.filter(
+					(recipe) =>
+						fits(STARTING_KITCHEN)(recipe) &&
+						recipe.ingredients.some(({ id }: { id: string }) =>
+							smoothieChoices.includes(id),
+						),
+				),
+			);
+			assert.ok(expectedSmoothies.length > 0);
+			assert.deepEqual(
+				ids(filterBrowseRecipes(recipes, "smoothie", smoothieState)),
+				expectedSmoothies,
+			);
+		});
+
+		it("returns a seeded search's matches in the same order on every run", () => {
+			const seededSearch = parse("q=salmon&seed=sample-123");
+			const firstRun = filterBrowseRecipes(recipes, "meal", seededSearch);
+			assert.ok(firstRun.length > 0 && firstRun.length < MEALS.length);
+			assert.deepEqual(
+				firstRun,
+				filterBrowseRecipes(recipes, "meal", seededSearch),
 			);
 			assert.deepEqual(
-				filterBrowseRecipes(recipes, "meal", state),
-				expected,
-				query,
-			);
-		}
-
-		const smoothieChoices = Object.keys(SMOOTHIE_INGREDIENTS).slice(0, 2);
-		const smoothieState = parse(
-			`ingredientChoice=${smoothieChoices[0]}&ingredientChoice=${smoothieChoices[1]}&smoothieKetoOnly=1&proteinChoice=fish`,
-		);
-		assert.deepEqual(
-			filterBrowseRecipes(recipes, "smoothie", smoothieState),
-			SMOOTHIES.filter((recipe) =>
-				matchesWith(recipe, 4, { ingredients: smoothieChoices }),
-			),
-		);
-
-		const seededSearch = parse("q=salmon&seed=sample-123");
-		const firstRun = filterBrowseRecipes(recipes, "meal", seededSearch);
-		assert.ok(firstRun.length > 0 && firstRun.length < recipes.length);
-		assert.deepEqual(
-			firstRun,
-			filterBrowseRecipes(recipes, "meal", seededSearch),
-		);
-		assert.deepEqual(
-			sortStrings(firstRun.map((recipe: { id: string }) => recipe.id)),
-			sortStrings(
-				filterBrowseRecipes(recipes, "meal", { ...seededSearch, seed: "" }).map(
-					(recipe: { id: string }) => recipe.id,
+				sortStrings(ids(firstRun)),
+				sortStrings(
+					ids(
+						filterBrowseRecipes(recipes, "meal", { ...seededSearch, seed: "" }),
+					),
 				),
-			),
-		);
-		assert.equal(
-			filterBrowseRecipes(recipes, "meal", parse("q=zzzzzzzzzzzzzzzz")).length,
-			0,
-		);
-
-		const roundtripParams = new URLSearchParams({
-			mealKetoOnly: "1",
-			vegetarianOnly: "1",
-			servings: "8",
-			units: "grams",
-			proteinChoice: "fish",
-			omega3: "1",
-			"appliance.Oven": "0",
-			q: "salmon",
-			seed: "abc",
-		});
-		const roundtripState = parseBrowseParams(roundtripParams, recipes);
-		const emitted = new URLSearchParams();
-		for (const [name, values] of Object.entries(
-			browseFormValues(roundtripState),
-		)) {
-			for (const value of values) emitted.append(name, value);
-		}
-		assert.deepEqual(parseBrowseParams(emitted, recipes), roundtripState);
-		assert.equal(emitted.get("appliance.Oven"), "0");
-		assert.equal(emitted.get("browse"), "1");
-		assert.equal(emitted.has("mealKetoOnly"), false);
-		assert.equal(emitted.has("smoothieKetoOnly"), false);
-
-		for (const badPage of ["0", "-1", "1.5", "NaN", "99999999999"]) {
-			assert.equal(parse(`page=${badPage}`).page, 1);
-		}
-		const pageState = parse("seed=page-test");
-		const expectedPaged: string[] = filterBrowseRecipes(
-			recipes,
-			"meal",
-			pageState,
-		).map((recipe: { id: string }) => recipe.id);
-		const visited: string[] = [];
-		let page: number | null = 1;
-		while (page !== null) {
-			const result = paginateBrowseRecipes(recipes, "meal", {
-				...pageState,
-				page,
-			});
-			assert.ok(result.recipes.length <= 6);
-			assert.equal(result.total, expectedPaged.length);
-			visited.push(
-				...result.recipes.map((recipe: { id: string }) => recipe.id),
 			);
-			page = result.nextPage;
-		}
-		assert.deepEqual(visited, expectedPaged);
-		assert.equal(new Set(visited).size, expectedPaged.length);
-
-		const clampedLast = paginateBrowseRecipes(recipes, "meal", {
-			...pageState,
-			page: 9999,
 		});
-		assert.equal(clampedLast.page, Math.ceil(expectedPaged.length / 6));
-		assert.equal(clampedLast.nextPage, null);
 
-		const emptyParams = new URLSearchParams({
-			q: "zzzznomatch",
-			page: "999",
+		it("matches nothing for a search no recipe contains", () => {
+			assert.equal(
+				filterBrowseRecipes(recipes, "meal", parse("q=zzzzzzzzzzzzzzzz"))
+					.length,
+				0,
+			);
 		});
-		const emptyPage = paginateBrowseRecipes(
-			recipes,
-			"meal",
-			parseBrowseParams(emptyParams, recipes),
-		);
-		assert.equal(emptyPage.page, 1);
-		assert.equal(emptyPage.nextPage, null);
-		assert.equal(emptyPage.total, 0);
 
-		const globalOrderState = parse("seed=stable-global-order");
-		const orderedAll: string[] = filterBrowseRecipes(
-			recipes,
-			"meal",
-			globalOrderState,
-		).map((recipe: { id: string }) => recipe.id);
-		const narrowed: string[] = filterBrowseRecipes(recipes, "meal", {
-			...globalOrderState,
-			query: "chicken",
-		}).map((recipe: { id: string }) => recipe.id);
-		const narrowedSet = new Set(narrowed);
-		assert.ok(narrowed.length > 1 && narrowed.length < orderedAll.length);
-		assert.deepEqual(
-			narrowed,
-			orderedAll.filter((id) => narrowedSet.has(id)),
-		);
-		assert.deepEqual(
-			filterBrowseRecipes(recipes, "meal", {
-				...globalOrderState,
-				query: "",
-			}).map((recipe: { id: string }) => recipe.id),
-			orderedAll,
-		);
+		it("a narrowing search keeps the seeded order of the unsearched collection", () => {
+			const globalOrderState = parse("seed=stable-global-order");
+			const orderedAll = ids(
+				filterBrowseRecipes(recipes, "meal", globalOrderState),
+			);
+			const narrowed = ids(
+				filterBrowseRecipes(recipes, "meal", {
+					...globalOrderState,
+					query: "chicken",
+				}),
+			);
+			const narrowedSet = new Set(narrowed);
+			assert.ok(narrowed.length > 1 && narrowed.length < orderedAll.length);
+			assert.deepEqual(
+				narrowed,
+				orderedAll.filter((id) => narrowedSet.has(id)),
+			);
+			assert.deepEqual(
+				ids(
+					filterBrowseRecipes(recipes, "meal", {
+						...globalOrderState,
+						query: "",
+					}),
+				),
+				orderedAll,
+			);
+		});
+
+		it("round-trips a browse state through the native form's values", () => {
+			const roundtripState = parseBrowseParams(
+				new URLSearchParams({
+					mealKetoOnly: "1",
+					vegetarianOnly: "1",
+					servings: "8",
+					units: "grams",
+					proteinChoice: "fish",
+					omega3: "1",
+					"appliance.Oven": "0",
+					q: "salmon",
+					seed: "abc",
+				}),
+				recipes,
+			);
+			const emitted = new URLSearchParams();
+			for (const [name, values] of Object.entries(
+				browseFormValues(roundtripState),
+			))
+				for (const value of values) emitted.append(name, value);
+			assert.deepEqual(parseBrowseParams(emitted, recipes), roundtripState);
+			assert.equal(emitted.get("appliance.Oven"), "0");
+			assert.equal(emitted.get("browse"), "1");
+			assert.equal(emitted.has("mealKetoOnly"), false);
+			assert.equal(emitted.has("smoothieKetoOnly"), false);
+		});
+
+		it("pages every match exactly once, six cards per page, in seeded order", () => {
+			const pageState = parse("seed=page-test");
+			const expectedPaged = ids(
+				filterBrowseRecipes(recipes, "meal", pageState),
+			);
+			const visited: string[] = [];
+			let page: number | null = 1;
+			while (page !== null) {
+				const result: BrowsePage<Recipe> = paginateBrowseRecipes(
+					recipes,
+					"meal",
+					{ ...pageState, page },
+				);
+				assert.ok(result.recipes.length <= 6);
+				assert.equal(result.total, expectedPaged.length);
+				visited.push(...ids(result.recipes));
+				page = result.nextPage;
+			}
+			assert.deepEqual(visited, expectedPaged);
+			assert.equal(new Set(visited).size, expectedPaged.length);
+		});
+
+		it("clamps a page past the end to the last page", () => {
+			const pageState = parse("seed=page-test");
+			const total = filterBrowseRecipes(recipes, "meal", pageState).length;
+			const clampedLast = paginateBrowseRecipes(recipes, "meal", {
+				...pageState,
+				page: 9999,
+			});
+			assert.equal(clampedLast.page, Math.ceil(total / 6));
+			assert.equal(clampedLast.nextPage, null);
+		});
+
+		it("shows an empty first page when nothing matches", () => {
+			const emptyPage = paginateBrowseRecipes(
+				recipes,
+				"meal",
+				parseBrowseParams(
+					new URLSearchParams({ q: "zzzznomatch", page: "999" }),
+					recipes,
+				),
+			);
+			assert.equal(emptyPage.page, 1);
+			assert.equal(emptyPage.nextPage, null);
+			assert.equal(emptyPage.total, 0);
+		});
 	});
 });
 
 describe("summary library, search artifact, bundle budget, and native browse API", () => {
-	let release = "";
 	let library: ReturnType<typeof parseBrowseLibrary>;
 	let searchArtifact: ReturnType<typeof buildBrowseSearch>;
 	let directory = "";
@@ -856,7 +1169,6 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		);
 
 	beforeAll(async () => {
-		release = nextQuarantinedReleaseSha();
 		searchArtifact = buildBrowseSearch(recipes, release);
 		library = parseBrowseLibrary(
 			JSON.parse(JSON.stringify(buildBrowseLibrary(recipes, release))),
@@ -923,14 +1235,18 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			["q=chicken", "seed=sample"].join("&"),
 			"page=3",
 		];
-		for (const collection of ["meal", "smoothie"]) {
+		const search = parseBrowseSearch(
+			JSON.parse(JSON.stringify(searchArtifact)),
+			release,
+		);
+		for (const collection of ["meal", "smoothie"] as const) {
 			for (const servings of SERVING_CHOICES) {
 				for (const query of queries) {
 					const state = parseBrowseParams(
 						new URLSearchParams(`${query}&servings=${servings}`),
 						recipes,
 					);
-					const projected = browseLibraryState(searchArtifact, state);
+					const projected = browseLibraryState(search, state);
 					assert.deepEqual(
 						filterBrowseRecipes(library.recipes, collection, projected).map(
 							({ id }: { id: string }) => id,
@@ -989,118 +1305,231 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		);
 	});
 
-	it("deduplicates release downloads, retries failed fetches, and rejects mismatched or malformed library artifacts", async () => {
-		const sharedRelease = nextQuarantinedReleaseSha();
-		let fetchCount = 0;
-		const libraryUrl = `${browseLibraryPath(sharedRelease)}?dpl=dpl_summaryTest`;
-		const libraryFetcher = (input: string | URL | Request) => {
-			fetchCount += 1;
-			assert.equal(String(input), libraryUrl);
-			return Promise.resolve(
-				Response.json({ ...library, release: sharedRelease }),
-			);
+	it("shares one request per URL within a downloader, and none across downloaders", async () => {
+		const { timers, armed } = manualTimers();
+		const requested: string[] = [];
+		const ports: BrowseDownloadPorts = {
+			timers,
+			fetch: (url) => {
+				requested.push(url);
+				return Promise.resolve(
+					Response.json(
+						url.startsWith(browseSearchPath(release))
+							? searchArtifact
+							: library,
+					),
+				);
+			},
 		};
-		const [firstLib, secondLib] = await Promise.all([
-			loadBrowseLibrary(sharedRelease, {
-				fetcher: libraryFetcher,
-				url: libraryUrl,
-			}),
-			loadBrowseLibrary(sharedRelease, {
-				fetcher: libraryFetcher,
-				url: libraryUrl,
-			}),
+		const pinned = `${browseLibraryPath(release)}?dpl=dpl_summaryTest`;
+		const downloadLibrary = createBrowseDownloader(
+			ports,
+			browseLibraryDownload,
+		);
+		const [first, second] = await Promise.all([
+			downloadLibrary(release, pinned),
+			downloadLibrary(release, pinned),
 		]);
-		assert.equal(firstLib, secondLib);
-		assert.equal(fetchCount, 1);
+		assert.equal(first, second);
+		assert.equal(await downloadLibrary(release, pinned), first);
+		assert.deepEqual(
+			first.recipes.map(({ id }) => id),
+			recipes.map(({ id }) => id),
+		);
+		assert.deepEqual(requested, [pinned]);
 
-		const searchUrl = `${browseSearchPath(sharedRelease)}?dpl=dpl_summaryTest`;
-		const searchFetcher = (input: string | URL | Request) => {
-			assert.equal(String(input), searchUrl);
-			fetchCount += 1;
-			return Promise.resolve(
-				Response.json({ ...searchArtifact, release: sharedRelease }),
-			);
-		};
-		const [firstSearch, secondSearch] = await Promise.all([
-			loadBrowseSearch(sharedRelease, {
-				fetcher: searchFetcher,
-				url: searchUrl,
-			}),
-			loadBrowseSearch(sharedRelease, {
-				fetcher: searchFetcher,
-				url: searchUrl,
-			}),
+		const downloadSearch = createBrowseDownloader(ports, browseSearchDownload);
+		const [search, sameSearch] = await Promise.all([
+			downloadSearch(release),
+			downloadSearch(release),
 		]);
-		assert.equal(firstSearch, secondSearch);
-		assert.equal(fetchCount, 2);
+		assert.equal(search, sameSearch);
+		assert.equal(search.release, release);
+		assert.deepEqual(requested, [pinned, browseSearchPath(release)]);
 
-		const retryRelease = nextQuarantinedReleaseSha();
+		const other = createBrowseDownloader(ports, browseLibraryDownload);
+		assert.notEqual(await other(release, pinned), first);
+		assert.deepEqual(requested, [pinned, browseSearchPath(release), pinned]);
+		assert.equal(armed.size, 0);
+	});
+
+	it("forgets a failed request so the next load retries it", async () => {
+		const { timers } = manualTimers();
+		const responses = [
+			new Response("unavailable", { status: 503 }),
+			Response.json(library),
+		];
+		const download = createBrowseDownloader(
+			{
+				timers,
+				fetch: () => {
+					const response = responses.shift();
+					if (!response) throw new Error("Unexpected download request");
+					return Promise.resolve(response);
+				},
+			},
+			browseLibraryDownload,
+		);
 		await assert.rejects(
-			loadBrowseLibrary(retryRelease, {
-				fetcher: () =>
-					Promise.resolve(new Response("unavailable", { status: 503 })),
-			}),
-			/could not be loaded/u,
+			download(release),
+			failsWith("RECIPE_DOWNLOAD_UNAVAILABLE"),
 		);
-		const restored = await loadBrowseLibrary(retryRelease, {
-			fetcher: () =>
-				Promise.resolve(Response.json({ ...library, release: retryRelease })),
-		});
-		assert.equal(restored.release, retryRelease);
+		assert.equal((await download(release)).release, release);
+		assert.equal(responses.length, 0);
+	});
 
-		const otherRelease = nextQuarantinedReleaseSha();
+	it("rejects a download that names another release, and treats a missing one as retired", async () => {
 		assert.throws(
-			() => parseBrowseLibrary(library, otherRelease),
-			/newer recipe library/u,
+			() => parseBrowseLibrary(library, OTHER_RELEASE),
+			failsWith("RECIPE_RELEASE_MISMATCH"),
 		);
+		assert.throws(
+			() => parseBrowseSearch(searchArtifact, OTHER_RELEASE),
+			failsWith("RECIPE_RELEASE_MISMATCH"),
+		);
+		const { timers } = manualTimers();
+		const served = (response: () => Response): BrowseDownloadPorts => ({
+			timers,
+			fetch: () => Promise.resolve(response()),
+		});
+		await assert.rejects(
+			createBrowseDownloader(
+				served(() => Response.json(library)),
+				browseLibraryDownload,
+			)(OTHER_RELEASE),
+			failsWith("RECIPE_RELEASE_MISMATCH"),
+		);
+		const missing = served(() => new Response("missing", { status: 404 }));
+		await assert.rejects(
+			createBrowseDownloader(missing, browseLibraryDownload)(release),
+			failsWith("RECIPE_RELEASE_RETIRED"),
+		);
+		await assert.rejects(
+			createBrowseDownloader(missing, browseSearchDownload)(release),
+			failsWith("RECIPE_RELEASE_RETIRED"),
+		);
+	});
+
+	/** A downloader for `download` whose every request answers with an HTML page. */
+	const servingHtml = <Artifact>(download: ReleaseDownload<Artifact>) =>
+		createBrowseDownloader(
+			{
+				timers: manualTimers().timers,
+				fetch: () =>
+					Promise.resolve(
+						new Response("<!doctype html><title>Not JSON</title>", {
+							headers: { "Content-Type": "text/html" },
+						}),
+					),
+			},
+			download,
+		);
+	const incompleteWithSyntaxError =
+		(code: BrowseDownloadFailure) =>
+		(error: unknown): boolean =>
+			failsWith(code)(error) &&
+			error instanceof Error &&
+			error.cause instanceof SyntaxError;
+
+	it("rejects a malformed or unreadable summary download as an incomplete library", async () => {
 		assert.throws(
 			() =>
 				parseBrowseLibrary(
 					{ ...library, recipes: [library.recipes[0], library.recipes[0]] },
 					release,
 				),
-			/incomplete/u,
-		);
-		assert.throws(
-			() =>
-				parseBrowseSearch(
-					{ ...buildBrowseSearch(recipes, release), searchIndexes: {} },
-					release,
-				),
-			/incomplete/u,
+			failsWith("RECIPE_LIBRARY_INCOMPLETE"),
 		);
 		await assert.rejects(
-			loadBrowseLibrary(nextQuarantinedReleaseSha(), {
-				fetcher: () =>
-					Promise.resolve(new Response("missing", { status: 404 })),
-			}),
-			(error: unknown) =>
-				error instanceof Error &&
-				"code" in error &&
-				error.code === "RECIPE_RELEASE_MISMATCH",
+			servingHtml(browseLibraryDownload)(release),
+			incompleteWithSyntaxError("RECIPE_LIBRARY_INCOMPLETE"),
 		);
-		await assert.rejects(
-			loadBrowseSearch(nextQuarantinedReleaseSha(), {
-				fetcher: () =>
-					Promise.resolve(new Response("missing", { status: 404 })),
-			}),
-			(error: unknown) =>
-				error instanceof Error &&
-				"code" in error &&
-				error.code === "RECIPE_RELEASE_MISMATCH",
-		);
-		assert.throws(
-			() => parseBrowseSearch(searchArtifact, nextQuarantinedReleaseSha()),
-			/newer recipe library/u,
-		);
-		assert.throws(() => browseLibraryPath("../other"), /Invalid/u);
+	});
+
+	it("rejects a malformed or unreadable search download as an incomplete search", async () => {
 		assert.throws(
 			() =>
-				loadBrowseLibrary(retryRelease, {
-					url: "https://other.test/library.json",
-				}),
-			/Invalid/u,
+				parseBrowseSearch({ ...searchArtifact, searchIndexes: {} }, release),
+			failsWith("RECIPE_SEARCH_INCOMPLETE"),
 		);
+		await assert.rejects(
+			servingHtml(browseSearchDownload)(release),
+			incompleteWithSyntaxError("RECIPE_SEARCH_INCOMPLETE"),
+		);
+	});
+
+	it("aborts a download whose headers or body outlast fifteen seconds as unavailable", async () => {
+		/** A fetch that stalls its headers or its body until the request aborts, reporting when it stalls. */
+		const stalling = (stage: "headers" | "body", onStall: () => void) => {
+			const stall = (signal: AbortSignal | null | undefined) =>
+				new Promise<never>((_resolve, reject) => {
+					if (!signal) throw new Error("A download must be abortable");
+					signal.addEventListener("abort", () => reject(signal.reason), {
+						once: true,
+					});
+					onStall();
+				});
+			const fetch: BrowseDownloadPorts["fetch"] = (_url, { signal }) =>
+				stage === "headers"
+					? stall(signal)
+					: Promise.resolve({
+							ok: true,
+							status: 200,
+							json: () => stall(signal),
+						});
+			return fetch;
+		};
+		const timesOut = async (stage: "headers" | "body") => {
+			const { timers, armed } = manualTimers();
+			const stalled = Promise.withResolvers<void>();
+			const loading = createBrowseDownloader(
+				{ timers, fetch: stalling(stage, stalled.resolve) },
+				browseLibraryDownload,
+			)(release);
+			await stalled.promise;
+			assert.deepEqual(
+				[...armed].map(({ delayMs }) => delayMs),
+				[15_000],
+				stage,
+			);
+			for (const timer of armed) timer.callback();
+			await assert.rejects(
+				loading,
+				(error: unknown) =>
+					failsWith("RECIPE_DOWNLOAD_UNAVAILABLE")(error) &&
+					error instanceof Error &&
+					error.cause instanceof DOMException &&
+					error.cause.name === "TimeoutError",
+				stage,
+			);
+			assert.equal(armed.size, 0, stage);
+		};
+		await Promise.all([timesOut("headers"), timesOut("body")]);
+	});
+
+	it("refuses a URL outside the release's download path without a request", async () => {
+		const requested: string[] = [];
+		const download = createBrowseDownloader(
+			{
+				timers: manualTimers().timers,
+				fetch: (url) => {
+					requested.push(url);
+					return Promise.resolve(Response.json(library));
+				},
+			},
+			browseLibraryDownload,
+		);
+		await Promise.all(
+			[
+				"https://other.test/library.json",
+				browseLibraryPath(OTHER_RELEASE),
+				`${browseLibraryPath(release)}?dpl=dpl_pin&next=1`,
+			].map((url) =>
+				assert.rejects(download(release, url), /Not a download URL/u),
+			),
+		);
+		assert.deepEqual(requested, []);
+		assert.equal(isReleaseId("../other"), false);
 	});
 
 	it("handles browse API status codes, maintenance mode, zero-match filter availability, and full native pagination", async () => {
@@ -1143,10 +1572,8 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			release,
 		);
 		assert.equal(zeroMatch.total, 0);
-		assert.equal(
-			readKey(zeroMatch.filterChoices.proteinChoice, "chicken"),
-			true,
-		);
+		const { chicken } = zeroMatch.filterChoices.proteinChoice;
+		assert.equal(chicken, true);
 		assert.ok(zeroMatch.filterChoices.shownAppliances.includes("Oven"));
 		assert.ok(
 			Object.keys(zeroMatch.filterChoices.smoothieIngredients).length > 0,
@@ -1192,12 +1619,15 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		};
 		await fetchPage("seed=native-pages");
 
-		const expectedOrder = filterBrowseRecipes(
-			recipes,
-			"meal",
-			parseBrowseParams(new URLSearchParams("seed=native-pages"), recipes),
-		).map((recipe: { id: string }) => recipe.id);
-		assert.deepEqual(collectedIds, expectedOrder);
+		// The seed orders every recipe id, and a collection keeps that relative order.
+		const mealIds = new Set(MEALS.map(({ id }) => id));
+		assert.deepEqual(
+			collectedIds,
+			orderRecipeIds(
+				recipes.map(({ id }) => id),
+				"native-pages",
+			).filter((id) => mealIds.has(id)),
+		);
 		assert.equal(new Set(collectedIds).size, MEALS.length);
 	});
 });
