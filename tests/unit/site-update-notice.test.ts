@@ -106,16 +106,27 @@ function mountNotice({
 	const time = createFakeTime();
 	const diagnostics = recordDiagnostics();
 	const faults: unknown[] = [];
-	const server: { release: ReleaseId | Error; reads: number } = {
-		release: A,
-		reads: 0,
-	};
-	const fetch: ReleaseFetch = () => {
+	const server: {
+		release: ReleaseId | Error;
+		status: number;
+		/** Holds every response until the request aborts. */
+		stalled: boolean;
+		reads: number;
+	} = { release: A, status: 200, stalled: false, reads: 0 };
+	const fetch: ReleaseFetch = (_url, { signal }) => {
 		server.reads += 1;
+		if (!signal) throw new Error("A release read must be abortable");
+		if (server.stalled)
+			return new Promise((_resolve, reject) => {
+				signal.addEventListener("abort", () => reject(signal.reason), {
+					once: true,
+				});
+			});
 		if (server.release instanceof Error) return Promise.reject(server.release);
 		const body = { sha: server.release };
 		return Promise.resolve({
-			ok: true,
+			ok: server.status >= 200 && server.status < 300,
+			status: server.status,
 			redirected: false,
 			url: `${ORIGIN}/release.json`,
 			headers: new Headers({ "content-type": "application/json" }),
@@ -374,6 +385,20 @@ describe("site update notice", () => {
 		assert.deepEqual(notice.faults, [], "a failed check is not a fault");
 	});
 
+	it("reports why a scheduled check got no release metadata", async () => {
+		const notice = mountNotice();
+		notice.server.status = 503;
+		await notice.time.advance(0);
+		assert.equal(notice.view().shown, false);
+		assert.deepEqual(notice.diagnostics.errors, [
+			[
+				"Site update check failed.",
+				"ReleaseMetadataError",
+				"Release metadata request failed with HTTP 503",
+			],
+		]);
+	});
+
 	it("asks before discarding unsaved work, and a cancel keeps the tab and its focus", async () => {
 		const notice = mountNotice({
 			confirmAnswer: false,
@@ -463,6 +488,20 @@ describe("site update notice", () => {
 		assert.equal(notice.server.reads, reads);
 		await notice.click(notice.elements.update);
 		assert.equal(notice.server.reads, reads);
+	});
+
+	it("abandons an Update and reload still reading the release once unmounted", async () => {
+		const notice = mountNotice();
+		notice.server.release = B;
+		await notice.time.advance(0);
+		notice.server.stalled = true;
+		await notice.click(notice.elements.update);
+		assert.equal(notice.view().busy, true);
+		notice.stop();
+		await notice.time.advance(MINUTE);
+		assert.equal(notice.reloads, 0);
+		assert.deepEqual(notice.diagnostics.errors, []);
+		assert.deepEqual(notice.faults, []);
 	});
 });
 

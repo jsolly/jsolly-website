@@ -16,7 +16,7 @@ import {
 } from "./site-update-state.js";
 import {
 	confirmUpdateReload,
-	errorName,
+	errorDetails,
 	isReleaseId,
 	type ReleaseId,
 	readRelease,
@@ -72,6 +72,8 @@ export function mountSiteUpdateNotice(
 	// Each check or Update and reload request takes the next number; a scheduled
 	// check that resolves after a newer one started is ignored.
 	let sequence = 0;
+	// Aborted on unmount: abandons an Update and reload still reading the release.
+	const mounted = new AbortController();
 
 	function render() {
 		const view = noticeView(state, controlled());
@@ -109,7 +111,10 @@ export function mountSiteUpdateNotice(
 			return true;
 		} catch (error) {
 			if (!signal.aborted)
-				ports.diagnostics.error("Site update check failed.", errorName(error));
+				ports.diagnostics.error(
+					"Site update check failed.",
+					...errorDetails(error),
+				);
 			return false;
 		}
 	}
@@ -125,7 +130,7 @@ export function mountSiteUpdateNotice(
 		render();
 		try {
 			if (!ports.page.online()) throw new Error("Offline");
-			const current = await readRelease(ports);
+			const current = await readRelease(ports, mounted.signal);
 			if (controlled()) {
 				state = endApply(state);
 			} else {
@@ -138,9 +143,10 @@ export function mountSiteUpdateNotice(
 				}
 			}
 		} catch (error) {
+			if (mounted.signal.aborted) return;
 			ports.diagnostics.error(
 				"Site update reload check failed.",
-				errorName(error),
+				...errorDetails(error),
 			);
 			state = failApply(state);
 		}
@@ -167,6 +173,7 @@ export function mountSiteUpdateNotice(
 	const stopWorkers = ports.workers.subscribe(render);
 	render();
 	return () => {
+		mounted.abort();
 		stopWatching();
 		stopWorkers();
 		later.removeEventListener("click", onLater);

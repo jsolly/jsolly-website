@@ -1,7 +1,8 @@
 // The connected update watch as a pure state machine: when a visible, online
-// tab next checks for a new website release, and how page events and check
-// results move that time. `watchConnectedUpdates` (website-update.ts) feeds it
-// events and carries out what it plans with real timers and requests.
+// tab next checks for a new website release, how page events and check results
+// move that time, and which effects the shell must carry out.
+// `watchConnectedUpdates` (website-update.ts) feeds it events and interprets
+// its effects with real timers, listeners and requests.
 
 const MINUTE_MS = 60_000;
 const INTERVAL_MS = 5 * MINUTE_MS;
@@ -25,17 +26,22 @@ interface UpdateSchedule {
  */
 type WatchPhase = "running" | "suspended" | "stopped";
 
+/**
+ * The check in flight, if any. A `running` check becomes `aborted` the moment
+ * the watch stops allowing checks, and stays so until it finishes.
+ */
+type CheckState = "idle" | "running" | "aborted";
+
 export interface UpdateWatch {
 	readonly phase: WatchPhase;
 	/** The tab is visible and online. */
 	readonly connected: boolean;
-	/** A check has started and not yet finished. */
-	readonly checking: boolean;
+	readonly check: CheckState;
 	readonly schedule: UpdateSchedule;
 }
 
 /** How a check ended. An aborted check (the tab hid, went offline or unloaded) is neither. */
-export type CheckOutcome = "success" | "failure" | "aborted";
+type CheckOutcome = "success" | "failure" | "aborted";
 
 export type WatchEvent =
 	/** Focus, visibility or connectivity changed. */
@@ -49,18 +55,31 @@ export type WatchEvent =
 	| { readonly type: "check-started"; readonly now: number }
 	| {
 			readonly type: "check-finished";
-			readonly outcome: CheckOutcome;
+			/** The check resolved that it reached the server. */
+			readonly reached: boolean;
 			readonly now: number;
 			/** In [0, 1); spreads the next delay over ±10%. */
 			readonly jitter: number;
 	  };
+
+export type WatchEffect =
+	/** Abort the check in flight: the watch no longer allows it. */
+	| "abort-check"
+	/** Stop listening to the page: the watch has stopped for good. */
+	| "detach";
+
+/** The watch after one event, and the effects that event calls for, in order. */
+export interface WatchStep {
+	readonly watch: UpdateWatch;
+	readonly effects: readonly WatchEffect[];
+}
 
 /** A new document's watch, due to check at once. */
 export function openWatch(connected: boolean): UpdateWatch {
 	return {
 		phase: "running",
 		connected,
-		checking: false,
+		check: "idle",
 		schedule: {
 			failures: 0,
 			lastAttempt: Number.NEGATIVE_INFINITY,
@@ -69,30 +88,38 @@ export function openWatch(connected: boolean): UpdateWatch {
 	};
 }
 
-/** Whether a check may start or keep running: an in-flight check that loses this is aborted. */
-export const mayCheck = (watch: UpdateWatch): boolean =>
+/** Whether a check may start or keep running. */
+const mayCheck = (watch: UpdateWatch): boolean =>
 	watch.phase === "running" && watch.connected;
 
 /**
  * Milliseconds from `now` until the next check should start, or `null` while
  * none may: the page is suspended, stopped or disconnected, or a check is
- * already in flight (its `check-finished` plans the next), so checks never
+ * still in flight (its `check-finished` plans the next), so checks never
  * overlap.
  */
 export function checkDelay(watch: UpdateWatch, now: number): number | null {
-	if (!mayCheck(watch) || watch.checking) return null;
+	if (!mayCheck(watch) || watch.check !== "idle") return null;
 	return Math.max(0, watch.schedule.nextAttempt - now);
 }
 
 /**
- * Applies one event. A stopped watch ignores every event; starting a check
- * that is not due, or finishing one that never started, throws.
+ * Applies one event. A stopped watch ignores every event and calls for
+ * nothing. A running check the event disallows is aborted, and the event that
+ * stops the watch detaches it from the page. Starting a check that is not
+ * due, finishing one that never started, or jitter outside [0, 1) throws.
  */
-export function reduceWatch(
-	watch: UpdateWatch,
-	event: WatchEvent,
-): UpdateWatch {
-	if (watch.phase === "stopped") return watch;
+export function reduceWatch(watch: UpdateWatch, event: WatchEvent): WatchStep {
+	if (watch.phase === "stopped") return { watch, effects: [] };
+	const next = transition(watch, event);
+	const aborts = next.check === "running" && !mayCheck(next);
+	const effects: WatchEffect[] = [];
+	if (aborts) effects.push("abort-check");
+	if (next.phase === "stopped") effects.push("detach");
+	return { watch: aborts ? { ...next, check: "aborted" } : next, effects };
+}
+
+function transition(watch: UpdateWatch, event: WatchEvent): UpdateWatch {
 	switch (event.type) {
 		case "resume":
 			return foreground({ ...watch, connected: event.connected });
@@ -111,18 +138,16 @@ export function reduceWatch(
 				throw new Error("An update check started before it was due");
 			return {
 				...watch,
-				checking: true,
+				check: "running",
 				schedule: { ...watch.schedule, lastAttempt: event.now },
 			};
 		case "check-finished":
-			if (!watch.checking)
-				throw new Error("An update check finished without starting");
 			return {
 				...watch,
-				checking: false,
+				check: "idle",
 				schedule: finishAttempt(
 					watch.schedule,
-					event.outcome,
+					outcomeOf(watch.check, event.reached),
 					event.now,
 					event.jitter,
 				),
@@ -130,6 +155,21 @@ export function reduceWatch(
 		default:
 			throw new TypeError(
 				`Unknown update watch event: ${JSON.stringify(event satisfies never)}`,
+			);
+	}
+}
+
+function outcomeOf(check: CheckState, reached: boolean): CheckOutcome {
+	switch (check) {
+		case "idle":
+			throw new Error("An update check finished without starting");
+		case "running":
+			return reached ? "success" : "failure";
+		case "aborted":
+			return "aborted";
+		default:
+			throw new TypeError(
+				`Unknown update check state: ${JSON.stringify(check satisfies never)}`,
 			);
 	}
 }
@@ -175,11 +215,12 @@ function nextFailures(failures: number, outcome: CheckOutcome): number {
 
 /**
  * A foreground or reconnect event brings the next check forward to one minute
- * after the latest one. A failing schedule keeps its backoff, so reconnect
- * storms cannot hammer the server.
+ * after the latest one, so a returning visitor sees a new release promptly.
  */
 function foreground(watch: UpdateWatch): UpdateWatch {
 	const { schedule } = watch;
+	// Foregrounding never shortens a failure backoff: reconnect storms must not
+	// hammer a server that is already failing.
 	if (schedule.failures > 0) return watch;
 	const nextAttempt = Math.min(
 		schedule.nextAttempt,

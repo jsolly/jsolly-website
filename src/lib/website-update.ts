@@ -13,11 +13,10 @@ import type {
 	Timers,
 } from "./ports.js";
 import {
-	type CheckOutcome,
 	checkDelay,
-	mayCheck,
 	openWatch,
 	reduceWatch,
+	type WatchEffect,
 	type WatchEvent,
 } from "./update-watch.js";
 
@@ -51,6 +50,7 @@ export interface PageLifecycle {
  */
 export interface ReleaseResponse {
 	readonly ok: boolean;
+	readonly status: number;
 	readonly redirected: boolean;
 	readonly url: string;
 	readonly headers: Pick<Headers, "get">;
@@ -105,26 +105,90 @@ const DISCARD_PROMPT =
 export const isReleaseId = (value: unknown): value is ReleaseId =>
 	typeof value === "string" && FULL_SHA.test(value);
 
-/** The error's name alone: messages can carry URLs or visitor data. */
-export const errorName = (error: unknown) =>
-	error instanceof Error ? error.name : "Unknown error";
+/**
+ * The server answered a release read, but not with release metadata. The
+ * message names the check that failed and carries only what the server sent
+ * (a status, an origin, a content type, a SHA field), never visitor data.
+ */
+export class ReleaseMetadataError extends Error {
+	override readonly name = "ReleaseMetadataError";
+}
 
 /**
- * Reads the deployed release from same-origin `/release.json`. Anything but an
- * unredirected, same-origin JSON response fails as "Release metadata is
- * unavailable", a body without a full SHA as "Invalid release metadata", and a
- * read (headers or body) still pending after eight seconds with a
- * `TimeoutError`. Aborting `signal` rejects with its reason; a signal that has
- * already aborted sends no request.
+ * What diagnostics may record about an error: its name, plus the message of a
+ * `ReleaseMetadataError`. Other messages can carry URLs or visitor data.
+ */
+export function errorDetails(error: unknown): readonly string[] {
+	if (error instanceof ReleaseMetadataError) return [error.name, error.message];
+	return [error instanceof Error ? error.name : "Unknown error"];
+}
+
+/** Decodes a `/release.json` body: an object whose `sha` is a full release SHA. */
+export function parseRelease(json: unknown): ReleaseId {
+	if (typeof json !== "object" || json === null || Array.isArray(json))
+		throw new ReleaseMetadataError(
+			`Release metadata must be a JSON object, got ${JSON.stringify(json)}`,
+		);
+	if (!("sha" in json))
+		throw new ReleaseMetadataError("Release metadata has no sha field");
+	if (!isReleaseId(json.sha))
+		throw new ReleaseMetadataError(
+			`Release metadata sha must be 40 lowercase hex digits, got ${JSON.stringify(json.sha)}`,
+		);
+	return json.sha;
+}
+
+/**
+ * Throws a `ReleaseMetadataError` naming the first check `response` fails: it
+ * must be a successful, unredirected answer from `origin` with a JSON content
+ * type.
+ */
+function assertReleaseResponse(response: ReleaseResponse, origin: string) {
+	if (!response.ok)
+		throw new ReleaseMetadataError(
+			`Release metadata request failed with HTTP ${response.status}`,
+		);
+	if (response.redirected)
+		throw new ReleaseMetadataError("Release metadata request was redirected");
+	const from = responseOrigin(response.url);
+	if (from !== origin)
+		throw new ReleaseMetadataError(
+			`Release metadata must come from ${origin}, got ${from ?? JSON.stringify(response.url)}`,
+		);
+	const type = response.headers.get("content-type");
+	if (type === null || !JSON_TYPE.test(type))
+		throw new ReleaseMetadataError(
+			`Release metadata must be application/json, got ${type === null ? "no content type" : JSON.stringify(type)}`,
+		);
+}
+
+/**
+ * A response's URL is absolute, or empty when no network fetch produced it;
+ * a URL that does not parse names no origin.
+ */
+function responseOrigin(url: string): string | null {
+	try {
+		return new URL(url).origin;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Reads the deployed release from same-origin `/release.json`. A response or
+ * body that fails validation rejects with a `ReleaseMetadataError` naming the
+ * failed check; a read (headers or body) still pending after eight seconds
+ * rejects with a `TimeoutError`. Aborting `signal` rejects with its reason; a
+ * signal that has already aborted sends no request.
  */
 export async function readRelease(
 	ports: Pick<UpdatePorts, "fetch" | "origin" | "timers">,
-	signal?: AbortSignal,
+	signal: AbortSignal,
 ): Promise<ReleaseId> {
-	signal?.throwIfAborted();
+	signal.throwIfAborted();
 	const controller = new AbortController();
-	const abort = () => controller.abort(signal?.reason);
-	signal?.addEventListener("abort", abort, { once: true });
+	const abort = () => controller.abort(signal.reason);
+	signal.addEventListener("abort", abort, { once: true });
 	const cancelTimeout = ports.timers.after(RELEASE_TIMEOUT_MS, () =>
 		controller.abort(
 			new DOMException("Release metadata timed out", "TimeoutError"),
@@ -136,46 +200,15 @@ export async function readRelease(
 			credentials: "same-origin",
 			signal: controller.signal,
 		});
-		if (
-			!response.ok ||
-			response.redirected ||
-			!fromOrigin(response.url, ports.origin) ||
-			!JSON_TYPE.test(response.headers.get("content-type") ?? "")
-		)
-			throw new Error("Release metadata is unavailable");
-		const release: unknown = await response.json();
-		if (
-			typeof release !== "object" ||
-			release === null ||
-			!("sha" in release) ||
-			!isReleaseId(release.sha)
-		)
-			throw new Error("Invalid release metadata");
-		return release.sha;
+		assertReleaseResponse(response, ports.origin);
+		return parseRelease(await response.json());
 	} finally {
 		cancelTimeout();
-		signal?.removeEventListener("abort", abort);
-	}
-}
-
-/**
- * A response's URL is absolute, or empty when no network fetch produced it;
- * a URL that does not parse cannot prove the response came from `origin`.
- */
-function fromOrigin(url: string, origin: string): boolean {
-	try {
-		return new URL(url).origin === origin;
-	} catch {
-		return false;
+		signal.removeEventListener("abort", abort);
 	}
 }
 
 const idle = (): void => undefined;
-
-const outcomeOf = (signal: AbortSignal, reached: boolean): CheckOutcome => {
-	if (signal.aborted) return "aborted";
-	return reached ? "success" : "failure";
-};
 
 /** The watch events a page signal becomes. */
 type PageWatchEvent = Extract<
@@ -208,12 +241,12 @@ function toWatchEvent(
  * back/forward cache suspends the watch; an actual unload, or the returned
  * function, stops it and removes every listener.
  *
- * The schedule lives in `reduceWatch`; this shell feeds it events, keeps one
- * timer for the next due check, and aborts the check in flight when the watch
- * stops allowing it. It logs nothing when a check resolves `false`, because
- * the check reported that failure itself. A fault (a check that rejects, or a
- * port that breaks the watch's invariants) stops the watch for good and goes
- * to `reportFault`, never into the failure backoff.
+ * The schedule and its rules live in `reduceWatch`; this shell feeds it
+ * events, carries out the effects it returns, and keeps one timer for the next
+ * due check. It logs nothing when a check resolves `false`, because the check
+ * reported that failure itself. A fault (a check that rejects, or a port that
+ * breaks the watch's invariants) stops the watch for good and goes to
+ * `reportFault`, never into the failure backoff.
  */
 export function watchConnectedUpdates(
 	check: UpdateCheck,
@@ -223,11 +256,12 @@ export function watchConnectedUpdates(
 	>,
 ): () => void {
 	const { clock, timers, random, reportFault, page } = ports;
+	// Aborted by `detach`: ends the page subscription.
 	const lifetime = new AbortController();
-	// Aborted, and replaced, whenever the watch stops allowing checks, so the
-	// check in flight learns that the tab hid, went offline or unloaded.
-	let allowance = new AbortController();
 	let watch = openWatch(page.connected());
+	// The signal of the check in flight, or of the next one; `abort-check`
+	// aborts it and replaces it for the check after.
+	let allowance = new AbortController();
 	let cancelTimer = idle;
 
 	// Each event re-plans, so a timer always fires into the watch it was planned
@@ -243,14 +277,25 @@ export function watchConnectedUpdates(
 						else plan();
 					});
 	}
-	function dispatch(event: WatchEvent) {
-		const next = reduceWatch(watch, event);
-		if (mayCheck(watch) && !mayCheck(next)) {
-			allowance.abort();
-			allowance = new AbortController();
+	function perform(effect: WatchEffect) {
+		switch (effect) {
+			case "abort-check":
+				allowance.abort();
+				allowance = new AbortController();
+				return;
+			case "detach":
+				lifetime.abort();
+				return;
+			default:
+				throw new TypeError(
+					`Unknown update watch effect: ${JSON.stringify(effect satisfies never)}`,
+				);
 		}
-		watch = next;
-		if (watch.phase === "stopped") lifetime.abort();
+	}
+	function dispatch(event: WatchEvent) {
+		const step = reduceWatch(watch, event);
+		watch = step.watch;
+		for (const effect of step.effects) perform(effect);
 		plan();
 	}
 	async function run() {
@@ -259,7 +304,7 @@ export function watchConnectedUpdates(
 		const reached = await check(signal);
 		dispatch({
 			type: "check-finished",
-			outcome: outcomeOf(signal, reached),
+			reached,
 			now: clock.now(),
 			jitter: random(),
 		});
@@ -323,7 +368,7 @@ export function staleUpdateAttempt(
 	} catch (error) {
 		ports.diagnostics.error(
 			"Could not read update attempt state from sessionStorage.",
-			errorName(error),
+			...errorDetails(error),
 		);
 	}
 	return null;
@@ -365,7 +410,7 @@ export function reloadForUpdate(
 	} catch (error) {
 		ports.diagnostics.error(
 			"Could not persist update attempt state to sessionStorage.",
-			errorName(error),
+			...errorDetails(error),
 		);
 	}
 	ports.reload();
