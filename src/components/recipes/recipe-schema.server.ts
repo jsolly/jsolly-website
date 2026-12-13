@@ -1,7 +1,7 @@
 // Fail-closed shape checks for the three canonical registries. Each schema is
 // strict, so a renamed or unexpected field stops the build instead of reaching
-// a reader. Validation never transforms: the parsed registry is the original
-// JSON value, so exported files keep their key order byte for byte.
+// a reader. Validation never transforms (see Check): the parsed registry is the
+// original JSON value, so exported files keep their key order byte for byte.
 // Server and build only: zod stays out of browser bundles.
 import { z } from "zod";
 import type {
@@ -25,6 +25,14 @@ import type {
 	WeightReference,
 	WeightRegistry,
 } from "./types.ts";
+
+/**
+ * A schema that only checks: its input and output are the same domain type,
+ * so a default, a coercion or a type-changing transform does not compile.
+ * Every object below is strict, so nothing is stripped, and none declares a
+ * same-type transform or overwrite, the one change this type cannot see.
+ */
+type Check<Shape> = z.ZodType<Shape, Shape>;
 
 const massUnit = z.enum(["g", "oz", "lb"]);
 const volumeUnit = z.enum(["ml", "fl oz", "tsp", "tbsp", "cup"]);
@@ -95,7 +103,7 @@ const portionObservation = z.strictObject({
 	grams: z.number(),
 	portion: z.string(),
 });
-const weightReference: z.ZodType<WeightReference> = z.strictObject({
+const weightReference: Check<WeightReference> = z.strictObject({
 	id: z.string(),
 	kind: z.enum(["mass", "liquid"]),
 	basis: massBasis,
@@ -134,7 +142,7 @@ const weightReference: z.ZodType<WeightReference> = z.strictObject({
 			.exactOptional(),
 	}),
 });
-const weightRegistry: z.ZodType<WeightRegistry> = z.strictObject({
+const weightRegistry: Check<WeightRegistry> = z.strictObject({
 	schemaVersion: z.number(),
 	sourceArchive: z.string(),
 	sha256: z.string(),
@@ -145,7 +153,7 @@ const weightRegistry: z.ZodType<WeightRegistry> = z.strictObject({
 
 // recipes.json
 
-const macroProfile: z.ZodType<MacroProfile> = z.strictObject({
+const macroProfile: Check<MacroProfile> = z.strictObject({
 	kcal: z.number(),
 	protein_g: z.number(),
 	carbs_g: z.number(),
@@ -159,12 +167,12 @@ const ingredientSnapshot = z.strictObject({
 	unit: z.string(),
 	state: z.string(),
 });
-const measurementDecision: z.ZodType<MeasurementDecision> = z.strictObject({
+const measurementDecision: Check<MeasurementDecision> = z.strictObject({
 	decision: z.string(),
 	massBasis,
 	reviewedOn: z.string(),
 });
-const measurementProvenance: z.ZodType<MeasurementProvenance> = z.strictObject({
+const measurementProvenance: Check<MeasurementProvenance> = z.strictObject({
 	decision: z.string(),
 	massBasis,
 	reviewedOn: z.string(),
@@ -177,7 +185,7 @@ const measurementProvenance: z.ZodType<MeasurementProvenance> = z.strictObject({
 		note: z.string().exactOptional(),
 	}),
 });
-const alternative: z.ZodType<CanonicalAlternative> = z.strictObject({
+const alternative: Check<CanonicalAlternative> = z.strictObject({
 	name: z.string(),
 	amount: z.number(),
 	unit: measureUnit,
@@ -185,7 +193,7 @@ const alternative: z.ZodType<CanonicalAlternative> = z.strictObject({
 	allergens: z.array(z.string()).exactOptional(),
 	measurementProvenance: measurementDecision.exactOptional(),
 });
-const ingredient: z.ZodType<CanonicalIngredient> = z.strictObject({
+const ingredient: Check<CanonicalIngredient> = z.strictObject({
 	id: z.string(),
 	name: z.string(),
 	amount: z.number(),
@@ -215,7 +223,7 @@ const ingredient: z.ZodType<CanonicalIngredient> = z.strictObject({
 	sourceRawIngredientIndex: z.number().exactOptional(),
 	measurementProvenance,
 });
-const familyOption: z.ZodType<CanonicalFamilyOption> = z.strictObject({
+const familyOption: Check<CanonicalFamilyOption> = z.strictObject({
 	id: z.string(),
 	label: z.string(),
 	ingredientId: z.string(),
@@ -236,30 +244,28 @@ const flowLeaf = z.strictObject({
 	fraction: z.number().exactOptional(),
 	share: z.enum(["pinch", "remainder"]).exactOptional(),
 });
-const flowOperation: z.ZodType<FlowOperation> = z.strictObject({
+const flowOperation: Check<FlowOperation> = z.strictObject({
 	action: z.string(),
 	equipment: z.array(z.string()),
 	children: z.array(z.lazy(() => flowNode)),
 });
-const flowNode: z.ZodType<FlowNode> = z.union([flowLeaf, flowOperation]);
+const flowNode: Check<FlowNode> = z.union([flowLeaf, flowOperation]);
 const estimateFields = {
 	method: z.string(),
 	estimatedMacroFields: z.array(macroKey),
 	ingredientSnapshot: z.array(ingredientSnapshot),
 };
-const nutritionEstimate: z.ZodType<NutritionEstimate> = z.strictObject({
+const nutritionEstimate: Check<NutritionEstimate> = z.strictObject({
 	...estimateFields,
 	publisherBaselineFields: z.array(macroKey).exactOptional(),
 	assumptions: z.array(z.string()).exactOptional(),
 });
-const publisherEstimate: z.ZodType<PublisherNutritionEstimate> = z.strictObject(
-	{
-		...estimateFields,
-		publisherBaselineFields: z.array(macroKey),
-		assumptions: z.array(z.string()),
-	},
-);
-const sourceRecipe: z.ZodType<SourceRecipe> = z.strictObject({
+const publisherEstimate: Check<PublisherNutritionEstimate> = z.strictObject({
+	...estimateFields,
+	publisherBaselineFields: z.array(macroKey),
+	assumptions: z.array(z.string()),
+});
+const sourceRecipe: Check<SourceRecipe> = z.strictObject({
 	url: z.string(),
 	resolvedUrl: z.string().exactOptional(),
 	author: z.string(),
@@ -279,7 +285,7 @@ const sourceRecipe: z.ZodType<SourceRecipe> = z.strictObject({
 	preCompleteIngredientNutritionEstimate: publisherEstimate.exactOptional(),
 	preKetoNutritionEstimate: publisherEstimate.exactOptional(),
 });
-const recipe: z.ZodType<CanonicalRecipe> = z.strictObject({
+const recipe: Check<CanonicalRecipe> = z.strictObject({
 	id: z.string(),
 	key: z.string(),
 	type: z.enum(["meal", "smoothie"]),
@@ -353,7 +359,7 @@ const recipe: z.ZodType<CanonicalRecipe> = z.strictObject({
 		})
 		.exactOptional(),
 });
-const canonicalLibrary: z.ZodType<CanonicalLibrary> = z.strictObject({
+const canonicalLibrary: Check<CanonicalLibrary> = z.strictObject({
 	version: z.number(),
 	baseServings: z.number(),
 	measurementMigration: z.string(),
@@ -367,7 +373,7 @@ const canonicalLibrary: z.ZodType<CanonicalLibrary> = z.strictObject({
 
 // nutrition-data.json
 
-const rowMacros: z.ZodType<RowMacros> = z.strictObject({
+const rowMacros: Check<RowMacros> = z.strictObject({
 	kcal: z.number(),
 	protein_g: z.number(),
 	carbs_g: z.number(),
@@ -375,7 +381,7 @@ const rowMacros: z.ZodType<RowMacros> = z.strictObject({
 	erythritol_g: z.number().exactOptional(),
 });
 const nutrientProfile = z.partialRecord(nutrientKey, z.number().nullable());
-const nutritionRow: z.ZodType<NutritionRow> = z.strictObject({
+const nutritionRow: Check<NutritionRow> = z.strictObject({
 	ingredientId: z.string(),
 	grams: z.number(),
 	source: z.string(),
@@ -465,14 +471,14 @@ const nutritionRow: z.ZodType<NutritionRow> = z.strictObject({
 		})
 		.exactOptional(),
 });
-const nutrientDefinition: z.ZodType<NutrientDefinition> = z.strictObject({
+const nutrientDefinition: Check<NutrientDefinition> = z.strictObject({
 	key: nutrientKey,
 	label: z.string(),
 	unit: z.string(),
 	dailyValue: z.number(),
 	usdaId: z.number(),
 });
-const nutritionRegistry: z.ZodType<NutritionRegistry> = z.strictObject({
+const nutritionRegistry: Check<NutritionRegistry> = z.strictObject({
 	method: z.string(),
 	measurementMethod: z.string(),
 	dailyValueSource: z.string(),
@@ -500,19 +506,18 @@ const nutritionRegistry: z.ZodType<NutritionRegistry> = z.strictObject({
 });
 
 /**
- * One field's location, in the notation of the prettified message:
- * `recipes[0].ingredients[2].unit`.
+ * One field's location, in the notation zod's prettified message uses:
+ * `recipes[0].ingredients[2].unit`. JSON has no symbol keys, so a symbol in
+ * a registry path is a broken invariant, not a field to name.
  */
 const fieldPath = (path: readonly PropertyKey[]): string =>
-	path.reduce<string>(
-		(text, key) =>
-			typeof key === "number"
-				? `${text}[${key}]`
-				: text === ""
-					? String(key)
-					: `${text}.${String(key)}`,
-		"",
-	);
+	path.reduce<string>((text, key) => {
+		if (typeof key === "symbol") {
+			throw new TypeError(`A registry path holds a symbol key: ${text}`);
+		}
+		if (typeof key === "number") return `${text}[${key}]`;
+		return text === "" ? key : `${text}.${key}`;
+	}, "");
 
 /**
  * The fields one schema issue names: the issue's own path, or, for keys the
@@ -540,15 +545,26 @@ class RegistryShapeError extends Error {
 	/** Every offending field, in issue order, such as `recipes[0].unit`. */
 	readonly fields: readonly string[];
 
+	/**
+	 * The message's first line names the registry and every offending field;
+	 * zod's own account of each issue follows it.
+	 */
 	constructor(registry: RegistryFile, error: z.ZodError) {
-		super(`${registry}: ${z.prettifyError(error)}`);
+		const fields = error.issues.flatMap(issueFields);
+		super(`${registry}: ${fields.join(", ")}\n${z.prettifyError(error)}`);
 		this.registry = registry;
-		this.fields = error.issues.flatMap(issueFields);
+		this.fields = fields;
 	}
 }
 
+/**
+ * Narrows a registry value to its schema's input type, which is exactly what a
+ * value that passes is; Check makes that the output type too. The value itself
+ * passes through rather than the parsed copy, whose keys follow schema order,
+ * so exported files keep the registry's key order byte for byte.
+ */
 function assertShape<Shape>(
-	schema: z.ZodType<Shape>,
+	schema: Check<Shape>,
 	value: unknown,
 	registry: RegistryFile,
 ): asserts value is Shape {

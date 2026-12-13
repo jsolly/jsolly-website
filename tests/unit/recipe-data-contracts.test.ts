@@ -399,10 +399,10 @@ describe("published recipe library", () => {
 			["rice_half_cup", "pita_one"],
 		);
 
-		const sideless = data.recipes.find(
+		const withoutSides = data.recipes.find(
 			(candidate) => candidate.id === "lemon-salmon-and-asparagus",
 		);
-		assert.deepEqual(sideless?.calculation.familyRows, []);
+		assert.deepEqual(withoutSides?.calculation.familyRows, []);
 	});
 
 	it("publishes every canonical recipe with exactly the weights and rows its registries record", () => {
@@ -465,7 +465,7 @@ describe("published recipe library", () => {
 	});
 
 	const withSides = canonicalRecipe("shawarma-chicken-bowls");
-	const sideless = canonicalRecipe("lemon-salmon-and-asparagus");
+	const withoutSides = canonicalRecipe("lemon-salmon-and-asparagus");
 	const withAlternatives = canonicalRecipe("keto-zuppa-toscana");
 
 	it.each([
@@ -530,11 +530,15 @@ describe("published recipe library", () => {
 	it("rejects a recipe with no ingredient rows", () => {
 		assert.throws(
 			() =>
-				contextualizeRecipes({ ...canonical, recipes: [sideless] }, weights, {
-					...nutrition,
-					recipes: {},
-					familyOptions: {},
-				}),
+				contextualizeRecipes(
+					{ ...canonical, recipes: [withoutSides] },
+					weights,
+					{
+						...nutrition,
+						recipes: {},
+						familyOptions: {},
+					},
+				),
 			libraryError({
 				fault: {
 					kind: "missing-ingredient-rows",
@@ -565,14 +569,14 @@ describe("published recipe library", () => {
 		);
 	});
 
-	const [keptIngredient, droppedIngredient] = sideless.ingredients;
+	const [keptIngredient, droppedIngredient] = withoutSides.ingredients;
 	const [keptSide, droppedSide] = withSides.familyOptions;
 	if (!keptIngredient || !droppedIngredient || !keptSide || !droppedSide) {
 		throw new Error("The row fixtures need two ingredients and two sides");
 	}
-	const sidelessRows = nutrition.recipes[sideless.id];
+	const withoutSidesRows = nutrition.recipes[withoutSides.id];
 	const sideRows = nutrition.familyOptions[withSides.id];
-	if (!sidelessRows || !sideRows) {
+	if (!withoutSidesRows || !sideRows) {
 		throw new Error("nutrition-data.json needs rows for the row fixtures");
 	}
 	const mismatchedIngredientRows = libraryError({
@@ -596,8 +600,8 @@ describe("published recipe library", () => {
 		{
 			mismatch: "an ingredient without a row",
 			recipe: {
-				...sideless,
-				ingredients: sideless.ingredients.filter(
+				...withoutSides,
+				ingredients: withoutSides.ingredients.filter(
 					(ingredient) => ingredient !== droppedIngredient,
 				),
 			},
@@ -605,9 +609,9 @@ describe("published recipe library", () => {
 		{
 			mismatch: "an ingredient row without an ingredient",
 			recipe: {
-				...sideless,
+				...withoutSides,
 				ingredients: [
-					...sideless.ingredients,
+					...withoutSides.ingredients,
 					{ ...keptIngredient, id: "unmeasured-extra" },
 				],
 			},
@@ -620,15 +624,19 @@ describe("published recipe library", () => {
 	);
 
 	it("rejects an ingredient measured by two rows", () => {
-		const [firstRow, , ...laterRows] = sidelessRows;
+		const [firstRow, , ...laterRows] = withoutSidesRows;
 		assert.ok(firstRow);
 		assert.throws(
 			() =>
-				contextualizeRecipes({ ...canonical, recipes: [sideless] }, weights, {
-					...nutrition,
-					recipes: { [sideless.id]: [firstRow, firstRow, ...laterRows] },
-					familyOptions: {},
-				}),
+				contextualizeRecipes(
+					{ ...canonical, recipes: [withoutSides] },
+					weights,
+					{
+						...nutrition,
+						recipes: { [withoutSides.id]: [firstRow, firstRow, ...laterRows] },
+						familyOptions: {},
+					},
+				),
 			mismatchedIngredientRows,
 		);
 	});
@@ -704,15 +712,19 @@ describe("published recipe library", () => {
 		({ table }) => {
 			assert.throws(
 				() =>
-					contextualizeRecipes({ ...canonical, recipes: [sideless] }, weights, {
-						...nutrition,
-						recipes: ownEntry(nutrition.recipes, sideless.id),
-						familyOptions: {},
-						[table]: {
-							...ownEntry(nutrition[table], sideless.id),
-							...ownEntry(nutrition[table], withSides.id),
+					contextualizeRecipes(
+						{ ...canonical, recipes: [withoutSides] },
+						weights,
+						{
+							...nutrition,
+							recipes: ownEntry(nutrition.recipes, withoutSides.id),
+							familyOptions: {},
+							[table]: {
+								...ownEntry(nutrition[table], withoutSides.id),
+								...ownEntry(nutrition[table], withSides.id),
+							},
 						},
-					}),
+					),
 				libraryError({
 					fault: {
 						kind: "rows-for-unknown-recipe",
@@ -729,8 +741,12 @@ describe("published recipe library", () => {
 		assert.throws(
 			() =>
 				publishOnly({
-					...sideless,
-					nutrition: { ...sideless.nutrition, carbs_g: 40, net_carbs_g: 30 },
+					...withoutSides,
+					nutrition: {
+						...withoutSides.nutrition,
+						carbs_g: 40,
+						net_carbs_g: 30,
+					},
 				}),
 			libraryError({
 				fault: { kind: "not-keto", recipeId: "lemon-salmon-and-asparagus" },
@@ -741,7 +757,7 @@ describe("published recipe library", () => {
 
 	it("rejects a recipe without shared-table guidance", () => {
 		assert.throws(
-			() => publishOnly({ ...sideless, sharedTable: " " }),
+			() => publishOnly({ ...withoutSides, sharedTable: " " }),
 			libraryError({
 				fault: {
 					kind: "missing-shared-table",
@@ -759,11 +775,11 @@ describe("published recipe library", () => {
 		assert.throws(
 			() =>
 				contextualizeRecipes(
-					{ ...canonical, recipes: [{ ...sideless, id: retiredId }] },
+					{ ...canonical, recipes: [{ ...withoutSides, id: retiredId }] },
 					weights,
 					{
 						...nutrition,
-						recipes: { [retiredId]: sidelessRows },
+						recipes: { [retiredId]: withoutSidesRows },
 						familyOptions: {},
 					},
 				),
@@ -778,10 +794,10 @@ describe("published recipe library", () => {
 		assert.throws(
 			() =>
 				publishOnly({
-					...sideless,
+					...withoutSides,
 					flow: {
-						...sideless.flow,
-						root: { ...sideless.flow.root, equipment: ["Toaster"] },
+						...withoutSides.flow,
+						root: { ...withoutSides.flow.root, equipment: ["Toaster"] },
 					},
 				}),
 			libraryError({
@@ -796,8 +812,14 @@ describe("published recipe library", () => {
 	});
 });
 
-describe("canonical recipe schema", () => {
-	// Each case is recipes.json with its first recipe alone, one field broken.
+describe("registry schemas", () => {
+	const parsers = {
+		"recipes.json": parseCanonicalLibrary,
+		"ingredient-weights.json": parseWeightRegistry,
+		"nutrition-data.json": parseNutritionRegistry,
+	};
+
+	// Each recipes.json case keeps its first recipe alone, one field broken.
 	const firstRecipe = canonicalData.recipes[0];
 	const firstIngredient = firstRecipe?.ingredients[0];
 	if (!firstRecipe || !firstIngredient) {
@@ -824,95 +846,98 @@ describe("canonical recipe schema", () => {
 	const { amount: _amount, ...unmeasured } = firstIngredient;
 	const { equipment: _equipment, ...toolless } = firstRecipe.flow.root;
 
-	/** The measure units recipes.json allows, in the order its schema lists them. */
-	const unitOptions = [
-		"g",
-		"oz",
-		"lb",
-		"ml",
-		"fl oz",
-		"tsp",
-		"tbsp",
-		"cup",
-		"count",
-		"can",
-		"head",
-		"bunch",
-		"slice",
-		"fillet",
-		"clove",
-		"stalk",
-		"spear",
-		"strip",
-		"cube",
-		"packet",
-		"stick",
-		"lemon",
-		"lime",
-	]
-		.map((unit) => `"${unit}"`)
-		.join("|");
-
 	it.each([
 		{
 			rejected: "an unreviewed top-level field",
-			library: { ...canonicalData, unreviewed: true },
+			registry: "recipes.json" as const,
+			value: { ...canonicalData, unreviewed: true },
 			fields: ["unreviewed"],
-			message: 'recipes.json: ✖ Unrecognized key: "unreviewed"',
+		},
+		{
+			rejected: "two unreviewed ingredient fields",
+			registry: "recipes.json" as const,
+			value: withIngredient({ ...firstIngredient, unreviewed: true, draft: 1 }),
+			fields: [
+				"recipes[0].ingredients[0].unreviewed",
+				"recipes[0].ingredients[0].draft",
+			],
 		},
 		{
 			rejected: "a null ingredient amount",
-			library: withIngredient({ ...firstIngredient, amount: null }),
+			registry: "recipes.json" as const,
+			value: withIngredient({ ...firstIngredient, amount: null }),
 			fields: ["recipes[0].ingredients[0].amount"],
-			message:
-				"recipes.json: ✖ Invalid input: expected number, received null\n  → at recipes[0].ingredients[0].amount",
 		},
 		{
 			rejected: "an ingredient without an amount",
-			library: withIngredient(unmeasured),
+			registry: "recipes.json" as const,
+			value: withIngredient(unmeasured),
 			fields: ["recipes[0].ingredients[0].amount"],
-			message:
-				"recipes.json: ✖ Invalid input: expected number, received undefined\n  → at recipes[0].ingredients[0].amount",
 		},
 		...["package", "pinch", ""].map((unit) => ({
 			rejected: `the ingredient unit "${unit}"`,
-			library: withIngredient({ ...firstIngredient, unit }),
+			registry: "recipes.json" as const,
+			value: withIngredient({ ...firstIngredient, unit }),
 			fields: ["recipes[0].ingredients[0].unit"],
-			message: `recipes.json: ✖ Invalid option: expected one of ${unitOptions}\n  → at recipes[0].ingredients[0].unit`,
 		})),
 		{
 			rejected: "an operation without equipment",
-			library: libraryWith({
+			registry: "recipes.json" as const,
+			value: libraryWith({
 				...firstRecipe,
 				flow: { ...firstRecipe.flow, root: toolless },
 			}),
 			fields: ["recipes[0].flow.root.equipment"],
-			message:
-				"recipes.json: ✖ Invalid input: expected array, received undefined\n  → at recipes[0].flow.root.equipment",
 		},
 		{
 			rejected: "numeric operation equipment",
-			library: withRootEquipment([42]),
+			registry: "recipes.json" as const,
+			value: withRootEquipment([42]),
 			fields: ["recipes[0].flow.root.equipment[0]"],
-			message:
-				"recipes.json: ✖ Invalid input: expected string, received number\n  → at recipes[0].flow.root.equipment[0]",
 		},
 		{
 			rejected: "null operation equipment",
-			library: withRootEquipment([null]),
+			registry: "recipes.json" as const,
+			value: withRootEquipment([null]),
 			fields: ["recipes[0].flow.root.equipment[0]"],
-			message:
-				"recipes.json: ✖ Invalid input: expected string, received null\n  → at recipes[0].flow.root.equipment[0]",
+		},
+		{
+			rejected: "an unreviewed top-level field",
+			registry: "ingredient-weights.json" as const,
+			value: { ...weightsData, unreviewed: true },
+			fields: ["unreviewed"],
+		},
+		{
+			rejected: "an unreviewed top-level field",
+			registry: "nutrition-data.json" as const,
+			value: { ...nutritionData, unreviewed: true },
+			fields: ["unreviewed"],
 		},
 	])(
-		"rejects $rejected, naming the registry and the field",
-		({ library, fields, message }) => {
-			assert.throws(() => parseCanonicalLibrary(library), {
-				name: "RegistryShapeError",
-				registry: "recipes.json",
-				message,
-				fields,
-			});
+		"rejects $rejected in $registry, naming the registry and the field",
+		({ registry, value, fields }) => {
+			assert.throws(
+				() => parsers[registry](value),
+				(error: unknown) => {
+					assert.ok(
+						error instanceof Error && "registry" in error && "fields" in error,
+					);
+					assert.deepEqual(
+						{
+							name: error.name,
+							registry: error.registry,
+							fields: error.fields,
+						},
+						{ name: "RegistryShapeError", registry, fields },
+					);
+					// The first line is this repository's; zod words the lines after it.
+					assert.equal(
+						error.message.split("\n")[0],
+						`${registry}: ${fields.join(", ")}`,
+					);
+					return true;
+				},
+			);
 		},
 	);
 });

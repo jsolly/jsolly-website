@@ -112,12 +112,77 @@ function calculationFor(
 	return { nutrients: nutrition.nutrients, rows, familyRows };
 }
 
+type References = ReadonlyMap<string, WeightReference>;
+
+/** A record whose weightRef, when it has one, also carries the reference it names. */
+type Weighed<Linked> = Linked & { readonly weightReference?: WeightReference };
+
 /**
- * The published library. Stale nutrition rows fail first. Then, recipe by
- * recipe in canonical order: operation equipment is checked, each weightRef
- * gains the weightReference it names (the weightRef stays), the recipe's own
- * nutrition rows are attached, and the recipe must pass the publication
- * boundary.
+ * The record plus the weight reference its weightRef names. A record without
+ * a weightRef comes back unchanged; one naming a reference the registry does
+ * not hold throws, citing the recipe the record belongs to.
+ */
+function weigh<Linked extends { readonly weightRef?: string }>(
+	references: References,
+	recipeId: string,
+	record: Linked,
+): Weighed<Linked> {
+	const { weightRef } = record;
+	if (weightRef === undefined) return record;
+	const weightReference = references.get(weightRef);
+	if (weightReference === undefined) {
+		throw new RecipeLibraryError({
+			kind: "unknown-weight-reference",
+			recipeId,
+			weightRef,
+		});
+	}
+	return { ...record, weightReference };
+}
+
+/** One ingredient, weighed along with each of its alternatives. */
+function weighIngredient(
+	references: References,
+	recipeId: string,
+	ingredient: CanonicalIngredient,
+): Ingredient {
+	const weighed = weigh(references, recipeId, ingredient);
+	if (ingredient.alternatives === undefined) return weighed;
+	// Overwriting the existing key keeps the canonical key order.
+	return {
+		...weighed,
+		alternatives: ingredient.alternatives.map((alternative) =>
+			weigh(references, recipeId, alternative),
+		),
+	};
+}
+
+/**
+ * One published recipe: its operation equipment checked, every weightRef
+ * weighed (the weightRef stays), its own nutrition rows attached, and the
+ * result passed through the publication boundary.
+ */
+function publish(
+	canonical: CanonicalRecipe,
+	references: References,
+	nutrition: NutritionRegistry,
+): Recipe {
+	const recipe = requireOperationEquipment(canonical);
+	return requirePublishedRecipe({
+		...recipe,
+		ingredients: recipe.ingredients.map((ingredient) =>
+			weighIngredient(references, recipe.id, ingredient),
+		),
+		familyOptions: recipe.familyOptions.map((option) =>
+			weigh(references, recipe.id, option),
+		),
+		calculation: calculationFor(recipe, nutrition),
+	});
+}
+
+/**
+ * The published library. Stale nutrition rows fail first; then each recipe is
+ * published in canonical order, and the first broken rule throws.
  */
 export function contextualizeRecipes(
 	library: CanonicalLibrary,
@@ -125,41 +190,13 @@ export function contextualizeRecipes(
 	nutrition: NutritionRegistry,
 ): RecipeLibrary {
 	requireNoStaleRows(library, nutrition);
-	const references = new Map(
+	const references: References = new Map(
 		weights.references.map((reference) => [reference.id, reference]),
 	);
-
-	const publish = (canonical: CanonicalRecipe): Recipe => {
-		const recipe = requireOperationEquipment(canonical);
-		/** The record plus the reference its weightRef names, if it names one. */
-		const weigh = <Linked extends { readonly weightRef?: string }>(
-			record: Linked,
-		): Linked | (Linked & { readonly weightReference: WeightReference }) => {
-			const { weightRef } = record;
-			if (weightRef === undefined) return record;
-			const weightReference = references.get(weightRef);
-			if (weightReference === undefined) {
-				throw new RecipeLibraryError({
-					kind: "unknown-weight-reference",
-					recipeId: recipe.id,
-					weightRef,
-				});
-			}
-			return { ...record, weightReference };
-		};
-		const resolveIngredient = (ingredient: CanonicalIngredient): Ingredient => {
-			const weighed = weigh(ingredient);
-			// Overwriting the existing key keeps the canonical key order.
-			return ingredient.alternatives === undefined
-				? weighed
-				: { ...weighed, alternatives: ingredient.alternatives.map(weigh) };
-		};
-		return requirePublishedRecipe({
-			...recipe,
-			ingredients: recipe.ingredients.map(resolveIngredient),
-			familyOptions: recipe.familyOptions.map(weigh),
-			calculation: calculationFor(recipe, nutrition),
-		});
+	return {
+		...library,
+		recipes: library.recipes.map((recipe) =>
+			publish(recipe, references, nutrition),
+		),
 	};
-	return { ...library, recipes: library.recipes.map(publish) };
 }
