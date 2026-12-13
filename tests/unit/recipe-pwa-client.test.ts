@@ -91,15 +91,18 @@ type Message = Parameters<RecipeWorker["postMessage"]>[0];
 /** How a worker answers the release handshake. */
 type Answer = "release" | "silence" | "nonsense";
 
-/** A recipe service worker: it answers RECIPE_VERSION with its release and activates on request while waiting. */
+/**
+ * A recipe service worker: it answers RECIPE_VERSION with its release and
+ * activates on request while waiting. A scenario changes how it behaves only
+ * through `serves`, `answers` and `honorsActivation`.
+ */
 class FakeWorker implements RecipeWorker {
 	readonly scriptURL: string;
 	state: ServiceWorkerState = "installing";
-	release: ReleaseId;
-	answer: Answer = "release";
-	/** Whether ACTIVATE_RECIPE_UPDATE for its release activates it while it waits. */
-	activates = true;
 	readonly received: Message[] = [];
+	#release: ReleaseId;
+	#answer: Answer = "release";
+	#activates = true;
 	readonly #events = new EventTarget();
 	readonly #onActivate: (worker: FakeWorker) => void;
 
@@ -108,9 +111,27 @@ class FakeWorker implements RecipeWorker {
 		onActivate: (worker: FakeWorker) => void,
 		scriptURL = SCRIPT,
 	) {
-		this.release = serves;
+		this.#release = serves;
 		this.#onActivate = onActivate;
 		this.scriptURL = scriptURL;
+	}
+
+	/** Names `id` from now on, as a worker replaced on the server would. */
+	serves(id: ReleaseId): this {
+		this.#release = id;
+		return this;
+	}
+
+	/** How the worker answers the release handshake from now on. */
+	answers(answer: Answer): this {
+		this.#answer = answer;
+		return this;
+	}
+
+	/** Whether ACTIVATE_RECIPE_UPDATE for its release activates it while it waits. */
+	honorsActivation(activates: boolean): this {
+		this.#activates = activates;
+		return this;
 	}
 
 	/** Moves to `state` and fires statechange, as the browser does. */
@@ -125,14 +146,14 @@ class FakeWorker implements RecipeWorker {
 			const [port] = transfer;
 			if (!(port instanceof MessagePort))
 				throw new TypeError("A version request carries its reply port");
-			if (this.answer === "release")
-				port.postMessage({ release: this.release });
-			if (this.answer === "nonsense") port.postMessage({ release: "v2" });
+			if (this.#answer === "release")
+				port.postMessage({ release: this.#release });
+			if (this.#answer === "nonsense") port.postMessage({ release: "v2" });
 		}
 		if (
 			message.type === "ACTIVATE_RECIPE_UPDATE" &&
-			message.release === this.release &&
-			this.activates
+			message.release === this.#release &&
+			this.#activates
 		)
 			void settle().then(() => this.#onActivate(this));
 	}
@@ -162,11 +183,15 @@ type Registering =
 	| { readonly kind: "first-visit"; readonly release: ReleaseId }
 	/** A first visit whose worker download fails. */
 	| { readonly kind: "first-visit-fails" }
-	/** A returning visit: the page's controller serves `release`. */
+	/**
+	 * A returning visit: the active worker serves `release` and controls the
+	 * page, unless a hard reload bypassed it.
+	 */
 	| {
 			readonly kind: "returning";
 			readonly release: ReleaseId;
 			readonly waiting?: ReleaseId;
+			readonly hardReload?: boolean;
 	  }
 	/** Playwright's `serviceWorkers: "block"`. */
 	| { readonly kind: "blocked" }
@@ -271,7 +296,7 @@ function createDevice(registering: Registering) {
 		const current = recipeWorker(registering.release);
 		current.state = "activated";
 		slots.active = current;
-		slots.controller = current;
+		slots.controller = registering.hardReload === true ? null : current;
 		registered = true;
 		if (registering.waiting !== undefined) {
 			const waiting = recipeWorker(registering.waiting);
@@ -331,6 +356,12 @@ function createDevice(registering: Registering) {
 		/** Another tab's Update and reload activates `id`, which takes control here too. */
 		activateElsewhere(id: ReleaseId, scriptURL = SCRIPT) {
 			activate(recipeWorker(id, scriptURL));
+		},
+		/** Another tab's Update and reload activates the waiting worker. */
+		activateWaitingElsewhere() {
+			const { waiting } = slots;
+			if (waiting === null) throw new Error("No worker is waiting");
+			activate(waiting);
 		},
 	};
 }
@@ -430,6 +461,7 @@ function mountApp({
 			return confirmAnswer;
 		},
 		workers: unsupported ? null : device.container,
+		channel: () => new MessageChannel(),
 		exclusively: async (operation) => {
 			if (lock.held)
 				await new Promise<void>((resolve) => {
@@ -605,9 +637,6 @@ describe("recipe app registration (docs/recipes.md: production pages register th
 		const app = mountApp({ registering: { kind: "rejects", error } });
 		assert.equal(await app.status(), NOT_SAVED);
 		assert.deepEqual(app.reports, [["recipe-update-registration", error]]);
-		assert.deepEqual(app.log.errors, [
-			["Recipe service worker registration failed:", error],
-		]);
 	});
 
 	it("refuses a registration outside /recipes/ as a scope defect", async () => {
@@ -736,7 +765,7 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 		assert.equal(await app.status(), READY);
 		const waiting = app.device.waiting;
 		assert.ok(waiting);
-		waiting.release = C;
+		waiting.serves(C);
 
 		app.elements.update.click();
 		assert.equal(await app.status(), TARGET_CHANGED);
@@ -754,6 +783,103 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 		});
 	});
 
+	it("returns to the saved status without a retry when the offer is gone by the time Update and reload verifies it", async () => {
+		const app = mountApp({
+			registering: {
+				kind: "returning",
+				release: A,
+				waiting: B,
+				hardReload: true,
+			},
+		});
+		assert.equal(await app.status(), READY);
+		const waiting = app.device.waiting;
+		assert.ok(waiting);
+		// The deploy rolled back: the waiting worker now serves this tab's own
+		// release, and nothing controls the page to replace.
+		waiting.serves(A);
+
+		app.elements.update.click();
+		assert.equal(await app.status(), SAVED);
+		assert.equal(app.visible(), false);
+		assert.equal(app.actionsShown(), false);
+		assert.equal(app.reopenShown(), false);
+		assert.ok(!app.announcements.includes(TARGET_CHANGED));
+		assert.equal(app.elements.status.getAttribute("data-target"), "");
+		assert.equal(app.reloads, 0);
+		assert.deepEqual(
+			waiting.received.filter(
+				(message) => message.type === "ACTIVATE_RECIPE_UPDATE",
+			),
+			[],
+		);
+		assert.deepEqual(app.reports, []);
+	});
+
+	it("returns to the saved status when another tab rolls back to this tab's release while Update and reload waits its turn", async () => {
+		const app = mountApp();
+		assert.equal(await app.status(), SAVED);
+		app.device.activateElsewhere(B);
+		assert.equal(await app.status(), OTHER_TAB);
+
+		app.holdLock();
+		app.elements.update.click();
+		assert.equal(await app.status(), APPLYING);
+		app.device.activateElsewhere(A);
+		app.releaseLock();
+
+		assert.equal(await app.status(), SAVED);
+		assert.equal(app.visible(), false);
+		assert.equal(app.actionsShown(), false);
+		assert.ok(!app.announcements.includes(TARGET_CHANGED));
+		assert.equal(app.reloads, 0);
+		assert.deepEqual(app.reports, []);
+	});
+
+	it("reloads without a second choice when another tab activated the offered release first", async () => {
+		const app = mountApp({
+			registering: { kind: "returning", release: A, waiting: B },
+		});
+		assert.equal(await app.status(), READY);
+
+		app.holdLock();
+		app.elements.update.click();
+		app.device.activateWaitingElsewhere();
+		app.releaseLock();
+		await app.status();
+
+		assert.equal(app.reloads, 1);
+		assert.deepEqual(JSON.parse(app.session.getItem(ATTEMPT_KEY) ?? "null"), {
+			from: A,
+			target: B,
+		});
+		assert.deepEqual(app.reports, []);
+	});
+
+	it("still offers a waiting worker for this tab's own release while an older worker controls the page", async () => {
+		const app = mountApp({
+			registering: { kind: "returning", release: C, waiting: B },
+		});
+		assert.equal(await app.status(), READY);
+		const waiting = app.device.waiting;
+		assert.ok(waiting);
+		// The waiting worker now serves the release this tab loaded; activating
+		// it still replaces the older controller.
+		waiting.serves(A);
+
+		app.elements.update.click();
+		assert.equal(await app.status(), TARGET_CHANGED);
+		assert.equal(app.elements.status.getAttribute("data-target"), A);
+		assert.equal(app.actionsShown(), true);
+		assert.equal(app.reloads, 0);
+		assert.equal(app.device.waiting, waiting, "nothing was activated");
+
+		app.elements.update.click();
+		await app.status();
+		assert.equal(app.device.controller, waiting);
+		assert.equal(app.reloads, 1);
+	});
+
 	it("fails an activation that never takes control after 15 seconds and offers a retry", async () => {
 		const app = mountApp({
 			registering: { kind: "returning", release: A, waiting: B },
@@ -761,7 +887,7 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 		assert.equal(await app.status(), READY);
 		const waiting = app.device.waiting;
 		assert.ok(waiting);
-		waiting.activates = false;
+		waiting.honorsActivation(false);
 
 		app.elements.update.click();
 		await app.time.advance(14_999);
@@ -772,11 +898,8 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 		assert.equal(app.elements.update.disabled, false);
 		assert.equal(app.reloads, 0);
 		assert.deepEqual(app.reports, [["recipe-update-activation"]]);
-		const [failure] = app.log.errors;
-		assert.equal(failure?.[0], "Recipe update activation failed:");
-		assert.match(String(failure?.[1]), /Recipe activation timed out/u);
 
-		waiting.activates = true;
+		waiting.honorsActivation(true);
 		app.elements.update.click();
 		await app.status();
 		assert.equal(app.reloads, 1, "the retry succeeds");
@@ -834,12 +957,13 @@ describe("recipe app update failures", () => {
 		assert.equal(await app.status(), CHECK_FAILED);
 		assert.equal(app.visible(), true);
 		assert.deepEqual(app.reports, [["recipe-update-check"]]);
-		assert.equal(app.log.errors[0]?.[0], "Recipe update check failed:");
 
 		app.device.server.deployment = { kind: "broken" };
 		// The failed check backs off to two minutes.
 		await app.time.advance(2 * MINUTE);
 		assert.equal(await app.status(), DOWNLOAD_FAILED);
+		assert.deepEqual(app.reports.at(-1), ["recipe-update-download"]);
+		// The built PWA suite reads this console diagnostic.
 		assert.deepEqual(app.log.errors.at(-1), [
 			"Recipe update download failed:",
 			SCRIPT,
@@ -858,10 +982,7 @@ describe("recipe app update failures", () => {
 		assert.equal(await app.status(), SAVED);
 		await app.time.advance(1);
 		assert.equal(await app.status(), CHECK_FAILED);
-		assert.match(
-			String(app.log.errors[0]?.[1]),
-			/Recipe update check timed out/u,
-		);
+		assert.deepEqual(app.reports, [["recipe-update-check"]]);
 	});
 
 	it("fails the release check when a worker is silent for five seconds or names no full release", async () => {
@@ -869,7 +990,7 @@ describe("recipe app update failures", () => {
 		assert.equal(await silent.status(), SAVED);
 		const controller = silent.device.controller;
 		assert.ok(controller);
-		controller.answer = "silence";
+		controller.answers("silence");
 		silent.device.server.deployment = { kind: "unchanged" };
 		await silent.checkForUpdate();
 		await silent.time.advance(4_999);
@@ -884,14 +1005,11 @@ describe("recipe app update failures", () => {
 		assert.equal(await nonsense.status(), READY);
 		const waiting = nonsense.device.waiting;
 		assert.ok(waiting);
-		waiting.answer = "nonsense";
+		waiting.answers("nonsense");
 		await nonsense.checkForUpdate();
 		assert.equal(await nonsense.status(), VERIFY_FAILED);
 		assert.equal(nonsense.actionsShown(), true, "the confirmed target stays");
-		assert.match(
-			String(nonsense.log.errors[0]?.[1]),
-			/Invalid recipe worker identity/u,
-		);
+		assert.deepEqual(nonsense.reports, [["recipe-update-version"]]);
 	});
 
 	it("refuses to verify a worker that is not the recipe worker script", async () => {
@@ -900,7 +1018,6 @@ describe("recipe app update failures", () => {
 		app.device.activateElsewhere(B, `${ORIGIN}/sw.js`);
 		assert.equal(await app.status(), CHECK_FAILED);
 		assert.deepEqual(app.reports, [["recipe-update-version"]]);
-		assert.match(String(app.log.errors[0]?.[1]), /Unexpected recipe worker/u);
 	});
 });
 

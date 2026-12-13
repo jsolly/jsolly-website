@@ -39,8 +39,8 @@ export interface RecipePwaView {
 	/** The whole status aside, which stays out of the way while all is well online. */
 	readonly hidden: boolean;
 	readonly message: string;
-	/** The available release, or "" without one; a new target re-announces the status. */
-	readonly target: string;
+	/** The available release; a new target re-announces the status. */
+	readonly target: ReleaseId | null;
 	readonly actionHidden: boolean;
 	readonly reopenHidden: boolean;
 	readonly busy: boolean;
@@ -167,7 +167,8 @@ export function offeredUpdate(
 /**
  * Update and reload verified what its worker offers now, `found`: proceed
  * only with the release the visitor was offered. Any other offer needs a
- * second choice; no offer needs none.
+ * second choice. No offer needs none, so it clears every outstanding problem
+ * and the status returns to what the workers serve.
  */
 export function decideApply(
 	state: RecipePwaState,
@@ -238,7 +239,7 @@ export function recipePwaView(
 			!state.failed &&
 			!state.checkFailed,
 		message: message(state, instructions),
-		target: state.available ?? "",
+		target: state.available,
 		actionHidden: !offered || collapsed,
 		reopenHidden: !offered || !collapsed,
 		busy: state.applying,

@@ -73,6 +73,7 @@ if (status instanceof HTMLElement && !import.meta.env.DEV) {
 			// Browsers without service workers, or pages outside a secure
 			// context, have no `navigator.serviceWorker`.
 			workers: "serviceWorker" in navigator ? navigator.serviceWorker : null,
+			channel: () => new MessageChannel(),
 			exclusively: (operation) =>
 				withRecipeActivation(navigator.locks, operation),
 			report: reportError,

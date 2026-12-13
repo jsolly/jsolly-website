@@ -63,7 +63,11 @@ export interface RecipeRegistration extends Listenable<"updatefound"> {
 	readonly installing: RecipeWorker | null;
 	readonly waiting: RecipeWorker | null;
 	readonly active: RecipeWorker | null;
-	/** Checks the server for a new worker script. */
+	/**
+	 * Checks the server for a new worker script. A new worker shows up as
+	 * `updatefound`, so the controller never reads the resolved value; `unknown`
+	 * accepts both the registration current browsers resolve and older `void`.
+	 */
 	update(): Promise<unknown>;
 }
 
@@ -111,6 +115,8 @@ export interface RecipePwaPorts
 	readonly exclusively: <Result>(
 		operation: () => Promise<Result>,
 	) => Promise<Result>;
+	/** Opens the channel a release question's answer returns on. */
+	readonly channel: () => MessageChannel;
 	/** Sends a failure to monitoring by its category alone. */
 	readonly report: ReportError;
 	readonly activation: DocumentActivation;
@@ -193,12 +199,14 @@ export function mountRecipePwa(
 
 	function render() {
 		const view = recipePwaView(state, instructions);
+		// The markup spells "no release" as an empty attribute.
+		const target = view.target ?? "";
 		if (
 			status.textContent !== view.message ||
-			status.getAttribute("data-target") !== view.target
+			status.getAttribute("data-target") !== target
 		) {
 			status.textContent = view.message;
-			status.setAttribute("data-target", view.target);
+			status.setAttribute("data-target", target);
 		}
 		elements.action.hidden = view.actionHidden;
 		elements.reopen.hidden = view.reopenHidden;
@@ -217,7 +225,7 @@ export function mountRecipePwa(
 				reject(new Error("Unexpected recipe worker"));
 				return;
 			}
-			const channel = new MessageChannel();
+			const channel = ports.channel();
 			const finish = (settle: () => void) => {
 				cancel();
 				channel.port1.close();
