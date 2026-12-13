@@ -6,6 +6,7 @@ import { z } from "zod";
 import { FEEDS as BLOG_FEEDS } from "../src/lib/blog/constants.ts";
 import { FORWARDING_PROBE } from "../src/lib/error-categories.ts";
 import type { Deadline } from "../src/lib/ports.ts";
+import { isReleaseId } from "../src/lib/release-id.ts";
 import type {
 	CancellationHooks,
 	SmokeContext,
@@ -35,7 +36,6 @@ const SERVICE_WORKER = {
 	scope: "/recipes/",
 	script: "/recipes/service-worker.js",
 } as const;
-const FULL_SHA = /^[a-f0-9]{40}$/u;
 const CONTACT_HEADING = /Contact/iu;
 const MARKDOWN_TYPE = /text\/markdown/u;
 const ABOUT_HEADING = /^# John Solly/mu;
@@ -219,7 +219,10 @@ export function productionScenario(origin: string): SmokeScenario {
 	}
 
 	async function verifyRelease(verifyHttp: VerifyHttp, releaseSha: string) {
-		assert.match(releaseSha, FULL_SHA, "Smoke requires a full release SHA");
+		assert.ok(
+			isReleaseId(releaseSha),
+			`Smoke requires a full release SHA, got ${JSON.stringify(releaseSha)}`,
+		);
 		const response = await verifyHttp(`${origin}/release.json`);
 		assert.equal(
 			releaseFile.parse(await response.json()).sha,

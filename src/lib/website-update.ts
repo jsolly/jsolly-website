@@ -4,6 +4,8 @@
 //
 // Every browser capability enters through `UpdatePorts`; the two page entries
 // bind the real ones with `browserUpdatePorts(window)`.
+
+import { browserTimers } from "./browser-ports.js";
 import type {
 	Clock,
 	KeyValueStore,
@@ -564,12 +566,7 @@ export function browserUpdatePorts(
 	const { location, console } = window;
 	return {
 		clock: { now: () => window.Date.now() },
-		timers: {
-			after(delayMs, callback) {
-				const timer = window.setTimeout(callback, delayMs);
-				return () => window.clearTimeout(timer);
-			},
-		},
+		timers: browserTimers(window),
 		random: () => window.Math.random(),
 		log: console,
 		reportFault: (error) => window.reportError(error),

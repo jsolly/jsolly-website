@@ -6,6 +6,7 @@
 // alarm (docs/shared-infra.md, Coverage). It exits 1 when it reported a failure,
 // and fails when the AWS CLI fails or CloudWatch rejects an event.
 import type { Env } from "../src/lib/ports.ts";
+import { isReleaseId } from "../src/lib/release-id.ts";
 import {
 	boundedEvents,
 	commonFields,
@@ -21,7 +22,6 @@ import {
 } from "./scheduled-check-report.ts";
 
 const CHECK = "production-smoke";
-const RELEASE_SHA = /^[0-9a-f]{40}$/u;
 
 /**
  * Pure: the events for one run, from the smoke job's result (an unknown one
@@ -42,7 +42,7 @@ export function smokeEvents({
 	const jobResult = parseJobResult(rawJobResult, "smoke");
 	const common = {
 		...commonFields(run, CHECK),
-		...(RELEASE_SHA.test(releaseSha) ? { release_sha: releaseSha } : {}),
+		...(isReleaseId(releaseSha) ? { release_sha: releaseSha } : {}),
 	};
 	const passed = jobResult === "success";
 	return boundedEvents([

@@ -12,6 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Clock, Env, Logger } from "../src/lib/ports.ts";
+import { isReleaseId } from "../src/lib/release-id.ts";
 
 const LOG_GROUP = "/shared-infra/scheduled-checks";
 // Named on every call, so a run never depends on an environment or profile default.
@@ -23,7 +24,6 @@ const MAX_FIELD = 500;
 const UNSAFE = /[\p{Cc}\p{Cf}\u2028\u2029]+/gu;
 const HIGH_SURROGATE = /[\uD800-\uDBFF]$/u;
 const RUN_NUMBER = /^[1-9]\d*$/u;
-const COMMIT_SHA = /^[0-9a-f]{40}$/u;
 
 /** How a GitHub Actions job ended, as `needs.<job>.result` reports it. */
 export type JobResult = "success" | "failure" | "cancelled" | "skipped";
@@ -114,7 +114,7 @@ export function requireVariable<Name extends string>(
 function requireMatch(
 	env: Env<RunVariable>,
 	name: RunVariable,
-	pattern: RegExp,
+	pattern: Pick<RegExp, "test">,
 	shape: string,
 ): string {
 	const value = requireVariable(env, name);
@@ -147,7 +147,12 @@ export function runFromEnv(env: Env<RunVariable>): RunIdentity {
 			RUN_NUMBER,
 			"an attempt number",
 		),
-		sha: requireMatch(env, "GITHUB_SHA", COMMIT_SHA, "a full commit SHA"),
+		sha: requireMatch(
+			env,
+			"GITHUB_SHA",
+			{ test: isReleaseId },
+			"a full commit SHA",
+		),
 	};
 }
 

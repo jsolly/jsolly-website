@@ -5,10 +5,8 @@
 // HTTP/AWS transport, DOM/storage, or cache). Phase 2 (/gauntlet-loop) must
 // refactor the supporting code to expose clean Sans-I/O seams, rewrite the
 // callers to use those native seams, and delete this file completely.
-import { JSDOM } from "jsdom";
-import { vi } from "vitest";
 
-const QUARANTINED_ENV_KEYS = ["MAINTENANCE_MODE", "NODE_ENV"] as const;
+const QUARANTINED_ENV_KEYS = ["MAINTENANCE_MODE"] as const;
 
 export type QuarantinedEnvVar = (typeof QUARANTINED_ENV_KEYS)[number];
 
@@ -46,109 +44,3 @@ export async function withQuarantinedEnv<T>(
 		}
 	}
 }
-
-/**
- * QUARANTINE(phase-2): Spies on global `console.error` because these modules
- * call `console.error` (and/or fire implicit `reportError`) without an
- * injectable logger seam:
- * - `src/components/recipes/unit-preference.mjs`
- * - `src/components/recipes/recipe-made.mjs`
- * - `src/components/recipes/recipe-navigation.mjs`
- * - `src/components/recipes/recipe-print-session.mjs`
- */
-export async function captureQuarantinedConsoleErrors<T>(
-	fn: (errors: unknown[][]) => Promise<T> | T,
-): Promise<{ result: T; errors: unknown[][] }> {
-	const errors: unknown[][] = [];
-	const spy = vi.spyOn(console, "error").mockImplementation((...args) => {
-		errors.push(args);
-	});
-	try {
-		const result = await fn(errors);
-		return { result, errors };
-	} finally {
-		spy.mockRestore();
-	}
-}
-
-/**
- * QUARANTINE(phase-2): Mutates `globalThis.window` and `globalThis.document`
- * because `src/components/recipes/recipe-print-session.mjs` reads browser
- * globals directly instead of accepting injected `{ window, document }`.
- */
-export async function withQuarantinedJsdomGlobals<T>(
-	html: string,
-	fn: (dom: JSDOM) => Promise<T> | T,
-): Promise<T> {
-	const dom = new JSDOM(html);
-	const hadWindow = Object.hasOwn(globalThis, "window");
-	const hadDocument = Object.hasOwn(globalThis, "document");
-	const previousWindow = globalThis.window;
-	const previousDocument = globalThis.document;
-	Object.defineProperty(globalThis, "window", {
-		value: dom.window,
-		configurable: true,
-		writable: true,
-	});
-	Object.defineProperty(globalThis, "document", {
-		value: dom.window.document,
-		configurable: true,
-		writable: true,
-	});
-	try {
-		return await fn(dom);
-	} finally {
-		if (hadWindow) {
-			Object.defineProperty(globalThis, "window", {
-				value: previousWindow,
-				configurable: true,
-				writable: true,
-			});
-		} else {
-			Reflect.deleteProperty(globalThis, "window");
-		}
-		if (hadDocument) {
-			Object.defineProperty(globalThis, "document", {
-				value: previousDocument,
-				configurable: true,
-				writable: true,
-			});
-		} else {
-			Reflect.deleteProperty(globalThis, "document");
-		}
-		dom.window.close();
-	}
-}
-
-/**
- * QUARANTINE(phase-2): Synthesizes a 40-hex release SHA per test case because
- * `src/components/recipes/recipe-pack.mjs:3` holds an unresettable
- * module-level singleton `Map` cache keyed by `releaseId`.
- */
-let nextQuarantinedShaCounter = 1;
-export function nextQuarantinedReleaseSha(): string {
-	const hex = nextQuarantinedShaCounter.toString(16).padStart(40, "0");
-	nextQuarantinedShaCounter += 1;
-	return hex;
-}
-
-/*
- * Additional browser/tooling quarantines that cannot be expressed as a single
- * helper function and MUST be resolved and eliminated in Phase 2 (/gauntlet-loop):
- * - build/recipes/service-worker.js: implicit build-prepended globals + 742-line
- *   I/O-tangled worker forcing direct caches/registration.update/recipes-pwa-fixture
- *   HTML-mutation hacks
- * - src/components/recipes/recipe-pwa-client.mjs: module-level auto-boot + private
- *   state + hidden .recipe-pwa container forcing page.clock.fastForward(60_000) and
- *   synthetic focus events
- * - src/components/recipes/RecipeLibrary.svelte: 616-line god component flipping
- *   data-hydrated before async refreshSaved() completes, forcing
- *   ServiceWorker.prototype.postMessage proxying and #meal-results data-match-count
- * - api/recipe-browse.mjs: unseeded randomBytes(8) shuffle, process-global libraries
- *   Map cache, process.env.MAINTENANCE_MODE read, and process.cwd() defaults
- * - src/components/recipes/tools/order-ingredients.mjs: top-level readFile/writeFile
- *   side effects on import with no argv[1] guard; audit-units.mjs and
- *   reconcile-nutrition.mjs omit realpathSync on argv[1]
- * - src/components/recipes/FilterMultiSelect.svelte & NutritionHelp.svelte:
- *   bits-ui 2.19.5 FocusScope remount timing workarounds
- */

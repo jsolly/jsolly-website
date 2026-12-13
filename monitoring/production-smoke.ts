@@ -14,8 +14,8 @@ import type {
 	Page,
 } from "playwright";
 import type { Clock, Deadline, Env, Timers } from "../src/lib/ports.ts";
+import { isReleaseId } from "../src/lib/release-id.ts";
 
-const RELEASE_SHA = /^[0-9a-f]{40}$/u;
 const REQUEST_ID = /^[\w-]{1,100}$/u;
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const PAGE_TIMEOUT_MS = 15_000;
@@ -43,7 +43,7 @@ export function parseSmokeRequest(
 			`PRODUCTION_SMOKE_REQUEST_ID must be 1-100 letters, digits, "_" or "-"; got ${JSON.stringify(requestId)}.`,
 		);
 	}
-	if (releaseSha === undefined || !RELEASE_SHA.test(releaseSha)) {
+	if (!isReleaseId(releaseSha)) {
 		throw new Error(
 			`PRODUCTION_SMOKE_RELEASE_SHA must be a full lowercase commit SHA; got ${JSON.stringify(releaseSha)}.`,
 		);
