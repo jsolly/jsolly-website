@@ -2,7 +2,7 @@
 	import Printer from "@lucide/svelte/icons/printer";
 	import Button from "../../lib/components/ui/button.svelte";
 	import Input from "../../lib/components/ui/input.svelte";
-	import { needsSafariPrint, safariPrintLinks } from "./safari-print.mjs";
+	import { needsSafariPrint, safariPrintLinks } from "./safari-print.js";
 
 	// `href` is the page Safari opens to print from: the recipe, or the
 	// collection for a whole-collection print; `subject` names it in the help.

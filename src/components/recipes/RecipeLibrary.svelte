@@ -10,15 +10,16 @@
 	import NativeRecipeControls from "./NativeRecipeControls.svelte";
 	import RecipeCard from "./RecipeCard.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
-	import { withRecipeBrowse } from "./recipe-browse-coordination.mjs";
+	import { withRecipeBrowse } from "./recipe-browse-coordination.js";
 	import { BrowseDownloadError, browserDownloadPorts, createBrowseDownloader } from "./recipe-browse-download.js";
 	import { browseLibraryDownload } from "./recipe-browse-library.js";
-	import { madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.mjs";
-	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.mjs";
+	import { madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.js";
+	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.js";
 	import { orderRecipeIds } from "./recipe-order.js";
-	import { loadRecipePack } from "./recipe-pack.mjs";
-	import { createRecipePrintSession } from "./recipe-print-session.mjs";
+	import { createRecipePackLoader } from "./recipe-pack.js";
+	import { browserPrintPorts, createRecipePrintSession } from "./recipe-print-session.js";
 	import { parseCount, parseSavedSettings, validateSettings } from "./recipe-settings.js";
+	import { browserStoragePorts } from "./recipe-storage.js";
 	import { collectionHref, readRecipeURL, recipeBrowseHref, recipeHref, retiredRecipePath } from "./recipe-url.js";
 
 	
@@ -38,7 +39,7 @@
 	let appliancesOnHand = $state({ ...defaultAppliances });
 	let familyChoice = $state({});
 	let familyDiners = $state(0);
-	// Recipe id → the local date the reader last made it (recipe-made.mjs).
+	// Recipe id → the local date the reader last made it (recipe-made.ts).
 	let made = $state.raw({});
 	let seed = $state("");
 	let expanding;
@@ -58,6 +59,9 @@
 	let savedRecords = [];
 	let unsupportedSavedRecords = $state.raw([]);
 	let savedGeneration = 0;
+	// Browser bindings, made once the island mounts in a browser.
+	let printSession;
+	let loadRecipe;
 	let generation = 0;
 	let requestedKey = "";
 	let controller;
@@ -104,7 +108,7 @@
 		loading = true;
 		pending = (async () => {
 			try {
-				const next = await withRecipeBrowse(signal, async () => {
+				const next = await withRecipeBrowse(navigator.locks, signal, async () => {
 					downloadLibrary ??= createBrowseDownloader(browserDownloadPorts(window), browseLibraryDownload);
 					const library = await downloadLibrary(initial.release, initial.summaryURL);
 					const { createBrowseLibraryPage } = await import("./recipe-summary.js");
@@ -139,11 +143,11 @@
 	async function refreshSaved() {
 		const own = ++savedGeneration;
 		try {
-			const { listSavedRecipes } = await import("./recipe-offline.mjs");
-			const records = await listSavedRecipes();
+			const { browserRecipeStoragePorts, listSavedRecipes } = await import("./recipe-offline.js");
+			const { current, older } = await listSavedRecipes(browserRecipeStoragePorts(window));
 			if (own !== savedGeneration || stopped) return;
-			unsupportedSavedRecords = records.filter((record) => record.schemaVersion !== 1);
-			savedRecords = records.filter((record) => record.schemaVersion === 1);
+			unsupportedSavedRecords = older;
+			savedRecords = current;
 			if (!savedRecords.length) { summaries = []; result = { ...initial, cards: [], total: 0, nextPage: null }; failure = ""; return; }
 			const { createBrowseLibraryPage } = await import("./recipe-summary.js");
 			if (own !== savedGeneration || stopped) return;
@@ -260,7 +264,7 @@
 	async function saveOpened(recipe) {
 		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
 		try {
-			if (!await navigator.serviceWorker.getRegistration("/recipes/")) return; const { saveRecipeOffline } = await import("./recipe-offline-save.mjs"); await saveRecipeOffline(recipe.id, initial.release); }
+			if (!await navigator.serviceWorker.getRegistration("/recipes/")) return; const [{ saveRecipeOffline }, { browserRecipeStoragePorts }] = await Promise.all([import("./recipe-offline-save.js"), import("./recipe-offline.js")]); await saveRecipeOffline(browserRecipeStoragePorts(window), initial.release, recipe.id); }
 		catch (error) { console.error("Recipe offline save failed.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-offline"); message = "This recipe was prepared for printing, but could not be saved offline. Retry by printing or opening it again."; }
 	}
 	function getDetail(id) {
@@ -269,11 +273,12 @@
 			if (!record) throw new Error("This recipe has not been saved offline.");
 			return record.recipe;
 		}
-		return loadRecipePack(id, initial.release);
+		return loadPack(id);
 	}
-	const printSession = createRecipePrintSession(() => "recipe", () => {
-		if (printRecipes.length) flushSync(() => { printPrepared = true; });
-	}, () => { printPrepared = false; printRecipes = []; });
+	function loadPack(id) {
+		loadRecipe ??= createRecipePackLoader(browserDownloadPorts(window), initial.release);
+		return loadRecipe(id);
+	}
 	async function print(id) {
 		const record = savedRecords.find((item) => item.id === id);
 		if (savedMode && record && record.release !== initial.release) { window.location.assign(recipeBrowseHref(record.recipe, recipeSettings)); return; }
@@ -301,7 +306,7 @@
 		const chosen = collection;
 		try {
 			const [recipes, module] = await Promise.all([
-				import("./recipe-collection-print.mjs").then(({ loadCollection }) => loadCollection(recipeIndex, chosen, (id) => loadRecipePack(id, initial.release), { signal: downloads.signal, onMessage: (text) => { message = text; } })),
+				import("./recipe-collection-print.js").then(({ loadCollection }) => loadCollection(recipeIndex, chosen, loadPack, { signal: downloads.signal, onMessage: (text) => { message = text; } })),
 				import("./RecipePrint.svelte"),
 			]);
 			await showPrint(module, recipes);
@@ -347,16 +352,17 @@
 		if (retiredPath) { location.replace(retiredPath); return; }
 		const legacyRecipe = recipeIndex.find((recipe) => recipe.id === parsed.recipeId);
 		if (legacyRecipe) {
-			markLegacyRedirect(legacyRecipe.id);
+			markLegacyRedirect(legacyRecipe.id, browserStoragePorts(window, "sessionStorage"));
 			const settings = { servings, units, familyDiners, familyChoice };
 			const explicit = ["servings", "units", "starch", "sideDiners"].some((key) => url.searchParams.has(key));
 			location.replace(explicit ? recipeHref(legacyRecipe, settings) : recipeBrowseHref(legacyRecipe, settings));
 			return;
 		}
-		clearLegacyRedirect();
-		const refreshMade = () => { made = readMadeRecipes(); };
+		clearLegacyRedirect(browserStoragePorts(window, "sessionStorage"));
+		const localPorts = browserStoragePorts(window, "localStorage");
+		const refreshMade = () => { made = readMadeRecipes(localPorts); };
 		refreshMade();
-		const stopWatchingMade = watchMadeRecipes(refreshMade);
+		const stopWatchingMade = watchMadeRecipes(refreshMade, { window, document });
 		if (savedMode && url.searchParams.get("collection") === "smoothie") collection = "smoothie";
 		const visit = history.state?.recipeList;
 		if (visit?.savedMode === savedMode && visit?.result?.release === initial.release && Array.isArray(visit.summaries) && ["meal", "smoothie"].includes(visit.collection)) {
@@ -370,6 +376,10 @@
 			}
 		} else if (!savedMode && JSON.stringify([collection, query, servings, filters, appliancesOnHand, savedMode]) === JSON.stringify([initialCollection, "", BASE_SERVINGS, DEFAULT_FILTERS, defaultAppliances, false])) requestedKey = browseKey;
 		hydrated = true;
+		printSession = createRecipePrintSession(browserPrintPorts(window), {
+			prepared: () => { if (printRecipes.length) flushSync(() => { printPrepared = true; }); },
+			restored: () => { printPrepared = false; printRecipes = []; },
+		});
 		const stopPrint = printSession.listen();
 		libraryElement.addEventListener("click", rememberVisit);
 		const resume = () => { const nextSaved = saved || !navigator.onLine; if (nextSaved && !savedMode) { summaries = []; result = { ...result, cards: [], total: 0, nextPage: null }; } savedMode = nextSaved; scheduleBackground(); };
@@ -402,7 +412,7 @@
 		<div class="recipe-grid">
 			{#each renderedRecipes as recipe (recipe.id)}<RecipeCard {recipe} madeOn={madeDateFor(made, recipe.id)} settings={recipeSettings} onPrint={() => print(recipe.id)} disabled={!hydrated} href={recipeBrowseHref(recipe, recipeSettings)} />{/each}
 		</div>
-		{#if unsupportedSavedRecords.length}<ul>{#each unsupportedSavedRecords as record (record.id)}<li><a referrerpolicy="same-origin" href={`/recipes/${record.id}/`}>{record.recipe?.title || record.id}</a> - saved with another version; open its saved page to cook.</li>{/each}</ul>{/if}
+		{#if unsupportedSavedRecords.length}<ul>{#each unsupportedSavedRecords as record (record.id)}<li><a referrerpolicy="same-origin" href={`/recipes/${record.id}/`}>{record.title}</a> - saved with another version; open its saved page to cook.</li>{/each}</ul>{/if}
 		{#if hydrated && hasMore}<div class="load-more" {@attach watchMore}><Button variant="outline" type="button" aria-busy={loading} onclick={() => loadMore(true)}>Load more recipes</Button><p>{renderedRecipes.length} of {result.total} recipes shown</p></div>{/if}
 		{#if !savedMode && initial.nextPage}<noscript><nav class="recipe-pagination" aria-label="Recipe pages"><a href={`${pathname}?browse=1&page=2`}>Next recipes</a></nav></noscript>{/if}
 		{#if failure}<p role="alert">{failure}</p>{#if releaseMismatch}<Button variant="outline" onclick={updateLibrary}>Check for update</Button>{:else}<Button variant="outline" onclick={retryBrowse}>Retry</Button>{/if}{/if}

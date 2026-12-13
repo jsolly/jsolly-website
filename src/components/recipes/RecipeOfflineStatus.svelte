@@ -2,7 +2,8 @@
 	import { onMount, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
 	import { reportError } from "../../lib/report-error.mjs";
-	import { saveRecipeOffline } from "./recipe-offline-save.mjs";
+	import { browserRecipeStoragePorts } from "./recipe-offline.js";
+	import { pageRelease, saveRecipeOffline } from "./recipe-offline-save.js";
 
 	let { recipe } = $props();
 	let enabled = $state(false);
@@ -15,7 +16,7 @@
 		const own = ++generation;
 		saving = true; failed = false; status = "Saving recipe for offline use…";
 		try {
-			await saveRecipeOffline(id);
+			await saveRecipeOffline(browserRecipeStoragePorts(window), pageRelease(document), id);
 			if (!disposed && own === generation) status = "Available offline";
 		} catch (error) {
 			void reportError("recipe-offline");

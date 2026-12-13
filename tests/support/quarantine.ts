@@ -19,7 +19,6 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { JSDOM } from "jsdom";
 import type { TestContext } from "vitest";
 import { vi } from "vitest";
 
@@ -93,10 +92,6 @@ export async function withQuarantinedCwd<T>(
  * injectable logger seam:
  * - `src/lib/report-error-client.mjs:66`
  * - `src/lib/client-error-admission.mjs:14,29`
- * - `src/components/recipes/unit-preference.mjs`
- * - `src/components/recipes/recipe-made.mjs`
- * - `src/components/recipes/recipe-navigation.mjs`
- * - `src/components/recipes/recipe-print-session.mjs`
  */
 export async function captureQuarantinedConsoleErrors<T>(
 	fn: (errors: unknown[][]) => Promise<T> | T,
@@ -110,55 +105,6 @@ export async function captureQuarantinedConsoleErrors<T>(
 		return { result, errors };
 	} finally {
 		spy.mockRestore();
-	}
-}
-
-/**
- * QUARANTINE(phase-2): Mutates `globalThis.window` and `globalThis.document`
- * because `src/components/recipes/recipe-print-session.mjs` reads browser
- * globals directly instead of accepting injected `{ window, document }`.
- */
-export async function withQuarantinedJsdomGlobals<T>(
-	html: string,
-	fn: (dom: JSDOM) => Promise<T> | T,
-): Promise<T> {
-	const dom = new JSDOM(html);
-	const hadWindow = Object.hasOwn(globalThis, "window");
-	const hadDocument = Object.hasOwn(globalThis, "document");
-	const previousWindow = globalThis.window;
-	const previousDocument = globalThis.document;
-	Object.defineProperty(globalThis, "window", {
-		value: dom.window,
-		configurable: true,
-		writable: true,
-	});
-	Object.defineProperty(globalThis, "document", {
-		value: dom.window.document,
-		configurable: true,
-		writable: true,
-	});
-	try {
-		return await fn(dom);
-	} finally {
-		if (hadWindow) {
-			Object.defineProperty(globalThis, "window", {
-				value: previousWindow,
-				configurable: true,
-				writable: true,
-			});
-		} else {
-			Reflect.deleteProperty(globalThis, "window");
-		}
-		if (hadDocument) {
-			Object.defineProperty(globalThis, "document", {
-				value: previousDocument,
-				configurable: true,
-				writable: true,
-			});
-		} else {
-			Reflect.deleteProperty(globalThis, "document");
-		}
-		dom.window.close();
 	}
 }
 
@@ -235,18 +181,6 @@ export async function inspectQuarantinedAwsClientConfig(client: {
 		connectionTimeout: handlerConfig.connectionTimeout,
 		requestTimeout: handlerConfig.requestTimeout,
 	};
-}
-
-/**
- * QUARANTINE(phase-2): Synthesizes a 40-hex release SHA per test case because
- * `src/components/recipes/recipe-pack.mjs:3` holds an unresettable
- * module-level singleton `Map` cache keyed by `releaseId`.
- */
-let nextQuarantinedShaCounter = 1;
-export function nextQuarantinedReleaseSha(): string {
-	const hex = nextQuarantinedShaCounter.toString(16).padStart(40, "0");
-	nextQuarantinedShaCounter += 1;
-	return hex;
 }
 
 /**

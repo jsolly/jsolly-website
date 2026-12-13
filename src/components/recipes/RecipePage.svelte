@@ -8,13 +8,14 @@
 	import RecipeContent from "./RecipeContent.svelte";
 	import RecipeOfflineStatus from "./RecipeOfflineStatus.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
-	import { madeDateFor, madeDateLabel, readMadeRecipes, todayMadeDate, watchMadeRecipes, writeMadeRecipe } from "./recipe-made.mjs";
-	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.mjs";
-	import { createRecipePrintSession } from "./recipe-print-session.mjs";
+	import { madeDate, madeDateFor, madeDateLabel, readMadeRecipes, watchMadeRecipes, writeMadeRecipe } from "./recipe-made.js";
+	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.js";
+	import { browserPrintPorts, createRecipePrintSession } from "./recipe-print-session.js";
 	import { parseCount, validateSettings } from "./recipe-settings.js";
+	import { browserStoragePorts } from "./recipe-storage.js";
 	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.js";
 	import ShareRecipe from "./ShareRecipe.svelte";
-	import { readRecipePreferences, writeRecipePreferences } from "./unit-preference.mjs";
+	import { readRecipePreferences, writeRecipePreferences } from "./unit-preference.js";
 
 	// Keep preference-dependent content hidden until URL and saved settings
 	// are resolved. The no-JavaScript stylesheet reveals the static fallback.
@@ -24,7 +25,7 @@
 	let interactive = $state(false);
 	let message = $state("");
 	let returnUrl = $state("");
-	// The local date this reader last made the recipe, or "" (recipe-made.mjs),
+	// The local date this reader last made the recipe, or "" (recipe-made.ts),
 	// and today's, read in the browser so "Made it today" can tell them apart.
 	let madeOn = $state("");
 	let today = $state("");
@@ -42,7 +43,9 @@
 	const collection = $derived(
 		recipe.type === "smoothie" ? "smoothies" : "meals",
 	);
-	const printSession = createRecipePrintSession(() => "recipe");
+	// Browser bindings, made once the island mounts in a browser.
+	let printSession;
+	let localPorts;
 
 	async function print() {
 		message = await printSession.print();
@@ -54,7 +57,7 @@
 	}
 
 	function persistPreferences() {
-		if (!writeRecipePreferences(recipe, settings)) message = "Preferences apply to this visit but could not be saved.";
+		if (!writeRecipePreferences(recipe, settings, localPorts)) message = "Preferences apply to this visit but could not be saved.";
 	}
 
 	function setServings(value) {
@@ -80,9 +83,9 @@
 	}
 
 	function setMade(made, confirm = false) {
-		today = todayMadeDate();
+		today = madeDate(new Date());
 		madeOn = made ? today : "";
-		madeUnsaved = !writeMadeRecipe(recipe.id, madeOn);
+		madeUnsaved = !writeMadeRecipe(recipe.id, madeOn, localPorts);
 		if (madeUnsaved) madeStatus = MADE_SAVE_FAILED;
 		else madeStatus = confirm ? `Marked made today, ${madeDateLabel(today)}.` : "";
 	}
@@ -96,25 +99,27 @@
 	}
 
 	function refreshMade() {
-		today = todayMadeDate();
+		today = madeDate(new Date());
 		if (madeUnsaved) return;
-		madeOn = madeDateFor(readMadeRecipes(), recipe.id);
+		madeOn = madeDateFor(readMadeRecipes(localPorts), recipe.id);
 		// A confirmation no longer describes a mark another tab cleared or moved.
 		if (madeOn !== today) madeStatus = "";
 	}
 
 
 	onMount(() => {
+		printSession = createRecipePrintSession(browserPrintPorts(window));
+		localPorts = browserStoragePorts(window, "localStorage");
 		// A legacy /recipes/#<id> redirect replaced the collection entry, so Back
 		// follows its collection link rather than history, which would leave the site.
-		const legacy = history.state?.recipeLegacyRedirect === true || takeLegacyRedirect(recipe.id);
+		const legacy = history.state?.recipeLegacyRedirect === true || takeLegacyRedirect(recipe.id, browserStoragePorts(window, "sessionStorage"));
 		if (legacy) history.replaceState({ ...history.state, recipeLegacyRedirect: true }, "");
 		else {
-			returnUrl = collectionReturn(history.state, document.referrer, new URL(location.href), collection);
+			returnUrl = collectionReturn(history.state, document.referrer, new URL(location.href), recipe.type);
 			if (returnUrl) history.replaceState({ ...history.state, recipeReturn: returnUrl }, "");
 		}
 		const url = new URL(window.location.href);
-		const saved = readRecipePreferences(recipe);
+		const saved = readRecipePreferences(recipe, localPorts);
 		const parsed = readRecipeURL(url, [recipe], {
 			servings: saved.servings,
 			units: saved.units,
@@ -130,7 +135,7 @@
 		};
 		refreshMade();
 		interactive = true;
-		const stopWatchingMade = watchMadeRecipes(refreshMade);
+		const stopWatchingMade = watchMadeRecipes(refreshMade, { window, document });
 		const stopPrint = printSession.listen();
 		return () => { stopPrint(); stopWatchingMade(); };
 	});
