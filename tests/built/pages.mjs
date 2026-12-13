@@ -1,12 +1,16 @@
 // Shared readers, a static server and browser helpers for tests over a built
 // dist/ (the real one or a temp copy's).
+import { randomBytes } from "node:crypto";
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { next, rewrite } from "@vercel/edge";
 import { globby } from "globby";
 import { parse } from "parse5";
-import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
+import { fileDeployment } from "../../src/components/recipes/recipe-browse-deployment.server.ts";
+import { BROWSE_FRAGMENTS_DIR } from "../../src/components/recipes/recipe-browse-fragments.ts";
+import { createBrowseHandler } from "../../src/components/recipes/recipe-browse-handler.ts";
+import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.ts";
 import { serveVercelSite } from "../support/vercel-site.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -134,17 +138,24 @@ function browseRewrite(request) {
 // shared Vercel site (tests/support/vercel-site.ts) with only the native
 // browse rewrite and function: a path ending in / answers with its
 // index.html, anything missing with a plain 404. `headers` go on every
-// response, as vercel.ts's do. Resolves to { origin, close }.
+// response, as vercel.ts's do. The browse function reads `root` and the
+// card fragments the build wrote beside the repository's dist/, outside
+// maintenance. Resolves to { origin, close }.
 export function serveStatic(root, headers = {}) {
 	return serveVercelSite({
 		root,
 		routes: [{ regex: EVERY_PATH, status: undefined, headers, continue: true }],
 		middleware: { handler: browseRewrite },
 		functions: {
-			"/api/recipe-browse/": async (request) => {
-				const { browseResponse } = await import("../../api/recipe-browse.mjs");
-				return browseResponse(request, join(root, "recipes"));
-			},
+			"/api/recipe-browse/": createBrowseHandler({
+				deployment: fileDeployment({
+					dist: root,
+					fragments: join(ROOT, BROWSE_FRAGMENTS_DIR),
+				}),
+				maintenance: false,
+				newSeed: () => randomBytes(8).toString("hex"),
+				log: console,
+			}),
 		},
 	});
 }

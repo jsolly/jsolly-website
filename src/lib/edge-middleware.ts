@@ -11,7 +11,7 @@ import {
 	RoutingConfigError,
 	type RoutingConfigProblem,
 } from "./edge-routing.js";
-import { recipeBrowseDestination } from "./recipe-browse-route.mjs";
+import { recipeBrowseDestination } from "./recipe-browse-route.js";
 
 /** The deployment facts the site's router decides with, bound once by the entry module. */
 export interface RouterOptions {

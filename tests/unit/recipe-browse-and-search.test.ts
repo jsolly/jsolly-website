@@ -6,7 +6,6 @@ import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { JSDOM } from "jsdom";
 import { afterAll, beforeAll, describe, it } from "vitest";
-import { browseResponse } from "../../api/recipe-browse.mjs";
 import {
 	activeFilters,
 	type ChipContext,
@@ -19,6 +18,11 @@ import {
 	starchOptions,
 	starchTypes,
 } from "../../src/components/recipes/constants.ts";
+import {
+	isArrayOf,
+	isRecord,
+	isString,
+} from "../../src/components/recipes/guards.ts";
 import {
 	hasAppliances,
 	matchesRecipe,
@@ -33,12 +37,26 @@ import {
 	paginateBrowseRecipes,
 	parseBrowseParams,
 } from "../../src/components/recipes/recipe-browse.ts";
+import { fileDeployment } from "../../src/components/recipes/recipe-browse-deployment.server.ts";
 import {
 	BrowseDownloadError,
 	type BrowseDownloadFailure,
 	createBrowseDownloader,
 	type ReleaseDownload,
 } from "../../src/components/recipes/recipe-browse-download.ts";
+import {
+	renderBrowseFragments,
+	writeBrowseFragments,
+} from "../../src/components/recipes/recipe-browse-fragments.server.ts";
+import {
+	type BrowseFragments,
+	parseBrowseFragments,
+} from "../../src/components/recipes/recipe-browse-fragments.ts";
+import {
+	type BrowseDeployment,
+	type BrowseHandlerOptions,
+	createBrowseHandler,
+} from "../../src/components/recipes/recipe-browse-handler.ts";
 import {
 	buildBrowseLibrary,
 	buildBrowseSearch,
@@ -88,7 +106,6 @@ import type {
 } from "../../src/components/recipes/types.ts";
 import type { Timers } from "../../src/lib/ports.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
-import { withQuarantinedEnv } from "../support/quarantine.ts";
 
 const { recipes } = loadRecipeLibrary();
 const MEALS = recipes.filter((recipe) => recipe.type === "meal");
@@ -1156,8 +1173,9 @@ describe("summary library, search artifact, bundle budget, and native browse API
 	let library: ReturnType<typeof parseBrowseLibrary>;
 	let searchArtifact: ReturnType<typeof buildBrowseSearch>;
 	let directory = "";
-	let root = "";
+	let dist = "";
 	let fragmentRoot = "";
+	let deployment: BrowseDeployment;
 
 	const cardHtml = (recipe: { id: string }) =>
 		`<article class="recipe-card"><a data-recipe-id="${recipe.id}" href="/recipes/${recipe.id}/">${recipe.id}</a></article>`;
@@ -1168,6 +1186,52 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			{ headers: { accept: "text/html" }, ...options },
 		);
 
+	/** The meals page the fixture deployment built. */
+	const MEALS_PAGE = `<html><head><meta name="robots" content="index, follow"></head><body><astro-island><section class="meal-library"><div class="library-controls"><nav class="collection-options"></nav></div><noscript><form id="recipe-browse-form" action="/recipes/meals/"><input name="q"><input name="seed"></form></noscript><div id="meal-results"><div class="recipe-grid">${MEALS.slice(0, 6).map(cardHtml).join("")}</div><p class="no-results"></p></div></section></astro-island></body></html>`;
+	const UNAVAILABLE =
+		"Recipe browsing is temporarily unavailable. Reload the collection to try again.";
+	const mealCards = Object.fromEntries(
+		MEALS.map((recipe) => [recipe.id, cardHtml(recipe)]),
+	);
+	const mealFragments: BrowseFragments = {
+		release,
+		cards: { 2: mealCards, 4: mealCards, 6: mealCards, 8: mealCards },
+	};
+
+	/** A log that keeps each line it receives. */
+	function recordingLog(): {
+		log: BrowseHandlerOptions["log"];
+		lines: string[];
+	} {
+		const lines: string[] = [];
+		return { log: { error: (line: string) => lines.push(line) }, lines };
+	}
+
+	/** A handler over the fixture deployment, outside maintenance, that refuses to shuffle. */
+	const browse = (options: Partial<BrowseHandlerOptions> = {}) =>
+		createBrowseHandler({
+			deployment,
+			maintenance: false,
+			newSeed: () => {
+				throw new Error("This request does not shuffle.");
+			},
+			log: recordingLog().log,
+			...options,
+		});
+
+	const cardIds = async (response: Response): Promise<string[]> => {
+		const dom = new JSDOM(await response.text());
+		try {
+			return [
+				...dom.window.document.querySelectorAll(
+					".recipe-card [data-recipe-id]",
+				),
+			].map((link) => link.getAttribute("data-recipe-id") ?? "");
+		} finally {
+			dom.window.close();
+		}
+	};
+
 	beforeAll(async () => {
 		searchArtifact = buildBrowseSearch(recipes, release);
 		library = parseBrowseLibrary(
@@ -1176,39 +1240,26 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		);
 
 		directory = await mkdtemp(join(tmpdir(), "recipe-browse-"));
-		root = join(directory, "recipes");
+		dist = join(directory, "dist");
 		fragmentRoot = join(directory, "fragments");
-		await mkdir(join(root, "meals"), { recursive: true });
-		await mkdir(join(root, "data/summaries"), { recursive: true });
-		await mkdir(join(root, "data/search"), { recursive: true });
-		await mkdir(fragmentRoot, { recursive: true });
+		deployment = fileDeployment({ dist, fragments: fragmentRoot });
+		await mkdir(join(dist, "recipes/meals"), { recursive: true });
+		await mkdir(join(dist, "recipes/data/summaries"), { recursive: true });
+		await mkdir(join(dist, "recipes/data/search"), { recursive: true });
 		await writeFile(
-			join(directory, browseLibraryPath(release)),
+			join(dist, browseLibraryPath(release)),
 			JSON.stringify(buildBrowseLibrary(recipes, release)),
 		);
 		await writeFile(
-			join(directory, browseSearchPath(release)),
+			join(dist, browseSearchPath(release)),
 			JSON.stringify(searchArtifact),
 		);
 		await writeFile(
-			join(directory, "release.json"),
+			join(dist, "release.json"),
 			JSON.stringify({ sha: release }),
 		);
-		await writeFile(
-			join(fragmentRoot, "meal.json"),
-			JSON.stringify({
-				release,
-				cards: {
-					4: Object.fromEntries(
-						MEALS.map((recipe) => [recipe.id, cardHtml(recipe)]),
-					),
-				},
-			}),
-		);
-		await writeFile(
-			join(root, "meals/index.html"),
-			`<html><head><meta name="robots" content="index, follow"></head><body><astro-island><section class="meal-library"><div class="library-controls"><nav class="collection-options"></nav></div><noscript><form id="recipe-browse-form" action="/recipes/meals/"><input name="q"><input name="seed"></form></noscript><div id="meal-results"><div class="recipe-grid">${MEALS.slice(0, 6).map(cardHtml).join("")}</div><p class="no-results"></p></div></section></astro-island></body></html>`,
-		);
+		await writeBrowseFragments(fragmentRoot, "meal", mealFragments);
+		await writeFile(join(dist, "recipes/meals/index.html"), MEALS_PAGE);
 	});
 
 	afterAll(async () => {
@@ -1288,7 +1339,7 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		assert.equal(Object.hasOwn(library, "indexes"), false);
 
 		const bundle = await build({
-			entryPoints: ["api/recipe-browse.mjs"],
+			entryPoints: ["api/recipe-browse.ts"],
 			bundle: true,
 			platform: "node",
 			write: false,
@@ -1532,35 +1583,266 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		assert.equal(isReleaseId("../other"), false);
 	});
 
-	it("handles browse API status codes, maintenance mode, zero-match filter availability, and full native pagination", async () => {
-		const notHtml = await browseResponse(
-			browseRequest("", { headers: { accept: "application/json" } }),
-			root,
-			fragmentRoot,
+	it("renders one card per collection recipe for every servings choice, each linking to its recipe page", () => {
+		const rendered: string[] = [];
+		const fragments = renderBrowseFragments(
+			({ recipe, href }) => {
+				rendered.push(recipe.id);
+				return `<a href="${href}">${recipe.type}</a>`;
+			},
+			recipes,
+			"smoothie",
+			release,
 		);
-		assert.equal(notHtml.status, 406);
+		assert.equal(fragments.release, release);
+		assert.deepEqual(sortStrings(Object.keys(fragments.cards)), [
+			"2",
+			"4",
+			"6",
+			"8",
+		]);
+		for (const cards of Object.values(fragments.cards)) {
+			assert.deepEqual(
+				cards,
+				Object.fromEntries(
+					SMOOTHIES.map(({ id }) => [
+						id,
+						`<a href="/recipes/${id}/">smoothie</a>`,
+					]),
+				),
+			);
+		}
+		assert.equal(rendered.length, SMOOTHIES.length * SERVING_CHOICES.length);
+	});
 
-		const missing = await browseResponse(
-			browseRequest(),
-			join(directory, "missing/recipes"),
-			fragmentRoot,
-		);
-		assert.equal(missing.status, 503);
+	it("answers an unknown page 404, a POST 405, an over-long query 414 and a non-HTML Accept 406, each before reading the deployment", async () => {
+		const untouched: BrowseDeployment = {
+			readRelease: () => Promise.reject(new Error("read the release")),
+			readPage: () => Promise.reject(new Error("read a page")),
+			readDownload: () => Promise.reject(new Error("read a download")),
+			readFragments: () => Promise.reject(new Error("read fragments")),
+		};
+		const handler = browse({ deployment: untouched });
+		const cases: ReadonlyArray<readonly [Request, number, string | null]> = [
+			[
+				new Request(
+					"https://example.test/api/recipe-browse/?path=../../secret",
+					{ headers: { accept: "text/html" } },
+				),
+				404,
+				null,
+			],
+			[browseRequest("", { method: "POST" }), 405, "GET, HEAD"],
+			[browseRequest(`q=${"a".repeat(8192)}`), 414, null],
+			[
+				browseRequest("", { headers: { accept: "application/json" } }),
+				406,
+				null,
+			],
+		];
+		for (const [request, status, allow] of cases) {
+			// biome-ignore lint/performance/noAwaitInLoops: one request at a time keeps each failure attributable.
+			const response = await handler(request);
+			assert.equal(response.status, status, request.url);
+			assert.equal(response.headers.get("allow"), allow);
+			assert.equal(response.headers.get("cache-control"), "no-store");
+			assert.equal(response.headers.get("x-robots-tag"), "noindex, follow");
+			assert.equal(response.headers.get("vary"), "Accept");
+		}
+	});
 
-		const maintenance = await withQuarantinedEnv(
-			{ MAINTENANCE_MODE: "true" },
-			() => browseResponse(browseRequest(), root, fragmentRoot),
-		);
-		assert.equal(maintenance.status, 503);
-
-		const head = await browseResponse(
-			browseRequest("", { method: "HEAD", headers: { accept: "text/html" } }),
-			root,
-			fragmentRoot,
-		);
+	it("answers HEAD with the GET status and headers and an empty body", async () => {
+		const handler = browse();
+		const get = await handler(browseRequest());
+		const head = await handler(browseRequest("", { method: "HEAD" }));
 		assert.equal(head.status, 200);
+		assert.deepEqual([...head.headers], [...get.headers]);
 		assert.equal(await head.text(), "");
+	});
 
+	it("answers 503 with the page's own HTML in maintenance, reading neither release nor downloads", async () => {
+		const maintenancePage =
+			// biome-ignore lint/security/noSecrets: public maintenance page fixture
+			"<html><body><h1>Under Maintenance</h1></body></html>";
+		const pagesOnly: BrowseDeployment = {
+			readRelease: () => Promise.reject(new Error("read the release")),
+			readPage: (path) =>
+				path === "/recipes/meals/"
+					? Promise.resolve(maintenancePage)
+					: Promise.reject(new Error(`read ${path}`)),
+			readDownload: () => Promise.reject(new Error("read a download")),
+			readFragments: () => Promise.reject(new Error("read fragments")),
+		};
+		const { log, lines } = recordingLog();
+		const response = await browse({
+			deployment: pagesOnly,
+			maintenance: true,
+			log,
+		})(browseRequest("q=fish"));
+		assert.equal(response.status, 503);
+		assert.equal(response.headers.get("cache-control"), "no-store");
+		assert.equal(await response.text(), maintenancePage);
+		assert.deepEqual(lines, []);
+	});
+
+	it.for<
+		readonly [
+			string,
+			(dist: string) => Promise<void>,
+			string,
+			string | undefined,
+		]
+	>([
+		[
+			"a deployment without release.json",
+			() => Promise.resolve(),
+			"Error",
+			"ENOENT",
+		],
+		[
+			"a release.json without a full commit SHA",
+			(target) =>
+				writeFile(
+					join(target, "release.json"),
+					JSON.stringify({ sha: "main" }),
+				),
+			"Error",
+			undefined,
+		],
+		[
+			"a release.json that is not JSON",
+			(target) => writeFile(join(target, "release.json"), "{"),
+			"SyntaxError",
+			undefined,
+		],
+	])(
+		"answers 503 and logs one recipe-browse-error line for %s",
+		async ([, arrange, errorName, errorCode]) => {
+			const target = await mkdtemp(join(directory, "broken-"));
+			await arrange(target);
+			const { log, lines } = recordingLog();
+			const response = await browse({
+				deployment: fileDeployment({ dist: target, fragments: fragmentRoot }),
+				log,
+			})(browseRequest(`q=${encodeURIComponent("<script>secret</script>")}`));
+			assert.equal(response.status, 503);
+			assert.equal(await response.text(), UNAVAILABLE);
+			assert.equal(lines.length, 1);
+			const [line = ""] = lines;
+			assert.equal(line.includes("secret"), false, line);
+			const event: unknown = JSON.parse(line);
+			assert.ok(isRecord(event));
+			const { stack, ...fields } = event;
+			assert.deepEqual(fields, {
+				event: "recipe-browse-error",
+				message: "Recipe browsing could not render the deployed collection.",
+				errorName,
+				...(errorCode === undefined ? {} : { errorCode }),
+			});
+			// Stack frames only, without the message line or any query string.
+			assert.ok(
+				isArrayOf(stack, isString) &&
+					stack.every((frame) => /^\s+at [^?#]*$/u.test(frame)),
+				JSON.stringify(stack),
+			);
+		},
+	);
+
+	it.for<readonly [string, unknown, RegExp]>([
+		[
+			"another release's fragments",
+			{ ...mealFragments, release: OTHER_RELEASE },
+			/belong to another release/u,
+		],
+		[
+			"fragments without the eight-serving cards",
+			{ release, cards: { 2: mealCards, 4: mealCards, 6: mealCards } },
+			/missing the 8-serving cards/u,
+		],
+		[
+			"fragments whose card is not HTML text",
+			{ ...mealFragments, cards: { ...mealFragments.cards, 2: { x: 1 } } },
+			/missing the 2-serving cards/u,
+		],
+	])(
+		"refuses %s, and the function answers 503 instead of rendering stale or partial cards",
+		async ([, fragments, reason]) => {
+			assert.throws(() => parseBrowseFragments(fragments, release), reason);
+			const written = await mkdtemp(join(directory, "fragments-"));
+			await writeFile(join(written, "meal.json"), JSON.stringify(fragments));
+			const { log, lines } = recordingLog();
+			const response = await browse({
+				deployment: fileDeployment({ dist, fragments: written }),
+				log,
+			})(browseRequest());
+			assert.equal(response.status, 503);
+			assert.equal(await response.text(), UNAVAILABLE);
+			assert.equal(lines.length, 1);
+		},
+	);
+
+	it("shuffles a submission with a fresh injected seed and returns to the first page", async () => {
+		const seeds = ["first-shuffle", "second-shuffle"];
+		const handler = browse({
+			newSeed: () => {
+				const seed = seeds.shift();
+				if (seed === undefined) throw new Error("Shuffled too often.");
+				return seed;
+			},
+		});
+		for (const seed of ["first-shuffle", "second-shuffle"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: each shuffle takes the next injected seed in order.
+			const shuffled = await handler(
+				browseRequest(
+					new URLSearchParams({ shuffle: "1", page: "3" }).toString(),
+				),
+			);
+			const seeded = await handler(browseRequest(`seed=${seed}`));
+			assert.equal(shuffled.status, 200);
+			const shuffledIds = await cardIds(shuffled);
+			assert.equal(shuffledIds.length, 6);
+			assert.deepEqual(shuffledIds, await cardIds(seeded), seed);
+		}
+		assert.deepEqual(seeds, []);
+	});
+
+	it("reads each release download once per handler, shares it across requests, and retries one that failed", async () => {
+		const reads: string[] = [];
+		let failNext = true;
+		const counted: BrowseDeployment = {
+			...deployment,
+			readDownload: (path) => {
+				reads.push(path);
+				if (failNext) {
+					failNext = false;
+					return Promise.reject(new Error("The download is unreadable."));
+				}
+				return deployment.readDownload(path);
+			},
+		};
+		const handler = browse({ deployment: counted });
+		assert.equal((await handler(browseRequest())).status, 503);
+		const [first, second] = await Promise.all([
+			handler(browseRequest("page=2")),
+			handler(browseRequest("q=chicken")),
+		]);
+		assert.equal(first.status, 200);
+		assert.equal(second.status, 200);
+		assert.equal((await handler(browseRequest("q=fish"))).status, 200);
+		const summaries = browseLibraryPath(release);
+		const searches = browseSearchPath(release);
+		assert.deepEqual(reads, [summaries, summaries, searches]);
+
+		// A second handler for the same deployment keeps its own downloads.
+		reads.length = 0;
+		assert.equal(
+			(await browse({ deployment: counted })(browseRequest())).status,
+			200,
+		);
+		assert.deepEqual(reads, [summaries]);
+	});
+
+	it("filters to zero matches while keeping every filter choice, and pages the whole collection natively", async () => {
 		const zeroMatchState = parseBrowseParams(
 			new URLSearchParams({ q: "zzznomatch", proteinChoice: "fish" }),
 			recipes,
@@ -1579,13 +1861,10 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			Object.keys(zeroMatch.filterChoices.smoothieIngredients).length > 0,
 		);
 
+		const handler = browse();
 		const collectedIds: string[] = [];
 		const fetchPage = async (query: string): Promise<void> => {
-			const response = await browseResponse(
-				browseRequest(query),
-				root,
-				fragmentRoot,
-			);
+			const response = await handler(browseRequest(query));
 			assert.equal(response.status, 200);
 			assert.equal(response.headers.get("cache-control"), "no-store");
 			assert.equal(response.headers.get("vary"), "Accept");

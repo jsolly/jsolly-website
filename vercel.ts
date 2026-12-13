@@ -107,7 +107,7 @@ export const config: VercelConfig = {
 		"api/client-error.ts": {
 			maxDuration: 10,
 		},
-		"api/recipe-browse.mjs": {
+		"api/recipe-browse.ts": {
 			includeFiles:
 				"{dist/release.json,dist/recipes/index.html,dist/recipes/meals/index.html,dist/recipes/smoothies/index.html,dist/recipes/data/summaries/*.json,dist/recipes/data/search/*.json,.recipe-browse/*.json}",
 			maxDuration: 10,

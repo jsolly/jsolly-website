@@ -43,7 +43,7 @@ import {
 	RoutingConfigError,
 	type RoutingConfigProblem,
 } from "../../src/lib/edge-routing.ts";
-import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
+import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.ts";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { vercelMiddleware } from "../../src/lib/vercel-middleware.ts";
 import { config as vercelConfig } from "../../vercel.ts";

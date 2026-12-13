@@ -3,7 +3,7 @@ import {
 	markdownSiblingPath,
 	preferredType,
 } from "../../src/lib/accept-negotiate.js";
-import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
+import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.js";
 
 // The build prepends CACHE, PREFIX, RELEASE and ASSET_DIGESTS for one snapshot.
 const CLIENTS_KEY = new URL(
