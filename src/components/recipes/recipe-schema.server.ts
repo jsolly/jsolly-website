@@ -26,11 +26,6 @@ import type {
 	WeightRegistry,
 } from "./types.ts";
 
-const text = z.string();
-const texts = z.array(text);
-const optional = <Schema extends z.ZodType>(schema: Schema) =>
-	schema.exactOptional();
-
 const massUnit = z.enum(["g", "oz", "lb"]);
 const volumeUnit = z.enum(["ml", "fl oz", "tsp", "tbsp", "cup"]);
 const portionUnit = z.enum([
@@ -94,53 +89,53 @@ const nutrientKey = z.enum([
 const portionObservation = z.strictObject({
 	amount: z.number(),
 	grams: z.number(),
-	portion: text,
+	portion: z.string(),
 });
 const weightReference: z.ZodType<WeightReference> = z.strictObject({
-	id: text,
+	id: z.string(),
 	kind: z.enum(["mass", "liquid"]),
 	basis: massBasis,
-	state: text,
-	description: text,
-	source: text,
+	state: z.string(),
+	description: z.string(),
+	source: z.string(),
 	measures: z.partialRecord(measureUnit, portionObservation),
-	volumeInterpolationUnit: optional(volumeUnit),
-	gramsPerMl: optional(z.number()),
-	displayPortion: optional(
-		z.strictObject({
+	volumeInterpolationUnit: volumeUnit.exactOptional(),
+	gramsPerMl: z.number().exactOptional(),
+	displayPortion: z
+		.strictObject({
 			unit: portionUnit,
-			singular: text,
-			plural: text,
-			prefix: optional(text),
-		}),
-	),
-	fdcId: optional(z.number()),
-	nutritionFdcId: optional(z.number()),
+			singular: z.string(),
+			plural: z.string(),
+			prefix: z.string().exactOptional(),
+		})
+		.exactOptional(),
+	fdcId: z.number().exactOptional(),
+	nutritionFdcId: z.number().exactOptional(),
 	provenance: z.strictObject({
-		decision: text,
-		evidence: text,
-		reviewedOn: text,
-		retrieved: optional(text),
-		archiveSha256: optional(text),
-		nutrition: optional(text),
-		contradictoryObservations: optional(
-			z.array(
+		decision: z.string(),
+		evidence: z.string(),
+		reviewedOn: z.string(),
+		retrieved: z.string().exactOptional(),
+		archiveSha256: z.string().exactOptional(),
+		nutrition: z.string().exactOptional(),
+		contradictoryObservations: z
+			.array(
 				z.strictObject({
-					decision: text,
+					decision: z.string(),
 					grams: z.number(),
-					source: text,
-					unit: text,
+					source: z.string(),
+					unit: z.string(),
 				}),
-			),
-		),
+			)
+			.exactOptional(),
 	}),
 });
 const weightRegistry: z.ZodType<WeightRegistry> = z.strictObject({
 	schemaVersion: z.number(),
-	sourceArchive: text,
-	sha256: text,
-	retrieved: text,
-	policy: text,
+	sourceArchive: z.string(),
+	sha256: z.string(),
+	retrieved: z.string(),
+	policy: z.string(),
 	references: z.array(weightReference),
 });
 
@@ -154,207 +149,214 @@ const macroProfile: z.ZodType<MacroProfile> = z.strictObject({
 	net_carbs_g: z.number(),
 });
 const ingredientSnapshot = z.strictObject({
-	id: text,
-	name: text,
+	id: z.string(),
+	name: z.string(),
 	amount: z.number().nullable(),
-	unit: text,
-	state: text,
+	unit: z.string(),
+	state: z.string(),
 });
 const measurementDecision: z.ZodType<MeasurementDecision> = z.strictObject({
-	decision: text,
+	decision: z.string(),
 	massBasis,
-	reviewedOn: text,
+	reviewedOn: z.string(),
 });
 const measurementProvenance: z.ZodType<MeasurementProvenance> = z.strictObject({
-	decision: text,
+	decision: z.string(),
 	massBasis,
-	reviewedOn: text,
-	sourceIngredientId: text,
+	reviewedOn: z.string(),
+	sourceIngredientId: z.string(),
 	original: z.strictObject({
-		name: text,
+		name: z.string(),
 		amount: z.number().nullable(),
-		unit: text,
-		state: text,
-		note: optional(text),
+		unit: z.string(),
+		state: z.string(),
+		note: z.string().exactOptional(),
 	}),
 });
 const alternative: z.ZodType<CanonicalAlternative> = z.strictObject({
-	name: text,
+	name: z.string(),
 	amount: z.number(),
 	unit: measureUnit,
-	weightRef: optional(text),
-	allergens: optional(texts),
-	measurementProvenance: optional(measurementDecision),
+	weightRef: z.string().exactOptional(),
+	allergens: z.array(z.string()).exactOptional(),
+	measurementProvenance: measurementDecision.exactOptional(),
 });
 const ingredient: z.ZodType<CanonicalIngredient> = z.strictObject({
-	id: text,
-	name: text,
+	id: z.string(),
+	name: z.string(),
 	amount: z.number(),
 	unit: measureUnit,
 	scale: z.enum(["linear", "fixed", "minimum", "whole-batch"]),
-	state: text,
-	note: text,
-	category: optional(text),
-	optional: optional(z.boolean()),
-	weightRef: optional(text),
-	pinchGrams: optional(z.number()),
-	package: optional(
-		z.strictObject({
+	state: z.string(),
+	note: z.string(),
+	category: z.string().exactOptional(),
+	optional: z.boolean().exactOptional(),
+	weightRef: z.string().exactOptional(),
+	pinchGrams: z.number().exactOptional(),
+	package: z
+		.strictObject({
 			grams: z.number(),
-			label: text,
-			drained: optional(z.boolean()),
-		}),
-	),
-	alternatives: optional(z.array(alternative)),
-	batchServings: optional(z.number()),
-	displayMeasure: optional(text),
-	massBasis: optional(text),
-	sourceIngredientId: text,
-	sourceAmount: optional(z.number().nullable()),
-	sourceUnit: optional(text),
-	sourceLine: optional(text),
-	sourceRawIngredientIndex: optional(z.number()),
+			label: z.string(),
+			drained: z.boolean().exactOptional(),
+		})
+		.exactOptional(),
+	alternatives: z.array(alternative).exactOptional(),
+	batchServings: z.number().exactOptional(),
+	displayMeasure: z.string().exactOptional(),
+	massBasis: z.string().exactOptional(),
+	sourceIngredientId: z.string(),
+	sourceAmount: z.number().nullable().exactOptional(),
+	sourceUnit: z.string().exactOptional(),
+	sourceLine: z.string().exactOptional(),
+	sourceRawIngredientIndex: z.number().exactOptional(),
 	measurementProvenance,
 });
 const familyOption: z.ZodType<CanonicalFamilyOption> = z.strictObject({
-	id: text,
-	label: text,
-	ingredientId: text,
-	ingredientName: text,
-	sourceIngredientId: text,
+	id: z.string(),
+	label: z.string(),
+	ingredientId: z.string(),
+	ingredientName: z.string(),
+	sourceIngredientId: z.string(),
 	amount: z.number(),
 	unit: measureUnit,
-	category: text,
-	state: text,
-	note: text,
-	allergens: texts,
+	category: z.string(),
+	state: z.string(),
+	note: z.string(),
+	allergens: z.array(z.string()),
 	nutrition: macroProfile,
-	weightRef: optional(text),
+	weightRef: z.string().exactOptional(),
 	measurementProvenance,
 });
 const flowLeaf = z.strictObject({
-	ingredientId: text,
-	fraction: optional(z.number()),
-	share: optional(z.enum(["pinch", "remainder"])),
+	ingredientId: z.string(),
+	fraction: z.number().exactOptional(),
+	share: z.enum(["pinch", "remainder"]).exactOptional(),
 });
 const flowOperation: z.ZodType<FlowOperation> = z.strictObject({
-	action: text,
-	equipment: texts,
+	action: z.string(),
+	equipment: z.array(z.string()),
 	children: z.array(z.lazy(() => flowNode)),
 });
 const flowNode: z.ZodType<FlowNode> = z.union([flowLeaf, flowOperation]);
 const estimateFields = {
-	method: text,
+	method: z.string(),
 	estimatedMacroFields: z.array(macroKey),
 	ingredientSnapshot: z.array(ingredientSnapshot),
 };
 const nutritionEstimate: z.ZodType<NutritionEstimate> = z.strictObject({
 	...estimateFields,
-	publisherBaselineFields: optional(z.array(macroKey)),
-	assumptions: optional(texts),
+	publisherBaselineFields: z.array(macroKey).exactOptional(),
+	assumptions: z.array(z.string()).exactOptional(),
 });
 const publisherEstimate: z.ZodType<PublisherNutritionEstimate> = z.strictObject(
 	{
 		...estimateFields,
 		publisherBaselineFields: z.array(macroKey),
-		assumptions: texts,
+		assumptions: z.array(z.string()),
 	},
 );
 const sourceRecipe: z.ZodType<SourceRecipe> = z.strictObject({
-	url: text,
-	resolvedUrl: optional(text),
-	author: text,
+	url: z.string(),
+	resolvedUrl: z.string().exactOptional(),
+	author: z.string(),
 	sourceIndex: z.number(),
 	originalServings: z.number(),
-	normalizedServings: optional(z.number()),
+	normalizedServings: z.number().exactOptional(),
 	scaleToFour: z.number(),
-	prepMinutes: optional(z.number().nullable()),
-	sourceYield: optional(z.union([text, texts]).nullable()),
-	sourceNutrition: optional(z.record(text, text)),
-	nutritionBasis: text,
+	prepMinutes: z.number().nullable().exactOptional(),
+	sourceYield: z
+		.union([z.string(), z.array(z.string())])
+		.nullable()
+		.exactOptional(),
+	sourceNutrition: z.record(z.string(), z.string()).exactOptional(),
+	nutritionBasis: z.string(),
 	nutritionEstimate: publisherEstimate,
 	preMeasurementNutritionEstimate: nutritionEstimate,
-	preCompleteIngredientNutritionEstimate: optional(publisherEstimate),
-	preKetoNutritionEstimate: optional(publisherEstimate),
+	preCompleteIngredientNutritionEstimate: publisherEstimate.exactOptional(),
+	preKetoNutritionEstimate: publisherEstimate.exactOptional(),
 });
 const recipe: z.ZodType<CanonicalRecipe> = z.strictObject({
-	id: text,
-	key: text,
+	id: z.string(),
+	key: z.string(),
 	type: z.enum(["meal", "smoothie"]),
-	title: text,
-	summary: text,
+	title: z.string(),
+	summary: z.string(),
 	image: z.strictObject({
-		src: text,
+		src: z.string(),
 		width: z.number(),
 		height: z.number(),
-		alt: text,
-		caption: text,
-		cardSrc: text,
-		cardSrcset: text,
-		detailSrcset: text,
-		styleVersion: text,
+		alt: z.string(),
+		caption: z.string(),
+		cardSrc: z.string(),
+		cardSrcset: z.string(),
+		detailSrcset: z.string(),
+		styleVersion: z.string(),
 	}),
-	proteinType: text,
-	starches: texts,
+	proteinType: z.string(),
+	starches: z.array(z.string()),
 	vegetarian: z.boolean(),
-	dumpAndGo: optional(z.boolean()),
-	appliance: text,
-	appliancesNeeded: texts,
-	equipment: texts,
-	allergens: texts,
-	boosters: texts,
+	dumpAndGo: z.boolean().exactOptional(),
+	appliance: z.string(),
+	appliancesNeeded: z.array(z.string()),
+	equipment: z.array(z.string()),
+	allergens: z.array(z.string()),
+	boosters: z.array(z.string()),
 	activeMinutes: z.number().nullable(),
 	totalMin: z.number().nullable(),
 	totalMax: z.number().nullable(),
 	timeVariable: z.boolean(),
 	midCookActions: z.number(),
-	attentionSummary: text,
-	capacity: optional(text),
-	timingNote: optional(text),
-	estimatedYieldMl: optional(z.number()),
-	yieldEstimateNote: optional(text),
+	attentionSummary: z.string(),
+	capacity: z.string().exactOptional(),
+	timingNote: z.string().exactOptional(),
+	estimatedYieldMl: z.number().exactOptional(),
+	yieldEstimateNote: z.string().exactOptional(),
 	ingredients: z.array(ingredient),
 	familyOptions: z.array(familyOption),
-	flow: z.strictObject({ prep: texts, root: flowOperation }),
-	steps: z.array(z.strictObject({ title: text, text })),
+	flow: z.strictObject({ prep: z.array(z.string()), root: flowOperation }),
+	steps: z.array(z.strictObject({ title: z.string(), text: z.string() })),
 	timeline: z.array(
-		z.strictObject({ phase: text, duration: text, attention: text }),
+		z.strictObject({
+			phase: z.string(),
+			duration: z.string(),
+			attention: z.string(),
+		}),
 	),
-	tips: texts,
-	fallback: text.nullable(),
-	limitations: texts,
-	flavorRationale: text,
-	sharedTable: text,
-	safety: optional(text),
-	sources: z.array(z.strictObject({ title: text, url: text })),
+	tips: z.array(z.string()),
+	fallback: z.string().nullable(),
+	limitations: z.array(z.string()),
+	flavorRationale: z.string(),
+	sharedTable: z.string(),
+	safety: z.string().exactOptional(),
+	sources: z.array(z.strictObject({ title: z.string(), url: z.string() })),
 	nutrition: z.strictObject({
 		kcal: z.number(),
 		protein_g: z.number(),
 		carbs_g: z.number(),
 		fiber_g: z.number(),
 		net_carbs_g: z.number(),
-		erythritol_g: optional(z.number()),
+		erythritol_g: z.number().exactOptional(),
 	}),
-	measurementNutritionBaseline: optional(macroProfile),
-	nutritionEstimate: optional(nutritionEstimate),
-	sourceRecipe: optional(sourceRecipe),
-	ketoAdaptation: optional(
-		z.strictObject({
-			archive: text,
-			reviewedOn: text,
-			changes: texts,
+	measurementNutritionBaseline: macroProfile.exactOptional(),
+	nutritionEstimate: nutritionEstimate.exactOptional(),
+	sourceRecipe: sourceRecipe.exactOptional(),
+	ketoAdaptation: z
+		.strictObject({
+			archive: z.string(),
+			reviewedOn: z.string(),
+			changes: z.array(z.string()),
 			originalNutrition: macroProfile,
-		}),
-	),
+		})
+		.exactOptional(),
 });
 const canonicalLibrary: z.ZodType<CanonicalLibrary> = z.strictObject({
 	version: z.number(),
 	baseServings: z.number(),
-	measurementMigration: text,
+	measurementMigration: z.string(),
 	ketoMigration: z.strictObject({
-		reviewedOn: text,
-		archive: text,
-		policy: text,
+		reviewedOn: z.string(),
+		archive: z.string(),
+		policy: z.string(),
 	}),
 	recipes: z.array(recipe),
 });
@@ -366,44 +368,46 @@ const rowMacros: z.ZodType<RowMacros> = z.strictObject({
 	protein_g: z.number(),
 	carbs_g: z.number(),
 	fiber_g: z.number().nullable(),
-	erythritol_g: optional(z.number()),
+	erythritol_g: z.number().exactOptional(),
 });
 const nutrientProfile = z.partialRecord(nutrientKey, z.number().nullable());
 const nutritionRow: z.ZodType<NutritionRow> = z.strictObject({
-	ingredientId: text,
+	ingredientId: z.string(),
 	grams: z.number(),
-	source: text,
+	source: z.string(),
 	macros: rowMacros,
 	nutrients: nutrientProfile,
-	omega3RecordedGramsPer100g: optional(z.number()),
-	nutrientSources: optional(z.strictObject({ fat: optional(text) })),
-	fatReview: optional(
-		z.strictObject({
-			basis: text,
-			source: text,
-			reviewedOn: text,
-			labelImage: optional(text),
-		}),
-	),
-	food: optional(text),
-	description: optional(text),
-	fdcId: optional(z.number()),
-	macroSource: optional(text),
+	omega3RecordedGramsPer100g: z.number().exactOptional(),
+	nutrientSources: z
+		.strictObject({ fat: z.string().exactOptional() })
+		.exactOptional(),
+	fatReview: z
+		.strictObject({
+			basis: z.string(),
+			source: z.string(),
+			reviewedOn: z.string(),
+			labelImage: z.string().exactOptional(),
+		})
+		.exactOptional(),
+	food: z.string().exactOptional(),
+	description: z.string().exactOptional(),
+	fdcId: z.number().exactOptional(),
+	macroSource: z.string().exactOptional(),
 	ingredientSnapshot: z.strictObject({
-		name: optional(text),
+		name: z.string().exactOptional(),
 		amount: z.number().nullable(),
-		unit: text,
-		state: text,
+		unit: z.string(),
+		state: z.string(),
 	}),
-	measurementReconciliation: optional(
-		z.strictObject({
-			basis: text,
+	measurementReconciliation: z
+		.strictObject({
+			basis: z.string(),
 			cookingGrams: z.number(),
 			edibleFraction: z.number(),
-		}),
-	),
-	measurementBaseline: optional(
-		z.strictObject({
+		})
+		.exactOptional(),
+	measurementBaseline: z
+		.strictObject({
 			grams: z.number(),
 			macros: z.strictObject({
 				kcal: z.number().nullable(),
@@ -411,80 +415,84 @@ const nutritionRow: z.ZodType<NutritionRow> = z.strictObject({
 				carbs_g: z.number().nullable(),
 				fiber_g: z.number().nullable(),
 			}),
-		}),
-	),
-	assumedMacroFields: optional(z.array(macroKey)),
-	assumedNutrientFields: optional(z.array(nutrientKey)),
-	assumption: optional(text),
-	components: optional(
-		z.array(
+		})
+		.exactOptional(),
+	assumedMacroFields: z.array(macroKey).exactOptional(),
+	assumedNutrientFields: z.array(nutrientKey).exactOptional(),
+	assumption: z.string().exactOptional(),
+	components: z
+		.array(
 			z.strictObject({
-				description: text,
+				description: z.string(),
 				fraction: z.number(),
-				source: text,
+				source: z.string(),
 				macros: rowMacros,
 				nutrients: nutrientProfile,
 			}),
-		),
-	),
-	carbExclusion: optional(
-		z.strictObject({
-			nutrient: text,
+		)
+		.exactOptional(),
+	carbExclusion: z
+		.strictObject({
+			nutrient: z.string(),
 			gramsPer100g: z.number(),
-			basis: text,
-			source: text,
-			labelImage: text,
-		}),
-	),
-	includedInPublisherBaseline: optional(z.boolean()),
-	originalProductSource: optional(text),
-	reviewedDataType: optional(text),
-	previousProfile: optional(
-		z.strictObject({
-			source: text,
-			description: text,
+			basis: z.string(),
+			source: z.string(),
+			labelImage: z.string(),
+		})
+		.exactOptional(),
+	includedInPublisherBaseline: z.boolean().exactOptional(),
+	originalProductSource: z.string().exactOptional(),
+	reviewedDataType: z.string().exactOptional(),
+	previousProfile: z
+		.strictObject({
+			source: z.string(),
+			description: z.string(),
 			macros: rowMacros,
 			nutrients: nutrientProfile,
-		}),
-	),
-	sourceReview: optional(
-		z.strictObject({
-			decision: text,
-			recordType: text,
-			reviewedOn: text,
-			sourceArchive: text,
-			archiveSha256: text,
-		}),
-	),
+		})
+		.exactOptional(),
+	sourceReview: z
+		.strictObject({
+			decision: z.string(),
+			recordType: z.string(),
+			reviewedOn: z.string(),
+			sourceArchive: z.string(),
+			archiveSha256: z.string(),
+		})
+		.exactOptional(),
 });
 const nutrientDefinition: z.ZodType<NutrientDefinition> = z.strictObject({
 	key: nutrientKey,
-	label: text,
-	unit: text,
+	label: z.string(),
+	unit: z.string(),
 	dailyValue: z.number(),
 	usdaId: z.number(),
 });
 const nutritionRegistry: z.ZodType<NutritionRegistry> = z.strictObject({
-	method: text,
-	measurementMethod: text,
-	dailyValueSource: text,
-	omega3SourceNote: text,
-	sourceArchive: z.strictObject({ url: text, sha256: text }),
-	unavailableDailyValues: texts,
-	brandSources: z.record(text, text),
+	method: z.string(),
+	measurementMethod: z.string(),
+	dailyValueSource: z.string(),
+	omega3SourceNote: z.string(),
+	sourceArchive: z.strictObject({ url: z.string(), sha256: z.string() }),
+	unavailableDailyValues: z.array(z.string()),
+	brandSources: z.record(z.string(), z.string()),
 	apiRefresh: z.strictObject({
-		endpoint: text,
-		policy: text,
-		retrievedAt: text,
+		endpoint: z.string(),
+		policy: z.string(),
+		retrievedAt: z.string(),
 		refreshedRows: z.number(),
 		matchedFoodIds: z.array(z.number()),
 		skippedRows: z.array(
-			z.strictObject({ recipeId: text, food: text, reason: text }),
+			z.strictObject({
+				recipeId: z.string(),
+				food: z.string(),
+				reason: z.string(),
+			}),
 		),
 	}),
 	nutrients: z.array(nutrientDefinition),
-	recipes: z.record(text, z.array(nutritionRow)),
-	familyOptions: z.record(text, z.array(nutritionRow)),
+	recipes: z.record(z.string(), z.array(nutritionRow)),
+	familyOptions: z.record(z.string(), z.array(nutritionRow)),
 });
 
 function assertShape<Shape>(

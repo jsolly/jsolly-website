@@ -28,9 +28,8 @@ import type { NutritionSubject } from "../../src/components/recipes/nutrition.ts
 import nutritionData from "../../src/components/recipes/nutrition-data.json" with {
 	type: "json",
 };
-import data, {
-	contextualizeRecipes,
-} from "../../src/components/recipes/recipe-data.server.ts";
+import { contextualizeRecipes } from "../../src/components/recipes/recipe-context.ts";
+import data from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	documentMarkdown,
 	recipeDocument,
@@ -73,9 +72,11 @@ import {
 	validateFlow,
 } from "../../src/components/recipes/trn-logic.ts";
 import type {
+	CanonicalRecipe,
 	FlowNode,
 	FlowOperation,
 	Recipe,
+	RecipeLibrary,
 	SourceRecipe,
 } from "../../src/components/recipes/types.ts";
 
@@ -160,8 +161,37 @@ function referenceImageRecipe() {
 	};
 }
 
-describe("recipe data contracts", () => {
-	it("publishes only keto recipes with shared-table guidance, excludes retired IDs, and retains non-retired archived IDs", () => {
+const canonical = parseCanonicalLibrary(canonicalData);
+const weights = parseWeightRegistry(weightsData);
+const nutrition = parseNutritionRegistry(nutritionData);
+
+function canonicalRecipe(id: string): CanonicalRecipe {
+	const recipe = canonical.recipes.find((candidate) => candidate.id === id);
+	if (!recipe) throw new Error(`recipes.json has no recipe ${id}`);
+	return recipe;
+}
+
+/** The registry entry for one recipe id, as a registry of that one recipe. */
+function ownEntry<Rows>(
+	registry: Readonly<Record<string, Rows>>,
+	id: string,
+): Record<string, Rows> {
+	return Object.fromEntries(
+		Object.entries(registry).filter(([key]) => key === id),
+	);
+}
+
+/** Publishes a library of one recipe with exactly that recipe's nutrition rows. */
+function publishOnly(recipe: CanonicalRecipe): RecipeLibrary {
+	return contextualizeRecipes({ ...canonical, recipes: [recipe] }, weights, {
+		...nutrition,
+		recipes: ownEntry(nutrition.recipes, recipe.id),
+		familyOptions: ownEntry(nutrition.familyOptions, recipe.id),
+	});
+}
+
+describe("published recipe library", () => {
+	it("publishes every archived recipe that was not retired, and no retired id", () => {
 		const publishedIds = new Set(data.recipes.map((recipe) => recipe.id));
 		assert.equal(publishedIds.size, data.recipes.length);
 		for (const retiredId of RETIRED_IDS) {
@@ -172,6 +202,9 @@ describe("recipe data contracts", () => {
 		)) {
 			assert.ok(publishedIds.has(archived.id), archived.id);
 		}
+	});
+
+	it("publishes only keto recipes whose documents carry their shared-table guidance", () => {
 		for (const recipe of data.recipes) {
 			assert.equal(dietaryClass(recipe), "keto", recipe.id);
 			assert.ok(baseNetCarbs(recipe) <= 12.5, recipe.id);
@@ -185,66 +218,246 @@ describe("recipe data contracts", () => {
 			assert.equal(document.sideIngredient, null, recipe.id);
 			assert.equal(document.sideDiners, 0, recipe.id);
 		}
+	});
 
-		const canonical = parseCanonicalLibrary(canonicalData);
-		const weights = parseWeightRegistry(weightsData);
-		const nutrition = parseNutritionRegistry(nutritionData);
-		assert.deepEqual(contextualizeRecipes(canonical, weights, nutrition), data);
-		const [first] = canonical.recipes;
-		assert.ok(first);
-		const withRecipe = (recipe: typeof first) => ({
-			...canonical,
-			recipes: [recipe],
-		});
+	it("attaches each recipe's own registry weights and nutrition rows", () => {
+		const id = "shawarma-chicken-bowls";
+		const recipe = data.recipes.find((candidate) => candidate.id === id);
+		assert.ok(recipe);
+		const reference = (referenceId: string) =>
+			weightsData.references.find((entry) => entry.id === referenceId);
+
+		const cucumber = recipe.ingredients.find(
+			(ingredient) => ingredient.id === "cucumber",
+		)?.weightReference;
+		assert.ok(cucumber);
+		assert.equal(cucumber.id, "usda-168409-large");
+		assert.equal(
+			cucumber.description,
+			"Cucumber with peel, raw; large 8¼-inch cucumber",
+		);
+		assert.deepEqual(cucumber, reference("usda-168409-large"));
+		const greens = recipe.ingredients.find(
+			(ingredient) => ingredient.id === "salad_greens",
+		);
+		assert.ok(greens);
+		assert.equal("weightReference" in greens, false);
+
+		const [rice, pita] = recipe.familyOptions;
+		assert.ok(rice && pita);
+		assert.equal(rice.id, "rice_half_cup");
+		assert.equal(rice.weightReference?.id, "usda-168878");
+		assert.deepEqual(rice.weightReference, reference("usda-168878"));
+		assert.equal(pita.id, "pita_one");
+		assert.equal("weightReference" in pita, false);
+
+		assert.deepEqual(recipe.calculation.nutrients, nutritionData.nutrients);
+		assert.deepEqual(recipe.calculation.rows, nutritionData.recipes[id]);
+		assert.equal(recipe.calculation.rows.length, 13);
+		assert.deepEqual(
+			recipe.calculation.familyRows.map((row) => row.ingredientId),
+			["rice_half_cup", "pita_one"],
+		);
+		assert.deepEqual(
+			recipe.calculation.familyRows,
+			nutritionData.familyOptions[id],
+		);
+		const sideless = data.recipes.find(
+			(candidate) => candidate.id === "lemon-salmon-and-asparagus",
+		);
+		assert.deepEqual(sideless?.calculation.familyRows, []);
+	});
+
+	it("rejects an ingredient or side whose weightRef is not in the registry", () => {
+		const recipe = canonicalRecipe("shawarma-chicken-bowls");
 		assert.throws(
 			() =>
-				contextualizeRecipes(
-					withRecipe({
-						...first,
-						ingredients: first.ingredients.map((ingredient, index) =>
-							index === 0
-								? { ...ingredient, weightRef: "missing-reference" }
-								: ingredient,
-						),
-					}),
-					weights,
-					nutrition,
-				),
+				publishOnly({
+					...recipe,
+					ingredients: recipe.ingredients.map((ingredient, index) =>
+						index === 0
+							? { ...ingredient, weightRef: "missing-reference" }
+							: ingredient,
+					),
+				}),
 			/Unknown ingredient weight reference: missing-reference/u,
 		);
 		assert.throws(
 			() =>
-				contextualizeRecipes(
-					withRecipe({
-						...first,
-						nutrition: { ...first.nutrition, carbs_g: 40, net_carbs_g: 30 },
-					}),
-					weights,
-					nutrition,
-				),
-			/qualify as keto/u,
-		);
-		assert.throws(
-			() =>
-				contextualizeRecipes(
-					withRecipe({
-						...first,
-						flow: {
-							...first.flow,
-							root: { ...first.flow.root, equipment: ["Toaster"] },
-						},
-					}),
-					weights,
-					nutrition,
-				),
-			/Invalid operation equipment/u,
-		);
-		assert.throws(
-			() => parseCanonicalLibrary({ ...canonical, unreviewed: true }),
-			/recipes\.json: .*unreviewed/su,
+				publishOnly({
+					...recipe,
+					familyOptions: recipe.familyOptions.map((option) => ({
+						...option,
+						weightRef: "missing-side-reference",
+					})),
+				}),
+			/Unknown ingredient weight reference: missing-side-reference/u,
 		);
 	});
 
+	it("rejects a recipe with no nutrition rows", () => {
+		const recipe = canonicalRecipe("lemon-salmon-and-asparagus");
+		assert.throws(
+			() =>
+				contextualizeRecipes({ ...canonical, recipes: [recipe] }, weights, {
+					...nutrition,
+					recipes: {},
+					familyOptions: {},
+				}),
+			/Missing nutrition rows for recipe lemon-salmon-and-asparagus/u,
+		);
+	});
+
+	it("rejects ingredient rows that do not match the ingredients one to one", () => {
+		const recipe = canonicalRecipe("lemon-salmon-and-asparagus");
+		const [kept, dropped] = recipe.ingredients;
+		assert.ok(kept && dropped);
+		for (const ingredients of [
+			recipe.ingredients.filter((ingredient) => ingredient !== dropped),
+			[...recipe.ingredients, { ...kept, id: "unmeasured-extra" }],
+		]) {
+			assert.throws(
+				() => publishOnly({ ...recipe, ingredients }),
+				/Nutrition rows for recipe lemon-salmon-and-asparagus do not match its ingredients one to one/u,
+			);
+		}
+	});
+
+	it("rejects a recipe with optional sides but no side rows, and side rows for a recipe without sides", () => {
+		const withSides = canonicalRecipe("shawarma-chicken-bowls");
+		assert.throws(
+			() =>
+				contextualizeRecipes({ ...canonical, recipes: [withSides] }, weights, {
+					...nutrition,
+					recipes: ownEntry(nutrition.recipes, withSides.id),
+					familyOptions: {},
+				}),
+			/Missing family-option nutrition rows for recipe shawarma-chicken-bowls/u,
+		);
+		assert.throws(
+			() => publishOnly({ ...withSides, familyOptions: [] }),
+			/Nutrition rows for recipe shawarma-chicken-bowls do not match its family options one to one/u,
+		);
+	});
+
+	it("rejects nutrition rows for a recipe the library does not hold", () => {
+		const recipe = canonicalRecipe("lemon-salmon-and-asparagus");
+		assert.throws(
+			() =>
+				contextualizeRecipes({ ...canonical, recipes: [recipe] }, weights, {
+					...nutrition,
+					recipes: {
+						...ownEntry(nutrition.recipes, recipe.id),
+						...ownEntry(nutrition.recipes, "shawarma-chicken-bowls"),
+					},
+				}),
+			/Nutrition rows for unknown recipe shawarma-chicken-bowls/u,
+		);
+	});
+
+	it("rejects a recipe that no longer qualifies as keto", () => {
+		const recipe = canonicalRecipe("lemon-salmon-and-asparagus");
+		assert.throws(
+			() =>
+				publishOnly({
+					...recipe,
+					nutrition: { ...recipe.nutrition, carbs_g: 40, net_carbs_g: 30 },
+				}),
+			/lemon-salmon-and-asparagus: published recipe must qualify as keto/u,
+		);
+	});
+
+	it("rejects an operation with non-canonical equipment", () => {
+		const recipe = canonicalRecipe("lemon-salmon-and-asparagus");
+		assert.throws(
+			() =>
+				publishOnly({
+					...recipe,
+					flow: {
+						...recipe.flow,
+						root: { ...recipe.flow.root, equipment: ["Toaster"] },
+					},
+				}),
+			/Invalid operation equipment: lemon-salmon-and-asparagus/u,
+		);
+	});
+});
+
+describe("canonical recipe schema", () => {
+	const firstRecipe = canonicalData.recipes[0];
+	const firstIngredient = firstRecipe?.ingredients[0];
+	if (!firstRecipe || !firstIngredient)
+		throw new Error("recipes.json needs a recipe with ingredients");
+	const otherIngredients = firstRecipe.ingredients.slice(1);
+	const libraryWith = (recipe: object) => ({
+		...canonicalData,
+		recipes: [recipe],
+	});
+	const withIngredient = (ingredient: object) =>
+		libraryWith({
+			...firstRecipe,
+			ingredients: [ingredient, ...otherIngredients],
+		});
+	const withRootEquipment = (equipment: readonly unknown[]) =>
+		libraryWith({
+			...firstRecipe,
+			flow: {
+				...firstRecipe.flow,
+				root: { ...firstRecipe.flow.root, equipment },
+			},
+		});
+	const { amount: _amount, ...unmeasured } = firstIngredient;
+	const { equipment: _equipment, ...toolless } = firstRecipe.flow.root;
+
+	it.each([
+		{
+			rejected: "an unreviewed top-level field",
+			library: { ...canonicalData, unreviewed: true },
+			at: /unreviewed/u,
+		},
+		{
+			rejected: "a null ingredient amount",
+			library: withIngredient({ ...firstIngredient, amount: null }),
+			at: /at recipes\[0\]\.ingredients\[0\]\.amount/u,
+		},
+		{
+			rejected: "an ingredient without an amount",
+			library: withIngredient(unmeasured),
+			at: /at recipes\[0\]\.ingredients\[0\]\.amount/u,
+		},
+		...["package", "pinch", ""].map((unit) => ({
+			rejected: `the ingredient unit "${unit}"`,
+			library: withIngredient({ ...firstIngredient, unit }),
+			at: /at recipes\[0\]\.ingredients\[0\]\.unit/u,
+		})),
+		{
+			rejected: "an operation without equipment",
+			library: libraryWith({
+				...firstRecipe,
+				flow: { ...firstRecipe.flow, root: toolless },
+			}),
+			at: /at recipes\[0\]\.flow\.root\.equipment/u,
+		},
+		{
+			rejected: "numeric operation equipment",
+			library: withRootEquipment([42]),
+			at: /at recipes\[0\]\.flow\.root\.equipment\[0\]/u,
+		},
+		{
+			rejected: "null operation equipment",
+			library: withRootEquipment([null]),
+			at: /at recipes\[0\]\.flow\.root\.equipment\[0\]/u,
+		},
+	])("rejects $rejected, naming the field", ({ library, at }) => {
+		assert.throws(
+			() => parseCanonicalLibrary(library),
+			/^Error: recipes\.json: /u,
+		);
+		assert.throws(() => parseCanonicalLibrary(library), at);
+	});
+});
+
+describe("recipe data contracts", () => {
 	it("every previously non-keto archived recipe that remains published now qualifies from complete ingredient sums while preserving publisher source nutrition", () => {
 		const adaptedFromArchive = archivedCanonical.recipes.filter(
 			(original) =>
@@ -719,8 +932,6 @@ describe("recipe data contracts", () => {
 	it("keeps unmeasured cooking spray in flow.prep, enforces first-use ingredient order, and loads smoothie water before seeds, greens, and fruit", () => {
 		const spray = /spray/iu;
 		for (const recipe of data.recipes) {
-			// recipes.json schema requires every ingredient amount, so an
-			// unmeasured spray can only live in flow.prep.
 			const firstUse = new Set<string>();
 			function visit(node: FlowNode) {
 				if ("ingredientId" in node) firstUse.add(node.ingredientId);
