@@ -568,6 +568,14 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 		}
 	});
 
+	it("lets a file it cannot read throw rather than report it as a broken contract", () => {
+		const missing = memoryIo(new Map());
+		assert.throws(() => redirects(["--check"], missing.io), {
+			message: `no file ${URL_MAP}`,
+		});
+		assert.deepEqual(missing.err, []);
+	});
+
 	it("skips a blogthedata Vercel build via ignoreCommand only when the legacy folder is unchanged and history exists", () => {
 		const root = mkdtempSync(join(tmpdir(), "blogthedata-ignore-"));
 		const dir = join(root, "repo");
@@ -886,21 +894,34 @@ describe("Legacy blogthedata cutover verifier", () => {
 		};
 	}
 
+	const answer = (served: Served, readBody: boolean): CutoverResponse => ({
+		status: served.status,
+		location: served.location ?? null,
+		contentType: served.contentType ?? null,
+		cacheControl: served.cacheControl ?? null,
+		mitigated: served.mitigated ?? null,
+		body: readBody ? (served.body ?? new Uint8Array()) : null,
+	});
+
 	// The legacy hosts over https and http, and jsolly.com, in memory.
-	// `overrides` replace the answer for one URL (origin and path); `failures`
-	// are thrown, in order, by the next requests for one full URL.
+	// `overrides` replace the answer for one URL (origin and path). `dropped`
+	// lists, for one full URL, the codes its next requests get no response
+	// with, in order; the deployment drains its own copy of each list.
 	function deployment({
 		overrides = new Map(),
-		failures = new Map(),
+		dropped = new Map(),
 	}: {
 		readonly overrides?: ReadonlyMap<string, Served>;
-		readonly failures?: ReadonlyMap<string, RequestFailure[]>;
-	} = {}): { readonly request: CutoverRequest; readonly asked: string[] } {
-		const asked: string[] = [];
-		const request: CutoverRequest = (raw, { readBody }) => {
-			asked.push(raw);
-			const failure = failures.get(raw)?.shift();
-			if (failure !== undefined) return Promise.reject(failure);
+		readonly dropped?: ReadonlyMap<string, readonly string[]>;
+	} = {}): CutoverRequest {
+		const pending = new Map(
+			[...dropped].map(([url, codes]) => [url, [...codes]]),
+		);
+		return (raw, { readBody }) => {
+			const code = pending.get(raw)?.shift();
+			if (code !== undefined) {
+				return Promise.reject(new RequestFailure(raw, { code }));
+			}
 			const url = new URL(raw);
 			const served =
 				overrides.get(`${url.origin}${url.pathname}`) ??
@@ -912,17 +933,19 @@ describe("Legacy blogthedata cutover verifier", () => {
 					: url.origin === JSOLLY
 						? jsollyHost(url)
 						: legacyHost(url));
-			return Promise.resolve<CutoverResponse>({
-				status: served.status,
-				location: served.location ?? null,
-				contentType: served.contentType ?? null,
-				cacheControl: served.cacheControl ?? null,
-				mitigated: served.mitigated ?? null,
-				body: readBody ? (served.body ?? new Uint8Array()) : null,
-			});
+			return Promise.resolve(answer(served, readBody));
 		};
-		return { request, asked };
 	}
+
+	// Every host down behind a 503: every check fails, so the report's failure
+	// lines name every URL the verifier checked.
+	const outage: CutoverRequest = (_url, { readBody }) =>
+		Promise.resolve(answer({ status: 503 }, readBody));
+
+	// For runs that must end before the network: any request is a bug, and
+	// main lets a bug reject.
+	const unreachable: CutoverRequest = (url) =>
+		Promise.reject(new Error(`no request expected, got ${url}`));
 
 	async function verify(
 		argv: readonly string[],
@@ -947,20 +970,31 @@ describe("Legacy blogthedata cutover verifier", () => {
 			code,
 			out,
 			err,
+			// The report lists failures in probe order, which follows
+			// url-map.json's row order rather than anything a test states, so
+			// the tests compare them sorted.
 			failures: lexSorted(
 				out.filter((line) => /^✗ [^:]+ [a-z]+:\/\/\S+: /u.test(line)),
 			),
 		};
 	}
 
-	const askedPaths = (asked: readonly string[], origin: string): Set<string> =>
+	// The URLs the report's failure lines name.
+	const failedUrls = (out: readonly string[]): URL[] =>
+		out.flatMap((line) => {
+			const { url } =
+				/^✗ [^:]+ (?<url>[a-z]+:\/\/\S+): /u.exec(line)?.groups ?? {};
+			return url === undefined ? [] : [new URL(url)];
+		});
+
+	// The paths, decoded and with any query, that failure lines name on `origin`.
+	const failedPaths = (out: readonly string[], origin: string): Set<string> =>
 		new Set(
-			asked.flatMap((raw) => {
-				const url = new URL(raw);
-				return url.origin === origin
+			failedUrls(out).flatMap((url) =>
+				url.origin === origin
 					? [`${decodeURIComponent(url.pathname)}${url.search}`]
-					: [];
-			}),
+					: [],
+			),
 		);
 
 	it("refuses an invalid command line with the usage and exit 2, before any request", async () => {
@@ -977,21 +1011,20 @@ describe("Legacy blogthedata cutover verifier", () => {
 			["--nope"],
 		];
 		const runs = await Promise.all(
-			commandLines.map(async (argv) => {
-				const { request, asked } = deployment();
-				return { argv, asked, ...(await verify(argv, { request })) };
-			}),
+			commandLines.map(async (argv) => ({
+				argv,
+				...(await verify(argv, { request: unreachable })),
+			})),
 		);
-		for (const { argv, asked, code, out, err } of runs) {
+		for (const { argv, code, out, err } of runs) {
 			assert.equal(code, 2, argv.join(" "));
 			assert.match(err.join("\n"), usage, argv.join(" "));
 			assert.deepEqual(out, []);
-			assert.deepEqual(asked, []);
 		}
 	});
 
-	it("passes every known path, form, lowercase variant and destination of a base-url deployment that serves the committed config", async () => {
-		const { request, asked } = deployment({
+	it("passes a base-url deployment that serves the committed config, group by group", async () => {
+		const request = deployment({
 			// Vercel's firewall may deny the WordPress login probe outright.
 			overrides: new Map([
 				[
@@ -1026,8 +1059,19 @@ describe("Legacy blogthedata cutover verifier", () => {
 				group,
 			);
 		}
+	});
 
-		const legacy = askedPaths(asked, "https://legacy.test");
+	it("checks every known path, form, lowercase variant, kept query and destination of a base-url deployment", async () => {
+		const { code, out } = await verify(["--base-url", "https://legacy.test"], {
+			request: outage,
+		});
+		assert.equal(code, 1);
+		assert.match(
+			out.at(-1) ?? "",
+			/^✗ (?<failed>\d+) of \k<failed> checks failed\.$/u,
+		);
+
+		const legacy = failedPaths(out, "https://legacy.test");
 		const servedIndexForms = union.elements.flatMap((element) =>
 			element.kind === "path" &&
 			element.served_today &&
@@ -1046,7 +1090,7 @@ describe("Legacy blogthedata cutover verifier", () => {
 			[],
 		);
 		assert.ok([...legacy].some((path) => path.includes("?")));
-		const destinations = askedPaths(asked, JSOLLY);
+		const destinations = failedPaths(out, JSOLLY);
 		assert.deepEqual(
 			redirectRows
 				.map((row) => new URL(row.destination).pathname)
@@ -1056,39 +1100,46 @@ describe("Legacy blogthedata cutover verifier", () => {
 	});
 
 	it("accepts a loopback http deployment for --base-url", async () => {
-		const { request, asked } = deployment();
-		const { code } = await verify(["--base-url", "http://127.0.0.1:4321"], {
-			request,
-		});
+		const { code, out } = await verify(
+			["--base-url", "http://127.0.0.1:4321"],
+			{ request: deployment() },
+		);
+		assert.equal(
+			out[0],
+			`Checking url-map.json on http://127.0.0.1:4321; destinations on ${JSOLLY}.`,
+		);
 		assert.equal(code, 0);
-		assert.ok(asked.some((url) => url.startsWith("http://127.0.0.1:4321/")));
 	});
 
 	it("passes the daily sample on every legacy host over https and through http's 308, and jsolly.com's own security.txt", async () => {
-		const { request, asked } = deployment();
 		const { code, out } = await verify(["--production", "--sample"], {
-			request,
+			request: deployment(),
 		});
 		assert.equal(
 			out[0],
 			`Checking the url-map.json sample on ${hosts.join(", ")} (https and http); destinations on ${JSOLLY}.`,
 		);
 		assert.equal(code, 0);
-		for (const host of hosts) {
-			for (const worker of SERVICE_WORKERS) {
-				assert.ok(asked.includes(`https://${host}${worker}`), host);
-				assert.ok(asked.includes(`http://${host}${worker}`), host);
-			}
-		}
-		assert.ok(asked.includes(`${JSOLLY}/.well-known/security.txt`));
 		assert.ok(out.some((line) => /^✓ http upgrade: /u.test(line)));
 		assert.ok(out.includes("✓ security.txt: 1 of 1 passed"));
+
+		const { out: down } = await verify(["--production", "--sample"], {
+			request: outage,
+		});
+		const checked = new Set(failedUrls(down).map((url) => url.href));
+		for (const host of hosts) {
+			for (const worker of SERVICE_WORKERS) {
+				assert.ok(checked.has(`https://${host}${worker}`), host);
+				assert.ok(checked.has(`http://${host}${worker}`), host);
+			}
+		}
+		assert.ok(checked.has(`${JSOLLY}/.well-known/security.txt`));
 	});
 
 	it("reports a wrong status, header, feed type and a near Expires, one line each, and exits 1", async () => {
 		const category = redirectRows.find((row) => row.class === "category");
 		assert.ok(category);
-		const { request } = deployment({
+		const request = deployment({
 			overrides: new Map<string, Served>([
 				[
 					`https://legacy.test${category.source}`,
@@ -1125,9 +1176,8 @@ describe("Legacy blogthedata cutover verifier", () => {
 	});
 
 	it("checks Expires through each host's http upgrade and on jsolly.com in the daily sample", async () => {
-		const { request } = deployment();
 		const { code, failures } = await verify(["--production", "--sample"], {
-			request,
+			request: deployment(),
 			now: tenDaysBefore,
 		});
 		assert.equal(code, 1);
@@ -1144,66 +1194,87 @@ describe("Legacy blogthedata cutover verifier", () => {
 		);
 	});
 
-	it("retries a transient request failure once, and reports one that persists or is not transient", async () => {
-		const dropped = () =>
-			new RequestFailure("fetch failed (ECONNRESET)", { transient: true });
-		const { request, asked } = deployment({
-			failures: new Map([
-				["https://legacy.test/robots.txt", [dropped()]],
-				["https://legacy.test/404.html", [dropped(), dropped()]],
-				[
-					`${JSOLLY}${ATOM_PATH}`,
-					[new RequestFailure("invalid URL", { transient: false })],
-				],
-			]),
-		});
-		const { code, err, failures } = await verify(
+	it("retries a request that got no response once, noting why, and passes when the retry answers", async () => {
+		const url = "https://legacy.test/robots.txt";
+		const { code, out, err } = await verify(
 			["--base-url", "https://legacy.test"],
-			{ request },
+			{ request: deployment({ dropped: new Map([[url, ["ECONNRESET"]]]) }) },
 		);
-		assert.equal(code, 1);
-		assert.deepEqual(failures, [
-			"✗ destination 200 https://www.jsolly.com/blog/atom.xml: request failed: invalid URL",
-			"✗ served 200 https://legacy.test/404.html: request failed: fetch failed (ECONNRESET)",
-		]);
-		assert.deepEqual(lexSorted(err), [
-			"⚠ retrying https://legacy.test/404.html after: fetch failed (ECONNRESET)",
-			"⚠ retrying https://legacy.test/robots.txt after: fetch failed (ECONNRESET)",
-		]);
-		const times = (url: string) => asked.filter((raw) => raw === url).length;
-		assert.equal(times("https://legacy.test/robots.txt"), 2);
-		assert.equal(times("https://legacy.test/404.html"), 2);
-		assert.equal(times(`${JSOLLY}${ATOM_PATH}`), 1);
+		assert.deepEqual(err, [`⚠ retrying ${url} after ECONNRESET`]);
+		assert.match(out.at(-1) ?? "", /^✓ all \d+ checks passed\.$/u);
+		assert.equal(code, 0);
 	});
 
-	it("fails with exit 1 and no request when url-map.json breaks its contract", async () => {
-		const { request, asked } = deployment();
-		const { code, err } = await verify(["--production", "--sample"], {
-			request,
+	it("reports a request that gets no response twice as its check's failure, with the retry's reason", async () => {
+		const url = "https://legacy.test/404.html";
+		// A third request would be answered: one warning and the second
+		// reason prove exactly one retry.
+		const { code, err, failures } = await verify(
+			["--base-url", "https://legacy.test"],
+			{
+				request: deployment({
+					dropped: new Map([[url, ["ECONNRESET", "timeout"]]]),
+				}),
+			},
+		);
+		assert.deepEqual(err, [`⚠ retrying ${url} after ECONNRESET`]);
+		assert.deepEqual(failures, [
+			`✗ served 200 ${url}: request failed: timeout`,
+		]);
+		assert.equal(code, 1);
+	});
+
+	it("rejects with a request's bug rather than reporting it as a failed check", async () => {
+		const bug = new TypeError("response.headers is undefined");
+		await assert.rejects(
+			verify(["--base-url", "https://legacy.test"], {
+				request: () => Promise.reject(bug),
+			}),
+			(error) => error === bug,
+		);
+	});
+
+	it("fails with exit 1, before any request, when url-map.json breaks its contract", async () => {
+		const { code, out, err } = await verify(["--production", "--sample"], {
+			request: unreachable,
 			files: (path) =>
 				path === URL_MAP ? new TextEncoder().encode("{") : repoBytes(path),
 		});
 		assert.equal(code, 1);
+		assert.deepEqual(out, []);
 		assert.deepEqual(err, [`✗ ${URL_MAP} is not JSON`]);
-		assert.deepEqual(asked, []);
 	});
 
 	it("fetches over loopback HTTP without following redirects, reads bodies only on demand, and classifies failures", async () => {
+		// Aborted by the server once /hang arrives: that request's deadline
+		// passes while no answer comes.
+		const deadline = new AbortController();
 		const server = createServer((req, res) => {
-			if (req.url === "/redirect") {
-				res.writeHead(301, {
-					Location: "https://www.jsolly.com/blog/",
-					"Cache-Control": "no-store",
-				});
-				res.end();
-				return;
+			switch (req.url) {
+				case "/redirect":
+					res.writeHead(301, {
+						Location: "https://www.jsolly.com/blog/",
+						"Cache-Control": "no-store",
+					});
+					res.end();
+					return;
+				case "/hang":
+					deadline.abort();
+					return;
+				case "/drop":
+					req.socket.resetAndDestroy();
+					return;
+				default:
+					res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+					res.end("hello-cutover");
 			}
-			if (req.url === "/hang") return;
-			res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-			res.end("hello-cutover");
 		});
 		const origin = await listen(server);
-		const transport = fetchTransport({ fetch, timeoutMs: 1_000 });
+		// No deadline here passes.
+		const transport = fetchTransport({
+			fetch,
+			deadline: () => new AbortController().signal,
+		});
 		try {
 			const redirect = await transport(`${origin}/redirect`, {
 				readBody: false,
@@ -1225,20 +1296,26 @@ describe("Legacy blogthedata cutover verifier", () => {
 				"hello-cutover",
 			);
 
-			const hung = fetchTransport({ fetch, timeoutMs: 50 });
+			await assert.rejects(transport(`${origin}/drop`, { readBody: false }), {
+				name: "RequestFailure",
+				url: `${origin}/drop`,
+				code: "ECONNRESET",
+			});
+
+			const hung = fetchTransport({ fetch, deadline: () => deadline.signal });
 			await assert.rejects(hung(`${origin}/hang`, { readBody: false }), {
 				name: "RequestFailure",
-				transient: true,
+				url: `${origin}/hang`,
+				code: "timeout",
+			});
+
+			await assert.rejects(transport("not a url", { readBody: false }), {
+				name: "TypeError",
 			});
 		} finally {
 			server.closeAllConnections();
 			await new Promise<void>((done) => server.close(() => done()));
 		}
-		await assert.rejects(transport(`${origin}/ok`, { readBody: false }), {
-			name: "RequestFailure",
-			transient: true,
-			message: /ECONNREFUSED/u,
-		});
 	});
 });
 

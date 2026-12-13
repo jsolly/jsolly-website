@@ -240,6 +240,11 @@ export interface LegacyVercelConfig {
 	}[];
 }
 
+/** A committed data file (url-map.json, url-union.json) breaks its contract; the commands report it and exit 1. */
+export class ContractError extends Error {
+	override readonly name = "ContractError";
+}
+
 /** The commands' file access, by path from the repository root, and where they report. */
 export interface RedirectsIo {
 	readonly readText: (file: string) => string;
@@ -256,23 +261,24 @@ function parsedJson<Schema extends z.ZodType>(
 	try {
 		json = JSON.parse(text);
 	} catch (error) {
-		throw new Error(`${file} is not JSON`, { cause: error });
+		if (!(error instanceof SyntaxError)) throw error;
+		throw new ContractError(`${file} is not JSON`, { cause: error });
 	}
 	const result = schema.safeParse(json);
 	if (!result.success) {
-		throw new Error(
+		throw new ContractError(
 			`${file} breaks its contract:\n${z.prettifyError(result.error)}`,
 		);
 	}
 	return result.data;
 }
 
-/** The text of url-map.json as a map; throws, naming every problem, when it breaks the map's contract. */
+/** The text of url-map.json as a map; throws a `ContractError`, naming every problem, when it breaks the map's contract. */
 export function parseUrlMap(text: string): UrlMap {
 	return parsedJson(urlMapSchema, URL_MAP, text);
 }
 
-/** The text of url-union.json as the union of known paths; throws when it breaks its contract. */
+/** The text of url-union.json as the union of known paths; throws a `ContractError` when it breaks its contract. */
 export function parseUrlUnion(text: string): UrlUnion {
 	return parsedJson(urlUnionSchema, `${LEGACY_PROJECT}/url-union.json`, text);
 }
@@ -386,7 +392,8 @@ function driftOf(expected: string, committed: string): string {
 	let actual: unknown;
 	try {
 		actual = JSON.parse(committed);
-	} catch {
+	} catch (error) {
+		if (!(error instanceof SyntaxError)) throw error;
 		return "is not JSON";
 	}
 	const generated: unknown = JSON.parse(expected);
@@ -430,7 +437,7 @@ export function main(argv: readonly string[], io: RedirectsIo): 0 | 1 | 2 {
 		io.log.info(`✓ ${VERCEL_JSON} matches ${URL_MAP}.`);
 		return 0;
 	} catch (error) {
-		if (!(error instanceof Error)) throw error;
+		if (!(error instanceof ContractError)) throw error;
 		io.log.error(`✗ ${error.message}`);
 		return 1;
 	}

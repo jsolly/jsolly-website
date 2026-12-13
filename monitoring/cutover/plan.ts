@@ -1,8 +1,10 @@
 // What the cutover verifier asks the legacy hosts and jsolly.com, and what each
 // answer must be, derived from url-map.json and url-union.json. Pure: the repo
-// files a served path must match arrive through `readFile`.
+// files a served path must match arrive through `readFile`. A map that lacks a
+// row the plan needs throws a `ContractError`.
 import { extname } from "node:path";
 import {
+	ContractError,
 	destinationPaths,
 	isMixedCase,
 	JSOLLY_ORIGIN,
@@ -217,7 +219,9 @@ function servedHeaders(row: UrlRow): ReadonlyMap<HeaderName, string> {
 	if (row.class === "service-worker") return SW_HEADERS;
 	const type = SERVED_TYPES.get(extname(row.source));
 	if (type === undefined) {
-		throw new Error(`no expected Content-Type for served row ${row.id}`);
+		throw new ContractError(
+			`no expected Content-Type for served row ${row.id}`,
+		);
 	}
 	return new Map([["content-type", type]]);
 }
@@ -291,7 +295,7 @@ function redirectRow(map: UrlMap, source: string): UrlRow {
 			candidate.action === "redirect-301" && candidate.source === source,
 	);
 	if (row === undefined) {
-		throw new Error(`url-map has no redirect row for ${source}`);
+		throw new ContractError(`url-map has no redirect row for ${source}`);
 	}
 	return row;
 }
@@ -310,7 +314,8 @@ export function fullPlan(
 	const post = map.rows.find(
 		(row) => row.class === "post" && row.action === "redirect-301",
 	);
-	if (post === undefined) throw new Error("url-map has no post redirect row");
+	if (post === undefined)
+		throw new ContractError("url-map has no post redirect row");
 	const indexForms = union.elements.flatMap((element) => {
 		if (
 			element.kind !== "path" ||
@@ -321,7 +326,7 @@ export function fullPlan(
 		}
 		const row = rowsById.get(element.row_id);
 		if (row === undefined) {
-			throw new Error(
+			throw new ContractError(
 				`url-union path ${element.path} names unknown row ${element.row_id}`,
 			);
 		}
@@ -358,7 +363,7 @@ function sampleRows(map: UrlMap): UrlRow[] {
 	const pick = (name: string, predicate: (row: UrlRow) => boolean): UrlRow => {
 		const row = rows.find(predicate);
 		if (row === undefined) {
-			throw new Error(`url-map has no row for the sample's ${name}`);
+			throw new ContractError(`url-map has no row for the sample's ${name}`);
 		}
 		return row;
 	};

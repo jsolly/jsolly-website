@@ -13,55 +13,70 @@ export interface CutoverResponse {
 	readonly body: Uint8Array | null;
 }
 
-/** One GET of an absolute URL, read without following redirects. Throws a `RequestFailure` when no response arrives. */
+/**
+ * One GET of an absolute URL, read without following redirects. Rejects with a
+ * `RequestFailure` when no response arrives; any other rejection is a bug.
+ */
 export type CutoverRequest = (
 	url: string,
 	options: { readonly readBody: boolean },
 ) => Promise<CutoverResponse>;
 
-/** No response arrived; a transient failure (a dropped connection, a timeout) is worth one retry. */
+/**
+ * No response arrived from `url`, which is worth one retry. `code` says why:
+ * `timeout` when the deadline passed first, otherwise the system error code
+ * the connection failed with (`ECONNRESET`, `ECONNREFUSED`, `ENOTFOUND`, or
+ * the runtime's own, such as `UND_ERR_SOCKET`), or `network` when it named none.
+ */
 export class RequestFailure extends Error {
 	override readonly name = "RequestFailure";
-	readonly transient: boolean;
+	readonly url: string;
+	readonly code: string;
 
 	constructor(
-		message: string,
-		options: { readonly transient: boolean; readonly cause?: unknown },
+		url: string,
+		{ code, cause }: { readonly code: string; readonly cause?: unknown },
 	) {
-		super(message, { cause: options.cause });
-		this.transient = options.transient;
+		super(`no response from ${url}: ${code}`, { cause });
+		this.url = url;
+		this.code = code;
 	}
 }
 
-// The system error code (ECONNREFUSED, ENOTFOUND) or message under a fetch
-// failure, which undici reports as the error's cause.
-function causeOf(error: Error): string | undefined {
-	const { cause } = error;
-	if (!(cause instanceof Error)) return undefined;
-	return "code" in cause && typeof cause.code === "string"
+// fetch rejects with a TypeError when the connection fails, and names the
+// system error as that TypeError's cause.
+function systemCode(cause: unknown): string | null {
+	return cause instanceof Error &&
+		"code" in cause &&
+		typeof cause.code === "string"
 		? cause.code
-		: cause.message;
+		: null;
 }
 
-/** A `CutoverRequest` over `fetch`, giving up on a response after `timeoutMs`. */
+/**
+ * A `CutoverRequest` over `fetch`. `deadline` makes each request's signal, which
+ * aborts when that request has waited too long for its response and body.
+ */
 export function fetchTransport({
 	fetch,
-	timeoutMs,
+	deadline,
 }: {
 	readonly fetch: typeof globalThis.fetch;
-	readonly timeoutMs: number;
+	readonly deadline: () => AbortSignal;
 }): CutoverRequest {
 	return async (url, { readBody }) => {
+		// An unparsable URL is the caller's bug, never a failed request.
+		const target = new URL(url);
+		const signal = deadline();
 		try {
-			const response = await fetch(url, {
-				redirect: "manual",
-				signal: AbortSignal.timeout(timeoutMs),
-			});
+			const response = await fetch(target, { redirect: "manual", signal });
+			let body: Uint8Array | null = null;
+			if (readBody) {
+				body = new Uint8Array(await response.arrayBuffer());
+			} else {
+				await response.body?.cancel();
+			}
 			const { headers } = response;
-			const body = readBody
-				? new Uint8Array(await response.arrayBuffer())
-				: null;
-			if (!readBody) await response.body?.cancel();
 			return {
 				status: response.status,
 				location: headers.get("location"),
@@ -71,18 +86,16 @@ export function fetchTransport({
 				body,
 			};
 		} catch (error) {
-			if (!(error instanceof Error)) throw error;
-			const cause = causeOf(error);
-			throw new RequestFailure(
-				cause === undefined ? error.message : `${error.message} (${cause})`,
-				{
-					// fetch rejects with a TypeError when the network fails, and
-					// AbortSignal.timeout aborts with a TimeoutError.
-					transient:
-						error instanceof TypeError || error.name === "TimeoutError",
+			if (signal.aborted) {
+				throw new RequestFailure(url, { code: "timeout", cause: error });
+			}
+			if (error instanceof TypeError) {
+				throw new RequestFailure(url, {
+					code: systemCode(error.cause) ?? "network",
 					cause: error,
-				},
-			);
+				});
+			}
+			throw error;
 		}
 	};
 }

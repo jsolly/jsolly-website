@@ -1,7 +1,7 @@
 // Runs a cutover plan through one request seam: every legacy probe on every
 // target (and, for a target with an http origin, the 308 upgrade before it),
-// then every destination probe, a few at a time, retrying a transient failure
-// once.
+// then every destination probe, a few at a time, retrying a request that got
+// no response once.
 import {
 	type Expectation,
 	GROUP,
@@ -81,6 +81,11 @@ function check(
 	return "failure" in answer ? answer.failure : expectation.check(answer, now);
 }
 
+/**
+ * Every check's outcome, in plan order. A request that gets no response twice
+ * is its check's failure; a request that rejects with anything other than a
+ * `RequestFailure` is a bug, and the run rejects with it.
+ */
 export function verifyCutover({
 	plan,
 	targets,
@@ -89,20 +94,28 @@ export function verifyCutover({
 	now,
 	warn,
 }: VerifyOptions): Promise<CheckResult[]> {
-	async function ask(url: string, readBody: boolean): Promise<Answer> {
-		for (let attempt = 1; ; attempt += 1) {
-			try {
-				// biome-ignore lint/performance/noAwaitInLoops: a retry waits for the attempt it repeats.
-				return await request(url, { readBody });
-			} catch (error) {
-				if (!(error instanceof Error)) throw error;
-				const transient = error instanceof RequestFailure && error.transient;
-				if (!transient || attempt === 2) {
-					return { failure: `request failed: ${error.message}` };
-				}
-				warn(`⚠ retrying ${url} after: ${error.message}`);
-			}
+	// One attempt: the response, or the failure when none arrived. Any other
+	// rejection is a bug and propagates.
+	async function attempt(
+		url: string,
+		readBody: boolean,
+	): Promise<CutoverResponse | RequestFailure> {
+		try {
+			return await request(url, { readBody });
+		} catch (error) {
+			if (error instanceof RequestFailure) return error;
+			throw error;
 		}
+	}
+
+	async function ask(url: string, readBody: boolean): Promise<Answer> {
+		const first = await attempt(url, readBody);
+		if (!(first instanceof RequestFailure)) return first;
+		warn(`⚠ retrying ${url} after ${first.code}`);
+		const second = await attempt(url, readBody);
+		return second instanceof RequestFailure
+			? { failure: `request failed: ${second.code}` }
+			: second;
 	}
 
 	const probe =

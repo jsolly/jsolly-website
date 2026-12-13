@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
+	ContractError,
 	JSOLLY_ORIGIN,
 	LEGACY_PROJECT,
 	parseUrlMap,
@@ -88,8 +89,16 @@ function flags(argv: readonly string[]) {
 			allowPositionals: false,
 		}).values;
 	} catch (error) {
-		if (!(error instanceof Error)) throw error;
-		throw new UsageError(error.message, { cause: error });
+		// parseArgs reports a bad command line with an ERR_PARSE_ARGS_* code.
+		if (
+			error instanceof TypeError &&
+			"code" in error &&
+			typeof error.code === "string" &&
+			error.code.startsWith("ERR_PARSE_ARGS_")
+		) {
+			throw new UsageError(error.message, { cause: error });
+		}
+		throw error;
 	}
 }
 
@@ -168,7 +177,11 @@ function report(results: readonly CheckResult[], log: Logger): 0 | 1 {
 	return failures.length > 0 ? 1 : 0;
 }
 
-/** Runs the checks `argv` asks for: 0 when all pass, 1 when any fails or the data is broken, 2 for a usage error. */
+/**
+ * Runs the checks `argv` asks for: 0 when all pass, 1 when any fails or a
+ * committed data file breaks its contract, 2 for a usage error. Anything else
+ * that goes wrong is a bug and rejects.
+ */
 export async function main(
 	argv: readonly string[],
 	{ request, clock, readFile, log }: CutoverDeps,
@@ -186,20 +199,25 @@ export async function main(
 		});
 		return report(results, log);
 	} catch (error) {
-		if (!(error instanceof Error)) throw error;
 		if (error instanceof UsageError) {
 			log.error(`✗ ${error.message}\n${USAGE}`);
 			return 2;
 		}
-		log.error(`✗ ${error.message}`);
-		return 1;
+		if (error instanceof ContractError) {
+			log.error(`✗ ${error.message}`);
+			return 1;
+		}
+		throw error;
 	}
 }
 
 if (import.meta.main) {
 	const root = fileURLToPath(new URL("..", import.meta.url));
 	process.exitCode = await main(process.argv.slice(2), {
-		request: fetchTransport({ fetch, timeoutMs: REQUEST_TIMEOUT_MS }),
+		request: fetchTransport({
+			fetch,
+			deadline: () => AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+		}),
 		clock: { now: () => Date.now() },
 		readFile: (path) => readFileSync(join(root, path)),
 		log: console,
