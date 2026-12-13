@@ -495,27 +495,39 @@ const nutritionRegistry: z.ZodType<NutritionRegistry> = z.strictObject({
 	familyOptions: z.record(z.string(), z.array(nutritionRow)),
 });
 
-/** One field's location, in the notation of the prettified message. */
+/**
+ * One field's location, in the notation of the prettified message:
+ * `recipes[0].ingredients[2].unit`.
+ */
 const fieldPath = (path: readonly PropertyKey[]): string =>
 	path.reduce<string>(
 		(text, key) =>
 			typeof key === "number"
 				? `${text}[${key}]`
-				: text
-					? `${text}.${String(key)}`
-					: String(key),
+				: text === ""
+					? String(key)
+					: `${text}.${String(key)}`,
 		"",
 	);
 
+/**
+ * The fields one schema issue names: the issue's own path, or, for keys the
+ * schema does not allow, each unrecognized key under that path.
+ */
 const issueFields = (issue: z.core.$ZodIssue): readonly string[] =>
 	issue.code === "unrecognized_keys"
 		? issue.keys.map((key) => fieldPath([...issue.path, key]))
 		: [fieldPath(issue.path)];
 
-/** A registry that breaks its schema, naming every offending field. */
-class RegistryShapeError extends Error {
+/**
+ * A registry that breaks its schema. Distinct from a RecipeLibraryError, which
+ * a well-formed registry raises when its records do not link up.
+ */
+export class RegistryShapeError extends Error {
 	override readonly name = "RegistryShapeError";
+	/** The registry file that failed, such as `recipes.json`. */
 	readonly registry: string;
+	/** Every offending field, in issue order, such as `recipes[0].unit`. */
 	readonly fields: readonly string[];
 
 	constructor(registry: string, error: z.ZodError) {

@@ -378,7 +378,7 @@ export function documentMarkdown(
 			`## Optional side for ${document.sideDiners} diners`,
 			`${document.sideIngredient.quantity} ${document.sideIngredient.name} — ${document.sideIngredient.state}. ${document.sideIngredient.note}`,
 		);
-	if (document.sideOptions.length)
+	if (document.sideOptions.length > 0)
 		lines.push(
 			"## Optional side choices (per diner)",
 			...document.sideOptions.map(

@@ -27,6 +27,7 @@ import {
 	recipeBundle,
 	recipeDocument,
 } from "../../src/components/recipes/recipe-export.ts";
+import { RecipeLibraryError } from "../../src/components/recipes/recipe-library-error.ts";
 import {
 	capacityNote,
 	dietaryClass,
@@ -897,10 +898,13 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 							},
 						},
 					}),
-				{
-					name: "RecipeLibraryError",
-					recipeId: "example",
-					kind: "invalid-operation-equipment",
+				(error: unknown) => {
+					assert.ok(error instanceof RecipeLibraryError, String(error));
+					assert.deepEqual(error.fault, {
+						kind: "invalid-operation-equipment",
+						recipeId: "example",
+					});
+					return true;
 				},
 			);
 		}

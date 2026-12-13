@@ -104,7 +104,7 @@ function fatNutrition(
 		const fat = row.nutrients.fat;
 		return finite(fat) ? [{ row, fat }] : [];
 	});
-	if (!rows.length || measured.length < rows.length) return null;
+	if (rows.length === 0 || measured.length < rows.length) return null;
 	return (
 		measured.reduce(
 			(total, { row, fat }) =>

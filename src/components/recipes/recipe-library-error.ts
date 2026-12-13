@@ -1,6 +1,29 @@
-// The one failure the published-library boundary raises. Each kind names a
-// broken link or rule, so callers and tests read fields, never message text.
-const FAULTS = {
+// The one failure the published-library boundary raises. Each fault names a
+// broken link or rule as data, so callers and tests read the fault, never the
+// message text.
+
+/** Rules about one recipe whose failure needs no detail beyond the recipe. */
+type RecipeRule =
+	| "missing-ingredient-rows"
+	| "mismatched-ingredient-rows"
+	| "missing-family-option-rows"
+	| "mismatched-family-option-rows"
+	| "rows-for-unknown-recipe"
+	| "invalid-operation-equipment"
+	| "retired"
+	| "not-keto"
+	| "missing-shared-table";
+
+export type RecipeLibraryFault =
+	| {
+			readonly kind: "unknown-weight-reference";
+			readonly recipeId: string;
+			/** The weightRef the weight registry does not hold. */
+			readonly weightRef: string;
+	  }
+	| { readonly kind: RecipeRule; readonly recipeId: string };
+
+const FAULTS: Readonly<Record<RecipeLibraryFault["kind"], string>> = {
 	"unknown-weight-reference":
 		"names a weight reference the registry does not hold",
 	"missing-ingredient-rows": "has no ingredient nutrition rows",
@@ -16,23 +39,20 @@ const FAULTS = {
 	retired: "is retired and cannot be published",
 	"not-keto": "does not qualify as keto",
 	"missing-shared-table": "has no shared-table guidance",
-} as const satisfies Readonly<Record<string, string>>;
+};
 
-export type RecipeLibraryFault = keyof typeof FAULTS;
+function describeFault(fault: RecipeLibraryFault): string {
+	const detail =
+		fault.kind === "unknown-weight-reference" ? `: ${fault.weightRef}` : "";
+	return `Recipe ${fault.recipeId} ${FAULTS[fault.kind]}${detail}`;
+}
 
 export class RecipeLibraryError extends Error {
 	override readonly name = "RecipeLibraryError";
-	readonly recipeId: string;
-	readonly kind: RecipeLibraryFault;
-	/** The unresolved value, such as an unknown weight reference id. */
-	readonly subject: string | undefined;
+	readonly fault: RecipeLibraryFault;
 
-	constructor(recipeId: string, kind: RecipeLibraryFault, subject?: string) {
-		super(
-			`Recipe ${recipeId} ${FAULTS[kind]}${subject === undefined ? "" : `: ${subject}`}`,
-		);
-		this.recipeId = recipeId;
-		this.kind = kind;
-		this.subject = subject;
+	constructor(fault: RecipeLibraryFault) {
+		super(describeFault(fault));
+		this.fault = fault;
 	}
 }

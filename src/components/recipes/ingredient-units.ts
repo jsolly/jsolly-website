@@ -432,7 +432,8 @@ export function ingredientMeasure(
 		grams,
 		source: weight.source,
 	};
-	if (!measurable.alternatives?.length) return measure;
+	const { alternatives } = measurable;
+	if (alternatives === undefined || alternatives.length === 0) return measure;
 	if (!positive(measurable.amount))
 		return invalid(
 			measurable,
@@ -441,7 +442,7 @@ export function ingredientMeasure(
 	const ratio = amount / measurable.amount;
 	return {
 		...measure,
-		alternatives: measurable.alternatives.map((alternative) => ({
+		alternatives: alternatives.map((alternative) => ({
 			name: alternative.name,
 			...ingredientMeasure(
 				{

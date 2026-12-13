@@ -122,7 +122,7 @@ export function validateFlow(recipe: {
 	readonly flow: RecipeFlow;
 	readonly ingredients: readonly { readonly id: string }[];
 }): true {
-	if (!recipe.flow.root.children.length)
+	if (recipe.flow.root.children.length === 0)
 		throw new Error(`Missing TRN flow: ${recipe.id}`);
 	const allocations = new Map<string, FlowLeaf[]>();
 	const seen = new Set<FlowNode>();
@@ -130,7 +130,7 @@ export function validateFlow(recipe: {
 		if (seen.has(node)) throw new Error("Cyclic/reused TRN node");
 		seen.add(node);
 		if (isOperation(node)) {
-			if (!node.action || !node.children.length)
+			if (node.action === "" || node.children.length === 0)
 				throw new Error("Empty operation");
 			node.children.forEach(visit);
 			return;

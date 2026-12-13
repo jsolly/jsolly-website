@@ -89,10 +89,14 @@ export function requirePublishedRecipe<
 	Published extends NutritionSubject & { readonly sharedTable: string },
 >(recipe: Published): Published {
 	if (retiredRecipePath(recipe.id))
-		throw new RecipeLibraryError(recipe.id, "retired");
-	if (!isKeto(recipe)) throw new RecipeLibraryError(recipe.id, "not-keto");
-	if (!recipe.sharedTable.trim())
-		throw new RecipeLibraryError(recipe.id, "missing-shared-table");
+		throw new RecipeLibraryError({ kind: "retired", recipeId: recipe.id });
+	if (!isKeto(recipe))
+		throw new RecipeLibraryError({ kind: "not-keto", recipeId: recipe.id });
+	if (recipe.sharedTable.trim() === "")
+		throw new RecipeLibraryError({
+			kind: "missing-shared-table",
+			recipeId: recipe.id,
+		});
 	return recipe;
 }
 
