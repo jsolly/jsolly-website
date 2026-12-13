@@ -6,16 +6,7 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { afterAll, beforeAll, it } from "vitest";
 import { z } from "zod";
-import retiredRecipes from "../../src/components/recipes/retired-recipes.json" with {
-	type: "json",
-};
-import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
-	type: "json",
-};
-import {
-	createMiddleware,
-	retiredPagePaths,
-} from "../../src/lib/edge-middleware.ts";
+import { siteMiddleware } from "../support/site-middleware.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import { exists, readBuiltPages } from "./pages.mjs";
 import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
@@ -115,12 +106,10 @@ beforeAll(async () => {
 		),
 	);
 	// The middleware a MAINTENANCE_MODE=true production deployment of this
-	// build runs: production adds no page headers.
-	maintenanceMiddleware = createMiddleware({
-		markdownRoutes: new Map(manifestModule.markdownRoutes),
-		retiredPaths: retiredPagePaths(retiredRecipes, retiredCategories),
-		pageHeaders: {},
-		maintenance: true,
+	// build runs.
+	maintenanceMiddleware = siteMiddleware(manifestModule.markdownRoutes, {
+		VERCEL_ENV: "production",
+		MAINTENANCE_MODE: "true",
 	});
 	markdownPages = await Promise.all(
 		manifestModule.markdownRoutes.map(async ([key, file]) => ({

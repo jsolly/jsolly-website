@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
 import { beforeAll, it } from "vitest";
-import middleware from "../../middleware.ts";
+import { markdownRoutes } from "../../src/generated/route-manifest.js";
 import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
 	type: "json",
 };
@@ -12,6 +12,7 @@ import {
 	parseSearchIndex,
 } from "../../src/lib/blog/search.ts";
 import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
+import { PRODUCTION, siteMiddleware } from "../support/site-middleware.ts";
 import {
 	allPosts,
 	categorySlugs,
@@ -22,6 +23,9 @@ import {
 } from "./pages.mjs";
 
 const SITE = "https://www.jsolly.com";
+// The production deployment of this build, independent of the test runner's
+// environment.
+const middleware = siteMiddleware(markdownRoutes, PRODUCTION);
 const LEGACY = "https://www.blogthedata.com";
 const URL_MAP = new URL(
 	"../../legacy/blogthedata/url-map.json",

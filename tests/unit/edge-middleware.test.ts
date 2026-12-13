@@ -25,42 +25,36 @@ import {
 	preferredType,
 	shouldNegotiate,
 } from "../../src/lib/accept-negotiate.ts";
+import type { AgentPages } from "../../src/lib/agent-response.ts";
 import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
 	type: "json",
 };
-import {
-	parseMaintenanceMode,
-	parseVercelEnv,
-} from "../../src/lib/build-env.ts";
 import {
 	astroCsp,
 	parseDirectives,
 	previewResponseHeaders,
 	siteHeaderPolicy,
 } from "../../src/lib/csp-policy.ts";
-import {
-	createMiddleware,
-	type MiddlewareOptions,
-	retiredPagePaths,
-} from "../../src/lib/edge-middleware.ts";
+import { createMiddleware } from "../../src/lib/edge-middleware.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
 import { config as vercelConfig } from "../../vercel.ts";
+import { PRODUCTION, siteMiddleware } from "../support/site-middleware.ts";
+import { vercelRouting } from "../support/vercel-routing.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ORIGIN = "https://www.jsolly.com";
 
 // Injected in place of src/generated/route-manifest.js so these tests never
-// depend on the generated file: blog and recipe routes as the build lists them.
-const ROUTES = new Map(
-	[
-		"/blog/",
-		"/blog/Real-Post/",
-		"/blog/café-au-lait/",
-		"/blog/c++-tips/",
-		"/recipes/greek-turkey-patties/",
-		"/recipes/meals/",
-	].map((path) => [normalizePagePath(path), markdownSiblingPath(path)]),
-);
+// depend on the generated file: blog and recipe routes as the build lists
+// them, decoded page key to the static sibling it wrote.
+const ROUTES: ReadonlyMap<string, string> = new Map([
+	["/blog", "/blog.md"],
+	["/blog/Real-Post", "/blog/Real-Post.md"],
+	["/blog/café-au-lait", "/blog/café-au-lait.md"],
+	["/blog/c++-tips", "/blog/c++-tips.md"],
+	["/recipes/greek-turkey-patties", "/recipes/greek-turkey-patties.md"],
+	["/recipes/meals", "/recipes/meals.md"],
+]);
 
 const OLD_BLOG_HOST = /blogthedata\.com/u;
 const MARKDOWN_TYPE = "text/markdown; charset=utf-8";
@@ -95,34 +89,19 @@ const PREVIEW_HEADER_POLICY = [
 	"upgrade-insecure-requests",
 ].join("; ");
 
-// The production deployment's facts, with the injected routes in place of the
-// build's manifest and the site's real retired recipes and categories.
-const PRODUCTION: MiddlewareOptions = {
-	markdownRoutes: ROUTES,
-	retiredPaths: retiredPagePaths(retiredRecipes, retiredCategories),
-	pageHeaders: previewResponseHeaders("production", vercelConfig),
-	maintenance: false,
-};
-const middleware = createMiddleware(PRODUCTION);
+const middleware = siteMiddleware(ROUTES, PRODUCTION);
 
-function answer(path: string, accept: string, method = "GET"): Response {
+function answer(method: string, path: string, accept: string): Response {
 	return middleware(
 		new Request(`${ORIGIN}${path}`, { method, headers: { accept } }),
 	);
 }
 
-// Vercel's published Routing Middleware response convention, which the
-// @vercel/edge `next()` and `rewrite()` helpers write
-// (https://vercel.com/docs/routing-middleware/api): `x-middleware-next: 1`
-// continues to the page or file, `x-middleware-rewrite` serves another URL.
-const MIDDLEWARE_NEXT = "x-middleware-next";
-const MIDDLEWARE_REWRITE = "x-middleware-rewrite";
-
 /** What Vercel and the client see of a middleware answer, minus its body. */
 interface RoutingView {
 	readonly status: number;
 	/** Vercel continues to the requested page or file. */
-	readonly next: boolean;
+	readonly continues: boolean;
 	/** The URL Vercel serves instead, or null. */
 	readonly rewrite: string | null;
 	readonly type: string | null;
@@ -134,8 +113,7 @@ interface RoutingView {
 function routing(response: Response): RoutingView {
 	return {
 		status: response.status,
-		next: response.headers.get(MIDDLEWARE_NEXT) === "1",
-		rewrite: response.headers.get(MIDDLEWARE_REWRITE),
+		...vercelRouting(response),
 		type: response.headers.get("content-type"),
 		vary: response.headers.get("vary"),
 		link: response.headers.get("link"),
@@ -146,7 +124,7 @@ function routing(response: Response): RoutingView {
 /** Vercel serves the static file or page unchanged. */
 const PASS_THROUGH: RoutingView = {
 	status: 200,
-	next: true,
+	continues: true,
 	rewrite: null,
 	type: null,
 	vary: null,
@@ -156,16 +134,20 @@ const PASS_THROUGH: RoutingView = {
 
 /** Vercel serves the HTML page, marked as one of the URL's negotiated variants. */
 const NEGOTIATED_PAGE: RoutingView = {
-	...PASS_THROUGH,
+	status: 200,
+	continues: true,
+	rewrite: null,
+	type: null,
 	vary: "Accept",
 	link: SEARCH_LINK,
+	robots: null,
 };
 
 /** Vercel serves the page's generated static `.md` sibling. */
 function markdownSibling(sibling: string): RoutingView {
 	return {
 		...PASS_THROUGH,
-		next: false,
+		continues: false,
 		rewrite: `${ORIGIN}${sibling}`,
 		type: MARKDOWN_TYPE,
 		vary: "Accept",
@@ -357,7 +339,7 @@ describe("Accept content negotiation and path normalization", () => {
 
 describe("Agent Markdown responses, rewrites, and exemptions", () => {
 	it("serves inline portfolio Markdown with Vary: Accept, revalidation cache-control, and on-site links", async () => {
-		const home = answer("/", "text/markdown");
+		const home = answer("GET", "/", "text/markdown");
 		assert.equal(home.status, 200);
 		assert.equal(home.headers.get("content-type"), MARKDOWN_TYPE);
 		assert.equal(home.headers.get("vary"), "Accept");
@@ -369,7 +351,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		assert.doesNotMatch(homeBody, OLD_BLOG_HOST);
 
 		const readPortfolioBody = (path: string) => {
-			const res = answer(path, "text/markdown");
+			const res = answer("GET", path, "text/markdown");
 			assert.equal(res.status, 200, path);
 			return res.text();
 		};
@@ -391,7 +373,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 	it.for(["text/html", "application/json"])(
 		"serves an explicit .md sibling as Markdown even for Accept: %s",
 		async (accept) => {
-			const res = answer("/about.md", accept);
+			const res = answer("GET", "/about.md", accept);
 			assert.equal(res.status, 200);
 			assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE);
 			assert.match(await res.text(), /^# John Solly/mu);
@@ -399,7 +381,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 	);
 
 	it("answers HEAD with Markdown headers and an empty body", async () => {
-		const head = answer("/", "text/markdown", "HEAD");
+		const head = answer("HEAD", "/", "text/markdown");
 		assert.equal(head.status, 200);
 		assert.equal(head.headers.get("content-type"), MARKDOWN_TYPE);
 		assert.equal(await head.text(), "");
@@ -409,6 +391,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		assert.deepEqual(
 			routing(
 				answer(
+					"GET",
 					"/",
 					"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 				),
@@ -418,11 +401,11 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 	});
 
 	it("answers an unacceptable Accept with 406 and Vary: Accept, but no search Link", async () => {
-		const rejected = answer("/", "application/json");
+		const rejected = answer("GET", "/", "application/json");
 		assert.deepEqual(routing(rejected), {
 			...PASS_THROUGH,
 			status: 406,
-			next: false,
+			continues: false,
 			type: "text/plain; charset=utf-8",
 			vary: "Accept",
 		});
@@ -431,7 +414,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 			"Not Acceptable. This resource is available as text/html or text/markdown.",
 		);
 
-		const headRejected = answer("/blog/", "application/json", "HEAD");
+		const headRejected = answer("HEAD", "/blog/", "application/json");
 		assert.equal(headRejected.status, 406);
 		assert.equal(await headRejected.text(), "");
 	});
@@ -447,17 +430,20 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		"rewrites Markdown requests for %s to its static sibling %s, and keeps HTML and 406 on the page",
 		([path, sibling]) => {
 			assert.deepEqual(
-				routing(answer(path, "text/markdown")),
+				routing(answer("GET", path, "text/markdown")),
 				markdownSibling(sibling),
 			);
-			assert.equal(answer(path, "application/json").status, 406);
-			assert.deepEqual(routing(answer(path, "text/html")), NEGOTIATED_PAGE);
+			assert.equal(answer("GET", path, "application/json").status, 406);
+			assert.deepEqual(
+				routing(answer("GET", path, "text/html")),
+				NEGOTIATED_PAGE,
+			);
 		},
 	);
 
 	it("serves a requested static sibling in place as Markdown, and leaves non-GET requests to it alone", () => {
 		assert.deepEqual(
-			routing(answer("/blog/Real-Post.md", "application/json")),
+			routing(answer("GET", "/blog/Real-Post.md", "application/json")),
 			{
 				...PASS_THROUGH,
 				type: MARKDOWN_TYPE,
@@ -487,7 +473,7 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 	])(
 		"answers %s with the Markdown 404 and its recovery links",
 		async (path) => {
-			const res = answer(path, "text/markdown");
+			const res = answer("GET", path, "text/markdown");
 			assert.equal(res.status, 404);
 			assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE);
 			const body = await res.text();
@@ -529,21 +515,25 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 			"/pgp-key.txt",
 		].flatMap((path) => FEED_ACCEPT.map((accept) => [path, accept] as const)),
 	])("passes %s (Accept: %s) through untouched", ([path, accept]) => {
-		assert.deepEqual(routing(answer(path, accept)), PASS_THROUGH);
+		assert.deepEqual(routing(answer("GET", path, accept)), PASS_THROUGH);
 	});
 });
 
 describe("Maintenance mode", () => {
-	const offline = createMiddleware({ ...PRODUCTION, maintenance: true });
+	const offline = siteMiddleware(ROUTES, {
+		VERCEL_ENV: "production",
+		MAINTENANCE_MODE: "true",
+	});
 	const NOTICE: RoutingView = {
-		...PASS_THROUGH,
 		status: 503,
-		next: false,
+		continues: false,
+		rewrite: null,
 		type: MARKDOWN_TYPE,
 		vary: "Accept",
 		link: SEARCH_LINK,
+		robots: null,
 	};
-	const request = (path: string, accept: string, method = "GET") =>
+	const request = (method: string, path: string, accept: string) =>
 		offline(new Request(`${ORIGIN}${path}`, { method, headers: { accept } }));
 
 	it.for([
@@ -554,52 +544,171 @@ describe("Maintenance mode", () => {
 	] as const)(
 		"answers %s (Accept: %s) with only the 503 maintenance notice",
 		async ([path, accept]) => {
-			const res = request(path, accept);
+			const res = request("GET", path, accept);
 			assert.deepEqual(routing(res), NOTICE);
 			assert.equal(await res.text(), MAINTENANCE_BODY);
 		},
 	);
 
 	it("answers HEAD with the notice's headers and an empty body", async () => {
-		const head = request("/about/", "text/markdown", "HEAD");
+		const head = request("HEAD", "/about/", "text/markdown");
 		assert.deepEqual(routing(head), NOTICE);
 		assert.equal(await head.text(), "");
 	});
 
+	it("still refuses an unacceptable Accept with 406, before the notice", async () => {
+		const rejected = request("GET", "/about/", "image/png");
+		assert.deepEqual(routing(rejected), {
+			status: 406,
+			continues: false,
+			rewrite: null,
+			type: "text/plain; charset=utf-8",
+			vary: "Accept",
+			link: null,
+			robots: null,
+		});
+		assert.equal(
+			await rejected.text(),
+			"Not Acceptable. This resource is available as text/html or text/markdown.",
+		);
+	});
+
 	it("still sends HTML requests to the built maintenance page", () => {
-		assert.deepEqual(routing(request("/about/", "text/html")), NEGOTIATED_PAGE);
+		assert.deepEqual(
+			routing(request("GET", "/about/", "text/html")),
+			NEGOTIATED_PAGE,
+		);
 	});
 });
 
-describe("Deployment switches the middleware entry module reads", () => {
-	it.for([
-		[undefined, false],
-		["false", false],
-		["true", true],
-	] as const)("reads MAINTENANCE_MODE=%s as %s", ([value, offline]) => {
-		assert.equal(parseMaintenanceMode(value), offline);
-	});
-
-	it.for(["1", "TRUE", "yes", ""])("rejects MAINTENANCE_MODE=%j", (value) => {
-		assert.throws(() => parseMaintenanceMode(value), {
-			name: "Error",
-			message: `MAINTENANCE_MODE must be "true" or "false", but is ${JSON.stringify(value)}.`,
-		});
-	});
-
-	it.for([undefined, "production", "preview", "development"] as const)(
-		"reads VERCEL_ENV=%s",
+describe("Deployment environment the middleware entry module reads", () => {
+	it.for([undefined, "false"])(
+		"serves live Markdown for MAINTENANCE_MODE=%s",
 		(value) => {
-			assert.equal(parseVercelEnv(value), value);
+			const live = siteMiddleware(ROUTES, {
+				VERCEL_ENV: undefined,
+				MAINTENANCE_MODE: value,
+			});
+			assert.equal(
+				live(
+					new Request(`${ORIGIN}/about/`, {
+						method: "GET",
+						headers: { accept: "text/markdown" },
+					}),
+				).status,
+				200,
+			);
 		},
 	);
 
-	it.for(["Preview", "staging", ""])("rejects VERCEL_ENV=%j", (value) => {
-		assert.throws(() => parseVercelEnv(value), {
-			name: "Error",
-			message: `VERCEL_ENV must be "production", "preview" or "development", but is ${JSON.stringify(value)}.`,
+	it.for(["1", "TRUE", "yes", ""])(
+		"refuses to start with MAINTENANCE_MODE=%j",
+		(value) => {
+			assert.throws(
+				() =>
+					siteMiddleware(ROUTES, {
+						VERCEL_ENV: "production",
+						MAINTENANCE_MODE: value,
+					}),
+				{
+					name: "Error",
+					message: `MAINTENANCE_MODE must be "true" or "false", but is ${JSON.stringify(value)}.`,
+				},
+			);
+		},
+	);
+
+	it.for(["Preview", "staging", ""])(
+		"refuses to start with VERCEL_ENV=%j",
+		(value) => {
+			assert.throws(
+				() =>
+					siteMiddleware(ROUTES, {
+						VERCEL_ENV: value,
+						MAINTENANCE_MODE: "false",
+					}),
+				{
+					name: "Error",
+					message: `VERCEL_ENV must be "production", "preview" or "development", but is ${JSON.stringify(value)}.`,
+				},
+			);
+		},
+	);
+});
+
+describe("Injected content and route manifest", () => {
+	// A stand-in for the published content: every body is a literal, so each
+	// answer shows exactly which part of the seam it came from.
+	const pages: AgentPages = {
+		page: (pageKey, origin) =>
+			pageKey === "/colophon" ? `# Colophon at ${origin}\n` : undefined,
+		notFound: (origin) => `# Missing at ${origin}\n`,
+		maintenance: (origin) => `# Away at ${origin}\n`,
+		withSearch: (body) => `${body}\n## Find\n`,
+		searchLink: '<https://search.example/>; rel="search"',
+	};
+	const site = (maintenance: boolean) =>
+		createMiddleware({
+			markdownRoutes: new Map([["/notes", "/notes.md"]]),
+			pages,
+			retiredPaths: new Set(),
+			pageHeaders: {},
+			maintenance,
+		});
+	const markdown = (path: string) =>
+		new Request(`${ORIGIN}${path}`, {
+			method: "GET",
+			headers: { accept: "text/markdown" },
+		});
+
+	it.for([
+		["/colophon/", false, 200, `# Colophon at ${ORIGIN}\n\n## Find\n`],
+		["/elsewhere/", false, 404, `# Missing at ${ORIGIN}\n\n## Find\n`],
+		["/colophon/", true, 503, `# Away at ${ORIGIN}\n\n## Find\n`],
+	] as const)(
+		"answers %s (maintenance %s) with %i and the injected body",
+		async ([path, maintenance, status, body]) => {
+			const res = site(maintenance)(markdown(path));
+			assert.equal(res.status, status);
+			assert.equal(
+				res.headers.get("link"),
+				'<https://search.example/>; rel="search"',
+			);
+			assert.equal(await res.text(), body);
+		},
+	);
+
+	it("rewrites to the injected route's sibling with the injected search Link", () => {
+		assert.deepEqual(routing(site(false)(markdown("/notes/"))), {
+			status: 200,
+			continues: false,
+			rewrite: `${ORIGIN}/notes.md`,
+			type: MARKDOWN_TYPE,
+			vary: "Accept",
+			link: '<https://search.example/>; rel="search"',
+			robots: null,
 		});
 	});
+
+	it.for(["", "/notes", "notes.md", "/.md"])(
+		"refuses a route manifest that maps a page to %j",
+		(sibling) => {
+			assert.throws(
+				() =>
+					createMiddleware({
+						markdownRoutes: new Map([["/notes", sibling]]),
+						pages,
+						retiredPaths: new Set(),
+						pageHeaders: {},
+						maintenance: false,
+					}),
+				{
+					name: "Error",
+					message: `The Markdown route for "/notes" must be an absolute .md path, but is ${JSON.stringify(sibling)}.`,
+				},
+			);
+		},
+	);
 });
 
 describe("Retired pages and native recipe browse submissions", () => {
@@ -627,7 +736,7 @@ describe("Retired pages and native recipe browse submissions", () => {
 		),
 	)("marks %s %s (Accept: %s) noindex", ([method, url, accept]) => {
 		assert.equal(
-			answer(url, accept, method).headers.get("x-robots-tag"),
+			answer(method, url, accept).headers.get("x-robots-tag"),
 			"noindex",
 		);
 	});
@@ -638,7 +747,7 @@ describe("Retired pages and native recipe browse submissions", () => {
 				["text/html", "text/markdown"].map((accept) => [path, accept] as const),
 		),
 	)("leaves the active page %s (Accept: %s) indexable", ([path, accept]) => {
-		assert.equal(answer(path, accept).headers.get("x-robots-tag"), null);
+		assert.equal(answer("GET", path, accept).headers.get("x-robots-tag"), null);
 	});
 
 	const fishSearch = `/recipes/meals/?${new URLSearchParams({ browse: "1", q: "fish" })}`;
@@ -654,7 +763,7 @@ describe("Retired pages and native recipe browse submissions", () => {
 			);
 			assert.deepEqual(routing(res), {
 				...PASS_THROUGH,
-				next: false,
+				continues: false,
 				rewrite: `${ORIGIN}/api/recipe-browse/?browse=1&q=fish&path=%2Frecipes%2Fmeals%2F`,
 				vary: "Accept",
 				link: SEARCH_LINK,
@@ -665,7 +774,7 @@ describe("Retired pages and native recipe browse submissions", () => {
 
 	it("negotiates Markdown before the browse rewrite", () => {
 		assert.deepEqual(
-			routing(answer(fishSearch, "text/markdown")),
+			routing(answer("GET", fishSearch, "text/markdown")),
 			markdownSibling("/recipes/meals.md"),
 		);
 	});
@@ -678,7 +787,7 @@ describe("Context7 Ask search discovery and public/llms.txt parity", () => {
 	] as const)(
 		"ends the Markdown answer for %s (%i) with the Search section, offered once, and the search Link",
 		async ([path, status]) => {
-			const res = answer(path, "text/markdown");
+			const res = answer("GET", path, "text/markdown");
 			assert.equal(res.status, status);
 			assert.equal(res.headers.get("link"), SEARCH_LINK);
 			const body = await res.text();
@@ -695,7 +804,7 @@ describe("Context7 Ask search discovery and public/llms.txt parity", () => {
 		(method) => {
 			assert.deepEqual(
 				routing(
-					answer("/recipes/greek-turkey-patties/", "text/markdown", method),
+					answer(method, "/recipes/greek-turkey-patties/", "text/markdown"),
 				),
 				markdownSibling("/recipes/greek-turkey-patties.md"),
 			);
@@ -816,9 +925,9 @@ describe("Content-Security-Policy configuration for production and Preview", () 
 	);
 
 	describe("on a Preview deployment", () => {
-		const preview = createMiddleware({
-			...PRODUCTION,
-			pageHeaders: previewResponseHeaders("preview", vercelConfig),
+		const preview = siteMiddleware(ROUTES, {
+			VERCEL_ENV: "preview",
+			MAINTENANCE_MODE: undefined,
 		});
 
 		it.for([

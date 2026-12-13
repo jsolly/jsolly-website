@@ -1,12 +1,12 @@
 // biome-ignore lint/correctness/useJsonImportAttributes: Vercel's middleware bundler rejects import attributes (tests/unit/edge-middleware.test.ts).
 import retiredRecipes from "./src/components/recipes/retired-recipes.json";
+import { AGENT_PAGES } from "./src/content/agent-pages.js";
 import { markdownRoutes } from "./src/generated/route-manifest.js";
 // biome-ignore lint/correctness/useJsonImportAttributes: Vercel's middleware bundler rejects import attributes (tests/unit/edge-middleware.test.ts).
 import retiredCategories from "./src/lib/blog/retired-categories.json";
-import { parseMaintenanceMode, parseVercelEnv } from "./src/lib/build-env.js";
-import { previewResponseHeaders } from "./src/lib/csp-policy.js";
 import {
 	createMiddleware,
+	deploymentSwitches,
 	retiredPagePaths,
 } from "./src/lib/edge-middleware.js";
 import { config as vercelConfig } from "./vercel.js";
@@ -22,18 +22,22 @@ export const config = {
 };
 
 // The Vercel boundary binds every deployment fact once: the route manifest
-// `astro build` writes (gitignored, typed by the tracked .d.ts), the retired
-// pages, the vercel.ts header policy Preview widens, and the deployment's
-// switches, read by name so the Edge bundler exposes them. This runs at module
-// load on purpose: an unknown VERCEL_ENV or MAINTENANCE_MODE throws here, so
+// `astro build` writes (gitignored, typed by the tracked .d.ts), the published
+// agent Markdown, the retired pages, and the switches the deployment's
+// environment sets, read by name (member expressions the Edge bundler can see)
+// and parsed by deploymentSwitches. This runs at module load on purpose: an
+// unknown VERCEL_ENV or MAINTENANCE_MODE, or a malformed route, throws here, so
 // every request fails loudly, as the build does, instead of serving the wrong
 // policy or live content during maintenance.
 export default createMiddleware({
 	markdownRoutes: new Map(markdownRoutes),
+	pages: AGENT_PAGES,
 	retiredPaths: retiredPagePaths(retiredRecipes, retiredCategories),
-	pageHeaders: previewResponseHeaders(
-		parseVercelEnv(process.env.VERCEL_ENV),
+	...deploymentSwitches(
+		{
+			VERCEL_ENV: process.env.VERCEL_ENV,
+			MAINTENANCE_MODE: process.env.MAINTENANCE_MODE,
+		},
 		vercelConfig,
 	),
-	maintenance: parseMaintenanceMode(process.env.MAINTENANCE_MODE),
 });

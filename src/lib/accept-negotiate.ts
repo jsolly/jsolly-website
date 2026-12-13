@@ -6,7 +6,11 @@
 const PRODUCES = ["text/html", "text/markdown"] as const;
 type ProducedType = (typeof PRODUCES)[number];
 
-type AcceptEntry = { type: string; q: number; specificity: number };
+interface AcceptEntry {
+	readonly type: string;
+	readonly q: number;
+	readonly specificity: number;
+}
 
 function parseAccept(header: string): AcceptEntry[] {
 	return header.split(",").map((raw) => {
@@ -38,9 +42,8 @@ function matches(entry: AcceptEntry, candidate: string): boolean {
 
 /** Best produced type, or null when every candidate is rejected / unmatched. */
 export function preferredType(header: string | null): ProducedType | null {
-	if (!header || header.trim() === "") return PRODUCES[0];
+	if (header === null || header.trim() === "") return PRODUCES[0];
 	const entries = parseAccept(header);
-	if (entries.length === 0) return PRODUCES[0];
 
 	let best: ProducedType | null = null;
 	let bestQ = -1;
@@ -49,20 +52,19 @@ export function preferredType(header: string | null): ProducedType | null {
 	for (const candidate of PRODUCES) {
 		let matched: AcceptEntry | null = null;
 		let matchedPosition = Number.POSITIVE_INFINITY;
-		for (let idx = 0; idx < entries.length; idx++) {
-			const e = entries[idx];
-			if (!e || !matches(e, candidate)) continue;
+		for (const [position, entry] of entries.entries()) {
+			if (!matches(entry, candidate)) continue;
 			if (
 				matched === null ||
-				e.specificity > matched.specificity ||
-				(e.specificity === matched.specificity && idx < matchedPosition)
+				entry.specificity > matched.specificity ||
+				(entry.specificity === matched.specificity &&
+					position < matchedPosition)
 			) {
-				matched = e;
-				matchedPosition = idx;
+				matched = entry;
+				matchedPosition = position;
 			}
 		}
-		if (matched === null) continue;
-		if (matched.q <= 0) continue;
+		if (matched === null || matched.q <= 0) continue;
 		if (
 			matched.q > bestQ ||
 			(matched.q === bestQ && matchedPosition < bestPosition)
@@ -118,9 +120,13 @@ function isStaticDataPath(pathname: string): boolean {
 	return path.startsWith(STATIC_DATA_PREFIX) && FILE_EXT_RE.test(path);
 }
 
+/**
+ * Whether a request is one of a page URL's negotiated variants: a GET or HEAD
+ * (methods are case-sensitive, RFC 9110 section 9.1, and `Request` already
+ * upper-cases the standard ones) of a page path or an explicit `.md` sibling.
+ */
 export function shouldNegotiate(pathname: string, method: string): boolean {
-	const verb = method.toUpperCase();
-	if (verb !== "GET" && verb !== "HEAD") return false;
+	if (method !== "GET" && method !== "HEAD") return false;
 	if (
 		pathname.startsWith("/api/") ||
 		pathname.startsWith("/_astro/") ||
