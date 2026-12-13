@@ -1,8 +1,8 @@
-// The one failure the published-library boundary raises. Each fault names a
-// broken link or rule as data, so callers and tests read the fault, never the
-// message text.
+// The one failure the published-library boundary raises. Each fault names
+// the broken rule and the recipe as data, so callers branch on the fault
+// instead of parsing the message.
 
-/** Rules about one recipe whose failure needs no detail beyond the recipe. */
+/** Rules whose fault is fully described by the rule and the recipe id. */
 type RecipeRule =
 	| "missing-ingredient-rows"
 	| "mismatched-ingredient-rows"

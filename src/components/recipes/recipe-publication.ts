@@ -24,8 +24,9 @@ function savedNutrition(value: unknown): RecipeNutrition | undefined {
 		!("carbs_g" in value) ||
 		!("fiber_g" in value) ||
 		!("net_carbs_g" in value)
-	)
+	) {
 		return undefined;
+	}
 	const { kcal, protein_g, carbs_g, fiber_g, net_carbs_g } = value;
 	const erythritol_g = "erythritol_g" in value ? value.erythritol_g : undefined;
 	if (
@@ -35,8 +36,9 @@ function savedNutrition(value: unknown): RecipeNutrition | undefined {
 		!finite(fiber_g) ||
 		!finite(net_carbs_g) ||
 		(erythritol_g !== undefined && !finite(erythritol_g))
-	)
+	) {
 		return undefined;
+	}
 	return {
 		kcal,
 		protein_g,
@@ -61,8 +63,9 @@ function savedSubject(record: unknown): NutritionSubject | undefined {
 		!("type" in recipe) ||
 		!("nutrition" in recipe) ||
 		typeof recipe.id !== "string"
-	)
+	) {
 		return undefined;
+	}
 	const type: RecipeType | undefined =
 		recipe.type === "meal" || recipe.type === "smoothie"
 			? recipe.type
@@ -88,15 +91,18 @@ export function isKetoSavedRecipe(record: unknown): boolean {
 export function requirePublishedRecipe<
 	Published extends NutritionSubject & { readonly sharedTable: string },
 >(recipe: Published): Published {
-	if (retiredRecipePath(recipe.id))
+	if (retiredRecipePath(recipe.id)) {
 		throw new RecipeLibraryError({ kind: "retired", recipeId: recipe.id });
-	if (!isKeto(recipe))
+	}
+	if (!isKeto(recipe)) {
 		throw new RecipeLibraryError({ kind: "not-keto", recipeId: recipe.id });
-	if (recipe.sharedTable.trim() === "")
+	}
+	if (recipe.sharedTable.trim() === "") {
 		throw new RecipeLibraryError({
 			kind: "missing-shared-table",
 			recipeId: recipe.id,
 		});
+	}
 	return recipe;
 }
 

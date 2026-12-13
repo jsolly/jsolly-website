@@ -122,27 +122,31 @@ export function validateFlow(recipe: {
 	readonly flow: RecipeFlow;
 	readonly ingredients: readonly { readonly id: string }[];
 }): true {
-	if (recipe.flow.root.children.length === 0)
+	if (recipe.flow.root.children.length === 0) {
 		throw new Error(`Missing TRN flow: ${recipe.id}`);
+	}
 	const allocations = new Map<string, FlowLeaf[]>();
 	const seen = new Set<FlowNode>();
 	function visit(node: FlowNode): void {
 		if (seen.has(node)) throw new Error("Cyclic/reused TRN node");
 		seen.add(node);
 		if (isOperation(node)) {
-			if (node.action === "" || node.children.length === 0)
+			if (node.action === "" || node.children.length === 0) {
 				throw new Error("Empty operation");
+			}
 			node.children.forEach(visit);
 			return;
 		}
-		if (!recipe.ingredients.some(({ id }) => id === node.ingredientId))
+		if (!recipe.ingredients.some(({ id }) => id === node.ingredientId)) {
 			throw new Error(`Unknown TRN ingredient ${node.ingredientId}`);
+		}
 		const leaves = allocations.get(node.ingredientId) ?? [];
 		leaves.push(node);
 		allocations.set(node.ingredientId, leaves);
 		const fraction = fractionOf(node);
-		if (!(fraction > 0) || fraction > 1)
+		if (!(fraction > 0) || fraction > 1) {
 			throw new Error("Invalid ingredient fraction");
+		}
 	}
 	visit(recipe.flow.root);
 	for (const { id } of recipe.ingredients) {
@@ -154,10 +158,12 @@ export function validateFlow(recipe: {
 				leaves.filter(({ share }) => share === "pinch").length !== 1 ||
 				leaves.some(({ share }) => !share) ||
 				Math.abs(sum(remainders.map(fractionOf)) - 1) > BALANCE_TOLERANCE
-			)
+			) {
 				throw new Error(`Unbalanced symbolic allocation ${id}`);
-		} else if (Math.abs(sum(leaves.map(fractionOf)) - 1) > BALANCE_TOLERANCE)
+			}
+		} else if (Math.abs(sum(leaves.map(fractionOf)) - 1) > BALANCE_TOLERANCE) {
 			throw new Error(`Unbalanced allocation ${id}`);
+		}
 	}
 	return true;
 }
@@ -172,8 +178,9 @@ function allocationAmount(
 	if (!leaf.share) return total * fractionOf(leaf);
 	const grams = ingredientGrams(ingredient, total);
 	const { pinchGrams } = ingredient;
-	if (pinchGrams === undefined || !(pinchGrams > 0 && pinchGrams < grams))
+	if (pinchGrams === undefined || !(pinchGrams > 0 && pinchGrams < grams)) {
 		throw new Error(`Invalid measured pinch: ${ingredient.id}`);
+	}
 	const pinch = (total * pinchGrams) / grams;
 	return leaf.share === "pinch" ? pinch : (total - pinch) * fractionOf(leaf);
 }
@@ -184,12 +191,13 @@ function compact(node: FlowOperation): FlowOperation {
 		isOperation(child) ? compact(child) : child,
 	);
 	const [only] = children;
-	if (children.length === 1 && only && isOperation(only))
+	if (children.length === 1 && only && isOperation(only)) {
 		return {
 			action: `${only.action} Then: ${node.action}`,
 			equipment: [...new Set([...only.equipment, ...node.equipment])],
 			children: only.children,
 		};
+	}
 	return { ...node, children };
 }
 
@@ -211,8 +219,9 @@ export function flowGrid(
 		const ingredient = recipe.ingredients.find(
 			({ id }) => id === leaf.ingredientId,
 		);
-		if (!ingredient)
+		if (!ingredient) {
 			throw new Error(`Unknown TRN ingredient ${leaf.ingredientId}`);
+		}
 		const amount = allocationAmount(ingredient, leaf, servings);
 		const measure = ingredientMeasure(ingredient, amount, formatQuantity);
 		return {

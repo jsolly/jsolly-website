@@ -72,8 +72,9 @@ const FRACTION_GLYPHS: readonly (readonly [number, string])[] = [
 export function cookingSettings(input: SettingsInput = {}): RecipeSettings {
 	const { servings, familyDiners, units } = validateSettings(input);
 	const choice = SERVING_CHOICES.find((candidate) => candidate === servings);
-	if (choice === undefined || !isUnitPreference(units))
+	if (choice === undefined || !isUnitPreference(units)) {
 		throw new Error(`Unsupported recipe settings: ${servings}, ${units}`);
+	}
 	return { servings: choice, familyDiners, units };
 }
 
@@ -105,8 +106,9 @@ export function ingredientAmount(
 	const { amount, scale } = ingredient;
 	const validServings = cookingSettings({ servings }).servings;
 	if (scale === "fixed") return amount;
-	if (scale === "whole-batch")
+	if (scale === "whole-batch") {
 		return amount * Math.ceil(validServings / BASE_SERVINGS);
+	}
 	const scaled = (amount * validServings) / BASE_SERVINGS;
 	return scale === "minimum" ? Math.max(amount, scaled) : scaled;
 }
@@ -155,10 +157,12 @@ export function smoothieGlassesPerBatch(
 	recipe: NutritionSubject,
 	fluidOunces = 8,
 ): number {
-	if (recipe.type !== "smoothie" || !finite(fluidOunces) || fluidOunces <= 0)
+	if (recipe.type !== "smoothie" || !finite(fluidOunces) || fluidOunces <= 0) {
 		throw new Error("A smoothie and positive glass size are required.");
-	if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0)
+	}
+	if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0) {
 		throw new Error("Estimated smoothie yield is required.");
+	}
 	return recipe.estimatedYieldMl / (fluidOunces * FLUID_OUNCE_ML);
 }
 export function smoothiePortionNutrition(
@@ -194,8 +198,9 @@ export function dietaryClass(
 	recipe: NutritionSubject,
 ): keyof typeof dietaryLabels {
 	const netCarbs = displayNutrition(recipe).net_carbs_g;
-	if (!finite(netCarbs))
+	if (!finite(netCarbs)) {
 		throw new Error(`${recipe.id}: net carbohydrate estimate is required`);
+	}
 	return netCarbs <= KETO_NET_CARBS_MAX ? "keto" : "nonketo";
 }
 
@@ -243,10 +248,12 @@ export function sideNutrition(
 
 export function capacityNote(servings: number) {
 	const count = cookingSettings({ servings }).servings;
-	if (count > BASE_SERVINGS)
+	if (count > BASE_SERVINGS) {
 		return "More than four servings may need extra pan or basket batches. Keep the stated food thickness and thermometer endpoint; total time can increase.";
-	if (count < BASE_SERVINGS)
+	}
+	if (count < BASE_SERVINGS) {
 		return "Use the stated cook times as a starting point for this smaller batch. Check the thermometer endpoint; do not shorten a pressure minimum.";
+	}
 	return "The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.";
 }
 
@@ -275,7 +282,8 @@ export function totalTimeLabel(
 	},
 	servings: number = BASE_SERVINGS,
 ): string {
-	if (!finite(recipe.totalMin) || !finite(recipe.totalMax))
+	if (!finite(recipe.totalMin) || !finite(recipe.totalMax)) {
 		return "Not provided";
+	}
 	return `${recipe.totalMax} min${servings > BASE_SERVINGS ? " / base batch" : ""}`;
 }

@@ -10,7 +10,6 @@ import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isDeepStrictEqual } from "node:util";
 import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import archivedCanonical from "../../docs/recipes-archive/keto-2026-10-23/recipes.json" with {
@@ -35,10 +34,7 @@ import {
 	documentMarkdown,
 	recipeDocument,
 } from "../../src/components/recipes/recipe-export.ts";
-import {
-	RecipeLibraryError,
-	type RecipeLibraryFault,
-} from "../../src/components/recipes/recipe-library-error.ts";
+import type { RecipeLibraryFault } from "../../src/components/recipes/recipe-library-error.ts";
 import {
 	dietaryClass,
 	displayNutrition,
@@ -53,7 +49,6 @@ import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
 	parseWeightRegistry,
-	RegistryShapeError,
 } from "../../src/components/recipes/recipe-schema.server.ts";
 import { retiredRecipePath } from "../../src/components/recipes/recipe-url.mjs";
 import canonicalData from "../../src/components/recipes/recipes.json" with {
@@ -109,8 +104,9 @@ function archivedNetCarbs(
 	original: (typeof archivedCanonical.recipes)[number],
 ): number {
 	const { id, type, nutrition } = original;
-	if (type !== "meal" && type !== "smoothie")
+	if (type !== "meal" && type !== "smoothie") {
 		throw new Error(`${id}: unknown recipe type ${type}`);
+	}
 	return baseNetCarbs({
 		id,
 		type,
@@ -197,12 +193,14 @@ function publishOnly(recipe: CanonicalRecipe): RecipeLibrary {
 	});
 }
 
-/** An assert.throws validator: a RecipeLibraryError with exactly this fault. */
-const withFault =
-	(fault: RecipeLibraryFault) =>
-	(error: unknown): boolean =>
-		error instanceof RecipeLibraryError &&
-		isDeepStrictEqual(error.fault, fault);
+/**
+ * The RecipeLibraryError assert.throws expects: it compares the error's name,
+ * fault and message, each strictly and deeply.
+ */
+const libraryError = (expected: {
+	readonly fault: RecipeLibraryFault;
+	readonly message: string;
+}) => ({ name: "RecipeLibraryError", ...expected });
 
 describe("published recipe library", () => {
 	it("publishes every archived recipe that was not retired, and no retired id", () => {
@@ -234,52 +232,173 @@ describe("published recipe library", () => {
 		}
 	});
 
-	it("attaches each recipe's own registry weights and nutrition rows", () => {
-		const id = "shawarma-chicken-bowls";
-		const recipe = data.recipes.find((candidate) => candidate.id === id);
+	it("loads shawarma chicken bowls with the weights and nutrition rows its registries record", () => {
+		const recipe = data.recipes.find(
+			(candidate) => candidate.id === "shawarma-chicken-bowls",
+		);
 		assert.ok(recipe);
-		const reference = (referenceId: string) =>
-			weightsData.references.find((entry) => entry.id === referenceId);
+		const ingredient = (ingredientId: string) =>
+			recipe.ingredients.find((candidate) => candidate.id === ingredientId);
 
-		const cucumberIngredient = recipe.ingredients.find(
-			(ingredient) => ingredient.id === "cucumber",
-		);
-		assert.ok(cucumberIngredient);
-		assert.equal("weightRef" in cucumberIngredient, false);
-		const cucumber = cucumberIngredient.weightReference;
-		assert.ok(cucumber);
-		assert.equal(cucumber.id, "usda-168409-large");
-		assert.equal(
-			cucumber.description,
-			"Cucumber with peel, raw; large 8¼-inch cucumber",
-		);
-		assert.deepEqual(cucumber, reference("usda-168409-large"));
-		const greens = recipe.ingredients.find(
-			(ingredient) => ingredient.id === "salad_greens",
-		);
+		const cucumber = ingredient("cucumber");
+		assert.equal(cucumber?.weightRef, "usda-168409-large");
+		assert.deepEqual(cucumber.weightReference, {
+			id: "usda-168409-large",
+			kind: "mass",
+			description: "Cucumber with peel, raw; large 8¼-inch cucumber",
+			state: "Raw cucumber with peel",
+			basis: "edible",
+			source: "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+			fdcId: 168409,
+			measures: {
+				count: {
+					amount: 1,
+					grams: 301,
+					portion: "cucumber (8-1/4 inch), USDA SR Legacy",
+				},
+			},
+			displayPortion: {
+				unit: "count",
+				singular: "large cucumber",
+				plural: "large cucumbers",
+			},
+			provenance: {
+				reviewedOn: "2026-10-28",
+				decision:
+					"Household display estimate from USDA SR Legacy whole raw cucumber with peel portion. Canonical edible cooking grams remain authoritative; produce size varies.",
+				evidence:
+					"USDA SR Legacy, cucumber with peel raw (FDC 168409): one 8¼-inch cucumber weighs 301 g.",
+			},
+		});
+		const greens = ingredient("salad_greens");
 		assert.ok(greens);
+		assert.equal("weightRef" in greens, false);
 		assert.equal("weightReference" in greens, false);
 
 		const [rice, pita] = recipe.familyOptions;
-		assert.ok(rice && pita);
-		assert.equal(rice.id, "rice_half_cup");
-		assert.equal(rice.weightReference?.id, "usda-168878");
-		assert.equal("weightRef" in rice, false);
-		assert.deepEqual(rice.weightReference, reference("usda-168878"));
-		assert.equal(pita.id, "pita_one");
+		assert.equal(rice?.id, "rice_half_cup");
+		assert.equal(rice.weightRef, "usda-168878");
+		assert.ok(rice.weightReference);
+		const { id, kind, fdcId, description, measures } = rice.weightReference;
+		assert.deepEqual(
+			{ id, kind, fdcId, description, measures },
+			{
+				id: "usda-168878",
+				kind: "mass",
+				fdcId: 168878,
+				description: "Rice, white, long-grain, regular, enriched, cooked",
+				measures: { cup: { amount: 1, grams: 158, portion: "cup" } },
+			},
+		);
+		assert.equal(pita?.id, "pita_one");
 		assert.equal("weightReference" in pita, false);
 
-		assert.deepEqual(recipe.calculation.nutrients, nutritionData.nutrients);
-		assert.deepEqual(recipe.calculation.rows, nutritionData.recipes[id]);
-		assert.equal(recipe.calculation.rows.length, 13);
+		const { nutrients, rows, familyRows } = recipe.calculation;
 		assert.deepEqual(
-			recipe.calculation.familyRows.map((row) => row.ingredientId),
+			nutrients.map((nutrient) => nutrient.key),
+			[
+				"fat",
+				"saturated_fat",
+				"cholesterol",
+				"sodium",
+				"vitamin_a",
+				"vitamin_c",
+				"vitamin_d",
+				"vitamin_e",
+				"vitamin_k",
+				"thiamin",
+				"riboflavin",
+				"niacin",
+				"vitamin_b6",
+				"folate",
+				"vitamin_b12",
+				"pantothenic_acid",
+				"choline",
+				"calcium",
+				"iron",
+				"magnesium",
+				"phosphorus",
+				"potassium",
+				"zinc",
+				"copper",
+				"manganese",
+				"selenium",
+			],
+		);
+		assert.deepEqual(
+			rows.map((row) => row.ingredientId),
+			[
+				"chicken_thigh",
+				"cauliflower",
+				"olive_oil",
+				"ground_cumin",
+				"smoked_paprika",
+				"garlic_powder",
+				"turmeric",
+				"cinnamon",
+				"strained_greek_yogurt",
+				"lemon_juice",
+				"cucumber",
+				"salad_greens",
+				"black_pepper",
+			],
+		);
+		assert.deepEqual(rows[0], {
+			food: "chicken_thigh",
+			grams: 680,
+			source: "https://fdc.nal.usda.gov/food-details/173627/nutrients",
+			nutrients: {
+				calcium: 7,
+				potassium: 242,
+				zinc: 1.58,
+				selenium: 22.9,
+				fat: 4.12,
+				niacin: 5.557,
+				vitamin_b6: 0.451,
+				phosphorus: 185,
+				sodium: 95,
+				copper: 0.062,
+				manganese: 0.013,
+				iron: 0.81,
+				thiamin: 0.088,
+				riboflavin: 0.196,
+				cholesterol: 94,
+				saturated_fat: 1.097,
+				vitamin_b12: 0.61,
+				magnesium: 23,
+				vitamin_a: 7,
+				vitamin_d: 0,
+				choline: 53.6,
+				vitamin_e: 0.18,
+				folate: 4,
+				vitamin_k: 2.9,
+				vitamin_c: 0,
+			},
+			omega3RecordedGramsPer100g: 0.039,
+			ingredientId: "chicken_thigh",
+			macroSource: "https://fdc.nal.usda.gov/food-details/173627/nutrients",
+			macros: { kcal: 121, protein_g: 19.66, carbs_g: 0, fiber_g: 0 },
+			measurementBaseline: {
+				grams: 680,
+				macros: { kcal: 121, protein_g: 19.66, carbs_g: 0, fiber_g: 0 },
+			},
+			measurementReconciliation: {
+				edibleFraction: 1,
+				basis: "edible cooking mass",
+				cookingGrams: 680,
+			},
+			ingredientSnapshot: {
+				name: "Boneless skinless chicken thighs",
+				amount: 680,
+				unit: "g",
+				state: "raw, thawed, cut into 1-inch pieces",
+			},
+		});
+		assert.deepEqual(
+			familyRows.map((row) => row.ingredientId),
 			["rice_half_cup", "pita_one"],
 		);
-		assert.deepEqual(
-			recipe.calculation.familyRows,
-			nutritionData.familyOptions[id],
-		);
+
 		const sideless = data.recipes.find(
 			(candidate) => candidate.id === "lemon-salmon-and-asparagus",
 		);
@@ -324,7 +443,7 @@ describe("published recipe library", () => {
 			];
 			for (const [canonicalRecord, published] of records) {
 				assert.ok(published, source.id);
-				assert.equal("weightRef" in published, false, source.id);
+				assert.equal(published.weightRef, canonicalRecord.weightRef, source.id);
 				assert.deepEqual(
 					published.weightReference,
 					linked(canonicalRecord),
@@ -347,13 +466,7 @@ describe("published recipe library", () => {
 
 	const withSides = canonicalRecipe("shawarma-chicken-bowls");
 	const sideless = canonicalRecipe("lemon-salmon-and-asparagus");
-	const withAlternatives = canonical.recipes.find((recipe) =>
-		recipe.ingredients.some(
-			(ingredient) => (ingredient.alternatives?.length ?? 0) > 0,
-		),
-	);
-	if (!withAlternatives)
-		throw new Error("recipes.json needs an ingredient with alternatives");
+	const withAlternatives = canonicalRecipe("keto-zuppa-toscana");
 
 	it.each([
 		{
@@ -366,6 +479,7 @@ describe("published recipe library", () => {
 						: ingredient,
 				),
 			},
+			recipeId: "shawarma-chicken-bowls",
 		},
 		{
 			record: "an alternative",
@@ -383,6 +497,7 @@ describe("published recipe library", () => {
 						: ingredient,
 				),
 			},
+			recipeId: "keto-zuppa-toscana",
 		},
 		{
 			record: "a side",
@@ -393,17 +508,24 @@ describe("published recipe library", () => {
 					weightRef: "missing-reference",
 				})),
 			},
+			recipeId: "shawarma-chicken-bowls",
 		},
-	])("rejects $record whose weightRef is not in the registry", ({ recipe }) => {
-		assert.throws(
-			() => publishOnly(recipe),
-			withFault({
-				kind: "unknown-weight-reference",
-				recipeId: recipe.id,
-				weightRef: "missing-reference",
-			}),
-		);
-	});
+	])(
+		"rejects $record whose weightRef is not in the registry",
+		({ recipe, recipeId }) => {
+			assert.throws(
+				() => publishOnly(recipe),
+				libraryError({
+					fault: {
+						kind: "unknown-weight-reference",
+						recipeId,
+						weightRef: "missing-reference",
+					},
+					message: `Recipe ${recipeId} names a weight reference the registry does not hold: missing-reference`,
+				}),
+			);
+		},
+	);
 
 	it("rejects a recipe with no ingredient rows", () => {
 		assert.throws(
@@ -413,7 +535,14 @@ describe("published recipe library", () => {
 					recipes: {},
 					familyOptions: {},
 				}),
-			withFault({ kind: "missing-ingredient-rows", recipeId: sideless.id }),
+			libraryError({
+				fault: {
+					kind: "missing-ingredient-rows",
+					recipeId: "lemon-salmon-and-asparagus",
+				},
+				message:
+					"Recipe lemon-salmon-and-asparagus has no ingredient nutrition rows",
+			}),
 		);
 	});
 
@@ -425,18 +554,43 @@ describe("published recipe library", () => {
 					recipes: ownEntry(nutrition.recipes, withSides.id),
 					familyOptions: {},
 				}),
-			withFault({ kind: "missing-family-option-rows", recipeId: withSides.id }),
+			libraryError({
+				fault: {
+					kind: "missing-family-option-rows",
+					recipeId: "shawarma-chicken-bowls",
+				},
+				message:
+					"Recipe shawarma-chicken-bowls has optional sides but no family-option nutrition rows",
+			}),
 		);
 	});
 
 	const [keptIngredient, droppedIngredient] = sideless.ingredients;
 	const [keptSide, droppedSide] = withSides.familyOptions;
-	if (!keptIngredient || !droppedIngredient || !keptSide || !droppedSide)
+	if (!keptIngredient || !droppedIngredient || !keptSide || !droppedSide) {
 		throw new Error("The row fixtures need two ingredients and two sides");
+	}
 	const sidelessRows = nutrition.recipes[sideless.id];
 	const sideRows = nutrition.familyOptions[withSides.id];
-	if (!sidelessRows || !sideRows)
+	if (!sidelessRows || !sideRows) {
 		throw new Error("nutrition-data.json needs rows for the row fixtures");
+	}
+	const mismatchedIngredientRows = libraryError({
+		fault: {
+			kind: "mismatched-ingredient-rows",
+			recipeId: "lemon-salmon-and-asparagus",
+		},
+		message:
+			"Recipe lemon-salmon-and-asparagus has ingredient nutrition rows that do not match its ingredients one to one",
+	});
+	const mismatchedSideRows = libraryError({
+		fault: {
+			kind: "mismatched-family-option-rows",
+			recipeId: "shawarma-chicken-bowls",
+		},
+		message:
+			"Recipe shawarma-chicken-bowls has family-option nutrition rows that do not match its optional sides one to one",
+	});
 
 	it.each([
 		{
@@ -461,13 +615,7 @@ describe("published recipe library", () => {
 	])(
 		"rejects ingredient rows that do not match the ingredients one to one: $mismatch",
 		({ recipe }) => {
-			assert.throws(
-				() => publishOnly(recipe),
-				withFault({
-					kind: "mismatched-ingredient-rows",
-					recipeId: sideless.id,
-				}),
-			);
+			assert.throws(() => publishOnly(recipe), mismatchedIngredientRows);
 		},
 	);
 
@@ -481,7 +629,28 @@ describe("published recipe library", () => {
 					recipes: { [sideless.id]: [firstRow, firstRow, ...laterRows] },
 					familyOptions: {},
 				}),
-			withFault({ kind: "mismatched-ingredient-rows", recipeId: sideless.id }),
+			mismatchedIngredientRows,
+		);
+	});
+
+	it("reports mismatched ingredient rows before missing side rows", () => {
+		const [firstRow, , ...laterRows] = nutrition.recipes[withSides.id] ?? [];
+		assert.ok(firstRow);
+		assert.throws(
+			() =>
+				contextualizeRecipes({ ...canonical, recipes: [withSides] }, weights, {
+					...nutrition,
+					recipes: { [withSides.id]: [firstRow, firstRow, ...laterRows] },
+					familyOptions: {},
+				}),
+			libraryError({
+				fault: {
+					kind: "mismatched-ingredient-rows",
+					recipeId: "shawarma-chicken-bowls",
+				},
+				message:
+					"Recipe shawarma-chicken-bowls has ingredient nutrition rows that do not match its ingredients one to one",
+			}),
 		);
 	});
 
@@ -512,13 +681,7 @@ describe("published recipe library", () => {
 	])(
 		"rejects family-option rows that do not match the sides one to one: $mismatch",
 		({ recipe }) => {
-			assert.throws(
-				() => publishOnly(recipe),
-				withFault({
-					kind: "mismatched-family-option-rows",
-					recipeId: withSides.id,
-				}),
-			);
+			assert.throws(() => publishOnly(recipe), mismatchedSideRows);
 		},
 	);
 
@@ -532,10 +695,7 @@ describe("published recipe library", () => {
 					recipes: ownEntry(nutrition.recipes, withSides.id),
 					familyOptions: { [withSides.id]: [firstRow, firstRow, ...laterRows] },
 				}),
-			withFault({
-				kind: "mismatched-family-option-rows",
-				recipeId: withSides.id,
-			}),
+			mismatchedSideRows,
 		);
 	});
 
@@ -553,7 +713,14 @@ describe("published recipe library", () => {
 							...ownEntry(nutrition[table], withSides.id),
 						},
 					}),
-				withFault({ kind: "rows-for-unknown-recipe", recipeId: withSides.id }),
+				libraryError({
+					fault: {
+						kind: "rows-for-unknown-recipe",
+						recipeId: "shawarma-chicken-bowls",
+					},
+					message:
+						"Recipe shawarma-chicken-bowls has nutrition rows but is not in the library",
+				}),
 			);
 		},
 	);
@@ -565,7 +732,45 @@ describe("published recipe library", () => {
 					...sideless,
 					nutrition: { ...sideless.nutrition, carbs_g: 40, net_carbs_g: 30 },
 				}),
-			withFault({ kind: "not-keto", recipeId: sideless.id }),
+			libraryError({
+				fault: { kind: "not-keto", recipeId: "lemon-salmon-and-asparagus" },
+				message: "Recipe lemon-salmon-and-asparagus does not qualify as keto",
+			}),
+		);
+	});
+
+	it("rejects a recipe without shared-table guidance", () => {
+		assert.throws(
+			() => publishOnly({ ...sideless, sharedTable: " " }),
+			libraryError({
+				fault: {
+					kind: "missing-shared-table",
+					recipeId: "lemon-salmon-and-asparagus",
+				},
+				message:
+					"Recipe lemon-salmon-and-asparagus has no shared-table guidance",
+			}),
+		);
+	});
+
+	it("rejects a recipe whose id was retired", () => {
+		const retiredId = "chicken-posole";
+		assert.ok(RETIRED_IDS.has(retiredId));
+		assert.throws(
+			() =>
+				contextualizeRecipes(
+					{ ...canonical, recipes: [{ ...sideless, id: retiredId }] },
+					weights,
+					{
+						...nutrition,
+						recipes: { [retiredId]: sidelessRows },
+						familyOptions: {},
+					},
+				),
+			libraryError({
+				fault: { kind: "retired", recipeId: retiredId },
+				message: `Recipe ${retiredId} is retired and cannot be published`,
+			}),
 		);
 	});
 
@@ -579,16 +784,25 @@ describe("published recipe library", () => {
 						root: { ...sideless.flow.root, equipment: ["Toaster"] },
 					},
 				}),
-			withFault({ kind: "invalid-operation-equipment", recipeId: sideless.id }),
+			libraryError({
+				fault: {
+					kind: "invalid-operation-equipment",
+					recipeId: "lemon-salmon-and-asparagus",
+				},
+				message:
+					"Recipe lemon-salmon-and-asparagus has an operation with missing, repeated or non-canonical equipment",
+			}),
 		);
 	});
 });
 
 describe("canonical recipe schema", () => {
+	// Each case is recipes.json with its first recipe alone, one field broken.
 	const firstRecipe = canonicalData.recipes[0];
 	const firstIngredient = firstRecipe?.ingredients[0];
-	if (!firstRecipe || !firstIngredient)
+	if (!firstRecipe || !firstIngredient) {
 		throw new Error("recipes.json needs a recipe with ingredients");
+	}
 	const otherIngredients = firstRecipe.ingredients.slice(1);
 	const libraryWith = (recipe: object) => ({
 		...canonicalData,
@@ -610,26 +824,61 @@ describe("canonical recipe schema", () => {
 	const { amount: _amount, ...unmeasured } = firstIngredient;
 	const { equipment: _equipment, ...toolless } = firstRecipe.flow.root;
 
+	/** The measure units recipes.json allows, in the order its schema lists them. */
+	const unitOptions = [
+		"g",
+		"oz",
+		"lb",
+		"ml",
+		"fl oz",
+		"tsp",
+		"tbsp",
+		"cup",
+		"count",
+		"can",
+		"head",
+		"bunch",
+		"slice",
+		"fillet",
+		"clove",
+		"stalk",
+		"spear",
+		"strip",
+		"cube",
+		"packet",
+		"stick",
+		"lemon",
+		"lime",
+	]
+		.map((unit) => `"${unit}"`)
+		.join("|");
+
 	it.each([
 		{
 			rejected: "an unreviewed top-level field",
 			library: { ...canonicalData, unreviewed: true },
 			fields: ["unreviewed"],
+			message: 'recipes.json: ✖ Unrecognized key: "unreviewed"',
 		},
 		{
 			rejected: "a null ingredient amount",
 			library: withIngredient({ ...firstIngredient, amount: null }),
 			fields: ["recipes[0].ingredients[0].amount"],
+			message:
+				"recipes.json: ✖ Invalid input: expected number, received null\n  → at recipes[0].ingredients[0].amount",
 		},
 		{
 			rejected: "an ingredient without an amount",
 			library: withIngredient(unmeasured),
 			fields: ["recipes[0].ingredients[0].amount"],
+			message:
+				"recipes.json: ✖ Invalid input: expected number, received undefined\n  → at recipes[0].ingredients[0].amount",
 		},
 		...["package", "pinch", ""].map((unit) => ({
 			rejected: `the ingredient unit "${unit}"`,
 			library: withIngredient({ ...firstIngredient, unit }),
 			fields: ["recipes[0].ingredients[0].unit"],
+			message: `recipes.json: ✖ Invalid option: expected one of ${unitOptions}\n  → at recipes[0].ingredients[0].unit`,
 		})),
 		{
 			rejected: "an operation without equipment",
@@ -638,28 +887,34 @@ describe("canonical recipe schema", () => {
 				flow: { ...firstRecipe.flow, root: toolless },
 			}),
 			fields: ["recipes[0].flow.root.equipment"],
+			message:
+				"recipes.json: ✖ Invalid input: expected array, received undefined\n  → at recipes[0].flow.root.equipment",
 		},
 		{
 			rejected: "numeric operation equipment",
 			library: withRootEquipment([42]),
 			fields: ["recipes[0].flow.root.equipment[0]"],
+			message:
+				"recipes.json: ✖ Invalid input: expected string, received number\n  → at recipes[0].flow.root.equipment[0]",
 		},
 		{
 			rejected: "null operation equipment",
 			library: withRootEquipment([null]),
 			fields: ["recipes[0].flow.root.equipment[0]"],
+			message:
+				"recipes.json: ✖ Invalid input: expected string, received null\n  → at recipes[0].flow.root.equipment[0]",
 		},
-	])("rejects $rejected, naming the field", ({ library, fields }) => {
-		assert.throws(
-			() => parseCanonicalLibrary(library),
-			(error: unknown) => {
-				assert.ok(error instanceof RegistryShapeError, String(error));
-				assert.equal(error.registry, "recipes.json");
-				assert.deepEqual(error.fields, fields);
-				return true;
-			},
-		);
-	});
+	])(
+		"rejects $rejected, naming the registry and the field",
+		({ library, fields, message }) => {
+			assert.throws(() => parseCanonicalLibrary(library), {
+				name: "RegistryShapeError",
+				registry: "recipes.json",
+				message,
+				fields,
+			});
+		},
+	);
 });
 
 describe("recipe data contracts", () => {
@@ -724,23 +979,26 @@ describe("recipe data contracts", () => {
 		assert.equal(requirePublishedRecipe(meal), meal);
 		assert.throws(
 			() => requirePublishedRecipe(syntheticMeal(12.5001)),
-			withFault({
-				kind: "not-keto",
-				recipeId: meal.id,
+			libraryError({
+				fault: { kind: "not-keto", recipeId: meal.id },
+				message: `Recipe ${meal.id} does not qualify as keto`,
 			}),
 		);
 		assert.throws(
 			() => requirePublishedRecipe({ ...meal, sharedTable: " " }),
-			withFault({
-				kind: "missing-shared-table",
-				recipeId: meal.id,
+			libraryError({
+				fault: { kind: "missing-shared-table", recipeId: meal.id },
+				message: `Recipe ${meal.id} has no shared-table guidance`,
 			}),
 		);
 		const firstRetired = retired[0];
 		assert.ok(firstRetired);
 		assert.throws(
 			() => requirePublishedRecipe({ ...meal, id: firstRetired.id }),
-			withFault({ kind: "retired", recipeId: firstRetired.id }),
+			libraryError({
+				fault: { kind: "retired", recipeId: firstRetired.id },
+				message: `Recipe ${firstRetired.id} is retired and cannot be published`,
+			}),
 		);
 
 		assert.equal(isKetoSavedRecipe({ recipe: syntheticMeal(12.5) }), true);
@@ -1331,9 +1589,9 @@ describe("recipe data contracts", () => {
 			assert.equal(validateFlow(broken), true);
 			assert.throws(
 				() => requireOperationEquipment(broken),
-				withFault({
-					kind: "invalid-operation-equipment",
-					recipeId: broken.id,
+				libraryError({
+					fault: { kind: "invalid-operation-equipment", recipeId: broken.id },
+					message: `Recipe ${broken.id} has an operation with missing, repeated or non-canonical equipment`,
 				}),
 			);
 		}

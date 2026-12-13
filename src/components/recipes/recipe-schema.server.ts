@@ -45,7 +45,11 @@ const portionUnit = z.enum([
 	"lemon",
 	"lime",
 ]);
-const measureUnit = z.union([massUnit, volumeUnit, portionUnit]);
+const measureUnit = z.enum([
+	...massUnit.options,
+	...volumeUnit.options,
+	...portionUnit.options,
+]);
 const massBasis = z.enum(["edible", "drained", "as-purchased"]);
 const macroKey = z.enum([
 	"kcal",
@@ -519,18 +523,24 @@ const issueFields = (issue: z.core.$ZodIssue): readonly string[] =>
 		? issue.keys.map((key) => fieldPath([...issue.path, key]))
 		: [fieldPath(issue.path)];
 
+/** The canonical registry files, as a RegistryShapeError names them. */
+type RegistryFile =
+	| "recipes.json"
+	| "ingredient-weights.json"
+	| "nutrition-data.json";
+
 /**
  * A registry that breaks its schema. Distinct from a RecipeLibraryError, which
  * a well-formed registry raises when its records do not link up.
  */
-export class RegistryShapeError extends Error {
+class RegistryShapeError extends Error {
 	override readonly name = "RegistryShapeError";
-	/** The registry file that failed, such as `recipes.json`. */
-	readonly registry: string;
+	/** The registry file that failed. */
+	readonly registry: RegistryFile;
 	/** Every offending field, in issue order, such as `recipes[0].unit`. */
 	readonly fields: readonly string[];
 
-	constructor(registry: string, error: z.ZodError) {
+	constructor(registry: RegistryFile, error: z.ZodError) {
 		super(`${registry}: ${z.prettifyError(error)}`);
 		this.registry = registry;
 		this.fields = error.issues.flatMap(issueFields);
@@ -540,7 +550,7 @@ export class RegistryShapeError extends Error {
 function assertShape<Shape>(
 	schema: z.ZodType<Shape>,
 	value: unknown,
-	registry: string,
+	registry: RegistryFile,
 ): asserts value is Shape {
 	const result = schema.safeParse(value);
 	if (!result.success) throw new RegistryShapeError(registry, result.error);

@@ -42,11 +42,12 @@ export function requireOperationEquipment<
 			equipment.length === 0 ||
 			new Set(equipment).size !== equipment.length ||
 			!equipment.every(isFlowEquipment)
-		)
+		) {
 			throw new RecipeLibraryError({
 				kind: "invalid-operation-equipment",
 				recipeId: recipe.id,
 			});
+		}
 		node.children.forEach(visit);
 	}
 	visit(recipe.flow.root);

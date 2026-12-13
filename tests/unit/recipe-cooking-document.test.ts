@@ -131,19 +131,17 @@ function readRecordString(
 	return typeof value === "string" ? value : undefined;
 }
 
-/** Replaces a weightRef with its registered reference, as publication does. */
+/** Adds the registered reference a weightRef names, as publication does. */
 function withWeight<
 	const Item extends { readonly amount: number; readonly weightRef?: string },
->(
-	record: Item,
-): Omit<Item, "weightRef"> & { readonly weightReference?: WeightReference } {
-	const { weightRef, ...item } = record;
-	if (weightRef === undefined) return item;
+>(record: Item): Item & { readonly weightReference?: WeightReference } {
+	const { weightRef } = record;
+	if (weightRef === undefined) return record;
 	const weightReference = weightRegistry.references.find(
 		(reference) => reference.id === weightRef,
 	);
 	if (!weightReference) throw new Error(`No registered weight ${weightRef}`);
-	return { ...item, weightReference };
+	return { ...record, weightReference };
 }
 
 /** A smoothie's recorded batch yield; every published smoothie records one. */

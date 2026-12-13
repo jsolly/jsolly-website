@@ -160,7 +160,7 @@ and saved preferences remain valid for cooking temperatures and dimensions;
 they do not hide ingredient equivalents. `oz` remains mass and `fl oz` volume.
 
 Ingredient rows use explicit `weightRef` identities in `ingredient-weights.json`.
-Publication replaces each `weightRef` with the reference record it names.
+Publication keeps each `weightRef` and attaches the reference record it names as `weightReference`.
 Each reference records the food state, portion observation, gram weight, source
 and review. Direct observed units take priority; volume interpolation requires
 an explicit reviewed basis. Counts, package sizes, alternatives and unusual

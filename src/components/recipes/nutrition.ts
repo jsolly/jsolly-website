@@ -80,16 +80,18 @@ function contributionFactor(
 	const ingredient = recipe.ingredients.find(
 		(item) => item.id === row.ingredientId,
 	);
-	if (!ingredient || !finite(ingredient.amount) || ingredient.amount <= 0)
+	if (!ingredient || !finite(ingredient.amount) || ingredient.amount <= 0) {
 		throw new Error(
 			`Invalid nutrition ingredient link: ${recipe.id}/${row.ingredientId}`,
 		);
+	}
 	return scaledAmount(ingredient, servings) / ingredient.amount;
 }
 
 function glassesPerBatch(recipe: NutritionSubject): number {
-	if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0)
+	if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0) {
 		throw new Error(`Missing smoothie yield: ${recipe.id}`);
+	}
 	return recipe.estimatedYieldMl / SMOOTHIE_GLASS_ML;
 }
 
@@ -180,12 +182,15 @@ export function dailyNutrition(
 			total += (((per100g * row.grams) / 100) * factor) / servings;
 		}
 		// Fat repeats the macro model's own sum, so both report the same value.
-		if (nutrient.key === "fat" && observed)
+		if (nutrient.key === "fat" && observed) {
 			total = fatNutrition(recipe, servings, scaledAmount) ?? total;
+		}
 		if (recipe.type === "smoothie") {
-			if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0)
+			if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0) {
 				observed = false;
-			else total *= BASE_SERVINGS / glassesPerBatch(recipe);
+			} else {
+				total *= BASE_SERVINGS / glassesPerBatch(recipe);
+			}
 		}
 		return {
 			...nutrient,

@@ -450,19 +450,18 @@ export interface NutritionRegistry {
 	readonly familyOptions: Readonly<Record<string, readonly NutritionRow[]>>;
 }
 
-// The published recipe: a canonical record whose weightRef links are replaced
-// by the references they name, with its own nutrition rows attached
+// The published recipe: a canonical record whose weightRef links also carry
+// the references they name, with its own nutrition rows attached
 // (recipe-context.ts), so browsers need no registry.
 
-interface Alternative extends Omit<CanonicalAlternative, "weightRef"> {
+interface Alternative extends CanonicalAlternative {
 	readonly weightReference?: WeightReference;
 }
-export interface Ingredient
-	extends Omit<CanonicalIngredient, "weightRef" | "alternatives"> {
+export interface Ingredient extends Omit<CanonicalIngredient, "alternatives"> {
 	readonly weightReference?: WeightReference;
 	readonly alternatives?: readonly Alternative[];
 }
-export interface FamilyOption extends Omit<CanonicalFamilyOption, "weightRef"> {
+export interface FamilyOption extends CanonicalFamilyOption {
 	readonly weightReference?: WeightReference;
 }
 export interface Calculation {

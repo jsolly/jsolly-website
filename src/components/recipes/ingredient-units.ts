@@ -173,8 +173,9 @@ function referenceGramsPerUnit(
 					`invalid volume interpolation observation in ${reference.id}`,
 				);
 	}
-	if (reference.kind === "liquid" && positive(reference.gramsPerMl) && volume)
+	if (reference.kind === "liquid" && positive(reference.gramsPerMl) && volume) {
 		return reference.gramsPerMl * volume;
+	}
 	return invalid(measurable, `no ${unit} observation in ${reference.id}`);
 }
 
@@ -187,7 +188,7 @@ const gramsPerMlOf = (reference: WeightReference) =>
 export function ingredientWeight(measurable: Measurable): IngredientWeight {
 	const reference = measurable.weightReference;
 	const mass = MASS_GRAMS.get(measurable.unit);
-	if (mass)
+	if (mass) {
 		return {
 			gramsPerUnit: mass,
 			source: NIST_SOURCE,
@@ -200,11 +201,13 @@ export function ingredientWeight(measurable: Measurable): IngredientWeight {
 					}
 				: {}),
 		};
-	if (!reference)
+	}
+	if (!reference) {
 		return invalid(
 			measurable,
 			`missing weight reference for ${measurable.unit}`,
 		);
+	}
 	return {
 		gramsPerUnit: referenceGramsPerUnit(measurable, reference),
 		source: reference.source,
@@ -220,8 +223,9 @@ export function ingredientGrams(
 	measurable: Measurable,
 	amount = measurable.amount,
 ): number {
-	if (!positive(amount))
+	if (!positive(amount)) {
 		return invalid(measurable, "amount must be finite and positive");
+	}
 	const grams = amount * ingredientWeight(measurable).gramsPerUnit;
 	return positive(grams)
 		? grams
@@ -231,11 +235,12 @@ export function ingredientGrams(
 function portionNames(
 	reference: WeightReference,
 ): { readonly unit: PortionUnit; readonly names: PortionNames } | undefined {
-	if (reference.displayPortion)
+	if (reference.displayPortion) {
 		return {
 			unit: reference.displayPortion.unit,
 			names: reference.displayPortion,
 		};
+	}
 	for (const [unit, names] of PORTION_LABELS)
 		if (reference.measures[unit]) return { unit, names };
 	return undefined;
@@ -251,11 +256,12 @@ function portionMeasure(
 	if (!reference || !portion) return undefined;
 	const { unit, names } = portion;
 	const gramsPerPortion = observedGrams(reference.measures[unit]);
-	if (gramsPerPortion === undefined)
+	if (gramsPerPortion === undefined) {
 		return invalid(
 			measurable,
 			`invalid household display portion in ${reference.id}`,
 		);
+	}
 	const count = grams / gramsPerPortion;
 	const exact =
 		measurable.unit === unit ||
@@ -301,10 +307,12 @@ function spoonAmount(
 	const basis = reference.volumeInterpolationUnit;
 	const basisMl = basis && VOLUME_ML.get(basis);
 	const basisGrams = basis && observedGrams(reference.measures[basis]);
-	if (basisMl && basisGrams !== undefined)
+	if (basisMl && basisGrams !== undefined) {
 		return grams / (basisGrams / basisMl) / unitMl;
-	if (reference.kind === "liquid" && positive(reference.gramsPerMl))
+	}
+	if (reference.kind === "liquid" && positive(reference.gramsPerMl)) {
 		return grams / reference.gramsPerMl / unitMl;
+	}
 	return undefined;
 }
 
@@ -434,11 +442,12 @@ export function ingredientMeasure(
 	};
 	const { alternatives } = measurable;
 	if (alternatives === undefined || alternatives.length === 0) return measure;
-	if (!positive(measurable.amount))
+	if (!positive(measurable.amount)) {
 		return invalid(
 			measurable,
 			"alternative scaling needs a positive base amount",
 		);
+	}
 	const ratio = amount / measurable.amount;
 	return {
 		...measure,

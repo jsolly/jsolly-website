@@ -34,8 +34,9 @@ const PORTION_UNITS: readonly MeasureUnit[] = [
 
 function ingredientOf(recipe: QuantitySubject, key: string) {
 	const ingredient = recipe.ingredients.find((item) => item.id === key);
-	if (!ingredient)
+	if (!ingredient) {
 		throw new Error(`Unknown cooking quantity: ${recipe.id}/${key}`);
+	}
 	return ingredient;
 }
 
@@ -51,8 +52,9 @@ export function cookingText(
 		(_token, key: string, unitName: string, amountText: string) => {
 			const ingredient = ingredientOf(recipe, key);
 			const unit = PORTION_UNITS.find((candidate) => candidate === unitName);
-			if (!unit)
+			if (!unit) {
 				throw new Error(`Unknown cooking unit: ${recipe.id}/${unitName}`);
+			}
 			const amount = Number(amountText);
 			const { alternatives: _alternatives, ...measured } = ingredient;
 			return ingredientMeasure(
@@ -81,7 +83,8 @@ export function cookingText(
 			).quantity;
 		},
 	);
-	if (text.includes("{{"))
+	if (text.includes("{{")) {
 		throw new Error(`Invalid cooking quantity: ${recipe.id}`);
+	}
 	return cookText(text, units);
 }

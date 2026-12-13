@@ -373,12 +373,13 @@ export function documentMarkdown(
 				`- ${ingredient.quantity} ${ingredient.name}${(ingredient.alternatives ?? []).map((choice) => ` or ${choice.quantity} ${choice.name}`).join("")}${ingredient.state ? ` — ${ingredient.state}` : ""}${ingredient.note ? `. ${ingredient.note}` : ""}`,
 		),
 	];
-	if (document.sideIngredient)
+	if (document.sideIngredient) {
 		lines.push(
 			`## Optional side for ${document.sideDiners} diners`,
 			`${document.sideIngredient.quantity} ${document.sideIngredient.name} — ${document.sideIngredient.state}. ${document.sideIngredient.note}`,
 		);
-	if (document.sideOptions.length > 0)
+	}
+	if (document.sideOptions.length > 0) {
 		lines.push(
 			"## Optional side choices (per diner)",
 			...document.sideOptions.map(
@@ -386,6 +387,7 @@ export function documentMarkdown(
 					`- ${side.label}: ${side.quantityPerPerson} ${side.name} — ${side.state}. ${side.note}`,
 			),
 		);
+	}
 	lines.push(
 		"## Equipment",
 		...document.equipment.map((item) => `- ${item}`),
@@ -409,10 +411,11 @@ export function documentMarkdown(
 		document.nutritionPortionLabel,
 		nutritionSummary(document.nutrition),
 	);
-	if (document.sideNutritionPerDiner)
+	if (document.sideNutritionPerDiner) {
 		lines.push(
 			`Selected optional side only, per diner: ${nutritionSummary(document.sideNutritionPerDiner)}`,
 		);
+	}
 	lines.push(
 		document.nutritionNote,
 		`Fat estimate: ${document.nutritionModel.fatBasis}`,
