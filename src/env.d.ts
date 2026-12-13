@@ -13,5 +13,6 @@ declare namespace NodeJS {
 		readonly VERCEL_SKEW_PROTECTION_ENABLED?: string;
 		readonly VERCEL_DEPLOYMENT_ID?: string;
 		readonly TEST_SUITE?: string;
+		readonly A11Y_RESULTS?: string;
 	}
 }

@@ -235,7 +235,7 @@ the built site, and fails if any request it makes is not a GET.
 
 Daily and manual runs on `main` then report to shared-infra's
 `/shared-infra/scheduled-checks` log group through OIDC
-(`monitoring/production-smoke-report.mjs`): when the report reaches CloudWatch, a
+(`monitoring/production-smoke-report.ts`): when the report reaches CloudWatch, a
 failed run writes one `check-failed` error that emails John, and every run writes a
 heartbeat whose absence for about 30 hours does too. The report job is
 `continue-on-error`, so the smoke job alone decides the run's conclusion.
