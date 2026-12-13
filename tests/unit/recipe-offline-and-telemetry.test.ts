@@ -24,7 +24,7 @@ import {
 	classifyRegistrationFailure,
 	readRegistrationCause,
 	registrationCauseMessage,
-} from "../../src/components/recipes/recipe-registration-report.mjs";
+} from "../../src/components/recipes/recipe-registration-report.ts";
 import { savedVersionResponse } from "../../src/components/recipes/saved-version-notice.ts";
 import {
 	drift,
@@ -41,12 +41,6 @@ function namedError(name: string, message: string): Error {
 	const error = new Error(message);
 	error.name = name;
 	return error;
-}
-
-function callReadRegistrationCause(
-	payload: Record<string, unknown>,
-): ReturnType<typeof readRegistrationCause> {
-	return Reflect.apply(readRegistrationCause, undefined, [payload]);
 }
 
 function writeTree(root: string, files: Record<string, string>) {
@@ -611,7 +605,7 @@ describe("service worker registration error classification and telemetry contrac
 		const reportedCases: [
 			string,
 			Error,
-			{ online: boolean; userAgent?: string },
+			{ online: boolean; userAgent: string },
 			string,
 			string,
 			string,
@@ -622,7 +616,7 @@ describe("service worker registration error classification and telemetry contrac
 					"TypeError",
 					`${CHROME_PREFIX}A bad HTTP response code (404) was received when fetching the script.`,
 				),
-				{ online: false },
+				{ online: false, userAgent: "Mozilla/5.0" },
 				"TypeError",
 				"http:404",
 				"Service worker script returned HTTP 404.",
@@ -783,14 +777,14 @@ describe("service worker registration error classification and telemetry contrac
 
 		const page = "/recipes/meals/";
 		assert.equal(
-			callReadRegistrationCause({
+			readRegistrationCause({
 				category: "recipe-update-registration",
 				page,
 			}),
 			"legacy",
 		);
 		assert.deepEqual(
-			callReadRegistrationCause({
+			readRegistrationCause({
 				category: "recipe-update-registration",
 				page,
 				causeName: "TypeError",
@@ -834,10 +828,10 @@ describe("service worker registration error classification and telemetry contrac
 				causeMessage: "Service worker script returned HTTP 404.",
 			},
 		]) {
-			assert.equal(callReadRegistrationCause(invalidPayload), "invalid");
+			assert.equal(readRegistrationCause(invalidPayload), "invalid");
 		}
 		assert.equal(
-			callReadRegistrationCause({ category: "recipe-print", page }),
+			readRegistrationCause({ category: "recipe-print", page }),
 			null,
 		);
 		assert.equal(registrationCauseMessage("TypeError", "private text"), null);

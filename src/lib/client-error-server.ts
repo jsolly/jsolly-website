@@ -1,4 +1,7 @@
-import { readRegistrationCause } from "../components/recipes/recipe-registration-report.mjs";
+import {
+	type RegistrationCause,
+	readRegistrationCause,
+} from "../components/recipes/recipe-registration-report.js";
 import {
 	ERROR_CATEGORIES,
 	ERROR_REPORT_ORIGIN,
@@ -7,12 +10,6 @@ import {
 	isErrorCategory,
 } from "./error-categories.js";
 import type { Logger } from "./ports.js";
-
-/** A classified recipe registration failure: its DOMException name and canonical sentence. */
-interface RegistrationCause {
-	readonly name: string;
-	readonly message: string;
-}
 
 /**
  * A validated report: a fixed category with its fixed text and a published
