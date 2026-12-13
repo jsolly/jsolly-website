@@ -1,5 +1,3 @@
-// The made-recipe record maps a recipe id to the local calendar date the reader
-// last made it, as YYYY-MM-DD. It lives only in this browser's localStorage.
 import { MADE_STORAGE_KEY } from "./constants.ts";
 import { isString } from "./guards.ts";
 import {
@@ -8,7 +6,10 @@ import {
 	StoredRecordError,
 } from "./recipe-storage.ts";
 
-/** Recipe id → the local calendar date (YYYY-MM-DD) the reader last made it. */
+/**
+ * Recipe id → the local calendar date (YYYY-MM-DD) the reader last made it,
+ * kept only in this browser's localStorage.
+ */
 export type MadeRecipes = Readonly<Record<string, string>>;
 
 const ISO_DATE = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/u;
@@ -43,7 +44,7 @@ const isMadeDate = (value: unknown): value is string =>
 function madeEntries(
 	record: Readonly<Record<string, unknown>>,
 	{ reportFailure }: StoragePorts,
-): Record<string, string> {
+): [string, string][] {
 	const entries = Object.entries(record);
 	const made = entries.filter((entry): entry is [string, string] =>
 		isMadeDate(entry[1]),
@@ -56,7 +57,7 @@ function madeEntries(
 				`${MADE_STORAGE_KEY} holds ${entries.length - made.length} invalid dates`,
 			),
 		);
-	return Object.fromEntries(made);
+	return made;
 }
 
 /** "Oct 24, 2026" for a stored date, or "" for one that is not a real date. */
@@ -76,9 +77,8 @@ export function madeDateFor(made: MadeRecipes, id: string): string {
  */
 export function readMadeRecipes(ports: StoragePorts): MadeRecipes {
 	try {
-		return madeEntries(
-			readStoredRecord(ports.storage, MADE_STORAGE_KEY),
-			ports,
+		return Object.fromEntries(
+			madeEntries(readStoredRecord(ports.storage, MADE_STORAGE_KEY), ports),
 		);
 	} catch (error) {
 		ports.reportFailure(
@@ -96,6 +96,7 @@ export function readMadeRecipes(ports: StoragePorts): MadeRecipes {
  * date that is not a real YYYY-MM-DD date. Returns false and reports a failed
  * save when the browser refuses to read the record (so other marks are never
  * overwritten) or to save it. A malformed record is reported and replaced.
+ * Any id is kept as its own entry, even one named like an Object property.
  */
 export function writeMadeRecipe(
 	id: string,
@@ -104,9 +105,11 @@ export function writeMadeRecipe(
 ): boolean {
 	if (date !== "" && !isMadeDate(date)) return false;
 	const { storage, reportFailure } = ports;
-	let made: Record<string, string>;
+	let made: Map<string, string>;
 	try {
-		made = madeEntries(readStoredRecord(storage, MADE_STORAGE_KEY), ports);
+		made = new Map(
+			madeEntries(readStoredRecord(storage, MADE_STORAGE_KEY), ports),
+		);
 	} catch (error) {
 		if (!(error instanceof StoredRecordError)) {
 			reportFailure(
@@ -118,15 +121,15 @@ export function writeMadeRecipe(
 		}
 		reportFailure(
 			"recipe-storage-read",
-			"Malformed made recipes were discarded while saving.",
+			"Made recipes were not a JSON object; saving this mark replaced them.",
 			error,
 		);
-		made = {};
+		made = new Map();
 	}
-	if (date) made[id] = date;
-	else delete made[id];
+	if (date) made.set(id, date);
+	else made.delete(id);
 	try {
-		storage.setItem(MADE_STORAGE_KEY, JSON.stringify(made));
+		storage.setItem(MADE_STORAGE_KEY, JSON.stringify(Object.fromEntries(made)));
 		return true;
 	} catch (error) {
 		reportFailure(

@@ -111,24 +111,24 @@ export function writeRecipePreferences(
 		}
 		reportFailure(
 			"recipe-storage-read",
-			"Malformed recipe settings were discarded while saving preferences.",
+			"Recipe settings were not a JSON object; saving preferences replaced them.",
 			error,
 		);
 		saved = {};
 	}
 	const prior = currentPreferences(saved);
 	const { familyChoice } = prior;
-	const sides = { ...fieldsOf(familyChoice) };
+	const sides = new Map(Object.entries(fieldsOf(familyChoice)));
 	const side = settings.familyChoice?.[recipe.id];
-	if (offersSide(recipe, side)) sides[recipe.id] = side;
-	else delete sides[recipe.id];
+	if (offersSide(recipe, side)) sides.set(recipe.id, side);
+	else sides.delete(recipe.id);
 	try {
 		storage.setItem(
 			STORAGE_KEY,
 			JSON.stringify({
 				...prior,
 				...validateSettings(settings),
-				familyChoice: sides,
+				familyChoice: Object.fromEntries(sides),
 			}),
 		);
 		return true;

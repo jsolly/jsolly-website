@@ -889,7 +889,7 @@ describe("stored preferences", () => {
 });
 
 describe("made-recipe log", () => {
-	it("records, labels and clears made dates, keeping every other recipe's mark", () => {
+	it("records and clears made dates, keeping every other recipe's mark", () => {
 		const store = memoryStore();
 		const { ports, reported } = storagePorts(store);
 		assert.deepEqual(readMadeRecipes(ports), {});
@@ -908,7 +908,9 @@ describe("made-recipe log", () => {
 			"greek-turkey-patties": "2026-10-24",
 		});
 		assert.deepEqual(reported, []);
+	});
 
+	it("dates a mark by the local calendar day and labels only real dates", () => {
 		assert.equal(madeDate(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
 		assert.equal(madeDate(new Date(2026, 11, 31, 0, 0)), "2026-12-31");
 		assert.equal(madeDateLabel("2026-10-24"), "Oct 24, 2026");
@@ -923,16 +925,39 @@ describe("made-recipe log", () => {
 		}
 	});
 
-	it("reports and drops stored marks that are not real dates, and reads only the record's own entries", () => {
-		const store = memoryStore({
-			[MADE_KEY]: JSON.stringify({
-				salmon: "2026-10-24",
-				patties: "2026-02-30",
-				frittata: 3,
-				soup: null,
-			}),
-		});
+	it("keeps a mark for a recipe id named like an Object property", () => {
+		const store = memoryStore();
 		const { ports, reported } = storagePorts(store);
+		for (const id of ["__proto__", "constructor", "toString"]) {
+			assert.equal(writeMadeRecipe(id, "2026-10-24", ports), true, id);
+		}
+		const expected = JSON.parse(
+			'{"__proto__":"2026-10-24","constructor":"2026-10-24","toString":"2026-10-24"}',
+		);
+		assert.deepEqual(storedJSON(store, MADE_KEY), expected);
+		const made = readMadeRecipes(ports);
+		for (const id of ["__proto__", "constructor", "toString"]) {
+			assert.equal(madeDateFor(made, id), "2026-10-24", id);
+		}
+		assert.equal(writeMadeRecipe("__proto__", "", ports), true);
+		assert.deepEqual(
+			storedJSON(store, MADE_KEY),
+			JSON.parse('{"constructor":"2026-10-24","toString":"2026-10-24"}'),
+		);
+		assert.deepEqual(reported, []);
+	});
+
+	it("reports and drops stored marks that are not real dates, and reads only the record's own entries", () => {
+		const { ports, reported } = storagePorts(
+			memoryStore({
+				[MADE_KEY]: JSON.stringify({
+					salmon: "2026-10-24",
+					patties: "2026-02-30",
+					frittata: 3,
+					soup: null,
+				}),
+			}),
+		);
 		const made = readMadeRecipes(ports);
 		assert.deepEqual(made, { salmon: "2026-10-24" });
 		assert.equal(madeDateFor(made, "salmon"), "2026-10-24");
@@ -940,17 +965,23 @@ describe("made-recipe log", () => {
 			assert.equal(madeDateFor(made, id), "", id);
 		}
 		assert.deepEqual(reported, ["recipe-storage-read"]);
+	});
 
+	it("drops stored marks that are not real dates when marking another recipe, reporting them", () => {
+		const store = memoryStore({
+			[MADE_KEY]: JSON.stringify({
+				salmon: "2026-10-24",
+				patties: "2026-02-30",
+				soup: null,
+			}),
+		});
+		const { ports, reported } = storagePorts(store);
 		assert.equal(writeMadeRecipe("frittata", "2026-10-25", ports), true);
 		assert.deepEqual(storedJSON(store, MADE_KEY), {
 			salmon: "2026-10-24",
 			frittata: "2026-10-25",
 		});
-		assert.deepEqual(readMadeRecipes(ports), {
-			salmon: "2026-10-24",
-			frittata: "2026-10-25",
-		});
-		assert.deepEqual(reported, ["recipe-storage-read", "recipe-storage-read"]);
+		assert.deepEqual(reported, ["recipe-storage-read"]);
 	});
 
 	it("reads a made record that is not a JSON object as no marks, reporting it", () => {
@@ -964,13 +995,17 @@ describe("made-recipe log", () => {
 	});
 
 	it("replaces a malformed made record on the next mark, reporting the record it discards", () => {
-		const malformed = memoryStore({ [MADE_KEY]: "{not json" });
-		const { ports, reported } = storagePorts(malformed);
-		assert.equal(writeMadeRecipe("salmon", "2026-10-24", ports), true);
-		assert.deepEqual(storedJSON(malformed, MADE_KEY), {
-			salmon: "2026-10-24",
-		});
-		assert.deepEqual(reported, ["recipe-storage-read"]);
+		for (const shape of ["{not json", "[]", '"made"', "null"]) {
+			const malformed = memoryStore({ [MADE_KEY]: shape });
+			const { ports, reported } = storagePorts(malformed);
+			assert.equal(writeMadeRecipe("salmon", "2026-10-24", ports), true, shape);
+			assert.deepEqual(
+				storedJSON(malformed, MADE_KEY),
+				{ salmon: "2026-10-24" },
+				shape,
+			);
+			assert.deepEqual(reported, ["recipe-storage-read"], shape);
+		}
 	});
 
 	it("shows no marks and saves none where the browser blocks storage, reporting both", () => {
@@ -993,6 +1028,24 @@ describe("made-recipe log", () => {
 		});
 		assert.equal(writeMadeRecipe("salmon", "2026-10-24", ports), false);
 		assert.deepEqual(storedJSON(kept, MADE_KEY), { patties: "2026-10-20" });
+		assert.deepEqual(reported, ["recipe-storage-write"]);
+	});
+
+	it("keeps the stored record and reports when the browser refuses to save a mark", () => {
+		const saved = JSON.stringify({ patties: "2026-10-20" });
+		const kept = memoryStore({ [MADE_KEY]: saved });
+		const { ports, reported } = storagePorts({
+			getItem: (key) => kept.getItem(key),
+			setItem: () => {
+				throw new DOMException(
+					"The quota has been exceeded.",
+					"QuotaExceededError",
+				);
+			},
+			removeItem: (key) => kept.removeItem(key),
+		});
+		assert.equal(writeMadeRecipe("salmon", "2026-10-24", ports), false);
+		assert.equal(kept.getItem(MADE_KEY), saved);
 		assert.deepEqual(reported, ["recipe-storage-write"]);
 	});
 
@@ -1326,6 +1379,7 @@ describe("recipe packs and collection print loader", () => {
 					),
 				),
 			);
+			assert.equal("recipes" in restored.calculation, false);
 			for (const settings of [
 				{ servings: 2, units: "grams" },
 				{ servings: 8, units: "metric" },
