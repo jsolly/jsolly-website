@@ -9,10 +9,6 @@ import type {
 	BrowserContextOptions,
 } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import {
-	rootVercelRoutes,
-	routePath,
-} from "../../build/blogthedata-redirects.mjs";
 import middleware from "../../middleware.ts";
 import { runSmoke } from "../../monitoring/production-smoke.mjs";
 import {
@@ -21,6 +17,7 @@ import {
 } from "../../monitoring/production-smoke-scenario.mjs";
 import { launchTestBrowser } from "../browser.mjs";
 import { withQuarantinedCwd } from "../support/quarantine.ts";
+import { rootVercelRoutes, routePath } from "../support/vercel-routes.ts";
 import { serveStatic, stubOffOrigin } from "./pages.mjs";
 
 // Runs the production smoke scenario through monitoring/production-smoke.mjs

@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { globby } from "globby";
 import { JSDOM } from "jsdom";
 import { beforeAll, it } from "vitest";
-import { fieldLines, fieldValues } from "../../build/site-files.mjs";
+import { fieldLines, fieldValues } from "../../build/site-files.ts";
 import recipeData from "../../src/components/recipes/recipes.json" with {
 	type: "json",
 };

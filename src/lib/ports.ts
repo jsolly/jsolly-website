@@ -10,3 +10,14 @@
 export type Env<Name extends string> = {
 	readonly [Variable in Name]?: string | undefined;
 };
+
+/** Wall-clock time in epoch milliseconds, as `Date.now()` reports it. */
+export interface Clock {
+	now(): number;
+}
+
+/** Where a command-line entry writes its lines: `info` to standard output, `error` to standard error. `console` satisfies it. */
+export interface Logger {
+	info(line: string): void;
+	error(line: string): void;
+}

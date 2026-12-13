@@ -3,16 +3,15 @@ import fs from "node:fs/promises";
 import type { Server, ServerResponse } from "node:http";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Browser, BrowserContext } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import {
-	compileRoutes,
 	JSOLLY_ORIGIN,
-	LEGACY_DIR,
-	readLegacyJson,
-	routePath,
-} from "../../build/blogthedata-redirects.mjs";
+	LEGACY_PROJECT,
+} from "../../build/blogthedata-redirects.ts";
 import { launchTestBrowser } from "../browser.mjs";
+import { legacyVercelRoutes, routePath } from "../support/vercel-routes.ts";
 
 // Two origins stand in for the cutover. Origin A first plays the old
 // blogthedata.com: a cache-first recipe worker, like the retired ones (same
@@ -22,7 +21,9 @@ import { launchTestBrowser } from "../browser.mjs";
 // compiles to, pointed at origin B instead of www.jsolly.com. The browser's
 // update check must install the kill-switch, which empties the caches,
 // unregisters and reloads the tab onto origin B's mapped page.
-const PUBLIC_DIR = join(LEGACY_DIR, "public");
+const PUBLIC_DIR = fileURLToPath(
+	new URL(`../../${LEGACY_PROJECT}/public/`, import.meta.url),
+);
 const RECIPE_POST = "/post/15-minute-dump-and-go-instant-pot-recipes/";
 const LANDING_TIMEOUT_MS = 15_000;
 const CONTENT_TYPES: Record<string, string> = {
@@ -50,7 +51,7 @@ const OLD_WORKERS: Record<string, OldWorkerSpec> = {
 	},
 };
 
-const routes = compileRoutes(readLegacyJson("vercel.json"));
+const routes = legacyVercelRoutes();
 
 interface CutoverHarness {
 	origins: { blogthedata: string; jsolly: string };

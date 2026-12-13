@@ -1,0 +1,156 @@
+// Runs a cutover plan through one request seam: every legacy probe on every
+// target (and, for a target with an http origin, the 308 upgrade before it),
+// then every destination probe, a few at a time, retrying a transient failure
+// once.
+import {
+	type Expectation,
+	GROUP,
+	type Group,
+	locationProblem,
+	type Plan,
+	statusProblem,
+} from "./plan.ts";
+import {
+	type CutoverRequest,
+	type CutoverResponse,
+	RequestFailure,
+} from "./transport.ts";
+
+const CONCURRENCY = 8;
+
+/** One deployment to probe: its https origin and, when it also answers http, that origin. */
+export interface Target {
+	readonly origin: string;
+	readonly upgradeOrigin: string | null;
+}
+
+/** One check's outcome: its problem, or null when the answer was right. */
+export interface CheckResult {
+	readonly group: Group;
+	readonly url: string;
+	readonly problem: string | null;
+}
+
+export interface VerifyOptions {
+	readonly plan: Plan;
+	readonly targets: readonly Target[];
+	readonly destinationOrigin: string;
+	readonly request: CutoverRequest;
+	/** The time expiry checks measure from, in epoch milliseconds. */
+	readonly now: number;
+	/** Where a retried request is noted. */
+	readonly warn: (line: string) => void;
+}
+
+type Answer = CutoverResponse | { readonly failure: string };
+
+const encodePath = (path: string): string =>
+	path.split("/").map(encodeURIComponent).join("/");
+
+// `path` (with any query) asked of `origin`, each path segment encoded.
+function probeUrl(origin: string, path: string): string {
+	const queryAt = path.indexOf("?");
+	return queryAt === -1
+		? `${origin}${encodePath(path)}`
+		: `${origin}${encodePath(path.slice(0, queryAt))}${path.slice(queryAt)}`;
+}
+
+async function pool<Result>(
+	tasks: readonly (() => Promise<Result>)[],
+	size: number,
+): Promise<Result[]> {
+	const results: Result[] = [];
+	// One iterator shared by every worker: each takes the next task once its
+	// last one settles.
+	const queue = tasks.entries();
+	async function worker(): Promise<void> {
+		for (const [index, task] of queue) {
+			// biome-ignore lint/performance/noAwaitInLoops: a worker runs its tasks one at a time.
+			results[index] = await task();
+		}
+	}
+	await Promise.all(Array.from({ length: size }, worker));
+	return results;
+}
+
+function check(
+	answer: Answer,
+	expectation: Expectation,
+	now: number,
+): string | null {
+	return "failure" in answer ? answer.failure : expectation.check(answer, now);
+}
+
+export function verifyCutover({
+	plan,
+	targets,
+	destinationOrigin,
+	request,
+	now,
+	warn,
+}: VerifyOptions): Promise<CheckResult[]> {
+	async function ask(url: string, readBody: boolean): Promise<Answer> {
+		for (let attempt = 1; ; attempt += 1) {
+			try {
+				// biome-ignore lint/performance/noAwaitInLoops: a retry waits for the attempt it repeats.
+				return await request(url, { readBody });
+			} catch (error) {
+				if (!(error instanceof Error)) throw error;
+				const transient = error instanceof RequestFailure && error.transient;
+				if (!transient || attempt === 2) {
+					return { failure: `request failed: ${error.message}` };
+				}
+				warn(`⚠ retrying ${url} after: ${error.message}`);
+			}
+		}
+	}
+
+	const probe =
+		(group: Group, url: string, expectation: Expectation) =>
+		async (): Promise<CheckResult> => ({
+			group,
+			url,
+			problem: check(await ask(url, expectation.readBody), expectation, now),
+		});
+
+	const upgrade =
+		(httpUrl: string, httpsUrl: string, expectation: Expectation) =>
+		async (): Promise<CheckResult> => {
+			const answer = await ask(httpUrl, false);
+			if ("failure" in answer) {
+				return { group: GROUP.upgrade, url: httpUrl, problem: answer.failure };
+			}
+			const problem =
+				statusProblem(answer, 308) ??
+				locationProblem(answer.location, httpsUrl);
+			if (problem !== null || answer.location === null) {
+				return { group: GROUP.upgrade, url: httpUrl, problem };
+			}
+			const then = check(
+				await ask(answer.location, expectation.readBody),
+				expectation,
+				now,
+			);
+			return {
+				group: GROUP.upgrade,
+				url: httpUrl,
+				problem: then === null ? null : `after the 308, ${then}`,
+			};
+		};
+
+	const tasks = targets.flatMap(({ origin, upgradeOrigin }) =>
+		plan.legacy.flatMap(({ group, path, expectation }) => {
+			const url = probeUrl(origin, path);
+			return upgradeOrigin === null
+				? [probe(group, url, expectation)]
+				: [
+						probe(group, url, expectation),
+						upgrade(probeUrl(upgradeOrigin, path), url, expectation),
+					];
+		}),
+	);
+	for (const { group, path, expectation } of plan.destinations) {
+		tasks.push(probe(group, `${destinationOrigin}${path}`, expectation));
+	}
+	return pool(tasks, CONCURRENCY);
+}

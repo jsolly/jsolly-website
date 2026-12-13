@@ -10,7 +10,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,54 +20,59 @@ import { sourceToRegex } from "@vercel/routing-utils";
 import { globby } from "globby";
 import { describe, it } from "vitest";
 import {
-	compileRoutes,
-	isPageRow,
-	JSOLLY_ORIGIN,
-	LEGACY_DIR,
-	lowercaseNegatives,
-	probePaths,
-	readLegacyJson,
-	redirectForms,
-	routePath,
-	SERVICE_WORKER_HEADERS,
+	parseUrlMap,
+	parseUrlUnion,
+	main as redirects,
+	type UrlRow,
 	vercelConfig,
-	vercelJsonDrift,
-} from "../../build/blogthedata-redirects.mjs";
+} from "../../build/blogthedata-redirects.ts";
 import {
-	DAY_MS,
 	fieldLines,
 	fieldValues,
-	headCommitDate,
-	securityTxtExpires,
 	securityTxtProblems,
-} from "../../build/site-files.mjs";
+} from "../../build/site-files.ts";
 import {
+	type CutoverRequest,
+	type CutoverResponse,
 	fetchTransport,
-	fullPlan,
-	GROUP,
-	modeRun,
-	parseCli,
-	samplePlan,
-	sampleRows,
-	servedIndexForms,
-	verifyCutover,
-} from "../../monitoring/verify-blogthedata-cutover.mjs";
-import { FEEDS } from "../../src/lib/blog/constants.ts";
+	RequestFailure,
+} from "../../monitoring/cutover/transport.ts";
+import { main as verifyCutover } from "../../monitoring/verify-blogthedata-cutover.ts";
+import type { Logger } from "../../src/lib/ports.ts";
+import { git } from "../support/git.ts";
+import { legacyVercelRoutes, routePath } from "../support/vercel-routes.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const LEGACY_PUBLIC_DIR = join(LEGACY_DIR, "public");
-const LEGACY_PUBLIC_TRACKED = "legacy/blogthedata/public";
-const JSOLLY_SECURITY_TXT = join(ROOT, "public", ".well-known", "security.txt");
-const LEGACY_SECURITY_TXT = join(
-	LEGACY_PUBLIC_DIR,
-	".well-known",
-	"security.txt",
-);
+const LEGACY = "legacy/blogthedata";
+const LEGACY_PUBLIC = `${LEGACY}/public`;
+const URL_MAP = `${LEGACY}/url-map.json`;
+const VERCEL_JSON = `${LEGACY}/vercel.json`;
+const JSOLLY = "https://www.jsolly.com";
+const JSOLLY_SECURITY_TXT = "public/.well-known/security.txt";
+const LEGACY_SECURITY_TXT = `${LEGACY_PUBLIC}/.well-known/security.txt`;
+const RSS_PATH = "/blog/rss.xml";
+const ATOM_PATH = "/blog/atom.xml";
+const FEED_TYPES = new Map([
+	[RSS_PATH, "application/rss+xml"],
+	[ATOM_PATH, "application/atom+xml"],
+]);
+// meta.header_policy: every path gets these, and kill-switch workers also
+// get no-cache JavaScript headers.
+const SECURITY_HEADERS = {
+	"X-Content-Type-Options": "nosniff",
+	"X-Frame-Options": "DENY",
+	"Referrer-Policy": "strict-origin-when-cross-origin",
+	"Content-Security-Policy":
+		"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+};
+const WORKER_TYPE = "application/javascript; charset=utf-8";
+const WORKER_CACHE = "no-cache";
+const DAY_MS = 86_400_000;
 
 const VERCEL_REDIRECT_LIMIT = 2048;
 const SERVICE_WORKERS = [
-	"recipe-service-worker.js",
-	"post/15-minute-dump-and-go-instant-pot-recipes/service-worker.js",
+	"/recipe-service-worker.js",
+	"/post/15-minute-dump-and-go-instant-pot-recipes/service-worker.js",
 ];
 const NEAR_MISSES = [
 	"/post/conventional-commitsindex.html",
@@ -81,61 +86,63 @@ const ASTRO_ROW = "HSH-001";
 const ASTRO_DROPPED = 55;
 const OTHER_DROPPED = ["/release.json", "/search-index.json"];
 
-interface LegacyUrlRow {
-	id: string;
-	class: string;
-	action: string;
-	match?: string;
-	source: string;
-	destination: string | null;
-	has?: unknown[];
+const repoText = (path: string): string =>
+	readFileSync(join(ROOT, path), "utf8");
+const repoBytes = (path: string): Uint8Array => readFileSync(join(ROOT, path));
+const lexSorted = (values: readonly string[]): string[] =>
+	values.toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+
+const map = parseUrlMap(repoText(URL_MAP));
+const union = parseUrlUnion(repoText(`${LEGACY}/url-union.json`));
+const routes = legacyVercelRoutes();
+const rowsById = new Map(map.rows.map((row) => [row.id, row]));
+const redirectRows = map.rows.flatMap((row) =>
+	row.action === "redirect-301" ? [row] : [],
+);
+
+// meta.slash_policy: an exact redirect row whose source ends in "/" answers
+// its slash, slashless, /index.html and /index.html/ forms.
+function redirectForms(source: string): string[] {
+	if (!source.endsWith("/") || source === "/") return [source];
+	const base = source.slice(0, -1);
+	return [source, base, `${base}/index.html`, `${base}/index.html/`];
 }
 
-interface LegacyUrlMap {
-	rows: LegacyUrlRow[];
-}
-
-interface LegacyUnionElement {
-	kind: string;
-	row_id: string;
-	probe: string;
-	path: string;
-	served_today?: boolean;
-}
-
-interface LegacyUnion {
-	elements: LegacyUnionElement[];
-}
-
-interface LegacyVercelConfig {
-	redirects: { source: string; destination: string; statusCode: number }[];
-	headers: unknown[];
-	trailingSlash?: boolean;
-	outputDirectory?: string;
-	framework?: string | null;
-	ignoreCommand: string;
-}
-
-function readLegacyTyped() {
-	const map: LegacyUrlMap = readLegacyJson("url-map.json");
-	const union: LegacyUnion = readLegacyJson("url-union.json");
-	const config: LegacyVercelConfig = readLegacyJson("vercel.json");
-	return { map, union, config };
+// meta.case_policy: matching is case-sensitive, so the lowercase form of a
+// mixed-case redirect source that no row owns stays 404.
+function lowercaseNegatives(): string[] {
+	const sources = new Set(map.rows.map((row) => row.source));
+	return redirectRows
+		.map((row) => row.source.toLowerCase())
+		.filter((source) => !sources.has(source));
 }
 
 function trackedLegacyPublicFiles(): string[] {
-	const listed = spawnSync(
-		"git",
-		["ls-files", "-z", "--", LEGACY_PUBLIC_TRACKED],
-		{ cwd: ROOT, encoding: "utf8" },
-	);
-	if (listed.status !== 0) {
-		throw new Error(`git ls-files failed: ${listed.stderr}`);
-	}
-	return listed.stdout
+	return git(["ls-files", "-z", "--", LEGACY_PUBLIC], { cwd: ROOT })
 		.split("\0")
 		.filter((path) => path !== "")
-		.map((path) => path.slice(LEGACY_PUBLIC_TRACKED.length));
+		.map((path) => path.slice(LEGACY_PUBLIC.length));
+}
+
+function recordingLog(): {
+	readonly out: string[];
+	readonly err: string[];
+	readonly log: Logger;
+} {
+	const out: string[] = [];
+	const err: string[] = [];
+	return {
+		out,
+		err,
+		log: {
+			info: (line) => {
+				out.push(line);
+			},
+			error: (line) => {
+				err.push(line);
+			},
+		},
+	};
 }
 
 function makeSecurityTxt({
@@ -163,83 +170,103 @@ function makeSecurityTxt({
 }
 
 describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", () => {
-	const { map, union, config } = readLegacyTyped();
-	const routes = compileRoutes(config);
-	const rowsById = new Map(map.rows.map((row) => [row.id, row]));
-	const rowsByAction = (action: string) =>
-		map.rows.filter((row) => row.action === action);
+	const config = vercelConfig(map);
 	const patternRegex = new Map(
-		map.rows
-			.filter((row) => row.match === "pattern")
-			.map((row) => [
-				row.id,
-				// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- Unit fixture compiles reviewed static redirect patterns, not user input.
-				new RegExp(sourceToRegex(row.source).src, "u"),
-			]),
+		map.rows.flatMap((row) =>
+			row.match === "pattern"
+				? [
+						[
+							row.id,
+							// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- Unit fixture compiles reviewed static redirect patterns, not user input.
+							new RegExp(sourceToRegex(row.source).src, "u"),
+						] as const,
+					]
+				: [],
+		),
 	);
 
-	function rowMatches(row: LegacyUrlRow, path: string): boolean {
+	// Whether `path` is one this row answers: a pattern row's pattern, a
+	// redirect row's forms, or an exact row's source and, for a page, its
+	// slashless form.
+	function rowMatches(row: UrlRow, path: string): boolean {
 		if (row.match === "pattern") {
 			return patternRegex.get(row.id)?.test(path) ?? false;
 		}
-		return probePaths(row).includes(path);
+		if (row.action === "redirect-301") {
+			return redirectForms(row.source).includes(path);
+		}
+		return path === row.source || `${path}/` === row.source;
 	}
 
-	function unredirected(paths: string[]): string[] {
+	function redirected(paths: readonly string[]): string[] {
 		return paths.filter((path) => routePath(routes, path).redirectHits > 0);
 	}
 
-	function editedMap(
-		edit: (row: LegacyUrlRow, rows: LegacyUrlRow[]) => void,
-	): LegacyUrlMap {
-		const edited = structuredClone(map);
-		const row = edited.rows.find(
-			(candidate) =>
-				candidate.action === "redirect-301" && isPageRow(candidate),
+	// The committed map with its first page redirect row edited, as url-map.json text.
+	function editedMapText(
+		edit: (row: Readonly<Record<string, unknown>>) => Record<string, unknown>,
+		extraRows: (row: Readonly<Record<string, unknown>>) => unknown[] = () => [],
+	): string {
+		const target = redirectRows.find(
+			(row) => row.source.endsWith("/") && row.source !== "/",
 		);
-		if (!row) {
-			throw new Error("Expected at least one page redirect row");
+		if (target === undefined) {
+			throw new Error("url-map.json has no page redirect row");
 		}
-		edit(row, edited.rows);
-		return edited;
+		return JSON.stringify({
+			...map,
+			rows: [
+				...map.rows.map((row) => (row === target ? edit(row) : row)),
+				...extraRows(target),
+			],
+		});
 	}
 
-	function headerMap(rawHeaders: object): Record<string, string | undefined> {
-		const mapped: Record<string, string | undefined> = {};
-		for (const [key, value] of Object.entries(rawHeaders)) {
-			if (typeof value === "string") {
-				mapped[key] = value;
-			}
-		}
-		return mapped;
+	function memoryIo(files: ReadonlyMap<string, string>) {
+		const written = new Map<string, string>();
+		const { out, err, log } = recordingLog();
+		return {
+			written,
+			out,
+			err,
+			io: {
+				readText: (file: string) => {
+					const text = written.get(file) ?? files.get(file);
+					if (text === undefined) throw new Error(`no file ${file}`);
+					return text;
+				},
+				writeText: (file: string, text: string) => {
+					written.set(file, text);
+				},
+				log,
+			},
+		};
 	}
 
 	it("compiles within Vercel's redirect limit and routes every form of every old URL to one 301 on jsolly.com", () => {
-		const redirects = rowsByAction("redirect-301");
-		assert.ok(redirects.length > 0);
+		assert.ok(redirectRows.length > 0);
 		assert.ok(config.redirects.length <= VERCEL_REDIRECT_LIMIT);
-		assert.equal(config.redirects.length, redirects.length);
+		assert.equal(config.redirects.length, redirectRows.length);
 		assert.equal(
 			routes.length,
 			config.redirects.length + config.headers.length,
 		);
-		assert.equal(config.trailingSlash, undefined);
+		assert.equal("trailingSlash" in config, false);
 		assert.equal(config.outputDirectory, "public");
 		assert.equal(config.framework, null);
 		for (const redirect of config.redirects) {
-			assert.deepEqual(
-				Object.keys(redirect).toSorted((left, right) =>
-					left < right ? -1 : left > right ? 1 : 0,
-				),
-				["destination", "source", "statusCode"],
-			);
+			assert.deepEqual(lexSorted(Object.keys(redirect)), [
+				"destination",
+				"source",
+				"statusCode",
+			]);
 			assert.equal(redirect.statusCode, 301);
 		}
 
 		const failures: string[] = [];
 		let forms = 0;
-		for (const row of redirects) {
-			for (const path of redirectForms(row)) {
+		for (const row of redirectRows) {
+			for (const path of redirectForms(row.source)) {
 				forms += 1;
 				const { redirect, redirectHits } = routePath(routes, path);
 				if (
@@ -254,6 +281,7 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 			}
 		}
 		for (const element of union.elements) {
+			if (element.kind === "host-rule") continue;
 			const row = rowsById.get(element.row_id);
 			if (row?.action !== "redirect-301") continue;
 			const { redirect } = routePath(routes, element.probe);
@@ -262,94 +290,69 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 			}
 		}
 		assert.deepEqual(failures, []);
-		assert.ok(forms > redirects.length);
-		assert.equal(map.rows.filter((row) => Object.hasOwn(row, "has")).length, 0);
+		assert.ok(forms > redirectRows.length);
 		assert.ok(
-			redirects.every((row) =>
-				row.destination?.startsWith(`${JSOLLY_ORIGIN}/`),
-			),
+			redirectRows.every((row) => row.destination.startsWith(`${JSOLLY}/`)),
 		);
 	});
 
 	it("serves exactly the tracked public files with hardening and worker no-cache headers, and returns 404 for retired, near-miss, and lowercased slugs", () => {
-		const served = rowsByAction("serve-200");
-		assert.deepEqual(unredirected(served.map((row) => row.source)), []);
+		const served = map.rows.filter((row) => row.action === "serve-200");
+		assert.deepEqual(redirected(served.map((row) => row.source)), []);
 		for (const row of served) {
-			assert.equal(row.destination, `legacy/blogthedata/public${row.source}`);
-			assert.ok(existsSync(join(ROOT, row.destination)), row.destination);
+			assert.equal(row.destination, `${LEGACY_PUBLIC}${row.source}`);
+			assert.ok(existsSync(join(ROOT, LEGACY_PUBLIC, row.source)), row.source);
 		}
-		const lexSort = (values: string[]) =>
-			values.toSorted((left, right) =>
-				left < right ? -1 : left > right ? 1 : 0,
-			);
 		assert.deepEqual(
-			lexSort(trackedLegacyPublicFiles()),
-			lexSort(served.map((row) => row.source)),
+			lexSorted(trackedLegacyPublicFiles()),
+			lexSorted(served.map((row) => row.source)),
 		);
 
-		const expectedSwHeaders = Object.fromEntries(
-			SERVICE_WORKER_HEADERS.map(
-				({ key, value }: { key: string; value: string }) => [key, value],
-			),
-		);
 		const workers = map.rows.filter((row) => row.class === "service-worker");
 		assert.deepEqual(
-			lexSort(workers.map((row) => row.source.slice(1))),
-			lexSort(SERVICE_WORKERS),
+			lexSorted(workers.map((row) => row.source)),
+			lexSorted(SERVICE_WORKERS),
 		);
 		for (const row of workers) {
-			const headers = headerMap(routePath(routes, row.source).headers);
-			assert.equal(headers["Content-Type"], expectedSwHeaders["Content-Type"]);
-			assert.equal(
-				headers["Cache-Control"],
-				expectedSwHeaders["Cache-Control"],
-			);
+			const { headers } = routePath(routes, row.source);
+			assert.equal(headers["Content-Type"], WORKER_TYPE, row.source);
+			assert.equal(headers["Cache-Control"], WORKER_CACHE, row.source);
 		}
 		for (const row of served) {
-			const headers = headerMap(routePath(routes, row.source).headers);
-			assert.equal(headers["X-Content-Type-Options"], "nosniff", row.source);
-			assert.equal(headers["X-Frame-Options"], "DENY", row.source);
-			assert.equal(
-				headers["Referrer-Policy"],
-				"strict-origin-when-cross-origin",
-				row.source,
-			);
-			assert.equal(
-				headers["Content-Security-Policy"],
-				"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
-				row.source,
-			);
+			const { headers } = routePath(routes, row.source);
+			for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+				assert.equal(headers[name], value, `${row.source} ${name}`);
+			}
 		}
 
-		const stays404Paths = rowsByAction("stays-404").flatMap((row) =>
-			probePaths(row),
+		const stays404 = map.rows.flatMap((row) => {
+			if (row.action !== "stays-404") return [];
+			if (row.match === "pattern") return row.samples;
+			return row.source.endsWith("/") && row.source !== "/"
+				? [row.source, row.source.slice(0, -1)]
+				: [row.source];
+		});
+		assert.deepEqual(redirected([...stays404, ...NEAR_MISSES]), []);
+
+		const knownUnredirected = union.elements.flatMap((element) =>
+			element.kind !== "host-rule" &&
+			rowsById.get(element.row_id)?.action !== "redirect-301"
+				? [element.probe]
+				: [],
 		);
-		assert.deepEqual(unredirected([...stays404Paths, ...NEAR_MISSES]), []);
-
-		const knownUnredirected = union.elements
-			.filter(
-				(element) =>
-					element.kind !== "host-rule" &&
-					rowsById.get(element.row_id)?.action !== "redirect-301",
-			)
-			.map((element) => element.probe);
 		assert.ok(knownUnredirected.length > 0);
-		assert.deepEqual(unredirected(knownUnredirected), []);
+		assert.deepEqual(redirected(knownUnredirected), []);
 
-		const lowercase = lowercaseNegatives(map.rows);
+		const lowercase = lowercaseNegatives();
 		assert.ok(lowercase.length > 0);
-		assert.deepEqual(unredirected(lowercase), []);
+		assert.deepEqual(redirected(lowercase), []);
 	});
 
-	it("maps every known old URL to exactly one row, pins the dropped ledger, verifies committed vercel.json, and rejects broken edits", () => {
+	it("maps every known old URL to exactly one row and pins the dropped ledger", () => {
 		const hostRules = union.elements.filter(
 			(element) => element.kind === "host-rule",
 		);
 		assert.equal(hostRules.length, 1);
-		assert.equal(
-			config.redirects.filter((redirect) => "has" in redirect).length,
-			0,
-		);
 
 		const problems: string[] = [];
 		const matchedRows = new Set<string>();
@@ -369,114 +372,199 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 			[],
 		);
 
-		const dropped = union.elements.filter(
-			(element) =>
-				element.served_today &&
-				rowsById.get(element.row_id)?.action === "stays-404",
+		const dropped = union.elements.flatMap((element) =>
+			element.kind !== "host-rule" &&
+			element.served_today &&
+			rowsById.get(element.row_id)?.action === "stays-404"
+				? [element]
+				: [],
 		);
 		const astro = dropped.filter((element) => element.row_id === ASTRO_ROW);
 		assert.equal(astro.length, ASTRO_DROPPED);
 		assert.ok(astro.every((element) => element.path.startsWith("/_astro/")));
 		assert.deepEqual(
-			dropped
-				.filter((element) => element.row_id !== ASTRO_ROW)
-				.map((element) => element.path)
-				.toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+			lexSorted(
+				dropped
+					.filter((element) => element.row_id !== ASTRO_ROW)
+					.map((element) => element.path),
+			),
 			OTHER_DROPPED,
 		);
+	});
 
-		const check = spawnSync(
-			process.execPath,
-			["build/blogthedata-redirects.mjs", "--check"],
-			{ cwd: ROOT, encoding: "utf8" },
+	it("keeps the committed vercel.json byte for byte what redirects:write generates, and redirects:check names any drift", () => {
+		const committed = new Map([
+			[URL_MAP, repoText(URL_MAP)],
+			[VERCEL_JSON, repoText(VERCEL_JSON)],
+		]);
+
+		const check = memoryIo(committed);
+		assert.equal(redirects(["--check"], check.io), 0);
+		assert.deepEqual(check.err, []);
+		assert.deepEqual(check.out, [`✓ ${VERCEL_JSON} matches ${URL_MAP}.`]);
+
+		const write = memoryIo(new Map([...committed, [VERCEL_JSON, "stale"]]));
+		assert.equal(redirects(["--write"], write.io), 0);
+		assert.equal(write.written.get(VERCEL_JSON), repoText(VERCEL_JSON));
+		assert.deepEqual(write.out, [
+			`✓ wrote ${VERCEL_JSON} (${redirectRows.length} redirects).`,
+		]);
+		assert.equal(redirects(["--check"], write.io), 0);
+
+		const moved = memoryIo(
+			new Map([
+				...committed,
+				[
+					URL_MAP,
+					editedMapText((row) => ({
+						...row,
+						destination: `${JSOLLY}/blog/elsewhere/`,
+					})),
+				],
+			]),
 		);
-		assert.equal(check.status, 0, check.stderr);
-		assert.deepEqual(vercelConfig(map), config);
+		assert.equal(redirects(["--check"], moved.io), 1);
+		assert.deepEqual(moved.err, [
+			`✗ ${VERCEL_JSON} differs from what url-map.json generates in: redirects. Run \`npm run redirects:write\` and commit the result.`,
+		]);
 
-		const driftDir = mkdtempSync(join(tmpdir(), "blogthedata-redirects-"));
-		try {
-			cpSync(join(LEGACY_DIR, "vercel.json"), join(driftDir, "vercel.json"));
-			const edited = editedMap((row) => {
-				row.destination = `${JSOLLY_ORIGIN}/blog/elsewhere/`;
-			});
-			writeFileSync(join(driftDir, "url-map.json"), JSON.stringify(edited));
-			assert.match(
-				vercelJsonDrift(driftDir) ?? "",
-				/differs .* in: redirects$/u,
-			);
-		} finally {
-			rmSync(driftDir, { recursive: true, force: true });
+		const reformatted = memoryIo(
+			new Map([
+				...committed,
+				[
+					VERCEL_JSON,
+					`${JSON.stringify(JSON.parse(repoText(VERCEL_JSON)), null, 2)}\n`,
+				],
+			]),
+		);
+		assert.equal(redirects(["--check"], reformatted.io), 1);
+		assert.match(
+			reformatted.err.join("\n"),
+			/differs from what url-map\.json generates only in formatting/u,
+		);
+
+		for (const argv of [[], ["--fix"], ["--check", "--write"]]) {
+			const usage = memoryIo(committed);
+			assert.equal(redirects(argv, usage.io), 2, argv.join(" "));
+			assert.deepEqual(usage.err, [
+				"usage: node build/blogthedata-redirects.ts --write|--check",
+			]);
+			assert.equal(usage.written.size, 0);
 		}
+	});
 
+	it("refuses a url-map.json that breaks its contract, naming each broken row", () => {
 		const brokenEdits: {
 			name: string;
-			edit: (row: LegacyUrlRow, rows: LegacyUrlRow[]) => void;
+			text: string;
 			error: RegExp;
 		}[] = [
 			{
+				name: "not JSON",
+				text: "{",
+				error: /legacy\/blogthedata\/url-map\.json is not JSON/u,
+			},
+			{
 				name: "unknown action",
-				edit: (row) => {
-					row.action = "redirect-308";
-				},
-				error: /unknown action redirect-308/u,
+				text: editedMapText((row) => ({ ...row, action: "redirect-308" })),
+				error: /unknown action "redirect-308"\n {2}→ at rows\[\d+\]\.action/u,
 			},
 			{
 				name: "duplicate source",
-				edit: (row, rows) => {
-					rows.push({ ...row, id: "PST-999" });
-				},
-				error: /has two rows for/u,
+				text: editedMapText(
+					(row) => row,
+					(row) => [{ ...row, id: "PST-999" }],
+				),
+				error: /two rows answer \/[^\n]+\n {2}→ at rows\[\d+\]\.source/u,
+			},
+			{
+				name: "duplicate id",
+				text: editedMapText(
+					(row) => row,
+					(row) => [{ ...row, source: "/post/a-new-old-path/" }],
+				),
+				error: /two rows are [A-Z]{3}-\d{3}/u,
 			},
 			{
 				name: "`:slug` in an exact source",
-				edit: (row) => {
-					row.source = "/post/:slug/";
-				},
-				error: /is exact but its source \/post\/:slug\/ has pattern syntax/u,
+				text: editedMapText((row) => ({ ...row, source: "/post/:slug/" })),
+				error: /exact source \/post\/:slug\/ has pattern syntax/u,
 			},
 			{
 				name: "off-origin destination",
-				edit: (row) => {
-					row.destination = "https://www.jsolly.com.evil.example/x";
-				},
-				error: /outside https:\/\/www\.jsolly\.com/u,
+				text: editedMapText((row) => ({
+					...row,
+					destination: "https://www.jsolly.com.evil.example/x",
+				})),
+				error:
+					/redirects to https:\/\/www\.jsolly\.com\.evil\.example\/x, outside https:\/\/www\.jsolly\.com/u,
 			},
 			{
 				name: "`$1` destination",
-				edit: (row) => {
-					row.destination = `${JSOLLY_ORIGIN}/blog/$1/`;
-				},
+				text: editedMapText((row) => ({
+					...row,
+					destination: `${JSOLLY}/blog/$1/`,
+				})),
 				error: /has a parameter Vercel would interpolate/u,
 			},
 			{
 				name: "`has` host condition",
-				edit: (row) => {
-					row.has = [{ type: "host", value: "blogthedata.com" }];
-				},
-				error: /carries a host condition/u,
+				text: editedMapText((row) => ({
+					...row,
+					has: [{ type: "host", value: "blogthedata.com" }],
+				})),
+				error:
+					/carries a host condition; every row is host-agnostic\n {2}→ at rows\[\d+\]\.has/u,
 			},
 			{
 				name: "pattern row without samples",
-				edit: (row) => {
-					row.action = "stays-404";
-					row.match = "pattern";
-					row.source = "/post/:slug/";
-					row.destination = null;
-				},
-				error: /pattern row PST-\d+ has no samples/u,
+				text: editedMapText((row) => ({
+					...row,
+					action: "stays-404",
+					match: "pattern",
+					source: "/post/:slug/",
+					destination: null,
+				})),
+				error:
+					/expected array, received undefined\n {2}→ at rows\[\d+\]\.samples/u,
+			},
+			{
+				name: "pattern row with no samples",
+				text: editedMapText((row) => ({
+					...row,
+					action: "stays-404",
+					match: "pattern",
+					source: "/post/:slug/",
+					destination: null,
+					samples: [],
+				})),
+				error: /a pattern row needs samples, its only probes/u,
 			},
 			{
 				name: "pattern redirect",
-				edit: (row) => {
-					row.match = "pattern";
-					row.source = "/post/:slug/";
-				},
+				text: editedMapText((row) => ({
+					...row,
+					match: "pattern",
+					source: "/post/:slug/",
+				})),
 				error: /is a pattern redirect; redirects must be exact/u,
 			},
+			{
+				name: "a field the contract does not know",
+				text: editedMapText((row) => ({ ...row, destinaton: "typo" })),
+				error: /Unrecognized key: "destinaton"/u,
+			},
 		];
-		assert.doesNotThrow(() => vercelConfig(map));
-		for (const { name, edit, error } of brokenEdits) {
-			assert.throws(() => vercelConfig(editedMap(edit)), error, name);
+		for (const { name, text, error } of brokenEdits) {
+			assert.throws(() => parseUrlMap(text), error, name);
+			const cli = memoryIo(
+				new Map([
+					[URL_MAP, text],
+					[VERCEL_JSON, repoText(VERCEL_JSON)],
+				]),
+			);
+			assert.equal(redirects(["--check"], cli.io), 1, name);
+			assert.match(cli.err.join("\n"), error, name);
 		}
 	});
 
@@ -496,15 +584,7 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 			GIT_COMMITTER_NAME: "test",
 			GIT_COMMITTER_EMAIL: "test@example.com",
 		};
-		const git = (...args: string[]) => {
-			const result = spawnSync("git", args, {
-				cwd: dir,
-				encoding: "utf8",
-				env,
-			});
-			assert.equal(result.status, 0, result.stderr);
-			return result.stdout.trim();
-		};
+		const inRepo = (...args: string[]) => git(args, { cwd: dir, env });
 		const skipCheck = (previous: string) =>
 			spawnSync("sh", ["-c", config.ignoreCommand], {
 				cwd: join(dir, "legacy"),
@@ -514,24 +594,21 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 
 		try {
 			mkdirSync(dir);
-			git("init", "-q");
+			inRepo("init", "-q");
 			writeFileSync(join(dir, "site.txt"), "site");
 			mkdirSync(join(dir, "legacy"));
-			cpSync(
-				join(LEGACY_DIR, "vercel.json"),
-				join(dir, "legacy", "vercel.json"),
-			);
-			git("add", ".");
-			git("commit", "-qm", "deployed");
-			const deployed = git("rev-parse", "HEAD");
+			cpSync(join(ROOT, VERCEL_JSON), join(dir, "legacy", "vercel.json"));
+			inRepo("add", ".");
+			inRepo("commit", "-qm", "deployed");
+			const deployed = inRepo("rev-parse", "HEAD");
 			writeFileSync(join(dir, "site.txt"), "site edit");
-			git("commit", "-qam", "website only");
+			inRepo("commit", "-qam", "website only");
 			assert.equal(skipCheck(deployed), 0, "unchanged legacy folder skips");
 			assert.equal(skipCheck("1".repeat(40)), 1, "missing history builds");
 			assert.equal(skipCheck(""), 1, "no previous deployment builds");
 			writeFileSync(join(dir, "legacy", "note.txt"), "legacy edit");
-			git("add", ".");
-			git("commit", "-qm", "legacy edit");
+			inRepo("add", ".");
+			inRepo("commit", "-qm", "legacy edit");
 			assert.equal(skipCheck(deployed), 1, "a legacy change builds");
 		} finally {
 			rmSync(root, { recursive: true, force: true });
@@ -649,9 +726,21 @@ describe("Site plain-text files (robots.txt and RFC 9116 security.txt)", () => {
 				}),
 			/committed "" is not a time/u,
 		);
+		for (const name of ["Contact", "expires"]) {
+			assert.throws(
+				() =>
+					securityTxtProblems(
+						makeSecurityTxt(),
+						{ ...expectedJsolly, [name]: "x" },
+						{ committed },
+					),
+				/is not a lowercase field name other than expires/u,
+				name,
+			);
+		}
 	});
 
-	it.fails("QUARANTINE(bug): security.txt parser accepts RFC 9116 CRLF line endings", () => {
+	it("security.txt parser accepts RFC 9116 CRLF line endings", () => {
 		const crlfText = makeSecurityTxt().replaceAll("\n", "\r\n");
 		assert.deepEqual(
 			securityTxtProblems(crlfText, expectedJsolly, { committed }),
@@ -659,18 +748,35 @@ describe("Site plain-text files (robots.txt and RFC 9116 security.txt)", () => {
 		);
 	});
 
-	it("verifies shipped robots.txt and both hosts' security.txt files stay valid and share one Expires", () => {
-		const legacyRobots = fieldLines(
-			readFileSync(join(LEGACY_PUBLIC_DIR, "robots.txt"), "utf8"),
+	it("reads CRLF and LF site files alike, and keeps a stray carriage return inside a line unparsed", () => {
+		const robots =
+			"# robots\nUser-agent: *\nAllow: /\nSitemap: https://www.jsolly.com/sitemap-index.xml\n";
+		assert.deepEqual(
+			fieldLines(robots.replaceAll("\n", "\r\n")),
+			fieldLines(robots),
 		);
+		assert.deepEqual(fieldLines(robots).fields, [
+			["user-agent", "*"],
+			["allow", "/"],
+			["sitemap", "https://www.jsolly.com/sitemap-index.xml"],
+		]);
+		assert.deepEqual(fieldLines("Allow: /\rDisallow: /x\n").unparsed, [
+			"Allow: /\rDisallow: /x",
+		]);
+	});
+
+	it("verifies shipped robots.txt and both hosts' security.txt files stay valid and share one Expires", () => {
+		const legacyRobots = fieldLines(repoText(`${LEGACY_PUBLIC}/robots.txt`));
 		assert.deepEqual(legacyRobots.unparsed, []);
 		assert.deepEqual(fieldValues(legacyRobots.fields, "user-agent"), ["*"]);
 		assert.deepEqual(fieldValues(legacyRobots.fields, "allow"), ["/"]);
 		assert.deepEqual(fieldValues(legacyRobots.fields, "disallow"), []);
 
-		const headDate = headCommitDate();
-		const jsollyText = readFileSync(JSOLLY_SECURITY_TXT, "utf8");
-		const legacyText = readFileSync(LEGACY_SECURITY_TXT, "utf8");
+		// HEAD's commit date; in the pre-commit hook HEAD is the parent of the
+		// commit being made.
+		const headDate = git(["log", "-1", "--format=%cI"], { cwd: ROOT });
+		const jsollyText = repoText(JSOLLY_SECURITY_TXT);
+		const legacyText = repoText(LEGACY_SECURITY_TXT);
 
 		assert.deepEqual(
 			securityTxtProblems(jsollyText, expectedJsolly, { committed: headDate }),
@@ -680,7 +786,7 @@ describe("Site plain-text files (robots.txt and RFC 9116 security.txt)", () => {
 			securityTxtProblems(
 				legacyText,
 				{
-					contact: `${JSOLLY_ORIGIN}/contact/`,
+					contact: `${JSOLLY}/contact/`,
 					"preferred-languages": "en",
 					canonical: [
 						"https://www.blogthedata.com/.well-known/security.txt",
@@ -699,287 +805,390 @@ describe("Site plain-text files (robots.txt and RFC 9116 security.txt)", () => {
 });
 
 describe("Legacy blogthedata cutover verifier", () => {
-	const { map, union, config } = readLegacyTyped();
-	const routes = compileRoutes(config);
-	const staticTypes: Record<string, string> = {
-		".html": "text/html; charset=utf-8",
-		".txt": "text/plain; charset=utf-8",
-	};
-	const feedTypes = Object.fromEntries(
-		Object.values(FEEDS).map((feed) => [
-			feed.path,
-			`${feed.type}; charset=utf-8`,
+	const { hosts } = map.meta;
+	const legacyFiles = new Map(
+		trackedLegacyPublicFiles().map((path) => [
+			path,
+			repoBytes(`${LEGACY_PUBLIC}${path}`),
 		]),
 	);
-	const swHeaders = Object.fromEntries(
-		SERVICE_WORKER_HEADERS.map(
-			({ key, value }: { key: string; value: string }) => [
-				key.toLowerCase(),
-				value,
-			],
-		),
-	);
-	const legacyFiles = new Map<string, Buffer>(
-		[
-			"/404.html",
-			"/robots.txt",
-			"/.well-known/security.txt",
-			"/recipe-service-worker.js",
-			"/post/15-minute-dump-and-go-instant-pot-recipes/service-worker.js",
-		].map((rel) => [rel, readFileSync(join(LEGACY_PUBLIC_DIR, rel))]),
-	);
-	const jsollySecurityBytes = readFileSync(JSOLLY_SECURITY_TXT);
-	const shippedExpires = securityTxtExpires(
-		fieldLines(jsollySecurityBytes.toString("utf8")).fields,
-	);
-	if (!shippedExpires) {
-		throw new Error("Expected valid Expires in shipped security.txt");
+	const STATIC_TYPES = new Map([
+		[".html", "text/html; charset=utf-8"],
+		[".txt", "text/plain; charset=utf-8"],
+	]);
+	const { time: shippedExpires } =
+		/^Expires: (?<time>.+)$/mu.exec(repoText(JSOLLY_SECURITY_TXT))?.groups ??
+		{};
+	const expiresAt = Date.parse(shippedExpires ?? "");
+	if (Number.isNaN(expiresAt)) {
+		throw new Error(`${JSOLLY_SECURITY_TXT} has no Expires time`);
 	}
-	const fixedNow = shippedExpires.time - 60 * DAY_MS;
+	const twoMonthsBefore = expiresAt - 60 * DAY_MS;
+	const tenDaysBefore = expiresAt - 10 * DAY_MS;
+	const usage = /usage: node monitoring\/verify-blogthedata-cutover\.ts/u;
 
-	interface StubResponse {
-		status: number;
-		location: string | null;
-		contentType: string | null;
-		cacheControl: string | null;
-		mitigated: string | null;
-		body?: Buffer | undefined;
+	/** One answer a stand-in host gives, before the request decides whether its body is read. */
+	interface Served {
+		readonly status: number;
+		readonly location?: string;
+		readonly contentType?: string;
+		readonly cacheControl?: string;
+		readonly mitigated?: string;
+		readonly body?: Uint8Array;
 	}
 
-	function readHeader(headers: object, name: string): string | null {
-		const entry = Object.entries(headers).find(([key]) => key === name);
-		return typeof entry?.[1] === "string" ? entry[1] : null;
-	}
-
-	function createInMemoryRequest(
-		overrides: Record<
-			string,
-			(url: URL, wantBody: boolean) => StubResponse
-		> = {},
-	) {
-		return (rawUrl: string, { body: wantBody }: { body: boolean }) => {
-			const url = new URL(rawUrl);
-			if (url.origin === "http://legacy.test") {
-				return Promise.resolve<StubResponse>({
-					status: 308,
-					location: `https://legacy.test${url.pathname}${url.search}`,
-					contentType: null,
-					cacheControl: null,
-					mitigated: null,
-				});
-			}
-			const override = overrides[`${url.origin}${url.pathname}`];
-			if (override) {
-				return Promise.resolve(override(url, wantBody));
-			}
-			if (url.origin === "https://dest.test") {
-				if (url.pathname === "/.well-known/security.txt") {
-					return Promise.resolve<StubResponse>({
-						status: 200,
-						location: null,
-						contentType: "text/plain; charset=utf-8",
-						cacheControl: null,
-						mitigated: null,
-						...(wantBody ? { body: jsollySecurityBytes } : {}),
-					});
-				}
-				return Promise.resolve<StubResponse>({
-					status: 200,
-					location: null,
-					contentType: feedTypes[url.pathname] ?? "text/html; charset=utf-8",
-					cacheControl: null,
-					mitigated: null,
-					...(wantBody ? { body: Buffer.from("ok") } : {}),
-				});
-			}
-			const { redirect, headers } = routePath(routes, url.pathname);
-			if (redirect) {
-				return Promise.resolve<StubResponse>({
-					status: redirect.status,
-					location: `${redirect.location}${url.search}`,
-					contentType: null,
-					cacheControl: readHeader(headers, "Cache-Control"),
-					mitigated: null,
-				});
-			}
-			const file = legacyFiles.get(url.pathname);
-			if (file) {
-				const ext = extname(url.pathname);
-				return Promise.resolve<StubResponse>({
-					status: 200,
-					location: null,
-					contentType:
-						ext === ".js"
-							? (swHeaders["content-type"] ?? null)
-							: (staticTypes[ext] ?? "application/octet-stream"),
-					cacheControl: readHeader(headers, "Cache-Control"),
-					mitigated: null,
-					...(wantBody ? { body: file } : {}),
-				});
-			}
-			return Promise.resolve<StubResponse>({
+	// The legacy project as Vercel serves it: the committed vercel.json's
+	// redirects and headers, then its public files, then public/404.html.
+	function legacyHost(url: URL): Served {
+		const { redirect, headers } = routePath(routes, url.pathname);
+		if (redirect !== null) {
+			return {
+				status: redirect.status,
+				location: `${redirect.location}${url.search}`,
+			};
+		}
+		const file = legacyFiles.get(url.pathname);
+		if (file === undefined) {
+			return {
 				status: 404,
-				location: null,
 				contentType: "text/html; charset=utf-8",
-				cacheControl: null,
-				mitigated: null,
-				...(wantBody ? { body: legacyFiles.get("/404.html") } : {}),
-			});
+				body: legacyFiles.get("/404.html") ?? new Uint8Array(),
+			};
+		}
+		const fields = new Headers(headers);
+		const cacheControl = fields.get("cache-control");
+		return {
+			status: 200,
+			contentType:
+				fields.get("content-type") ??
+				STATIC_TYPES.get(extname(url.pathname)) ??
+				"",
+			...(cacheControl === null ? {} : { cacheControl }),
+			body: file,
 		};
 	}
 
-	it("parses CLI flags, rejects invalid flag combinations, and builds non-empty full and sample plans", () => {
-		assert.deepEqual(parseCli(["--production"]), { mode: "production" });
-		assert.deepEqual(parseCli(["--production", "--sample"]), {
-			mode: "production-sample",
+	// jsolly.com: every destination is a page, the feeds carry their types,
+	// and security.txt is the shipped file.
+	function jsollyHost(url: URL): Served {
+		if (url.pathname === "/.well-known/security.txt") {
+			return {
+				status: 200,
+				contentType: "text/plain; charset=utf-8",
+				body: repoBytes(JSOLLY_SECURITY_TXT),
+			};
+		}
+		const feedType = FEED_TYPES.get(url.pathname);
+		return {
+			status: 200,
+			contentType: `${feedType ?? "text/html"}; charset=utf-8`,
+			body: new TextEncoder().encode("ok"),
+		};
+	}
+
+	// The legacy hosts over https and http, and jsolly.com, in memory.
+	// `overrides` replace the answer for one URL (origin and path); `failures`
+	// are thrown, in order, by the next requests for one full URL.
+	function deployment({
+		overrides = new Map(),
+		failures = new Map(),
+	}: {
+		readonly overrides?: ReadonlyMap<string, Served>;
+		readonly failures?: ReadonlyMap<string, RequestFailure[]>;
+	} = {}): { readonly request: CutoverRequest; readonly asked: string[] } {
+		const asked: string[] = [];
+		const request: CutoverRequest = (raw, { readBody }) => {
+			asked.push(raw);
+			const failure = failures.get(raw)?.shift();
+			if (failure !== undefined) return Promise.reject(failure);
+			const url = new URL(raw);
+			const served =
+				overrides.get(`${url.origin}${url.pathname}`) ??
+				(url.protocol === "http:" && hosts.includes(url.hostname)
+					? {
+							status: 308,
+							location: `https://${url.host}${url.pathname}${url.search}`,
+						}
+					: url.origin === JSOLLY
+						? jsollyHost(url)
+						: legacyHost(url));
+			return Promise.resolve<CutoverResponse>({
+				status: served.status,
+				location: served.location ?? null,
+				contentType: served.contentType ?? null,
+				cacheControl: served.cacheControl ?? null,
+				mitigated: served.mitigated ?? null,
+				body: readBody ? (served.body ?? new Uint8Array()) : null,
+			});
+		};
+		return { request, asked };
+	}
+
+	async function verify(
+		argv: readonly string[],
+		{
+			request,
+			now = twoMonthsBefore,
+			files = repoBytes,
+		}: {
+			readonly request: CutoverRequest;
+			readonly now?: number;
+			readonly files?: (path: string) => Uint8Array;
+		},
+	) {
+		const { out, err, log } = recordingLog();
+		const code = await verifyCutover(argv, {
+			request,
+			clock: { now: () => now },
+			readFile: files,
+			log,
 		});
-		assert.deepEqual(parseCli(["--base-url", "https://blogthedata.example"]), {
-			mode: "base-url",
-			origin: "https://blogthedata.example",
-		});
-		for (const bad of [
+		return {
+			code,
+			out,
+			err,
+			failures: lexSorted(
+				out.filter((line) => /^✗ [^:]+ [a-z]+:\/\/\S+: /u.test(line)),
+			),
+		};
+	}
+
+	const askedPaths = (asked: readonly string[], origin: string): Set<string> =>
+		new Set(
+			asked.flatMap((raw) => {
+				const url = new URL(raw);
+				return url.origin === origin
+					? [`${decodeURIComponent(url.pathname)}${url.search}`]
+					: [];
+			}),
+		);
+
+	it("refuses an invalid command line with the usage and exit 2, before any request", async () => {
+		const commandLines = [
 			[],
+			["--sample"],
 			["--production", "--base-url", "https://stub.invalid"],
 			["--base-url", "https://stub.invalid", "--sample"],
 			["--base-url", "http://blogthedata.example"],
 			["--base-url", "https://stub.invalid/path"],
+			["--base-url", "https://user@stub.invalid"],
+			["--base-url", "not a url"],
+			["--production", "extra"],
+			["--nope"],
+		];
+		const runs = await Promise.all(
+			commandLines.map(async (argv) => {
+				const { request, asked } = deployment();
+				return { argv, asked, ...(await verify(argv, { request })) };
+			}),
+		);
+		for (const { argv, asked, code, out, err } of runs) {
+			assert.equal(code, 2, argv.join(" "));
+			assert.match(err.join("\n"), usage, argv.join(" "));
+			assert.deepEqual(out, []);
+			assert.deepEqual(asked, []);
+		}
+	});
+
+	it("passes every known path, form, lowercase variant and destination of a base-url deployment that serves the committed config", async () => {
+		const { request, asked } = deployment({
+			// Vercel's firewall may deny the WordPress login probe outright.
+			overrides: new Map([
+				[
+					"https://legacy.test/wp-login.php",
+					{ status: 403, mitigated: "deny" },
+				],
+			]),
+		});
+		const { code, out, err } = await verify(
+			["--base-url", "https://legacy.test"],
+			{ request },
+		);
+		assert.deepEqual(err, []);
+		assert.equal(
+			out[0],
+			`Checking url-map.json on https://legacy.test; destinations on ${JSOLLY}.`,
+		);
+		assert.match(out.at(-1) ?? "", /^✓ all \d+ checks passed\.$/u);
+		assert.equal(code, 0);
+		for (const group of [
+			"301 redirect",
+			"query kept",
+			"served 200",
+			"stays 404",
+			"lowercase 404",
+			"destination 200",
 		]) {
-			assert.throws(() => parseCli(bad));
+			assert.ok(
+				out.some((line) =>
+					new RegExp(`^✓ ${group}: (\\d+) of \\1 passed$`, "u").test(line),
+				),
+				group,
+			);
 		}
 
-		assert.ok(servedIndexForms(union).length > 0);
-		assert.ok(sampleRows(map).length > 0);
+		const legacy = askedPaths(asked, "https://legacy.test");
+		const servedIndexForms = union.elements.flatMap((element) =>
+			element.kind === "path" &&
+			element.served_today &&
+			element.path.endsWith("index.html")
+				? [element.probe]
+				: [],
+		);
+		assert.ok(servedIndexForms.length > 0);
+		const expected = [
+			...redirectRows.flatMap((row) => redirectForms(row.source)),
+			...servedIndexForms,
+			...lowercaseNegatives(),
+		];
+		assert.deepEqual(
+			expected.filter((path) => !legacy.has(path)),
+			[],
+		);
+		assert.ok([...legacy].some((path) => path.includes("?")));
+		const destinations = askedPaths(asked, JSOLLY);
+		assert.deepEqual(
+			redirectRows
+				.map((row) => new URL(row.destination).pathname)
+				.filter((path) => !destinations.has(path)),
+			[],
+		);
+	});
+
+	it("accepts a loopback http deployment for --base-url", async () => {
+		const { request, asked } = deployment();
+		const { code } = await verify(["--base-url", "http://127.0.0.1:4321"], {
+			request,
+		});
+		assert.equal(code, 0);
+		assert.ok(asked.some((url) => url.startsWith("http://127.0.0.1:4321/")));
+	});
+
+	it("passes the daily sample on every legacy host over https and through http's 308, and jsolly.com's own security.txt", async () => {
+		const { request, asked } = deployment();
+		const { code, out } = await verify(["--production", "--sample"], {
+			request,
+		});
 		assert.equal(
-			modeRun({ mode: "production-sample" }, { map, union }).destinationOrigin,
-			JSOLLY_ORIGIN,
+			out[0],
+			`Checking the url-map.json sample on ${hosts.join(", ")} (https and http); destinations on ${JSOLLY}.`,
+		);
+		assert.equal(code, 0);
+		for (const host of hosts) {
+			for (const worker of SERVICE_WORKERS) {
+				assert.ok(asked.includes(`https://${host}${worker}`), host);
+				assert.ok(asked.includes(`http://${host}${worker}`), host);
+			}
+		}
+		assert.ok(asked.includes(`${JSOLLY}/.well-known/security.txt`));
+		assert.ok(out.some((line) => /^✓ http upgrade: /u.test(line)));
+		assert.ok(out.includes("✓ security.txt: 1 of 1 passed"));
+	});
+
+	it("reports a wrong status, header, feed type and a near Expires, one line each, and exits 1", async () => {
+		const category = redirectRows.find((row) => row.class === "category");
+		assert.ok(category);
+		const { request } = deployment({
+			overrides: new Map<string, Served>([
+				[
+					`https://legacy.test${category.source}`,
+					{ status: 200, contentType: "text/html" },
+				],
+				[
+					"https://legacy.test/recipe-service-worker.js",
+					{
+						status: 200,
+						contentType: WORKER_TYPE,
+						cacheControl: "max-age=3600",
+						body:
+							legacyFiles.get("/recipe-service-worker.js") ?? new Uint8Array(),
+					},
+				],
+				[`${JSOLLY}${RSS_PATH}`, { status: 200, contentType: "text/xml" }],
+			]),
+		});
+		const { code, out, failures } = await verify(
+			["--base-url", "https://legacy.test"],
+			{ request, now: tenDaysBefore },
+		);
+		assert.equal(code, 1);
+		assert.deepEqual(
+			failures,
+			lexSorted([
+				`✗ 301 redirect https://legacy.test${category.source}: status 200, not 301`,
+				"✗ served 200 https://legacy.test/recipe-service-worker.js: cache-control max-age=3600, not no-cache",
+				`✗ destination 200 ${JSOLLY}${RSS_PATH}: content-type text/xml, not application/rss+xml`,
+				`✗ served 200 https://legacy.test/.well-known/security.txt: Expires ${shippedExpires} is within 30 days`,
+			]),
+		);
+		assert.match(out.at(-1) ?? "", /^✗ 4 of \d+ checks failed\.$/u);
+	});
+
+	it("checks Expires through each host's http upgrade and on jsolly.com in the daily sample", async () => {
+		const { request } = deployment();
+		const { code, failures } = await verify(["--production", "--sample"], {
+			request,
+			now: tenDaysBefore,
+		});
+		assert.equal(code, 1);
+		const near = `Expires ${shippedExpires} is within 30 days`;
+		assert.deepEqual(
+			failures,
+			lexSorted([
+				...hosts.flatMap((host) => [
+					`✗ served 200 https://${host}/.well-known/security.txt: ${near}`,
+					`✗ http upgrade http://${host}/.well-known/security.txt: after the 308, ${near}`,
+				]),
+				`✗ security.txt ${JSOLLY}/.well-known/security.txt: ${near}`,
+			]),
 		);
 	});
 
-	it("passes full and sample cutover plans and surfaces status, header, feed-type, and near-expiry failures deterministically", async () => {
-		const request = createInMemoryRequest();
-		const full = await verifyCutover({
-			plan: fullPlan(map, union),
-			targets: [
-				{ origin: "https://legacy.test", upgradeOrigin: "http://legacy.test" },
-			],
-			request,
-			destinationOrigin: "https://dest.test",
-			destinationRequest: request,
-			now: fixedNow,
+	it("retries a transient request failure once, and reports one that persists or is not transient", async () => {
+		const dropped = () =>
+			new RequestFailure("fetch failed (ECONNRESET)", { transient: true });
+		const { request, asked } = deployment({
+			failures: new Map([
+				["https://legacy.test/robots.txt", [dropped()]],
+				["https://legacy.test/404.html", [dropped(), dropped()]],
+				[
+					`${JSOLLY}${ATOM_PATH}`,
+					[new RequestFailure("invalid URL", { transient: false })],
+				],
+			]),
 		});
-		assert.deepEqual(
-			full.results.filter((entry: { problem: string | null }) => entry.problem),
-			[],
+		const { code, err, failures } = await verify(
+			["--base-url", "https://legacy.test"],
+			{ request },
 		);
-
-		const plan = samplePlan(map);
-		const sample = await verifyCutover({
-			plan,
-			targets: [
-				{ origin: "https://legacy.test", upgradeOrigin: "http://legacy.test" },
-			],
-			request,
-			destinationOrigin: "https://dest.test",
-			destinationRequest: request,
-			now: fixedNow,
-		});
-		assert.deepEqual(
-			sample.results.filter(
-				(entry: { problem: string | null }) => entry.problem,
-			),
-			[],
-		);
-
-		const redirectProbe = plan.legacy.find(
-			(probe: { group: string; path: string }) =>
-				probe.group === GROUP.redirect,
-		);
-		assert.ok(redirectProbe);
-		const soon = new Date(fixedNow + 10 * DAY_MS).toISOString();
-		const expiring = jsollySecurityBytes
-			.toString("utf8")
-			.replace(/^Expires: .*$/mu, `Expires: ${soon}`);
-		assert.ok(securityTxtExpires(fieldLines(expiring).fields));
-
-		const brokenRequest = createInMemoryRequest({
-			[`https://legacy.test${redirectProbe.path}`]: () => ({
-				status: 200,
-				location: null,
-				contentType: "text/html",
-				cacheControl: null,
-				mitigated: null,
-			}),
-			"https://legacy.test/recipe-service-worker.js": (_url, wantBody) => ({
-				status: 200,
-				location: null,
-				contentType: "application/javascript; charset=utf-8",
-				cacheControl: "max-age=3600",
-				mitigated: null,
-				...(wantBody
-					? { body: legacyFiles.get("/recipe-service-worker.js") }
-					: {}),
-			}),
-			[`https://dest.test${FEEDS.rss.path}`]: () => ({
-				status: 200,
-				location: null,
-				contentType: "text/xml",
-				cacheControl: null,
-				mitigated: null,
-			}),
-			"https://dest.test/.well-known/security.txt": (_url, wantBody) => ({
-				status: 200,
-				location: null,
-				contentType: "text/plain",
-				cacheControl: null,
-				mitigated: null,
-				...(wantBody ? { body: Buffer.from(expiring, "utf8") } : {}),
-			}),
-		});
-
-		const { results } = await verifyCutover({
-			plan,
-			targets: [{ origin: "https://legacy.test", upgradeOrigin: null }],
-			request: brokenRequest,
-			destinationOrigin: "https://dest.test",
-			destinationRequest: brokenRequest,
-			now: fixedNow,
-		});
-		const failed: { group: string; url: string; problem: string }[] =
-			results.filter((entry: { problem: string | null }) => entry.problem);
-		assert.ok(
-			failed.some(
-				(entry) =>
-					entry.group === GROUP.redirect &&
-					entry.url.endsWith(redirectProbe.path) &&
-					entry.problem.includes("status 200, not 301"),
-			),
-		);
-		assert.ok(
-			failed.some(
-				(entry) =>
-					entry.group === GROUP.served &&
-					entry.url.endsWith("/recipe-service-worker.js") &&
-					entry.problem.includes("cache-control"),
-			),
-		);
-		assert.ok(
-			failed.some(
-				(entry) =>
-					entry.group === GROUP.destination &&
-					entry.url.endsWith(FEEDS.rss.path) &&
-					entry.problem.includes("application/rss+xml"),
-			),
-		);
-		assert.ok(
-			failed.some(
-				(entry) =>
-					entry.group === GROUP.securityTxt &&
-					entry.problem.includes("within 30 days"),
-			),
-		);
+		assert.equal(code, 1);
+		assert.deepEqual(failures, [
+			"✗ destination 200 https://www.jsolly.com/blog/atom.xml: request failed: invalid URL",
+			"✗ served 200 https://legacy.test/404.html: request failed: fetch failed (ECONNRESET)",
+		]);
+		assert.deepEqual(lexSorted(err), [
+			"⚠ retrying https://legacy.test/404.html after: fetch failed (ECONNRESET)",
+			"⚠ retrying https://legacy.test/robots.txt after: fetch failed (ECONNRESET)",
+		]);
+		const times = (url: string) => asked.filter((raw) => raw === url).length;
+		assert.equal(times("https://legacy.test/robots.txt"), 2);
+		assert.equal(times("https://legacy.test/404.html"), 2);
+		assert.equal(times(`${JSOLLY}${ATOM_PATH}`), 1);
 	});
 
-	it("exercises fetchTransport over loopback HTTP without auto-following redirects and reads bodies on demand", async () => {
+	it("fails with exit 1 and no request when url-map.json breaks its contract", async () => {
+		const { request, asked } = deployment();
+		const { code, err } = await verify(["--production", "--sample"], {
+			request,
+			files: (path) =>
+				path === URL_MAP ? new TextEncoder().encode("{") : repoBytes(path),
+		});
+		assert.equal(code, 1);
+		assert.deepEqual(err, [`✗ ${URL_MAP} is not JSON`]);
+		assert.deepEqual(asked, []);
+	});
+
+	it("fetches over loopback HTTP without following redirects, reads bodies only on demand, and classifies failures", async () => {
 		const server = createServer((req, res) => {
 			if (req.url === "/redirect") {
 				res.writeHead(301, {
@@ -989,34 +1198,63 @@ describe("Legacy blogthedata cutover verifier", () => {
 				res.end();
 				return;
 			}
+			if (req.url === "/hang") return;
 			res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
 			res.end("hello-cutover");
 		});
-		await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-		const address = server.address();
-		assert.ok(address && typeof address === "object");
-		const origin = `http://127.0.0.1:${address.port}`;
+		const origin = await listen(server);
+		const transport = fetchTransport({ fetch, timeoutMs: 1_000 });
 		try {
-			const transport = fetchTransport();
-			const redirectRes = await transport(`${origin}/redirect`, {
-				body: false,
+			const redirect = await transport(`${origin}/redirect`, {
+				readBody: false,
 			});
-			assert.equal(redirectRes.status, 301);
-			assert.equal(redirectRes.location, "https://www.jsolly.com/blog/");
-			assert.equal(redirectRes.cacheControl, "no-store");
-			assert.equal("body" in redirectRes, false);
+			assert.deepEqual(redirect, {
+				status: 301,
+				location: "https://www.jsolly.com/blog/",
+				contentType: null,
+				cacheControl: "no-store",
+				mitigated: null,
+				body: null,
+			});
 
-			const textRes = await transport(`${origin}/ok`, { body: true });
-			assert.equal(textRes.status, 200);
-			assert.equal(textRes.contentType, "text/plain; charset=utf-8");
-			const textBody = "body" in textRes ? textRes.body : undefined;
-			assert.ok(Buffer.isBuffer(textBody));
-			assert.equal(textBody.toString("utf8"), "hello-cutover");
+			const text = await transport(`${origin}/ok`, { readBody: true });
+			assert.equal(text.status, 200);
+			assert.equal(text.contentType, "text/plain; charset=utf-8");
+			assert.equal(
+				new TextDecoder().decode(text.body ?? new Uint8Array()),
+				"hello-cutover",
+			);
+
+			const hung = fetchTransport({ fetch, timeoutMs: 50 });
+			await assert.rejects(hung(`${origin}/hang`, { readBody: false }), {
+				name: "RequestFailure",
+				transient: true,
+			});
 		} finally {
+			server.closeAllConnections();
 			await new Promise<void>((done) => server.close(() => done()));
 		}
+		await assert.rejects(transport(`${origin}/ok`, { readBody: false }), {
+			name: "RequestFailure",
+			transient: true,
+			message: /ECONNREFUSED/u,
+		});
 	});
 });
+
+function listen(server: Server): Promise<string> {
+	return new Promise((resolveListen, rejectListen) => {
+		server.once("error", rejectListen);
+		server.listen(0, "127.0.0.1", () => {
+			const address = server.address();
+			if (address === null || typeof address === "string") {
+				rejectListen(new Error("the server has no port"));
+				return;
+			}
+			resolveListen(`http://127.0.0.1:${address.port}`);
+		});
+	});
+}
 
 describe("Tailwind source boundaries", () => {
 	it("scans only the four UI source roots in main.css with source(none), excluding prose/recipe modules and including all shared UI parts", async () => {
