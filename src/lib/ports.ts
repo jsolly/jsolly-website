@@ -25,6 +25,9 @@ export interface Timers {
 	after(delayMs: number, callback: () => void): () => void;
 }
 
+/** A signal that aborts once `delayMs` has passed, as `AbortSignal.timeout` returns it. */
+export type Deadline = (delayMs: number) => AbortSignal;
+
 /** A uniformly distributed number in [0, 1), as `Math.random()` returns it. */
 export type Random = () => number;
 

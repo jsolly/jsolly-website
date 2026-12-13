@@ -14,6 +14,7 @@ import {
 	type CliIO,
 	nodeCliIO,
 	nodeClock,
+	nodeDeadline,
 	nodeTimers,
 	parseJson,
 	readRequired,
@@ -39,22 +40,6 @@ import {
 	type UsdaFood,
 } from "./usda.ts";
 import { type ObservedFood, observation } from "./usda-observation.ts";
-
-declare global {
-	// ES2026 JSON.parse source text access, which TypeScript's lib does not declare yet.
-	interface JSON {
-		/** A value JSON.stringify writes as exactly this JSON text. */
-		rawJSON(text: string): unknown;
-		parse(
-			text: string,
-			reviver: (
-				key: string,
-				value: unknown,
-				context: { readonly source?: string },
-			) => unknown,
-		): unknown;
-	}
-}
 
 const ROOT = new URL("../../../../", import.meta.url);
 const NUTRITION = new URL("src/components/recipes/nutrition-data.json", ROOT);
@@ -316,6 +301,7 @@ export async function main(argv: readonly string[], io: RefreshIO): Promise<0> {
 			return key;
 		},
 		fetch: io.fetch,
+		deadline: io.deadline,
 	};
 	const records = new Map<number, CacheRecord>();
 	for (const id of ids) {
@@ -365,6 +351,7 @@ if (import.meta.main) {
 		...nodeCliIO,
 		readKey: () => loadUsdaKey(process.stdin),
 		fetch,
+		deadline: nodeDeadline,
 		clock: nodeClock,
 		timers: nodeTimers,
 	});

@@ -9,6 +9,7 @@
 	},
 	"include": [
 		"src/env.d.ts",
+		"src/types/*.d.ts",
 		"api/**/*.ts",
 		"build/**/*.ts",
 		"monitoring/**/*.ts",

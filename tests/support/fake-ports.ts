@@ -2,12 +2,15 @@
 // production code through its real seams without real time, storage or logs.
 import type {
 	Clock,
+	Deadline,
 	Diagnostics,
 	KeyValueStore,
 	Timers,
 } from "../../src/lib/ports.ts";
 
 export interface FakeTime extends Clock, Timers {
+	/** Signals that abort with a `TimeoutError` once fake time passes their delay. */
+	readonly deadline: Deadline;
 	/**
 	 * Moves time forward by `ms`, firing every timer that falls due in order
 	 * and settling the work each one starts before the next fires.
@@ -40,17 +43,27 @@ export function createFakeTime(start = 0): FakeTime {
 		}
 		return found;
 	};
+	const after: Timers["after"] = (delayMs, callback) => {
+		if (!(Number.isFinite(delayMs) && delayMs >= 0))
+			throw new RangeError(`Timer delay must be finite and >= 0: ${delayMs}`);
+		const id = nextId;
+		nextId += 1;
+		queue.set(id, { at: now + delayMs, callback });
+		return () => {
+			queue.delete(id);
+		};
+	};
 	return {
 		now: () => now,
-		after(delayMs, callback) {
-			if (!(Number.isFinite(delayMs) && delayMs >= 0))
-				throw new RangeError(`Timer delay must be finite and >= 0: ${delayMs}`);
-			const id = nextId;
-			nextId += 1;
-			queue.set(id, { at: now + delayMs, callback });
-			return () => {
-				queue.delete(id);
-			};
+		after,
+		deadline(delayMs) {
+			const controller = new AbortController();
+			after(delayMs, () => {
+				controller.abort(
+					new DOMException("The deadline passed.", "TimeoutError"),
+				);
+			});
+			return controller.signal;
 		},
 		async advance(ms) {
 			const end = now + ms;

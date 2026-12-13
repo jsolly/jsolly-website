@@ -47,6 +47,15 @@ const USDA_FOOD = {
 	],
 };
 
+/** Whether `error` is a lookup failure naming `category` and nothing secret-bearing. */
+const redacted = (category: RegExp) => (error: unknown) =>
+	error instanceof Error &&
+	error.message.startsWith("USDA lookup failed. ") &&
+	category.test(error.message) &&
+	!error.message.includes(USDA_KEY) &&
+	!error.message.includes("api.nal.usda.gov") &&
+	error.cause === undefined;
+
 /** `value`, which the test requires to be present. */
 function present<Value>(value: Value | undefined, what: string): Value {
 	if (value === undefined) throw new Error(`Missing ${what}`);
@@ -683,6 +692,7 @@ describe("USDA nutrition refresh", () => {
 					...cli.io,
 					readKey: () => Promise.reject(new Error("credentials touched")),
 					fetch: () => Promise.reject(new Error("network touched")),
+					deadline: time.deadline,
 					clock: time,
 					timers: time,
 				}),
@@ -709,11 +719,36 @@ describe("USDA nutrition refresh", () => {
 });
 
 describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
-	const client = (fetch: UsdaFetch): UsdaIO => ({
+	/** Lookup IO with the fixture key, `fetch` and deadlines on `time`. */
+	const lookupIO = (fetch: UsdaFetch, time = createFakeTime()): UsdaIO => ({
 		...memoryCli().io,
 		readKey: () => Promise.resolve(USDA_KEY),
 		fetch,
+		deadline: time.deadline,
 	});
+	/** A 200 response whose JSON body is `food`, or a one-hit search holding it. */
+	const answering =
+		(food: Readonly<Record<string, unknown>>): UsdaFetch =>
+		(_url, init) =>
+			Promise.resolve({
+				ok: true,
+				status: 200,
+				json: () =>
+					Promise.resolve(
+						init.method === "POST" ? { totalHits: 1, foods: [food] } : food,
+					),
+			});
+	/** Rejects as fetch does once `signal` aborts, with the key in the error. */
+	const abortedBy = (signal: AbortSignal | null | undefined) =>
+		new Promise<never>((_resolve, reject) => {
+			if (!signal) {
+				reject(new Error("The request has no deadline."));
+				return;
+			}
+			signal.addEventListener("abort", () => {
+				reject(new Error(`aborted ${USDA_KEY}`, { cause: signal.reason }));
+			});
+		});
 
 	it("reads one protected API key from stdin, refuses terminals and oversized streams, and never leaks the key", async () => {
 		const inputError = /requires one protected API key on stdin/u;
@@ -789,134 +824,212 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 		assert.equal(reads, 1);
 	});
 
-	it("validates lookup arguments before reading credentials, sends header-only auth, and sanitizes all failures", async () => {
+	it("rejects malformed lookups before reading the key, starting a deadline or opening a connection", async () => {
 		const untouched: UsdaIO = {
 			...memoryCli().io,
 			readKey: () => Promise.reject(new Error("credentials touched")),
 			fetch: () => Promise.reject(new Error("network touched")),
+			deadline: () => {
+				throw new Error("deadline started");
+			},
 		};
-		await Promise.all(
-			[
+		const usage = { message: /^Usage:/u };
+		await Promise.all([
+			...[
 				[],
 				["food"],
 				["food", "../secret"],
 				["food", "0168462"],
+				["food", "1e5"],
+				["food", "0x10"],
+				["food", "NaN"],
+				["food", "-1"],
+				["food", "12345678901"],
 				["food", "168462", "extra"],
 				["search"],
 				["search", " "],
 				["search", "x".repeat(201)],
 				["recipe", "168462"],
-			].map((args) =>
-				assert.rejects(usdaMain(args, untouched), { message: /^Usage:/u }),
+			].map((args) => assert.rejects(usdaMain(args, untouched), usage)),
+			...[
+				0,
+				-168462,
+				Number.NaN,
+				Number.POSITIVE_INFINITY,
+				1.5,
+				12_345_678_901,
+				1e21,
+			].map((fdcId) => assert.rejects(fetchFood(fdcId, untouched), usage)),
+			...["", " \t\n", "x".repeat(201), ` ${"x".repeat(201)} `].map((query) =>
+				assert.rejects(searchFoods(query, untouched), usage),
 			),
-		);
+		]);
+	});
 
+	it("sends food and search lookups to the fixed origin with header-only auth, no redirects and a live deadline", async () => {
 		const calls: { url: string; init: RequestInit }[] = [];
-		const fetch: UsdaFetch = (url, init) => {
+		const respond = answering(USDA_FOOD);
+		const recording: UsdaFetch = (url, init) => {
 			calls.push({ url: url.href, init });
-			return Promise.resolve({
-				ok: true,
-				status: 200,
-				json: () =>
-					Promise.resolve(
-						init.method === "POST"
-							? { totalHits: 1, foods: [USDA_FOOD] }
-							: USDA_FOOD,
-					),
-			});
+			return respond(url, init);
 		};
-		const foodResult = await fetchFood(168462, client(fetch));
-		assert.equal(foodResult.foodNutrients[0]?.amount, 2.86);
-		assert.deepEqual(foodResult.foodNutrients[0]?.nutrient, {
-			id: 1003,
-			name: "Protein",
-			unitName: "g",
-		});
+		const food = await fetchFood(168462, lookupIO(recording));
+		assert.deepEqual(food.foodNutrients, [
+			{
+				nutrient: { id: 1003, name: "Protein", unitName: "g" },
+				amount: 2.86,
+				dataPoints: undefined,
+				derivationCode: undefined,
+			},
+		]);
 		assert.equal(
-			foodResult.sourceUrl,
+			food.sourceUrl,
 			"https://fdc.nal.usda.gov/food-details/168462/nutrients",
 		);
 
-		const searchResult = await searchFoods("raw spinach", client(fetch));
-		assert.equal(searchResult.foods[0]?.fdcId, 168462);
-		assert.equal(
-			Object.hasOwn(searchResult.foods[0] ?? {}, "foodNutrients"),
-			false,
-		);
-		const postBody = calls[1]?.init.body;
-		assert.equal(typeof postBody, "string");
-		assert.deepEqual(JSON.parse(String(postBody)), {
-			query: "raw spinach",
-			pageSize: 25,
-		});
-		for (const { url, init } of calls) {
-			assert.ok(url.startsWith("https://api.nal.usda.gov/fdc/v1/"));
-			assert.ok(!url.includes(USDA_KEY));
-			assert.equal(new Headers(init.headers).get("X-Api-Key"), USDA_KEY);
-			assert.equal(init.redirect, "error");
-			assert.ok(init.signal instanceof AbortSignal);
+		const longestQuery = "x".repeat(200);
+		for (const query of ["  raw spinach  ", longestQuery]) {
+			// biome-ignore lint/performance/noAwaitInLoops: calls are recorded in order.
+			const search = await searchFoods(query, lookupIO(recording));
+			assert.equal(search.totalHits, 1);
+			assert.deepEqual(search.foods, [
+				{
+					fdcId: 168462,
+					description: "Spinach, raw",
+					dataType: "SR Legacy",
+					brandOwner: undefined,
+					brandName: undefined,
+					gtinUpc: undefined,
+					sourceUrl: "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				},
+			]);
 		}
 
-		const cli = memoryCli();
-		assert.equal(
-			await usdaMain(["food", "168462"], {
+		assert.deepEqual(
+			calls.map(({ url, init }) => [url, init.method, init.body]),
+			[
+				["https://api.nal.usda.gov/fdc/v1/food/168462", "GET", undefined],
+				[
+					"https://api.nal.usda.gov/fdc/v1/foods/search",
+					"POST",
+					JSON.stringify({ query: "raw spinach", pageSize: 25 }),
+				],
+				[
+					"https://api.nal.usda.gov/fdc/v1/foods/search",
+					"POST",
+					JSON.stringify({ query: longestQuery, pageSize: 25 }),
+				],
+			],
+		);
+		for (const { init } of calls) {
+			assert.deepEqual(Object.fromEntries(new Headers(init.headers)), {
+				"content-type": "application/json",
+				"x-api-key": USDA_KEY,
+			});
+			assert.equal(init.redirect, "error");
+			assert.ok(init.signal instanceof AbortSignal);
+			assert.equal(init.signal.aborted, false);
+		}
+
+		for (const [argv, printed] of [
+			[["food", "168462"], { fdcId: 168462, description: "Spinach, raw" }],
+			[["search", "raw", "spinach"], { totalHits: 1 }],
+		] as const) {
+			const cli = memoryCli();
+			// biome-ignore lint/performance/noAwaitInLoops: each command prints to its own IO.
+			const exitCode = await usdaMain(argv, {
 				...cli.io,
 				readKey: () => Promise.resolve(USDA_KEY),
-				fetch,
-			}),
-			0,
-		);
-		assert.partialDeepStrictEqual(JSON.parse(cli.stdout.join("\n")), {
-			fdcId: 168462,
-			description: "Spinach, raw",
-			sourceUrl: "https://fdc.nal.usda.gov/food-details/168462/nutrients",
-		});
-		assert.deepEqual(cli.stderr, []);
+				fetch: respond,
+				deadline: createFakeTime().deadline,
+			});
+			assert.equal(exitCode, 0);
+			assert.partialDeepStrictEqual(JSON.parse(cli.stdout.join("\n")), printed);
+			assert.deepEqual(cli.stderr, []);
+		}
+	});
 
-		const failingFetches: UsdaFetch[] = [
-			() => {
-				throw new Error(`network failure ${USDA_KEY}`);
-			},
-			() =>
-				Promise.resolve({
-					ok: false,
-					status: 403,
-					json: () => {
-						throw new Error(USDA_KEY);
-					},
-				}),
-			() =>
-				Promise.resolve({
-					ok: true,
-					status: 200,
-					json: () => {
-						throw new Error(USDA_KEY);
-					},
-				}),
-			() =>
-				Promise.resolve({
-					ok: true,
-					status: 200,
-					json: () => Promise.resolve({ ...USDA_FOOD, description: USDA_KEY }),
-				}),
-			() =>
-				Promise.resolve({
-					ok: true,
-					status: 200,
-					json: () => Promise.resolve({ ...USDA_FOOD, foodNutrients: null }),
-				}),
+	it("abandons a lookup that outlasts its documented 30-second deadline, while connecting or reading the body", async () => {
+		const stalls: [UsdaFetch, RegExp][] = [
+			[(_url, { signal }) => abortedBy(signal), /did not complete/u],
+			[
+				(_url, { signal }) =>
+					Promise.resolve({
+						ok: true,
+						status: 200,
+						json: () => abortedBy(signal),
+					}),
+				/not complete JSON/u,
+			],
+		];
+		for (const [stall, category] of stalls) {
+			const time = createFakeTime();
+			let failure: unknown;
+			const lookup = fetchFood(168462, lookupIO(stall, time)).catch(
+				(error: unknown) => {
+					failure = error;
+				},
+			);
+			// biome-ignore lint/performance/noAwaitInLoops: each stall runs on its own fake clock.
+			await time.advance(29_999);
+			assert.equal(failure, undefined);
+			await time.advance(1);
+			await lookup;
+			assert.ok(redacted(category)(failure), String(failure));
+		}
+	});
+
+	it("reports each failed lookup by category, never with the key, the URL or a cause", async () => {
+		const failures: [UsdaFetch, RegExp][] = [
+			[
+				() => {
+					throw new Error(`network failure ${USDA_KEY}`);
+				},
+				/did not complete/u,
+			],
+			[
+				() =>
+					Promise.reject(
+						new TypeError(`fetch failed ${USDA_KEY}`, {
+							cause: new Error(USDA_KEY),
+						}),
+					),
+				/did not complete/u,
+			],
+			// A refused request fails on its status even when its body is a valid record.
+			[
+				(url, init) =>
+					answering(USDA_FOOD)(url, init).then((response) => ({
+						...response,
+						ok: false,
+						status: 403,
+					})),
+				/HTTP 403/u,
+			],
+			[
+				() =>
+					Promise.resolve({
+						ok: true,
+						status: 200,
+						json: () =>
+							Promise.reject(new SyntaxError(`Unexpected token ${USDA_KEY}`)),
+					}),
+				/not complete JSON/u,
+			],
+			[answering({ ...USDA_FOOD, fdcId: USDA_KEY }), /record shape/u],
+			[
+				answering({ ...USDA_FOOD, description: `Echo ${USDA_KEY}` }),
+				/repeated the credential/u,
+			],
 		];
 		await Promise.all(
-			failingFetches.map((failingFetch) =>
+			failures.flatMap(([fetch, category]) => [
+				assert.rejects(fetchFood(168462, lookupIO(fetch)), redacted(category)),
 				assert.rejects(
-					fetchFood(168462, client(failingFetch)),
-					(error: unknown) =>
-						error instanceof Error &&
-						error.message.startsWith("USDA lookup failed.") &&
-						!error.message.includes(USDA_KEY) &&
-						!error.cause,
+					searchFoods("raw spinach", lookupIO(fetch)),
+					redacted(category),
 				),
-			),
+			]),
 		);
 	});
 

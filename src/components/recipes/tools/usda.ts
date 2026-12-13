@@ -5,7 +5,8 @@
 //   npm run recipes:usda -- search "raw spinach"
 //   npm run recipes:usda -- food 168462
 import { z } from "zod";
-import { type CliIO, nodeCliIO, runCli } from "./cli.ts";
+import type { Deadline } from "../../../lib/ports.ts";
+import { type CliIO, nodeCliIO, nodeDeadline, runCli } from "./cli.ts";
 
 const FINAL_NEWLINE = /\r?\n$/u;
 const API_KEY = /^[A-Za-z0-9_-]{16,256}$/u;
@@ -14,13 +15,12 @@ const FOOD_ID = /^[1-9][0-9]{0,9}$/u;
 const MAX_KEY_INPUT_BYTES = 258;
 const MAX_QUERY_LENGTH = 200;
 const API = "https://api.nal.usda.gov/fdc/v1/";
+/** How long one request, its body included, may take before it is abandoned. */
 const TIMEOUT_MS = 30_000;
 const USAGE =
 	'Usage: npm run recipes:usda -- search "raw spinach" | food 168462';
 const INPUT_ERROR =
 	"USDA maintenance requires one protected API key on stdin. John supplies it directly from the named human AWS procedure in docs/recipes.md. No AWS credential provider or agent fallback is available.";
-const LOOKUP_ERROR =
-	"USDA lookup failed. Check API access, quota, network connectivity, and the stored key; no response body was logged.";
 
 /** The stream a key is read from: the process's stdin in production. */
 export interface KeyInput extends AsyncIterable<Uint8Array | string> {
@@ -112,6 +112,8 @@ export interface UsdaClient {
 	/** Supplies the protected key; read only after the request is valid. */
 	readKey(): Promise<string>;
 	readonly fetch: UsdaFetch;
+	/** Bounds each request; `AbortSignal.timeout` in production. */
+	readonly deadline: Deadline;
 }
 
 /** The public page of a FoodData Central record. */
@@ -125,8 +127,28 @@ const summary = (food: FoodSummaryRecord): UsdaFoodSummary => ({
 	brandOwner: food.brandOwner,
 	brandName: food.brandName,
 	gtinUpc: food.gtinUpc,
-	sourceUrl: `https://fdc.nal.usda.gov/food-details/${food.fdcId}/nutrients`,
+	sourceUrl: fdcSource(food.fdcId),
 });
+
+/**
+ * A failed lookup's error: what went wrong, by category only. It never carries
+ * the URL, headers, response body or the underlying error and its cause.
+ */
+const lookupFailure = (reason: string) =>
+	new Error(`USDA lookup failed. ${reason} No response body was logged.`);
+
+/** `step`'s value; any failure becomes `lookupFailure(reason)` alone. */
+async function redacted<Value>(
+	step: () => Promise<Value> | Value,
+	reason: string,
+): Promise<Value> {
+	try {
+		return await step();
+	} catch {
+		// biome-ignore lint/style/useErrorCause: secret-bearing causes must not escape.
+		throw lookupFailure(reason);
+	}
+}
 
 async function request<Result>(
 	path: string,
@@ -135,26 +157,36 @@ async function request<Result>(
 	client: UsdaClient,
 ): Promise<Result> {
 	const key = await client.readKey();
-	try {
-		const response = await client.fetch(new URL(path, API), {
-			...init,
-			headers: { "X-Api-Key": key, "Content-Type": "application/json" },
-			redirect: "error",
-			signal: AbortSignal.timeout(TIMEOUT_MS),
-		});
-		if (!response.ok) throw new Error(`USDA returned HTTP ${response.status}.`);
-		const result = publish(await response.json());
-		if (JSON.stringify(result).includes(key))
-			throw new Error("Credential found in response");
-		return result;
-	} catch {
-		// Do not echo URLs, headers, response bodies, or the fetch error/cause.
-		// biome-ignore lint/style/useErrorCause: secret-bearing causes must not escape.
-		throw new Error(LOOKUP_ERROR);
-	}
+	const response = await redacted(
+		() =>
+			client.fetch(new URL(path, API), {
+				...init,
+				headers: { "X-Api-Key": key, "Content-Type": "application/json" },
+				redirect: "error",
+				signal: client.deadline(TIMEOUT_MS),
+			}),
+		`The request did not complete (network failure, refused redirect or ${TIMEOUT_MS / 1000}-second deadline): check network connectivity and API availability.`,
+	);
+	if (!response.ok)
+		throw lookupFailure(
+			`USDA answered HTTP ${response.status}: check API access, quota and the stored key.`,
+		);
+	const body = await redacted(
+		() => response.json(),
+		"The response body was not complete JSON.",
+	);
+	const result = await redacted(
+		() => publish(body),
+		"The response did not match the FoodData Central record shape this tool reads.",
+	);
+	if (JSON.stringify(result).includes(key))
+		throw lookupFailure(
+			"The response repeated the credential and was discarded.",
+		);
+	return result;
 }
 
-/** Fetches one FoodData Central record by its FDC id. */
+/** Fetches one FoodData Central record by its FDC id: a whole number of at most ten digits. */
 export async function fetchFood(
 	fdcId: number,
 	client: UsdaClient,
@@ -206,14 +238,19 @@ export async function searchFoods(
 
 export interface UsdaIO extends CliIO, UsdaClient {}
 
+/** The number `text` spells in canonical decimal form, or NaN when it spells none. */
+function decimal(text: string): number {
+	const value = Number(text);
+	return String(value) === text ? value : Number.NaN;
+}
+
 /** `food <fdcId>` or `search <words…>`; prints the public record as JSON. */
 export async function main(argv: readonly string[], io: UsdaIO): Promise<0> {
 	const [command, ...rest] = argv;
 	const [id, ...extra] = rest;
 	let result: UsdaFood | UsdaSearch;
 	if (command === "food" && id !== undefined && extra.length === 0) {
-		if (!FOOD_ID.test(id)) throw new Error(USAGE);
-		result = await fetchFood(Number(id), io);
+		result = await fetchFood(decimal(id), io);
 	} else if (command === "search" && rest.length > 0) {
 		result = await searchFoods(rest.join(" "), io);
 	} else throw new Error(USAGE);
@@ -226,5 +263,6 @@ if (import.meta.main) {
 		...nodeCliIO,
 		readKey: () => loadUsdaKey(process.stdin),
 		fetch,
+		deadline: nodeDeadline,
 	});
 }

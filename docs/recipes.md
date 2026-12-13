@@ -342,9 +342,13 @@ The human-operated `recipes:usda` command searches FoodData Central or fetches
 an identified food record. It accepts one API key through stdin, keeps it in
 memory and sends it only in the fixed USDA origin's `X-Api-Key` header. It does
 not resolve AWS credentials, read AWS configuration or retrieve secrets. Empty,
-malformed, oversized or failed input stops before a USDA request. Errors omit
-input contents and credential-bearing diagnostics. The command does not modify
-recipe data or run during builds, tests or browser requests.
+malformed, oversized or failed input stops before a USDA request. Each request,
+its response body included, is abandoned after 30 seconds. Errors omit input
+contents and credential-bearing diagnostics; a failed lookup names only its
+category: a request that did not complete, the HTTP status, a body that was not
+complete JSON, a record of an unexpected shape, or a response that repeated the
+key. The command does not modify recipe data or run during builds, tests or
+browser requests.
 
 John runs the following steps in his own terminal. Agents do not run the human
 secret-read command or borrow human credentials. AgentMcp intentionally cannot
