@@ -13,6 +13,7 @@ import {
 import {
 	type CutoverRequest,
 	type CutoverResponse,
+	type FailureCode,
 	OversizedBody,
 	RequestFailure,
 } from "./transport.ts";
@@ -49,7 +50,7 @@ export interface VerifyOptions {
 /** A request that got no response and is asked once more: its URL and why. */
 interface Retry {
 	readonly url: string;
-	readonly code: string;
+	readonly code: FailureCode;
 }
 
 type Answer = CutoverResponse | { readonly failure: string };

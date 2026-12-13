@@ -26,7 +26,7 @@ import {
 	type ReadFile,
 	samplePlan,
 } from "./cutover/plan.ts";
-import { type CutoverRequest, fetchTransport } from "./cutover/transport.ts";
+import { type CutoverRequest, cutoverFetch } from "./cutover/transport.ts";
 import {
 	type CheckResult,
 	type Target,
@@ -217,7 +217,7 @@ if (import.meta.main) {
 	const root = fileURLToPath(new URL("..", import.meta.url));
 	process.exit(
 		await main(process.argv.slice(2), {
-			request: fetchTransport({
+			request: cutoverFetch({
 				fetch,
 				deadline: () => AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 				maxBodyBytes: MAX_BODY_BYTES,

@@ -10,7 +10,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { createServer, type Server } from "node:http";
+import { createServer, type RequestListener, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +18,7 @@ import { compile } from "@tailwindcss/node";
 import { Scanner } from "@tailwindcss/oxide";
 import { sourceToRegex } from "@vercel/routing-utils";
 import { globby } from "globby";
-import { describe, it } from "vitest";
+import { describe, it, type TestContext } from "vitest";
 import {
 	parseUrlMap,
 	parseUrlUnion,
@@ -34,7 +34,8 @@ import {
 import {
 	type CutoverRequest,
 	type CutoverResponse,
-	fetchTransport,
+	cutoverFetch,
+	type FailureCode,
 	OversizedBody,
 	RequestFailure,
 } from "../../monitoring/cutover/transport.ts";
@@ -929,7 +930,7 @@ describe("Legacy blogthedata cutover verifier", () => {
 		oversized = new Set(),
 	}: {
 		readonly overrides?: ReadonlyMap<string, Served>;
-		readonly dropped?: ReadonlyMap<string, readonly string[]>;
+		readonly dropped?: ReadonlyMap<string, readonly FailureCode[]>;
 		readonly oversized?: ReadonlySet<string>;
 	} = {}): { readonly request: CutoverRequest; readonly requested: string[] } {
 		const requested: string[] = [];
@@ -1149,31 +1150,26 @@ describe("Legacy blogthedata cutover verifier", () => {
 	const baseUrlSummary = (origin: string): string =>
 		`url-map.json on ${origin}; destinations on ${JSOLLY}`;
 
-	it("refuses an invalid command line with the usage and exit 2, before any request", async () => {
-		const commandLines = [
-			[],
-			["--sample"],
-			["--production", "--base-url", "https://stub.invalid"],
-			["--base-url", "https://stub.invalid", "--sample"],
-			["--base-url", "http://blogthedata.example"],
-			["--base-url", "https://stub.invalid/path"],
-			["--base-url", "https://user@stub.invalid"],
-			["--base-url", "not a url"],
-			["--production", "extra"],
-			["--nope"],
-		];
-		const runs = await Promise.all(
-			commandLines.map(async (argv) => ({
-				argv,
-				...(await verify(argv, { request: unreachable })),
-			})),
-		);
-		for (const { argv, code, out, err } of runs) {
-			assert.equal(code, 2, argv.join(" "));
-			assert.match(err.join("\n"), usage, argv.join(" "));
+	it.each([
+		{ argv: [] },
+		{ argv: ["--sample"] },
+		{ argv: ["--production", "--base-url", "https://stub.invalid"] },
+		{ argv: ["--base-url", "https://stub.invalid", "--sample"] },
+		{ argv: ["--base-url", "http://blogthedata.example"] },
+		{ argv: ["--base-url", "https://stub.invalid/path"] },
+		{ argv: ["--base-url", "https://user@stub.invalid"] },
+		{ argv: ["--base-url", "not a url"] },
+		{ argv: ["--production", "extra"] },
+		{ argv: ["--nope"] },
+	])(
+		"refuses the command line $argv with the usage and exit 2, before any request",
+		async ({ argv }) => {
+			const { code, out, err } = await verify(argv, { request: unreachable });
+			assert.equal(code, 2);
+			assert.match(err.join("\n"), usage);
 			assert.deepEqual(out, []);
-		}
-	});
+		},
+	);
 
 	it("passes a base-url deployment that serves the committed config, asking each known check once", async () => {
 		const { request, requested } = deployment({
@@ -1476,39 +1472,31 @@ describe("Legacy blogthedata cutover verifier", () => {
 	});
 });
 
-describe("Cutover fetch transport", () => {
+describe("Cutover fetch adapter", () => {
 	const url = "https://legacy.test/robots.txt";
 	const maxBodyBytes = 64;
 
-	// A fetch that answers through `respond` and records each call's URL and
-	// options.
-	function fakeFetch(respond: (signal: AbortSignal) => Promise<Response>): {
-		readonly fetch: typeof globalThis.fetch;
-		readonly calls: { readonly url: string; readonly init: RequestInit }[];
-	} {
-		const calls: { readonly url: string; readonly init: RequestInit }[] = [];
-		return {
-			calls,
-			fetch: (input, init = {}) => {
-				calls.push({
-					url:
-						input instanceof Request
-							? input.url
-							: input instanceof URL
-								? input.href
-								: input,
-					init,
-				});
-				const { signal } = init;
-				if (!(signal instanceof AbortSignal)) {
-					return Promise.reject(new Error("fetch was called without a signal"));
-				}
-				// As fetch does, refuse at once when the deadline has already passed.
-				if (signal.aborted) return Promise.reject(signal.reason);
-				return respond(signal);
-			},
+	// A fetch that answers through `respond`, which also sees the request's
+	// signal. Like fetch, it refuses at once when that signal has already
+	// aborted.
+	const fakeFetch =
+		(
+			respond: (signal: AbortSignal) => Promise<Response>,
+		): typeof globalThis.fetch =>
+		(_input, init) => {
+			const signal = init?.signal;
+			if (!(signal instanceof AbortSignal)) {
+				return Promise.reject(new Error("fetch was called without a signal"));
+			}
+			if (signal.aborted) return Promise.reject(signal.reason);
+			return respond(signal);
 		};
-	}
+
+	const answering = (response: Response): typeof globalThis.fetch =>
+		fakeFetch(() => Promise.resolve(response));
+
+	const failing = (error: unknown): typeof globalThis.fetch =>
+		fakeFetch(() => Promise.reject(error));
 
 	// A failed connection as Node's fetch reports it: a TypeError whose cause is
 	// the system error, carrying its code.
@@ -1533,18 +1521,71 @@ describe("Cutover fetch transport", () => {
 				signal.addEventListener(
 					"abort",
 					() => controller.error(signal.reason),
-					{
-						once: true,
-					},
+					{ once: true },
 				);
 			},
 		});
 
+	// A response that never arrives, until `signal` aborts the request.
+	const hangingResponse = (signal: AbortSignal): Promise<Response> =>
+		new Promise((_resolve, reject) => {
+			signal.addEventListener("abort", () => reject(signal.reason), {
+				once: true,
+			});
+		});
+
+	// A body that hands over `chunks`, one per read, and then stays open, as a
+	// server that keeps sending does; `cancelled` tells whether it was
+	// cancelled.
+	function openBody(chunks: readonly Uint8Array[]): {
+		readonly body: ReadableStream<Uint8Array>;
+		readonly cancelled: () => boolean;
+	} {
+		const pending = [...chunks];
+		let cancelled = false;
+		return {
+			body: new ReadableStream({
+				pull(controller) {
+					const chunk = pending.shift();
+					if (chunk !== undefined) controller.enqueue(chunk);
+				},
+				cancel() {
+					cancelled = true;
+				},
+			}),
+			cancelled: () => cancelled,
+		};
+	}
+
+	const bytes = (length: number): Uint8Array =>
+		new Uint8Array(length).fill(0x41);
+
 	const open = (): AbortSignal => new AbortController().signal;
 
-	it("asks once without following a redirect and returns it as answered", async () => {
-		const { fetch, calls } = fakeFetch(() =>
-			Promise.resolve(
+	const adapter = (
+		fetch: typeof globalThis.fetch,
+		deadline: () => AbortSignal = open,
+	): CutoverRequest => cutoverFetch({ fetch, deadline, maxBodyBytes });
+
+	it("asks once, under the request's own deadline, without following a redirect, and returns it as answered", async () => {
+		const signal = open();
+		const calls: {
+			readonly url: string;
+			readonly redirect: RequestRedirect | undefined;
+			readonly signal: AbortSignal | null | undefined;
+		}[] = [];
+		const fetch: typeof globalThis.fetch = (input, init) => {
+			calls.push({
+				url:
+					input instanceof Request
+						? input.url
+						: input instanceof URL
+							? input.href
+							: input,
+				redirect: init?.redirect,
+				signal: init?.signal,
+			});
+			return Promise.resolve(
 				new Response(null, {
 					status: 301,
 					headers: {
@@ -1553,13 +1594,9 @@ describe("Cutover fetch transport", () => {
 						"X-Vercel-Mitigated": "challenge",
 					},
 				}),
-			),
-		);
-		const answer = await fetchTransport({
-			fetch,
-			deadline: open,
-			maxBodyBytes,
-		})(url, {
+			);
+		};
+		const answer = await adapter(fetch, () => signal)(url, {
 			readBody: false,
 		});
 		assert.deepEqual(answer, {
@@ -1571,34 +1608,27 @@ describe("Cutover fetch transport", () => {
 			body: null,
 		});
 		assert.deepEqual(
-			calls.map((call) => [call.url, call.init.redirect]),
+			calls.map((call) => [call.url, call.redirect]),
 			[[url, "manual"]],
 		);
+		assert.equal(calls[0]?.signal, signal);
 	});
 
 	it("cancels an unread body, releasing its connection, before it answers", async () => {
 		const events: string[] = [];
-		const { fetch } = fakeFetch(() =>
-			Promise.resolve(
-				new Response(
-					new ReadableStream({
-						// Settles only after the transport has asked for the cancel,
-						// so the order below shows the transport waited for it.
-						cancel: () =>
-							Promise.resolve().then(() => {
-								events.push("body cancelled");
-							}),
-					}),
-				),
+		const fetch = answering(
+			new Response(
+				new ReadableStream({
+					// Settles only after the adapter has asked for the cancel, so
+					// the order below shows the adapter waited for it.
+					cancel: () =>
+						Promise.resolve().then(() => {
+							events.push("body cancelled");
+						}),
+				}),
 			),
 		);
-		const answer = await fetchTransport({
-			fetch,
-			deadline: open,
-			maxBodyBytes,
-		})(url, {
-			readBody: false,
-		});
+		const answer = await adapter(fetch)(url, { readBody: false });
 		events.push("answered");
 		assert.deepEqual(events, ["body cancelled", "answered"]);
 		assert.equal(answer.status, 200);
@@ -1606,245 +1636,250 @@ describe("Cutover fetch transport", () => {
 	});
 
 	it("reads the body only when asked for it", async () => {
-		const { fetch } = fakeFetch(() =>
-			Promise.resolve(
-				new Response("User-agent: *\n", {
-					headers: { "Content-Type": "text/plain; charset=utf-8" },
-				}),
-			),
+		const fetch = answering(
+			new Response("User-agent: *\n", {
+				headers: { "Content-Type": "text/plain; charset=utf-8" },
+			}),
 		);
-		const answer = await fetchTransport({
-			fetch,
-			deadline: open,
-			maxBodyBytes,
-		})(url, {
-			readBody: true,
-		});
+		const answer = await adapter(fetch)(url, { readBody: true });
 		assert.equal(answer.status, 200);
 		assert.equal(answer.contentType, "text/plain; charset=utf-8");
 		assert.deepEqual(answer.body, new TextEncoder().encode("User-agent: *\n"));
 	});
 
-	it("reads a body of up to maxBodyBytes, and stops and cancels a longer one with OversizedBody", async () => {
-		const exact = new Uint8Array(maxBodyBytes).fill(0x41);
-		const { fetch: exactFetch } = fakeFetch(() =>
-			Promise.resolve(new Response(exact)),
+	it("reads a body of exactly maxBodyBytes, sent in chunks", async () => {
+		const half = maxBodyBytes / 2;
+		const fetch = answering(
+			new Response(
+				new ReadableStream({
+					start(controller) {
+						controller.enqueue(bytes(half));
+						controller.enqueue(bytes(half));
+						controller.close();
+					},
+				}),
+			),
 		);
-		const answer = await fetchTransport({
-			fetch: exactFetch,
-			deadline: open,
-			maxBodyBytes,
-		})(url, { readBody: true });
-		assert.deepEqual(answer.body, exact);
+		const answer = await adapter(fetch)(url, { readBody: true });
+		assert.deepEqual(answer.body, bytes(maxBodyBytes));
+	});
 
-		// A body that never ends: only the limit stops the read.
-		let cancelled = false;
-		const { fetch: endlessFetch } = fakeFetch(() =>
-			Promise.resolve(
-				new Response(
-					new ReadableStream({
-						pull(controller) {
-							controller.enqueue(new Uint8Array(16).fill(0x41));
-						},
-						cancel() {
-							cancelled = true;
-						},
-					}),
-				),
-			),
-		);
+	it("stops reading at the byte past maxBodyBytes, cancels the body, and rejects with OversizedBody", async () => {
+		const { body, cancelled } = openBody([bytes(maxBodyBytes), bytes(1)]);
 		await assert.rejects(
-			fetchTransport({ fetch: endlessFetch, deadline: open, maxBodyBytes })(
-				url,
-				{ readBody: true },
-			),
+			adapter(answering(new Response(body)))(url, { readBody: true }),
 			(error) =>
 				error instanceof OversizedBody &&
 				error.url === url &&
 				error.limit === maxBodyBytes,
 		);
-		assert.equal(cancelled, true);
+		assert.equal(cancelled(), true);
 	});
 
-	it("reports a deadline that passed before the request, before the response, or while its body is read, as a timeout caused by the deadline", async () => {
-		await Promise.all(
-			(["before the request", "before the response", "mid-body"] as const).map(
-				(when) => {
-					const deadline = new AbortController();
-					const reason = new DOMException("deadline passed", "TimeoutError");
-					if (when === "before the request") deadline.abort(reason);
-					const { fetch } = fakeFetch((signal) =>
-						when === "mid-body"
-							? Promise.resolve(new Response(hangingBody(signal)))
-							: new Promise((_resolve, reject) => {
-									signal.addEventListener(
-										"abort",
-										() => reject(signal.reason),
-										{ once: true },
-									);
-								}),
-					);
-					const pending = fetchTransport({
-						fetch,
-						deadline: () => deadline.signal,
-						maxBodyBytes,
-					})(url, { readBody: when === "mid-body" });
-					deadline.abort(reason);
-					return assert.rejects(
-						pending,
-						(error) =>
-							error instanceof RequestFailure &&
-							error.url === url &&
-							error.code === "timeout" &&
-							error.cause === reason,
-						when,
-					);
-				},
+	it.each([
+		{ when: "before the request", readBody: false },
+		{ when: "before the response", readBody: false },
+		{ when: "while the body is read", readBody: true },
+	])(
+		"reports a deadline that passed $when as a timeout caused by the deadline",
+		async ({ when, readBody }) => {
+			const deadline = new AbortController();
+			const reason = new DOMException("deadline passed", "TimeoutError");
+			if (when === "before the request") deadline.abort(reason);
+			const fetch = fakeFetch((signal) =>
+				readBody
+					? Promise.resolve(new Response(hangingBody(signal)))
+					: hangingResponse(signal),
+			);
+			const pending = adapter(fetch, () => deadline.signal)(url, { readBody });
+			deadline.abort(reason);
+			await assert.rejects(
+				pending,
+				(error) =>
+					error instanceof RequestFailure &&
+					error.url === url &&
+					error.code === "timeout" &&
+					error.cause === reason,
+			);
+		},
+	);
+
+	it.each([
+		{ name: "AbortError", readBody: false },
+		{ name: "TimeoutError", readBody: true },
+	])(
+		"reports the runtime's own $name, raised in place of the deadline's reason, as a timeout",
+		async ({ name, readBody }) => {
+			const deadline = new AbortController();
+			const reason = new DOMException("deadline passed", "TimeoutError");
+			// A runtime that wraps the reason instead of rejecting with it.
+			const wrapped = Object.assign(new DOMException("aborted", name), {
+				cause: reason,
+			});
+			const fetch = fakeFetch(() => {
+				deadline.abort(reason);
+				return readBody
+					? Promise.resolve(new Response(failingBody(wrapped)))
+					: Promise.reject(wrapped);
+			});
+			await assert.rejects(
+				adapter(fetch, () => deadline.signal)(url, { readBody }),
+				(error) =>
+					error instanceof RequestFailure &&
+					error.code === "timeout" &&
+					error.cause === wrapped,
+			);
+		},
+	);
+
+	it.each([
+		{ code: "ECONNREFUSED", when: "before the response", readBody: false },
+		{ code: "ENOTFOUND", when: "before the response", readBody: false },
+		{ code: "UND_ERR_SOCKET", when: "while the body is read", readBody: true },
+		{ code: "ECONNRESET", when: "while the body is read", readBody: true },
+	])(
+		"names $code, the code of a connection that failed $when",
+		async ({ code, readBody }) => {
+			const failure = connectionError(code);
+			const fetch = readBody
+				? answering(new Response(failingBody(failure)))
+				: failing(failure);
+			await assert.rejects(
+				adapter(fetch)(url, { readBody }),
+				(error) =>
+					error instanceof RequestFailure &&
+					error.url === url &&
+					error.code === code &&
+					error.cause === failure,
+			);
+		},
+	);
+
+	it("names a code found deeper along the cause chain", async () => {
+		const failure = new TypeError("fetch failed", {
+			cause: new Error("socket closed", { cause: connectionError("EPIPE") }),
+		});
+		await assert.rejects(
+			adapter(failing(failure))(url, { readBody: false }),
+			(error) => error instanceof RequestFailure && error.code === "EPIPE",
+		);
+	});
+
+	// A cause chain that loops back on itself, naming no code.
+	const looping = (): TypeError => {
+		const first = new Error("first");
+		const second = new Error("second", { cause: first });
+		first.cause = second;
+		return new TypeError("fetch failed", { cause: first });
+	};
+
+	it.each([
+		{
+			name: "a request fetch refuses to send",
+			error: new TypeError(
+				'Headers.append: "a\nb" is an invalid header value.',
 			),
-		);
-	});
-
-	it("names the system error a failed connection reports, before the response or mid-body", async () => {
-		const cases = [
-			{ code: "ECONNREFUSED", midBody: false },
-			{ code: "ENOTFOUND", midBody: false },
-			{ code: "UND_ERR_SOCKET", midBody: true },
-			{ code: "ECONNRESET", midBody: true },
-		];
-		await Promise.all(
-			cases.map(({ code, midBody }) => {
-				const failure = connectionError(code);
-				const { fetch } = fakeFetch(() =>
-					midBody
-						? Promise.resolve(new Response(failingBody(failure)))
-						: Promise.reject(failure),
-				);
-				return assert.rejects(
-					fetchTransport({ fetch, deadline: open, maxBodyBytes })(url, {
-						readBody: midBody,
-					}),
-					(error) =>
-						error instanceof RequestFailure &&
-						error.url === url &&
-						error.code === code &&
-						error.cause === failure,
-					`${code}${midBody ? " mid-body" : ""}`,
-				);
+			readBody: false,
+			deadlinePassed: false,
+		},
+		{
+			// undici refuses an invalid argument with a code that is no failed
+			// connection's.
+			name: "a refusal with a coded cause",
+			error: new TypeError("fetch failed", {
+				cause: Object.assign(new Error("invalid method"), {
+					code: "UND_ERR_INVALID_ARG",
+				}),
 			}),
-		);
-	});
-
-	it("lets a rejection that names no failed connection's code propagate unchanged, even after the deadline passed", async () => {
-		// fetch refuses a request it cannot send with a TypeError that, unlike a
-		// failed connection, names no system error.
-		const refused = new TypeError(
-			'Headers.append: "a\nb" is an invalid header value.',
-		);
-		const unusable = new TypeError("Body is unusable", {
-			cause: new Error("already read"),
-		});
-		// undici refuses an invalid argument with a coded error that is no
-		// failed connection.
-		const codedRefusal = new TypeError("fetch failed", {
-			cause: Object.assign(new Error("invalid method"), {
-				code: "UND_ERR_INVALID_ARG",
+			readBody: false,
+			deadlinePassed: false,
+		},
+		{
+			name: "a body failure naming no code",
+			error: new TypeError("Body is unusable", {
+				cause: new Error("already read"),
 			}),
-		});
-		const bug = new RangeError("a bug in the request path");
-		const cases = [
-			{ name: "refused request", error: refused, midBody: false, late: false },
-			{
-				name: "refused request with a coded cause",
-				error: codedRefusal,
-				midBody: false,
-				late: false,
-			},
-			{
-				name: "uncoded body failure",
-				error: unusable,
-				midBody: true,
-				late: false,
-			},
-			{ name: "bug", error: bug, midBody: false, late: false },
-			{
-				name: "bug after the deadline",
-				error: bug,
-				midBody: false,
-				late: true,
-			},
-		];
-		await Promise.all(
-			cases.map(({ name, error, midBody, late }) => {
-				const deadline = new AbortController();
-				const { fetch } = fakeFetch(() => {
-					if (late) deadline.abort(new DOMException("late", "TimeoutError"));
-					return midBody
-						? Promise.resolve(new Response(failingBody(error)))
-						: Promise.reject(error);
-				});
-				return assert.rejects(
-					fetchTransport({
-						fetch,
-						deadline: () => deadline.signal,
-						maxBodyBytes,
-					})(url, {
-						readBody: midBody,
-					}),
-					(rejection) => rejection === error,
-					name,
-				);
-			}),
-		);
-	});
+			readBody: true,
+			deadlinePassed: false,
+		},
+		{
+			name: "a TypeError whose cause chain loops",
+			error: looping(),
+			readBody: false,
+			deadlinePassed: false,
+		},
+		{
+			name: "an AbortError while the deadline has not passed",
+			error: new DOMException("aborted elsewhere", "AbortError"),
+			readBody: false,
+			deadlinePassed: false,
+		},
+		{
+			name: "a bug",
+			error: new RangeError("a bug in the request path"),
+			readBody: false,
+			deadlinePassed: false,
+		},
+		{
+			name: "a bug after the deadline passed",
+			error: new RangeError("a bug in the request path"),
+			readBody: false,
+			deadlinePassed: true,
+		},
+	])(
+		"lets $name propagate unchanged",
+		async ({ error, readBody, deadlinePassed }) => {
+			const deadline = new AbortController();
+			const fetch = fakeFetch(() => {
+				if (deadlinePassed) {
+					deadline.abort(new DOMException("late", "TimeoutError"));
+				}
+				return readBody
+					? Promise.resolve(new Response(failingBody(error)))
+					: Promise.reject(error);
+			});
+			await assert.rejects(
+				adapter(fetch, () => deadline.signal)(url, { readBody }),
+				(rejection) => rejection === error,
+			);
+		},
+	);
 
 	it("rejects an unparsable URL as the caller's TypeError and sends no request", async () => {
-		const { fetch } = fakeFetch(() =>
-			Promise.reject(new Error("a request was sent")),
-		);
-		await assert.rejects(
-			fetchTransport({ fetch, deadline: open, maxBodyBytes })("not a url", {
-				readBody: false,
-			}),
-			{ name: "TypeError", code: "ERR_INVALID_URL" },
-		);
+		const fetch = failing(new Error("a request was sent"));
+		await assert.rejects(adapter(fetch)("not a url", { readBody: false }), {
+			name: "TypeError",
+			code: "ERR_INVALID_URL",
+		});
 	});
 
-	it("fetches over loopback HTTP without following redirects, reads bodies only on demand, and classifies failures", async () => {
-		// Aborted by the server once /hang arrives: that request's deadline
-		// passes while no answer comes.
-		const deadline = new AbortController();
-		const server = createServer((req, res) => {
-			switch (req.url) {
-				case "/redirect":
-					res.writeHead(301, {
-						Location: "https://www.jsolly.com/blog/",
-						"Cache-Control": "no-store",
-					});
-					res.end();
-					return;
-				case "/hang":
-					deadline.abort();
-					return;
-				case "/drop":
-					req.socket.resetAndDestroy();
-					return;
-				default:
-					res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-					res.end("hello-cutover");
-			}
-		});
-		const origin = await listen(server);
-		// No deadline here passes.
-		const transport = fetchTransport({
-			fetch,
-			deadline: () => new AbortController().signal,
-			maxBodyBytes,
-		});
-		try {
-			const redirect = await transport(`${origin}/redirect`, {
+	describe("over loopback HTTP", () => {
+		// The origin of a loopback server answering with `handler`, closed when
+		// the test finishes.
+		function serve(
+			{ onTestFinished }: TestContext,
+			handler: RequestListener,
+		): Promise<string> {
+			const server = createServer(handler);
+			onTestFinished(() => {
+				server.closeAllConnections();
+				return new Promise<void>((done) => server.close(() => done()));
+			});
+			return listen(server);
+		}
+
+		it("returns a redirect as answered, without following it", async (context) => {
+			const origin = await serve(context, (_req, res) => {
+				res.writeHead(301, {
+					Location: "https://www.jsolly.com/blog/",
+					"Cache-Control": "no-store",
+				});
+				res.end();
+			});
+			const answer = await adapter(fetch)(`${origin}/redirect`, {
 				readBody: false,
 			});
-			assert.deepEqual(redirect, {
+			assert.deepEqual(answer, {
 				status: 301,
 				location: "https://www.jsolly.com/blog/",
 				contentType: null,
@@ -1852,39 +1887,43 @@ describe("Cutover fetch transport", () => {
 				mitigated: null,
 				body: null,
 			});
+		});
 
-			const text = await transport(`${origin}/ok`, { readBody: true });
-			assert.equal(text.status, 200);
-			assert.equal(text.contentType, "text/plain; charset=utf-8");
-			assert.equal(
-				new TextDecoder().decode(text.body ?? new Uint8Array()),
-				"hello-cutover",
+		it("reads the body when asked for it", async (context) => {
+			const origin = await serve(context, (_req, res) => {
+				res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+				res.end("hello-cutover");
+			});
+			const answer = await adapter(fetch)(`${origin}/ok`, { readBody: true });
+			assert.equal(answer.status, 200);
+			assert.equal(answer.contentType, "text/plain; charset=utf-8");
+			assert.deepEqual(answer.body, new TextEncoder().encode("hello-cutover"));
+		});
+
+		it("names ECONNRESET for a connection the server resets", async (context) => {
+			const origin = await serve(context, (req) => {
+				req.socket.resetAndDestroy();
+			});
+			await assert.rejects(
+				adapter(fetch)(`${origin}/drop`, { readBody: false }),
+				{ name: "RequestFailure", url: `${origin}/drop`, code: "ECONNRESET" },
 			);
+		});
 
-			await assert.rejects(transport(`${origin}/drop`, { readBody: false }), {
-				name: "RequestFailure",
-				url: `${origin}/drop`,
-				code: "ECONNRESET",
+		it("reports a request whose deadline passes before any answer as a timeout", async (context) => {
+			// The server passes the deadline once the request arrives, and never
+			// answers.
+			const deadline = new AbortController();
+			const origin = await serve(context, () => {
+				deadline.abort();
 			});
-
-			const hung = fetchTransport({
-				fetch,
-				deadline: () => deadline.signal,
-				maxBodyBytes,
-			});
-			await assert.rejects(hung(`${origin}/hang`, { readBody: false }), {
-				name: "RequestFailure",
-				url: `${origin}/hang`,
-				code: "timeout",
-			});
-
-			await assert.rejects(transport("not a url", { readBody: false }), {
-				name: "TypeError",
-			});
-		} finally {
-			server.closeAllConnections();
-			await new Promise<void>((done) => server.close(() => done()));
-		}
+			await assert.rejects(
+				adapter(fetch, () => deadline.signal)(`${origin}/hang`, {
+					readBody: false,
+				}),
+				{ name: "RequestFailure", url: `${origin}/hang`, code: "timeout" },
+			);
+		});
 	});
 });
 
