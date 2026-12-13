@@ -6,7 +6,8 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { afterAll, beforeAll, it } from "vitest";
 import { z } from "zod";
-import { siteMiddleware } from "../support/site-middleware.ts";
+import type { Routing } from "../../src/lib/edge-routing.ts";
+import { ownResponse, siteRouter } from "../support/site-router.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import { exists, readBuiltPages } from "./pages.mjs";
 import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
@@ -92,7 +93,7 @@ let copy: TempCopy | undefined;
 let pages: MaintenancePageFacts[];
 let workerBuilt: boolean;
 let markdownPages: MaintenanceMarkdown[];
-let maintenanceMiddleware: (request: Request) => Response;
+let maintenanceRouter: (request: Request) => Routing;
 
 beforeAll(async () => {
 	const activeCopy = await createTempCopy("maintenance");
@@ -105,9 +106,9 @@ beforeAll(async () => {
 				.href
 		),
 	);
-	// The middleware a MAINTENANCE_MODE=true production deployment of this
-	// build runs.
-	maintenanceMiddleware = siteMiddleware(manifestModule.markdownRoutes, {
+	// The router a MAINTENANCE_MODE=true production deployment of this build
+	// runs.
+	maintenanceRouter = siteRouter(manifestModule.markdownRoutes, {
 		VERCEL_ENV: "production",
 		MAINTENANCE_MODE: "true",
 	});
@@ -166,11 +167,13 @@ it("maintenance hides every generated Markdown body and answers direct or negoti
 			await Promise.all(
 				["GET", "HEAD"].flatMap((method) =>
 					[`${key}/`, file].map(async (path) => {
-						const response = maintenanceMiddleware(
-							new Request(`https://www.jsolly.com${path}`, {
-								method,
-								headers: { accept: "text/markdown" },
-							}),
+						const response = ownResponse(
+							maintenanceRouter(
+								new Request(`https://www.jsolly.com${path}`, {
+									method,
+									headers: { accept: "text/markdown" },
+								}),
+							),
 						);
 						assert.equal(response.status, 503, `${method} ${path}`);
 						assert.equal(response.headers.get("vary"), "Accept");

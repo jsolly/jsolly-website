@@ -6,8 +6,12 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { it } from "vitest";
 import { markdownRoutes, routes } from "../../src/generated/route-manifest.js";
-import { PRODUCTION, siteMiddleware } from "../support/site-middleware.ts";
-import { vercelRouting } from "../support/vercel-routing.ts";
+import {
+	ownResponse,
+	PRODUCTION,
+	sentHeaders,
+	siteRouter,
+} from "../support/site-router.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import {
 	allPosts,
@@ -28,9 +32,9 @@ const SEARCH_LINK = `<https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATIO
 
 // The production deployment of this build, independent of the test runner's
 // environment.
-const middleware = siteMiddleware(markdownRoutes, PRODUCTION);
+const router = siteRouter(markdownRoutes, PRODUCTION);
 
-// A no-JavaScript recipe search submission, which the middleware rewrites to the browse function.
+// A no-JavaScript recipe search submission, which the router rewrites to the browse function.
 // biome-ignore lint/security/noSecrets: a recipe search URL, not a credential.
 const NATIVE_RECIPE_SEARCH = "/recipes/meals/?browse=1&q=salmon";
 
@@ -223,47 +227,42 @@ it("Context7 finds its verification meta tag and hidden search note on every bui
 
 it("a browser or crawler fetching an HTML page or a no-JavaScript recipe search gets the search Link header, and static files and 406s do not", () => {
 	const answer = (method: string, path: string, accept: string) =>
-		middleware(
+		router(
 			new Request(`${SITE}${path}`, {
 				method,
 				headers: { accept },
 			}),
 		);
+	const link = (method: string, path: string, accept: string) =>
+		sentHeaders(answer(method, path, accept)).get("link");
 	for (const path of [
 		"/about/",
 		"/blog/",
 		"/recipes/greek-turkey-patties/",
 		NATIVE_RECIPE_SEARCH,
 	]) {
-		assert.equal(
-			answer("GET", path, "text/html").headers.get("link"),
-			SEARCH_LINK,
-			path,
-		);
+		assert.equal(link("GET", path, "text/html"), SEARCH_LINK, path);
 	}
+	const search = answer("GET", NATIVE_RECIPE_SEARCH, "text/html");
 	assert.equal(
-		vercelRouting(answer("GET", NATIVE_RECIPE_SEARCH, "text/html")).rewrite,
+		search.kind === "rewrite" ? search.destination.href : search.kind,
 		`${SITE}/api/recipe-browse/?browse=1&q=salmon&path=%2Frecipes%2Fmeals%2F`,
 		"the no-JavaScript search is the browse rewrite",
 	);
 	for (const path of ["/llms.txt", "/favicon.ico", "/blog/rss.xml"]) {
-		assert.equal(
-			answer("GET", path, "text/html").headers.get("link"),
-			null,
-			path,
-		);
+		assert.equal(link("GET", path, "text/html"), null, path);
 	}
 	assert.equal(
-		answer("HEAD", "/about/", "text/html").headers.get("link"),
+		link("HEAD", "/about/", "text/html"),
 		SEARCH_LINK,
 		"a crawler's HEAD probe sees the search Link",
 	);
 	assert.equal(
-		answer("POST", "/about/", "text/html").headers.get("link"),
+		link("POST", "/about/", "text/html"),
 		null,
 		"a POST is not a page response",
 	);
-	const rejected = answer("GET", "/about/", "application/json");
+	const rejected = ownResponse(answer("GET", "/about/", "application/json"));
 	assert.equal(rejected.status, 406);
 	assert.equal(rejected.headers.get("link"), null);
 });
@@ -281,7 +280,7 @@ it("the privacy policy's HTML and Markdown variants share the same section struc
 		].map((paragraph) => paragraph.textContent.replace(/\s+/gu, " ").trim());
 		return { headings, recipeParagraphs };
 	});
-	const response = middleware(new Request(`${SITE}/privacy.md`));
+	const response = ownResponse(router(new Request(`${SITE}/privacy.md`)));
 	assert.equal(response.status, 200);
 	const markdown = await response.text();
 	const mdHeadings = [...markdown.matchAll(/^## (?<heading>.+)$/gmu)]

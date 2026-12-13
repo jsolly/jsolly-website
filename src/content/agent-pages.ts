@@ -24,8 +24,8 @@ export const MARKDOWN_PATHS: readonly string[] = [...PAGES.keys()];
 export const MARKDOWN_GUIDANCE =
 	"Every published portfolio, blog and recipe page supports Markdown. Browser controls remain on the HTML page.";
 
-function markdownForPath(pageKey: string, origin: string): string | undefined {
-	return PAGES.get(pageKey)?.(origin);
+function markdownForPath(pageKey: string, origin: string): string | null {
+	return PAGES.get(pageKey)?.(origin) ?? null;
 }
 
 /** Every emitted Markdown body, maintenance and 404 included, ends with the Search section. */

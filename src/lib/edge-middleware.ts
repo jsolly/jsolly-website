@@ -1,88 +1,76 @@
-import type { VercelConfig } from "@vercel/config/v1";
-import { next, rewrite } from "@vercel/edge";
-import { normalizePagePath, shouldNegotiate } from "./accept-negotiate.js";
 import {
-	type AgentPages,
-	agentResponse,
+	markdownSiblingPath,
+	normalizePagePath,
+	shouldNegotiate,
+} from "./accept-negotiate.js";
+import { type AgentPages, agentRouting } from "./agent-response.js";
+import {
+	disjointHeaders,
 	type HeaderFields,
-	layeredHeaders,
-} from "./agent-response.js";
-import { parseMaintenanceMode, parseVercelEnv } from "./build-env.js";
-import { previewResponseHeaders } from "./csp-policy.js";
-import type { Env } from "./ports.js";
+	type Routing,
+	RoutingConfigError,
+} from "./edge-routing.js";
 import { recipeBrowseDestination } from "./recipe-browse-route.mjs";
 
-/** The deployment facts middleware.ts binds once, at the Vercel boundary. */
-export interface MiddlewareOptions {
+/** The deployment facts the site's router decides with, bound once by the entry module. */
+export interface RouterOptions {
 	/** Published page key to its generated static `.md` sibling (the build's route manifest). */
 	readonly markdownRoutes: ReadonlyMap<string, string>;
 	/** The inline portfolio bodies, notices and search discovery Markdown answers carry. */
 	readonly pages: AgentPages;
-	/** Page keys, as `normalizePagePath` writes them, that remain only as `noindex` retirement notices. */
+	/** Page keys that remain only as `noindex` retirement notices. */
 	readonly retiredPaths: ReadonlySet<string>;
-	/** Headers every HTML page and browse rewrite carries: the toolbar-widened CSP on Preview, none elsewhere. */
+	/** Headers every HTML page and browse rewrite carries, such as a deployment's own policy. */
 	readonly pageHeaders: HeaderFields;
-	/** `MAINTENANCE_MODE`: Markdown answers become the 503 maintenance notice. */
+	/** Markdown answers become the 503 maintenance notice. */
 	readonly maintenance: boolean;
 }
 
-/** The two environment variables a deployment's middleware reads, both named so neither can be forgotten. */
-export type DeploymentEnv = Required<Env<"VERCEL_ENV" | "MAINTENANCE_MODE">>;
-
-/**
- * The options a deployment's environment decides: `VERCEL_ENV` picks the page
- * headers (the Preview-widened `vercel.ts` policy, or none) and
- * `MAINTENANCE_MODE` the maintenance switch. An unknown value of either throws.
- */
-export function deploymentSwitches(
-	env: DeploymentEnv,
-	vercelConfig: VercelConfig,
-): Pick<MiddlewareOptions, "pageHeaders" | "maintenance"> {
-	return {
-		pageHeaders: previewResponseHeaders(
-			parseVercelEnv(env.VERCEL_ENV),
-			vercelConfig,
-		),
-		maintenance: parseMaintenanceMode(env.MAINTENANCE_MODE),
-	};
-}
-
+const NONE: HeaderFields = {};
 const RETIRED: HeaderFields = { "x-robots-tag": "noindex" };
 const UNCACHED: HeaderFields = { "cache-control": "no-store" };
-// An absolute path to a generated sibling: at least one character before `.md`.
-const MARKDOWN_SIBLING = /^\/.+\.md$/u;
+const UNSAFE_IN_SEGMENT = /[?#\\]/u;
 
 /**
- * The site's routing middleware: the same URL serves HTML or Markdown by
+ * The site's request router: the same URL serves HTML or Markdown by
  * `Accept`, with `Vary: Accept` keeping CDN variants apart; explicit recipe
- * browse submissions rewrite to the browse function; every answer for a
- * retired page is `noindex`. A pure Request to Response function over
- * Vercel's `next` and `rewrite` response conventions. A route that maps to
- * anything but an absolute `.md` path throws here, before any request.
+ * browse submissions rewrite to the browse function, uncached; every answer
+ * for a retired page is `noindex`. A pure Request to Routing function.
+ *
+ * Options are checked here, before any request: a page key or retired path
+ * that `normalizePagePath` would write differently (and so never match), a
+ * sibling other than the key's own `.md` path, or page headers that name a
+ * header the router sets itself throws a RoutingConfigError.
  */
-export function createMiddleware({
+export function createRouter({
 	markdownRoutes,
 	pages,
 	retiredPaths,
 	pageHeaders,
 	maintenance,
-}: MiddlewareOptions): (request: Request) => Response {
+}: RouterOptions): (request: Request) => Routing {
 	for (const [pageKey, sibling] of markdownRoutes) {
-		if (!MARKDOWN_SIBLING.test(sibling)) {
-			throw new Error(
-				`The Markdown route for ${JSON.stringify(pageKey)} must be an absolute .md path, but is ${JSON.stringify(sibling)}.`,
+		requirePageKey(pageKey, "Markdown route");
+		const expected = markdownSiblingPath(pageKey);
+		if (sibling !== expected) {
+			throw new RoutingConfigError(
+				`The Markdown route ${JSON.stringify(pageKey)} must map to ${JSON.stringify(expected)}, but maps to ${JSON.stringify(sibling)}.`,
 			);
 		}
 	}
+	for (const pageKey of retiredPaths) requirePageKey(pageKey, "retired page");
 	const negotiated: HeaderFields = { vary: "Accept", link: pages.searchLink };
+	// Every answer below draws its headers from these sets, so proving them
+	// disjoint once means no request can meet a header named twice.
+	disjointHeaders(pageHeaders, negotiated, UNCACHED, RETIRED);
 
-	return function middleware(request) {
+	return function route(request) {
 		const { pathname } = new URL(request.url);
-		const indexing: HeaderFields = retiredPaths.has(normalizePagePath(pathname))
+		const indexing = retiredPaths.has(normalizePagePath(pathname))
 			? RETIRED
-			: {};
+			: NONE;
 
-		const agentAnswer = agentResponse(request, {
+		const agentAnswer = agentRouting(request, {
 			markdownRoutes,
 			pages,
 			maintenance,
@@ -92,16 +80,47 @@ export function createMiddleware({
 
 		const browse = recipeBrowseDestination(request);
 		if (browse !== null) {
-			return rewrite(browse, {
-				headers: layeredHeaders(UNCACHED, negotiated, pageHeaders, indexing),
-			});
+			return {
+				kind: "rewrite",
+				destination: browse,
+				headers: disjointHeaders(pageHeaders, negotiated, UNCACHED, indexing),
+			};
 		}
 
-		const variants: HeaderFields = shouldNegotiate(pathname, request.method)
+		const variants = shouldNegotiate(pathname, request.method)
 			? negotiated
-			: {};
-		return next({ headers: layeredHeaders(pageHeaders, indexing, variants) });
+			: NONE;
+		return {
+			kind: "continue",
+			headers: disjointHeaders(pageHeaders, variants, indexing),
+		};
 	};
+}
+
+/**
+ * Throws unless `key` is a page key as `normalizePagePath` writes it: `/`, or
+ * decoded `/`-separated names with no trailing slash or `.md`, none of them
+ * empty, `.` or `..`, and none holding `?`, `#` or `\`, which a URL would read
+ * as something other than a page.
+ */
+function requirePageKey(key: string, role: string): void {
+	const [root, ...segments] = key.split("/");
+	const isPageKey =
+		key === "/" ||
+		(root === "" &&
+			segments.every(
+				(segment) =>
+					segment !== "" &&
+					segment !== "." &&
+					segment !== ".." &&
+					!UNSAFE_IN_SEGMENT.test(segment),
+			) &&
+			normalizePagePath(key) === key);
+	if (!isPageKey) {
+		throw new RoutingConfigError(
+			`The ${role} ${JSON.stringify(key)} is not a page key: "/" or decoded "/"-separated names, without a trailing slash, ".md", "." or ".." segments, "?", "#" or "\\".`,
+		);
+	}
 }
 
 /** The page keys of retired recipes and blog categories, whose pages stay up as notices. */

@@ -1,21 +1,22 @@
-import { next, rewrite } from "@vercel/edge";
 import {
 	isMarkdownSiblingPath,
 	normalizePagePath,
 	preferredType,
 	shouldNegotiate,
 } from "./accept-negotiate.js";
-
-/** Header names to values, as a deployment fact or an answer layer spells them. */
-export type HeaderFields = Readonly<Record<string, string>>;
+import {
+	disjointHeaders,
+	type HeaderFields,
+	type Routing,
+} from "./edge-routing.js";
 
 /**
  * The site's agent-facing Markdown, which the core asks for and never imports:
  * the deployment binds the published content, tests bind their own.
  */
 export interface AgentPages {
-	/** A page key's inline Markdown body, or `undefined` when no inline page exists. */
-	readonly page: (pageKey: string, origin: string) => string | undefined;
+	/** A page key's inline Markdown body, or `null` when the key has no inline page. */
+	readonly page: (pageKey: string, origin: string) => string | null;
 	/** The body of every Markdown 404. */
 	readonly notFound: (origin: string) => string;
 	/** The body of every Markdown answer while the site is offline. */
@@ -27,7 +28,7 @@ export interface AgentPages {
 }
 
 /** What the deployment and the caller decide about every negotiated answer. */
-export interface AgentResponseOptions {
+export interface AgentRoutingOptions {
 	/**
 	 * Published page key to its generated static `.md` sibling. Only the
 	 * route/file pairs enter the edge bundle, never the bodies.
@@ -37,34 +38,25 @@ export interface AgentResponseOptions {
 	readonly pages: AgentPages;
 	/** `MAINTENANCE_MODE`: every Markdown answer is the 503 maintenance notice. */
 	readonly maintenance: boolean;
-	/** Headers every answer carries besides its own, such as a retired page's `X-Robots-Tag`. */
+	/**
+	 * Headers every answer carries besides its own, such as a retired page's
+	 * `X-Robots-Tag`; naming a header the answer sets itself throws.
+	 */
 	readonly headers: HeaderFields;
 }
 
 type MarkdownStatus = 200 | 404 | 503;
 
 /**
- * One `Headers` from layers of fields, each layer overriding the ones before
- * it whatever the case of its names.
+ * Where a negotiated request goes: its Markdown or 406 answer, or null to
+ * fall through to the HTML page or the static file. An unacceptable `Accept`
+ * is refused before maintenance is considered: the 406 holds whether or not
+ * the site is offline.
  */
-export function layeredHeaders(...layers: readonly HeaderFields[]): Headers {
-	const headers = new Headers();
-	for (const layer of layers) {
-		for (const [name, value] of Object.entries(layer)) headers.set(name, value);
-	}
-	return headers;
-}
-
-/**
- * The Markdown or 406 answer for a negotiated request, or null to fall
- * through to the HTML page or the static file. An unacceptable `Accept` is
- * refused before maintenance is considered: the 406 holds whether or not the
- * site is offline.
- */
-export function agentResponse(
+export function agentRouting(
 	request: Request,
-	options: AgentResponseOptions,
-): Response | null {
+	options: AgentRoutingOptions,
+): Routing | null {
 	const url = new URL(request.url);
 	if (!shouldNegotiate(url.pathname, request.method)) return null;
 
@@ -73,18 +65,24 @@ export function agentResponse(
 		: preferredType(request.headers.get("accept"));
 	switch (chosen) {
 		case null:
-			return notAcceptable(request, options.headers);
+			return {
+				kind: "respond",
+				response: notAcceptable(request, options.headers),
+			};
 		case "text/html":
 			return null;
 		case "text/markdown":
 			return options.maintenance
-				? markdownBody(
-						request,
-						options.pages.maintenance(url.origin),
-						503,
-						options,
-					)
-				: markdownResponse(request, url, options);
+				? {
+						kind: "respond",
+						response: markdownBody(
+							request,
+							options.pages.maintenance(url.origin),
+							503,
+							options,
+						),
+					}
+				: markdownRouting(request, url, options);
 		default:
 			return unproduced(chosen);
 	}
@@ -95,11 +93,16 @@ function unproduced(type: never): never {
 	throw new Error(`No answer for the produced type ${JSON.stringify(type)}.`);
 }
 
-function markdownResponse(
+/**
+ * A page with a generated sibling is served from that static file, in place
+ * when the request names it already; an inline page is answered here; any
+ * other key gets the Markdown 404.
+ */
+function markdownRouting(
 	request: Request,
 	url: URL,
-	options: AgentResponseOptions,
-): Response {
+	options: AgentRoutingOptions,
+): Routing {
 	const pageKey = normalizePagePath(url.pathname);
 	const sibling = options.markdownRoutes.get(pageKey);
 	if (sibling !== undefined) {
@@ -108,20 +111,29 @@ function markdownResponse(
 		destination.search = "";
 		const headers = markdownHeaders(options);
 		return url.pathname === destination.pathname
-			? next({ headers })
-			: rewrite(destination, { headers });
+			? { kind: "continue", headers }
+			: { kind: "rewrite", destination, headers };
 	}
 	const pageBody = options.pages.page(pageKey, url.origin);
-	return pageBody === undefined
-		? markdownBody(request, options.pages.notFound(url.origin), 404, options)
-		: markdownBody(request, pageBody, 200, options);
+	return {
+		kind: "respond",
+		response:
+			pageBody === null
+				? markdownBody(
+						request,
+						options.pages.notFound(url.origin),
+						404,
+						options,
+					)
+				: markdownBody(request, pageBody, 200, options),
+	};
 }
 
 function markdownBody(
 	request: Request,
 	body: string,
 	status: MarkdownStatus,
-	options: AgentResponseOptions,
+	options: AgentRoutingOptions,
 ): Response {
 	return new Response(
 		request.method === "HEAD" ? null : options.pages.withSearch(body),
@@ -129,13 +141,16 @@ function markdownBody(
 	);
 }
 
-function markdownHeaders({ headers, pages }: AgentResponseOptions): Headers {
-	return layeredHeaders(headers, {
-		"content-type": "text/markdown; charset=utf-8",
-		"cache-control": "public, max-age=0, must-revalidate",
-		vary: "Accept",
-		link: pages.searchLink,
-	});
+function markdownHeaders({ headers, pages }: AgentRoutingOptions): Headers {
+	return disjointHeaders(
+		{
+			"content-type": "text/markdown; charset=utf-8",
+			"cache-control": "public, max-age=0, must-revalidate",
+			vary: "Accept",
+			link: pages.searchLink,
+		},
+		headers,
+	);
 }
 
 function notAcceptable(request: Request, extra: HeaderFields): Response {
@@ -145,10 +160,10 @@ function notAcceptable(request: Request, extra: HeaderFields): Response {
 			: "Not Acceptable. This resource is available as text/html or text/markdown.",
 		{
 			status: 406,
-			headers: layeredHeaders(extra, {
-				"content-type": "text/plain; charset=utf-8",
-				vary: "Accept",
-			}),
+			headers: disjointHeaders(
+				{ "content-type": "text/plain; charset=utf-8", vary: "Accept" },
+				extra,
+			),
 		},
 	);
 }

@@ -12,7 +12,7 @@ import {
 	parseSearchIndex,
 } from "../../src/lib/blog/search.ts";
 import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
-import { PRODUCTION, siteMiddleware } from "../support/site-middleware.ts";
+import { PRODUCTION, sentHeaders, siteRouter } from "../support/site-router.ts";
 import {
 	allPosts,
 	categorySlugs,
@@ -25,7 +25,7 @@ import {
 const SITE = "https://www.jsolly.com";
 // The production deployment of this build, independent of the test runner's
 // environment.
-const middleware = siteMiddleware(markdownRoutes, PRODUCTION);
+const router = siteRouter(markdownRoutes, PRODUCTION);
 const LEGACY = "https://www.blogthedata.com";
 const URL_MAP = new URL(
 	"../../legacy/blogthedata/url-map.json",
@@ -418,11 +418,11 @@ it("retired categories keep noindex HTML and Markdown notices outside navigation
 					[path, "text/markdown"],
 					[`/blog/category/${slug}.md`, "*/*"],
 				] as const) {
-					const response = middleware(
+					const routing = router(
 						new Request(`${SITE}${url}`, { method, headers: { accept } }),
 					);
 					assert.equal(
-						response.headers.get("x-robots-tag"),
+						sentHeaders(routing).get("x-robots-tag"),
 						"noindex",
 						`${method} ${url} ${accept}`,
 					);
@@ -430,11 +430,9 @@ it("retired categories keep noindex HTML and Markdown notices outside navigation
 			}
 		}),
 	);
-	const activeResponse = middleware(
-		new Request(`${SITE}/blog/category/Geodev/`),
-	);
+	const activeRouting = router(new Request(`${SITE}/blog/category/Geodev/`));
 	assert.equal(
-		activeResponse.headers.get("x-robots-tag"),
+		sentHeaders(activeRouting).get("x-robots-tag"),
 		null,
 		"active categories stay indexable",
 	);

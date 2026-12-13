@@ -107,28 +107,31 @@ const RECIPE_PAGES: readonly CspPageSpec[] = [
 ];
 
 /**
- * Resolves once `context` has requested every `expected` host, and rejects
- * naming the first host it never requested within WAIT_MS. Register it before
- * navigating so no request goes unseen.
+ * Settles once `context` has requested every `expected` host or given up on
+ * one, with an error naming each host it never requested within WAIT_MS (or
+ * before the context closed). It never rejects, so a visit that fails earlier
+ * leaves no stray rejection behind. Start it before navigating so no request
+ * goes unseen.
  */
-function hostsRequested(
+async function missedHosts(
 	context: BrowserContext,
 	expected: readonly string[],
-): Promise<void> {
-	return Promise.all(
+): Promise<readonly Error[]> {
+	const outcomes = await Promise.all(
 		expected.map((host) =>
 			context
 				.waitForEvent("request", {
 					predicate: (request) => new URL(request.url()).host === host,
 					timeout: WAIT_MS,
 				})
-				.catch((error: unknown) => {
-					throw new Error(`the page never requested ${host}`, {
-						cause: error,
-					});
-				}),
+				.then(
+					() => null,
+					(error: unknown) =>
+						new Error(`the page never requested ${host}`, { cause: error }),
+				),
 		),
-	).then(() => undefined);
+	);
+	return outcomes.filter((outcome) => outcome !== null);
 }
 
 async function visit({
@@ -154,7 +157,7 @@ async function visit({
 	const page = await context.newPage();
 	page.setDefaultTimeout(WAIT_MS);
 	const errors: string[] = collectErrors(page);
-	const allHostsRequested = hostsRequested(context, expected);
+	const missed = missedHosts(context, expected);
 	try {
 		const target = redirect ? `${site.origin}${redirect}` : undefined;
 		const redirected = target
@@ -187,7 +190,13 @@ async function visit({
 				!document.querySelector("astro-island[ssr]") &&
 				Array.from(document.images).every((image) => image.complete),
 		);
-		await allHostsRequested;
+		const misses = await missed;
+		if (misses.length > 0) {
+			throw new AggregateError(
+				misses,
+				misses.map(({ message }) => message).join("; "),
+			);
+		}
 		if (path.startsWith(RECIPES)) {
 			await page.waitForFunction(() => navigator.serviceWorker.controller);
 		}
