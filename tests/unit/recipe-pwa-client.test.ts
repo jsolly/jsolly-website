@@ -37,7 +37,6 @@ const MINUTE = 60_000;
 const ORIGIN = "https://www.jsolly.com";
 const SCRIPT = `${ORIGIN}/recipes/service-worker.js`;
 const SCOPE = `${ORIGIN}/recipes/`;
-const ATTEMPT_KEY = "website-update-recipes";
 
 const INSTRUCTIONS =
 	"Save recipes to your home screen. On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. Other browsers offer Install or Add to Home Screen in their menu.";
@@ -68,9 +67,9 @@ function release(hex: string): ReleaseId {
 	if (!isReleaseId(id)) throw new Error(`${id} is not a release id`);
 	return id;
 }
-const A = release("a");
-const B = release("b");
-const C = release("c");
+const RELEASE_A = release("a");
+const RELEASE_B = release("b");
+const RELEASE_C = release("c");
 
 // The markup RecipePwa.astro renders, with the Button component's <button>s.
 const STATUS_MARKUP = [
@@ -320,7 +319,7 @@ function createDevice(registering: Registering) {
 					install(recipeWorker(registering.release));
 					break;
 				case "first-visit-fails":
-					install(recipeWorker(A), true);
+					install(recipeWorker(RELEASE_A), true);
 					break;
 				case "returning":
 				case "scope":
@@ -377,17 +376,20 @@ interface AppOptions {
 	readonly page?: string;
 	/** Whether the browser has no service workers at all. */
 	readonly unsupported?: boolean;
+	/** A reporter that breaks its promise never to reject. */
+	readonly reporterRejects?: Error;
 }
 
 function mountApp({
-	registering = { kind: "returning", release: A },
-	loaded = A,
+	registering = { kind: "returning", release: RELEASE_A },
+	loaded = RELEASE_A,
 	session = memoryStore(),
 	online = true,
 	prerendering = false,
 	confirmAnswer = true,
 	page = "",
 	unsupported = false,
+	reporterRejects,
 }: AppOptions = {}) {
 	const dom = new JSDOM(`<body>${page}${STATUS_MARKUP}</body>`);
 	onTestFinished(() => dom.window.close());
@@ -471,7 +473,9 @@ function mountApp({
 		},
 		report: (category, ...cause) => {
 			reports.push([category, ...cause]);
-			return Promise.resolve();
+			return reporterRejects === undefined
+				? Promise.resolve()
+				: Promise.reject(reporterRejects);
 		},
 		activation,
 	});
@@ -500,7 +504,6 @@ function mountApp({
 		get reloads() {
 			return reloads;
 		},
-		session,
 		/** The status text, once every message in flight has been delivered. */
 		async status() {
 			await settled();
@@ -545,6 +548,29 @@ function mountApp({
 	}
 }
 
+/**
+ * What this tab shows on its next page load, on the same `session`, when the
+ * reload still receives `loaded`'s shell: the worker that served this page
+ * kept control, with `waiting` still behind it.
+ */
+async function reloadKeepingShell(
+	session: KeyValueStore,
+	loaded: ReleaseId,
+	waiting: ReleaseId,
+) {
+	const next = mountApp({
+		session,
+		loaded,
+		registering: { kind: "returning", release: loaded, waiting },
+	});
+	return {
+		status: await next.status(),
+		target: next.elements.status.getAttribute("data-target"),
+		actionsShown: next.actionsShown(),
+		reloads: next.reloads,
+	};
+}
+
 /** The RECIPE_CLIENT_READY messages `worker` received. */
 const readyMessages = (worker: FakeWorker | null) =>
 	(worker?.received ?? []).flatMap((message) =>
@@ -553,7 +579,9 @@ const readyMessages = (worker: FakeWorker | null) =>
 
 describe("recipe app registration (docs/recipes.md: production pages register the worker)", () => {
 	it("registers the worker for /recipes/ without HTTP caching of its script, and a first install never reloads", async () => {
-		const app = mountApp({ registering: { kind: "first-visit", release: A } });
+		const app = mountApp({
+			registering: { kind: "first-visit", release: RELEASE_A },
+		});
 		assert.equal(await app.status(), SAVED);
 		assert.deepEqual(app.device.registerCalls, [
 			[
@@ -575,15 +603,15 @@ describe("recipe app registration (docs/recipes.md: production pages register th
 		assert.ok(first.length > 0);
 		assert.deepEqual(
 			new Set(first.map((message) => message.release)),
-			new Set([A]),
+			new Set([RELEASE_A]),
 		);
-		app.device.activateElsewhere(B);
+		app.device.activateElsewhere(RELEASE_B);
 		await app.status();
 		const second = readyMessages(app.device.controller);
 		assert.ok(second.length > 0);
 		assert.deepEqual(
 			new Set(second.map((message) => message.release)),
-			new Set([A]),
+			new Set([RELEASE_A]),
 		);
 	});
 
@@ -676,10 +704,10 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 	it("offers a downloaded update; Later collapses it and Show update reopens it, moving focus", async () => {
 		const app = mountApp();
 		assert.equal(await app.status(), SAVED);
-		app.device.server.deployment = { kind: "release", release: B };
+		app.device.server.deployment = { kind: "release", release: RELEASE_B };
 		await app.checkForUpdate();
 		assert.equal(await app.status(), READY);
-		assert.equal(app.elements.status.getAttribute("data-target"), B);
+		assert.equal(app.elements.status.getAttribute("data-target"), RELEASE_B);
 		assert.equal(app.actionsShown(), true);
 		assert.equal(app.reopenShown(), false);
 
@@ -698,19 +726,29 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 
 	it("dismissal belongs to its release: a newer one announces again", async () => {
 		const app = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
 		assert.equal(await app.status(), READY);
 		app.elements.later.click();
-		app.device.server.deployment = { kind: "release", release: C };
+		app.device.server.deployment = { kind: "release", release: RELEASE_C };
 		await app.checkForUpdate();
-		assert.equal(app.elements.status.getAttribute("data-target"), C);
+		assert.equal(app.elements.status.getAttribute("data-target"), RELEASE_C);
 		assert.equal(app.actionsShown(), true);
 	});
 
-	it("Update and reload activates the verified release, records the attempt and reloads only this tab", async () => {
+	it("Update and reload activates the verified release and reloads only this tab into it", async () => {
+		const tab = memoryStore();
 		const app = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
+			session: tab,
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
 		assert.equal(await app.status(), READY);
 		const waiting = app.device.waiting;
@@ -729,22 +767,30 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 			waiting.received.filter(
 				(message) => message.type === "ACTIVATE_RECIPE_UPDATE",
 			),
-			[{ type: "ACTIVATE_RECIPE_UPDATE", release: B }],
+			[{ type: "ACTIVATE_RECIPE_UPDATE", release: RELEASE_B }],
 		);
 		assert.equal(app.device.controller, waiting);
 		assert.equal(app.reloads, 1);
-		// docs/development.md: the cross-release attempt record.
-		assert.deepEqual(JSON.parse(app.session.getItem(ATTEMPT_KEY) ?? "null"), {
-			from: A,
-			target: B,
-		});
 		assert.deepEqual(app.reports, []);
 		assert.deepEqual(app.faults, []);
+
+		// The page the reload loads, now on the updated release, steps aside.
+		const updated = mountApp({
+			session: tab,
+			loaded: RELEASE_B,
+			registering: { kind: "returning", release: RELEASE_B },
+		});
+		assert.equal(await updated.status(), SAVED);
+		assert.equal(updated.visible(), false);
 	});
 
 	it("asks before discarding checked cooking ingredients, and cancelling keeps the tab and focus", async () => {
 		const app = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 			page: '<ul><li class="trn-ingredient checked">2 eggs</li></ul>',
 			confirmAnswer: false,
 		});
@@ -759,17 +805,23 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 	});
 
 	it("requires a fresh choice when the waiting worker now serves a different release", async () => {
+		const tab = memoryStore();
 		const app = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
+			session: tab,
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
 		assert.equal(await app.status(), READY);
 		const waiting = app.device.waiting;
 		assert.ok(waiting);
-		waiting.serves(C);
+		waiting.serves(RELEASE_C);
 
 		app.elements.update.click();
 		assert.equal(await app.status(), TARGET_CHANGED);
-		assert.equal(app.elements.status.getAttribute("data-target"), C);
+		assert.equal(app.elements.status.getAttribute("data-target"), RELEASE_C);
 		assert.equal(app.actionsShown(), true);
 		assert.equal(app.reloads, 0);
 		assert.equal(app.device.waiting, waiting, "nothing was activated");
@@ -777,18 +829,18 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 		app.elements.update.click();
 		await app.status();
 		assert.equal(app.reloads, 1);
-		assert.deepEqual(JSON.parse(app.session.getItem(ATTEMPT_KEY) ?? "null"), {
-			from: A,
-			target: C,
-		});
+		// The reload was for the second choice, C.
+		const stale = await reloadKeepingShell(tab, RELEASE_A, RELEASE_C);
+		assert.equal(stale.status, STALE_SHELL);
+		assert.equal(stale.target, RELEASE_C);
 	});
 
 	it("returns to the saved status without a retry when the offer is gone by the time Update and reload verifies it", async () => {
 		const app = mountApp({
 			registering: {
 				kind: "returning",
-				release: A,
-				waiting: B,
+				release: RELEASE_A,
+				waiting: RELEASE_B,
 				hardReload: true,
 			},
 		});
@@ -797,7 +849,7 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 		assert.ok(waiting);
 		// The deploy rolled back: the waiting worker now serves this tab's own
 		// release, and nothing controls the page to replace.
-		waiting.serves(A);
+		waiting.serves(RELEASE_A);
 
 		app.elements.update.click();
 		assert.equal(await app.status(), SAVED);
@@ -819,13 +871,13 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 	it("returns to the saved status when another tab rolls back to this tab's release while Update and reload waits its turn", async () => {
 		const app = mountApp();
 		assert.equal(await app.status(), SAVED);
-		app.device.activateElsewhere(B);
+		app.device.activateElsewhere(RELEASE_B);
 		assert.equal(await app.status(), OTHER_TAB);
 
 		app.holdLock();
 		app.elements.update.click();
 		assert.equal(await app.status(), APPLYING);
-		app.device.activateElsewhere(A);
+		app.device.activateElsewhere(RELEASE_A);
 		app.releaseLock();
 
 		assert.equal(await app.status(), SAVED);
@@ -837,8 +889,14 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 	});
 
 	it("reloads without a second choice when another tab activated the offered release first", async () => {
+		const tab = memoryStore();
 		const app = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
+			session: tab,
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
 		assert.equal(await app.status(), READY);
 
@@ -849,27 +907,29 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 		await app.status();
 
 		assert.equal(app.reloads, 1);
-		assert.deepEqual(JSON.parse(app.session.getItem(ATTEMPT_KEY) ?? "null"), {
-			from: A,
-			target: B,
-		});
 		assert.deepEqual(app.reports, []);
+		const stale = await reloadKeepingShell(tab, RELEASE_A, RELEASE_B);
+		assert.equal(stale.target, RELEASE_B, "the reload was for B");
 	});
 
 	it("still offers a waiting worker for this tab's own release while an older worker controls the page", async () => {
 		const app = mountApp({
-			registering: { kind: "returning", release: C, waiting: B },
+			registering: {
+				kind: "returning",
+				release: RELEASE_C,
+				waiting: RELEASE_B,
+			},
 		});
 		assert.equal(await app.status(), READY);
 		const waiting = app.device.waiting;
 		assert.ok(waiting);
 		// The waiting worker now serves the release this tab loaded; activating
 		// it still replaces the older controller.
-		waiting.serves(A);
+		waiting.serves(RELEASE_A);
 
 		app.elements.update.click();
 		assert.equal(await app.status(), TARGET_CHANGED);
-		assert.equal(app.elements.status.getAttribute("data-target"), A);
+		assert.equal(app.elements.status.getAttribute("data-target"), RELEASE_A);
 		assert.equal(app.actionsShown(), true);
 		assert.equal(app.reloads, 0);
 		assert.equal(app.device.waiting, waiting, "nothing was activated");
@@ -882,7 +942,11 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 
 	it("fails an activation that never takes control after 15 seconds and offers a retry", async () => {
 		const app = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
 		assert.equal(await app.status(), READY);
 		const waiting = app.device.waiting;
@@ -906,43 +970,75 @@ describe("recipe app updates (docs/recipes.md: Update and reload activates that 
 	});
 
 	it("announces a release another tab activated", async () => {
-		const app = mountApp();
+		const tab = memoryStore();
+		const app = mountApp({ session: tab });
 		assert.equal(await app.status(), SAVED);
-		app.device.activateElsewhere(B);
+		app.device.activateElsewhere(RELEASE_B);
 		assert.equal(await app.status(), OTHER_TAB);
-		assert.equal(app.elements.status.getAttribute("data-target"), B);
+		assert.equal(app.elements.status.getAttribute("data-target"), RELEASE_B);
 		assert.equal(app.actionsShown(), true);
 
 		app.elements.update.click();
 		await app.status();
 		assert.equal(app.reloads, 1, "reloading needs no activation");
-		assert.deepEqual(JSON.parse(app.session.getItem(ATTEMPT_KEY) ?? "null"), {
-			from: A,
-			target: B,
-		});
+		const stale = await reloadKeepingShell(tab, RELEASE_A, RELEASE_B);
+		assert.equal(stale.target, RELEASE_B, "the reload was for B");
 	});
 
-	it("leaves a manual retry notice when a reload still receives the old shell", async () => {
+	it("leaves a manual retry notice, not a reload loop, when a reload still receives the old shell", async () => {
+		const tab = memoryStore();
 		const app = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
-			session: memoryStore({
-				[ATTEMPT_KEY]: JSON.stringify({ from: A, target: B }),
-			}),
+			session: tab,
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
-		assert.equal(await app.status(), STALE_SHELL);
-		assert.equal(app.elements.status.getAttribute("data-target"), B);
-		assert.equal(app.actionsShown(), true);
-		assert.equal(app.reloads, 0, "the retry is the visitor's choice");
+		assert.equal(await app.status(), READY);
+		app.elements.update.click();
+		await app.status();
+		assert.equal(app.reloads, 1);
+
+		const stale = await reloadKeepingShell(tab, RELEASE_A, RELEASE_B);
+		assert.deepEqual(stale, {
+			status: STALE_SHELL,
+			target: RELEASE_B,
+			actionsShown: true,
+			reloads: 0,
+		});
+		// The notice stays on every load of the old shell until a reload succeeds.
+		const again = await reloadKeepingShell(tab, RELEASE_A, RELEASE_B);
+		assert.equal(again.status, STALE_SHELL);
+
+		const updated = mountApp({
+			session: tab,
+			loaded: RELEASE_B,
+			registering: { kind: "returning", release: RELEASE_B },
+		});
+		assert.equal(await updated.status(), SAVED);
+		assert.equal(updated.visible(), false);
 	});
 
 	it("drops a retry notice once the workers offer no update", async () => {
+		const tab = memoryStore();
 		const app = mountApp({
-			session: memoryStore({
-				[ATTEMPT_KEY]: JSON.stringify({ from: A, target: B }),
-			}),
+			session: tab,
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
-		assert.equal(await app.status(), SAVED);
-		assert.equal(app.visible(), false);
+		assert.equal(await app.status(), READY);
+		app.elements.update.click();
+		await app.status();
+		assert.equal(app.reloads, 1);
+
+		// The deploy rolled back before the reload: the old shell is current again.
+		const rolledBack = mountApp({ session: tab });
+		assert.equal(await rolledBack.status(), SAVED);
+		assert.equal(rolledBack.visible(), false);
 	});
 });
 
@@ -1000,7 +1096,11 @@ describe("recipe app update failures", () => {
 		assert.deepEqual(silent.reports, [["recipe-update-version"]]);
 
 		const nonsense = mountApp({
-			registering: { kind: "returning", release: A, waiting: B },
+			registering: {
+				kind: "returning",
+				release: RELEASE_A,
+				waiting: RELEASE_B,
+			},
 		});
 		assert.equal(await nonsense.status(), READY);
 		const waiting = nonsense.device.waiting;
@@ -1012,10 +1112,25 @@ describe("recipe app update failures", () => {
 		assert.deepEqual(nonsense.reports, [["recipe-update-version"]]);
 	});
 
+	it("logs a reporter that rejects instead of leaving the rejection unhandled", async () => {
+		const unreachable = new Error("Monitoring is unreachable");
+		const app = mountApp({ reporterRejects: unreachable });
+		assert.equal(await app.status(), SAVED);
+		app.device.server.deployment = { kind: "missing" };
+		await app.checkForUpdate();
+		assert.equal(await app.status(), CHECK_FAILED);
+		assert.deepEqual(app.reports, [["recipe-update-check"]]);
+		assert.deepEqual(app.log.errors.at(-1), [
+			"Recipe failure report failed:",
+			unreachable,
+		]);
+		assert.deepEqual(app.faults, []);
+	});
+
 	it("refuses to verify a worker that is not the recipe worker script", async () => {
 		const app = mountApp();
 		assert.equal(await app.status(), SAVED);
-		app.device.activateElsewhere(B, `${ORIGIN}/sw.js`);
+		app.device.activateElsewhere(RELEASE_B, `${ORIGIN}/sw.js`);
 		assert.equal(await app.status(), CHECK_FAILED);
 		assert.deepEqual(app.reports, [["recipe-update-version"]]);
 	});
@@ -1027,8 +1142,8 @@ describe("recipe app lifecycle", () => {
 		assert.equal(await app.status(), SAVED);
 		app.stop();
 		assert.equal(app.time.pending, 0);
-		app.device.server.deployment = { kind: "release", release: B };
-		app.device.activateElsewhere(B);
+		app.device.server.deployment = { kind: "release", release: RELEASE_B };
+		app.device.activateElsewhere(RELEASE_B);
 		app.connect(false);
 		app.elements.later.click();
 		assert.equal(await app.status(), SAVED);
@@ -1038,7 +1153,7 @@ describe("recipe app lifecycle", () => {
 
 describe("recipe app status view", () => {
 	const base = (changes: Partial<RecipePwaState>): RecipePwaState => ({
-		...initialRecipePwa(A, null, true),
+		...initialRecipePwa(RELEASE_A, null, true),
 		...changes,
 	});
 	it("chooses one message for every state the status can be in, and shows the aside unless all is well online", () => {
@@ -1067,43 +1182,53 @@ describe("recipe app status view", () => {
 			],
 			[
 				"waiting update",
-				base({ active: true, available: B, waiting: true }),
+				base({ active: true, available: RELEASE_B, waiting: true }),
 				READY,
 				true,
 			],
 			[
 				"another tab's update",
-				base({ active: true, available: B }),
+				base({ active: true, available: RELEASE_B }),
 				OTHER_TAB,
 				true,
 			],
 			[
 				"unverified update",
-				base({ active: true, available: B, waiting: true, checkFailed: true }),
+				base({
+					active: true,
+					available: RELEASE_B,
+					waiting: true,
+					checkFailed: true,
+				}),
 				VERIFY_FAILED,
 				true,
 			],
 			[
 				"applying",
-				base({ active: true, available: B, waiting: true, applying: true }),
+				base({
+					active: true,
+					available: RELEASE_B,
+					waiting: true,
+					applying: true,
+				}),
 				APPLYING,
 				true,
 			],
 			[
 				"stale shell",
-				base({ available: B, problem: "stale-shell" }),
+				base({ available: RELEASE_B, problem: "stale-shell" }),
 				STALE_SHELL,
 				true,
 			],
 			[
 				"target changed",
-				base({ available: C, problem: "target-changed" }),
+				base({ available: RELEASE_C, problem: "target-changed" }),
 				TARGET_CHANGED,
 				true,
 			],
 			[
 				"apply failed",
-				base({ available: B, problem: "apply-failed" }),
+				base({ available: RELEASE_B, problem: "apply-failed" }),
 				APPLY_FAILED,
 				true,
 			],

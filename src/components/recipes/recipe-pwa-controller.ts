@@ -41,13 +41,16 @@ interface Listenable<Type extends string> {
 	removeEventListener(type: Type, listener: () => void): void;
 }
 
-/** The messages a recipe page posts the recipe worker about its lifecycle. */
+/**
+ * The messages a recipe page posts the recipe worker about its lifecycle.
+ * `RECIPE_VERSION` asks which release the worker serves, and it answers on the
+ * transferred port. `ACTIVATE_RECIPE_UPDATE` asks a waiting worker to activate
+ * now if it serves `release`. `RECIPE_CLIENT_READY` says this document
+ * finished loading `release`'s shell.
+ */
 type LifecycleMessage =
-	/** Ask which release the worker serves; it answers on the transferred port. */
 	| { readonly type: "RECIPE_VERSION" }
-	/** Activate this waiting worker now, if it serves `release`. */
 	| { readonly type: "ACTIVATE_RECIPE_UPDATE"; readonly release: ReleaseId }
-	/** This document finished loading `release`'s shell. */
 	| { readonly type: "RECIPE_CLIENT_READY"; readonly release: ReleaseId };
 
 /** A service worker as the recipe app reaches it; `ServiceWorker` satisfies it. */
@@ -117,7 +120,7 @@ export interface RecipePwaPorts
 	) => Promise<Result>;
 	/** Opens the channel a release question's answer returns on. */
 	readonly channel: () => MessageChannel;
-	/** Sends a failure to monitoring by its category alone. */
+	/** Sends a failure to monitoring by its category, and a registration failure's cause. */
 	readonly report: ReportError;
 	readonly activation: DocumentActivation;
 }
@@ -215,6 +218,16 @@ export function mountRecipePwa(
 		elements.container.hidden = view.hidden;
 	}
 
+	/**
+	 * Sends a failure to monitoring. The reporter promises never to reject; one
+	 * that does anyway is logged here rather than left unhandled.
+	 */
+	function report(...failure: Parameters<ReportError>) {
+		ports.report(...failure).catch((error: unknown) => {
+			log.error("Recipe failure report failed:", error);
+		});
+	}
+
 	const activated = (current: RecipeRegistration) =>
 		current.active?.state === "activated";
 
@@ -265,7 +278,7 @@ export function mountRecipePwa(
 		error: unknown,
 	) {
 		state = checkFailed(state);
-		void ports.report(category);
+		report(category);
 		log.error("Recipe update check failed:", error);
 		render();
 	}
@@ -342,7 +355,7 @@ export function mountRecipePwa(
 				if (worker.state === "installed") installed = true;
 				if (worker.state === "redundant" && !installed) {
 					state = downloadFailed(state);
-					void ports.report("recipe-update-download");
+					report("recipe-update-download");
 					log.error(
 						activated(current)
 							? "Recipe update download failed:"
@@ -388,16 +401,12 @@ export function mountRecipePwa(
 				}
 				if (verifying || settled || worker.state !== "activated") return;
 				verifying = true;
-				try {
-					if ((await askRelease(worker)) !== release)
-						throw new Error("Recipe controller identity changed");
-					finish(resolve);
-				} catch (error) {
-					fail(error);
-				}
+				if ((await askRelease(worker)) !== release)
+					throw new Error("Recipe controller identity changed");
+				finish(resolve);
 			}
 			const onChange = () => {
-				void verify();
+				verify().catch(fail);
 			};
 			cleanups.push(
 				timers.after(ACTIVATION_MS, () =>
@@ -406,7 +415,7 @@ export function mountRecipePwa(
 				listen(container, "controllerchange", onChange),
 				listen(worker, "statechange", onChange),
 			);
-			void verify();
+			onChange();
 			if (container.controller !== worker) {
 				try {
 					worker.postMessage({ type: "ACTIVATE_RECIPE_UPDATE", release }, []);
@@ -419,8 +428,10 @@ export function mountRecipePwa(
 
 	/** Activates the offered release in the worker that serves it; resolves the release to reload into, or null to stay. */
 	async function activateOffered(): Promise<ReleaseId | null> {
-		const current = await workers?.getRegistration(RECIPES_PATH);
-		if (workers === null || current?.scope !== scope)
+		if (workers === null)
+			throw new Error("This browser has no service workers");
+		const current = await workers.getRegistration(RECIPES_PATH);
+		if (current?.scope !== scope)
 			throw new Error("Recipe registration disappeared");
 		const worker = current.waiting ?? workers.controller;
 		if (worker === null) throw new Error("Unexpected recipe worker");
@@ -445,6 +456,8 @@ export function mountRecipePwa(
 	}
 
 	async function apply() {
+		// A second click while one request runs, or a click on actions already
+		// folded away, has nothing to start; this is not a failed state.
 		if (state.applying || state.available === null) return;
 		if (!confirmUpdateReload(ports)) {
 			update.focus();
@@ -457,7 +470,7 @@ export function mountRecipePwa(
 			if (target !== null) reloadForUpdate("recipes", loaded, target, ports);
 		} catch (error) {
 			state = failApply(state);
-			void ports.report("recipe-update-activation");
+			report("recipe-update-activation");
 			log.error("Recipe update activation failed:", error);
 		} finally {
 			state = endApply(state);
@@ -515,7 +528,7 @@ export function mountRecipePwa(
 		register(container).catch((error: unknown) => {
 			if (mounted.signal.aborted) return;
 			state = downloadFailed(state);
-			void ports.report("recipe-update-registration", error);
+			report("recipe-update-registration", error);
 			log.error("Recipe service worker registration failed:", error);
 			render();
 		});
