@@ -11,7 +11,8 @@
 	import RecipeCard from "./RecipeCard.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
 	import { withRecipeBrowse } from "./recipe-browse-coordination.mjs";
-	import { loadBrowseLibrary } from "./recipe-browse-library.js";
+	import { BrowseDownloadError, browserDownloadPorts, createBrowseDownloader } from "./recipe-browse-download.js";
+	import { browseLibraryDownload } from "./recipe-browse-library.js";
 	import { madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.mjs";
 	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.mjs";
 	import { orderRecipeIds } from "./recipe-order.js";
@@ -65,6 +66,15 @@
 	let stopped = false;
 	let failedRequest = null;
 	let allowFilterReset = true;
+	// The library and search downloads, created on first use in the browser.
+	let downloadLibrary;
+	let downloadSearch;
+	const DOWNLOAD_FAILURES = {
+		RECIPE_RELEASE_MISMATCH: "A different recipe library is now available. Update and reload to continue.",
+		RECIPE_RELEASE_RETIRED: "This recipe library version is no longer available. Update and reload to continue.",
+		RECIPE_DOWNLOAD_INCOMPLETE: "The recipe library download is incomplete. Try again.",
+		RECIPE_DOWNLOAD_UNAVAILABLE: "Recipes could not be loaded. Your current results are still here.",
+	};
 	const SLOW_CONNECTION = /^(?:slow-2g|2g|3g)$/u;
 	const RECIPE_PATH = /^\/recipes\/(?<id>[^/]+)\/$/u;
 	const recipeSettings = $derived({ servings, units, familyDiners, familyChoice });
@@ -94,12 +104,14 @@
 		pending = (async () => {
 			try {
 				const next = await withRecipeBrowse(signal, async () => {
-					const library = await loadBrowseLibrary(initial.release, { url: initial.summaryURL });
+					downloadLibrary ??= createBrowseDownloader(browserDownloadPorts(window), browseLibraryDownload);
+					const library = await downloadLibrary(initial.release, initial.summaryURL);
 					const { createBrowseLibraryPage } = await import("./recipe-summary.js");
 					let nextState = { ...state, seed: shuffle ? crypto.randomUUID() : seed, page: 1 };
 					if (state.query.trim()) {
-						const { browseLibraryState, browseSearchPath, loadBrowseSearch } = await import("./recipe-browse-search.js");
-						const search = await loadBrowseSearch(initial.release, { url: browseSearchPath(initial.release) + new URL(initial.summaryURL, location.origin).search });
+						const { browseLibraryState, browseSearchDownload, browseSearchPath } = await import("./recipe-browse-search.js");
+						downloadSearch ??= createBrowseDownloader(browserDownloadPorts(window), browseSearchDownload);
+						const search = await downloadSearch(initial.release, browseSearchPath(initial.release) + new URL(initial.summaryURL, location.origin).search);
 						nextState = browseLibraryState(search, nextState);
 					}
 					return createBrowseLibraryPage(library.recipes, collection, nextState, initial.release);
@@ -116,7 +128,7 @@
 				failure = ""; failedRequest = null;
 				if (replace) visibleLimit = RECIPE_BATCH_SIZE;
 			} catch (error) {
-				if (own === generation && !signal.aborted) { console.error("Recipe browse failed.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-browse"); if (error.code === "RECIPE_RELEASE_MISMATCH") releaseMismatch = true; failure = error.message; failedRequest = { replace, shuffle }; }
+				if (own === generation && !signal.aborted) { console.error("Recipe browse failed.", error instanceof Error ? error.name : "Unknown error"); void reportError("recipe-browse"); const download = error instanceof BrowseDownloadError ? error.code : null; if (download === "RECIPE_RELEASE_MISMATCH" || download === "RECIPE_RELEASE_RETIRED") releaseMismatch = true; failure = download ? DOWNLOAD_FAILURES[download] : error.message; failedRequest = { replace, shuffle }; }
 			} finally {
 				if (own === generation) { loading = false; pending = null; controller = null; scheduleBackground(); }
 			}

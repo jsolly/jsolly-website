@@ -14,10 +14,10 @@ import {
 } from "./guards.ts";
 import type { BrowseState } from "./recipe-browse.ts";
 import {
-	type Fetcher,
-	loadBrowseArtifact,
+	BrowseDownloadError,
+	type ReleaseDownload,
 	requireRelease,
-} from "./recipe-browse-library.ts";
+} from "./recipe-browse-download.ts";
 import {
 	type RecipeSearchIndex,
 	restoreRecipeSearchIndex,
@@ -31,9 +31,6 @@ export interface BrowseSearch {
 	/** The index for a servings choice, restored on first use. */
 	index(servings: ServingChoice): RecipeSearchIndex;
 }
-
-const INCOMPLETE = "The recipe search download is incomplete. Try again.";
-const searches = new Map<string, Promise<BrowseSearch>>();
 
 export function browseSearchPath(release: ReleaseId): string {
 	return `/recipes/data/search/index-${release}.json`;
@@ -91,11 +88,11 @@ export function parseBrowseSearch(
 	const { schemaVersion, indexes, searchIndexes } = fieldsOf(value);
 	const positions = fieldsOf(searchIndexes);
 	if (schemaVersion !== 1 || !isArrayOf(indexes, isSerializedIndex))
-		throw new Error(INCOMPLETE);
+		throw new BrowseDownloadError("RECIPE_DOWNLOAD_INCOMPLETE");
 	const serialized = byServings((servings) => {
 		const position = positions[servings];
 		const index = isInteger(position) ? indexes[position] : undefined;
-		if (!index) throw new Error(INCOMPLETE);
+		if (!index) throw new BrowseDownloadError("RECIPE_DOWNLOAD_INCOMPLETE");
 		return index;
 	});
 	const restored = new Map<AsPlainObject, RecipeSearchIndex>();
@@ -112,22 +109,11 @@ export function parseBrowseSearch(
 	};
 }
 
-export function loadBrowseSearch(
-	release: ReleaseId,
-	{
-		fetcher = fetch,
-		url = browseSearchPath(release),
-	}: { readonly fetcher?: Fetcher; readonly url?: string } = {},
-): Promise<BrowseSearch> {
-	return loadBrowseArtifact(
-		searches,
-		release,
-		fetcher,
-		url,
-		browseSearchPath(release),
-		parseBrowseSearch,
-	);
-}
+/** The search download, for a downloader to fetch and admit. */
+export const browseSearchDownload: ReleaseDownload<BrowseSearch> = {
+	path: browseSearchPath,
+	parse: parseBrowseSearch,
+};
 
 /**
  * The state with the release's search index for its servings. A nonblank query

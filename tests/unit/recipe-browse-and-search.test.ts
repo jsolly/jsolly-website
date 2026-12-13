@@ -26,7 +26,10 @@ import {
 	nutrientFilters,
 	smoothieIngredientChoices,
 } from "../../src/components/recipes/nutrient-filters.ts";
-import { recordedOmega3 } from "../../src/components/recipes/nutrition.ts";
+import {
+	dailyNutrition,
+	recordedOmega3,
+} from "../../src/components/recipes/nutrition.ts";
 import {
 	type BrowsePage,
 	browseFormValues,
@@ -35,18 +38,24 @@ import {
 	parseBrowseParams,
 } from "../../src/components/recipes/recipe-browse.ts";
 import {
+	BrowseDownloadError,
+	type BrowseDownloadFailure,
+	type BrowseDownloadPorts,
+	createBrowseDownloader,
+} from "../../src/components/recipes/recipe-browse-download.ts";
+import {
 	buildBrowseLibrary,
 	buildBrowseSearch,
 } from "../../src/components/recipes/recipe-browse-library.server.ts";
 import {
+	browseLibraryDownload,
 	browseLibraryPath,
-	loadBrowseLibrary,
 	parseBrowseLibrary,
 } from "../../src/components/recipes/recipe-browse-library.ts";
 import {
 	browseLibraryState,
+	browseSearchDownload,
 	browseSearchPath,
-	loadBrowseSearch,
 	parseBrowseSearch,
 } from "../../src/components/recipes/recipe-browse-search.ts";
 import {
@@ -73,12 +82,13 @@ import { createBrowsePage } from "../../src/components/recipes/recipe-summary.ts
 import retired from "../../src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
-import type { Recipe } from "../../src/components/recipes/types.ts";
+import type {
+	Recipe,
+	ServingChoice,
+} from "../../src/components/recipes/types.ts";
+import type { Timers } from "../../src/lib/ports.ts";
 import { parseReleaseId } from "../../src/lib/release-id.ts";
-import {
-	nextQuarantinedReleaseSha,
-	withQuarantinedEnv,
-} from "../support/quarantine.ts";
+import { withQuarantinedEnv } from "../support/quarantine.ts";
 
 const { recipes } = loadRecipeLibrary();
 const MEALS = recipes.filter((recipe) => recipe.type === "meal");
@@ -91,7 +101,39 @@ const sortStrings = (values: string[]) =>
 		first < second ? -1 : first > second ? 1 : 0,
 	);
 
-const nextRelease = () => parseReleaseId(nextQuarantinedReleaseSha());
+const release = parseReleaseId("1".repeat(40));
+const OTHER_RELEASE = parseReleaseId("2".repeat(40));
+
+/** A validator for assert.throws/rejects that accepts only this download failure. */
+const failsWith =
+	(code: BrowseDownloadFailure) =>
+	(error: unknown): boolean =>
+		error instanceof BrowseDownloadError && error.code === code;
+
+interface ManualTimer {
+	readonly delayMs: number;
+	readonly callback: () => void;
+}
+
+/** Timers that never fire on their own: a test runs an armed callback itself. */
+function manualTimers(): {
+	readonly timers: Timers;
+	readonly armed: Set<ManualTimer>;
+} {
+	const armed = new Set<ManualTimer>();
+	return {
+		armed,
+		timers: {
+			after(delayMs, callback) {
+				const timer = { delayMs, callback };
+				armed.add(timer);
+				return () => {
+					armed.delete(timer);
+				};
+			},
+		},
+	};
+}
 
 describe("recipe filters, settings, search, catalog, and browse logic", () => {
 	it("computes nutrition, omega-3 (0.5 g boundary), protein, starch, vegetarian, dump-and-go, and appliance filters from recipe invariants", () => {
@@ -691,51 +733,100 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		assert.equal(malformed.query.length, 200);
 		assert.equal(malformed.seed, "");
 
-		const filterQueries = [
-			"proteinChoice=fish&proteinChoice=chicken",
-			"starchChoice=rice",
-			"vegetarianOnly=1",
-			"mealKetoOnly=1",
-			["mealKetoOnly=1", "vegetarianOnly=1"].join("&"),
-			"dumpAndGo=1",
-			"immuneSupport=1",
-			"ironRich=1",
-			"omega3=1",
-			["appliance.Two", "air", "fryers=1"].join("+"),
-			"appliance.Oven=0",
-			["servings=2", "ironRich=1"].join("&"),
-		];
-		for (const query of filterQueries) {
-			const state = parse(query);
-			const { filters, servings, appliancesOnHand } = state.settings;
-			const expected = MEALS.filter((recipe) =>
-				matchesRecipe(recipe, servings, {
-					protein: filters.proteinChoice,
-					starch: filters.starchChoice,
-					vegetarian: filters.vegetarianOnly,
-					dumpAndGo: filters.dumpAndGo,
-					immune: filters.immuneSupport,
-					iron: filters.ironRich,
-					omega: filters.omega3,
-					appliances: appliancesOnHand,
-				}),
+		// Each query's expected meals, read from the recipes' own fields: a
+		// recipe fits the kitchen when the reader has every appliance it needs
+		// (both air fryers for a two-air-fryer recipe), and a nutrition
+		// highlight needs 20% of the Daily Value per serving (two immune
+		// nutrients) or 0.5 g of recorded omega-3.
+		const fits =
+			(inventory: Readonly<Record<string, number>>) => (recipe: Recipe) =>
+				recipe.appliancesNeeded.every(
+					(key: string) =>
+						(inventory[key] ?? 0) >= (key === "Two air fryers" ? 2 : 1),
+				);
+		const shares = (recipe: Recipe, servings: ServingChoice) =>
+			new Map<string, number>(
+				dailyNutrition(recipe, servings, ingredientAmount).flatMap(
+					({ key, amount, dailyValue }) =>
+						amount === null ? [] : [[key, amount / dailyValue] as const],
+				),
 			);
+		const rich = (recipe: Recipe, servings: ServingChoice, key: string) =>
+			(shares(recipe, servings).get(key) ?? 0) >= 0.2;
+		const immune = (recipe: Recipe) =>
+			["vitamin_a", "vitamin_c", "vitamin_d", "zinc", "selenium"].filter(
+				(key) => rich(recipe, 4, key),
+			).length >= 2;
+		const meals = (
+			matches: (recipe: Recipe) => boolean,
+			inventory: Readonly<Record<string, number>> = defaultAppliances,
+		) =>
+			MEALS.filter((recipe) => fits(inventory)(recipe) && matches(recipe)).map(
+				({ id }) => id,
+			);
+		const filterCases: readonly (readonly [string, readonly string[]])[] = [
+			[
+				"proteinChoice=fish&proteinChoice=chicken",
+				meals(({ proteinType }) => ["fish", "chicken"].includes(proteinType)),
+			],
+			["starchChoice=rice", meals(({ starches }) => starches.includes("rice"))],
+			["vegetarianOnly=1", meals(({ vegetarian }) => vegetarian === true)],
+			["mealKetoOnly=1", meals(() => true)],
+			[
+				["mealKetoOnly=1", "vegetarianOnly=1"].join("&"),
+				meals(({ vegetarian }) => vegetarian === true),
+			],
+			["dumpAndGo=1", meals(({ dumpAndGo }) => dumpAndGo === true)],
+			["immuneSupport=1", meals(immune)],
+			["ironRich=1", meals((recipe) => rich(recipe, 4, "iron"))],
+			[
+				"omega3=1",
+				meals((recipe) => recordedOmega3(recipe, 4, ingredientAmount) >= 0.5),
+			],
+			[
+				["appliance.Two", "air", "fryers=1"].join("+"),
+				meals(() => true, { ...defaultAppliances, "Two air fryers": 1 }),
+			],
+			[
+				"appliance.Oven=0",
+				meals(() => true, { ...defaultAppliances, Oven: 0 }),
+			],
+			[
+				["servings=2", "ironRich=1"].join("&"),
+				meals((recipe) => rich(recipe, 2, "iron")),
+			],
+		];
+		for (const [query, expected] of filterCases) {
+			assert.ok(expected.length > 0, query);
 			assert.deepEqual(
-				filterBrowseRecipes(recipes, "meal", state),
+				filterBrowseRecipes(recipes, "meal", parse(query)).map(({ id }) => id),
 				expected,
 				query,
 			);
 		}
+		assert.ok(
+			meals(immune).length < MEALS.length &&
+				meals(() => true, { ...defaultAppliances, Oven: 0 }).length <
+					MEALS.length,
+		);
 
 		const smoothieChoices = Object.keys(SMOOTHIE_INGREDIENTS).slice(0, 2);
 		const smoothieState = parse(
 			`ingredientChoice=${smoothieChoices[0]}&ingredientChoice=${smoothieChoices[1]}&smoothieKetoOnly=1&proteinChoice=fish`,
 		);
+		const expectedSmoothies = SMOOTHIES.filter(
+			(recipe) =>
+				fits(defaultAppliances)(recipe) &&
+				recipe.ingredients.some(({ id }: { id: string }) =>
+					smoothieChoices.includes(id),
+				),
+		).map(({ id }) => id);
+		assert.ok(expectedSmoothies.length > 0);
 		assert.deepEqual(
-			filterBrowseRecipes(recipes, "smoothie", smoothieState),
-			SMOOTHIES.filter((recipe) =>
-				matchesRecipe(recipe, 4, { ingredients: smoothieChoices }),
+			filterBrowseRecipes(recipes, "smoothie", smoothieState).map(
+				({ id }) => id,
 			),
+			expectedSmoothies,
 		);
 
 		const seededSearch = parse("q=salmon&seed=sample-123");
@@ -859,7 +950,6 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 });
 
 describe("summary library, search artifact, bundle budget, and native browse API", () => {
-	const release = nextRelease();
 	let library: ReturnType<typeof parseBrowseLibrary>;
 	let searchArtifact: ReturnType<typeof buildBrowseSearch>;
 	let directory = "";
@@ -1012,118 +1102,218 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		);
 	});
 
-	it("deduplicates release downloads, retries failed fetches, and rejects mismatched or malformed library artifacts", async () => {
-		const sharedRelease = nextRelease();
-		let fetchCount = 0;
-		const libraryUrl = `${browseLibraryPath(sharedRelease)}?dpl=dpl_summaryTest`;
-		const libraryFetcher = (input: string | URL | Request) => {
-			fetchCount += 1;
-			assert.equal(String(input), libraryUrl);
-			return Promise.resolve(
-				Response.json({ ...library, release: sharedRelease }),
-			);
+	it("shares one request per URL within a downloader, and none across downloaders", async () => {
+		const { timers, armed } = manualTimers();
+		const requested: string[] = [];
+		const ports: BrowseDownloadPorts = {
+			timers,
+			fetch: (url) => {
+				requested.push(url);
+				return Promise.resolve(
+					Response.json(
+						url.startsWith(browseSearchPath(release))
+							? searchArtifact
+							: library,
+					),
+				);
+			},
 		};
-		const [firstLib, secondLib] = await Promise.all([
-			loadBrowseLibrary(sharedRelease, {
-				fetcher: libraryFetcher,
-				url: libraryUrl,
-			}),
-			loadBrowseLibrary(sharedRelease, {
-				fetcher: libraryFetcher,
-				url: libraryUrl,
-			}),
+		const pinned = `${browseLibraryPath(release)}?dpl=dpl_summaryTest`;
+		const downloadLibrary = createBrowseDownloader(
+			ports,
+			browseLibraryDownload,
+		);
+		const [first, second] = await Promise.all([
+			downloadLibrary(release, pinned),
+			downloadLibrary(release, pinned),
 		]);
-		assert.equal(firstLib, secondLib);
-		assert.equal(fetchCount, 1);
+		assert.equal(first, second);
+		assert.equal(await downloadLibrary(release, pinned), first);
+		assert.deepEqual(
+			first.recipes.map(({ id }) => id),
+			recipes.map(({ id }) => id),
+		);
+		assert.deepEqual(requested, [pinned]);
 
-		const searchUrl = `${browseSearchPath(sharedRelease)}?dpl=dpl_summaryTest`;
-		const searchFetcher = (input: string | URL | Request) => {
-			assert.equal(String(input), searchUrl);
-			fetchCount += 1;
-			return Promise.resolve(
-				Response.json({ ...searchArtifact, release: sharedRelease }),
-			);
-		};
-		const [firstSearch, secondSearch] = await Promise.all([
-			loadBrowseSearch(sharedRelease, {
-				fetcher: searchFetcher,
-				url: searchUrl,
-			}),
-			loadBrowseSearch(sharedRelease, {
-				fetcher: searchFetcher,
-				url: searchUrl,
-			}),
+		const downloadSearch = createBrowseDownloader(ports, browseSearchDownload);
+		const [search, sameSearch] = await Promise.all([
+			downloadSearch(release),
+			downloadSearch(release),
 		]);
-		assert.equal(firstSearch, secondSearch);
-		assert.equal(fetchCount, 2);
+		assert.equal(search, sameSearch);
+		assert.equal(search.release, release);
+		assert.deepEqual(requested, [pinned, browseSearchPath(release)]);
 
-		const retryRelease = nextRelease();
+		const other = createBrowseDownloader(ports, browseLibraryDownload);
+		assert.notEqual(await other(release, pinned), first);
+		assert.deepEqual(requested, [pinned, browseSearchPath(release), pinned]);
+		assert.equal(armed.size, 0);
+	});
+
+	it("forgets a failed request so the next load retries it", async () => {
+		const { timers } = manualTimers();
+		const responses = [
+			new Response("unavailable", { status: 503 }),
+			Response.json(library),
+		];
+		const download = createBrowseDownloader(
+			{
+				timers,
+				fetch: () => {
+					const response = responses.shift();
+					if (!response) throw new Error("Unexpected download request");
+					return Promise.resolve(response);
+				},
+			},
+			browseLibraryDownload,
+		);
 		await assert.rejects(
-			loadBrowseLibrary(retryRelease, {
-				fetcher: () =>
-					Promise.resolve(new Response("unavailable", { status: 503 })),
-			}),
-			/could not be loaded/u,
+			download(release),
+			failsWith("RECIPE_DOWNLOAD_UNAVAILABLE"),
 		);
-		const restored = await loadBrowseLibrary(retryRelease, {
-			fetcher: () =>
-				Promise.resolve(Response.json({ ...library, release: retryRelease })),
-		});
-		assert.equal(restored.release, retryRelease);
+		assert.equal((await download(release)).release, release);
+		assert.equal(responses.length, 0);
+	});
 
-		const otherRelease = nextRelease();
+	it("rejects a download that names another release, and treats a missing one as retired", async () => {
 		assert.throws(
-			() => parseBrowseLibrary(library, otherRelease),
-			/newer recipe library/u,
+			() => parseBrowseLibrary(library, OTHER_RELEASE),
+			failsWith("RECIPE_RELEASE_MISMATCH"),
 		);
+		assert.throws(
+			() => parseBrowseSearch(searchArtifact, OTHER_RELEASE),
+			failsWith("RECIPE_RELEASE_MISMATCH"),
+		);
+		const { timers } = manualTimers();
+		const served = (response: () => Response): BrowseDownloadPorts => ({
+			timers,
+			fetch: () => Promise.resolve(response()),
+		});
+		await assert.rejects(
+			createBrowseDownloader(
+				served(() => Response.json(library)),
+				browseLibraryDownload,
+			)(OTHER_RELEASE),
+			failsWith("RECIPE_RELEASE_MISMATCH"),
+		);
+		const missing = served(() => new Response("missing", { status: 404 }));
+		await assert.rejects(
+			createBrowseDownloader(missing, browseLibraryDownload)(release),
+			failsWith("RECIPE_RELEASE_RETIRED"),
+		);
+		await assert.rejects(
+			createBrowseDownloader(missing, browseSearchDownload)(release),
+			failsWith("RECIPE_RELEASE_RETIRED"),
+		);
+	});
+
+	it("rejects a malformed or unreadable download as incomplete", async () => {
 		assert.throws(
 			() =>
 				parseBrowseLibrary(
 					{ ...library, recipes: [library.recipes[0], library.recipes[0]] },
 					release,
 				),
-			/incomplete/u,
+			failsWith("RECIPE_DOWNLOAD_INCOMPLETE"),
 		);
 		assert.throws(
 			() =>
-				parseBrowseSearch(
-					{ ...buildBrowseSearch(recipes, release), searchIndexes: {} },
-					release,
-				),
-			/incomplete/u,
+				parseBrowseSearch({ ...searchArtifact, searchIndexes: {} }, release),
+			failsWith("RECIPE_DOWNLOAD_INCOMPLETE"),
 		);
+		const { timers } = manualTimers();
 		await assert.rejects(
-			loadBrowseLibrary(nextRelease(), {
-				fetcher: () =>
-					Promise.resolve(new Response("missing", { status: 404 })),
-			}),
+			createBrowseDownloader(
+				{
+					timers,
+					fetch: () =>
+						Promise.resolve(
+							new Response("<!doctype html><title>Not JSON</title>", {
+								headers: { "Content-Type": "text/html" },
+							}),
+						),
+				},
+				browseLibraryDownload,
+			)(release),
 			(error: unknown) =>
+				failsWith("RECIPE_DOWNLOAD_INCOMPLETE")(error) &&
 				error instanceof Error &&
-				"code" in error &&
-				error.code === "RECIPE_RELEASE_MISMATCH",
+				error.cause instanceof SyntaxError,
 		);
-		await assert.rejects(
-			loadBrowseSearch(nextRelease(), {
-				fetcher: () =>
-					Promise.resolve(new Response("missing", { status: 404 })),
-			}),
-			(error: unknown) =>
-				error instanceof Error &&
-				"code" in error &&
-				error.code === "RECIPE_RELEASE_MISMATCH",
+	});
+
+	it("aborts a download whose headers or body outlast fifteen seconds as unavailable", async () => {
+		/** A fetch that stalls its headers or its body until the request aborts, reporting when it stalls. */
+		const stalling = (stage: "headers" | "body", onStall: () => void) => {
+			const stall = (signal: AbortSignal | null | undefined) =>
+				new Promise<never>((_resolve, reject) => {
+					if (!signal) throw new Error("A download must be abortable");
+					signal.addEventListener("abort", () => reject(signal.reason), {
+						once: true,
+					});
+					onStall();
+				});
+			const fetch: BrowseDownloadPorts["fetch"] = (_url, { signal }) =>
+				stage === "headers"
+					? stall(signal)
+					: Promise.resolve({
+							ok: true,
+							status: 200,
+							json: () => stall(signal),
+						});
+			return fetch;
+		};
+		const timesOut = async (stage: "headers" | "body") => {
+			const { timers, armed } = manualTimers();
+			const stalled = Promise.withResolvers<void>();
+			const loading = createBrowseDownloader(
+				{ timers, fetch: stalling(stage, stalled.resolve) },
+				browseLibraryDownload,
+			)(release);
+			await stalled.promise;
+			assert.deepEqual(
+				[...armed].map(({ delayMs }) => delayMs),
+				[15_000],
+				stage,
+			);
+			for (const timer of armed) timer.callback();
+			await assert.rejects(
+				loading,
+				(error: unknown) =>
+					failsWith("RECIPE_DOWNLOAD_UNAVAILABLE")(error) &&
+					error instanceof Error &&
+					error.cause instanceof DOMException &&
+					error.cause.name === "TimeoutError",
+				stage,
+			);
+			assert.equal(armed.size, 0, stage);
+		};
+		await Promise.all([timesOut("headers"), timesOut("body")]);
+	});
+
+	it("refuses a URL outside the release's download path without a request", async () => {
+		const requested: string[] = [];
+		const download = createBrowseDownloader(
+			{
+				timers: manualTimers().timers,
+				fetch: (url) => {
+					requested.push(url);
+					return Promise.resolve(Response.json(library));
+				},
+			},
+			browseLibraryDownload,
 		);
-		assert.throws(
-			() => parseBrowseSearch(searchArtifact, nextRelease()),
-			/newer recipe library/u,
+		await Promise.all(
+			[
+				"https://other.test/library.json",
+				browseLibraryPath(OTHER_RELEASE),
+				`${browseLibraryPath(release)}?dpl=dpl_pin&next=1`,
+			].map((url) =>
+				assert.rejects(download(release, url), /Not a download URL/u),
+			),
 		);
+		assert.deepEqual(requested, []);
 		assert.throws(() => parseReleaseId("../other"), /40 lower-case hex/u);
-		assert.throws(
-			() =>
-				loadBrowseLibrary(retryRelease, {
-					url: "https://other.test/library.json",
-				}),
-			/Invalid/u,
-		);
 	});
 
 	it("handles browse API status codes, maintenance mode, zero-match filter availability, and full native pagination", async () => {
@@ -1213,12 +1403,15 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		};
 		await fetchPage("seed=native-pages");
 
-		const expectedOrder = filterBrowseRecipes(
-			recipes,
-			"meal",
-			parseBrowseParams(new URLSearchParams("seed=native-pages"), recipes),
-		).map((recipe: { id: string }) => recipe.id);
-		assert.deepEqual(collectedIds, expectedOrder);
+		// The seed orders every recipe id, and a collection keeps that relative order.
+		const mealIds = new Set(MEALS.map(({ id }) => id));
+		assert.deepEqual(
+			collectedIds,
+			orderRecipeIds(
+				recipes.map(({ id }) => id),
+				"native-pages",
+			).filter((id) => mealIds.has(id)),
+		);
 		assert.equal(new Set(collectedIds).size, MEALS.length);
 	});
 });

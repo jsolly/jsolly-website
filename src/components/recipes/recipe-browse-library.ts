@@ -17,6 +17,11 @@ import {
 	isRecord,
 	isString,
 } from "./guards.ts";
+import {
+	BrowseDownloadError,
+	type ReleaseDownload,
+	requireRelease,
+} from "./recipe-browse-download.ts";
 import type {
 	NutrientFlags,
 	NutritionPill,
@@ -32,31 +37,10 @@ export interface BrowseLibrary {
 	readonly recipes: readonly SummaryRecipe[];
 }
 
-/**
- * A download belongs to another release than the page: the reader must update
- * and reload, so callers branch on `code` rather than the message.
- */
-class ReleaseMismatchError extends Error {
-	override readonly name = "ReleaseMismatchError";
-	readonly code = "RECIPE_RELEASE_MISMATCH";
-}
-
-const DEPLOYMENT_PIN = /^\?dpl=dpl_[A-Za-z0-9]+$/u;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-const INCOMPLETE = "The recipe library download is incomplete. Try again.";
-const libraries = new Map<string, Promise<BrowseLibrary>>();
 
 export function browseLibraryPath(release: ReleaseId): string {
 	return `/recipes/data/summaries/library-${release}.json`;
-}
-
-/** Throws ReleaseMismatchError unless the download names the page's release. */
-export function requireRelease(value: unknown, release: ReleaseId): void {
-	const { release: downloaded } = fieldsOf(value);
-	if (downloaded !== release)
-		throw new ReleaseMismatchError(
-			"A newer recipe library is available. Update and reload to continue.",
-		);
 }
 
 const isIdentified = (value: unknown): value is { readonly id: string } => {
@@ -185,64 +169,12 @@ export function parseBrowseLibrary(
 		!isArrayOf(recipes, isSummaryRecipe) ||
 		new Set(recipes.map(({ id }) => id)).size !== recipes.length
 	)
-		throw new Error(INCOMPLETE);
+		throw new BrowseDownloadError("RECIPE_DOWNLOAD_INCOMPLETE");
 	return { schemaVersion, release, recipes };
 }
 
-/** Fetches with the browser's `fetch` signature. */
-export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
-
-/** One release-bound request per URL; a failed request can be retried. */
-export function loadBrowseArtifact<Artifact>(
-	cache: Map<string, Promise<Artifact>>,
-	release: ReleaseId,
-	fetcher: Fetcher,
-	url: string,
-	path: string,
-	parse: (value: unknown, release: ReleaseId) => Artifact,
-): Promise<Artifact> {
-	if (
-		url !== path &&
-		!(url.startsWith(path) && DEPLOYMENT_PIN.test(url.slice(path.length)))
-	)
-		throw new Error("Invalid recipe library URL.");
-	const cached = cache.get(url);
-	if (cached !== undefined) return cached;
-	const pending = (async () => {
-		const response = await fetcher(url, {
-			headers: { Accept: "application/json" },
-			signal: AbortSignal.timeout(15000),
-		});
-		if (response.status === 404)
-			throw new ReleaseMismatchError(
-				"This recipe library version is no longer available. Update and reload to continue.",
-			);
-		if (!response.ok)
-			throw new Error(
-				"Recipes could not be loaded. Your current results are still here.",
-			);
-		return parse(await response.json(), release);
-	})();
-	cache.set(url, pending);
-	pending.catch(() => {
-		if (cache.get(url) === pending) cache.delete(url);
-	});
-	return pending;
-}
-
-export function loadBrowseLibrary(
-	release: ReleaseId,
-	{
-		fetcher = fetch,
-		url = browseLibraryPath(release),
-	}: { readonly fetcher?: Fetcher; readonly url?: string } = {},
-): Promise<BrowseLibrary> {
-	return loadBrowseArtifact(
-		libraries,
-		release,
-		fetcher,
-		url,
-		browseLibraryPath(release),
-		parseBrowseLibrary,
-	);
-}
+/** The summary download, for a downloader to fetch and admit. */
+export const browseLibraryDownload: ReleaseDownload<BrowseLibrary> = {
+	path: browseLibraryPath,
+	parse: parseBrowseLibrary,
+};

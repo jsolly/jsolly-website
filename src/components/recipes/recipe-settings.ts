@@ -58,6 +58,7 @@ export function parseCount(text: string | null): number | undefined {
 	return text !== null && COUNT.test(text) ? Number(text) : undefined;
 }
 
+/** A unit system from a link, storage or control; anything unknown is US units. */
 export function unitPreference(value: unknown): UnitPreference {
 	return isUnitPreference(value) ? value : "us";
 }
@@ -67,6 +68,11 @@ export function unitPreference(value: unknown): UnitPreference {
  * servings must be an offered choice, side diners a whole number of people
  * (at most the servings) and units a known system. Anything else, including
  * text a caller forgot to parse, restores that setting's default.
+ *
+ * Restoring defaults is this boundary's recovery policy, not a lapse: a stale
+ * link or a record an older release saved must still show the library, so
+ * one bad setting resets itself rather than failing the page. Settings the
+ * code builds itself are typed RecipeSettings and never pass through here.
  */
 export function validateSettings({
 	servings,
