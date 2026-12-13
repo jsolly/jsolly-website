@@ -1,4 +1,4 @@
-import { reportError } from "../../lib/report-error.mjs";
+import { reportError } from "../../lib/report-error.js";
 import { MADE_STORAGE_KEY } from "./constants.mjs";
 
 // The record maps a recipe id to the local calendar date the reader last made

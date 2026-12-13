@@ -1,4 +1,4 @@
-import { reportError } from "../../lib/report-error.mjs";
+import { reportError } from "../../lib/report-error.js";
 import { PRINT_FAILED } from "./constants.mjs";
 
 // Preserve the document's prior print mode, including browser-menu printing.

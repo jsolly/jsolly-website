@@ -3,7 +3,7 @@
 	import X from "@lucide/svelte/icons/x";
 	import { flushSync, onMount, tick, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { reportError } from "../../lib/report-error.mjs";
+	import { reportError } from "../../lib/report-error.js";
 	import { activeFilters, withoutFilter, withoutFilters } from "./active-filters.mjs";
 	import { BASE_SERVINGS, DEFAULT_FILTERS, defaultAppliances, RECIPE_BATCH_SIZE, STORAGE_KEY } from "./constants.mjs";
 	import LibraryControls from "./LibraryControls.svelte";

@@ -39,7 +39,7 @@ verification meta tag in their own head. */}
 
 <script>
   import { injectSpeedInsights } from "@vercel/speed-insights";
-  import { installErrorReporting } from "../lib/report-error.mjs";
+  import { installErrorReporting } from "../lib/report-error.js";
 
   installErrorReporting();
   if (import.meta.env.PROD && window.location.hostname === "www.jsolly.com" && navigator.onLine) {

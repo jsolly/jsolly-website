@@ -21,3 +21,6 @@ export interface Logger {
 	info(line: string): void;
 	error(line: string): void;
 }
+
+/** A signal that aborts once `ms` milliseconds pass, as `AbortSignal.timeout(ms)` returns. */
+export type Deadline = (ms: number) => AbortSignal;

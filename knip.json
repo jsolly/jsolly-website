@@ -9,7 +9,7 @@
 		"src/components/recipes/tools/order-ingredients.mjs",
 		"src/components/recipes/tools/reconcile-nutrition.mjs",
 		"src/components/recipes/tools/refresh-nutrition.mjs",
-		"api/**/*.mjs"
+		"api/**/*.{mjs,ts}"
 	],
 	"ignore": ["legacy/blogthedata/public/**"],
 	"ignoreBinaries": ["uvx"],

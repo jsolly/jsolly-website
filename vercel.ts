@@ -104,7 +104,7 @@ export const config: VercelConfig = {
 		},
 	],
 	functions: {
-		"api/client-error.mjs": {
+		"api/client-error.ts": {
 			maxDuration: 10,
 		},
 		"api/recipe-browse.mjs": {

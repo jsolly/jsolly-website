@@ -1,4 +1,4 @@
-import { reportError } from "../../lib/report-error.mjs";
+import { reportError } from "../../lib/report-error.js";
 import { BASE_SERVINGS, STORAGE_KEY } from "./constants.mjs";
 import { validateSettings } from "./recipe-settings.mjs";
 

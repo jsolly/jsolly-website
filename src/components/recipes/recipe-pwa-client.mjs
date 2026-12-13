@@ -1,5 +1,5 @@
 // biome-ignore-all lint/suspicious/noUnnecessaryConditions: browser event callbacks mutate lifecycle flags after initialization.
-import { reportError } from "../../lib/report-error.mjs";
+import { reportError } from "../../lib/report-error.js";
 import {
 	confirmUpdateReload,
 	reloadForUpdate,

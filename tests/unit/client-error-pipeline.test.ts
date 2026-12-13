@@ -1,106 +1,215 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
-	PutLogEventsCommand,
+	type PutLogEventsCommand,
+	type PutLogEventsCommandOutput,
 	ResourceNotFoundException,
 } from "@aws-sdk/client-cloudwatch-logs";
-import { checkRateLimit as realCheckRateLimit } from "@vercel/firewall";
-import { describe, it, vi } from "vitest";
-import { createClientErrorAdmission } from "../../src/lib/client-error-admission.mjs";
-import { CLIENT_ERROR_LOG } from "../../src/lib/client-error-constants.mjs";
-import { createClientErrorHandler } from "../../src/lib/client-error-server.mjs";
+import type { AwsCredentialsProviderInit } from "@vercel/oidc-aws-credentials-provider";
+import { describe, expectTypeOf, it } from "vitest";
+import template from "../../config/aws/client-errors/template.json" with {
+	type: "json",
+};
 import {
-	clientErrorLogLine,
+	createClientErrorAdmission,
+	type RateLimitCheck,
+} from "../../src/lib/client-error-admission.ts";
+import {
+	type Admission,
+	type ClientErrorReport,
+	createClientErrorHandler,
+} from "../../src/lib/client-error-server.ts";
+import {
 	createCloudWatchRecorder,
-	productionClient,
-} from "../../src/lib/client-error-sink.mjs";
+	productionClientConfig,
+	type SendLogEvents,
+} from "../../src/lib/client-error-sink.ts";
+import type { ErrorCategory } from "../../src/lib/error-categories.ts";
+import type { Logger } from "../../src/lib/ports.ts";
 import {
-	ERROR_CATEGORIES,
-	FORWARDING_PROBE,
-} from "../../src/lib/error-categories.mjs";
-import { installErrorReporting } from "../../src/lib/report-error.mjs";
-import { createErrorReporter } from "../../src/lib/report-error-client.mjs";
+	createLazyReporter,
+	reportUncaughtFailures,
+} from "../../src/lib/report-error.ts";
 import {
-	captureQuarantinedConsoleErrors,
-	inspectQuarantinedAwsClientConfig,
-	withQuarantinedFakeTimers,
-	withQuarantinedFirewallFetch,
-} from "../support/quarantine.ts";
+	createErrorReporter,
+	type ReportError,
+} from "../../src/lib/report-error-client.ts";
 
 const ORIGIN = "https://www.jsolly.com";
+const ENDPOINT = "/api/client-error/";
 const BUCKET_SECRET = "unit-fixture-only-bucket-identifier";
+const OTHER_SECRET = "another-unit-fixture-bucket-identifier";
 const SAMPLE_REPORT = { category: "recipe-print", page: "/recipes/meals/" };
 const JSON_HEADERS = { Origin: ORIGIN, "Content-Type": "application/json" };
+const REPORTING_FAILED =
+	"Client error reporting failed; reports may not reach monitoring.";
+const LOAD_FAILED =
+	"Client error reporter could not load; monitoring is unavailable.";
 const CREDENTIAL_DETAIL = /secret credential detail/u;
-const PROVIDER_NOT_CALLED = /credentials provider not called by this test/u;
+const PROVIDER_DETAIL = /private provider detail/u;
+const HEX_KEY = /^[0-9a-f]{64}$/u;
+const LEVEL_FILTER = /^\{ \$\.level = "(?<level>[a-z]+)" \}$/u;
+const JSON_BLOCK = /```json\n(?<line>.+)\n```/gu;
+const CHROME = {
+	onLine: true,
+	userAgent:
+		"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+};
+const DEADLINE_EXPIRED = new DOMException("deadline", "TimeoutError");
 
-const NEVER_SETTLES = () =>
-	new Promise<never>(() => {
-		// Deliberately never settles to exercise deadline abort handling.
-	});
+// The CloudWatch destination and alarm filter config/aws/client-errors/template.json creates.
+const { ClientErrorLogGroup, ClientErrorLogStream, ClientErrorMetricFilter } =
+	template.Resources;
+const LOG_GROUP = ClientErrorLogGroup.Properties.LogGroupName;
+const LOG_STREAM = ClientErrorLogStream.Properties.LogStreamName;
+// docs/client-errors.md creates the stack in this account and region.
+const ROLE_ARN = `arn:aws:iam::730335616323:role/${template.Resources.ClientErrorWriterRole.Properties.RoleName}`;
+const REGION = "us-east-1";
+const { level: COUNTED_LEVEL } =
+	LEVEL_FILTER.exec(ClientErrorMetricFilter.Properties.FilterPattern)?.groups ??
+	{};
+// The recorded lines docs/client-errors.md shows: a classified registration error, then a plain error.
+const [DOCUMENTED_REGISTRATION_LINE, DOCUMENTED_ERROR_LINE] = Array.from(
+	readFileSync(
+		new URL("../../docs/client-errors.md", import.meta.url),
+		"utf8",
+	).matchAll(JSON_BLOCK),
+	({ groups: { line } = {} }) => line,
+);
 
-function urlLocation(href: string): Location {
-	const url = new URL(href);
-	const ancestorOrigins: DOMStringList = {
-		length: 0,
-		contains: () => false,
-		item: () => null,
-		[Symbol.iterator]: () => [][Symbol.iterator](),
-	};
-	return Object.assign(url, {
-		ancestorOrigins,
-		assign: () => undefined,
-		reload: () => undefined,
-		replace: () => undefined,
-	});
+// Chromium's rejections of navigator.serviceWorker.register().
+function registrationError(name: string, message: string): Error {
+	return Object.assign(new Error(message), { name });
+}
+const SCRIPT_404 = registrationError(
+	"TypeError",
+	"Failed to register a ServiceWorker for scope ('https://www.jsolly.com/recipes/') with script ('https://www.jsolly.com/recipes/service-worker.js'): A bad HTTP response code (404) was received when fetching the script.",
+);
+const PERMISSION_DENIED = registrationError(
+	"SecurityError",
+	"Failed to register a ServiceWorker: The user denied permission to use Service Worker.",
+);
+
+function parseJSON(text: string): unknown {
+	return JSON.parse(text);
 }
 
-function hasConfigProvider(value: unknown): value is {
-	configProvider: Promise<{
-		connectionTimeout?: number;
-		requestTimeout?: number;
-	}>;
-} {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		"configProvider" in value &&
-		value.configProvider instanceof Promise
-	);
+/** A Logger that keeps each error line; these modules never write info lines. */
+function recordingLog(): { readonly log: Logger; readonly errors: string[] } {
+	const errors: string[] = [];
+	return {
+		errors,
+		log: {
+			info: (line) => {
+				throw new Error(`Unexpected info line: ${line}`);
+			},
+			error: (line) => {
+				errors.push(line);
+			},
+		},
+	};
+}
+
+/** Deadlines that expire only when the test says so. */
+function manualDeadlines() {
+	const requested: number[] = [];
+	const signals: AbortController[] = [];
+	return {
+		requested,
+		deadline: (ms: number) => {
+			requested.push(ms);
+			const controller = new AbortController();
+			signals.push(controller);
+			return controller.signal;
+		},
+		expire: () => {
+			for (const controller of signals) controller.abort(DEADLINE_EXPIRED);
+		},
+	};
+}
+
+const accepted = () => Promise.resolve(new Response(null, { status: 204 }));
+
+function reporterFixture({
+	href = `${ORIGIN}/recipes/meals/`,
+	respond = accepted,
+	location = () => new URL(href),
+	navigator = CHROME,
+}: {
+	readonly href?: string;
+	readonly respond?: () => Promise<Response>;
+	readonly location?: () => Pick<Location, "origin" | "pathname">;
+	readonly navigator?: Pick<Navigator, "onLine" | "userAgent">;
+} = {}) {
+	const requests: { input: unknown; init: RequestInit | undefined }[] = [];
+	const { log, errors } = recordingLog();
+	const deadlines = manualDeadlines();
+	const report = createErrorReporter({
+		location,
+		navigator,
+		fetch: (input, init) => {
+			requests.push({ input, init });
+			return respond();
+		},
+		deadline: deadlines.deadline,
+		log,
+	});
+	const bodies = () =>
+		requests.map(({ init }) => {
+			const body = init?.body;
+			if (typeof body !== "string") throw new TypeError("Body is not text");
+			return parseJSON(body);
+		});
+	return { report, requests, bodies, errors, deadlines };
 }
 
 function serverFixture({
 	record,
 	admit = () => Promise.resolve("allow"),
 }: {
-	record?: (report: Record<string, unknown>) => Promise<unknown>;
-	admit?: (report: Record<string, unknown>) => Promise<string>;
+	readonly record?: (report: ClientErrorReport) => Promise<void>;
+	readonly admit?: (report: ClientErrorReport) => Promise<Admission>;
 } = {}) {
-	const logs: Record<string, unknown>[] = [];
-	const failures: string[] = [];
+	const recorded: ClientErrorReport[] = [];
+	const { log, errors } = recordingLog();
 	return {
-		logs,
-		failures,
+		recorded,
+		failures: () => errors.map(parseJSON),
 		handle: createClientErrorHandler({
 			paths: new Set(["/", "/recipes/meals/", "/privacy/"]),
 			admit,
 			record:
 				record ??
-				((report: Record<string, unknown>) => {
-					logs.push(report);
+				((report) => {
+					recorded.push(report);
 					return Promise.resolve();
 				}),
-			logFailure: (value: string) => {
-				failures.push(value);
-			},
+			log,
 		}),
 	};
+}
+
+const NOW = 1793434246210;
+const WRITTEN: PutLogEventsCommandOutput = { $metadata: {} };
+
+/** A CloudWatch write that keeps each command and the signal it was sent with. */
+function recordingSend(
+	answer: () => Promise<PutLogEventsCommandOutput> = () =>
+		Promise.resolve(WRITTEN),
+) {
+	const sent: { command: PutLogEventsCommand; abortSignal: AbortSignal }[] = [];
+	const send: SendLogEvents = (command, { abortSignal }) => {
+		sent.push({ command, abortSignal });
+		return answer();
+	};
+	return { sent, send };
 }
 
 function makeReportRequest(
 	body: BodyInit = JSON.stringify(SAMPLE_REPORT),
 	headers: Record<string, string> = JSON_HEADERS,
 ) {
-	return new Request(`${ORIGIN}/api/client-error/`, {
+	return new Request(`${ORIGIN}${ENDPOINT}`, {
 		method: "POST",
 		headers,
 		body,
@@ -108,53 +217,43 @@ function makeReportRequest(
 }
 
 describe("Browser error reporter", () => {
-	it("sends only category and pathname without cookies, referrer, query, or fragment", async () => {
-		const calls: [string, RequestInit][] = [];
-		const report = createErrorReporter({
-			location: () =>
-				urlLocation(
-					"https://www.jsolly.com/recipes/meals/?searched=private#private",
-				),
-			fetcher: (reqUrl: string, reqOptions: RequestInit) => {
-				calls.push([reqUrl, reqOptions]);
-				return Promise.resolve(new Response(null, { status: 204 }));
-			},
+	it("posts only the category and pathname, without cookies, referrer, query or fragment, under a five-second deadline", async () => {
+		const { report, requests, bodies, deadlines, errors } = reporterFixture({
+			href: `${ORIGIN}/recipes/meals/?searched=private#private`,
 		});
 		await report("recipe-print");
-		assert.equal(calls.length, 1);
-		const [url, options] = calls[0] ?? [];
-		assert.equal(url, "/api/client-error/");
-		assert.equal(typeof options?.body, "string");
-		assert.deepEqual(JSON.parse(String(options?.body)), {
-			category: "recipe-print",
-			page: "/recipes/meals/",
-		});
-		assert.equal(options?.credentials, "omit");
-		assert.equal(options?.referrerPolicy, "no-referrer");
-		assert.equal(options?.redirect, "error");
-		assert.equal(options?.cache, "no-store");
-		assert.equal(options?.method, "POST");
-		assert.ok(options?.signal instanceof AbortSignal);
+		assert.equal(requests.length, 1);
+		const [{ input, init } = { input: null, init: undefined }] = requests;
+		assert.equal(input, ENDPOINT);
+		assert.deepEqual(bodies(), [
+			{ category: "recipe-print", page: "/recipes/meals/" },
+		]);
+		assert.equal(init?.method, "POST");
+		assert.deepEqual(init?.headers, { "Content-Type": "application/json" });
+		assert.equal(init?.credentials, "omit");
+		assert.equal(init?.referrerPolicy, "no-referrer");
+		assert.equal(init?.redirect, "error");
+		assert.equal(init?.cache, "no-store");
+		assert.deepEqual(deadlines.requested, [5000]);
+		assert.ok(init?.signal instanceof AbortSignal);
+		assert.equal(init.signal.aborted, false);
+		deadlines.expire();
+		assert.equal(init.signal.aborted, true);
+		assert.deepEqual(errors, []);
 	});
 
 	it("deduplicates categories, shares one recipe-update slot across phases, and caps at three reports per page load", async () => {
-		const directCalls: { category: string; page: string }[] = [];
-		const directReport = createErrorReporter({
-			location: () => urlLocation("https://www.jsolly.com/"),
-			fetcher: (_url: string, options: RequestInit) => {
-				directCalls.push(JSON.parse(String(options.body)));
-				return Promise.resolve(new Response(null, { status: 204 }));
-			},
-		});
-		await directReport("recipe-print");
-		await directReport("recipe-print");
-		await directReport("recipe-share");
-		await directReport("recipe-copy");
-		await directReport("client-runtime");
-		assert.deepEqual(
-			directCalls.map((call) => call.category),
-			["recipe-print", "recipe-share", "recipe-copy"],
-		);
+		const direct = reporterFixture({ href: `${ORIGIN}/` });
+		await direct.report("recipe-print");
+		await direct.report("recipe-print");
+		await direct.report("recipe-share");
+		await direct.report("recipe-copy");
+		await direct.report("client-runtime");
+		assert.deepEqual(direct.bodies(), [
+			{ category: "recipe-print", page: "/" },
+			{ category: "recipe-share", page: "/" },
+			{ category: "recipe-copy", page: "/" },
+		]);
 
 		const phases = [
 			"recipe-update",
@@ -164,114 +263,77 @@ describe("Browser error reporter", () => {
 			"recipe-update-check",
 			"recipe-update-activation",
 			"recipe-update-library",
-		];
+		] as const;
 		await Promise.all(
 			phases.map(async (first) => {
-				const calls: { category: string; page: string }[] = [];
-				const report = createErrorReporter({
-					location: () => urlLocation("https://www.jsolly.com/recipes/"),
-					fetcher: (_url: string, options: RequestInit) => {
-						calls.push(JSON.parse(String(options.body)));
-						return Promise.resolve(new Response(null, { status: 204 }));
-					},
-				});
-				await report(first);
-				await Promise.all(phases.map((phase) => report(phase)));
-				await report("recipe-print");
-				await report("recipe-share");
-				await report("client-runtime");
-				assert.deepEqual(calls, [
-					{ category: first, page: "/recipes/" },
+				const page = reporterFixture({ href: `${ORIGIN}/recipes/` });
+				const registration = first === "recipe-update-registration";
+				await page.report(first, registration ? SCRIPT_404 : undefined);
+				await Promise.all(phases.map((phase) => page.report(phase)));
+				await page.report("recipe-print");
+				await page.report("recipe-share");
+				await page.report("client-runtime");
+				assert.deepEqual(page.bodies(), [
+					registration
+						? {
+								category: first,
+								page: "/recipes/",
+								causeName: "TypeError",
+								causeCode: "http:404",
+							}
+						: { category: first, page: "/recipes/" },
 					{ category: "recipe-print", page: "/recipes/" },
 					{ category: "recipe-share", page: "/recipes/" },
 				]);
+				assert.deepEqual(page.errors, []);
 			}),
 		);
 	});
 
-	it("contains failed reporting and emits one sanitized local error per reporter", async () => {
-		const { errors } = await captureQuarantinedConsoleErrors(async () => {
-			await Promise.all(
-				[
-					() => Promise.reject(new Error("private network detail")),
-					() =>
-						Promise.resolve(
-							new Response("private endpoint detail", { status: 503 }),
-						),
-				].map(async (fetcher) => {
-					const report = createErrorReporter({
-						location: () => urlLocation("https://www.jsolly.com/"),
-						fetcher,
-					});
-					await assert.doesNotReject(report("recipe-print"));
-					await assert.doesNotReject(report("recipe-share"));
-				}),
-			);
-			const brokenLocation = createErrorReporter({
+	it("contains failed reporting and writes one fixed local line per reporter", async () => {
+		const failures = [
+			reporterFixture({
+				respond: () => Promise.reject(new Error("private network detail")),
+			}),
+			reporterFixture({
+				respond: () =>
+					Promise.resolve(
+						new Response("private endpoint detail", { status: 503 }),
+					),
+			}),
+			reporterFixture({
 				location: () => {
 					throw new Error("private browser detail");
 				},
-			});
-			await assert.doesNotReject(brokenLocation("recipe-print"));
-			await assert.doesNotReject(brokenLocation("recipe-share"));
-		});
-
-		assert.equal(errors.length, 3);
-		for (const call of errors) {
-			assert.deepEqual(call, [
-				"Client error reporting failed; reports may not reach monitoring.",
-			]);
+			}),
+		];
+		await Promise.all(
+			failures.map(async ({ report }) => {
+				await assert.doesNotReject(report("recipe-print"));
+				await assert.doesNotReject(report("recipe-share"));
+			}),
+		);
+		for (const { errors } of failures) {
+			assert.deepEqual(errors, [REPORTING_FAILED]);
 		}
 	});
 
-	it("ignores local/preview origins, unknown categories, and the forwarding probe, while classifying registration causes", async () => {
-		const blockedCalls: unknown[] = [];
-		const noopFetcher = (...args: unknown[]) => {
-			blockedCalls.push(args);
-			return Promise.resolve(new Response(null, { status: 204 }));
-		};
-		await createErrorReporter({
-			location: () => urlLocation("http://localhost:4321/"),
-			fetcher: noopFetcher,
-		})("recipe-print");
-		await createErrorReporter({
-			location: () => urlLocation("https://preview.example/"),
-			fetcher: noopFetcher,
-		})("recipe-print");
-		await createErrorReporter({
-			location: () => urlLocation("https://www.jsolly.com/"),
-			fetcher: noopFetcher,
-		})("private exception message");
-		await createErrorReporter({
-			location: () => urlLocation("https://www.jsolly.com/"),
-			fetcher: noopFetcher,
-		})(FORWARDING_PROBE.category);
-		assert.deepEqual(blockedCalls, []);
-		assert.equal(
-			Object.hasOwn(ERROR_CATEGORIES, FORWARDING_PROBE.category),
-			false,
-		);
+	it("sends nothing from local or preview origins, refuses a cause on any other category, and classifies registration causes", async () => {
+		for (const href of ["http://localhost:4321/", "https://preview.example/"]) {
+			const page = reporterFixture({ href });
+			// biome-ignore lint/performance/noAwaitInLoops: one page per origin, each checked on its own
+			await page.report("recipe-print");
+			assert.deepEqual(page.requests, []);
+			assert.deepEqual(page.errors, []);
+		}
 
-		const classifiedCalls: Record<string, unknown>[] = [];
-		const report = createErrorReporter({
-			location: () => urlLocation("https://www.jsolly.com/recipes/meals/"),
-			fetcher: (_url: string, options: RequestInit) => {
-				classifiedCalls.push(JSON.parse(String(options.body)));
-				return Promise.resolve(new Response(null, { status: 204 }));
-			},
-		});
-		const httpError = new Error(
-			"Failed to register a ServiceWorker for scope ('https://www.jsolly.com/recipes/') with script ('https://www.jsolly.com/recipes/service-worker.js'): A bad HTTP response code (404) was received when fetching the script.",
-		);
-		httpError.name = "TypeError";
-		const deniedError = new Error(
-			"Failed to register a ServiceWorker: The user denied permission to use Service Worker.",
-		);
-		deniedError.name = "SecurityError";
-		await report("recipe-update-registration", deniedError);
-		await report("recipe-update-registration", httpError);
-		await report("recipe-print", httpError);
-		assert.deepEqual(classifiedCalls, [
+		const page = reporterFixture();
+		await page.report("recipe-print", SCRIPT_404);
+		await page.report("recipe-update-registration", PERMISSION_DENIED);
+		assert.deepEqual(page.requests, []);
+		assert.deepEqual(page.errors, [REPORTING_FAILED]);
+		await page.report("recipe-update-registration", SCRIPT_404);
+		assert.deepEqual(page.bodies(), [
 			{
 				category: "recipe-update-registration",
 				page: "/recipes/meals/",
@@ -279,19 +341,72 @@ describe("Browser error reporter", () => {
 				causeCode: "http:404",
 			},
 		]);
-		assert.equal(JSON.stringify(classifiedCalls).includes("https://"), false);
+		assert.equal(JSON.stringify(page.bodies()).includes("https://"), false);
+
+		const crawler = reporterFixture({
+			navigator: {
+				onLine: true,
+				userAgent:
+					"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+			},
+		});
+		await crawler.report("recipe-update-registration", SCRIPT_404);
+		assert.deepEqual(crawler.requests, []);
+		assert.deepEqual(crawler.errors, []);
+	});
+
+	it("accepts only the browser vocabulary at compile time", () => {
+		expectTypeOf<"private exception message">().not.toExtend<
+			Parameters<ReportError>[0]
+		>();
+		expectTypeOf<"forwarding-probe">().not.toExtend<ErrorCategory>();
+		expectTypeOf<"recipe-print">().toExtend<Parameters<ReportError>[0]>();
+	});
+
+	it("loads the reporter on the first report only, and retries a failed load after one fixed local line", async () => {
+		// The reporter chunk fails to download twice, then arrives.
+		const failedLoads = 2;
+		const loads: number[] = [];
+		const received: [ErrorCategory, unknown][] = [];
+		const { log, errors } = recordingLog();
+		const report = createLazyReporter({
+			load: () => {
+				loads.push(loads.length + 1);
+				if (loads.length <= failedLoads) {
+					return Promise.reject(new Error("chunk unavailable"));
+				}
+				return Promise.resolve((category, cause) => {
+					received.push([category, cause]);
+					return Promise.resolve();
+				});
+			},
+			log,
+		});
+		assert.deepEqual(loads, []);
+
+		await report("recipe-print");
+		await report("recipe-share");
+		assert.deepEqual(loads, [1, 2]);
+		assert.deepEqual(received, []);
+		assert.deepEqual(errors, [LOAD_FAILED]);
+
+		await report("recipe-update-registration", SCRIPT_404);
+		await report("blog-copy");
+		assert.deepEqual(loads, [1, 2, 3]);
+		assert.deepEqual(received, [
+			["recipe-update-registration", SCRIPT_404],
+			["blog-copy", undefined],
+		]);
+		assert.deepEqual(errors, [LOAD_FAILED]);
 	});
 
 	it("maps uncaught errors, unhandled rejections, and Astro hydration errors to fixed categories until stopped", () => {
 		const target = new EventTarget();
-		const reports: string[] = [];
-		const stop: unknown = Reflect.apply(installErrorReporting, undefined, [
-			target,
-			(category: string) => {
-				reports.push(category);
-			},
-		]);
-		assert.equal(typeof stop, "function");
+		const reports: ErrorCategory[] = [];
+		const stop = reportUncaughtFailures(target, (category) => {
+			reports.push(category);
+			return Promise.resolve();
+		});
 		target.dispatchEvent(
 			Object.assign(new Event("error"), { message: "private exception" }),
 		);
@@ -308,11 +423,10 @@ describe("Browser error reporter", () => {
 				},
 			}),
 		);
-		if (typeof stop === "function") {
-			stop();
-		}
+		stop();
 		target.dispatchEvent(new Event("error"));
 		target.dispatchEvent(new Event("astro:hydration-error"));
+		target.dispatchEvent(new Event("unhandledrejection"));
 		assert.deepEqual(reports, [
 			"client-runtime",
 			"client-async",
@@ -323,12 +437,13 @@ describe("Browser error reporter", () => {
 
 describe("Server error ingestion handler", () => {
 	it("accepts published paths and fixed categories, recipe-update phases, classified registration causes, and info forwarding probes", async () => {
-		const { handle, logs, failures } = serverFixture();
+		const { handle, recorded, failures } = serverFixture();
 		const basic = await handle(makeReportRequest());
 		assert.equal(basic.status, 204);
 		assert.equal(basic.headers.get("cache-control"), "no-store");
+		assert.equal(basic.headers.get("x-robots-tag"), "noindex");
 		assert.equal(await basic.text(), "");
-		assert.deepEqual(logs, [
+		assert.deepEqual(recorded, [
 			{
 				level: "error",
 				category: "recipe-print",
@@ -336,7 +451,7 @@ describe("Server error ingestion handler", () => {
 				message: "Recipe printing failed.",
 			},
 		]);
-		assert.deepEqual(failures, []);
+		assert.deepEqual(failures(), []);
 
 		const phases = [
 			["recipe-update-download", "A recipe app download failed."],
@@ -353,22 +468,22 @@ describe("Server error ingestion handler", () => {
 		] as const;
 		await Promise.all(
 			phases.map(async ([category, message]) => {
-				const phaseFixture = serverFixture();
-				const res = await phaseFixture.handle(
+				const phase = serverFixture();
+				const res = await phase.handle(
 					makeReportRequest(
 						JSON.stringify({ category, page: SAMPLE_REPORT.page }),
 					),
 				);
 				assert.equal(res.status, 204);
-				assert.deepEqual(phaseFixture.logs, [
+				assert.deepEqual(phase.recorded, [
 					{ level: "error", category, page: SAMPLE_REPORT.page, message },
 				]);
-				assert.deepEqual(phaseFixture.failures, []);
+				assert.deepEqual(phase.failures(), []);
 			}),
 		);
 
-		const classifiedFixture = serverFixture();
-		const classifiedRes = await classifiedFixture.handle(
+		const classified = serverFixture();
+		const classifiedRes = await classified.handle(
 			makeReportRequest(
 				JSON.stringify({
 					category: "recipe-update-registration",
@@ -379,25 +494,27 @@ describe("Server error ingestion handler", () => {
 			),
 		);
 		assert.equal(classifiedRes.status, 204);
-		assert.deepEqual(classifiedFixture.logs, [
+		assert.deepEqual(classified.recorded, [
 			{
 				level: "error",
 				category: "recipe-update-registration",
 				page: SAMPLE_REPORT.page,
 				message: "Recipe offline registration failed.",
-				causeName: "TypeError",
-				causeMessage: "Service worker script returned HTTP 404.",
+				cause: {
+					name: "TypeError",
+					message: "Service worker script returned HTTP 404.",
+				},
 			},
 		]);
 
-		const probeFixture = serverFixture();
-		const probeRes = await probeFixture.handle(
+		const probe = serverFixture();
+		const probeRes = await probe.handle(
 			makeReportRequest(
 				JSON.stringify({ category: "forwarding-probe", page: "/" }),
 			),
 		);
 		assert.equal(probeRes.status, 204);
-		assert.deepEqual(probeFixture.logs, [
+		assert.deepEqual(probe.recorded, [
 			{
 				level: "info",
 				category: "forwarding-probe",
@@ -409,13 +526,13 @@ describe("Server error ingestion handler", () => {
 
 	it("drops opaque registration reports without writing or consuming admission and rejects non-canonical causes", async () => {
 		let checks = 0;
-		const opaqueFixture = serverFixture({
+		const opaque = serverFixture({
 			admit: () => {
 				checks += 1;
 				return Promise.resolve("allow");
 			},
 		});
-		const opaqueRes = await opaqueFixture.handle(
+		const opaqueRes = await opaque.handle(
 			makeReportRequest(
 				JSON.stringify({
 					category: "recipe-update-registration",
@@ -425,12 +542,12 @@ describe("Server error ingestion handler", () => {
 		);
 		assert.equal(opaqueRes.status, 204);
 		assert.equal(await opaqueRes.text(), "");
-		assert.deepEqual(opaqueFixture.logs, []);
-		assert.deepEqual(opaqueFixture.failures, []);
+		assert.deepEqual(opaque.recorded, []);
+		assert.deepEqual(opaque.failures(), []);
 		assert.equal(checks, 0);
 
-		const invalidCauseFixture = serverFixture();
-		const invalidCauseRes = await invalidCauseFixture.handle(
+		const invalidCause = serverFixture();
+		const invalidCauseRes = await invalidCause.handle(
 			makeReportRequest(
 				JSON.stringify({
 					category: "recipe-update-registration",
@@ -442,8 +559,8 @@ describe("Server error ingestion handler", () => {
 		);
 		assert.equal(invalidCauseRes.status, 400);
 		assert.equal(await invalidCauseRes.text(), "");
-		assert.deepEqual(invalidCauseFixture.logs, []);
-		assert.deepEqual(invalidCauseFixture.failures, []);
+		assert.deepEqual(invalidCause.recorded, []);
+		assert.deepEqual(invalidCause.failures(), []);
 	});
 
 	it("returns 502 and logs sanitized metadata when forwarding fails for errors, classified causes, transport errors, and probes", async () => {
@@ -451,31 +568,26 @@ describe("Server error ingestion handler", () => {
 			name: "AccessDeniedException",
 			$metadata: { httpStatusCode: 400 },
 		});
-		const basicFailure = serverFixture({
-			record: () => Promise.reject(denied),
-		});
-		const basicRes = await basicFailure.handle(makeReportRequest());
+		const basic = serverFixture({ record: () => Promise.reject(denied) });
+		const basicRes = await basic.handle(makeReportRequest());
 		assert.equal(basicRes.status, 502);
 		assert.equal(await basicRes.text(), "");
-		assert.deepEqual(
-			basicFailure.failures.map((line) => JSON.parse(line)),
-			[
-				{
-					event: "client-error-forward-failed",
-					category: "recipe-print",
-					page: "/recipes/meals/",
-					message: "Recipe printing failed.",
-					error: "AccessDeniedException",
-					status: 400,
-				},
-			],
-		);
-		assert.doesNotMatch(basicFailure.failures.join(""), CREDENTIAL_DETAIL);
+		assert.deepEqual(basic.failures(), [
+			{
+				event: "client-error-forward-failed",
+				category: "recipe-print",
+				page: "/recipes/meals/",
+				message: "Recipe printing failed.",
+				error: "AccessDeniedException",
+				status: 400,
+			},
+		]);
+		assert.doesNotMatch(JSON.stringify(basic.failures()), CREDENTIAL_DETAIL);
 
-		const registrationFailure = serverFixture({
+		const registration = serverFixture({
 			record: () => Promise.reject(denied),
 		});
-		const regRes = await registrationFailure.handle(
+		const registrationRes = await registration.handle(
 			makeReportRequest(
 				JSON.stringify({
 					category: "recipe-update-registration",
@@ -485,41 +597,57 @@ describe("Server error ingestion handler", () => {
 				}),
 			),
 		);
-		assert.equal(regRes.status, 502);
-		assert.deepEqual(
-			registrationFailure.failures.map((line) => JSON.parse(line)),
-			[
-				{
-					event: "client-error-forward-failed",
-					category: "recipe-update-registration",
-					page: SAMPLE_REPORT.page,
-					message: "Recipe offline registration failed.",
-					causeName: "TypeError",
-					causeMessage: "Service worker script evaluation failed.",
-					error: "AccessDeniedException",
-					status: 400,
-				},
-			],
-		);
+		assert.equal(registrationRes.status, 502);
+		assert.deepEqual(registration.failures(), [
+			{
+				event: "client-error-forward-failed",
+				category: "recipe-update-registration",
+				page: SAMPLE_REPORT.page,
+				message: "Recipe offline registration failed.",
+				causeName: "TypeError",
+				causeMessage: "Service worker script evaluation failed.",
+				error: "AccessDeniedException",
+				status: 400,
+			},
+		]);
 		assert.doesNotMatch(
-			registrationFailure.failures.join(""),
+			JSON.stringify(registration.failures()),
 			CREDENTIAL_DETAIL,
 		);
 
-		const resetFailure = serverFixture({
+		const reset = serverFixture({
 			record: () =>
 				Promise.reject(
 					Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }),
 				),
 		});
-		assert.equal((await resetFailure.handle(makeReportRequest())).status, 502);
-		const [transportLog] = resetFailure.failures.map((line) =>
-			JSON.parse(line),
-		);
-		assert.equal(transportLog.error, "Error");
-		assert.equal(transportLog.code, "ECONNRESET");
+		assert.equal((await reset.handle(makeReportRequest())).status, 502);
+		assert.deepEqual(reset.failures(), [
+			{
+				event: "client-error-forward-failed",
+				category: "recipe-print",
+				page: "/recipes/meals/",
+				message: "Recipe printing failed.",
+				error: "Error",
+				code: "ECONNRESET",
+			},
+		]);
 
-		const probeFailure = serverFixture({
+		const thrownValue = serverFixture({
+			record: () => Promise.reject("private rejection value"),
+		});
+		assert.equal((await thrownValue.handle(makeReportRequest())).status, 502);
+		assert.deepEqual(thrownValue.failures(), [
+			{
+				event: "client-error-forward-failed",
+				category: "recipe-print",
+				page: "/recipes/meals/",
+				message: "Recipe printing failed.",
+				error: "Unknown error",
+			},
+		]);
+
+		const probe = serverFixture({
 			record: () =>
 				Promise.reject(
 					Object.assign(new Error("denied"), {
@@ -527,28 +655,25 @@ describe("Server error ingestion handler", () => {
 					}),
 				),
 		});
-		const probeRes = await probeFailure.handle(
+		const probeRes = await probe.handle(
 			makeReportRequest(
 				JSON.stringify({ category: "forwarding-probe", page: "/" }),
 			),
 		);
 		assert.equal(probeRes.status, 502);
-		assert.deepEqual(
-			probeFailure.failures.map((line) => JSON.parse(line)),
-			[
-				{
-					event: "client-error-forward-failed",
-					category: "forwarding-probe",
-					page: "/",
-					message: "Production smoke verified client-error forwarding.",
-					error: "InvalidIdentityTokenException",
-				},
-			],
-		);
+		assert.deepEqual(probe.failures(), [
+			{
+				event: "client-error-forward-failed",
+				category: "forwarding-probe",
+				page: "/",
+				message: "Production smoke verified client-error forwarding.",
+				error: "InvalidIdentityTokenException",
+			},
+		]);
 	});
 
 	it("enforces origin, HTTP method, content type, payload schema, published path, size limits, and UTF-8 validity", async () => {
-		const { handle, logs } = serverFixture();
+		const { handle, recorded } = serverFixture();
 
 		const originResponses = await Promise.all([
 			handle(
@@ -561,7 +686,7 @@ describe("Server error ingestion handler", () => {
 				}),
 			),
 			handle(
-				new Request("https://preview.example/api/client-error/", {
+				new Request(`https://preview.example${ENDPOINT}`, {
 					method: "POST",
 					headers: JSON_HEADERS,
 					body: JSON.stringify(SAMPLE_REPORT),
@@ -573,7 +698,7 @@ describe("Server error ingestion handler", () => {
 			[403, 403, 403],
 		);
 
-		const getRes = await handle(new Request(`${ORIGIN}/api/client-error/`));
+		const getRes = await handle(new Request(`${ORIGIN}${ENDPOINT}`));
 		assert.equal(getRes.status, 405);
 		assert.equal(getRes.headers.get("allow"), "POST");
 		const textRes = await handle(
@@ -583,13 +708,22 @@ describe("Server error ingestion handler", () => {
 			}),
 		);
 		assert.equal(textRes.status, 415);
+		const charsetRes = await handle(
+			makeReportRequest(undefined, {
+				...JSON_HEADERS,
+				"Content-Type": "application/json; charset=utf-8",
+			}),
+		);
+		assert.equal(charsetRes.status, 204);
 
 		const badBodies = [
 			{ ...SAMPLE_REPORT, message: "secret form text" },
 			{ ...SAMPLE_REPORT, stack: "private stack trace" },
 			{ ...SAMPLE_REPORT, category: "secret form text" },
 			{ ...SAMPLE_REPORT, category: "__proto__" },
+			{ ...SAMPLE_REPORT, category: 7 },
 			{ page: SAMPLE_REPORT.page },
+			{ category: SAMPLE_REPORT.category },
 			null,
 			[],
 			"secret form text",
@@ -632,20 +766,40 @@ describe("Server error ingestion handler", () => {
 			}),
 		);
 		assert.equal(oversizedDeclared.status, 413);
+		const malformedLength = await handle(
+			makeReportRequest(undefined, {
+				...JSON_HEADERS,
+				"Content-Length": "1e2",
+			}),
+		);
+		assert.equal(malformedLength.status, 413);
 
 		const malformedResponses = await Promise.all([
 			handle(makeReportRequest("secret text")),
 			handle(makeReportRequest(new Uint8Array([255]))),
+			handle(
+				new Request(`${ORIGIN}${ENDPOINT}`, {
+					method: "POST",
+					headers: JSON_HEADERS,
+				}),
+			),
 		]);
 		assert.deepEqual(
 			malformedResponses.map((res) => res.status),
-			[400, 400],
+			[400, 400, 400],
 		);
 		assert.deepEqual(
 			await Promise.all(malformedResponses.map((res) => res.text())),
-			["", ""],
+			["", "", ""],
 		);
-		assert.deepEqual(logs, []);
+		assert.deepEqual(recorded, [
+			{
+				level: "error",
+				category: "recipe-print",
+				page: "/recipes/meals/",
+				message: "Recipe printing failed.",
+			},
+		]);
 	});
 
 	it("honors admission decisions with Retry-After and validates input before consuming budget", async () => {
@@ -654,7 +808,7 @@ describe("Server error ingestion handler", () => {
 			["duplicate", 204],
 			["unavailable", 503],
 		] as const) {
-			const { handle, logs, failures } = serverFixture({
+			const { handle, recorded, failures } = serverFixture({
 				admit: () => Promise.resolve(decision),
 			});
 			// biome-ignore lint/performance/noAwaitInLoops: sequential assertions per admission decision
@@ -665,14 +819,14 @@ describe("Server error ingestion handler", () => {
 				status === 204 ? null : "60",
 			);
 			assert.equal(res.headers.get("cache-control"), "no-store");
-			assert.deepEqual(logs, []);
-			assert.deepEqual(failures, []);
+			assert.deepEqual(recorded, []);
+			assert.deepEqual(failures(), []);
 		}
 
-		let checks = 0;
+		const admitted: ClientErrorReport[] = [];
 		const { handle } = serverFixture({
-			admit: () => {
-				checks += 1;
+			admit: (report) => {
+				admitted.push(report);
 				return Promise.resolve("allow");
 			},
 		});
@@ -684,451 +838,482 @@ describe("Server error ingestion handler", () => {
 			).status,
 			400,
 		);
-		assert.equal(checks, 0);
+		assert.deepEqual(admitted, []);
 		assert.equal((await handle(makeReportRequest())).status, 204);
-		assert.equal(checks, 1);
+		assert.deepEqual(admitted, [
+			{
+				level: "error",
+				category: "recipe-print",
+				page: "/recipes/meals/",
+				message: "Recipe printing failed.",
+			},
+		]);
 	});
 });
 
 describe("Rate-limit admission and bucket isolation", () => {
-	const REPORT = {
+	const REPORT: ClientErrorReport = {
 		level: "error",
 		category: "recipe-print",
 		page: "/recipes/meals/",
+		message: "Recipe printing failed.",
+	};
+	const PROBE: ClientErrorReport = {
+		level: "info",
+		category: "forwarding-probe",
+		page: "/",
+		message: "Production smoke verified client-error forwarding.",
 	};
 
-	it("derives deterministic, distinct bucket keys per scope without leaking secrets or visitor headers", async () => {
-		const calls: [
-			string,
-			{
-				headers: Record<string, string>;
-				rateLimitKey: string;
-				timeout: number;
-			},
-		][] = [];
+	function recordingLimiter(
+		decide: (id: string) => ReturnType<RateLimitCheck> = () =>
+			Promise.resolve({ rateLimited: false }),
+	) {
+		const calls: { id: string; options: Parameters<RateLimitCheck>[1] }[] = [];
+		const checkRateLimit: RateLimitCheck = (id, options) => {
+			calls.push({ id, options });
+			return decide(id);
+		};
+		return { calls, checkRateLimit };
+	}
+
+	it("derives secret-keyed, deterministic, distinct bucket keys per scope and sends only the site's host", async () => {
+		const { calls, checkRateLimit } = recordingLimiter();
+		const { log, errors } = recordingLog();
 		const admit = createClientErrorAdmission({
 			bucketSecret: BUCKET_SECRET,
-			checkRateLimit: (
-				id: string,
-				options: {
-					headers: Record<string, string>;
-					rateLimitKey: string;
-					timeout: number;
-				},
-			) => {
-				calls.push([id, options]);
-				return Promise.resolve({ rateLimited: false });
-			},
+			checkRateLimit,
+			log,
 		});
-
 		assert.equal(await admit(REPORT), "allow");
 		assert.equal(await admit(REPORT), "allow");
 		assert.equal(await admit({ ...REPORT, page: "/privacy/" }), "allow");
+		assert.deepEqual(errors, []);
 
-		assert.equal(calls.length, 6);
-		const [
-			firstIngest,
-			firstDup,
-			secondIngest,
-			secondDup,
-			otherIngest,
-			otherDup,
-		] = calls;
-		assert.equal(firstIngest?.[0], "client-error-ingestion");
-		assert.equal(firstDup?.[0], "client-error-duplicate");
-		assert.deepEqual(firstIngest?.[1].headers, { host: "www.jsolly.com" });
-		assert.deepEqual(firstDup?.[1].headers, { host: "www.jsolly.com" });
-		assert.equal(firstIngest?.[1].timeout, 500);
-		assert.equal(firstDup?.[1].timeout, 500);
-
-		// Deterministic across identical reports, distinct across scopes and pages, never exposing raw secret.
-		assert.equal(firstIngest?.[1].rateLimitKey, secondIngest?.[1].rateLimitKey);
-		assert.equal(firstDup?.[1].rateLimitKey, secondDup?.[1].rateLimitKey);
-		assert.equal(firstIngest?.[1].rateLimitKey, otherIngest?.[1].rateLimitKey);
-		assert.notEqual(firstIngest?.[1].rateLimitKey, firstDup?.[1].rateLimitKey);
-		assert.notEqual(firstDup?.[1].rateLimitKey, otherDup?.[1].rateLimitKey);
-		for (const [, opts] of calls) {
-			assert.match(opts.rateLimitKey, /^[0-9a-f]{64}$/u);
-			assert.equal(opts.rateLimitKey.includes(BUCKET_SECRET), false);
-		}
-
-		const outgoing: { url: string | URL | Request; headers: Headers }[] = [];
-		await withQuarantinedFirewallFetch(
-			(url, init) => {
-				outgoing.push({ url, headers: new Headers(init?.headers) });
-				return Promise.resolve(new Response(null, { status: 204 }));
-			},
-			async () => {
-				const realAdmission = createClientErrorAdmission({
-					checkRateLimit: realCheckRateLimit,
-					bucketSecret: BUCKET_SECRET,
-				});
-				assert.equal(await realAdmission(REPORT), "allow");
-			},
+		assert.deepEqual(
+			calls.map(({ id }) => id),
+			[
+				"client-error-ingestion",
+				"client-error-duplicate",
+				"client-error-ingestion",
+				"client-error-duplicate",
+				"client-error-ingestion",
+				"client-error-duplicate",
+			],
 		);
-		assert.equal(outgoing.length, 2);
-		for (const { url, headers } of outgoing) {
-			assert.equal(new URL(String(url)).host, "www.jsolly.com");
-			assert.equal(
-				[...headers.values()].some((value) => value.includes(BUCKET_SECRET)),
-				false,
-			);
-			assert.equal(headers.get("x-real-ip"), "");
-			assert.equal(headers.get("cookie"), null);
+		for (const { options } of calls) {
+			// Only the fixed first-party host: no cookie, IP or other visitor header.
+			assert.deepEqual(options.headers, { host: "www.jsolly.com" });
+			assert.equal(options.timeout, 500);
+			assert.match(options.rateLimitKey, HEX_KEY);
+			assert.equal(options.rateLimitKey.includes(BUCKET_SECRET), false);
 		}
+		const [ingest, dup, ingestAgain, dupAgain, otherIngest, otherDup] =
+			calls.map(({ options }) => options.rateLimitKey);
+		assert.equal(ingest, ingestAgain);
+		assert.equal(dup, dupAgain);
+		assert.equal(ingest, otherIngest);
+		assert.notEqual(ingest, dup);
+		assert.notEqual(dup, otherDup);
+
+		const other = recordingLimiter();
+		await createClientErrorAdmission({
+			bucketSecret: OTHER_SECRET,
+			checkRateLimit: other.checkRateLimit,
+			log,
+		})(REPORT);
+		const otherKeys = other.calls.map(({ options }) => options.rateLimitKey);
+		assert.equal(otherKeys.length, 2);
+		assert.equal(otherKeys.includes(ingest ?? ""), false);
+		assert.equal(otherKeys.includes(dup ?? ""), false);
 	});
 
 	it("short-circuits exhausted ingestion budgets, identifies duplicates, and skips duplicate checks for probes", async () => {
-		const limitedCalls: string[] = [];
-		const limited = createClientErrorAdmission({
-			bucketSecret: BUCKET_SECRET,
-			checkRateLimit: (id: string) => {
-				limitedCalls.push(id);
-				return Promise.resolve({ rateLimited: true });
-			},
-		});
-		assert.equal(await limited(REPORT), "limited");
-		assert.deepEqual(limitedCalls, ["client-error-ingestion"]);
-
-		const duplicate = createClientErrorAdmission({
-			bucketSecret: BUCKET_SECRET,
-			checkRateLimit: (id: string) =>
-				Promise.resolve({ rateLimited: id === "client-error-duplicate" }),
-		});
-		assert.equal(await duplicate(REPORT), "duplicate");
-
-		const probeCalls: string[] = [];
-		const probeAdmit = createClientErrorAdmission({
-			bucketSecret: BUCKET_SECRET,
-			checkRateLimit: (id: string) => {
-				probeCalls.push(id);
-				return Promise.resolve({ rateLimited: false });
-			},
-		});
+		const { log, errors } = recordingLog();
+		const limited = recordingLimiter(() =>
+			Promise.resolve({ rateLimited: true }),
+		);
 		assert.equal(
-			await probeAdmit({
-				level: "info",
-				category: "forwarding-probe",
-				page: "/",
-			}),
+			await createClientErrorAdmission({
+				bucketSecret: BUCKET_SECRET,
+				checkRateLimit: limited.checkRateLimit,
+				log,
+			})(REPORT),
+			"limited",
+		);
+		assert.deepEqual(
+			limited.calls.map(({ id }) => id),
+			["client-error-ingestion"],
+		);
+
+		const duplicate = recordingLimiter((id) =>
+			Promise.resolve({ rateLimited: id === "client-error-duplicate" }),
+		);
+		assert.equal(
+			await createClientErrorAdmission({
+				bucketSecret: BUCKET_SECRET,
+				checkRateLimit: duplicate.checkRateLimit,
+				log,
+			})(REPORT),
+			"duplicate",
+		);
+
+		const probe = recordingLimiter();
+		assert.equal(
+			await createClientErrorAdmission({
+				bucketSecret: BUCKET_SECRET,
+				checkRateLimit: probe.checkRateLimit,
+				log,
+			})(PROBE),
 			"allow",
 		);
-		assert.deepEqual(probeCalls, ["client-error-ingestion"]);
+		assert.deepEqual(
+			probe.calls.map(({ id }) => id),
+			["client-error-ingestion"],
+		);
+		assert.deepEqual(errors, []);
 	});
 
-	it("fails closed on missing secrets, missing rules, firewall blocks, and limiter exceptions without leaking details", async () => {
-		const { errors: limiterErrors } = await captureQuarantinedConsoleErrors(
-			async () => {
-				for (const failureAt of [
-					"client-error-ingestion",
-					"client-error-duplicate",
-				]) {
-					for (const error of ["not-found", "blocked", "throw"]) {
-						const admit = createClientErrorAdmission({
-							bucketSecret: BUCKET_SECRET,
-							checkRateLimit: (id: string) => {
-								if (id !== failureAt) {
-									return Promise.resolve({ rateLimited: false });
-								}
-								if (error === "throw") {
-									throw new Error("private provider detail");
-								}
-								return Promise.resolve({ rateLimited: false, error });
-							},
-						});
-						// biome-ignore lint/performance/noAwaitInLoops: testing each failure mode independently
-						assert.equal(await admit(REPORT), "unavailable");
+	it("fails closed on missing rules, firewall blocks, and limiter exceptions, logging each without its detail", async () => {
+		const cases = [
+			{ failAt: "client-error-ingestion", failure: "not-found" },
+			{ failAt: "client-error-ingestion", failure: "blocked" },
+			{ failAt: "client-error-ingestion", failure: "throws" },
+			{ failAt: "client-error-duplicate", failure: "not-found" },
+			{ failAt: "client-error-duplicate", failure: "blocked" },
+			{ failAt: "client-error-duplicate", failure: "throws" },
+		] as const;
+		const { log, errors } = recordingLog();
+		for (const { failAt, failure } of cases) {
+			const admit = createClientErrorAdmission({
+				bucketSecret: BUCKET_SECRET,
+				checkRateLimit: (id) => {
+					if (id !== failAt) return Promise.resolve({ rateLimited: false });
+					if (failure === "throws") {
+						throw new Error("private provider detail");
 					}
-				}
-			},
-		);
-		assert.equal(limiterErrors.length, 6);
-		for (const [line] of limiterErrors) {
-			const entry = JSON.parse(String(line));
-			assert.equal(entry.event, "client-error-admission-unavailable");
-			assert.equal(String(line).includes("private provider detail"), false);
+					return Promise.resolve({ rateLimited: false, error: failure });
+				},
+				log,
+			});
+			// biome-ignore lint/performance/noAwaitInLoops: each failure mode on its own limiter
+			assert.equal(await admit(REPORT), "unavailable");
 		}
-
-		let checks = 0;
-		const countCheck = () => {
-			checks += 1;
-			return Promise.resolve({ rateLimited: false });
-		};
-		const { errors: secretErrors } = await captureQuarantinedConsoleErrors(
-			async () => {
-				for (const bucketSecret of [undefined, "", "short"]) {
-					const admit = createClientErrorAdmission({
-						bucketSecret,
-						checkRateLimit: countCheck,
-					});
-					// biome-ignore lint/performance/noAwaitInLoops: checking each invalid secret value
-					assert.equal(await admit(REPORT), "unavailable");
-				}
+		assert.deepEqual(errors.map(parseJSON), [
+			{
+				event: "client-error-admission-unavailable",
+				stage: "ingestion",
+				error: "not-found",
 			},
-		);
-		assert.equal(checks, 0);
-		assert.equal(secretErrors.length, 3);
-		assert.equal(
-			JSON.parse(String(secretErrors[0]?.[0])).reason,
-			"missing-or-short-bucket-secret",
-		);
+			{
+				event: "client-error-admission-unavailable",
+				stage: "ingestion",
+				error: "blocked",
+			},
+			{
+				event: "client-error-admission-unavailable",
+				stage: "exception",
+				error: "Error",
+			},
+			{
+				event: "client-error-admission-unavailable",
+				stage: "duplicate",
+				error: "not-found",
+			},
+			{
+				event: "client-error-admission-unavailable",
+				stage: "duplicate",
+				error: "blocked",
+			},
+			{
+				event: "client-error-admission-unavailable",
+				stage: "exception",
+				error: "Error",
+			},
+		]);
+		assert.doesNotMatch(errors.join("\n"), PROVIDER_DETAIL);
+	});
+
+	it("answers unavailable without any counter check when the bucket secret is missing or short, logging it once", async () => {
+		for (const bucketSecret of [undefined, "", "x".repeat(31)]) {
+			const limiter = recordingLimiter();
+			const { log, errors } = recordingLog();
+			const admit = createClientErrorAdmission({
+				bucketSecret,
+				checkRateLimit: limiter.checkRateLimit,
+				log,
+			});
+			// biome-ignore lint/performance/noAwaitInLoops: each invalid secret on its own admission
+			assert.equal(await admit(REPORT), "unavailable");
+			assert.equal(await admit(PROBE), "unavailable");
+			assert.deepEqual(limiter.calls, []);
+			assert.deepEqual(errors.map(parseJSON), [
+				{
+					event: "client-error-admission-unavailable",
+					reason: "missing-or-short-bucket-secret",
+				},
+			]);
+		}
 	});
 });
 
 describe("CloudWatch Logs sink and production client bounds", () => {
-	const REPORT = {
+	const ERROR_REPORT: ClientErrorReport = {
 		level: "error",
 		category: "recipe-update",
 		page: "/recipes/",
 		message: "A recipe app update failed.",
-		causeName: undefined,
-		causeMessage: undefined,
 	};
+	const REGISTRATION_REPORT: ClientErrorReport = {
+		level: "error",
+		category: "recipe-update-registration",
+		page: "/recipes/",
+		message: "Recipe offline registration failed.",
+		cause: {
+			name: "TypeError",
+			message: "Service worker script returned HTTP 404.",
+		},
+	};
+	const PROBE_REPORT: ClientErrorReport = {
+		level: "info",
+		category: "forwarding-probe",
+		page: "/",
+		message: "Production smoke verified client-error forwarding.",
+	};
+	it("writes each report as one event, in the documented shape, that the template's metric filter counts only for errors", async () => {
+		const { sent, send } = recordingSend();
+		const deadlines = manualDeadlines();
+		const record = createCloudWatchRecorder({
+			send,
+			clock: { now: () => NOW },
+			deadline: deadlines.deadline,
+		});
+		await record(ERROR_REPORT);
+		await record(REGISTRATION_REPORT);
+		await record(PROBE_REPORT);
 
-	it("formats structured error, classified registration, and info probe lines while rejecting unknown levels", () => {
-		assert.deepEqual(JSON.parse(clientErrorLogLine(REPORT)), {
-			level: "error",
-			message: "Client error reported on /recipes/",
-			context: { category: "recipe-update", page: "/recipes/" },
-			error: { name: "recipe-update", message: "A recipe app update failed." },
+		for (const { command } of sent) {
+			assert.equal(command.input.logGroupName, LOG_GROUP);
+			assert.equal(command.input.logStreamName, LOG_STREAM);
+			assert.equal(command.input.logEvents?.length, 1);
+			assert.equal(command.input.logEvents[0]?.timestamp, NOW);
+		}
+		const lines = sent.map(
+			({ command }) => command.input.logEvents?.[0]?.message,
+		);
+		assert.deepEqual(lines.slice(0, 2), [
+			DOCUMENTED_ERROR_LINE,
+			DOCUMENTED_REGISTRATION_LINE,
+		]);
+		assert.deepEqual(parseJSON(lines[2] ?? ""), {
+			level: "info",
+			message: "Production smoke verified client-error forwarding.",
+			context: { category: "forwarding-probe", page: "/" },
 		});
 
-		assert.deepEqual(
-			JSON.parse(
-				clientErrorLogLine({
-					level: "error",
-					category: "recipe-update-registration",
-					page: "/recipes/meals/",
-					message: "Recipe offline registration failed.",
-					causeName: "TypeError",
-					causeMessage: "Service worker script returned HTTP 404.",
-				}),
-			),
-			{
-				level: "error",
-				message: "Client error reported on /recipes/meals/",
-				context: {
-					category: "recipe-update-registration",
-					page: "/recipes/meals/",
-					causeName: "TypeError",
-					causeMessage: "Service worker script returned HTTP 404.",
-				},
-				error: {
-					name: "recipe-update-registration",
-					message:
-						"Recipe offline registration failed. TypeError: Service worker script returned HTTP 404.",
-				},
-			},
-		);
-
-		assert.deepEqual(
-			JSON.parse(
-				clientErrorLogLine({
-					level: "info",
-					category: "forwarding-probe",
-					page: "/",
-					message: "Production smoke verified client-error forwarding.",
-					causeName: undefined,
-					causeMessage: undefined,
-				}),
-			),
-			{
-				level: "info",
-				message: "Production smoke verified client-error forwarding.",
-				context: { category: "forwarding-probe", page: "/" },
-			},
-		);
-
-		for (const level of [undefined, "warn", "ERROR"]) {
-			assert.throws(() => clientErrorLogLine({ ...REPORT, level }), {
-				name: "TypeError",
-			});
-		}
+		assert.equal(COUNTED_LEVEL, "error");
+		const counted = lines.map((line) => {
+			const entry = parseJSON(line ?? "");
+			return (
+				typeof entry === "object" &&
+				entry !== null &&
+				"level" in entry &&
+				entry.level === COUNTED_LEVEL
+			);
+		});
+		assert.deepEqual(counted, [true, true, false]);
 	});
 
-	it("sends PutLogEventsCommand, surfaces missing log groups and rejected events, and enforces write deadlines", async () => {
-		const sent: unknown[] = [];
-		const record = createCloudWatchRecorder({
-			client: {
-				send: (command: unknown) => {
-					sent.push(command);
-					return Promise.resolve({});
-				},
-			},
-			now: () => 1793434246210,
-		});
-		await record(REPORT);
-		assert.equal(sent.length, 1);
-		assert.ok(sent[0] instanceof PutLogEventsCommand);
-		assert.deepEqual(sent[0].input, {
-			logGroupName: CLIENT_ERROR_LOG.logGroupName,
-			logStreamName: CLIENT_ERROR_LOG.logStreamName,
-			logEvents: [
-				{ timestamp: 1793434246210, message: clientErrorLogLine(REPORT) },
-			],
-		});
-
+	it("rejects when CloudWatch refuses or drops the event, or when the send throws", async () => {
 		const missing = new ResourceNotFoundException({
 			message: "The specified log group does not exist.",
 			$metadata: { httpStatusCode: 400 },
 		});
-		const missingRecord = createCloudWatchRecorder({
-			client: { send: () => Promise.reject(missing) },
-		});
-		await assert.rejects(missingRecord(REPORT), {
-			name: "ResourceNotFoundException",
-		});
+		const deadlines = manualDeadlines();
+		const clock = { now: () => NOW };
+		const refused = recordingSend(() => Promise.reject(missing));
+		await assert.rejects(
+			createCloudWatchRecorder({
+				send: refused.send,
+				clock,
+				deadline: deadlines.deadline,
+			})(ERROR_REPORT),
+			{ name: "ResourceNotFoundException" },
+		);
 
-		const rejectedRecord = createCloudWatchRecorder({
-			client: {
-				send: () =>
-					Promise.resolve({
-						rejectedLogEventsInfo: { tooOldLogEventEndIndex: 0 },
-					}),
-			},
-		});
-		await assert.rejects(rejectedRecord(REPORT), {
-			name: "ClientErrorEventRejected",
-		});
+		const dropped = recordingSend(() =>
+			Promise.resolve({
+				$metadata: {},
+				rejectedLogEventsInfo: { tooOldLogEventEndIndex: 0 },
+			}),
+		);
+		await assert.rejects(
+			createCloudWatchRecorder({
+				send: dropped.send,
+				clock,
+				deadline: deadlines.deadline,
+			})(ERROR_REPORT),
+			{ name: "ClientErrorEventRejected" },
+		);
 
-		let signal: AbortSignal | undefined;
-		const stalledRecord = createCloudWatchRecorder({
-			client: {
-				send: (_command: unknown, options: { abortSignal: AbortSignal }) => {
-					signal = options.abortSignal;
-					return NEVER_SETTLES();
+		await assert.rejects(
+			createCloudWatchRecorder({
+				send: () => {
+					throw new TypeError("send threw synchronously");
 				},
-			},
-			deadlineMs: 20,
-		});
-		await assert.rejects(stalledRecord(REPORT), {
+				clock,
+				deadline: deadlines.deadline,
+			})(ERROR_REPORT),
+			{ name: "TypeError", message: "send threw synchronously" },
+		);
+	});
+
+	it("ends the whole forward at its eight-second deadline and aborts the write in flight", async () => {
+		const { sent, send } = recordingSend(
+			() =>
+				new Promise<never>(() => {
+					// A stalled write: only the deadline ends it.
+				}),
+		);
+		const deadlines = manualDeadlines();
+		const pending = createCloudWatchRecorder({
+			send,
+			clock: { now: () => NOW },
+			deadline: deadlines.deadline,
+		})(ERROR_REPORT);
+		assert.deepEqual(deadlines.requested, [8000]);
+		assert.equal(sent.length, 1);
+		assert.equal(sent[0]?.abortSignal.aborted, false);
+
+		deadlines.expire();
+		await assert.rejects(pending, {
 			name: "ClientErrorForwardTimeout",
+			message: "Client-error forward exceeded 8000 ms",
 		});
-		assert.equal(signal?.aborted, true);
+		assert.equal(sent[0]?.abortSignal.aborted, true);
 
-		await withQuarantinedFakeTimers(async () => {
-			const syncThrowRecord = createCloudWatchRecorder({
-				client: {
-					send: () => {
-						throw new TypeError("send threw synchronously");
-					},
-				},
-			});
-			await assert.rejects(syncThrowRecord(REPORT), { name: "TypeError" });
-			assert.equal(vi.getTimerCount(), 0);
+		const expired = manualDeadlines();
+		const late = createCloudWatchRecorder({
+			send: () => Promise.resolve(WRITTEN),
+			clock: { now: () => NOW },
+			deadline: (ms) => {
+				const signal = expired.deadline(ms);
+				expired.expire();
+				return signal;
+			},
+		});
+		await assert.rejects(late(ERROR_REPORT), {
+			name: "ClientErrorForwardTimeout",
 		});
 	});
 
-	it("configures productionClient with the federated role, region, single write attempt, and bounded timeouts", async () => {
-		const requested: unknown[] = [];
-		const client = productionClient({
-			credentialsProvider: (options: unknown) => {
-				requested.push(options);
-				return () =>
-					Promise.reject(
-						new Error("credentials provider not called by this test"),
-					);
-			},
+	it("configures the production client with the federated role, region, single write attempt, and bounded timeouts", () => {
+		const requested: AwsCredentialsProviderInit[] = [];
+		const provider = () =>
+			Promise.reject(new Error("credentials are not resolved by this test"));
+		const config = productionClientConfig((init) => {
+			requested.push(init);
+			return provider;
 		});
-		assert.equal(requested.length, 1);
-		assert.deepEqual(requested[0], {
-			roleArn: CLIENT_ERROR_LOG.roleArn,
-			clientConfig: {
-				region: CLIENT_ERROR_LOG.region,
-				maxAttempts: 2,
-				requestHandler: {
-					connectionTimeout: 1000,
-					requestTimeout: 2000,
-					throwOnRequestTimeout: true,
-				},
-			},
-		});
-
-		const { requestHandler } = client.config;
-		assert.ok(hasConfigProvider(requestHandler));
-		const inspected = await inspectQuarantinedAwsClientConfig({
-			config: {
-				region: () => client.config.region(),
-				maxAttempts: () => client.config.maxAttempts(),
-				credentials: () => client.config.credentials(),
-				requestHandler,
-			},
-		});
-		assert.deepEqual(inspected, {
-			region: CLIENT_ERROR_LOG.region,
-			maxAttempts: 1,
+		const requestHandler = {
 			connectionTimeout: 1000,
 			requestTimeout: 2000,
+			throwOnRequestTimeout: true,
+		};
+		assert.deepEqual(requested, [
+			{
+				roleArn: ROLE_ARN,
+				clientConfig: { region: REGION, maxAttempts: 2, requestHandler },
+			},
+		]);
+		assert.deepEqual(config, {
+			region: REGION,
+			maxAttempts: 1,
+			requestHandler,
+			credentials: provider,
 		});
-		await assert.rejects(client.config.credentials(), PROVIDER_NOT_CALLED);
+	});
+
+	it("admits only the error and info levels at compile time", () => {
+		expectTypeOf<{
+			level: "warn";
+			category: "recipe-print";
+			page: string;
+			message: string;
+		}>().not.toExtend<ClientErrorReport>();
+		expectTypeOf<{
+			level: "info";
+			category: "recipe-print";
+			page: string;
+			message: string;
+		}>().not.toExtend<ClientErrorReport>();
 	});
 });
 
 describe("End-to-end client error pipeline", () => {
 	it("flows a browser failure through handler, admission, and CloudWatch sink and deduplicates repeat reports", async () => {
-		const sentCommands: PutLogEventsCommand[] = [];
 		const seenBuckets = new Set<string>();
+		const { log, errors } = recordingLog();
 		const admit = createClientErrorAdmission({
 			bucketSecret: BUCKET_SECRET,
-			checkRateLimit: (id: string, options: { rateLimitKey: string }) => {
+			checkRateLimit: (id, { rateLimitKey }) => {
 				if (id === "client-error-duplicate") {
-					if (seenBuckets.has(options.rateLimitKey)) {
+					if (seenBuckets.has(rateLimitKey)) {
 						return Promise.resolve({ rateLimited: true });
 					}
-					seenBuckets.add(options.rateLimitKey);
+					seenBuckets.add(rateLimitKey);
 				}
 				return Promise.resolve({ rateLimited: false });
 			},
+			log,
 		});
-		const record = createCloudWatchRecorder({
-			client: {
-				send: (sentCommand: PutLogEventsCommand) => {
-					sentCommands.push(sentCommand);
-					return Promise.resolve({});
-				},
-			},
-			now: () => 1793434246210,
-		});
+		const sink = recordingSend();
 		const handle = createClientErrorHandler({
 			paths: new Set(["/recipes/meals/"]),
 			admit,
-			record,
-			logFailure: () => {
-				throw new Error("unexpected pipeline forward failure");
-			},
+			record: createCloudWatchRecorder({
+				send: sink.send,
+				clock: { now: () => NOW },
+				deadline: manualDeadlines().deadline,
+			}),
+			log,
 		});
-
-		const makeReporter = () =>
+		const statuses: number[] = [];
+		const pageLoad = () =>
 			createErrorReporter({
-				location: () =>
-					urlLocation(
-						"https://www.jsolly.com/recipes/meals/?filter=secret#top",
-					),
-				fetcher: (url: string, options: RequestInit) => {
-					const headers = new Headers(options.headers);
+				location: () => new URL(`${ORIGIN}/recipes/meals/?filter=secret#top`),
+				navigator: CHROME,
+				fetch: async (input, init) => {
+					if (typeof input !== "string") {
+						throw new TypeError("The reporter posts to a path");
+					}
+					const headers = new Headers(init?.headers);
 					headers.set("Origin", ORIGIN);
-					return handle(
-						new Request(new URL(url, ORIGIN), {
-							...options,
-							headers,
-						}),
+					const response = await handle(
+						new Request(new URL(input, ORIGIN), { ...init, headers }),
 					);
+					statuses.push(response.status);
+					return response;
 				},
+				deadline: manualDeadlines().deadline,
+				log,
 			});
 
-		// First page load reports and forwards one CloudWatch log event.
-		await makeReporter()("recipe-print");
-		// A second page load hitting the same error is deduplicated by admission with 204 and no second CloudWatch write.
-		await makeReporter()("recipe-print");
+		// The first page load reports and forwards one CloudWatch event; a second
+		// page load hitting the same error is a duplicate: 204, no second write.
+		await pageLoad()("recipe-print");
+		await pageLoad()("recipe-print");
 
-		assert.equal(sentCommands.length, 1);
-		const [command] = sentCommands;
-		assert.ok(command instanceof PutLogEventsCommand);
-		assert.equal(command.input.logGroupName, CLIENT_ERROR_LOG.logGroupName);
-		assert.equal(command.input.logStreamName, CLIENT_ERROR_LOG.logStreamName);
-		const [event] = command.input.logEvents ?? [];
-		assert.equal(event?.timestamp, 1793434246210);
-		assert.deepEqual(JSON.parse(event?.message ?? ""), {
+		assert.deepEqual(statuses, [204, 204]);
+		assert.deepEqual(errors, []);
+		assert.equal(sink.sent.length, 1);
+		const [write] = sink.sent;
+		assert.ok(write);
+		assert.equal(write.command.input.logGroupName, LOG_GROUP);
+		assert.equal(write.command.input.logStreamName, LOG_STREAM);
+		const [event] = write.command.input.logEvents ?? [];
+		assert.equal(event?.timestamp, NOW);
+		assert.deepEqual(parseJSON(event?.message ?? ""), {
 			level: "error",
 			message: "Client error reported on /recipes/meals/",
 			context: { category: "recipe-print", page: "/recipes/meals/" },

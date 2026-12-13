@@ -1,7 +1,7 @@
 <script>
 	import { onMount, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { reportError } from "../../lib/report-error.mjs";
+	import { reportError } from "../../lib/report-error.js";
 	import { saveRecipeOffline } from "./recipe-offline-save.mjs";
 
 	let { recipe } = $props();

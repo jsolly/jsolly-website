@@ -15,7 +15,7 @@ browser reportError(category)
 
 ## What leaves the browser
 
-Only a fixed category from `src/lib/error-categories.mjs` and the page's
+Only a fixed category from `src/lib/error-categories.ts` and the page's
 pathname. At most three attempts per page load are sent, with no retry. Recipe
 update failures share one attempt across their registration, download, worker
 version, network check, activation and library-update categories. The first
@@ -52,7 +52,7 @@ like this:
 
 ## Receiver behavior
 
-`api/client-error.mjs` validates the report, then writes one structured line. An
+`api/client-error.ts` validates the report, then writes one structured line. An
 error report takes this shape; the forwarding probe writes the `info` line shown
 under Forwarding liveness instead, and the sink refuses any other level:
 
@@ -102,7 +102,7 @@ it.
 ## Ingestion limits
 
 `config/security/client-error-limits.json` owns the SDK rule IDs and timeout. The endpoint
-validates its fixed payload before `client-error-admission.mjs` checks shared
+validates its fixed payload before `client-error-admission.ts` checks shared
 Vercel Firewall counters. No visitor headers or IP addresses leave the receiver
 through the SDK. The calls use a fixed first-party host, server-selected keys and
 500 ms deadlines. A production Secret named `CLIENT_ERROR_BUCKET_SECRET` supplies
@@ -140,7 +140,7 @@ and server-side diagnostics to investigate an alert.
 ## Firewall configuration
 
 `config/security/client-error-limits.json` defines the shared rate-limit rule
-IDs and timeouts used by `src/lib/client-error-admission.mjs`. The corresponding
+IDs and timeouts used by `src/lib/client-error-admission.ts`. The corresponding
 Vercel Firewall rules return `429` once limits are exceeded while the existing
 per-IP rule keeps its 60/minute budget. Do not flood the production receiver to
 test limits: run the local API tests for denial and duplicate cases.
@@ -160,7 +160,7 @@ rate limits bound ingestion, not the truth of public telemetry.
 `jsolly-website-client-errors` in account `730335616323`, region `us-east-1`.
 Native `DeletionPolicy: Retain` / `UpdateReplacePolicy: Retain` on the log group
 and stream plus stack termination protection guard against accidental deletion, and
-`cfn-lint` validates the template in CI; `src/lib/client-error-constants.mjs`
+`cfn-lint` validates the template in CI; `src/lib/client-error-constants.ts`
 holds the matching runtime role, log group and log stream names. Vercel releases do not deploy this
 stack.
 

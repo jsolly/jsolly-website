@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { parseFrontmatter } from "astro/markdown";
 import { FEEDS as BLOG_FEEDS } from "../src/lib/blog/constants.ts";
-import { FORWARDING_PROBE } from "../src/lib/error-categories.mjs";
+import { FORWARDING_PROBE } from "../src/lib/error-categories.ts";
 
 // The production smoke, read-only (GET only) at a phone width, run by the
 // fleet runner monitoring/production-smoke.mjs, which blocks service workers:

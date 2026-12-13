@@ -70,8 +70,6 @@ export async function withQuarantinedCwd<T>(
  * QUARANTINE(phase-2): Spies on global `console.error` because these modules
  * call `console.error` (and/or fire implicit `reportError`) without an
  * injectable logger seam:
- * - `src/lib/report-error-client.mjs:66`
- * - `src/lib/client-error-admission.mjs:14,29`
  * - `src/components/recipes/unit-preference.mjs`
  * - `src/components/recipes/recipe-made.mjs`
  * - `src/components/recipes/recipe-navigation.mjs`
@@ -139,81 +137,6 @@ export async function withQuarantinedJsdomGlobals<T>(
 		}
 		dom.window.close();
 	}
-}
-
-/**
- * QUARANTINE(phase-2): Stubs `NODE_ENV=production` and global `fetch` so
- * `src/lib/client-error-admission.mjs`'s default `@vercel/firewall` integration
- * can be exercised without a real Vercel Firewall endpoint.
- */
-export async function withQuarantinedFirewallFetch<T>(
-	fetcher: (
-		url: string | URL | Request,
-		init?: RequestInit,
-	) => Promise<Response> | Response,
-	fn: () => Promise<T> | T,
-): Promise<T> {
-	vi.stubEnv("NODE_ENV", "production");
-	vi.stubGlobal("fetch", fetcher);
-	try {
-		return await fn();
-	} finally {
-		vi.unstubAllGlobals();
-		vi.unstubAllEnvs();
-	}
-}
-
-/**
- * QUARANTINE(phase-2): Uses Vitest fake timers because
- * `src/lib/client-error-sink.mjs:59-72` hardcodes `setTimeout`/`clearTimeout`
- * instead of accepting injectable timer primitives.
- */
-export async function withQuarantinedFakeTimers<T>(
-	fn: () => Promise<T> | T,
-): Promise<T> {
-	vi.useFakeTimers();
-	try {
-		return await fn();
-	} finally {
-		vi.useRealTimers();
-	}
-}
-
-/**
- * QUARANTINE(phase-2): Probes private AWS SDK client config fields because
- * `src/lib/client-error-sink.mjs:105-121` directly constructs
- * `new CloudWatchLogsClient(...)` without exporting pure
- * `productionClientOptions()`.
- */
-export async function inspectQuarantinedAwsClientConfig(client: {
-	config: {
-		region: () => Promise<string>;
-		maxAttempts: () => Promise<number>;
-		credentials: () => Promise<unknown>;
-		requestHandler: {
-			configProvider: Promise<{
-				connectionTimeout?: number;
-				requestTimeout?: number;
-			}>;
-		};
-	};
-}): Promise<{
-	region: string;
-	maxAttempts: number;
-	connectionTimeout: number | undefined;
-	requestTimeout: number | undefined;
-}> {
-	const [region, maxAttempts, handlerConfig] = await Promise.all([
-		client.config.region(),
-		client.config.maxAttempts(),
-		client.config.requestHandler.configProvider,
-	]);
-	return {
-		region,
-		maxAttempts,
-		connectionTimeout: handlerConfig.connectionTimeout,
-		requestTimeout: handlerConfig.requestTimeout,
-	};
 }
 
 /**

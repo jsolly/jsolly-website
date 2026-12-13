@@ -1,4 +1,4 @@
-import { reportError } from "../../lib/report-error.mjs";
+import { reportError } from "../../lib/report-error.js";
 
 const COLLECTION_PATHS = new Set([
 	"/recipes/",
