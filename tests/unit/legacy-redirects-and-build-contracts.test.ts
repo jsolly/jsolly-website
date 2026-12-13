@@ -550,6 +550,17 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 				error: /is a pattern redirect; redirects must be exact/u,
 			},
 			{
+				name: "a served path that leaves public/",
+				text: editedMapText((row) => ({
+					...row,
+					action: "serve-200",
+					source: "/../../package.json",
+					destination: `${LEGACY_PUBLIC}/../../package.json`,
+				})),
+				error:
+					/serves \/\.\.\/\.\.\/package\.json, which leaves legacy\/blogthedata\/public\n {2}→ at rows\[\d+\]\.source/u,
+			},
+			{
 				name: "a field the contract does not know",
 				text: editedMapText((row) => ({ ...row, destinaton: "typo" })),
 				error: /Unrecognized key: "destinaton"/u,
@@ -860,7 +871,7 @@ describe("Legacy blogthedata cutover verifier", () => {
 			return {
 				status: 404,
 				contentType: "text/html; charset=utf-8",
-				body: legacyFiles.get("/404.html") ?? new Uint8Array(),
+				body: repoBytes(`${LEGACY_PUBLIC}/404.html`),
 			};
 		}
 		const fields = new Headers(headers);
@@ -903,21 +914,24 @@ describe("Legacy blogthedata cutover verifier", () => {
 		body: readBody ? (served.body ?? new Uint8Array()) : null,
 	});
 
-	// The legacy hosts over https and http, and jsolly.com, in memory.
-	// `overrides` replace the answer for one URL (origin and path). `dropped`
-	// lists, for one full URL, the codes its next requests get no response
-	// with, in order; the deployment drains its own copy of each list.
+	// The legacy hosts over https and http, and jsolly.com, in memory, and
+	// every URL asked of them in order. `overrides` replace the answer for one
+	// URL (origin and path). `dropped` lists, for one full URL, the codes its
+	// next requests get no response with, in order; the deployment drains its
+	// own copy of each list.
 	function deployment({
 		overrides = new Map(),
 		dropped = new Map(),
 	}: {
 		readonly overrides?: ReadonlyMap<string, Served>;
 		readonly dropped?: ReadonlyMap<string, readonly string[]>;
-	} = {}): CutoverRequest {
+	} = {}): { readonly request: CutoverRequest; readonly requested: string[] } {
+		const requested: string[] = [];
 		const pending = new Map(
 			[...dropped].map(([url, codes]) => [url, [...codes]]),
 		);
-		return (raw, { readBody }) => {
+		const request: CutoverRequest = (raw, { readBody }) => {
+			requested.push(raw);
 			const code = pending.get(raw)?.shift();
 			if (code !== undefined) {
 				return Promise.reject(new RequestFailure(raw, { code }));
@@ -935,6 +949,7 @@ describe("Legacy blogthedata cutover verifier", () => {
 						: legacyHost(url));
 			return Promise.resolve(answer(served, readBody));
 		};
+		return { request, requested };
 	}
 
 	// Every host down behind a 503: every check fails, so the report's failure
@@ -946,6 +961,8 @@ describe("Legacy blogthedata cutover verifier", () => {
 	// main lets a bug reject.
 	const unreachable: CutoverRequest = (url) =>
 		Promise.reject(new Error(`no request expected, got ${url}`));
+
+	const FAILURE_LINE = /^✗ (?<group>[^:]+) (?<url>[a-z]+:\/\/\S+): /u;
 
 	async function verify(
 		argv: readonly string[],
@@ -966,36 +983,162 @@ describe("Legacy blogthedata cutover verifier", () => {
 			readFile: files,
 			log,
 		});
+		const failures = lexSorted(out.filter((line) => FAILURE_LINE.test(line)));
+		const tallies = out.filter((line) => !FAILURE_LINE.test(line));
 		return {
 			code,
 			out,
 			err,
+			failures,
 			// The report lists failures in probe order, which follows
 			// url-map.json's row order rather than anything a test states, so
-			// the tests compare them sorted.
-			failures: lexSorted(
-				out.filter((line) => /^✗ [^:]+ [a-z]+:\/\/\S+: /u.test(line)),
-			),
+			// `report` is `out` with its failure lines sorted.
+			report: [...tallies.slice(0, 1), ...failures, ...tallies.slice(1)],
 		};
 	}
 
-	// The URLs the report's failure lines name.
-	const failedUrls = (out: readonly string[]): URL[] =>
-		out.flatMap((line) => {
-			const { url } =
-				/^✗ [^:]+ (?<url>[a-z]+:\/\/\S+): /u.exec(line)?.groups ?? {};
-			return url === undefined ? [] : [new URL(url)];
-		});
+	// A URL as the report names it, with its path decoded.
+	const decoded = (raw: string): string => {
+		const url = new URL(raw);
+		return `${url.origin}${decodeURIComponent(url.pathname)}${url.search}`;
+	};
 
-	// The paths, decoded and with any query, that failure lines name on `origin`.
-	const failedPaths = (out: readonly string[], origin: string): Set<string> =>
-		new Set(
-			failedUrls(out).flatMap((url) =>
-				url.origin === origin
-					? [`${decodeURIComponent(url.pathname)}${url.search}`]
-					: [],
+	// The URLs, decoded, that the report's failure lines name, by group.
+	function failedChecks(
+		out: readonly string[],
+	): ReadonlyMap<string, ReadonlySet<string>> {
+		const checks = new Map<string, Set<string>>();
+		for (const line of out) {
+			const { group, url } = FAILURE_LINE.exec(line)?.groups ?? {};
+			if (group === undefined || url === undefined) continue;
+			const urls = checks.get(group) ?? new Set();
+			checks.set(group, urls.add(decoded(url)));
+		}
+		return checks;
+	}
+
+	const allUrls = (
+		checks: ReadonlyMap<string, ReadonlySet<string>>,
+	): string[] => [...checks.values()].flatMap((urls) => [...urls]);
+
+	// meta.slash_policy: a redirect page row answers its four forms, a retired
+	// page stays 404 with and without its slash, a pattern row is probed
+	// through its samples, and a file row matches exactly.
+	function rowPaths(row: UrlRow): readonly string[] {
+		if (row.match === "pattern") return row.samples;
+		if (row.action === "redirect-301") return redirectForms(row.source);
+		const page = row.source.endsWith("/") && row.source !== "/";
+		return row.action === "stays-404" && page
+			? [row.source, row.source.slice(0, -1)]
+			: [row.source];
+	}
+
+	const ROW_GROUP = {
+		"redirect-301": "301 redirect",
+		"serve-200": "served 200",
+		"stays-404": "stays 404",
+	} as const;
+
+	// Every check a --base-url run makes on `origin`, by group, from the
+	// committed data: each row's paths, the /index.html forms url-union.json
+	// records as served, the lowercase negatives (meta.case_policy), a recipe
+	// query, a search query and a tracking query on a post that must each
+	// survive their redirect, and every redirect destination on jsolly.com.
+	// No URL belongs to two groups.
+	function knownChecks(
+		origin: string,
+	): ReadonlyMap<string, ReadonlySet<string>> {
+		const post = redirectRows.find((row) => row.class === "post");
+		if (post === undefined)
+			throw new Error("url-map.json has no post redirect");
+		const indexForms = union.elements.flatMap((element) => {
+			if (
+				element.kind !== "path" ||
+				!element.served_today ||
+				!element.path.endsWith("index.html")
+			) {
+				return [];
+			}
+			const row = rowsById.get(element.row_id);
+			if (row === undefined) {
+				throw new Error(`url-union.json names unknown row ${element.row_id}`);
+			}
+			return [[ROW_GROUP[row.action], element.probe] as const];
+		});
+		const entries: (readonly [string, string])[] = [
+			...map.rows.flatMap((row) =>
+				rowPaths(row).map((path) => [ROW_GROUP[row.action], path] as const),
 			),
+			...indexForms,
+			...lowercaseNegatives().map((path) => ["lowercase 404", path] as const),
+			...[
+				// biome-ignore lint/security/noSecrets: recipe query probe, not credential material.
+				"/recipes/meals/?servings=6&starch=a:b",
+				"/search/?searched=django",
+				`${post.source}?utm_source=x`,
+			].map((path) => ["query kept", path] as const),
+		].map(([group, path]) => [group, decoded(`${origin}${path}`)] as const);
+		for (const row of redirectRows) {
+			entries.push(["destination 200", decoded(row.destination)]);
+		}
+		const checks = new Map<string, Set<string>>();
+		const groupOf = new Map<string, string>();
+		for (const [group, url] of entries) {
+			const other = groupOf.get(url);
+			if (other !== undefined && other !== group) {
+				throw new Error(`${url} is both ${other} and ${group}`);
+			}
+			groupOf.set(url, group);
+			checks.set(group, (checks.get(group) ?? new Set()).add(url));
+		}
+		return checks;
+	}
+
+	// The report's groups, in the order it tallies them.
+	const REPORT_GROUPS = [
+		"301 redirect",
+		"http upgrade",
+		"query kept",
+		"served 200",
+		"stays 404",
+		"lowercase 404",
+		"destination 200",
+		"security.txt",
+	];
+
+	// The whole report of a run whose checks are `checks` and whose failures
+	// are `failed` (group, URL, problem), failure lines sorted.
+	function expectedReport(
+		summary: string,
+		checks: ReadonlyMap<string, ReadonlySet<string>>,
+		failed: readonly (readonly [string, string, string])[] = [],
+	): string[] {
+		const lines = [
+			`Checking ${summary}.`,
+			...lexSorted(
+				failed.map(([group, url, problem]) => `✗ ${group} ${url}: ${problem}`),
+			),
+		];
+		let total = 0;
+		for (const group of REPORT_GROUPS) {
+			const count = checks.get(group)?.size;
+			if (count === undefined) continue;
+			const failing = failed.filter(([inGroup]) => inGroup === group).length;
+			lines.push(
+				`${failing > 0 ? "✗" : "✓"} ${group}: ${count - failing} of ${count} passed`,
+			);
+			total += count;
+		}
+		lines.push(
+			failed.length > 0
+				? `✗ ${failed.length} of ${total} checks failed.`
+				: `✓ all ${total} checks passed.`,
 		);
+		return lines;
+	}
+
+	const baseUrlSummary = (origin: string): string =>
+		`url-map.json on ${origin}; destinations on ${JSOLLY}`;
 
 	it("refuses an invalid command line with the usage and exit 2, before any request", async () => {
 		const commandLines = [
@@ -1023,8 +1166,8 @@ describe("Legacy blogthedata cutover verifier", () => {
 		}
 	});
 
-	it("passes a base-url deployment that serves the committed config, group by group", async () => {
-		const request = deployment({
+	it("passes a base-url deployment that serves the committed config, asking each known check once", async () => {
+		const { request, requested } = deployment({
 			// Vercel's firewall may deny the WordPress login probe outright.
 			overrides: new Map([
 				[
@@ -1037,109 +1180,127 @@ describe("Legacy blogthedata cutover verifier", () => {
 			["--base-url", "https://legacy.test"],
 			{ request },
 		);
+		const known = knownChecks("https://legacy.test");
 		assert.deepEqual(err, []);
-		assert.equal(
-			out[0],
-			`Checking url-map.json on https://legacy.test; destinations on ${JSOLLY}.`,
+		assert.deepEqual(
+			out,
+			expectedReport(baseUrlSummary("https://legacy.test"), known),
 		);
-		assert.match(out.at(-1) ?? "", /^✓ all \d+ checks passed\.$/u);
+		assert.deepEqual(
+			lexSorted(requested.map(decoded)),
+			lexSorted(allUrls(known)),
+		);
 		assert.equal(code, 0);
-		for (const group of [
-			"301 redirect",
-			"query kept",
-			"served 200",
-			"stays 404",
-			"lowercase 404",
-			"destination 200",
-		]) {
-			assert.ok(
-				out.some((line) =>
-					new RegExp(`^✓ ${group}: (\\d+) of \\1 passed$`, "u").test(line),
-				),
-				group,
-			);
-		}
 	});
 
 	it("checks every known path, form, lowercase variant, kept query and destination of a base-url deployment", async () => {
 		const { code, out } = await verify(["--base-url", "https://legacy.test"], {
 			request: outage,
 		});
+		const known = knownChecks("https://legacy.test");
 		assert.equal(code, 1);
-		assert.match(
-			out.at(-1) ?? "",
-			/^✗ (?<failed>\d+) of \k<failed> checks failed\.$/u,
-		);
-
-		const legacy = failedPaths(out, "https://legacy.test");
-		const servedIndexForms = union.elements.flatMap((element) =>
-			element.kind === "path" &&
-			element.served_today &&
-			element.path.endsWith("index.html")
-				? [element.probe]
-				: [],
-		);
-		assert.ok(servedIndexForms.length > 0);
-		const expected = [
-			...redirectRows.flatMap((row) => redirectForms(row.source)),
-			...servedIndexForms,
-			...lowercaseNegatives(),
-		];
-		assert.deepEqual(
-			expected.filter((path) => !legacy.has(path)),
-			[],
-		);
-		assert.ok([...legacy].some((path) => path.includes("?")));
-		const destinations = failedPaths(out, JSOLLY);
-		assert.deepEqual(
-			redirectRows
-				.map((row) => new URL(row.destination).pathname)
-				.filter((path) => !destinations.has(path)),
-			[],
-		);
+		assert.deepEqual(failedChecks(out), known);
+		const total = allUrls(known).length;
+		assert.equal(out.length, 1 + total + known.size + 1);
+		assert.deepEqual(out.slice(-known.size - 1), [
+			...REPORT_GROUPS.flatMap((group) => {
+				const count = known.get(group)?.size;
+				return count === undefined ? [] : [`✗ ${group}: 0 of ${count} passed`];
+			}),
+			`✗ ${total} of ${total} checks failed.`,
+		]);
 	});
 
 	it("accepts a loopback http deployment for --base-url", async () => {
 		const { code, out } = await verify(
 			["--base-url", "http://127.0.0.1:4321"],
-			{ request: deployment() },
+			{ request: deployment().request },
 		);
-		assert.equal(
-			out[0],
-			`Checking url-map.json on http://127.0.0.1:4321; destinations on ${JSOLLY}.`,
+		assert.deepEqual(
+			out,
+			expectedReport(
+				baseUrlSummary("http://127.0.0.1:4321"),
+				knownChecks("http://127.0.0.1:4321"),
+			),
 		);
 		assert.equal(code, 0);
 	});
 
 	it("passes the daily sample on every legacy host over https and through http's 308, and jsolly.com's own security.txt", async () => {
-		const { code, out } = await verify(["--production", "--sample"], {
-			request: deployment(),
-		});
-		assert.equal(
-			out[0],
-			`Checking the url-map.json sample on ${hosts.join(", ")} (https and http); destinations on ${JSOLLY}.`,
-		);
-		assert.equal(code, 0);
-		assert.ok(out.some((line) => /^✓ http upgrade: /u.test(line)));
-		assert.ok(out.includes("✓ security.txt: 1 of 1 passed"));
-
+		// Which rows the sample picks is the verifier's choice, so an outage
+		// run names its checks; the test pins their shape, then requires a
+		// passing run to report exactly those checks.
 		const { out: down } = await verify(["--production", "--sample"], {
 			request: outage,
 		});
-		const checked = new Set(failedUrls(down).map((url) => url.href));
+		const sampled = failedChecks(down);
+		const upgraded = sampled.get("http upgrade");
+		assert.ok(upgraded);
+		const onJsolly = allUrls(sampled).filter(
+			(url) => new URL(url).origin === JSOLLY,
+		);
+		const legacyHttps = allUrls(sampled).filter(
+			(url) => new URL(url).origin !== JSOLLY && !upgraded.has(url),
+		);
+		const pathsOn = (host: string): Set<string> =>
+			new Set(
+				legacyHttps.flatMap((url) =>
+					url.startsWith(`https://${host}/`)
+						? [url.slice(`https://${host}`.length)]
+						: [],
+				),
+			);
+		// Every legacy host is asked the same paths over https, and each again
+		// over http, whose 308 must lead to it.
+		assert.deepEqual(
+			new Set(
+				hosts.flatMap((host) =>
+					[...pathsOn(host)].map((path) => `https://${host}${path}`),
+				),
+			),
+			new Set(legacyHttps),
+		);
+		const [first] = hosts;
+		assert.ok(first);
 		for (const host of hosts) {
+			assert.deepEqual(pathsOn(host), pathsOn(first), host);
 			for (const worker of SERVICE_WORKERS) {
-				assert.ok(checked.has(`https://${host}${worker}`), host);
-				assert.ok(checked.has(`http://${host}${worker}`), host);
+				assert.ok(pathsOn(host).has(worker), `${host}${worker}`);
 			}
 		}
-		assert.ok(checked.has(`${JSOLLY}/.well-known/security.txt`));
+		assert.deepEqual(
+			upgraded,
+			new Set(legacyHttps.map((url) => url.replace(/^https:/u, "http:"))),
+		);
+		assert.deepEqual(
+			sampled.get("security.txt"),
+			new Set([`${JSOLLY}/.well-known/security.txt`]),
+		);
+
+		const { request, requested } = deployment();
+		const { code, out, err } = await verify(["--production", "--sample"], {
+			request,
+		});
+		assert.deepEqual(err, []);
+		assert.deepEqual(
+			out,
+			expectedReport(
+				`the url-map.json sample on ${hosts.join(", ")} (https and http); destinations on ${JSOLLY}`,
+				sampled,
+			),
+		);
+		// Each https URL is asked directly and again after its http 308.
+		assert.deepEqual(
+			lexSorted(requested.map(decoded)),
+			lexSorted([...legacyHttps, ...legacyHttps, ...upgraded, ...onJsolly]),
+		);
+		assert.equal(code, 0);
 	});
 
 	it("reports a wrong status, header, feed type and a near Expires, one line each, and exits 1", async () => {
 		const category = redirectRows.find((row) => row.class === "category");
 		assert.ok(category);
-		const request = deployment({
+		const { request } = deployment({
 			overrides: new Map<string, Served>([
 				[
 					`https://legacy.test${category.source}`,
@@ -1151,33 +1312,51 @@ describe("Legacy blogthedata cutover verifier", () => {
 						status: 200,
 						contentType: WORKER_TYPE,
 						cacheControl: "max-age=3600",
-						body:
-							legacyFiles.get("/recipe-service-worker.js") ?? new Uint8Array(),
+						body: repoBytes(`${LEGACY_PUBLIC}/recipe-service-worker.js`),
 					},
 				],
 				[`${JSOLLY}${RSS_PATH}`, { status: 200, contentType: "text/xml" }],
 			]),
 		});
-		const { code, out, failures } = await verify(
+		const { code, report } = await verify(
 			["--base-url", "https://legacy.test"],
 			{ request, now: tenDaysBefore },
 		);
 		assert.equal(code, 1);
 		assert.deepEqual(
-			failures,
-			lexSorted([
-				`✗ 301 redirect https://legacy.test${category.source}: status 200, not 301`,
-				"✗ served 200 https://legacy.test/recipe-service-worker.js: cache-control max-age=3600, not no-cache",
-				`✗ destination 200 ${JSOLLY}${RSS_PATH}: content-type text/xml, not application/rss+xml`,
-				`✗ served 200 https://legacy.test/.well-known/security.txt: Expires ${shippedExpires} is within 30 days`,
-			]),
+			report,
+			expectedReport(
+				baseUrlSummary("https://legacy.test"),
+				knownChecks("https://legacy.test"),
+				[
+					[
+						"301 redirect",
+						`https://legacy.test${category.source}`,
+						"status 200, not 301",
+					],
+					[
+						"served 200",
+						"https://legacy.test/recipe-service-worker.js",
+						"cache-control max-age=3600, not no-cache",
+					],
+					[
+						"destination 200",
+						`${JSOLLY}${RSS_PATH}`,
+						"content-type text/xml, not application/rss+xml",
+					],
+					[
+						"served 200",
+						"https://legacy.test/.well-known/security.txt",
+						`Expires ${shippedExpires} is within 30 days`,
+					],
+				],
+			),
 		);
-		assert.match(out.at(-1) ?? "", /^✗ 4 of \d+ checks failed\.$/u);
 	});
 
 	it("checks Expires through each host's http upgrade and on jsolly.com in the daily sample", async () => {
 		const { code, failures } = await verify(["--production", "--sample"], {
-			request: deployment(),
+			request: deployment().request,
 			now: tenDaysBefore,
 		});
 		assert.equal(code, 1);
@@ -1196,31 +1375,50 @@ describe("Legacy blogthedata cutover verifier", () => {
 
 	it("retries a request that got no response once, noting why, and passes when the retry answers", async () => {
 		const url = "https://legacy.test/robots.txt";
+		const { request, requested } = deployment({
+			dropped: new Map([[url, ["ECONNRESET"]]]),
+		});
 		const { code, out, err } = await verify(
 			["--base-url", "https://legacy.test"],
-			{ request: deployment({ dropped: new Map([[url, ["ECONNRESET"]]]) }) },
+			{ request },
 		);
 		assert.deepEqual(err, [`⚠ retrying ${url} after ECONNRESET`]);
-		assert.match(out.at(-1) ?? "", /^✓ all \d+ checks passed\.$/u);
+		assert.deepEqual(
+			requested.filter((asked) => asked === url),
+			[url, url],
+		);
+		assert.deepEqual(
+			out,
+			expectedReport(
+				baseUrlSummary("https://legacy.test"),
+				knownChecks("https://legacy.test"),
+			),
+		);
 		assert.equal(code, 0);
 	});
 
 	it("reports a request that gets no response twice as its check's failure, with the retry's reason", async () => {
 		const url = "https://legacy.test/404.html";
-		// A third request would be answered: one warning and the second
-		// reason prove exactly one retry.
-		const { code, err, failures } = await verify(
+		const { request, requested } = deployment({
+			dropped: new Map([[url, ["ECONNRESET", "timeout"]]]),
+		});
+		const { code, err, report } = await verify(
 			["--base-url", "https://legacy.test"],
-			{
-				request: deployment({
-					dropped: new Map([[url, ["ECONNRESET", "timeout"]]]),
-				}),
-			},
+			{ request },
 		);
 		assert.deepEqual(err, [`⚠ retrying ${url} after ECONNRESET`]);
-		assert.deepEqual(failures, [
-			`✗ served 200 ${url}: request failed: timeout`,
-		]);
+		assert.deepEqual(
+			requested.filter((asked) => asked === url),
+			[url, url],
+		);
+		assert.deepEqual(
+			report,
+			expectedReport(
+				baseUrlSummary("https://legacy.test"),
+				knownChecks("https://legacy.test"),
+				[["served 200", url, "request failed: timeout"]],
+			),
+		);
 		assert.equal(code, 1);
 	});
 
@@ -1243,6 +1441,192 @@ describe("Legacy blogthedata cutover verifier", () => {
 		assert.equal(code, 1);
 		assert.deepEqual(out, []);
 		assert.deepEqual(err, [`✗ ${URL_MAP} is not JSON`]);
+	});
+});
+
+describe("Cutover fetch transport", () => {
+	const url = "https://legacy.test/robots.txt";
+
+	// A fetch that answers through `respond` and records each call's URL and
+	// options.
+	function fakeFetch(respond: (signal: AbortSignal) => Promise<Response>): {
+		readonly fetch: typeof globalThis.fetch;
+		readonly calls: { readonly url: string; readonly init: RequestInit }[];
+	} {
+		const calls: { readonly url: string; readonly init: RequestInit }[] = [];
+		return {
+			calls,
+			fetch: (input, init = {}) => {
+				calls.push({ url: String(input), init });
+				const { signal } = init;
+				if (!(signal instanceof AbortSignal)) {
+					return Promise.reject(new Error("fetch was called without a signal"));
+				}
+				return respond(signal);
+			},
+		};
+	}
+
+	// A system error as Node's fetch names it: a TypeError whose cause carries
+	// the code.
+	const connectionError = (code: string | null): TypeError =>
+		new TypeError("fetch failed", {
+			cause:
+				code === null
+					? new Error("socket closed")
+					: Object.assign(new Error(`connect ${code}`), { code }),
+		});
+
+	// A body that fails with `error` once its first chunk is read.
+	const failingBody = (error: unknown): ReadableStream<Uint8Array> =>
+		new ReadableStream({
+			start(controller) {
+				controller.enqueue(new TextEncoder().encode("User-agent"));
+				controller.error(error);
+			},
+		});
+
+	// A body that never ends, until `signal` aborts it, as fetch's own does.
+	const hangingBody = (signal: AbortSignal): ReadableStream<Uint8Array> =>
+		new ReadableStream({
+			start(controller) {
+				signal.addEventListener(
+					"abort",
+					() => controller.error(signal.reason),
+					{
+						once: true,
+					},
+				);
+			},
+		});
+
+	const open = (): AbortSignal => new AbortController().signal;
+
+	it("asks once without following a redirect, returns it as answered, and cancels the unread body", async () => {
+		const cancelled: unknown[] = [];
+		const { fetch, calls } = fakeFetch(() =>
+			Promise.resolve(
+				new Response(
+					new ReadableStream({
+						cancel(reason) {
+							cancelled.push(reason);
+						},
+					}),
+					{
+						status: 301,
+						headers: {
+							Location: "https://www.jsolly.com/blog/",
+							"Cache-Control": "no-store",
+							"X-Vercel-Mitigated": "challenge",
+						},
+					},
+				),
+			),
+		);
+		const answer = await fetchTransport({ fetch, deadline: open })(url, {
+			readBody: false,
+		});
+		assert.deepEqual(answer, {
+			status: 301,
+			location: "https://www.jsolly.com/blog/",
+			contentType: null,
+			cacheControl: "no-store",
+			mitigated: "challenge",
+			body: null,
+		});
+		assert.deepEqual(
+			calls.map((call) => [call.url, call.init.redirect]),
+			[[url, "manual"]],
+		);
+		assert.equal(cancelled.length, 1);
+	});
+
+	it("reads the body only when asked for it", async () => {
+		const { fetch } = fakeFetch(() =>
+			Promise.resolve(
+				new Response("User-agent: *\n", {
+					headers: { "Content-Type": "text/plain; charset=utf-8" },
+				}),
+			),
+		);
+		const answer = await fetchTransport({ fetch, deadline: open })(url, {
+			readBody: true,
+		});
+		assert.equal(answer.status, 200);
+		assert.equal(answer.contentType, "text/plain; charset=utf-8");
+		assert.deepEqual(answer.body, new TextEncoder().encode("User-agent: *\n"));
+	});
+
+	it("reports a deadline that passes before the response, or while its body is read, as a timeout", async () => {
+		await Promise.all(
+			[false, true].map((readBody) => {
+				const deadline = new AbortController();
+				const { fetch } = fakeFetch((signal) =>
+					readBody
+						? Promise.resolve(new Response(hangingBody(signal)))
+						: new Promise((_resolve, reject) => {
+								signal.addEventListener("abort", () => reject(signal.reason), {
+									once: true,
+								});
+							}),
+				);
+				const pending = fetchTransport({
+					fetch,
+					deadline: () => deadline.signal,
+				})(url, { readBody });
+				deadline.abort(new DOMException("deadline passed", "TimeoutError"));
+				return assert.rejects(
+					pending,
+					{ name: "RequestFailure", url, code: "timeout" },
+					`readBody ${readBody}`,
+				);
+			}),
+		);
+	});
+
+	it("names the system error a failed connection reports, before the response or mid-body, and network when it names none", async () => {
+		const cases = [
+			{ code: "ECONNREFUSED", midBody: false, expected: "ECONNREFUSED" },
+			{ code: null, midBody: false, expected: "network" },
+			{ code: "UND_ERR_SOCKET", midBody: true, expected: "UND_ERR_SOCKET" },
+			{ code: null, midBody: true, expected: "network" },
+		];
+		await Promise.all(
+			cases.map(({ code, midBody, expected }) => {
+				const failure = connectionError(code);
+				const { fetch } = fakeFetch(() =>
+					midBody
+						? Promise.resolve(new Response(failingBody(failure)))
+						: Promise.reject(failure),
+				);
+				return assert.rejects(
+					fetchTransport({ fetch, deadline: open })(url, { readBody: midBody }),
+					(error) =>
+						error instanceof RequestFailure &&
+						error.url === url &&
+						error.code === expected &&
+						error.cause === failure,
+					`${code ?? "no code"}${midBody ? " mid-body" : ""}`,
+				);
+			}),
+		);
+	});
+
+	it("lets any other rejection, and an unparsable URL, propagate unchanged", async () => {
+		const bug = new RangeError("a bug in the request path");
+		const { fetch, calls } = fakeFetch(() => Promise.reject(bug));
+		const request = fetchTransport({ fetch, deadline: open });
+		await assert.rejects(
+			request(url, { readBody: false }),
+			(error) => error === bug,
+		);
+		await assert.rejects(request("not a url", { readBody: false }), {
+			name: "TypeError",
+		});
+		assert.deepEqual(
+			calls.map((call) => call.url),
+			[url],
+		);
 	});
 
 	it("fetches over loopback HTTP without following redirects, reads bodies only on demand, and classifies failures", async () => {

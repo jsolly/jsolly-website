@@ -61,10 +61,14 @@ export type Group = (typeof GROUP)[keyof typeof GROUP];
 
 type HeaderName = "content-type" | "cache-control";
 
-/** What one answer must be. `check` returns the problem, or null when the answer is right. */
+/**
+ * What one answer must be. `check` returns the problem, or null when the
+ * answer is right; `at` is the epoch-millisecond instant an expiry is measured
+ * from.
+ */
 export interface Expectation {
 	readonly readBody: boolean;
-	readonly check: (response: CutoverResponse, now: number) => string | null;
+	readonly check: (response: CutoverResponse, at: number) => string | null;
 }
 
 /** One path to ask for, with the group it reports under and what it must answer. */
@@ -139,12 +143,12 @@ function headerProblem(
 	return matches ? null : `${name} ${actual ?? "(none)"}, not ${expected}`;
 }
 
-function expiryProblem(body: Uint8Array, now: number): string | null {
+function expiryProblem(body: Uint8Array, at: number): string | null {
 	const expires = securityTxtExpires(
 		fieldLines(new TextDecoder().decode(body)).fields,
 	);
 	if (!expires.valid) return expires.problem;
-	return expires.time - now > EXPIRY_MARGIN_DAYS * DAY_MS
+	return expires.time - at > EXPIRY_MARGIN_DAYS * DAY_MS
 		? null
 		: `Expires ${expires.text} is within ${EXPIRY_MARGIN_DAYS} days`;
 }
@@ -156,7 +160,7 @@ function servedExpectation(
 ): Expectation {
 	return {
 		readBody: true,
-		check(response, now) {
+		check(response, at) {
 			const problems = [
 				statusProblem(response, 200),
 				...[...headers].map(([name, expected]) =>
@@ -170,7 +174,7 @@ function servedExpectation(
 					if (Buffer.compare(bytes, response.body) !== 0) {
 						problems.push("body differs from the repo file");
 					}
-					if (securityTxt) problems.push(expiryProblem(response.body, now));
+					if (securityTxt) problems.push(expiryProblem(response.body, at));
 				}
 			}
 			return problems.filter((problem) => problem !== null).join("; ") || null;

@@ -113,6 +113,15 @@ const serveRow = z
 				path: ["destination"],
 				message: `serves ${destination}, not ${LEGACY_PUBLIC}${source}`,
 			});
+		} else if (
+			source.split("/").some((segment) => segment === "." || segment === "..")
+		) {
+			// The verifier reads a served row's file; it must be one under public/.
+			context.addIssue({
+				code: "custom",
+				path: ["source"],
+				message: `serves ${source}, which leaves ${LEGACY_PUBLIC}`,
+			});
 		}
 	});
 const staysRow = z.discriminatedUnion("match", [

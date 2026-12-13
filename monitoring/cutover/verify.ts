@@ -36,8 +36,11 @@ export interface VerifyOptions {
 	readonly targets: readonly Target[];
 	readonly destinationOrigin: string;
 	readonly request: CutoverRequest;
-	/** The time expiry checks measure from, in epoch milliseconds. */
-	readonly now: number;
+	/**
+	 * When the run started, in epoch milliseconds. Every expiry check measures
+	 * from this one instant, so a run judges every host's security.txt alike.
+	 */
+	readonly startedAt: number;
 	/** Where a retried request is noted. */
 	readonly warn: (line: string) => void;
 }
@@ -76,9 +79,11 @@ async function pool<Result>(
 function check(
 	answer: Answer,
 	expectation: Expectation,
-	now: number,
+	startedAt: number,
 ): string | null {
-	return "failure" in answer ? answer.failure : expectation.check(answer, now);
+	return "failure" in answer
+		? answer.failure
+		: expectation.check(answer, startedAt);
 }
 
 /**
@@ -91,7 +96,7 @@ export function verifyCutover({
 	targets,
 	destinationOrigin,
 	request,
-	now,
+	startedAt,
 	warn,
 }: VerifyOptions): Promise<CheckResult[]> {
 	// One attempt: the response, or the failure when none arrived. Any other
@@ -123,7 +128,11 @@ export function verifyCutover({
 		async (): Promise<CheckResult> => ({
 			group,
 			url,
-			problem: check(await ask(url, expectation.readBody), expectation, now),
+			problem: check(
+				await ask(url, expectation.readBody),
+				expectation,
+				startedAt,
+			),
 		});
 
 	const upgrade =
@@ -142,7 +151,7 @@ export function verifyCutover({
 			const then = check(
 				await ask(answer.location, expectation.readBody),
 				expectation,
-				now,
+				startedAt,
 			);
 			return {
 				group: GROUP.upgrade,

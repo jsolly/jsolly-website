@@ -23,10 +23,12 @@ export type CutoverRequest = (
 ) => Promise<CutoverResponse>;
 
 /**
- * No response arrived from `url`, which is worth one retry. `code` says why:
- * `timeout` when the deadline passed first, otherwise the system error code
- * the connection failed with (`ECONNRESET`, `ECONNREFUSED`, `ENOTFOUND`, or
- * the runtime's own, such as `UND_ERR_SOCKET`), or `network` when it named none.
+ * No complete response arrived from `url`, which is worth one retry: the
+ * connection failed before the response, or while its body was read or
+ * cancelled. `code` says why: `timeout` when the deadline passed first,
+ * otherwise the system error code the connection failed with (`ECONNRESET`,
+ * `ECONNREFUSED`, `ENOTFOUND`, or the runtime's own, such as
+ * `UND_ERR_SOCKET`), or `network` when it named none.
  */
 export class RequestFailure extends Error {
 	override readonly name = "RequestFailure";
@@ -43,8 +45,8 @@ export class RequestFailure extends Error {
 	}
 }
 
-// fetch rejects with a TypeError when the connection fails, and names the
-// system error as that TypeError's cause.
+// fetch, and a read or cancel of its body, reject with a TypeError when the
+// connection fails, and name the system error as that TypeError's cause.
 function systemCode(cause: unknown): string | null {
 	return cause instanceof Error &&
 		"code" in cause &&
@@ -54,8 +56,12 @@ function systemCode(cause: unknown): string | null {
 }
 
 /**
- * A `CutoverRequest` over `fetch`. `deadline` makes each request's signal, which
- * aborts when that request has waited too long for its response and body.
+ * A `CutoverRequest` over `fetch`: a redirect is returned as it was answered,
+ * a body is read only when asked for and cancelled otherwise, so the
+ * connection is released either way. `deadline` makes each request's signal,
+ * which aborts when that request has waited too long for its response and
+ * body. A rejection that is neither the deadline nor a failed connection is a
+ * bug and propagates unchanged.
  */
 export function fetchTransport({
 	fetch,

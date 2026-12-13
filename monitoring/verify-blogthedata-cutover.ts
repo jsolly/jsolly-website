@@ -194,7 +194,7 @@ export async function main(
 			targets,
 			destinationOrigin: JSOLLY_ORIGIN,
 			request,
-			now: clock.now(),
+			startedAt: clock.now(),
 			warn: (line) => log.error(line),
 		});
 		return report(results, log);
@@ -219,6 +219,9 @@ if (import.meta.main) {
 			deadline: () => AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 		}),
 		clock: { now: () => Date.now() },
+		// Only committed paths reach readFile: the two data files, jsolly.com's
+		// security.txt, and the served rows' files, which url-map.json's
+		// contract keeps under legacy/blogthedata/public.
 		readFile: (path) => readFileSync(join(root, path)),
 		log: console,
 	});
