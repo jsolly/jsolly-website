@@ -1,14 +1,14 @@
 // Deterministic audit of every recipe and supported serving count. No network calls.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SERVING_CHOICES } from "../constants.mjs";
+import { SERVING_CHOICES } from "../constants.ts";
 import data from "../nutrition-data.json" with { type: "json" };
-import recipes from "../recipe-data.server.mjs";
+import recipes from "../recipe-data.server.ts";
 import {
 	displayNutrition,
 	ingredientAmount,
 	nutritionPortionLabel,
-} from "../recipe-logic.mjs";
+} from "../recipe-logic.ts";
 
 /** USDA food-specific energy, fiber, alcohol and label rounding do not equal universal 4/4/9. */
 export function energyAudit(nutrition) {

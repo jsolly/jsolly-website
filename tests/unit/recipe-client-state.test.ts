@@ -3,13 +3,13 @@ import { describe, it } from "vitest";
 import {
 	MADE_STORAGE_KEY,
 	PRINT_FAILED,
-} from "../../src/components/recipes/constants.mjs";
+} from "../../src/components/recipes/constants.ts";
 import {
 	loadCollection,
 	loadRecipePacks,
 } from "../../src/components/recipes/recipe-collection-print.mjs";
-import data from "../../src/components/recipes/recipe-data.server.mjs";
-import { recipeDocument } from "../../src/components/recipes/recipe-export.mjs";
+import data from "../../src/components/recipes/recipe-data.server.ts";
+import { recipeDocument } from "../../src/components/recipes/recipe-export.ts";
 import {
 	madeDateFor,
 	madeDateLabel,

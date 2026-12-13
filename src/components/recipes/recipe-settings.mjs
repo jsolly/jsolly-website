@@ -7,7 +7,7 @@ import {
 	proteins,
 	SERVING_CHOICES,
 	starchOptions,
-} from "./constants.mjs";
+} from "./constants.ts";
 export const UNIT_LABELS = {
 	grams: "Grams",
 	us: "US imperial",

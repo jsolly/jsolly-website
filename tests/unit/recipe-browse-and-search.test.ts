@@ -18,14 +18,14 @@ import {
 	SERVING_CHOICES,
 	starchOptions,
 	starchTypes,
-} from "../../src/components/recipes/constants.mjs";
+} from "../../src/components/recipes/constants.ts";
 import {
 	hasAppliances,
 	matchesRecipe,
 	nutrientFilters,
 	smoothieIngredientChoices,
 } from "../../src/components/recipes/nutrient-filters.mjs";
-import { recordedOmega3 } from "../../src/components/recipes/nutrition.mjs";
+import { recordedOmega3 } from "../../src/components/recipes/nutrition.ts";
 import {
 	browseFormValues,
 	filterBrowseRecipes,
@@ -51,11 +51,11 @@ import {
 	recipeCatalog,
 	recipeCatalogItemList,
 } from "../../src/components/recipes/recipe-catalog.mjs";
-import data from "../../src/components/recipes/recipe-data.server.mjs";
+import data from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	displayNutrition,
 	ingredientAmount,
-} from "../../src/components/recipes/recipe-logic.mjs";
+} from "../../src/components/recipes/recipe-logic.ts";
 import { orderRecipeIds } from "../../src/components/recipes/recipe-order.ts";
 import { createRecipeSearch } from "../../src/components/recipes/recipe-search.mjs";
 import {
@@ -166,6 +166,7 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 		);
 		assert.ok(hempSmoothie);
 		const recorded = recordedOmega3(hempSmoothie, 4, ingredientAmount);
+		assert.ok(hempSmoothie.estimatedYieldMl);
 		const boundaryYield = (hempSmoothie.estimatedYieldMl * recorded) / 0.5;
 		const boundary = { ...hempSmoothie, estimatedYieldMl: boundaryYield };
 		assert.ok(
@@ -341,7 +342,8 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 
 		// Retired dietary filters do not change current matches.
 		for (const recipe of recipes) {
-			assert.ok(displayNutrition(recipe).net_carbs_g <= 12.5, recipe.id);
+			const netCarbs = displayNutrition(recipe).net_carbs_g;
+			assert.ok(netCarbs !== null && netCarbs <= 12.5, recipe.id);
 			for (const value of ["keto", "nonketo"]) {
 				assert.equal(
 					matchesWith(recipe, 4, { carb: [value] }),

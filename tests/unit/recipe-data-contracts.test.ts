@@ -18,28 +18,42 @@ import archivedCanonical from "../../docs/recipes-archive/keto-2026-10-23/recipe
 import {
 	cookingNotes,
 	ingredientText,
-} from "../../src/components/recipes/cooking-notes.mjs";
+} from "../../src/components/recipes/cooking-notes.ts";
 import { validateOperationEquipment } from "../../src/components/recipes/flow-equipment.ts";
-import { ingredientGrams } from "../../src/components/recipes/ingredient-units.mjs";
+import { ingredientGrams } from "../../src/components/recipes/ingredient-units.ts";
+import weightsData from "../../src/components/recipes/ingredient-weights.json" with {
+	type: "json",
+};
+import type { NutritionSubject } from "../../src/components/recipes/nutrition.ts";
 import nutritionData from "../../src/components/recipes/nutrition-data.json" with {
 	type: "json",
 };
-import data from "../../src/components/recipes/recipe-data.server.mjs";
+import data, {
+	contextualizeRecipes,
+} from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	documentMarkdown,
 	recipeDocument,
-} from "../../src/components/recipes/recipe-export.mjs";
+} from "../../src/components/recipes/recipe-export.ts";
 import {
 	dietaryClass,
 	displayNutrition,
 	nutritionPortionLabel,
-} from "../../src/components/recipes/recipe-logic.mjs";
+} from "../../src/components/recipes/recipe-logic.ts";
 import {
 	isKetoSavedRecipe,
 	requirePublishedRecipe,
 	retirementMarkdown,
-} from "../../src/components/recipes/recipe-publication.mjs";
+} from "../../src/components/recipes/recipe-publication.ts";
+import {
+	parseCanonicalLibrary,
+	parseNutritionRegistry,
+	parseWeightRegistry,
+} from "../../src/components/recipes/recipe-schema.server.ts";
 import { retiredRecipePath } from "../../src/components/recipes/recipe-url.mjs";
+import canonicalData from "../../src/components/recipes/recipes.json" with {
+	type: "json",
+};
 import retired from "../../src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
@@ -57,7 +71,13 @@ import {
 	flowGrid,
 	gridHtml,
 	validateFlow,
-} from "../../src/components/recipes/trn-logic.mjs";
+} from "../../src/components/recipes/trn-logic.ts";
+import type {
+	FlowNode,
+	FlowOperation,
+	Recipe,
+	SourceRecipe,
+} from "../../src/components/recipes/types.ts";
 
 const PUBLIC_ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
 const RETIRED_IDS = new Set(retired.map(({ id }) => id));
@@ -66,24 +86,41 @@ const NUTRITION_RECIPES: Record<
 	(typeof nutritionData.recipes)[keyof typeof nutritionData.recipes]
 > = nutritionData.recipes;
 
-interface RecipeIngredientLike {
-	id: string;
-	name: string;
-	amount: number | null;
-	unit: string;
-	state: string;
-	note: string;
-	alternatives?: { name: string; amount: number; unit: string }[];
+const isClose = (actual: number | null, expected: number, tolerance = 1e-8) =>
+	actual !== null && Math.abs(actual - expected) < tolerance;
+
+/** Base-portion net carbs; every published or archived recipe records them. */
+function baseNetCarbs(recipe: NutritionSubject): number {
+	const value = displayNutrition(recipe).net_carbs_g;
+	if (value === null) throw new Error(`${recipe.id}: no net carbs`);
+	return value;
 }
 
-interface FamilyOptionLike {
-	id: string;
-	ingredientName: string;
-	amount: number;
+/** An archived canonical record, classified from its own recorded nutrition. */
+function archivedNetCarbs(
+	original: (typeof archivedCanonical.recipes)[number],
+): number {
+	const { id, type, nutrition } = original;
+	if (type !== "meal" && type !== "smoothie")
+		throw new Error(`${id}: unknown recipe type ${type}`);
+	return baseNetCarbs({
+		id,
+		type,
+		nutrition,
+		ingredients: [],
+		...("estimatedYieldMl" in original
+			? { estimatedYieldMl: original.estimatedYieldMl }
+			: {}),
+	});
 }
 
-const isClose = (actual: number, expected: number, tolerance = 1e-8) =>
-	Math.abs(actual - expected) < tolerance;
+const leafId = (node: FlowNode) =>
+	"ingredientId" in node ? node.ingredientId : undefined;
+
+function operation(node: FlowNode | undefined): FlowOperation {
+	if (!node || !("children" in node)) throw new Error("Expected an operation");
+	return node;
+}
 
 function readNumericMacro(
 	macros: Record<string, number | null | undefined>,
@@ -95,9 +132,16 @@ function readNumericMacro(
 function syntheticMeal(netCarbs: number) {
 	return {
 		id: "synthetic-meal",
-		type: "meal",
+		type: "meal" as const,
 		sharedTable: "Offer rice separately.",
-		nutrition: { carbs_g: netCarbs + 2, fiber_g: 2 },
+		ingredients: [],
+		nutrition: {
+			kcal: 420,
+			protein_g: 32,
+			carbs_g: netCarbs + 2,
+			fiber_g: 2,
+			net_carbs_g: netCarbs,
+		},
 	};
 }
 
@@ -110,9 +154,10 @@ function referenceImageRecipe() {
 			"The approved lemon-chicken style reference must remain available",
 		);
 	}
-	const recipe = structuredClone(found);
-	recipe.image.styleVersion = "warm-overhead-v1";
-	return recipe;
+	return {
+		...found,
+		image: { ...found.image, styleVersion: "warm-overhead-v1" },
+	};
 }
 
 describe("recipe data contracts", () => {
@@ -129,7 +174,7 @@ describe("recipe data contracts", () => {
 		}
 		for (const recipe of data.recipes) {
 			assert.equal(dietaryClass(recipe), "keto", recipe.id);
-			assert.ok(displayNutrition(recipe).net_carbs_g <= 12.5, recipe.id);
+			assert.ok(baseNetCarbs(recipe) <= 12.5, recipe.id);
 			assert.ok(recipe.sharedTable.trim().length > 30, recipe.id);
 			const document = recipeDocument(recipe);
 			assert.equal(document.sharedTable, recipe.sharedTable, recipe.id);
@@ -140,13 +185,70 @@ describe("recipe data contracts", () => {
 			assert.equal(document.sideIngredient, null, recipe.id);
 			assert.equal(document.sideDiners, 0, recipe.id);
 		}
+
+		const canonical = parseCanonicalLibrary(canonicalData);
+		const weights = parseWeightRegistry(weightsData);
+		const nutrition = parseNutritionRegistry(nutritionData);
+		assert.deepEqual(contextualizeRecipes(canonical, weights, nutrition), data);
+		const [first] = canonical.recipes;
+		assert.ok(first);
+		const withRecipe = (recipe: typeof first) => ({
+			...canonical,
+			recipes: [recipe],
+		});
+		assert.throws(
+			() =>
+				contextualizeRecipes(
+					withRecipe({
+						...first,
+						ingredients: first.ingredients.map((ingredient, index) =>
+							index === 0
+								? { ...ingredient, weightRef: "missing-reference" }
+								: ingredient,
+						),
+					}),
+					weights,
+					nutrition,
+				),
+			/Unknown ingredient weight reference: missing-reference/u,
+		);
+		assert.throws(
+			() =>
+				contextualizeRecipes(
+					withRecipe({
+						...first,
+						nutrition: { ...first.nutrition, carbs_g: 40, net_carbs_g: 30 },
+					}),
+					weights,
+					nutrition,
+				),
+			/qualify as keto/u,
+		);
+		assert.throws(
+			() =>
+				contextualizeRecipes(
+					withRecipe({
+						...first,
+						flow: {
+							...first.flow,
+							root: { ...first.flow.root, equipment: ["Toaster"] },
+						},
+					}),
+					weights,
+					nutrition,
+				),
+			/Invalid operation equipment/u,
+		);
+		assert.throws(
+			() => parseCanonicalLibrary({ ...canonical, unreviewed: true }),
+			/recipes\.json: .*unreviewed/su,
+		);
 	});
 
 	it("every previously non-keto archived recipe that remains published now qualifies from complete ingredient sums while preserving publisher source nutrition", () => {
 		const adaptedFromArchive = archivedCanonical.recipes.filter(
 			(original) =>
-				!RETIRED_IDS.has(original.id) &&
-				displayNutrition(original).net_carbs_g > 12.5,
+				!RETIRED_IDS.has(original.id) && archivedNetCarbs(original) > 12.5,
 		);
 		assert.ok(adaptedFromArchive.length > 0);
 		for (const original of adaptedFromArchive) {
@@ -187,10 +289,7 @@ describe("recipe data contracts", () => {
 					0,
 				) / 4;
 			assert.ok(
-				isClose(
-					displayNutrition(recipe).net_carbs_g,
-					Math.max(0, totalNetCarbs),
-				),
+				isClose(baseNetCarbs(recipe), Math.max(0, totalNetCarbs)),
 				`${recipe.id}/net carbs`,
 			);
 			assert.ok(totalNetCarbs <= 12.5, recipe.id);
@@ -236,7 +335,7 @@ describe("recipe data contracts", () => {
 		);
 		const smoothie = {
 			...syntheticMeal(20),
-			type: "smoothie",
+			type: "smoothie" as const,
 			estimatedYieldMl: 8 * 29.5735295625 * 8,
 		};
 		assert.equal(isKetoSavedRecipe({ recipe: smoothie }), true);
@@ -259,7 +358,9 @@ describe("recipe data contracts", () => {
 		assert.equal(new Set(retired.map(({ id }) => id)).size, retired.length);
 		for (const recipe of retired) {
 			assert.equal(retiredRecipePath(recipe.id), `/recipes/${recipe.id}/`);
-			const markdown = retirementMarkdown(recipe);
+			const { type } = recipe;
+			assert.ok(type === "meal" || type === "smoothie", recipe.id);
+			const markdown = retirementMarkdown({ ...recipe, type });
 			assert.ok(markdown.includes(recipe.title));
 			assert.ok(markdown.includes("no longer in the keto collection"));
 			assert.ok(
@@ -275,7 +376,10 @@ describe("recipe data contracts", () => {
 	});
 
 	it("preserves publisher provenance, reactive proxy compatibility, fresh ingredient snapshots, and complete ingredient measurements", () => {
-		const adapted = data.recipes.filter((recipe) => recipe.sourceRecipe);
+		const adapted = data.recipes.filter(
+			(recipe): recipe is Recipe & { readonly sourceRecipe: SourceRecipe } =>
+				recipe.sourceRecipe !== undefined,
+		);
 		assert.ok(adapted.length > 0);
 		for (const recipe of data.recipes) {
 			for (const ingredient of [
@@ -305,16 +409,18 @@ describe("recipe data contracts", () => {
 		for (const recipe of adapted) {
 			const sourceRecipe = new Proxy(recipe.sourceRecipe, {});
 			const document = recipeDocument({ ...recipe, sourceRecipe });
-			const roundTripped = JSON.parse(JSON.stringify(document));
+			const roundTripped = new Map<string, unknown>(
+				Object.entries(JSON.parse(JSON.stringify(document))),
+			);
 			assert.deepEqual(document.sourceRecipe, recipe.sourceRecipe, recipe.id);
 			assert.deepEqual(
-				roundTripped.sourceRecipe,
+				roundTripped.get("sourceRecipe"),
 				recipe.sourceRecipe,
 				recipe.id,
 			);
-			assert.deepEqual(roundTripped.sources, recipe.sources, recipe.id);
+			assert.deepEqual(roundTripped.get("sources"), recipe.sources, recipe.id);
 			assert.equal(
-				roundTripped.nutritionNote,
+				roundTripped.get("nutritionNote"),
 				recipe.sourceRecipe.nutritionBasis,
 				recipe.id,
 			);
@@ -331,21 +437,18 @@ describe("recipe data contracts", () => {
 			assert.ok(estimate.assumptions.length > 0, recipe.id);
 			assert.deepEqual(
 				estimate.ingredientSnapshot,
-				recipe.ingredients.map(
-					({ id, name, amount, unit, state }: RecipeIngredientLike) => ({
-						id,
-						name,
-						amount,
-						unit,
-						state,
-					}),
-				),
+				recipe.ingredients.map(({ id, name, amount, unit, state }) => ({
+					id,
+					name,
+					amount,
+					unit,
+					state,
+				})),
 				recipe.id,
 			);
 			for (const row of rows) {
 				const ingredient = recipe.ingredients.find(
-					(candidate: RecipeIngredientLike) =>
-						candidate.id === row.ingredientId,
+					(candidate) => candidate.id === row.ingredientId,
 				);
 				assert.ok(ingredient, recipe.id);
 				const { name, amount, unit, state } = ingredient;
@@ -358,7 +461,7 @@ describe("recipe data contracts", () => {
 				assert.ok(row.source.startsWith("https://"), recipe.id);
 			}
 			for (const key of estimate.estimatedMacroFields.filter(
-				(field: string) =>
+				(field) =>
 					field !== "net_carbs_g" &&
 					!estimate.publisherBaselineFields?.includes(field),
 			)) {
@@ -368,25 +471,22 @@ describe("recipe data contracts", () => {
 						assert.ok(Number.isFinite(value), `${recipe.id}/${key}`);
 						return sum + ((value ?? 0) * row.grams) / 100;
 					}, 0) / 4;
-				assert.ok(
-					isClose(total, recipe.nutrition[key], 1e-6),
-					`${recipe.id}/${key}`,
-				);
+				const recorded = recipe.nutrition[key];
+				assert.ok(recorded !== undefined, `${recipe.id}/${key}`);
+				assert.ok(isClose(total, recorded, 1e-6), `${recipe.id}/${key}`);
 			}
 			assert.equal(
 				dietaryClass(recipe),
-				displayNutrition(recipe).net_carbs_g <= 12.5 ? "keto" : "nonketo",
+				baseNetCarbs(recipe) <= 12.5 ? "keto" : "nonketo",
 				recipe.id,
 			);
 		}
 
-		for (const recipe of adapted.filter(
-			(candidate) => candidate.sourceRecipe.resolvedUrl,
-		)) {
+		for (const recipe of adapted) {
+			const { resolvedUrl } = recipe.sourceRecipe;
+			if (resolvedUrl === undefined) continue;
 			assert.ok(
-				documentMarkdown(recipeDocument(recipe)).includes(
-					recipe.sourceRecipe.resolvedUrl,
-				),
+				documentMarkdown(recipeDocument(recipe)).includes(resolvedUrl),
 				recipe.id,
 			);
 		}
@@ -420,11 +520,10 @@ describe("recipe data contracts", () => {
 		assert.ok(calamari);
 		const calamariRows = NUTRITION_RECIPES[calamari.id];
 		assert.ok(calamariRows);
-		const squid = calamari.ingredients.find(
-			(ingredient: RecipeIngredientLike) =>
-				/squid|calamari/iu.test(ingredient.name),
+		const squid = calamari.ingredients.find((ingredient) =>
+			/squid|calamari/iu.test(ingredient.name),
 		);
-		const oil = calamari.ingredients.find((ingredient: RecipeIngredientLike) =>
+		const oil = calamari.ingredients.find((ingredient) =>
 			/oil/iu.test(ingredient.name),
 		);
 		assert.ok(squid);
@@ -465,22 +564,26 @@ describe("recipe data contracts", () => {
 		assert.ok(lemonChicken);
 		assert.ok(archivedLemonChicken);
 		assert.ok(
-			!lemonChicken.ingredients.some((ingredient: RecipeIngredientLike) =>
+			!lemonChicken.ingredients.some((ingredient) =>
 				/potato/iu.test(ingredient.name),
 			),
 		);
 		const chicken = lemonChicken.ingredients.find(
-			(ingredient: RecipeIngredientLike) => ingredient.id === "chicken_thigh",
+			(ingredient) => ingredient.id === "chicken_thigh",
 		);
 		const archivedChicken = archivedLemonChicken.ingredients.find(
 			(ingredient) => ingredient.id === "chicken_thigh",
 		);
 		assert.ok(chicken);
 		assert.ok(archivedChicken);
+		assert.equal(archivedChicken.unit, "g");
 		assert.ok(
-			isClose(ingredientGrams(chicken), ingredientGrams(archivedChicken)),
+			isClose(
+				ingredientGrams(chicken),
+				ingredientGrams({ amount: archivedChicken.amount, unit: "g" }),
+			),
 		);
-		const potato = lemonChicken.familyOptions.find((side: FamilyOptionLike) =>
+		const potato = lemonChicken.familyOptions.find((side) =>
 			/potato/iu.test(side.ingredientName),
 		);
 		assert.ok(potato);
@@ -496,11 +599,9 @@ describe("recipe data contracts", () => {
 			isClose(lemonDoc.sideIngredient.grams, ingredientGrams(potato) * 2),
 		);
 		assert.ok(
-			isClose(
-				lemonDoc.nutrition.net_carbs_g,
-				recipeDocument(lemonChicken).nutrition.net_carbs_g,
-			),
+			isClose(lemonDoc.nutrition.net_carbs_g, baseNetCarbs(lemonChicken)),
 		);
+		assert.ok(lemonDoc.sideNutritionPerDiner);
 		assert.ok(lemonDoc.sideNutritionPerDiner.net_carbs_g > 0);
 
 		for (const id of [
@@ -548,7 +649,7 @@ describe("recipe data contracts", () => {
 		const proseOffenders: string[] = [];
 		for (const recipe of data.recipes) {
 			assert.equal(
-				recipe.ingredients.some((ingredient: RecipeIngredientLike) =>
+				recipe.ingredients.some((ingredient) =>
 					plainSalt.test(ingredient.name),
 				),
 				false,
@@ -572,8 +673,8 @@ describe("recipe data contracts", () => {
 		const sweet = /bell pepper|^(?:smoked |ground )?paprika$/iu;
 
 		for (const recipe of data.recipes) {
-			const hot = recipe.ingredients.filter(
-				(ingredient: RecipeIngredientLike) => heat.test(ingredient.name),
+			const hot = recipe.ingredients.filter((ingredient) =>
+				heat.test(ingredient.name),
 			);
 			if (hot.length === 0) continue;
 			const document = recipeDocument(recipe, { servings: 6, units: "metric" });
@@ -603,8 +704,8 @@ describe("recipe data contracts", () => {
 			} finally {
 				dom.window.close();
 			}
-			for (const ingredient of recipe.ingredients.filter(
-				(item: RecipeIngredientLike) => sweet.test(item.name),
+			for (const ingredient of recipe.ingredients.filter((item) =>
+				sweet.test(item.name),
 			)) {
 				assert.doesNotMatch(
 					ingredient.note || "",
@@ -618,33 +719,16 @@ describe("recipe data contracts", () => {
 	it("keeps unmeasured cooking spray in flow.prep, enforces first-use ingredient order, and loads smoothie water before seeds, greens, and fruit", () => {
 		const spray = /spray/iu;
 		for (const recipe of data.recipes) {
-			assert.equal(
-				recipe.ingredients.some(
-					(ingredient: RecipeIngredientLike) =>
-						spray.test(ingredient.name) && ingredient.amount === null,
-				),
-				false,
-				recipe.id,
-			);
-
-			interface FlowTreeNode {
-				ingredientId?: string;
-				children?: FlowTreeNode[];
-			}
+			// recipes.json schema requires every ingredient amount, so an
+			// unmeasured spray can only live in flow.prep.
 			const firstUse = new Set<string>();
-			function visit(node: FlowTreeNode) {
-				if (node.ingredientId) firstUse.add(node.ingredientId);
-				if (node.children) {
-					for (const child of node.children) {
-						visit(child);
-					}
-				}
+			function visit(node: FlowNode) {
+				if ("ingredientId" in node) firstUse.add(node.ingredientId);
+				else node.children.forEach(visit);
 			}
 			visit(recipe.flow.root);
 			assert.deepEqual(
-				recipe.ingredients.map(
-					(ingredient: RecipeIngredientLike) => ingredient.id,
-				),
+				recipe.ingredients.map((ingredient) => ingredient.id),
 				[...firstUse],
 				recipe.id,
 			);
@@ -676,7 +760,7 @@ describe("recipe data contracts", () => {
 		}
 
 		const measuredSprays = data.recipes.flatMap((recipe) =>
-			recipe.ingredients.filter((ingredient: RecipeIngredientLike) =>
+			recipe.ingredients.filter((ingredient) =>
 				ingredient.alternatives?.some((choice) => spray.test(choice.name)),
 			),
 		);
@@ -684,7 +768,7 @@ describe("recipe data contracts", () => {
 		for (const ingredient of measuredSprays) {
 			assert.equal(ingredient.amount, 1);
 			assert.equal(ingredient.unit, "tbsp");
-			const alternative = ingredient.alternatives.find(
+			const alternative = ingredient.alternatives?.find(
 				(choice: { name: string }) => spray.test(choice.name),
 			);
 			assert.ok(alternative);
@@ -699,10 +783,7 @@ describe("recipe data contracts", () => {
 			assert.equal(recipe.ingredients[0]?.id, "water", recipe.id);
 			const rows = flowGrid(recipe, { servings: 4, units: "us" }).rows;
 			assert.equal(rows[0]?.ingredient.ingredientId, "water", recipe.id);
-			const ids: string[] = rows.map(
-				(row: { ingredient: { ingredientId: string } }) =>
-					row.ingredient.ingredientId,
-			);
+			const ids = rows.map((row) => row.ingredient.ingredientId);
 			const firstFruit = Math.min(
 				...["avocado", "banana", "strawberry", "cucumber"]
 					.map((id) => ids.indexOf(id))
@@ -733,26 +814,20 @@ describe("recipe data contracts", () => {
 		for (const [slug, totals] of totalPrepCases) {
 			const recipe = findSource(slug);
 			assert.ok(recipe, slug);
-			const preparation = recipe.flow.root.children.at(0);
-			assert.deepEqual(
-				preparation.children.map(
-					(child: { ingredientId: string }) => child.ingredientId,
-				),
-				[...totals],
-				slug,
-			);
+			const preparation = operation(recipe.flow.root.children.at(0));
+			assert.deepEqual(preparation.children.map(leafId), [...totals], slug);
 			assert.match(preparation.action, /Before/u);
 			assert.match(preparation.action, /no measured split/u);
 			assert.ok(
 				preparation.children.every(
-					(child: { fraction: number }) => child.fraction === 1,
+					(child) => "ingredientId" in child && child.fraction === 1,
 				),
 				slug,
 			);
 			const totalIds: readonly string[] = totals;
 			assert.ok(
-				!recipe.flow.root.children.some((child: { ingredientId?: string }) =>
-					totalIds.includes(child.ingredientId ?? ""),
+				!recipe.flow.root.children.some((child) =>
+					totalIds.includes(leafId(child) ?? ""),
 				),
 				slug,
 			);
@@ -761,48 +836,32 @@ describe("recipe data contracts", () => {
 			"sheet-pan-garlic-butter-chicken-and-asparagus",
 		);
 		assert.ok(sheetPan);
-		const butter = sheetPan.flow.root.children.find(
-			(node: { action?: string }) =>
-				node.action?.startsWith("Mix melted butter"),
-		);
-		assert.ok(butter);
-		assert.ok(
-			!butter.children.some(
-				(node: { ingredientId?: string }) =>
-					node.ingredientId === "ingredient-8",
+		const butter = operation(
+			sheetPan.flow.root.children.find(
+				(node) =>
+					"action" in node && node.action.startsWith("Mix melted butter"),
 			),
 		);
+		assert.ok(!butter.children.some((node) => leafId(node) === "ingredient-8"));
 		assert.ok(
-			butter.children.some(
-				(node: { ingredientId?: string }) =>
-					node.ingredientId === "ingredient-8-pepper",
-			),
+			butter.children.some((node) => leafId(node) === "ingredient-8-pepper"),
 		);
 		const steak = findSource("garlic-butter-steak-and-green-beans");
 		assert.ok(steak);
 		assert.ok(
-			steak.flow.root.children
-				.at(0)
-				.children.some(
-					(node: { ingredientId?: string }) =>
-						node.ingredientId === "ingredient-9",
-				),
-		);
-		assert.ok(
-			!steak.flow.root.children.some(
-				(node: { ingredientId?: string }) =>
-					node.ingredientId === "ingredient-9",
+			operation(steak.flow.root.children.at(0)).children.some(
+				(node) => leafId(node) === "ingredient-9",
 			),
 		);
+		assert.ok(
+			!steak.flow.root.children.some((node) => leafId(node) === "ingredient-9"),
+		);
 
-		const operationTools = (
-			recipe: (typeof data.recipes)[number],
-		): string[][] =>
-			flowGrid(recipe).rows.flatMap(
-				(row: { cells: { kind: string; equipment?: string[] }[] }) =>
-					row.cells
-						.filter((cell) => cell.kind === "operation")
-						.map((cell) => cell.equipment ?? []),
+		const operationTools = (recipe: Recipe) =>
+			flowGrid(recipe).rows.flatMap((row) =>
+				row.cells.flatMap((cell) =>
+					cell.kind === "operation" ? [cell.equipment] : [],
+				),
 			);
 		for (const recipe of data.recipes) {
 			assert.equal(validateOperationEquipment(recipe), true, recipe.id);
@@ -813,9 +872,8 @@ describe("recipe data contracts", () => {
 
 		const salmon = data.recipes.find((recipe) => recipe.key === "salmon");
 		assert.ok(salmon);
-		const salmonCopy = structuredClone(salmon);
 		assert.ok(
-			operationTools(salmonCopy).some(
+			operationTools(salmon).some(
 				(equipment) =>
 					equipment.includes("Chopping board") &&
 					equipment.includes("Air fryer"),
@@ -825,30 +883,29 @@ describe("recipe data contracts", () => {
 		assert.ok(allAssigned.includes("Large bowl"));
 		assert.ok(allAssigned.includes("Small bowl"));
 
-		interface ActionTreeNode {
-			action?: string;
-			children?: ActionTreeNode[];
-		}
-		const beforeEditTools = operationTools(salmonCopy);
-		const rewriteActions = (node: ActionTreeNode) => {
-			if (node.children) {
-				node.action = "Follow this step carefully.";
-				for (const child of node.children) {
-					rewriteActions(child);
-				}
-			}
+		const rewriteActions = (node: FlowOperation): FlowOperation => ({
+			...node,
+			action: "Follow this step carefully.",
+			children: node.children.map((child) =>
+				"children" in child ? rewriteActions(child) : child,
+			),
+		});
+		const rewritten = {
+			...salmon,
+			flow: { ...salmon.flow, root: rewriteActions(salmon.flow.root) },
 		};
-		rewriteActions(salmonCopy.flow.root);
-		assert.deepEqual(operationTools(salmonCopy), beforeEditTools);
+		assert.deepEqual(operationTools(rewritten), operationTools(salmon));
 
-		for (const equipment of [
-			undefined,
+		const brokenEquipment: readonly (readonly string[])[] = [
 			[],
 			["Unknown tool"],
 			["Pans", "Pans"],
-		]) {
-			const broken = structuredClone(salmon);
-			broken.flow.root.equipment = equipment;
+		];
+		for (const equipment of brokenEquipment) {
+			const broken: Recipe = {
+				...salmon,
+				flow: { ...salmon.flow, root: { ...salmon.flow.root, equipment } },
+			};
 			assert.equal(validateFlow(broken), true);
 			assert.throws(
 				() => validateOperationEquipment(broken),
@@ -865,18 +922,6 @@ describe("recipe data contracts", () => {
 			(recipe: ReturnType<typeof referenceImageRecipe>) => void,
 			RegExp,
 		][] = [
-			[
-				(recipe) => {
-					recipe.image = undefined;
-				},
-				/Missing recipe image/u,
-			],
-			[
-				(recipe) => {
-					recipe.image.styleVersion = undefined;
-				},
-				/styleVersion/u,
-			],
 			[
 				(recipe) => {
 					recipe.image.styleVersion = "unreviewed-v2";
@@ -971,6 +1016,16 @@ describe("recipe data contracts", () => {
 				/width descriptor/u,
 			],
 		];
+		const { image: _image, ...imageless } = referenceImageRecipe();
+		assert.throws(
+			() => validateRecipeImage(imageless),
+			/Missing recipe image/u,
+		);
+		const { styleVersion: _styleVersion, ...unversioned } = validRef.image;
+		assert.throws(
+			() => validateRecipeImage({ ...validRef, image: unversioned }),
+			/styleVersion/u,
+		);
 		for (const [mutate, expectedMessage] of invalidMetadataCases) {
 			const candidate = referenceImageRecipe();
 			mutate(candidate);
@@ -1048,7 +1103,10 @@ describe("recipe data contracts", () => {
 		for (const entry of audit.entries) {
 			assert.ok(entry.sourceUrls.length > 0, entry.recipeId);
 			for (const portion of entry.servings) {
-				assert.ok(portion.nutrition.fat_g >= 0, entry.recipeId);
+				assert.ok(
+					portion.nutrition.fat_g !== null && portion.nutrition.fat_g >= 0,
+					entry.recipeId,
+				);
 				assert.equal(portion.fat.issue, null, entry.recipeId);
 				assert.equal(
 					portion.energy.issue,
@@ -1119,7 +1177,7 @@ describe("recipe data contracts", () => {
 				assert.ok(isClose(item.nutrition[key], expected), `${item.id}/${key}`);
 			}
 			assert.deepEqual(
-				item.sourceRecipe.nutritionEstimate.publisherBaselineFields,
+				item.sourceRecipe?.nutritionEstimate.publisherBaselineFields,
 				[],
 			);
 		}

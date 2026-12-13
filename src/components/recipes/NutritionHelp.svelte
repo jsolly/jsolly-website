@@ -1,7 +1,7 @@
 <script>
 	import PopoverRoot from "../../lib/components/ui/popover.svelte";
 	import PopoverTrigger from "../../lib/components/ui/popover-trigger.svelte";
-	import { nutritionThresholds } from "./constants.mjs";
+	import { nutritionThresholds } from "./constants.js";
 	import PopoverContent from "./DeferredPopoverContent.svelte";
 
 	// The nutrition filters' thresholds. A mouse opens it by hovering (bits-ui

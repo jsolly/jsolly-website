@@ -12,7 +12,7 @@
 		proteins,
 		SERVING_CHOICES,
 		starchOptions,
-	} from "./constants.mjs";
+	} from "./constants.js";
 	import FilterMultiSelect from "./FilterMultiSelect.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
 	import { choiceUnavailable } from "./recipe-settings.mjs";

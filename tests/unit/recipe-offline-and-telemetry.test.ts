@@ -18,8 +18,8 @@ import {
 	PWA_NAME,
 	PWA_THEME_COLOR,
 	RECIPES_PATH,
-} from "../../src/components/recipes/constants.mjs";
-import data from "../../src/components/recipes/recipe-data.server.mjs";
+} from "../../src/components/recipes/constants.ts";
+import data from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	classifyRegistrationFailure,
 	readRegistrationCause,

@@ -1,5 +1,7 @@
-// Canonical operation equipment identifiers, shared by validation and rendering.
-const FLOW_EQUIPMENT: ReadonlySet<unknown> = new Set([
+import type { FlowNode, RecipeFlow } from "./types.ts";
+
+// Canonical operation equipment identifiers.
+const FLOW_EQUIPMENT: ReadonlySet<string> = new Set([
 	"Air fryer",
 	"Baking dish",
 	"Blender",
@@ -19,25 +21,23 @@ const FLOW_EQUIPMENT: ReadonlySet<unknown> = new Set([
 	"Waffle iron",
 ]);
 
-// Leaves have no children; operation nodes carry untrusted equipment from JSON.
-interface EquipmentNode {
-	children?: EquipmentNode[];
-	equipment?: unknown;
-}
-interface EquipmentRecipe {
-	id: string;
-	flow: { root: EquipmentNode };
-}
+const isFlowEquipment = (name: string) => FLOW_EQUIPMENT.has(name);
 
-/** Validate the current published schema where canonical registries enter the app. */
-export function validateOperationEquipment(recipe: EquipmentRecipe): true {
-	function visit(node: EquipmentNode): void {
-		if (!node.children) return;
+/**
+ * Every operation names at least one distinct, canonical piece of equipment.
+ * Checked where canonical registries enter the app.
+ */
+export function validateOperationEquipment(recipe: {
+	readonly id: string;
+	readonly flow: Pick<RecipeFlow, "root">;
+}): true {
+	function visit(node: FlowNode): void {
+		if (!("children" in node)) return;
+		const { equipment } = node;
 		if (
-			!Array.isArray(node.equipment) ||
-			!node.equipment.length ||
-			new Set(node.equipment).size !== node.equipment.length ||
-			node.equipment.some((name: unknown) => !FLOW_EQUIPMENT.has(name))
+			!equipment.length ||
+			new Set(equipment).size !== equipment.length ||
+			!equipment.every(isFlowEquipment)
 		)
 			throw new Error(`Invalid operation equipment: ${recipe.id}`);
 		node.children.forEach(visit);

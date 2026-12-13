@@ -315,7 +315,7 @@ async function main() {
 		foods.has(id)
 			? observedProfile(foods.get(id), nutrition.nutrients)
 			: undefined;
-	const { ingredientGrams } = await import("../ingredient-units.mjs");
+	const { ingredientGrams } = await import("../ingredient-units.ts");
 	const result = reconcileNutrition(nutrition, recipes, {
 		gramsForIngredient: (ingredient) =>
 			ingredientGrams({

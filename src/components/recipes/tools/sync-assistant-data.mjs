@@ -10,9 +10,9 @@ import { realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BASE_SERVINGS } from "../constants.mjs";
-import data from "../recipe-data.server.mjs";
-import { documentMarkdown, recipeBundle } from "../recipe-export.mjs";
+import { BASE_SERVINGS } from "../constants.ts";
+import data from "../recipe-data.server.ts";
+import { documentMarkdown, recipeBundle } from "../recipe-export.ts";
 
 const OUT_DIR = fileURLToPath(
 	new URL("../../../../public/recipes/data/", import.meta.url),

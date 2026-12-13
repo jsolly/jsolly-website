@@ -7,7 +7,7 @@ import {
 	validRelease,
 	watchConnectedUpdates,
 } from "../../lib/website-update.mjs";
-import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.mjs";
+import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.ts";
 import { withRecipeActivation } from "./recipe-browse-coordination.mjs";
 
 const status = document.querySelector("#recipe-offline-status");

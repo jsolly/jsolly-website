@@ -96,7 +96,7 @@ macros are retained separately. The display rounds. Library cards always show th
 four-serving model (or per 8 fl oz smoothie glass), independent of batch size.
 Recipe time summaries use the upper end of a recorded range without a plus sign;
 capacity and cooking endpoint notes still apply. `servingNutrition` adjusts fixed minimums for smaller batches.
-Optional side nutrition is displayed separately per person; base nutrition and dietary classification exclude the side. Every published recipe has at most 12.5 g net carbohydrates per base serving, using the four-serving meal model or estimated 8 fl oz smoothie glass. The data boundary rejects non-keto recipes and missing shared-table guidance. Cards and cooking pages use the same derived classification, independent of selected batch size. Keto is the collection's default, so neither collection has a keto filter. Extended nutrition (`nutrition.mjs`) covers 23 vitamins,
+Optional side nutrition is displayed separately per person; base nutrition and dietary classification exclude the side. Every published recipe has at most 12.5 g net carbohydrates per base serving, using the four-serving meal model or estimated 8 fl oz smoothie glass. The data boundary rejects non-keto recipes and missing shared-table guidance. Cards and cooking pages use the same derived classification, independent of selected batch size. Keto is the collection's default, so neither collection has a keto filter. Extended nutrition (`nutrition.ts`) covers 23 vitamins,
 minerals and choline plus total fat, saturated fat and cholesterol, against FDA
 Daily Values, using USDA profiles on the same ingredient weights as the macro
 model. Values apply no cooking-retention factors. A nutrient total with a missing
@@ -195,7 +195,7 @@ the audit without writing it.
 
 `flow` stores the Tabular Recipe Notation operation tree: ingredient leaves with
 fractional allocations that sum to 1 (or a paired salt pinch and remainder),
-operations with children, and preparation rows. `trn-logic.mjs` validates every
+operations with children, and preparation rows. `trn-logic.ts` validates every
 ingredient, compacts successive actions on the same input, and computes
 non-overlapping rowspan and colspan cells. Optional sides stay outside the base
 tree.
@@ -501,7 +501,7 @@ canonical portion, independent of the selected batch or side diner count. JSON
 consumers of version 1 must migrate to these fields rather than treating the new
 side values as a combined meal total. The complete-library JSON uses the version 2 envelope.
 
-These files use one `recipeDocument` from `recipe-export.mjs`. Screen and print cooking content share `RecipeContent.svelte`. The files are committed, and Biome and markdownlint skip
+These files use one `recipeDocument` from `recipe-export.ts`. Screen and print cooking content share `RecipeContent.svelte`. The files are committed, and Biome and markdownlint skip
 `public/recipes/data/` so their bytes stay exactly what the script writes. The
 gate's `recipes:check` fails on drift, so run `recipes:sync` after every edit to
 `recipes.json` and commit the result with it.

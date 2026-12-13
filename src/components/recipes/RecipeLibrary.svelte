@@ -5,7 +5,7 @@
 	import Button from "../../lib/components/ui/button.svelte";
 	import { reportError } from "../../lib/report-error.mjs";
 	import { activeFilters, withoutFilter, withoutFilters } from "./active-filters.mjs";
-	import { BASE_SERVINGS, DEFAULT_FILTERS, defaultAppliances, RECIPE_BATCH_SIZE, STORAGE_KEY } from "./constants.mjs";
+	import { BASE_SERVINGS, DEFAULT_FILTERS, defaultAppliances, RECIPE_BATCH_SIZE, STORAGE_KEY } from "./constants.js";
 	import LibraryControls from "./LibraryControls.svelte";
 	import NativeRecipeControls from "./NativeRecipeControls.svelte";
 	import RecipeCard from "./RecipeCard.svelte";

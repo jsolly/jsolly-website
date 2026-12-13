@@ -1,14 +1,14 @@
 <script>
 	import NativeSelect from "../../lib/components/ui/native-select.svelte";
 	import ApplianceIcon from "./ApplianceIcon.svelte";
-	import { BASE_SERVINGS } from "./constants.mjs";
-	import { ingredientText } from "./cooking-notes.mjs";
-	import { ingredientMeasure } from "./ingredient-units.mjs";
+	import { BASE_SERVINGS } from "./constants.js";
+	import { ingredientText } from "./cooking-notes.js";
+	import { ingredientMeasure } from "./ingredient-units.js";
 	import NutrientDisclosure from "./NutrientDisclosure.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
-	import { dailyNutrition } from "./nutrition.mjs";
+	import { dailyNutrition } from "./nutrition.js";
 	import RecipeFlow from "./RecipeFlow.svelte";
-	import { displayNutrition, formatQuantity, ingredientAmount, nutritionHeading, nutritionPortionLabel, selectedSide, sideNutrition, totalTimeLabel } from "./recipe-logic.mjs";
+	import { displayNutrition, formatQuantity, ingredientAmount, nutritionHeading, nutritionPortionLabel, selectedSide, sideNutrition, totalTimeLabel } from "./recipe-logic.js";
 import { formatNutrition } from "./recipe-settings.mjs";
 
 	// A recipe's appliances, facts, photo, family side, cooking flow and

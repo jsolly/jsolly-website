@@ -1,4 +1,4 @@
-import { SERVING_CHOICES } from "./constants.mjs";
+import { SERVING_CHOICES } from "./constants.ts";
 import {
 	browseLibraryPath,
 	loadBrowseArtifact,

@@ -7,7 +7,7 @@ import RecipeLibrary from "./RecipeLibrary.svelte";
 import { parseBrowseParams } from "./recipe-browse.mjs";
 import { writeBrowseFragments } from "./recipe-browse-fragments.server.mjs";
 import { browseLibraryPath } from "./recipe-browse-library.mjs";
-import data from "./recipe-data.server.mjs";
+import data from "./recipe-data.server.js";
 import { createBrowsePage } from "./recipe-summary.mjs";
 
 interface Props { collection?: "meal" | "smoothie"; saved?: boolean; }

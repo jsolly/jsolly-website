@@ -7,12 +7,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { escapeAttribute } from "entities";
 import { JSDOM } from "jsdom";
 import TurndownService from "turndown";
-import data from "../src/components/recipes/recipe-data.server.mjs";
+import data from "../src/components/recipes/recipe-data.server.ts";
 import {
 	documentMarkdown,
 	recipeDocument,
-} from "../src/components/recipes/recipe-export.mjs";
-import { retirementMarkdown } from "../src/components/recipes/recipe-publication.mjs";
+} from "../src/components/recipes/recipe-export.ts";
+import { retirementMarkdown } from "../src/components/recipes/recipe-publication.ts";
 import retiredRecipes from "../src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };

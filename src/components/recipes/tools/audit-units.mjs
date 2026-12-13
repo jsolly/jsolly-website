@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { SERVING_CHOICES } from "../constants.mjs";
+import { SERVING_CHOICES } from "../constants.ts";
 import {
 	ingredientGrams,
 	ingredientMeasure,
 	ingredientWeight,
-} from "../ingredient-units.mjs";
+} from "../ingredient-units.ts";
 import weights from "../ingredient-weights.json" with { type: "json" };
-import data from "../recipe-data.server.mjs";
-import { formatQuantity, ingredientAmount } from "../recipe-logic.mjs";
+import data from "../recipe-data.server.ts";
+import { formatQuantity, ingredientAmount } from "../recipe-logic.ts";
 
 const BAD_DISPLAY =
 	/unavailable|unspecified|to taste|NaN|Infinity|undefined|~|\(/u;
@@ -78,7 +78,7 @@ function referenceAudit() {
 
 function displays(ingredient, amount) {
 	const shown = ingredientMeasure(ingredient, amount, formatQuantity);
-	for (const choice of [shown, ...(shown.alternatives || [])]) {
+	for (const choice of [shown, ...(shown.alternatives ?? [])]) {
 		requireEvidence(
 			positive(choice.grams),
 			ingredient.id,

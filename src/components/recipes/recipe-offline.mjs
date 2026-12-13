@@ -53,6 +53,6 @@ export async function listSavedRecipes() {
 		type: "LIST_SAVED_RECIPES",
 	});
 	if (!recipes.length) return recipes;
-	const { isKetoSavedRecipe } = await import("./recipe-publication.mjs");
+	const { isKetoSavedRecipe } = await import("./recipe-publication.ts");
 	return recipes.filter(isKetoSavedRecipe);
 }

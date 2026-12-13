@@ -2,8 +2,8 @@
 import type { InferGetStaticPropsType } from "astro";
 import Breadcrumbs from "../../components/blog/Breadcrumbs.astro";
 import RecipePage from "../../components/recipes/RecipePage.svelte";
-import data from "../../components/recipes/recipe-data.server.mjs";
-import { recipeStructuredData } from "../../components/recipes/recipe-structured-data.mjs";
+import data from "../../components/recipes/recipe-data.server.js";
+import { recipeStructuredData } from "../../components/recipes/recipe-structured-data.js";
 import retiredRecipes from "../../components/recipes/retired-recipes.json" with { type: "json" };
 import RecipeLayout from "../../layouts/RecipeLayout.astro";
 import { breadcrumbList, jsonLd } from "../../lib/blog/structured-data.js";

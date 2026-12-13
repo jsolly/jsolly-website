@@ -1,5 +1,5 @@
-import { BASE_SERVINGS } from "./constants.mjs";
-import { servingNutrition, smoothiePortionNutrition } from "./recipe-logic.mjs";
+import { BASE_SERVINGS } from "./constants.ts";
+import { servingNutrition, smoothiePortionNutrition } from "./recipe-logic.ts";
 import { formatNutrition } from "./recipe-settings.mjs";
 
 /**

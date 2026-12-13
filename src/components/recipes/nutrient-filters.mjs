@@ -1,6 +1,6 @@
-import { applianceNeeds, defaultAppliances } from "./constants.mjs";
-import { dailyNutrition, recordedOmega3 } from "./nutrition.mjs";
-import { ingredientAmount } from "./recipe-logic.mjs";
+import { applianceNeeds, defaultAppliances } from "./constants.ts";
+import { dailyNutrition, recordedOmega3 } from "./nutrition.ts";
+import { ingredientAmount } from "./recipe-logic.ts";
 
 const immuneNutrients = new Set([
 	"vitamin_a",

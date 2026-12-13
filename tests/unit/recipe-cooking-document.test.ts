@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
-import { cookingText } from "../../src/components/recipes/cooking-quantities.mjs";
-import { cookText } from "../../src/components/recipes/display-units.mjs";
+import { cookingText } from "../../src/components/recipes/cooking-quantities.ts";
+import { cookText } from "../../src/components/recipes/display-units.ts";
 import { validateOperationEquipment } from "../../src/components/recipes/flow-equipment.ts";
 import { ingredientIcon } from "../../src/components/recipes/ingredient-icon.ts";
 import {
 	ingredientGrams,
 	ingredientMeasure,
-} from "../../src/components/recipes/ingredient-units.mjs";
+} from "../../src/components/recipes/ingredient-units.ts";
 import weights from "../../src/components/recipes/ingredient-weights.json" with {
 	type: "json",
 };
@@ -17,18 +17,16 @@ import {
 	macroNutrition,
 	nutrientAmount,
 	recordedOmega3,
-} from "../../src/components/recipes/nutrition.mjs";
+} from "../../src/components/recipes/nutrition.ts";
 import nutritionData from "../../src/components/recipes/nutrition-data.json" with {
 	type: "json",
 };
-import data, {
-	ingredientWithContext,
-} from "../../src/components/recipes/recipe-data.server.mjs";
+import data from "../../src/components/recipes/recipe-data.server.ts";
 import {
 	documentMarkdown,
 	recipeBundle,
 	recipeDocument,
-} from "../../src/components/recipes/recipe-export.mjs";
+} from "../../src/components/recipes/recipe-export.ts";
 import {
 	capacityNote,
 	dietaryClass,
@@ -42,20 +40,28 @@ import {
 	smoothiePortionNutrition,
 	temperature,
 	totalTimeLabel,
-} from "../../src/components/recipes/recipe-logic.mjs";
+} from "../../src/components/recipes/recipe-logic.ts";
+import { parseWeightRegistry } from "../../src/components/recipes/recipe-schema.server.ts";
 import { formatNutrition } from "../../src/components/recipes/recipe-settings.mjs";
-import { recipeStructuredData } from "../../src/components/recipes/recipe-structured-data.mjs";
+import { recipeStructuredData } from "../../src/components/recipes/recipe-structured-data.ts";
 import {
+	type FlowSubject,
 	flowGrid,
 	gridHtml,
 	validateFlow,
-} from "../../src/components/recipes/trn-logic.mjs";
+} from "../../src/components/recipes/trn-logic.ts";
+import type {
+	FlowLeaf,
+	FlowNode,
+	MeasureUnit,
+	ScaleMode,
+	WeightReference,
+} from "../../src/components/recipes/types.ts";
 
 const { recipes } = data;
+const weightRegistry = parseWeightRegistry(weights);
 const SITE_URL = new URL("https://www.jsolly.com/");
 const SERVING_COUNTS = [2, 4, 6, 8] as const;
-
-type ScaleMode = "linear" | "fixed" | "minimum" | "whole-batch";
 
 // Edible four-portion batch contribution per diner, derived independently from cooking rules.
 const PER_DINER: Record<
@@ -77,17 +83,6 @@ const NUTRITION_FAMILY_OPTIONS: Record<
 	(typeof nutritionData.familyOptions)[keyof typeof nutritionData.familyOptions]
 > = nutritionData.familyOptions;
 
-interface MeasuredIngredient {
-	id: string;
-	name: string;
-	amount: number;
-	unit: string;
-	scale?: ScaleMode;
-	displayMeasure?: string;
-	pinchGrams?: number;
-	alternatives?: { name: string; amount: number; unit: string }[];
-}
-
 interface SyntheticIngredientExtra {
 	id?: string;
 	name?: string;
@@ -98,12 +93,11 @@ interface SyntheticIngredientExtra {
 	weightRef?: string;
 	displayMeasure?: string;
 	pinchGrams?: number;
-	us?: { amount: number; unit: string };
 	package?: { grams: number; label: string; drained?: boolean };
 	alternatives?: {
 		name: string;
 		amount: number;
-		unit: string;
+		unit: MeasureUnit;
 		weightRef?: string;
 	}[];
 }
@@ -136,25 +130,31 @@ function readRecordString(
 	return typeof value === "string" ? value : undefined;
 }
 
-interface DisplayedAlternative {
-	name: string;
-	grams: number;
-	measurements: ({ quantity: string; status: string } | null)[];
+/** Attaches a registered weight reference, as published recipes carry one. */
+function withWeight<
+	const Item extends { readonly id?: string; readonly weightRef?: string },
+>(item: Item): Item & { readonly weightReference?: WeightReference } {
+	const weightReference = weightRegistry.references.find(
+		(reference) => reference.id === item.weightRef,
+	);
+	return weightReference ? { ...item, weightReference } : item;
 }
 
-function readMeasureAlternatives(measure: object): DisplayedAlternative[] {
-	if (!("alternatives" in measure) || !Array.isArray(measure.alternatives)) {
-		return [];
-	}
-	return measure.alternatives;
+/** A smoothie's recorded batch yield; every published smoothie records one. */
+function yieldMl(recipe: {
+	readonly id: string;
+	readonly estimatedYieldMl?: number;
+}): number {
+	if (!recipe.estimatedYieldMl) throw new Error(`${recipe.id}: no yield`);
+	return recipe.estimatedYieldMl;
 }
 
 function syntheticIngredient(
-	amount: number | null | undefined,
-	unit: string,
-	extra: SyntheticIngredientExtra = {},
+	amount: number,
+	unit: MeasureUnit,
+	{ alternatives, ...extra }: SyntheticIngredientExtra = {},
 ) {
-	return {
+	return withWeight({
 		id: extra.id ?? "test-ingredient",
 		recipeId: "test-recipe",
 		name: extra.name ?? "Test ingredient",
@@ -164,20 +164,12 @@ function syntheticIngredient(
 		category: extra.category ?? "produce",
 		scale: extra.scale ?? "linear",
 		...extra,
-		weightReference: weights.references.find(
-			(reference) => reference.id === extra.weightRef,
-		),
-		alternatives: extra.alternatives?.map((choice) => ({
-			...choice,
-			weightReference: weights.references.find(
-				(reference) => reference.id === choice.weightRef,
-			),
-		})),
-	};
+		...(alternatives ? { alternatives: alternatives.map(withWeight) } : {}),
+	});
 }
 
 function createPinchRemainderFixture() {
-	const fineSalt = ingredientWithContext({
+	const fineSalt = withWeight({
 		id: "fine_salt",
 		name: "Fine salt",
 		state: "",
@@ -189,7 +181,7 @@ function createPinchRemainderFixture() {
 		weightRef: "usda-173468",
 		pinchGrams: 0.3,
 	});
-	const yogurt = ingredientWithContext({
+	const yogurt = withWeight({
 		id: "yogurt",
 		name: "Greek yogurt",
 		state: "",
@@ -199,7 +191,7 @@ function createPinchRemainderFixture() {
 		note: "",
 		scale: "linear",
 	});
-	const chicken = ingredientWithContext({
+	const chicken = withWeight({
 		id: "chicken",
 		name: "Chicken thighs",
 		state: "raw",
@@ -209,7 +201,7 @@ function createPinchRemainderFixture() {
 		note: "",
 		scale: "linear",
 	});
-	const cauliflower = ingredientWithContext({
+	const cauliflower = withWeight({
 		id: "cauliflower",
 		name: "Cauliflower",
 		state: "cut into florets",
@@ -219,20 +211,23 @@ function createPinchRemainderFixture() {
 		note: "",
 		scale: "linear",
 	});
-	const chickenSalt = {
+	// Mutable on purpose: the invalid-fraction checks rewrite these leaves.
+	const chickenSalt: { -readonly [Key in keyof FlowLeaf]: FlowLeaf[Key] } = {
 		ingredientId: "fine_salt",
 		share: "remainder",
 		fraction: 0.6,
 	};
-	const cauliflowerSalt = {
-		ingredientId: "fine_salt",
-		share: "remainder",
-		fraction: 0.4,
-	};
-	const fixture = {
+	const cauliflowerSalt: { -readonly [Key in keyof FlowLeaf]: FlowLeaf[Key] } =
+		{
+			ingredientId: "fine_salt",
+			share: "remainder",
+			fraction: 0.4,
+		};
+	const fixture: FlowSubject & { readonly title: string } = {
 		id: "synthetic-pinch-remainder",
 		title: "Synthetic Pinch Remainder Bowl",
 		ingredients: [yogurt, fineSalt, chicken, cauliflower],
+		familyOptions: [],
 		flow: {
 			prep: [],
 			root: {
@@ -316,23 +311,22 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			(row) => row.id === "source-basic-keto-chaffle-recipe",
 		);
 		assert.ok(chaffle);
+		const [chaffleEgg, , chaffleFlour, chaffleSalt] = chaffle.ingredients;
+		assert.ok(chaffleEgg && chaffleFlour && chaffleSalt);
 		assert.equal(
-			formatIngredient(chaffle.ingredients[0], 2),
+			formatIngredient(chaffleEgg, 2),
 			"1 large egg / 50 g / 1.76 oz",
 		);
 		assert.equal(
-			formatIngredient(chaffle.ingredients[0], 4),
+			formatIngredient(chaffleEgg, 4),
 			"2 large eggs / 100 g / 3.53 oz",
 		);
 		assert.equal(
-			formatIngredient(chaffle.ingredients[0], 8),
+			formatIngredient(chaffleEgg, 8),
 			"4 large eggs / 200 g / 7.05 oz",
 		);
-		assert.equal(
-			formatIngredient(chaffle.ingredients[2], 2),
-			"1 ⅓ tbsp / 8 g / 0.28 oz",
-		);
-		assert.equal(formatIngredient(chaffle.ingredients[3], 2), "A pinch");
+		assert.equal(formatIngredient(chaffleFlour, 2), "1 ⅓ tbsp / 8 g / 0.28 oz");
+		assert.equal(formatIngredient(chaffleSalt, 2), "A pinch");
 
 		assert.equal(
 			formatIngredient(
@@ -397,7 +391,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			"100 g / 3.53 oz",
 		);
 
-		const massOnlyRef = weights.references.find(
+		const massOnlyRef = weightRegistry.references.find(
 			(ref) =>
 				ref.kind === "mass" &&
 				!("volumeInterpolationUnit" in ref) &&
@@ -458,22 +452,18 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			"1 tsp / 5 g / 0.17 oz",
 		);
 
-		assert.ok(Number.isNaN(ingredientAmount({ amount: null }, 4)));
-		assert.ok(Number.isNaN(ingredientAmount({ amount: undefined }, 4)));
-		for (const badAmount of [
-			null,
-			undefined,
-			0,
-			-1,
-			Number.POSITIVE_INFINITY,
-			Number.NaN,
-		]) {
+		assert.ok(
+			Number.isNaN(
+				ingredientAmount({ id: "unmeasured", amount: Number.NaN }, 4),
+			),
+		);
+		for (const badAmount of [0, -1, Number.POSITIVE_INFINITY, Number.NaN]) {
 			assert.throws(
 				() => formatIngredient(syntheticIngredient(badAmount, "g"), 4),
 				/test-recipe\/test-ingredient: amount must be finite and positive/u,
 			);
 		}
-		for (const unit of ["cup", "ml", "count", "package", "can", "pinch", ""]) {
+		for (const unit of ["cup", "ml", "count", "can"] as const) {
 			assert.throws(
 				() => formatIngredient(syntheticIngredient(1, unit), 4),
 				/missing weightRef/u,
@@ -482,16 +472,15 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.throws(
 			() =>
 				formatIngredient(
-					syntheticIngredient(1, "g", { weightRef: "unknown-reference" }),
+					{ ...syntheticIngredient(1, "g"), weightRef: "unknown-reference" },
 					4,
 				),
 			/unknown weightRef/u,
 		);
 
-		const liquids = weights.references.filter(
-			(ref): ref is typeof ref & { gramsPerMl: number } =>
+		const liquids = weightRegistry.references.filter(
+			(ref): ref is WeightReference & { gramsPerMl: number } =>
 				ref.kind === "liquid" &&
-				"gramsPerMl" in ref &&
 				typeof ref.gramsPerMl === "number" &&
 				ref.gramsPerMl > 0,
 		);
@@ -512,14 +501,13 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		});
 		const shown = ingredientMeasure(
 			altLiquidRow,
-			(altLiquidRow.amount ?? 0) * 1.5,
+			altLiquidRow.amount * 1.5,
 			formatQuantity,
 		);
 		assert.ok(
 			shown.measurements.some((measure) => measure?.quantity === "150 mL"),
 		);
-		const shownAlts = readMeasureAlternatives(shown);
-		const firstAlt = shownAlts[0];
+		const firstAlt = shown.alternatives?.[0];
 		assert.ok(firstAlt);
 		assert.ok(
 			firstAlt.measurements.some((measure) => measure?.quantity === "300 mL"),
@@ -529,7 +517,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 	});
 
 	it("scales linear, fixed, minimum, whole-batch, pinch, package, and smoothie quantities accurately", () => {
-		const lime = ingredientWithContext({
+		const lime = withWeight({
 			id: "lime",
 			name: "lime juice",
 			amount: 30,
@@ -538,7 +526,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			scale: "linear",
 			weightRef: "usda-168156",
 		});
-		const minSalt = ingredientWithContext({
+		const minSalt = withWeight({
 			id: "salt",
 			name: "salt",
 			amount: 1,
@@ -547,7 +535,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			scale: "minimum",
 			weightRef: "usda-173468",
 		});
-		const fixedEgg = ingredientWithContext({
+		const fixedEgg = withWeight({
 			id: "egg",
 			name: "beaten egg",
 			amount: 1,
@@ -569,9 +557,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			"½ large egg / 25 g / 0.88 oz",
 		);
 
-		const allIngredients: MeasuredIngredient[] = recipes.flatMap(
-			(recipe) => recipe.ingredients,
-		);
+		const allIngredients = recipes.flatMap((recipe) => recipe.ingredients);
 		const pressureLiquid = allIngredients.find(
 			(item) => item.scale === "minimum" && item.unit === "ml",
 		);
@@ -613,7 +599,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		);
 
 		// Inline synthetic fixtures replace archived chickpea/gnocchi package fixtures.
-		const cannedChickpeas = ingredientWithContext({
+		const cannedChickpeas = withWeight({
 			id: "chickpeas_canned",
 			name: "Canned chickpeas",
 			amount: 480,
@@ -621,7 +607,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			scale: "linear",
 			package: { grams: 240, label: "15 oz (425 g) cans", drained: true },
 		});
-		const shelfGnocchi = ingredientWithContext({
+		const shelfGnocchi = withWeight({
 			id: "shelf_stable_gnocchi",
 			name: "Shelf-stable gnocchi",
 			amount: 454,
@@ -635,7 +621,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		const frittata = recipes.find((recipe) => recipe.key === "frittata");
 		assert.ok(frittata);
 		const spinach = frittata.ingredients.find(
-			(item: MeasuredIngredient) => item.id === "spinach_frozen",
+			(item) => item.id === "spinach_frozen",
 		);
 		assert.ok(spinach);
 		assert.match(purchaseNote(spinach, 8), /Buy 2 ×/u);
@@ -652,7 +638,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 				recipe.id,
 			);
 			for (const item of recipe.ingredients.filter(
-				(candidate: MeasuredIngredient) => candidate.displayMeasure === "spoon",
+				(candidate) => candidate.displayMeasure === "spoon",
 			)) {
 				for (const count of SERVING_COUNTS) {
 					assert.match(formatIngredient(item, count), /(?:\d+ g|^A pinch$)/u);
@@ -662,17 +648,12 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 
 		const salmon = recipes.find((recipe) => recipe.key === "salmon");
 		assert.ok(salmon);
-		const zest = salmon.ingredients.find(
-			(item: MeasuredIngredient) => item.id === "lemon_zest",
-		);
+		const zest = salmon.ingredients.find((item) => item.id === "lemon_zest");
 		assert.ok(zest);
 		assert.equal(zest.amount, 2);
 		assert.equal(formatIngredient(zest, 2), "½ tsp / 1 g / 0.04 oz");
 
-		const spice = syntheticIngredient(1, "g", {
-			displayMeasure: "spoon",
-			us: { amount: 0.5, unit: "tsp" },
-		});
+		const spice = syntheticIngredient(1, "g", { displayMeasure: "spoon" });
 		assert.equal(formatIngredient(spice, 4), "1 g / 0.04 oz");
 		assert.equal(formatIngredient(spice, 2), "A pinch");
 
@@ -687,7 +668,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		}
 		assert.ok(isClose(ingredientAmount(paprika, 6), 3.45, 1e-10));
 
-		const water = ingredientWithContext({
+		const water = withWeight({
 			id: "water",
 			name: "Cold water",
 			weightRef: "water",
@@ -700,7 +681,9 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.equal(water.amount, 400);
 
 		const smoothie = {
-			type: "smoothie",
+			id: "smoothie-fixture",
+			type: "smoothie" as const,
+			ingredients: [],
 			estimatedYieldMl: 800,
 			nutrition: {
 				kcal: 200,
@@ -710,22 +693,19 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 				net_carbs_g: 8,
 			},
 		};
-		const glass = smoothiePortionNutrition(smoothie);
-		const glassNetCarbs = readRecordNumber(glass, "net_carbs_g");
+		const glassNetCarbs = smoothiePortionNutrition(smoothie).net_carbs_g;
 		assert.ok(typeof glassNetCarbs === "number");
 		assert.ok(isClose(glassNetCarbs, 9.46352946, 1e-7));
 		assert.ok(
 			isClose(
-				readRecordNumber(smoothiePortionNutrition(smoothie, 4), "net_carbs_g"),
+				smoothiePortionNutrition(smoothie, 4).net_carbs_g,
 				glassNetCarbs / 2,
 				1e-9,
 			),
 		);
-		assert.throws(
-			() =>
-				smoothiePortionNutrition({ ...smoothie, estimatedYieldMl: undefined }),
-			/yield/u,
-		);
+		const { estimatedYieldMl: _recordedYield, ...unmeasuredSmoothie } =
+			smoothie;
+		assert.throws(() => smoothiePortionNutrition(unmeasuredSmoothie), /yield/u);
 		assert.throws(
 			() => smoothiePortionNutrition(smoothie, 0),
 			/positive glass/u,
@@ -736,6 +716,8 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 
 		const boundaryMeal = {
 			id: "dietary-fixture",
+			type: "meal" as const,
+			ingredients: [],
 			nutrition: {
 				kcal: 400,
 				protein_g: 35,
@@ -743,7 +725,18 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 				fiber_g: 3,
 				net_carbs_g: 12.5,
 			},
-			familyOptions: [{ id: "rice", nutrition: { kcal: 166, protein_g: 4 } }],
+			familyOptions: [
+				{
+					id: "rice",
+					nutrition: {
+						kcal: 166,
+						protein_g: 4,
+						carbs_g: 36,
+						fiber_g: 0.6,
+						net_carbs_g: 35.4,
+					},
+				},
+			],
 		};
 		assert.equal(dietaryClass(boundaryMeal), "keto");
 		assert.equal(
@@ -811,14 +804,14 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			ingredients: [
 				{ id: "food", amount: 680, unit: "g", scale: "linear" },
 				{ id: "fixed", amount: 2, unit: "g", scale: "fixed" },
-				{
+				withWeight({
 					id: "seasoning",
 					amount: 1,
 					unit: "packet",
 					weightRef: "fajita-packet",
 					scale: "linear",
-				},
-			].map(ingredientWithContext),
+				}),
+			] as const,
 		};
 		assert.equal(
 			cookingText(templateRecipe, "Use {{quantity:food:0.5}}.", {
@@ -880,25 +873,32 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.equal(
 			validateOperationEquipment({
 				id: "example",
-				flow: { root: { equipment: ["Oven"], children: [{}] } },
+				flow: {
+					root: {
+						action: "Bake.",
+						equipment: ["Oven"],
+						children: [{ ingredientId: "food" }],
+					},
+				},
 			}),
 			true,
 		);
-		for (const badEquipment of [
-			[42],
-			[null],
-			["Oven", "Oven"],
-			[],
-			undefined,
-		]) {
+		for (const badEquipment of [["Toaster"], ["Oven", "Oven"], []]) {
 			assert.throws(
 				() =>
 					validateOperationEquipment({
 						id: "example",
 						flow: {
 							root: {
+								action: "Serve.",
 								equipment: ["Oven"],
-								children: [{ equipment: badEquipment, children: [{}] }],
+								children: [
+									{
+										action: "Bake.",
+										equipment: badEquipment,
+										children: [{ ingredientId: "food" }],
+									},
+								],
 							},
 						},
 					}),
@@ -925,7 +925,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 					const amount = ingredientAmount(row, servings);
 					const shown = ingredientMeasure(row, amount, formatQuantity);
 					assert.equal(shown.grams, ingredientGrams(row, amount));
-					assert.equal(document.ingredients[index].quantity, shown.quantity);
+					assert.equal(document.ingredients[index]?.quantity, shown.quantity);
 					assert.ok(
 						shown.measurements.length >= 1 && shown.measurements.length <= 3,
 					);
@@ -938,7 +938,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 								wholeGrams.test(measure.quantity),
 						);
 					}
-					const shownAlts = readMeasureAlternatives(shown);
+					const shownAlts = shown.alternatives ?? [];
 					for (const [choiceIndex, choice] of (
 						row.alternatives || []
 					).entries()) {
@@ -947,25 +947,18 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 						assert.equal(displayed.name, choice.name);
 						assert.ok(displayed.grams > 0);
 						const leaves = grid.rows.filter(
-							(leaf: { ingredient: { ingredientId: string } }) =>
-								leaf.ingredient.ingredientId === row.id,
+							(leaf) => leaf.ingredient.ingredientId === row.id,
 						);
-						const allocated = leaves.map(
-							(leaf: {
-								cells: {
-									kind: string;
-									alternatives?: { grams: number }[];
-								}[];
-							}) => {
-								const cell = leaf.cells.find(
-									(item) => item.kind === "ingredient",
-								);
-								return cell?.alternatives?.[choiceIndex];
-							},
-						);
+						const allocated = leaves.map((leaf) => {
+							const cell = leaf.cells.find(
+								(item) => item.kind === "ingredient",
+							);
+							return cell?.kind === "ingredient"
+								? cell.alternatives?.[choiceIndex]
+								: undefined;
+						});
 						const sumGrams = allocated.reduce(
-							(sum: number, part: { grams: number } | undefined) =>
-								sum + (part?.grams ?? 0),
+							(sum, part) => sum + (part?.grams ?? 0),
 							0,
 						);
 						assert.ok(isClose(sumGrams, displayed.grams));
@@ -996,11 +989,8 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			const broth = document.ingredients.find(
 				(item: { name: string }) => item.name === "chicken broth",
 			);
-			assert.ok(broth);
-			const choices: { grams: number; quantity: string }[] = [
-				broth,
-				...broth.alternatives,
-			];
+			assert.ok(broth?.alternatives);
+			const choices = [broth, ...broth.alternatives];
 			for (const [index, choice] of choices.entries()) {
 				const baseMass = expectedMasses[index];
 				assert.ok(baseMass !== undefined);
@@ -1072,12 +1062,21 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 
 		const firstRecipe = recipes[0];
 		assert.ok(firstRecipe);
-		const missingLeaf = structuredClone(firstRecipe);
-		missingLeaf.flow.root.children.pop();
+		const withRootChildren = (children: readonly FlowNode[]) => ({
+			...firstRecipe,
+			flow: {
+				...firstRecipe.flow,
+				root: { ...firstRecipe.flow.root, children },
+			},
+		});
+		const rootChildren = firstRecipe.flow.root.children;
+		const missingLeaf = withRootChildren(rootChildren.slice(0, -1));
 		assert.throws(() => validateFlow(missingLeaf), /Unallocated/u);
 
-		const duplicateLeaf = structuredClone(firstRecipe);
-		duplicateLeaf.flow.root.children.push({ ingredientId: "hemp_hearts" });
+		const duplicateLeaf = withRootChildren([
+			...rootChildren,
+			{ ingredientId: "hemp_hearts" },
+		]);
 		assert.throws(() => validateFlow(duplicateLeaf), /Unbalanced/u);
 
 		const salmon = recipes.find((recipe) => recipe.key === "salmon");
@@ -1090,10 +1089,14 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.match(salmonHtml, /63°C \(145°F\)/u);
 		assert.match(salmonHtml, /½ tsp \/ 1 g \/ 0.04 oz<\/strong> Lemon zest/u);
 
-		const escapedRecipe = structuredClone(firstRecipe);
 		const special = `Fish & chips <b>"crispy"</b> 'n' salt`;
-		escapedRecipe.title = special;
-		escapedRecipe.ingredients[0].name = special;
+		const escapedRecipe = {
+			...firstRecipe,
+			title: special,
+			ingredients: firstRecipe.ingredients.map((ingredient, index) =>
+				index === 0 ? { ...ingredient, name: special } : ingredient,
+			),
+		};
 		const escapedHtml = gridHtml(
 			escapedRecipe.title,
 			flowGrid(escapedRecipe, { servings: 4, units: "us" }),
@@ -1131,22 +1134,16 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			const saltRows = flowGrid(pinchFixture, {
 				servings,
 				units: "grams",
-			}).rows.filter(
-				(row: { ingredient: { ingredientId: string } }) =>
-					row.ingredient.ingredientId === "fine_salt",
-			);
+			}).rows.filter((row) => row.ingredient.ingredientId === "fine_salt");
 			assert.equal(saltRows.length, 3);
-			const pinchRow = saltRows.find(
-				(row: { ingredient: { share?: string } }) =>
-					row.ingredient.share === "pinch",
-			);
+			const pinchRow = saltRows.find((row) => row.ingredient.share === "pinch");
 			assert.ok(pinchRow);
 			assert.equal(pinchRow.ingredient.quantity, "A pinch");
 			assert.ok(
 				isClose(ingredientGrams(salt, pinchRow.ingredient.amount), 0.3, 1e-9),
 			);
 			const totalGrams: number = saltRows.reduce(
-				(sum: number, row: { ingredient: { amount: number } }) =>
+				(sum: number, row) =>
 					sum + ingredientGrams(salt, row.ingredient.amount),
 				0,
 			);
@@ -1157,12 +1154,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 					1e-9,
 				),
 			);
-			assert.ok(
-				saltRows.every(
-					(row: { ingredient: { amount: number } }) =>
-						row.ingredient.amount > 0,
-				),
-			);
+			assert.ok(saltRows.every((row) => row.ingredient.amount > 0));
 		}
 
 		const {
@@ -1196,7 +1188,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			}
 			for (const row of rows) {
 				const ingredient = recipe.ingredients.find(
-					(item: MeasuredIngredient) => item.id === row.ingredientId,
+					(item) => item.id === row.ingredientId,
 				);
 				assert.ok(ingredient, `${recipe.id}/${row.ingredientId}`);
 				assert.ok(ingredient.amount > 0);
@@ -1217,16 +1209,15 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 
 			const glassFactor =
 				recipe.type === "smoothie"
-					? (4 * 8 * 29.5735295625) / recipe.estimatedYieldMl
+					? (4 * 8 * 29.5735295625) / yieldMl(recipe)
 					: 1;
 
 			for (const count of SERVING_COUNTS) {
 				const values = dailyNutrition(recipe, count, ingredientAmount);
 				const ratioOf = (row: (typeof rows)[number]) => {
-					const matched: MeasuredIngredient | undefined =
-						recipe.ingredients.find(
-							(item: MeasuredIngredient) => item.id === row.ingredientId,
-						);
+					const matched = recipe.ingredients.find(
+						(item) => item.id === row.ingredientId,
+					);
 					const scale: ScaleMode = matched?.scale ?? "linear";
 					return PER_DINER[count][scale];
 				};
@@ -1281,10 +1272,9 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 					"fiber_g",
 				] as const) {
 					const nonlinearRows = rows.filter((row) => {
-						const matched: MeasuredIngredient | undefined =
-							recipe.ingredients.find(
-								(item: MeasuredIngredient) => item.id === row.ingredientId,
-							);
+						const matched = recipe.ingredients.find(
+							(item) => item.id === row.ingredientId,
+						);
 						return matched?.scale !== "linear";
 					});
 					const expectedMacro: number =
@@ -1301,15 +1291,12 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 						`${recipe.id}/${count}/${key}`,
 					);
 				}
+				const { carbs_g: carbs, fiber_g: fiber } = actualMacros;
+				assert.ok(carbs !== null && fiber !== null, recipe.id);
 				assert.ok(
 					isClose(
 						actualMacros.net_carbs_g,
-						Math.max(
-							0,
-							actualMacros.carbs_g -
-								actualMacros.fiber_g -
-								(actualMacros.erythritol_g ?? 0),
-						),
+						Math.max(0, carbs - fiber - (actualMacros.erythritol_g ?? 0)),
 					),
 					`${recipe.id}/net carbs`,
 				);
@@ -1337,8 +1324,10 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 						`${recipe.id}/${option.id}/${key}`,
 					);
 				}
+				const fat = row.nutrients.fat;
+				assert.ok(typeof fat === "number", `${recipe.id}/${option.id}/fat`);
 				assert.ok(
-					isClose(actualSide.fat_g, (row.nutrients.fat * row.grams) / 100),
+					isClose(actualSide.fat_g, (fat * row.grams) / 100),
 					`${recipe.id}/${option.id}/fat`,
 				);
 				assert.deepEqual(recipe, before);
@@ -1351,9 +1340,8 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		)) {
 			assert.ok(
 				isClose(
-					readRecordNumber(smoothiePortionNutrition(smoothie), "kcal"),
-					(smoothie.nutrition.kcal * 4 * 8 * 29.5735295625) /
-						smoothie.estimatedYieldMl,
+					smoothiePortionNutrition(smoothie).kcal,
+					(smoothie.nutrition.kcal * 4 * 8 * 29.5735295625) / yieldMl(smoothie),
 				),
 				smoothie.id,
 			);
@@ -1371,12 +1359,13 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.equal(pepperRow.macros.kcal, 251);
 		assert.equal(pepperRow.nutrients.sodium, 20);
 		assert.equal(pepperRow.omega3RecordedGramsPer100g, 0.152);
+		const kcalAt = (count: number) => {
+			const { kcal } = macroNutrition(smokyChicken, count, ingredientAmount);
+			assert.ok(kcal !== null);
+			return kcal;
+		};
 		assert.ok(
-			isClose(
-				macroNutrition(smokyChicken, 2, ingredientAmount).kcal -
-					macroNutrition(smokyChicken, 8, ingredientAmount).kcal,
-				((251 * 0.575) / 100) * (1 / 2 - 1 / 8),
-			),
+			isClose(kcalAt(2) - kcalAt(8), ((251 * 0.575) / 100) * (1 / 2 - 1 / 8)),
 		);
 		assert.ok(
 			isClose(
@@ -1413,9 +1402,9 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.equal(nutrientAmount(null), "—");
 		assert.equal(nutrientAmount(0), "0");
 
-		const brokenLink = structuredClone(recipes[0]);
-		assert.ok(brokenLink);
-		brokenLink.ingredients = [];
+		const linkedRecipe = recipes[0];
+		assert.ok(linkedRecipe);
+		const brokenLink = { ...linkedRecipe, ingredients: [] };
 		assert.throws(
 			() => dailyNutrition(brokenLink, 4, ingredientAmount),
 			/Invalid nutrition ingredient link/u,
@@ -1636,7 +1625,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			const selected = recipeDocument(meal, {
 				servings: 4,
 				familyDiners: 2,
-				familyChoice: { [id]: meal.familyOptions[0].id },
+				familyChoice: { [id]: meal.familyOptions[0]?.id },
 			});
 			assert.equal(selected.sideDiners, 2);
 			assert.ok(
@@ -1677,7 +1666,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 				assert.ok(
 					isClose(
 						doc.nutrition.net_carbs_g,
-						(netCarbs * 4 * 236.5882365) / smoothie.estimatedYieldMl,
+						(netCarbs * 4 * 236.5882365) / yieldMl(smoothie),
 						1e-9,
 					),
 				);
@@ -1717,7 +1706,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			);
 			assert.ok(
 				structured.recipeIngredient.every((line: string, index: number) =>
-					line.startsWith(`${document.ingredients[index].quantity} `),
+					line.startsWith(`${document.ingredients[index]?.quantity} `),
 				),
 			);
 			assert.deepEqual(
@@ -1731,11 +1720,11 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			);
 			assert.equal(
 				readRecordString(structured.nutrition, "calories"),
-				`${document.nutrition.kcal.toFixed(0)} kcal`,
+				`${document.nutrition.kcal?.toFixed(0)} kcal`,
 			);
 			assert.equal(
 				readRecordString(structured.nutrition, "carbohydrateContent"),
-				`${document.nutrition.carbs_g.toFixed(1)} g`,
+				`${document.nutrition.carbs_g?.toFixed(1)} g`,
 			);
 			assert.equal(
 				structured.publisher["@id"],
@@ -1745,7 +1734,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			assert.ok(!("prepTime" in structured));
 			assert.ok(!("cookTime" in structured));
 			const expectedTime =
-				Number.isFinite(recipe.totalMin) &&
+				recipe.totalMin !== null &&
 				recipe.totalMin > 0 &&
 				recipe.totalMin === recipe.totalMax
 					? `PT${recipe.totalMin}M`
@@ -1753,7 +1742,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 			assert.equal(structured.totalTime, expectedTime);
 			const expectedYield =
 				recipe.type === "smoothie"
-					? `${(recipe.estimatedYieldMl / (8 * 29.5735295625)).toFixed(1)} estimated 8 fl oz (237 mL) glasses`
+					? `${(yieldMl(recipe) / (8 * 29.5735295625)).toFixed(1)} estimated 8 fl oz (237 mL) glasses`
 					: "4 servings";
 			assert.equal(structured.recipeYield, expectedYield);
 			assert.equal(
@@ -1773,7 +1762,7 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		const adaptedMissingTime = recipes.find(
 			(item) => item.sourceRecipe && item.totalMax === null,
 		);
-		assert.ok(adaptedMissingTime);
+		assert.ok(adaptedMissingTime?.sourceRecipe);
 		const structuredMissing = recipeStructuredData(
 			adaptedMissingTime,
 			SITE_URL,

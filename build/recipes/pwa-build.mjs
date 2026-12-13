@@ -25,7 +25,7 @@ import {
 	PWA_FILES_PATH,
 	PWA_WORKER_PATH,
 	RECIPES_PATH,
-} from "../../src/components/recipes/constants.mjs";
+} from "../../src/components/recipes/constants.ts";
 import { retiredRecipePath } from "../../src/components/recipes/recipe-url.mjs";
 
 const WORKER_SOURCE = new URL("service-worker.js", import.meta.url);

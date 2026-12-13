@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { render } from "svelte/server";
-import { SERVING_CHOICES } from "./constants.mjs";
+import { SERVING_CHOICES } from "./constants.ts";
 import { recipeCardSummary } from "./recipe-summary.mjs";
 
 const writes = new Map();

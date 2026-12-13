@@ -1,4 +1,4 @@
-import { nutritionHighlights, proteins, starchOptions } from "./constants.mjs";
+import { nutritionHighlights, proteins, starchOptions } from "./constants.ts";
 
 // The checkbox filters' visible labels, in the order the Filters section
 // lists them.

@@ -6,7 +6,7 @@ import {
 	nutritionHighlights,
 	proteins,
 	starchOptions,
-} from "./constants.mjs";
+} from "./constants.ts";
 import {
 	matchesRecipe,
 	nutrientFilters,
@@ -21,7 +21,7 @@ import {
 	dietaryClass,
 	servingNutrition,
 	smoothiePortionNutrition,
-} from "./recipe-logic.mjs";
+} from "./recipe-logic.ts";
 
 /** Explicit card boundary: no ingredients, cooking method or calculation tables. */
 export function recipeCardSummary(recipe, servings = BASE_SERVINGS) {

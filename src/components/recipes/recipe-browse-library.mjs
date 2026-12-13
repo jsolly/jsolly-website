@@ -1,4 +1,4 @@
-import { SERVING_CHOICES } from "./constants.mjs";
+import { SERVING_CHOICES } from "./constants.ts";
 
 const RELEASE = /^[a-f0-9]{40}$/u;
 const DEPLOYMENT_PIN = /^\?dpl=dpl_[A-Za-z0-9]+$/u;

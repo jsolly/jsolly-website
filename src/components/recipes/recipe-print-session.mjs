@@ -1,5 +1,5 @@
 import { reportError } from "../../lib/report-error.mjs";
-import { PRINT_FAILED } from "./constants.mjs";
+import { PRINT_FAILED } from "./constants.ts";
 
 // Preserve the document's prior print mode, including browser-menu printing.
 // mode() names the print mode; prepared and restored are optional callbacks.

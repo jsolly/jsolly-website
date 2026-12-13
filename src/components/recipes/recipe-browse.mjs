@@ -1,4 +1,4 @@
-import { applianceChoices, RECIPE_BATCH_SIZE } from "./constants.mjs";
+import { applianceChoices, RECIPE_BATCH_SIZE } from "./constants.ts";
 import {
 	matchesRecipe,
 	nutrientFilters,

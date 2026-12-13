@@ -6,9 +6,9 @@ import {
 	nutritionHighlights,
 	proteins,
 	starchTypes,
-} from "./constants.mjs";
+} from "./constants.ts";
 import { nutrientFilters } from "./nutrient-filters.mjs";
-import { dietaryClass } from "./recipe-logic.mjs";
+import { dietaryClass } from "./recipe-logic.ts";
 
 // Index cooking content, including nested steps and family sides, without
 // exposing internal IDs, image paths or provenance URLs as search terms.

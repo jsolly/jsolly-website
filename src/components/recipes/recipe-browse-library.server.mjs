@@ -1,4 +1,4 @@
-import { SERVING_CHOICES } from "./constants.mjs";
+import { SERVING_CHOICES } from "./constants.ts";
 import { nutrientFilters } from "./nutrient-filters.mjs";
 import { buildRecipeSearchIndex } from "./recipe-search.mjs";
 import { recipeCardSummary } from "./recipe-summary.mjs";

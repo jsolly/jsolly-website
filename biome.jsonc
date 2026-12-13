@@ -321,9 +321,9 @@
 				"scripts/**",
 				"tests/**",
 				"vitest.config.ts",
-				// Untyped src modules that Node-run tools import and that import .ts.
-				"src/components/recipes/recipe-data.server.mjs",
-				"src/components/recipes/recipe-browse.mjs"
+				// The recipe modules: Node-run tools and builds import them directly.
+				"src/components/recipes/**/*.ts",
+				"src/components/recipes/**/*.mjs"
 			],
 			"linter": {
 				"rules": {

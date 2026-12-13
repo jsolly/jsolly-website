@@ -1,4 +1,4 @@
-import { BASE_SERVINGS } from "./constants.mjs";
+import { BASE_SERVINGS } from "./constants.ts";
 import { validateSettings } from "./recipe-settings.mjs";
 import retired from "./retired-recipes.json" with { type: "json" };
 

@@ -1,18 +1,25 @@
-import { recipeDocument } from "./recipe-export.mjs";
+import { recipeDocument } from "./recipe-export.ts";
+import { smoothieGlassesPerBatch } from "./recipe-logic.ts";
 import { formatNutrition } from "./recipe-settings.mjs";
+import type { Recipe } from "./types.ts";
 
 // This is the four-portion document shown before saved preferences load.
 // Optional side dishes stay outside the base recipe and its nutrition.
-export function recipeStructuredData(recipe, site) {
+export function recipeStructuredData(recipe: Recipe, site: URL) {
 	const document = recipeDocument(recipe);
 	const url = new URL(`/recipes/${recipe.id}/`, site).href;
 	const nutrition = document.nutrition;
 	const smoothie = recipe.type === "smoothie";
 	const yieldCount = smoothie
-		? recipe.estimatedYieldMl / (8 * 29.5735295625)
+		? smoothieGlassesPerBatch(recipe)
 		: document.servings;
-	const nutrient = (field, value, unit, decimals = 1) =>
-		Number.isFinite(value)
+	const nutrient = (
+		field: string,
+		value: number | null,
+		unit: string,
+		decimals = 1,
+	) =>
+		value !== null && Number.isFinite(value)
 			? { [field]: formatNutrition(value, unit, decimals) }
 			: {};
 	return {
@@ -40,7 +47,7 @@ export function recipeStructuredData(recipe, site) {
 			: `${document.servings} servings`,
 		// A range or absent time is not an exact duration. Active time includes
 		// cooking for household recipes, so it must not be relabeled prepTime.
-		...(Number.isFinite(recipe.totalMin) &&
+		...(recipe.totalMin !== null &&
 		recipe.totalMin > 0 &&
 		recipe.totalMin === recipe.totalMax
 			? { totalTime: `PT${recipe.totalMin}M` }
