@@ -11,8 +11,9 @@
 	import RecipeCard from "./RecipeCard.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
 	import { withRecipeBrowse } from "./recipe-browse-coordination.js";
-	import { BrowseDownloadError, browserDownloadPorts, createBrowseDownloader } from "./recipe-browse-download.js";
+	import { BrowseDownloadError, createBrowseDownloader } from "./recipe-browse-download.js";
 	import { browseLibraryDownload } from "./recipe-browse-library.js";
+	import { browserDownloadPorts } from "./recipe-download.js";
 	import { madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.js";
 	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.js";
 	import { orderRecipeIds } from "./recipe-order.js";

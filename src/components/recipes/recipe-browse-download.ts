@@ -1,11 +1,11 @@
-// Release-bound browse downloads (the summary library and the search index):
-// one request per URL for the downloader that owns them, a time limit, and one
-// typed failure for everything that can go wrong. Readers see these failures as
-// copy chosen where they are shown; this module names them only by code.
+// Release-bound browse downloads (the summary library and the search index)
+// and the one typed failure for everything that can go wrong with them. Readers
+// see these failures as copy chosen where they are shown; this module names
+// them only by code.
 
-import type { Timers } from "../../lib/ports.ts";
 import type { ReleaseId } from "../../lib/release-id.ts";
 import { fieldsOf } from "./guards.ts";
+import { createJsonDownloader, type DownloadPorts } from "./recipe-download.ts";
 
 /**
  * Why a download failed. A release failure means the page must update and
@@ -40,18 +40,6 @@ export function requireRelease(value: unknown, release: ReleaseId): void {
 		throw new BrowseDownloadError("RECIPE_RELEASE_MISMATCH");
 }
 
-/** The slice of a fetch `Response` a download reads. */
-interface BrowseResponse {
-	readonly ok: boolean;
-	readonly status: number;
-	json(): Promise<unknown>;
-}
-
-export interface BrowseDownloadPorts {
-	readonly fetch: (url: string, init: RequestInit) => Promise<BrowseResponse>;
-	readonly timers: Timers;
-}
-
 /** One kind of release-bound download: where it lives and how it is admitted. */
 export interface ReleaseDownload<Artifact> {
 	path(release: ReleaseId): string;
@@ -74,59 +62,28 @@ export type BrowseDownloader<Artifact> = (
 ) => Promise<Artifact>;
 
 const DEPLOYMENT_PIN = /^\?dpl=dpl_[A-Za-z0-9]+$/u;
-const TIMEOUT_MS = 15_000;
 
 /**
  * A downloader that shares one request among concurrent and later loads of the
- * same URL. A failed request is forgotten, so the next load retries it. A
- * request (headers and body) still pending after fifteen seconds is aborted
- * and fails as RECIPE_DOWNLOAD_UNAVAILABLE.
+ * same URL, forgets a failed one so the next load retries it, and fails a
+ * request still pending after fifteen seconds as RECIPE_DOWNLOAD_UNAVAILABLE.
  */
 export function createBrowseDownloader<Artifact>(
-	ports: BrowseDownloadPorts,
+	ports: DownloadPorts,
 	download: ReleaseDownload<Artifact>,
 ): BrowseDownloader<Artifact> {
-	const requests = new Map<string, Promise<Artifact>>();
-
-	async function request(url: string, release: ReleaseId): Promise<Artifact> {
-		const controller = new AbortController();
-		const cancelTimeout = ports.timers.after(TIMEOUT_MS, () =>
-			controller.abort(
-				new DOMException("Recipe browse download timed out", "TimeoutError"),
+	const fetchJson = createJsonDownloader<Artifact>(ports, {
+		unreachable: (cause) =>
+			new BrowseDownloadError("RECIPE_DOWNLOAD_UNAVAILABLE", { cause }),
+		refused: (status) =>
+			new BrowseDownloadError(
+				status === 404
+					? "RECIPE_RELEASE_RETIRED"
+					: "RECIPE_DOWNLOAD_UNAVAILABLE",
 			),
-		);
-		try {
-			const body = await receive(url, controller.signal);
-			return download.parse(body, release);
-		} finally {
-			cancelTimeout();
-		}
-	}
-
-	async function receive(url: string, signal: AbortSignal): Promise<unknown> {
-		let response: BrowseResponse;
-		try {
-			response = await ports.fetch(url, {
-				headers: { Accept: "application/json" },
-				signal,
-			});
-		} catch (cause) {
-			throw new BrowseDownloadError("RECIPE_DOWNLOAD_UNAVAILABLE", { cause });
-		}
-		if (response.status === 404)
-			throw new BrowseDownloadError("RECIPE_RELEASE_RETIRED");
-		if (!response.ok)
-			throw new BrowseDownloadError("RECIPE_DOWNLOAD_UNAVAILABLE");
-		try {
-			return await response.json();
-		} catch (cause) {
-			throw new BrowseDownloadError(
-				signal.aborted ? "RECIPE_DOWNLOAD_UNAVAILABLE" : download.incomplete,
-				{ cause },
-			);
-		}
-	}
-
+		malformed: (cause) =>
+			new BrowseDownloadError(download.incomplete, { cause }),
+	});
 	return (release, url = download.path(release)) => {
 		const path = download.path(release);
 		if (
@@ -136,28 +93,6 @@ export function createBrowseDownloader<Artifact>(
 			return Promise.reject(
 				new Error(`Not a download URL for release ${release}: ${url}`),
 			);
-		const shared = requests.get(url);
-		if (shared !== undefined) return shared;
-		const pending = request(url, release);
-		requests.set(url, pending);
-		pending.catch(() => {
-			if (requests.get(url) === pending) requests.delete(url);
-		});
-		return pending;
-	};
-}
-
-/** Binds the download ports to a browser window. */
-export function browserDownloadPorts(
-	window: Window & typeof globalThis,
-): BrowseDownloadPorts {
-	return {
-		fetch: (url, init) => window.fetch(url, init),
-		timers: {
-			after(delayMs, callback) {
-				const timer = window.setTimeout(callback, delayMs);
-				return () => window.clearTimeout(timer);
-			},
-		},
+		return fetchJson({ url, admit: (body) => download.parse(body, release) });
 	};
 }

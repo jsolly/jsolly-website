@@ -36,7 +36,6 @@ import {
 import {
 	BrowseDownloadError,
 	type BrowseDownloadFailure,
-	type BrowseDownloadPorts,
 	createBrowseDownloader,
 	type ReleaseDownload,
 } from "../../src/components/recipes/recipe-browse-download.ts";
@@ -60,6 +59,7 @@ import {
 	recipeCatalogItemList,
 } from "../../src/components/recipes/recipe-catalog.ts";
 import { loadRecipeLibrary } from "../../src/components/recipes/recipe-data.server.ts";
+import type { DownloadPorts } from "../../src/components/recipes/recipe-download.ts";
 import {
 	displayNutrition,
 	ingredientAmount,
@@ -1308,7 +1308,7 @@ describe("summary library, search artifact, bundle budget, and native browse API
 	it("shares one request per URL within a downloader, and none across downloaders", async () => {
 		const { timers, armed } = manualTimers();
 		const requested: string[] = [];
-		const ports: BrowseDownloadPorts = {
+		const ports: DownloadPorts = {
 			timers,
 			fetch: (url) => {
 				requested.push(url);
@@ -1388,7 +1388,7 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			failsWith("RECIPE_RELEASE_MISMATCH"),
 		);
 		const { timers } = manualTimers();
-		const served = (response: () => Response): BrowseDownloadPorts => ({
+		const served = (response: () => Response): DownloadPorts => ({
 			timers,
 			fetch: () => Promise.resolve(response()),
 		});
@@ -1469,7 +1469,7 @@ describe("summary library, search artifact, bundle budget, and native browse API
 					});
 					onStall();
 				});
-			const fetch: BrowseDownloadPorts["fetch"] = (_url, { signal }) =>
+			const fetch: DownloadPorts["fetch"] = (_url, { signal }) =>
 				stage === "headers"
 					? stall(signal)
 					: Promise.resolve({

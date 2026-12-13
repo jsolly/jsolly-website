@@ -19,17 +19,24 @@ export type ReportFailure = (
 	cause: unknown,
 ) => void;
 
+const errorName = (cause: unknown): string =>
+	cause instanceof Error ? cause.name : "Unknown error";
+
 /**
  * Sends the category to the site's client-error monitoring and logs `message`
  * with the cause's error name to `diagnostics`. The cause's own message stays
- * out of both, since it can quote the reader's stored data.
+ * out of both, since it can quote the reader's stored data. Monitoring runs in
+ * the background; should it reject, `diagnostics` logs that too, so a report
+ * never leaves a rejection unhandled.
  */
 export function browserFailureReport(diagnostics: Diagnostics): ReportFailure {
 	return (category, message, cause) => {
-		void reportError(category);
-		diagnostics.error(
-			message,
-			cause instanceof Error ? cause.name : "Unknown error",
+		reportError(category).catch((error: unknown) =>
+			diagnostics.error(
+				"Client error monitoring could not record a failure.",
+				errorName(error),
+			),
 		);
+		diagnostics.error(message, errorName(cause));
 	};
 }

@@ -1,6 +1,7 @@
 // Requests to the recipe worker's offline storage. They run only on explicit
 // recipe opens, individual print requests and the saved view; nothing is
 // saved while a card renders, scrolls or is hovered.
+import { browserTimers } from "../../lib/browser-ports.ts";
 import type { Timers } from "../../lib/ports.ts";
 import {
 	parseListReply,
@@ -112,11 +113,6 @@ export function browserRecipeStoragePorts(window: Window): RecipeStoragePorts {
 		// Browsers without service workers, or pages outside a secure context,
 		// have no `navigator.serviceWorker`.
 		container: "serviceWorker" in navigator ? navigator.serviceWorker : null,
-		timers: {
-			after(delayMs, callback) {
-				const timer = window.setTimeout(callback, delayMs);
-				return () => window.clearTimeout(timer);
-			},
-		},
+		timers: browserTimers(window),
 	};
 }

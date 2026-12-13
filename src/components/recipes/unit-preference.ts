@@ -87,34 +87,42 @@ export function readRecipePreferences(
 
 /**
  * Saves the page's settings and side into the shared record in one write,
- * keeping every other recipe's side. Returns false, and reports the failure,
- * when the browser refuses to read or save the record; a malformed record is
- * reported and replaced.
+ * keeping every other recipe's side. Returns false and reports a failed save
+ * when the browser refuses to read the record (so other recipes' sides are
+ * never overwritten) or to save it; a malformed record is reported and
+ * replaced.
  */
 export function writeRecipePreferences(
 	recipe: RecipeIndexEntry,
 	settings: SettingsInput,
 	{ storage, reportFailure }: StoragePorts,
 ): boolean {
+	let saved: Readonly<Record<string, unknown>>;
 	try {
-		let saved: Readonly<Record<string, unknown>>;
-		try {
-			saved = readStoredRecord(storage, STORAGE_KEY);
-		} catch (error) {
-			if (!(error instanceof StoredRecordError)) throw error;
+		saved = readStoredRecord(storage, STORAGE_KEY);
+	} catch (error) {
+		if (!(error instanceof StoredRecordError)) {
 			reportFailure(
-				"recipe-storage-read",
-				"Malformed recipe settings were discarded while saving preferences.",
+				"recipe-storage-write",
+				"Recipe settings could not be read, so preferences were not saved; changes apply only to this visit.",
 				error,
 			);
-			saved = {};
+			return false;
 		}
-		const prior = currentPreferences(saved);
-		const { familyChoice } = prior;
-		const sides = { ...fieldsOf(familyChoice) };
-		const side = settings.familyChoice?.[recipe.id];
-		if (offersSide(recipe, side)) sides[recipe.id] = side;
-		else delete sides[recipe.id];
+		reportFailure(
+			"recipe-storage-read",
+			"Malformed recipe settings were discarded while saving preferences.",
+			error,
+		);
+		saved = {};
+	}
+	const prior = currentPreferences(saved);
+	const { familyChoice } = prior;
+	const sides = { ...fieldsOf(familyChoice) };
+	const side = settings.familyChoice?.[recipe.id];
+	if (offersSide(recipe, side)) sides[recipe.id] = side;
+	else delete sides[recipe.id];
+	try {
 		storage.setItem(
 			STORAGE_KEY,
 			JSON.stringify({

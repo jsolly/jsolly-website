@@ -31,6 +31,8 @@ function calendarDate(value: string): Date | null {
 	const { year, month, day } = groups;
 	const date = new Date(Number(year), Number(month) - 1, Number(day));
 	// A date that does not exist, such as February 30, rolls over into another.
+	// Years before 1000 never round-trip either: Date reads years 0-99 as
+	// 1900-1999, and madeDate writes the year without leading zeros.
 	return madeDate(date) === value ? date : null;
 }
 
@@ -91,9 +93,9 @@ export function readMadeRecipes(ports: StoragePorts): MadeRecipes {
 /**
  * Marks one recipe made on `date`, or clears it when `date` is "", keeping
  * every other recipe's entry. Returns false, leaving storage untouched, for a
- * date that is not a real YYYY-MM-DD date; returns false and reports the
- * failure when the browser refuses to read or save the record. A malformed
- * record is reported and replaced.
+ * date that is not a real YYYY-MM-DD date. Returns false and reports a failed
+ * save when the browser refuses to read the record (so other marks are never
+ * overwritten) or to save it. A malformed record is reported and replaced.
  */
 export function writeMadeRecipe(
 	id: string,
@@ -102,21 +104,28 @@ export function writeMadeRecipe(
 ): boolean {
 	if (date !== "" && !isMadeDate(date)) return false;
 	const { storage, reportFailure } = ports;
+	let made: Record<string, string>;
 	try {
-		let made: Record<string, string>;
-		try {
-			made = madeEntries(readStoredRecord(storage, MADE_STORAGE_KEY), ports);
-		} catch (error) {
-			if (!(error instanceof StoredRecordError)) throw error;
+		made = madeEntries(readStoredRecord(storage, MADE_STORAGE_KEY), ports);
+	} catch (error) {
+		if (!(error instanceof StoredRecordError)) {
 			reportFailure(
-				"recipe-storage-read",
-				"Malformed made recipes were discarded while saving.",
+				"recipe-storage-write",
+				"Made recipes could not be read, so the mark was not saved; it applies only to this visit.",
 				error,
 			);
-			made = {};
+			return false;
 		}
-		if (date) made[id] = date;
-		else delete made[id];
+		reportFailure(
+			"recipe-storage-read",
+			"Malformed made recipes were discarded while saving.",
+			error,
+		);
+		made = {};
+	}
+	if (date) made[id] = date;
+	else delete made[id];
+	try {
 		storage.setItem(MADE_STORAGE_KEY, JSON.stringify(made));
 		return true;
 	} catch (error) {

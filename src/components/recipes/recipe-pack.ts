@@ -9,7 +9,11 @@ import {
 	isRecord,
 	isString,
 } from "./guards.ts";
-import type { BrowseDownloadPorts } from "./recipe-browse-download.ts";
+import {
+	createJsonDownloader,
+	type DownloadFailures,
+	type DownloadPorts,
+} from "./recipe-download.ts";
 import type { Recipe } from "./types.ts";
 
 /** Why a pack could not be used. */
@@ -41,7 +45,6 @@ export class RecipePackError extends Error {
 }
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-const TIMEOUT_MS = 15_000;
 
 const isIdentified = (value: unknown): value is { readonly id: string } => {
 	const { id } = fieldsOf(value);
@@ -96,6 +99,17 @@ function recipeFromPack(
 /** Loads a recipe of the loader's release; ids that are not recipe ids reject without a request. */
 export type RecipePackLoader = (id: string) => Promise<Recipe>;
 
+const PACK_FAILURES: DownloadFailures = {
+	unreachable: (cause) =>
+		new RecipePackError("RECIPE_PACK_UNAVAILABLE", { cause }),
+	refused: (status) =>
+		new RecipePackError(
+			status === 409 ? "RECIPE_RELEASE_MISMATCH" : "RECIPE_PACK_UNAVAILABLE",
+		),
+	malformed: (cause) =>
+		new RecipePackError("RECIPE_PACK_INCOMPLETE", { cause }),
+};
+
 /**
  * A loader for `release`'s packs that shares one request among concurrent and
  * later loads of a recipe, so repeated prints download it once. A failed
@@ -103,59 +117,16 @@ export type RecipePackLoader = (id: string) => Promise<Recipe>;
  * after fifteen seconds is aborted and fails as RECIPE_PACK_UNAVAILABLE.
  */
 export function createRecipePackLoader(
-	ports: BrowseDownloadPorts,
+	ports: DownloadPorts,
 	release: ReleaseId,
 ): RecipePackLoader {
-	const requests = new Map<string, Promise<Recipe>>();
-
-	async function request(id: string): Promise<Recipe> {
-		const controller = new AbortController();
-		const cancelTimeout = ports.timers.after(TIMEOUT_MS, () =>
-			controller.abort(
-				new DOMException("Recipe download timed out", "TimeoutError"),
-			),
-		);
-		try {
-			return recipeFromPack(await receive(id, controller.signal), id, release);
-		} finally {
-			cancelTimeout();
-		}
-	}
-
-	async function receive(id: string, signal: AbortSignal): Promise<unknown> {
-		const response = await ports
-			.fetch(`/recipes/data/packs/${id}.json`, {
-				headers: { Accept: "application/json", "X-Recipe-Release": release },
-				signal,
-			})
-			.catch((cause: unknown) => {
-				throw new RecipePackError("RECIPE_PACK_UNAVAILABLE", { cause });
-			});
-		if (response.status === 409)
-			throw new RecipePackError("RECIPE_RELEASE_MISMATCH");
-		if (!response.ok) throw new RecipePackError("RECIPE_PACK_UNAVAILABLE");
-		try {
-			return await response.json();
-		} catch (cause) {
-			throw new RecipePackError(
-				signal.aborted ? "RECIPE_PACK_UNAVAILABLE" : "RECIPE_PACK_INCOMPLETE",
-				{ cause },
-			);
-		}
-	}
-
-	return (id) => {
-		if (!ID.test(id))
-			return Promise.reject(
-				new Error(`Not a recipe id: ${JSON.stringify(id)}`),
-			);
-		const shared = requests.get(id);
-		if (shared !== undefined) return shared;
-		const pending = request(id);
-		requests.set(id, pending);
-		pending.catch(() => {
-			if (requests.get(id) === pending) requests.delete(id);
-		});
-		return pending;
-	};
+	const fetchJson = createJsonDownloader<Recipe>(ports, PACK_FAILURES);
+	return (id) =>
+		ID.test(id)
+			? fetchJson({
+					url: `/recipes/data/packs/${id}.json`,
+					headers: { "X-Recipe-Release": release },
+					admit: (body) => recipeFromPack(body, id, release),
+				})
+			: Promise.reject(new Error(`Not a recipe id: ${JSON.stringify(id)}`));
 }

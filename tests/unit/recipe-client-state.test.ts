@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { describe, it, onTestFinished } from "vitest";
-import type { BrowseDownloadPorts } from "../../src/components/recipes/recipe-browse-download.ts";
 import {
 	loadCollection,
 	loadRecipePacks,
 } from "../../src/components/recipes/recipe-collection-print.ts";
 import { loadRecipeLibrary } from "../../src/components/recipes/recipe-data.server.ts";
+import type { DownloadPorts } from "../../src/components/recipes/recipe-download.ts";
 import { recipeDocument } from "../../src/components/recipes/recipe-export.ts";
 import type { RecipeFailureCategory } from "../../src/components/recipes/recipe-failures.ts";
 import {
@@ -155,7 +155,7 @@ function packOf(recipe: unknown, release: ReleaseId = RELEASE) {
 /** Pack downloads answered by `respond`, with timers that never fire unless a test moves them. */
 function packPorts(
 	respond: (url: string, init: RequestInit) => Promise<Response>,
-): BrowseDownloadPorts {
+): DownloadPorts {
 	return { fetch: respond, timers: createFakeTime() };
 }
 
@@ -177,323 +177,317 @@ const failsWith =
 	(error: unknown): boolean =>
 		error instanceof RecipePackError && error.code === code;
 
-describe("recipe URLs, Safari print handoff, and stored preferences", () => {
-	describe("recipe links", () => {
-		const read = (pathname: string) =>
-			readRecipeURL(new URL(pathname, SITE), SAMPLE_RECIPES);
-		const other = { ...PATTIES, id: "other-meal" };
-		const context = [...SAMPLE_RECIPES, other];
-		/** A reader's saved preferences, with sides for two recipes and two that are gone. */
-		const savedPreferences = () => ({
+describe("recipe links", () => {
+	const read = (pathname: string) =>
+		readRecipeURL(new URL(pathname, SITE), SAMPLE_RECIPES);
+	const other = { ...PATTIES, id: "other-meal" };
+	const context = [...SAMPLE_RECIPES, other];
+	/** A reader's saved preferences, with sides for two recipes and two that are gone. */
+	const savedPreferences = () => ({
+		servings: 4,
+		units: "us",
+		familyDiners: 2,
+		familyChoice: {
+			[PATTIES.id]: "pita_one",
+			[other.id]: "bun_one",
+			[FRITTATA.id]: "stale",
+			removed: "pita_one",
+		},
+	});
+
+	it("reads a shared recipe link's servings and side, serving the side to every diner", () => {
+		const shareQuery = new URLSearchParams({
+			servings: "6",
+			starch: "greek-turkey-patties:bun_one",
+		});
+		assert.deepEqual(
+			read(`/recipes/greek-turkey-patties/?${shareQuery.toString()}`),
+			{
+				servings: 6,
+				units: "us",
+				familyDiners: 6,
+				familyChoice: { "greek-turkey-patties": "bun_one" },
+				recipeId: "greek-turkey-patties",
+			},
+		);
+	});
+
+	it("reads a #<id> hash as the addressed recipe with the default settings", () => {
+		assert.deepEqual(read("/recipes/#spinach-feta-and-hemp-frittata"), {
 			servings: 4,
 			units: "us",
-			familyDiners: 2,
-			familyChoice: {
-				[PATTIES.id]: "pita_one",
-				[other.id]: "bun_one",
-				[FRITTATA.id]: "stale",
-				removed: "pita_one",
+			familyDiners: 0,
+			familyChoice: {},
+			recipeId: "spinach-feta-and-hemp-frittata",
+		});
+	});
+
+	it("drops an unoffered servings choice and every side its recipe does not offer", () => {
+		const invalidQuery = new URLSearchParams({
+			servings: "5",
+			starch:
+				"greek-turkey-patties:rice_half_cup,nope:bun_one,spinach-feta-and-hemp-frittata:pita_one,broken",
+		});
+		assert.deepEqual(read(`/recipes/?${invalidQuery.toString()}`), {
+			servings: 4,
+			units: "us",
+			familyDiners: 0,
+			familyChoice: {},
+			recipeId: "",
+		});
+	});
+
+	it("reads unreadable servings as four servings, even over the reader's saved choice", () => {
+		assert.deepEqual(read("/recipes/?servings=lots"), {
+			servings: 4,
+			units: "us",
+			familyDiners: 0,
+			familyChoice: {},
+			recipeId: "",
+		});
+		assert.equal(
+			readRecipeURL(new URL("/recipes/?servings=lots", SITE), SAMPLE_RECIPES, {
+				servings: 8,
+			}).servings,
+			4,
+		);
+	});
+
+	it("keeps the reader's saved servings when the link names none", () => {
+		assert.equal(
+			readRecipeURL(new URL("/recipes/", SITE), SAMPLE_RECIPES, {
+				servings: 8,
+			}).servings,
+			8,
+		);
+	});
+
+	it("writes a recipe link's servings, units, side and side diners", () => {
+		const withSideUrl = new URL(
+			recipeHref(PATTIES, {
+				servings: 6,
+				units: "us",
+				familyChoice: { "greek-turkey-patties": "pita_one" },
+			}),
+			SITE,
+		);
+		assert.equal(withSideUrl.pathname, "/recipes/greek-turkey-patties/");
+		assert.deepEqual(Object.fromEntries(withSideUrl.searchParams), {
+			servings: "6",
+			units: "us",
+			starch: "greek-turkey-patties:pita_one",
+			sideDiners: "6",
+		});
+	});
+
+	it("writes four servings and no side for an unoffered servings choice and side", () => {
+		const staleSideUrl = new URL(
+			recipeHref(PATTIES, {
+				servings: 3,
+				units: "us",
+				familyChoice: { "greek-turkey-patties": "rice_half_cup" },
+			}),
+			SITE,
+		);
+		assert.deepEqual(Object.fromEntries(staleSideUrl.searchParams), {
+			servings: "4",
+			units: "us",
+			starch: "",
+		});
+	});
+
+	it("writes an empty side and no diner count for a link without a side", () => {
+		const frittataUrl = new URL(recipeHref(FRITTATA, { servings: 2 }), SITE);
+		assert.equal(
+			frittataUrl.pathname,
+			"/recipes/spinach-feta-and-hemp-frittata/",
+		);
+		assert.deepEqual(Object.fromEntries(frittataUrl.searchParams), {
+			servings: "2",
+			units: "us",
+			starch: "",
+		});
+	});
+
+	it("reads back the settings a recipe link writes", () => {
+		assert.deepEqual(
+			read(
+				recipeHref(PATTIES, {
+					servings: 8,
+					units: "us",
+					familyChoice: { "greek-turkey-patties": "bun_one" },
+				}),
+			),
+			{
+				servings: 8,
+				units: "us",
+				familyDiners: 8,
+				familyChoice: { "greek-turkey-patties": "bun_one" },
+				recipeId: "greek-turkey-patties",
 			},
-		});
-
-		it("reads a shared recipe link's servings and side, serving the side to every diner", () => {
-			const shareQuery = new URLSearchParams({
-				servings: "6",
-				starch: "greek-turkey-patties:bun_one",
-			});
-			assert.deepEqual(
-				read(`/recipes/greek-turkey-patties/?${shareQuery.toString()}`),
-				{
-					servings: 6,
-					units: "us",
-					familyDiners: 6,
-					familyChoice: { "greek-turkey-patties": "bun_one" },
-					recipeId: "greek-turkey-patties",
-				},
-			);
-		});
-
-		it("reads a #<id> hash as the addressed recipe with the default settings", () => {
-			assert.deepEqual(read("/recipes/#spinach-feta-and-hemp-frittata"), {
+		);
+		const sharedDiners = read(
+			recipeHref(PATTIES, {
 				servings: 4,
 				units: "us",
-				familyDiners: 0,
-				familyChoice: {},
-				recipeId: "spinach-feta-and-hemp-frittata",
-			});
+				familyDiners: 2,
+				familyChoice: { [PATTIES.id]: "pita_one" },
+			}),
+		);
+		assert.equal(sharedDiners.servings, 4);
+		assert.equal(sharedDiners.familyDiners, 2);
+		assert.deepEqual(sharedDiners.familyChoice, {
+			[PATTIES.id]: "pita_one",
 		});
+	});
 
-		it("drops an unoffered servings choice and every side its recipe does not offer", () => {
-			const invalidQuery = new URLSearchParams({
-				servings: "5",
-				starch:
-					"greek-turkey-patties:rice_half_cup,nope:bun_one,spinach-feta-and-hemp-frittata:pita_one,broken",
-			});
-			assert.deepEqual(read(`/recipes/?${invalidQuery.toString()}`), {
+	it("caps a link's side diners at its servings and reads an unreadable count as none", () => {
+		assert.equal(
+			read("/recipes/greek-turkey-patties/?servings=4&sideDiners=8")
+				.familyDiners,
+			4,
+		);
+		assert.equal(
+			read("/recipes/greek-turkey-patties/?sideDiners=invalid").familyDiners,
+			0,
+		);
+		assert.equal(
+			read("/recipes/greek-turkey-patties/?sideDiners=0").familyDiners,
+			0,
+		);
+	});
+
+	it("links a browse card to the bare recipe page for the default settings", () => {
+		assert.equal(
+			recipeBrowseHref(PATTIES, {}),
+			"/recipes/greek-turkey-patties/",
+		);
+		assert.equal(
+			recipeBrowseHref(PATTIES, {
 				servings: 4,
 				units: "us",
-				familyDiners: 0,
-				familyChoice: {},
-				recipeId: "",
-			});
-		});
+				familyChoice: { [PATTIES.id]: "stale" },
+			}),
+			"/recipes/greek-turkey-patties/",
+		);
+	});
 
-		it("reads unreadable servings as four servings, even over the reader's saved choice", () => {
-			assert.deepEqual(read("/recipes/?servings=lots"), {
+	it("links a browse card with every setting once any setting differs from the default", () => {
+		for (const settings of [
+			{ servings: 6, units: "us" },
+			{ servings: 4, units: "grams" },
+			{
 				servings: 4,
 				units: "us",
-				familyDiners: 0,
-				familyChoice: {},
-				recipeId: "",
-			});
+				familyChoice: { [PATTIES.id]: "pita_one" },
+			},
+		]) {
 			assert.equal(
-				readRecipeURL(
-					new URL("/recipes/?servings=lots", SITE),
-					SAMPLE_RECIPES,
-					{
-						servings: 8,
-					},
-				).servings,
-				4,
+				recipeBrowseHref(PATTIES, settings),
+				recipeHref(PATTIES, settings),
+				JSON.stringify(settings),
 			);
-		});
+		}
+	});
 
-		it("keeps the reader's saved servings when the link names none", () => {
-			assert.equal(
-				readRecipeURL(new URL("/recipes/", SITE), SAMPLE_RECIPES, {
-					servings: 8,
-				}).servings,
-				8,
+	it("rewrites only the settings params of the current page URL", () => {
+		const path = `/recipes/${PATTIES.id}/`;
+		const pageParams = (search: string, settings: SettingsInput) =>
+			Object.fromEntries(
+				recipePageURL(new URL(`${path}${search}`, SITE), PATTIES, settings)
+					.searchParams,
 			);
-		});
-
-		it("writes a recipe link's servings, units, side and side diners", () => {
-			const withSideUrl = new URL(
-				recipeHref(PATTIES, {
-					servings: 6,
-					units: "us",
-					familyChoice: { "greek-turkey-patties": "pita_one" },
-				}),
-				SITE,
-			);
-			assert.equal(withSideUrl.pathname, "/recipes/greek-turkey-patties/");
-			assert.deepEqual(Object.fromEntries(withSideUrl.searchParams), {
-				servings: "6",
-				units: "us",
-				starch: "greek-turkey-patties:pita_one",
-				sideDiners: "6",
-			});
-		});
-
-		it("writes four servings and no side for an unoffered servings choice and side", () => {
-			const staleSideUrl = new URL(
-				recipeHref(PATTIES, {
-					servings: 3,
-					units: "us",
-					familyChoice: { "greek-turkey-patties": "rice_half_cup" },
-				}),
-				SITE,
-			);
-			assert.deepEqual(Object.fromEntries(staleSideUrl.searchParams), {
+		assert.deepEqual(
+			pageParams("", {
+				servings: 4,
+				units: "grams",
+				familyChoice: { [PATTIES.id]: "pita_one" },
+			}),
+			{
 				servings: "4",
+				units: "grams",
+				starch: `${PATTIES.id}:pita_one`,
+				sideDiners: "4",
+			},
+		);
+		assert.deepEqual(
+			pageParams(`?servings=4&units=us&starch=${PATTIES.id}:bun_one`, {
+				servings: 6,
+				units: "metric",
+				familyChoice: {},
+			}),
+			{ servings: "6", units: "metric", starch: "" },
+		);
+		assert.deepEqual(
+			pageParams("?servings=8", {
+				servings: 4,
 				units: "us",
-				starch: "",
-			});
-		});
+				familyChoice: { [PATTIES.id]: "naan" },
+			}),
+			{ servings: "4", units: "us", starch: "" },
+		);
+	});
 
-		it("writes an empty side and no diner count for a link without a side", () => {
-			const frittataUrl = new URL(recipeHref(FRITTATA, { servings: 2 }), SITE);
-			assert.equal(
-				frittataUrl.pathname,
-				"/recipes/spinach-feta-and-hemp-frittata/",
-			);
-			assert.deepEqual(Object.fromEntries(frittataUrl.searchParams), {
-				servings: "2",
-				units: "us",
-				starch: "",
-			});
-		});
+	it("a page URL's servings override the reader's saved choice on reload", () => {
+		const path = `/recipes/${PATTIES.id}/`;
+		assert.equal(
+			readRecipeURL(
+				recipePageURL(new URL(path, SITE), PATTIES, { servings: 4 }),
+				SAMPLE_RECIPES,
+				{ servings: 8 },
+			).servings,
+			4,
+		);
+	});
 
-		it("reads back the settings a recipe link writes", () => {
+	it("keeps the reader's saved sides on an ordinary visit, except sides no recipe offers", () => {
+		const ordinary = readRecipeURL(
+			new URL(recipeBrowseHref(PATTIES, {}), SITE),
+			context,
+			savedPreferences(),
+		);
+		assert.equal(ordinary.familyDiners, 2);
+		assert.deepEqual(ordinary.familyChoice, {
+			[PATTIES.id]: "pita_one",
+			[other.id]: "bun_one",
+		});
+	});
+
+	it("a shared link without a side clears the addressed recipe's saved side only", () => {
+		const sharedNone = recipeHref(PATTIES, { servings: 4, units: "us" });
+		assert.equal(new URL(sharedNone, SITE).searchParams.has("starch"), true);
+		for (const link of [
+			sharedNone,
+			`/recipes/${PATTIES.id}/?servings=4&units=us`,
+			`/recipes/${PATTIES.id}/?starch=${PATTIES.id}:stale`,
+		]) {
 			assert.deepEqual(
-				read(
-					recipeHref(PATTIES, {
-						servings: 8,
-						units: "us",
-						familyChoice: { "greek-turkey-patties": "bun_one" },
-					}),
-				),
-				{
-					servings: 8,
-					units: "us",
-					familyDiners: 8,
-					familyChoice: { "greek-turkey-patties": "bun_one" },
-					recipeId: "greek-turkey-patties",
-				},
+				readRecipeURL(new URL(link, SITE), context, savedPreferences())
+					.familyChoice,
+				{ [other.id]: "bun_one" },
+				link,
 			);
-			const sharedDiners = read(
+		}
+	});
+
+	it("a shared link's side and diner count replace the saved ones, leaving the saved record unchanged", () => {
+		const saved = savedPreferences();
+		const selected = readRecipeURL(
+			new URL(
 				recipeHref(PATTIES, {
 					servings: 4,
 					units: "us",
-					familyDiners: 2,
-					familyChoice: { [PATTIES.id]: "pita_one" },
+					familyDiners: 1,
+					familyChoice: { [PATTIES.id]: "bun_one" },
 				}),
-			);
-			assert.equal(sharedDiners.servings, 4);
-			assert.equal(sharedDiners.familyDiners, 2);
-			assert.deepEqual(sharedDiners.familyChoice, {
-				[PATTIES.id]: "pita_one",
-			});
-		});
-
-		it("caps a link's side diners at its servings and reads an unreadable count as none", () => {
-			assert.equal(
-				read("/recipes/greek-turkey-patties/?servings=4&sideDiners=8")
-					.familyDiners,
-				4,
-			);
-			assert.equal(
-				read("/recipes/greek-turkey-patties/?sideDiners=invalid").familyDiners,
-				0,
-			);
-			assert.equal(
-				read("/recipes/greek-turkey-patties/?sideDiners=0").familyDiners,
-				0,
-			);
-		});
-
-		it("links a browse card to the bare recipe page for the default settings", () => {
-			assert.equal(
-				recipeBrowseHref(PATTIES, {}),
-				"/recipes/greek-turkey-patties/",
-			);
-			assert.equal(
-				recipeBrowseHref(PATTIES, {
-					servings: 4,
-					units: "us",
-					familyChoice: { [PATTIES.id]: "stale" },
-				}),
-				"/recipes/greek-turkey-patties/",
-			);
-		});
-
-		it("links a browse card with every setting once any setting differs from the default", () => {
-			for (const settings of [
-				{ servings: 6, units: "us" },
-				{ servings: 4, units: "grams" },
-				{
-					servings: 4,
-					units: "us",
-					familyChoice: { [PATTIES.id]: "pita_one" },
-				},
-			]) {
-				assert.equal(
-					recipeBrowseHref(PATTIES, settings),
-					recipeHref(PATTIES, settings),
-					JSON.stringify(settings),
-				);
-			}
-		});
-
-		it("rewrites only the settings params of the current page URL", () => {
-			const path = `/recipes/${PATTIES.id}/`;
-			const pageParams = (search: string, settings: SettingsInput) =>
-				Object.fromEntries(
-					recipePageURL(new URL(`${path}${search}`, SITE), PATTIES, settings)
-						.searchParams,
-				);
-			assert.deepEqual(
-				pageParams("", {
-					servings: 4,
-					units: "grams",
-					familyChoice: { [PATTIES.id]: "pita_one" },
-				}),
-				{
-					servings: "4",
-					units: "grams",
-					starch: `${PATTIES.id}:pita_one`,
-					sideDiners: "4",
-				},
-			);
-			assert.deepEqual(
-				pageParams(`?servings=4&units=us&starch=${PATTIES.id}:bun_one`, {
-					servings: 6,
-					units: "metric",
-					familyChoice: {},
-				}),
-				{ servings: "6", units: "metric", starch: "" },
-			);
-			assert.deepEqual(
-				pageParams("?servings=8", {
-					servings: 4,
-					units: "us",
-					familyChoice: { [PATTIES.id]: "naan" },
-				}),
-				{ servings: "4", units: "us", starch: "" },
-			);
-		});
-
-		it("a page URL's servings override the reader's saved choice on reload", () => {
-			const path = `/recipes/${PATTIES.id}/`;
-			assert.equal(
-				readRecipeURL(
-					recipePageURL(new URL(path, SITE), PATTIES, { servings: 4 }),
-					SAMPLE_RECIPES,
-					{ servings: 8 },
-				).servings,
-				4,
-			);
-		});
-
-		it("keeps the reader's saved sides on an ordinary visit, except sides no recipe offers", () => {
-			const ordinary = readRecipeURL(
-				new URL(recipeBrowseHref(PATTIES, {}), SITE),
-				context,
-				savedPreferences(),
-			);
-			assert.equal(ordinary.familyDiners, 2);
-			assert.deepEqual(ordinary.familyChoice, {
-				[PATTIES.id]: "pita_one",
-				[other.id]: "bun_one",
-			});
-		});
-
-		it("a shared link without a side clears the addressed recipe's saved side only", () => {
-			const sharedNone = recipeHref(PATTIES, { servings: 4, units: "us" });
-			assert.equal(new URL(sharedNone, SITE).searchParams.has("starch"), true);
-			for (const link of [
-				sharedNone,
-				`/recipes/${PATTIES.id}/?servings=4&units=us`,
-				`/recipes/${PATTIES.id}/?starch=${PATTIES.id}:stale`,
-			]) {
-				assert.deepEqual(
-					readRecipeURL(new URL(link, SITE), context, savedPreferences())
-						.familyChoice,
-					{ [other.id]: "bun_one" },
-					link,
-				);
-			}
-		});
-
-		it("a shared link's side and diner count replace the saved ones, leaving the saved record unchanged", () => {
-			const saved = savedPreferences();
-			const selected = readRecipeURL(
-				new URL(
-					recipeHref(PATTIES, {
-						servings: 4,
-						units: "us",
-						familyDiners: 1,
-						familyChoice: { [PATTIES.id]: "bun_one" },
-					}),
-					SITE,
-				),
-				context,
-				saved,
-			);
-			assert.equal(selected.familyDiners, 1);
-			assert.equal(selected.familyChoice[PATTIES.id], "bun_one");
-			assert.deepEqual(saved, savedPreferences());
-		});
+				SITE,
+			),
+			context,
+			saved,
+		);
+		assert.equal(selected.familyDiners, 1);
+		assert.equal(selected.familyChoice[PATTIES.id], "bun_one");
+		assert.deepEqual(saved, savedPreferences());
 	});
 
 	it("collectionHref throws on an unknown collection", () => {
@@ -502,7 +496,9 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 			/Unknown recipe collection: unknown/u,
 		);
 	});
+});
 
+describe("Safari print handoff", () => {
 	it("generates Safari print handoff links for installed iOS/iPadOS apps and scopes collection side overrides", () => {
 		const iphone = {
 			userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 27_0_1 like Mac OS X)",
@@ -699,7 +695,9 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 			safariSaved.familyChoice,
 		);
 	});
+});
 
+describe("stored preferences", () => {
 	it("persists unit and side preferences while retiring keto switches and preserving unrelated fields", () => {
 		const sampleRecipe = data.recipes[0];
 		assert.ok(sampleRecipe);
@@ -813,11 +811,24 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 		assert.deepEqual(reported, []);
 	});
 
-	it("reports unreadable or refused preference storage, restores defaults, and replaces only a malformed record", () => {
+	it("restores default preferences from a record that is not a JSON object, reporting it", () => {
 		const defaults = { units: "us", side: "", servings: 4, familyDiners: 0 };
+		for (const shape of ["{broken", "[]", '"metric"', "null"]) {
+			const { ports, reported } = storagePorts(
+				memoryStore({ [SETTINGS_KEY]: shape }),
+			);
+			assert.deepEqual(
+				readRecipePreferences(SIDE_RECIPE, ports),
+				defaults,
+				shape,
+			);
+			assert.deepEqual(reported, ["recipe-storage-read"], shape);
+		}
+	});
+
+	it("replaces a malformed preference record on the next save, reporting the record it discards", () => {
 		const store = memoryStore({ [SETTINGS_KEY]: "{broken" });
 		const { ports, reported } = storagePorts(store);
-		assert.deepEqual(readRecipePreferences(SIDE_RECIPE, ports), defaults);
 		assert.equal(
 			writeRecipePreferences(SIDE_RECIPE, { units: "grams" }, ports),
 			true,
@@ -828,27 +839,17 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 			familyDiners: 0,
 			familyChoice: {},
 		});
-		for (const shape of ["[]", '"metric"', "null"]) {
-			store.setItem(SETTINGS_KEY, shape);
-			assert.deepEqual(
-				readRecipePreferences(SIDE_RECIPE, ports),
-				defaults,
-				shape,
-			);
-		}
-		assert.deepEqual(reported, [
-			"recipe-storage-read",
-			"recipe-storage-read",
-			"recipe-storage-read",
-			"recipe-storage-read",
-			"recipe-storage-read",
-		]);
+		assert.deepEqual(reported, ["recipe-storage-read"]);
+	});
 
-		const blocked = storagePorts(blockedStore);
-		assert.deepEqual(
-			readRecipePreferences(SIDE_RECIPE, blocked.ports),
-			defaults,
-		);
+	it("restores defaults and saves nothing where the browser blocks storage, reporting both", () => {
+		const { ports, reported } = storagePorts(blockedStore);
+		assert.deepEqual(readRecipePreferences(SIDE_RECIPE, ports), {
+			units: "us",
+			side: "",
+			servings: 4,
+			familyDiners: 0,
+		});
 		assert.equal(
 			writeRecipePreferences(
 				SIDE_RECIPE,
@@ -858,18 +859,36 @@ describe("recipe URLs, Safari print handoff, and stored preferences", () => {
 					familyDiners: 2,
 					familyChoice: { bowl: "rice" },
 				},
-				blocked.ports,
+				ports,
 			),
 			false,
 		);
-		assert.deepEqual(blocked.reported, [
-			"recipe-storage-read",
-			"recipe-storage-write",
-		]);
+		assert.deepEqual(reported, ["recipe-storage-read", "recipe-storage-write"]);
+	});
+
+	it("never overwrites a preference record the browser refuses to read", () => {
+		const saved = JSON.stringify({
+			units: "metric",
+			familyChoice: { other: "rice" },
+		});
+		const kept = memoryStore({ [SETTINGS_KEY]: saved });
+		const { ports, reported } = storagePorts({
+			getItem: () => {
+				throw new DOMException("The operation is insecure.", "SecurityError");
+			},
+			setItem: (key, value) => kept.setItem(key, value),
+			removeItem: (key) => kept.removeItem(key),
+		});
+		assert.equal(
+			writeRecipePreferences(SIDE_RECIPE, { units: "grams" }, ports),
+			false,
+		);
+		assert.equal(kept.getItem(SETTINGS_KEY), saved);
+		assert.deepEqual(reported, ["recipe-storage-write"]);
 	});
 });
 
-describe("made-recipe log, navigation return, and browser print session", () => {
+describe("made-recipe log", () => {
 	it("records, labels and clears made dates, keeping every other recipe's mark", () => {
 		const store = memoryStore();
 		const { ports, reported } = storagePorts(store);
@@ -934,7 +953,7 @@ describe("made-recipe log, navigation return, and browser print session", () => 
 		assert.deepEqual(reported, ["recipe-storage-read", "recipe-storage-read"]);
 	});
 
-	it("reports an unreadable or refused made record, replacing only a malformed one", () => {
+	it("reads a made record that is not a JSON object as no marks, reporting it", () => {
 		for (const shape of ["{not json", "[]", '"made"', "null"]) {
 			const { ports, reported } = storagePorts(
 				memoryStore({ [MADE_KEY]: shape }),
@@ -942,40 +961,39 @@ describe("made-recipe log, navigation return, and browser print session", () => 
 			assert.deepEqual(readMadeRecipes(ports), {}, shape);
 			assert.deepEqual(reported, ["recipe-storage-read"], shape);
 		}
+	});
 
+	it("replaces a malformed made record on the next mark, reporting the record it discards", () => {
 		const malformed = memoryStore({ [MADE_KEY]: "{not json" });
-		const replaced = storagePorts(malformed);
-		assert.equal(writeMadeRecipe("salmon", "2026-10-24", replaced.ports), true);
+		const { ports, reported } = storagePorts(malformed);
+		assert.equal(writeMadeRecipe("salmon", "2026-10-24", ports), true);
 		assert.deepEqual(storedJSON(malformed, MADE_KEY), {
 			salmon: "2026-10-24",
 		});
-		assert.deepEqual(replaced.reported, ["recipe-storage-read"]);
+		assert.deepEqual(reported, ["recipe-storage-read"]);
+	});
 
-		const blocked = storagePorts(blockedStore);
-		assert.deepEqual(readMadeRecipes(blocked.ports), {});
-		assert.equal(writeMadeRecipe("salmon", "2026-10-24", blocked.ports), false);
-		assert.deepEqual(blocked.reported, [
-			"recipe-storage-read",
-			"recipe-storage-write",
-		]);
+	it("shows no marks and saves none where the browser blocks storage, reporting both", () => {
+		const { ports, reported } = storagePorts(blockedStore);
+		assert.deepEqual(readMadeRecipes(ports), {});
+		assert.equal(writeMadeRecipe("salmon", "2026-10-24", ports), false);
+		assert.deepEqual(reported, ["recipe-storage-read", "recipe-storage-write"]);
+	});
 
-		// A record the browser refuses to read is never overwritten by a write.
+	it("never overwrites a made record the browser refuses to read", () => {
 		const kept = memoryStore({
 			[MADE_KEY]: JSON.stringify({ patties: "2026-10-20" }),
 		});
-		const unreadable = storagePorts({
+		const { ports, reported } = storagePorts({
 			getItem: () => {
 				throw new DOMException("The operation is insecure.", "SecurityError");
 			},
 			setItem: (key, value) => kept.setItem(key, value),
 			removeItem: (key) => kept.removeItem(key),
 		});
-		assert.equal(
-			writeMadeRecipe("salmon", "2026-10-24", unreadable.ports),
-			false,
-		);
+		assert.equal(writeMadeRecipe("salmon", "2026-10-24", ports), false);
 		assert.deepEqual(storedJSON(kept, MADE_KEY), { patties: "2026-10-20" });
-		assert.deepEqual(unreadable.reported, ["recipe-storage-write"]);
+		assert.deepEqual(reported, ["recipe-storage-write"]);
 	});
 
 	it("writeMadeRecipe rejects invalid calendar dates instead of persisting them", () => {
@@ -1051,7 +1069,9 @@ describe("made-recipe log, navigation return, and browser print session", () => 
 		stop();
 		assert.equal(changes, 0);
 	});
+});
 
+describe("navigation return", () => {
 	it("validates collection return URLs", () => {
 		const current = new URL("/recipes/salmon/", "https://example.test");
 		current.searchParams.set("servings", "6");
@@ -1139,7 +1159,9 @@ describe("made-recipe log, navigation return, and browser print session", () => 
 			"recipe-storage-write",
 		]);
 	});
+});
 
+describe("browser print session", () => {
 	/** A page whose print dialog records the document's mark at the moment it opens. */
 	function printPage(initialMark: string | null = null) {
 		const dom = new JSDOM("<!doctype html><title>Recipes</title>");
