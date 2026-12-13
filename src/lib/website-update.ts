@@ -13,13 +13,12 @@ import type {
 } from "./ports.js";
 import {
 	type CheckOutcome,
-	delayUntilNext,
-	finishAttempt,
-	foreground,
-	STARTUP_SCHEDULE,
-	startAttempt,
-	type UpdateSchedule,
-} from "./update-schedule.js";
+	checkDelay,
+	mayCheck,
+	openWatch,
+	reduceWatch,
+	type WatchEvent,
+} from "./update-watch.js";
 
 declare const releaseIdBrand: unique symbol;
 
@@ -39,8 +38,8 @@ export type PageSignal =
 export interface PageLifecycle {
 	visible(): boolean;
 	online(): boolean;
-	/** Delivers page signals until the returned function is called. */
-	subscribe(listener: (signal: PageSignal) => void): () => void;
+	/** Delivers page signals to `listener` until `signal` aborts. */
+	subscribe(listener: (signal: PageSignal) => void, signal: AbortSignal): void;
 }
 
 /** The slice of a fetch `Response` a release read inspects. */
@@ -74,7 +73,11 @@ export interface UpdatePorts {
 	readonly confirm: (message: string) => boolean;
 }
 
-/** Reports whether a check reached the server; a thrown error counts as a failure. */
+/**
+ * Resolves whether the check reached the server. A check reports its own
+ * failures, with the context only it has, and resolves `false`; it must not
+ * reject.
+ */
 export type UpdateCheck = (signal: AbortSignal) => Promise<boolean>;
 
 const FULL_SHA = /^[a-f0-9]{40}$/u;
@@ -100,9 +103,10 @@ export const errorName = (error: unknown) =>
 	error instanceof Error ? error.name : "Unknown error";
 
 /**
- * Reads the deployed release from same-origin `/release.json`, failing on a
- * redirect, another origin, a non-JSON response or anything but a full SHA,
- * and after eight seconds.
+ * Reads the deployed release from same-origin `/release.json`. Anything but an
+ * unredirected, same-origin JSON response fails as "Release metadata is
+ * unavailable", a body without a full SHA as "Invalid release metadata", and a
+ * read still pending after eight seconds with a `TimeoutError`.
  */
 export async function readRelease(
 	ports: Pick<UpdatePorts, "fetch" | "origin" | "timers">,
@@ -126,11 +130,11 @@ export async function readRelease(
 		if (
 			!response.ok ||
 			response.redirected ||
-			new URL(response.url).origin !== ports.origin ||
+			!fromOrigin(response.url, ports.origin) ||
 			!JSON_TYPE.test(response.headers.get("content-type") ?? "")
 		)
 			throw new Error("Release metadata is unavailable");
-		const release = await response.json();
+		const release: unknown = await response.json();
 		if (
 			typeof release !== "object" ||
 			release === null ||
@@ -145,12 +149,24 @@ export async function readRelease(
 	}
 }
 
+/** A response's URL is absolute, or empty when no network fetch produced it. */
+const fromOrigin = (url: string, origin: string) =>
+	url !== "" && new URL(url).origin === origin;
+
+const idle = (): void => undefined;
+
 /**
  * Runs `check` at startup, after foreground and reconnect events (at most once
  * a minute), and every five minutes with jitter; failures back off to thirty
  * minutes. A hidden or offline tab keeps no timer and aborts its check. The
  * back/forward cache suspends the watch; an actual unload, or the returned
  * function, stops it and removes every listener.
+ *
+ * The schedule lives in `reduceWatch`; this shell feeds it events, keeps one
+ * timer for the next due check, and aborts a check the watch no longer
+ * allows. It logs nothing when a check resolves `false`, because the check
+ * reported that failure itself. A check that rejects breaks the `UpdateCheck`
+ * contract: the watch reports the rejection and backs off as for a failure.
  */
 export function watchConnectedUpdates(
 	check: UpdateCheck,
@@ -160,87 +176,62 @@ export function watchConnectedUpdates(
 	>,
 ): () => void {
 	const { clock, timers, random, diagnostics, page } = ports;
-	let schedule: UpdateSchedule = STARTUP_SCHEDULE;
-	let cancelTimer: () => void = () => undefined;
+	const connected = () => page.visible() && page.online();
+	const lifetime = new AbortController();
+	let watch = openWatch(connected());
+	let cancelTimer = idle;
 	let request: AbortController | null = null;
-	let suspended = false;
-	let stopped = false;
 
-	const available = () =>
-		!stopped && !suspended && page.visible() && page.online();
-	const cancel = () => {
+	// Each event re-plans, so a timer always fires into the watch it was planned
+	// for; it fires early only if the clock moved back, and then re-plans.
+	function plan() {
 		cancelTimer();
-		request?.abort();
-	};
-	const arm = () => {
-		cancelTimer();
-		if (available())
-			cancelTimer = timers.after(delayUntilNext(schedule, clock.now()), () => {
-				void run();
-			});
-	};
+		const delay = checkDelay(watch, clock.now());
+		cancelTimer =
+			delay === null
+				? idle
+				: timers.after(delay, () => {
+						if (checkDelay(watch, clock.now()) === 0) void run();
+						else plan();
+					});
+	}
+	function dispatch(event: WatchEvent) {
+		watch = reduceWatch(watch, event);
+		if (!mayCheck(watch)) request?.abort();
+		if (watch.phase === "stopped") lifetime.abort();
+		plan();
+	}
 	async function run() {
-		if (!available() || request) return;
-		const now = clock.now();
-		if (now < schedule.nextAttempt) {
-			arm();
-			return;
-		}
 		const current = new AbortController();
 		request = current;
-		schedule = startAttempt(schedule, now);
-		let outcome: CheckOutcome;
+		dispatch({ type: "check-started", now: clock.now() });
+		let outcome: CheckOutcome = "failure";
 		try {
-			outcome = (await check(current.signal)) ? "success" : "failure";
+			if (await check(current.signal)) outcome = "success";
 		} catch (error) {
-			outcome = "failure";
-			if (!current.signal.aborted)
-				diagnostics.error("Scheduled update check failed.", errorName(error));
+			diagnostics.error(
+				"Update check rejected instead of resolving false.",
+				errorName(error),
+			);
 		}
 		request = null;
-		schedule = finishAttempt(
-			schedule,
-			current.signal.aborted ? "aborted" : outcome,
-			clock.now(),
-			random(),
+		dispatch({
+			type: "check-finished",
+			outcome: current.signal.aborted ? "aborted" : outcome,
+			now: clock.now(),
+			jitter: random(),
+		});
+	}
+
+	page.subscribe((signal) => {
+		dispatch(
+			signal.type === "hide"
+				? signal
+				: { type: signal.type, connected: connected() },
 		);
-		arm();
-	}
-	const resume = () => {
-		if (!available()) {
-			cancel();
-			return;
-		}
-		schedule = foreground(schedule);
-		arm();
-	};
-	const unsubscribe = page.subscribe((signal) => {
-		switch (signal.type) {
-			case "resume":
-				resume();
-				return;
-			case "hide":
-				suspended = true;
-				cancel();
-				if (!signal.persisted) stop();
-				return;
-			case "show":
-				suspended = false;
-				resume();
-				return;
-			default:
-				throw new TypeError(
-					`Unknown page signal: ${JSON.stringify(signal satisfies never)}`,
-				);
-		}
-	});
-	function stop() {
-		stopped = true;
-		cancel();
-		unsubscribe();
-	}
-	arm();
-	return stop;
+	}, lifetime.signal);
+	plan();
+	return () => dispatch({ type: "stop" });
 }
 
 /**
@@ -349,7 +340,8 @@ export function browserPageLifecycle(
 	return {
 		visible: () => !document.hidden,
 		online: () => navigator.onLine,
-		subscribe(listener) {
+		subscribe(listener, signal) {
+			if (signal.aborted) return;
 			const resume = () => listener({ type: "resume" });
 			const hide = (event: PageTransitionEvent) =>
 				listener({ type: "hide", persisted: event.persisted });
@@ -360,14 +352,20 @@ export function browserPageLifecycle(
 			document.addEventListener("visibilitychange", resume);
 			window.addEventListener("pagehide", hide);
 			window.addEventListener("pageshow", show);
-			return () => {
-				window.removeEventListener("focus", resume);
-				window.removeEventListener("online", resume);
-				window.removeEventListener("offline", resume);
-				document.removeEventListener("visibilitychange", resume);
-				window.removeEventListener("pagehide", hide);
-				window.removeEventListener("pageshow", show);
-			};
+			// Removed on abort rather than through the `signal` listener option,
+			// which rejects an AbortSignal created in another realm.
+			signal.addEventListener(
+				"abort",
+				() => {
+					window.removeEventListener("focus", resume);
+					window.removeEventListener("online", resume);
+					window.removeEventListener("offline", resume);
+					document.removeEventListener("visibilitychange", resume);
+					window.removeEventListener("pagehide", hide);
+					window.removeEventListener("pageshow", show);
+				},
+				{ once: true },
+			);
 		},
 	};
 }

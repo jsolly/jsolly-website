@@ -143,7 +143,7 @@ function mountNotice({
 		page: {
 			visible: () => true,
 			online: () => network.online,
-			subscribe: () => () => undefined,
+			subscribe: () => undefined,
 		},
 		fetch,
 		origin: ORIGIN,

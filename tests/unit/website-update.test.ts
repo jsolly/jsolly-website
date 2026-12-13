@@ -3,10 +3,13 @@ import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import type { KeyValueStore } from "../../src/lib/ports.ts";
 import {
-	finishAttempt,
-	foreground,
-	STARTUP_SCHEDULE,
-} from "../../src/lib/update-schedule.ts";
+	checkDelay,
+	mayCheck,
+	openWatch,
+	reduceWatch,
+	type UpdateWatch,
+	type WatchEvent,
+} from "../../src/lib/update-watch.ts";
 import {
 	browserPageLifecycle,
 	confirmUpdateReload,
@@ -33,6 +36,10 @@ import {
 // reconnect events coalesced to one minute, and every five minutes with
 // jitter; failures back off up to thirty minutes; eight-second release reads.
 const MINUTE = 60_000;
+// Jitter spreads each delay over ±10%: 0 is the earliest (-10%), MID_JITTER
+// lands exactly on the documented delay.
+const EARLIEST_JITTER = 0;
+const MID_JITTER = 0.5;
 const ORIGIN = "https://www.jsolly.com";
 const RELEASE_URL = `${ORIGIN}/release.json`;
 
@@ -55,11 +62,11 @@ function fakePage() {
 	const port: PageLifecycle = {
 		visible: () => visible,
 		online: () => online,
-		subscribe(listener) {
+		subscribe(listener, signal) {
 			listeners.add(listener);
-			return () => {
-				listeners.delete(listener);
-			};
+			signal.addEventListener("abort", () => listeners.delete(listener), {
+				once: true,
+			});
 		},
 	};
 	return {
@@ -84,7 +91,7 @@ function fakePage() {
 /** Starts a watch whose check records when it ran and answers with `respond`. */
 function startWatch(
 	respond: UpdateCheck,
-	{ random = () => 0.5 }: { random?: () => number } = {},
+	{ jitter = MID_JITTER }: { jitter?: number } = {},
 ) {
 	const time = createFakeTime();
 	const page = fakePage();
@@ -98,7 +105,7 @@ function startWatch(
 		{
 			clock: time,
 			timers: time,
-			random,
+			random: () => jitter,
 			diagnostics: diagnostics.port,
 			page: page.port,
 		},
@@ -125,11 +132,11 @@ describe("connected update checks", () => {
 	});
 
 	it("spreads the interval by up to ten percent either way", async () => {
-		const early = startWatch(succeed, { random: () => 0 });
+		const early = startWatch(succeed, { jitter: EARLIEST_JITTER });
 		await early.time.advance(10 * MINUTE);
 		assert.deepEqual(early.checks, [0, 4.5 * MINUTE, 9 * MINUTE]);
 
-		const late = startWatch(succeed, { random: () => 0.75 });
+		const late = startWatch(succeed, { jitter: 0.75 });
 		await late.time.advance(11 * MINUTE);
 		assert.deepEqual(late.checks, [0, 5.25 * MINUTE, 10.5 * MINUTE]);
 	});
@@ -150,16 +157,35 @@ describe("connected update checks", () => {
 		);
 	});
 
-	it("reports a check that throws and backs it off like a failure", async () => {
+	it("leaves reporting a failed check to the check itself", async () => {
+		const { time, checks, diagnostics } = startWatch(fail);
+		await time.advance(3 * MINUTE);
+		assert.deepEqual(checks, [0, 2 * MINUTE]);
+		assert.deepEqual(diagnostics.errors, []);
+	});
+
+	it("reports a check that rejects, against its contract, and backs it off like a failure", async () => {
 		const { time, checks, diagnostics } = startWatch(() =>
 			Promise.reject(new TypeError("Failed to fetch")),
 		);
 		await time.advance(3 * MINUTE);
 		assert.deepEqual(checks, [0, 2 * MINUTE]);
 		assert.deepEqual(diagnostics.errors, [
-			["Scheduled update check failed.", "TypeError"],
-			["Scheduled update check failed.", "TypeError"],
+			["Update check rejected instead of resolving false.", "TypeError"],
+			["Update check rejected instead of resolving false.", "TypeError"],
 		]);
+	});
+
+	it("never overlaps checks: a check still in flight defers the next until it ends", async () => {
+		const first = Promise.withResolvers<boolean>();
+		const { time, page, checks } = startWatch(() => first.promise);
+		await time.advance(0);
+		page.focus();
+		await time.advance(10 * MINUTE);
+		assert.deepEqual(checks, [0]);
+		first.resolve(true);
+		await time.advance(5 * MINUTE);
+		assert.deepEqual(checks, [0, 15 * MINUTE]);
 	});
 
 	it("coalesces foreground events to one check a minute after the last", async () => {
@@ -247,7 +273,10 @@ describe("connected update checks", () => {
 		assert.equal(signals[0]?.aborted, true);
 		assert.equal(page.listeners, 0);
 		assert.equal(time.pending, 0);
+		// No page event can revive it.
 		page.show();
+		page.focus();
+		page.setOnline(true);
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
 	});
@@ -258,23 +287,136 @@ describe("connected update checks", () => {
 		stop();
 		assert.equal(page.listeners, 0);
 		assert.equal(time.pending, 0);
+		page.show();
+		page.focus();
 		await time.advance(60 * MINUTE);
 		assert.deepEqual(checks, [0]);
 	});
 });
 
-describe("update schedule", () => {
+describe("update watch state", () => {
+	const at = (watch: UpdateWatch, ...events: WatchEvent[]) =>
+		events.reduce(reduceWatch, watch);
+	const started = (now: number): WatchEvent => ({ type: "check-started", now });
+	const finished = (
+		now: number,
+		outcome: "success" | "failure" | "aborted",
+	): WatchEvent => ({
+		type: "check-finished",
+		outcome,
+		now,
+		jitter: MID_JITTER,
+	});
+
+	it("is due at once in a connected new document, and never while disconnected", () => {
+		assert.equal(checkDelay(openWatch(true), 0), 0);
+		assert.equal(checkDelay(openWatch(false), 0), null);
+		assert.equal(mayCheck(openWatch(false)), false);
+	});
+
+	it("plans the next check when one ends, and none while one runs", () => {
+		const running = at(openWatch(true), started(0));
+		assert.equal(checkDelay(running, 0), null);
+		assert.equal(
+			checkDelay(at(running, finished(0, "success")), 0),
+			5 * MINUTE,
+		);
+		assert.equal(
+			checkDelay(at(running, finished(0, "failure")), 0),
+			2 * MINUTE,
+		);
+	});
+
+	it("doubles a failure backoff from two minutes and caps it at thirty", () => {
+		let watch = openWatch(true);
+		let now = 0;
+		const delays: number[] = [];
+		while (delays.length < 7) {
+			watch = at(watch, started(now), finished(now, "failure"));
+			const delay = checkDelay(watch, now);
+			assert.ok(delay !== null);
+			delays.push(delay);
+			now += delay;
+		}
+		assert.deepEqual(
+			delays,
+			[2, 4, 8, 16, 30, 30, 30].map((m) => m * MINUTE),
+		);
+	});
+
+	it("neither resets nor extends a backoff for an aborted check", () => {
+		const failed = at(openWatch(true), started(0), finished(0, "failure"));
+		const aborted = at(
+			failed,
+			started(2 * MINUTE),
+			finished(2 * MINUTE, "aborted"),
+		);
+		assert.equal(checkDelay(aborted, 2 * MINUTE), 2 * MINUTE);
+	});
+
+	it("brings the next check to a minute after the last on foreground, never later, keeping a backoff", () => {
+		const resume: WatchEvent = { type: "resume", connected: true };
+		const checked = at(openWatch(true), started(0), finished(0, "success"));
+		assert.equal(checkDelay(at(checked, resume), 30_000), 30_000);
+		assert.equal(checkDelay(at(openWatch(true), resume), 0), 0);
+		const failed = at(openWatch(true), started(0), finished(0, "failure"));
+		assert.equal(checkDelay(at(failed, resume), 30_000), 90_000);
+	});
+
+	it("suspends in the back/forward cache and runs again when shown", () => {
+		const cached = at(openWatch(true), { type: "hide", persisted: true });
+		assert.equal(cached.phase, "suspended");
+		assert.equal(checkDelay(cached, 0), null);
+		const shown = at(cached, { type: "show", connected: true });
+		assert.equal(shown.phase, "running");
+		assert.equal(checkDelay(shown, 0), 0);
+	});
+
+	it("stays stopped whatever happens after an unload or a stop", () => {
+		for (const ending of [
+			{ type: "hide", persisted: false },
+			{ type: "stop" },
+		] satisfies WatchEvent[]) {
+			const stopped = at(openWatch(true), started(0), ending);
+			assert.equal(stopped.phase, "stopped");
+			assert.equal(mayCheck(stopped), false);
+			const after = at(
+				stopped,
+				{ type: "show", connected: true },
+				{ type: "resume", connected: true },
+				finished(MINUTE, "aborted"),
+			);
+			assert.deepEqual(after, stopped);
+			assert.equal(checkDelay(after, 60 * MINUTE), null);
+		}
+	});
+
+	it("rejects a check that is not due, overlaps another, or finishes unstarted", () => {
+		const checked = at(openWatch(true), started(0), finished(0, "success"));
+		assert.throws(() => at(checked, started(MINUTE)), /before it was due/u);
+		assert.throws(() => at(openWatch(false), started(0)), /before it was due/u);
+		assert.throws(
+			() => at(openWatch(true), started(0), started(0)),
+			/before it was due/u,
+		);
+		assert.throws(
+			() => at(openWatch(true), finished(0, "success")),
+			/finished without starting/u,
+		);
+	});
+
 	it("rejects jitter outside [0, 1)", () => {
 		for (const jitter of [-0.1, 1, Number.NaN])
 			assert.throws(
-				() => finishAttempt(STARTUP_SCHEDULE, "success", 0, jitter),
+				() =>
+					reduceWatch(at(openWatch(true), started(0)), {
+						type: "check-finished",
+						outcome: "success",
+						now: 0,
+						jitter,
+					}),
 				RangeError,
 			);
-	});
-
-	it("does not bring a check forward past its scheduled time", () => {
-		const early = { failures: 0, lastAttempt: 0, nextAttempt: 30_000 };
-		assert.deepEqual(foreground(early), early);
 	});
 });
 
@@ -348,6 +490,7 @@ describe("release reads", () => {
 			["an error status", { ok: false }],
 			["a redirect", { redirected: true }],
 			["another origin", { url: "https://cdn.example.com/release.json" }],
+			["no final URL", { url: "" }],
 			["HTML", { headers: new Headers({ "content-type": "text/html" }) }],
 			["no content type", { headers: new Headers() }],
 		];
@@ -580,13 +723,14 @@ describe("confirming a reload that would discard work", () => {
 });
 
 describe("browser page lifecycle", () => {
-	it("maps window and document events to page signals until unsubscribed", () => {
+	it("maps window and document events to page signals until its signal aborts", () => {
 		const { window } = new JSDOM("", { pretendToBeVisual: true });
 		const lifecycle = browserPageLifecycle(window);
 		assert.equal(lifecycle.visible(), true);
 		assert.equal(lifecycle.online(), true);
 		const signals: PageSignal[] = [];
-		const unsubscribe = lifecycle.subscribe((signal) => signals.push(signal));
+		const subscription = new AbortController();
+		lifecycle.subscribe((signal) => signals.push(signal), subscription.signal);
 		const dispatchAll = () => {
 			for (const type of ["focus", "online", "offline"])
 				window.dispatchEvent(new window.Event(type));
@@ -607,7 +751,7 @@ describe("browser page lifecycle", () => {
 			{ type: "hide", persisted: false },
 			{ type: "show" },
 		]);
-		unsubscribe();
+		subscription.abort();
 		dispatchAll();
 		assert.equal(signals.length, 7);
 	});
