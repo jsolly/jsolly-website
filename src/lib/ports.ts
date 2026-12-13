@@ -14,3 +14,28 @@
 export type Env<Name extends string> = Readonly<
 	Record<string, string | undefined>
 > & { readonly [Variable in Name]?: string | undefined };
+
+/** Wall-clock time in epoch milliseconds, as `Date.now()` reports it. */
+export interface Clock {
+	now(): number;
+}
+
+/** One-shot timers. `after` returns a function that cancels the timer; cancelling one that already fired does nothing. */
+export interface Timers {
+	after(delayMs: number, callback: () => void): () => void;
+}
+
+/** A uniformly distributed number in [0, 1), as `Math.random()` returns it. */
+export type Random = () => number;
+
+/** Where a module reports a failure it handles instead of throwing. `console` satisfies it. */
+export interface Diagnostics {
+	error(message: string, ...details: readonly unknown[]): void;
+}
+
+/** String key-value storage. `sessionStorage` and `localStorage` satisfy it. */
+export interface KeyValueStore {
+	getItem(key: string): string | null;
+	setItem(key: string, value: string): void;
+	removeItem(key: string): void;
+}

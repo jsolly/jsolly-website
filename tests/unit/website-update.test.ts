@@ -1,0 +1,614 @@
+import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
+import { describe, it } from "vitest";
+import type { KeyValueStore } from "../../src/lib/ports.ts";
+import {
+	finishAttempt,
+	foreground,
+	STARTUP_SCHEDULE,
+} from "../../src/lib/update-schedule.ts";
+import {
+	browserPageLifecycle,
+	confirmUpdateReload,
+	isReleaseId,
+	type PageLifecycle,
+	type PageSignal,
+	type ReleaseFetch,
+	type ReleaseId,
+	type ReleaseResponse,
+	readRelease,
+	reloadForUpdate,
+	staleUpdateAttempt,
+	type UpdateCheck,
+	watchConnectedUpdates,
+} from "../../src/lib/website-update.ts";
+import {
+	blockedStore,
+	createFakeTime,
+	memoryStore,
+	recordDiagnostics,
+} from "../support/fake-ports.ts";
+
+// docs/development.md "Website updates": checks at startup, on foreground and
+// reconnect events coalesced to one minute, and every five minutes with
+// jitter; failures back off up to thirty minutes; eight-second release reads.
+const MINUTE = 60_000;
+const ORIGIN = "https://www.jsolly.com";
+const RELEASE_URL = `${ORIGIN}/release.json`;
+
+function release(hex: string): ReleaseId {
+	const id = hex.repeat(40);
+	if (!isReleaseId(id)) throw new Error(`${id} is not a release id`);
+	return id;
+}
+const A = release("a");
+const B = release("b");
+const C = release("c");
+
+function fakePage() {
+	const listeners = new Set<(signal: PageSignal) => void>();
+	let visible = true;
+	let online = true;
+	const emit = (signal: PageSignal) => {
+		for (const listener of [...listeners]) listener(signal);
+	};
+	const port: PageLifecycle = {
+		visible: () => visible,
+		online: () => online,
+		subscribe(listener) {
+			listeners.add(listener);
+			return () => {
+				listeners.delete(listener);
+			};
+		},
+	};
+	return {
+		port,
+		get listeners() {
+			return listeners.size;
+		},
+		focus: () => emit({ type: "resume" }),
+		setVisible(next: boolean) {
+			visible = next;
+			emit({ type: "resume" });
+		},
+		setOnline(next: boolean) {
+			online = next;
+			emit({ type: "resume" });
+		},
+		hide: (persisted: boolean) => emit({ type: "hide", persisted }),
+		show: () => emit({ type: "show" }),
+	};
+}
+
+/** Starts a watch whose check records when it ran and answers with `respond`. */
+function startWatch(
+	respond: UpdateCheck,
+	{ random = () => 0.5 }: { random?: () => number } = {},
+) {
+	const time = createFakeTime();
+	const page = fakePage();
+	const diagnostics = recordDiagnostics();
+	const checks: number[] = [];
+	const stop = watchConnectedUpdates(
+		(signal) => {
+			checks.push(time.now());
+			return respond(signal);
+		},
+		{
+			clock: time,
+			timers: time,
+			random,
+			diagnostics: diagnostics.port,
+			page: page.port,
+		},
+	);
+	return { time, page, diagnostics, checks, stop };
+}
+
+const succeed: UpdateCheck = () => Promise.resolve(true);
+const fail: UpdateCheck = () => Promise.resolve(false);
+/** A check that stays in flight until the watch aborts it. */
+const untilAborted: UpdateCheck = (signal) =>
+	new Promise((resolve) => {
+		signal.addEventListener("abort", () => resolve(true));
+	});
+
+describe("connected update checks", () => {
+	it("checks at startup and then every five minutes", async () => {
+		const { time, checks } = startWatch(succeed);
+		await time.advance(15 * MINUTE);
+		assert.deepEqual(
+			checks,
+			[0, 5, 10, 15].map((m) => m * MINUTE),
+		);
+	});
+
+	it("spreads the interval by up to ten percent either way", async () => {
+		const early = startWatch(succeed, { random: () => 0 });
+		await early.time.advance(10 * MINUTE);
+		assert.deepEqual(early.checks, [0, 4.5 * MINUTE, 9 * MINUTE]);
+
+		const late = startWatch(succeed, { random: () => 0.75 });
+		await late.time.advance(11 * MINUTE);
+		assert.deepEqual(late.checks, [0, 5.25 * MINUTE, 10.5 * MINUTE]);
+	});
+
+	it("backs failures off from two minutes to at most thirty, and a success restores the interval", async () => {
+		let failing = true;
+		const { time, checks } = startWatch(() => Promise.resolve(!failing));
+		await time.advance(90 * MINUTE);
+		assert.deepEqual(
+			checks,
+			[0, 2, 6, 14, 30, 60, 90].map((m) => m * MINUTE),
+		);
+		failing = false;
+		await time.advance(35 * MINUTE);
+		assert.deepEqual(
+			checks.slice(-2),
+			[120, 125].map((m) => m * MINUTE),
+		);
+	});
+
+	it("reports a check that throws and backs it off like a failure", async () => {
+		const { time, checks, diagnostics } = startWatch(() =>
+			Promise.reject(new TypeError("Failed to fetch")),
+		);
+		await time.advance(3 * MINUTE);
+		assert.deepEqual(checks, [0, 2 * MINUTE]);
+		assert.deepEqual(diagnostics.errors, [
+			["Scheduled update check failed.", "TypeError"],
+			["Scheduled update check failed.", "TypeError"],
+		]);
+	});
+
+	it("coalesces foreground events to one check a minute after the last", async () => {
+		const { time, page, checks } = startWatch(succeed);
+		await time.advance(30_000);
+		page.focus();
+		page.focus();
+		await time.advance(29_999);
+		assert.deepEqual(checks, [0]);
+		await time.advance(1);
+		assert.deepEqual(checks, [0, MINUTE]);
+
+		// Long after the last check, a foreground event checks at once.
+		await time.advance(3 * MINUTE);
+		page.focus();
+		await time.advance(0);
+		assert.deepEqual(checks, [0, MINUTE, 4 * MINUTE]);
+	});
+
+	it("keeps a failure's backoff when the tab comes to the foreground", async () => {
+		const { time, page, checks } = startWatch(fail);
+		await time.advance(30_000);
+		page.focus();
+		await time.advance(90_000);
+		assert.deepEqual(checks, [0, 2 * MINUTE]);
+	});
+
+	it("keeps no timer while hidden or offline, and checks on return", async () => {
+		const { time, page, checks } = startWatch(succeed);
+		await time.advance(0);
+		page.setVisible(false);
+		assert.equal(time.pending, 0);
+		await time.advance(60 * MINUTE);
+		page.setVisible(true);
+		await time.advance(0);
+		assert.deepEqual(checks, [0, 60 * MINUTE]);
+
+		page.setOnline(false);
+		assert.equal(time.pending, 0);
+		await time.advance(60 * MINUTE);
+		page.setOnline(true);
+		await time.advance(0);
+		assert.deepEqual(checks, [0, 60 * MINUTE, 120 * MINUTE]);
+	});
+
+	it("aborts an in-flight check when the tab hides, without counting a failure", async () => {
+		let respond = untilAborted;
+		const signals: AbortSignal[] = [];
+		const { time, page, checks } = startWatch((signal) => {
+			signals.push(signal);
+			return respond(signal);
+		});
+		await time.advance(10_000);
+		page.setVisible(false);
+		assert.equal(signals[0]?.aborted, true);
+		await time.advance(0);
+
+		respond = succeed;
+		page.setVisible(true);
+		await time.advance(MINUTE);
+		// Back in a minute (the foreground rule), not after a two-minute backoff.
+		assert.deepEqual(checks, [0, MINUTE]);
+	});
+
+	it("suspends in the back/forward cache and resumes on pageshow", async () => {
+		const { time, page, checks } = startWatch(succeed);
+		await time.advance(0);
+		page.hide(true);
+		assert.equal(time.pending, 0);
+		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0]);
+		page.show();
+		await time.advance(0);
+		assert.deepEqual(checks, [0, 60 * MINUTE]);
+	});
+
+	it("stops for good on unload, removing its listeners and aborting its check", async () => {
+		const signals: AbortSignal[] = [];
+		const { time, page, checks } = startWatch((signal) => {
+			signals.push(signal);
+			return untilAborted(signal);
+		});
+		await time.advance(0);
+		page.hide(false);
+		assert.equal(signals[0]?.aborted, true);
+		assert.equal(page.listeners, 0);
+		assert.equal(time.pending, 0);
+		page.show();
+		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0]);
+	});
+
+	it("stops when its owner calls the returned function", async () => {
+		const { time, page, checks, stop } = startWatch(succeed);
+		await time.advance(0);
+		stop();
+		assert.equal(page.listeners, 0);
+		assert.equal(time.pending, 0);
+		await time.advance(60 * MINUTE);
+		assert.deepEqual(checks, [0]);
+	});
+});
+
+describe("update schedule", () => {
+	it("rejects jitter outside [0, 1)", () => {
+		for (const jitter of [-0.1, 1, Number.NaN])
+			assert.throws(
+				() => finishAttempt(STARTUP_SCHEDULE, "success", 0, jitter),
+				RangeError,
+			);
+	});
+
+	it("does not bring a check forward past its scheduled time", () => {
+		const early = { failures: 0, lastAttempt: 0, nextAttempt: 30_000 };
+		assert.deepEqual(foreground(early), early);
+	});
+});
+
+function jsonResponse(
+	body: unknown,
+	overrides: Partial<ReleaseResponse> = {},
+): ReleaseResponse {
+	return {
+		ok: true,
+		redirected: false,
+		url: RELEASE_URL,
+		headers: new Headers({ "content-type": "application/json; charset=utf-8" }),
+		json: () => Promise.resolve(body),
+		...overrides,
+	};
+}
+
+function serve(respond: () => ReleaseResponse) {
+	const requests: { url: string; init: RequestInit }[] = [];
+	const fetch: ReleaseFetch = (url, init) => {
+		requests.push({ url: url.href, init });
+		return Promise.resolve(respond());
+	};
+	return { fetch, requests };
+}
+
+/** A fetch that never answers; it rejects with the abort reason. */
+const hanging: ReleaseFetch = (_url, init) =>
+	new Promise((_resolve, reject) => {
+		init.signal?.addEventListener("abort", () => {
+			reject(init.signal?.reason);
+		});
+	});
+
+function track<T>(promise: Promise<T>) {
+	const state: { settled: boolean; error?: unknown; value?: T } = {
+		settled: false,
+	};
+	promise.then(
+		(value) => {
+			Object.assign(state, { settled: true, value });
+		},
+		(error: unknown) => {
+			Object.assign(state, { settled: true, error });
+		},
+	);
+	return state;
+}
+
+describe("release reads", () => {
+	it("reads the deployed SHA from same-origin /release.json without caches", async () => {
+		const time = createFakeTime();
+		const server = serve(() => jsonResponse({ sha: B }));
+		assert.equal(
+			await readRelease({ fetch: server.fetch, origin: ORIGIN, timers: time }),
+			B,
+		);
+		assert.deepEqual(
+			server.requests.map(({ url, init }) => ({
+				url,
+				cache: init.cache,
+				credentials: init.credentials,
+			})),
+			[{ url: RELEASE_URL, cache: "no-store", credentials: "same-origin" }],
+		);
+		assert.equal(time.pending, 0, "the timeout is cleared");
+	});
+
+	it("rejects anything but a same-origin JSON response naming a full SHA", async () => {
+		const unavailable: [string, Partial<ReleaseResponse>][] = [
+			["an error status", { ok: false }],
+			["a redirect", { redirected: true }],
+			["another origin", { url: "https://cdn.example.com/release.json" }],
+			["HTML", { headers: new Headers({ "content-type": "text/html" }) }],
+			["no content type", { headers: new Headers() }],
+		];
+		await Promise.all(
+			unavailable.map(([label, overrides]) =>
+				assert.rejects(
+					readRelease({
+						fetch: serve(() => jsonResponse({ sha: B }, overrides)).fetch,
+						origin: ORIGIN,
+						timers: createFakeTime(),
+					}),
+					/Release metadata is unavailable/u,
+					label,
+				),
+			),
+		);
+		const invalid = [
+			null,
+			[],
+			"b".repeat(40),
+			{},
+			{ sha: "b".repeat(39) },
+			{ sha: "B".repeat(40) },
+			{ sha: 42 },
+		];
+		await Promise.all(
+			invalid.map((body) =>
+				assert.rejects(
+					readRelease({
+						fetch: serve(() => jsonResponse(body)).fetch,
+						origin: ORIGIN,
+						timers: createFakeTime(),
+					}),
+					/Invalid release metadata/u,
+					JSON.stringify(body),
+				),
+			),
+		);
+	});
+
+	it("gives up after eight seconds", async () => {
+		const time = createFakeTime();
+		const read = track(
+			readRelease({ fetch: hanging, origin: ORIGIN, timers: time }),
+		);
+		await time.advance(7_999);
+		assert.equal(read.settled, false);
+		await time.advance(1);
+		assert.equal(read.settled, true);
+		assert.ok(read.error instanceof DOMException);
+		assert.equal(read.error.name, "TimeoutError");
+	});
+
+	it("aborts with its caller", async () => {
+		const time = createFakeTime();
+		const caller = new AbortController();
+		const read = readRelease(
+			{ fetch: hanging, origin: ORIGIN, timers: time },
+			caller.signal,
+		);
+		const reason = new Error("Tab hidden");
+		caller.abort(reason);
+		await assert.rejects(read, reason);
+		assert.equal(time.pending, 0);
+	});
+});
+
+describe("update attempts across a reload", () => {
+	function attemptPorts(session: KeyValueStore) {
+		const diagnostics = recordDiagnostics();
+		let reloads = 0;
+		return {
+			diagnostics,
+			get reloads() {
+				return reloads;
+			},
+			ports: {
+				session,
+				diagnostics: diagnostics.port,
+				reload: () => {
+					reloads += 1;
+				},
+			},
+		};
+	}
+
+	it("offers a manual retry when the reload still receives the old release", () => {
+		const tab = attemptPorts(memoryStore().store);
+		reloadForUpdate("site", A, B, tab.ports);
+		assert.equal(tab.reloads, 1);
+		assert.equal(staleUpdateAttempt("site", A, tab.ports), B);
+		assert.equal(
+			staleUpdateAttempt("site", A, tab.ports),
+			B,
+			"the retry notice persists until a reload succeeds",
+		);
+		assert.deepEqual(tab.diagnostics.errors, []);
+	});
+
+	it("forgets the attempt once the tab loads the target or another release", () => {
+		for (const loaded of [B, C]) {
+			const tab = attemptPorts(memoryStore().store);
+			reloadForUpdate("site", A, B, tab.ports);
+			assert.equal(staleUpdateAttempt("site", loaded, tab.ports), null);
+			assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
+		}
+	});
+
+	it("keeps the site and recipe lanes apart", () => {
+		const tab = attemptPorts(memoryStore().store);
+		reloadForUpdate("recipes", A, B, tab.ports);
+		assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
+		assert.equal(staleUpdateAttempt("recipes", A, tab.ports), B);
+	});
+
+	it("discards and reports a record it cannot read", () => {
+		for (const stored of [
+			"{not json",
+			"null",
+			JSON.stringify({ from: A }),
+			JSON.stringify({ from: A, target: "b" }),
+		]) {
+			const { entries, store } = memoryStore();
+			entries.set("website-update-site", stored);
+			const tab = attemptPorts(store);
+			assert.equal(staleUpdateAttempt("site", A, tab.ports), null, stored);
+			assert.equal(entries.size, 0, stored);
+			assert.deepEqual(tab.diagnostics.errors, [
+				["Discarded an invalid update attempt record."],
+			]);
+		}
+	});
+
+	it("still reloads, and reports, when session storage is blocked", () => {
+		const tab = attemptPorts(blockedStore);
+		assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
+		reloadForUpdate("site", A, B, tab.ports);
+		assert.equal(tab.reloads, 1);
+		assert.deepEqual(tab.diagnostics.errors, [
+			[
+				"Could not read update attempt state from sessionStorage.",
+				"SecurityError",
+			],
+			[
+				"Could not persist update attempt state to sessionStorage.",
+				"SecurityError",
+			],
+		]);
+	});
+});
+
+describe("confirming a reload that would discard work", () => {
+	const DISCARD_PROMPT =
+		"Reload this tab and discard unsaved cooking checks or form changes? Saved recipe preferences will be kept.";
+
+	function page(body: string, answer = false) {
+		const { document } = new JSDOM(`<body>${body}</body>`).window;
+		const prompts: string[] = [];
+		const confirm = (message: string) => {
+			prompts.push(message);
+			return answer;
+		};
+		return {
+			document,
+			prompts,
+			confirm: () => confirmUpdateReload({ document, confirm }),
+		};
+	}
+
+	it("reloads a clean page without asking", () => {
+		const clean = page(
+			[
+				'<form><input name="q" value="keto">',
+				"<textarea>notes</textarea></form>",
+				'<ul><li class="trn-ingredient">Eggs</li></ul>',
+			].join(""),
+		);
+		assert.equal(clean.confirm(), true);
+		assert.deepEqual(clean.prompts, []);
+	});
+
+	it("asks before discarding an edited form field, and honours the answer", () => {
+		for (const answer of [true, false]) {
+			const edited = page(
+				'<form><input name="q" value="keto"><textarea></textarea></form>',
+				answer,
+			);
+			const textarea = edited.document.querySelector("textarea");
+			assert.ok(textarea);
+			textarea.value = "unsaved";
+			assert.equal(edited.confirm(), answer);
+			assert.deepEqual(edited.prompts, [DISCARD_PROMPT]);
+		}
+	});
+
+	it("asks before discarding checked cooking ingredients", () => {
+		for (const ingredient of ["trn-ingredient", "mobile-ingredient"]) {
+			const cooking = page(
+				`<ul><li class="${ingredient} checked">Eggs</li></ul>`,
+			);
+			assert.equal(cooking.confirm(), false);
+			assert.deepEqual(cooking.prompts, [DISCARD_PROMPT]);
+		}
+	});
+
+	it("ignores fields a visitor cannot have edited or that hold no typed work", () => {
+		const fields = page(
+			[
+				"<form>",
+				'<input name="a" value="x" disabled>',
+				'<input name="b" value="x" readonly>',
+				...["hidden", "checkbox", "radio", "submit", "button"].map(
+					(type) => `<input type="${type}" value="x">`,
+				),
+				'<input name="c" value="x">',
+				"</form>",
+				'<input name="outside" value="x">',
+			].join(""),
+		);
+		for (const input of fields.document.querySelectorAll("input"))
+			input.value = "changed";
+		const restored = [...fields.document.querySelectorAll("input")].find(
+			(input) => input.name === "c",
+		);
+		assert.ok(restored);
+		restored.value = "x";
+		assert.equal(fields.confirm(), true);
+		assert.deepEqual(fields.prompts, []);
+	});
+});
+
+describe("browser page lifecycle", () => {
+	it("maps window and document events to page signals until unsubscribed", () => {
+		const { window } = new JSDOM("", { pretendToBeVisual: true });
+		const lifecycle = browserPageLifecycle(window);
+		assert.equal(lifecycle.visible(), true);
+		assert.equal(lifecycle.online(), true);
+		const signals: PageSignal[] = [];
+		const unsubscribe = lifecycle.subscribe((signal) => signals.push(signal));
+		const dispatchAll = () => {
+			for (const type of ["focus", "online", "offline"])
+				window.dispatchEvent(new window.Event(type));
+			window.document.dispatchEvent(new window.Event("visibilitychange"));
+			window.dispatchEvent(
+				new window.PageTransitionEvent("pagehide", { persisted: true }),
+			);
+			window.dispatchEvent(new window.PageTransitionEvent("pagehide"));
+			window.dispatchEvent(new window.PageTransitionEvent("pageshow"));
+		};
+		dispatchAll();
+		assert.deepEqual(signals, [
+			{ type: "resume" },
+			{ type: "resume" },
+			{ type: "resume" },
+			{ type: "resume" },
+			{ type: "hide", persisted: true },
+			{ type: "hide", persisted: false },
+			{ type: "show" },
+		]);
+		unsubscribe();
+		dispatchAll();
+		assert.equal(signals.length, 7);
+	});
+});
