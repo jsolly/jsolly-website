@@ -76,23 +76,11 @@ export function preferredType(header: string | null): ProducedType | null {
 	return best;
 }
 
-export function appendVaryAccept(headers: Headers): void {
-	const existing = headers.get("Vary");
-	if (!existing) {
-		headers.set("Vary", "Accept");
-		return;
-	}
-	const tokens = existing.split(",").map((s) => s.trim().toLowerCase());
-	if (!tokens.includes("accept")) {
-		headers.set("Vary", `${existing}, Accept`);
-	}
-}
-
 const MARKDOWN_EXT_RE = /\.md$/iu;
 // A file extension in the last path segment. Every file other than a `.md`
 // sibling is static: the middleware never negotiates or 406s it.
 const FILE_EXT_RE = /\.[^./]+$/u;
-export const TRAILING_SLASHES_RE = /\/+$/u;
+const TRAILING_SLASHES_RE = /\/+$/u;
 const MARKDOWN_SIBLING_RE = /\.md(?:\/+)?$/iu;
 
 const STATIC_DATA_PREFIX = "/recipes/data/";
@@ -148,16 +136,19 @@ export function shouldNegotiate(pathname: string, method: string): boolean {
 	return true;
 }
 
+/** An explicit `.md` sibling request (any case, trailing slashes allowed): always Markdown, whatever `Accept` says. */
+export function isMarkdownSiblingPath(pathname: string): boolean {
+	return MARKDOWN_SIBLING_RE.test(pathname);
+}
+
 /** Decoded, case-sensitive page key without a trailing slash or Markdown suffix. */
 export function normalizePagePath(pathname: string): string {
-	const isMarkdownSibling = MARKDOWN_SIBLING_RE.test(pathname);
-	let path = decodedPath(pathname).replace(TRAILING_SLASHES_RE, "") || "/";
+	const isMarkdownSibling = isMarkdownSiblingPath(pathname);
+	let path = routeKey(decodedPath(pathname));
 	if (MARKDOWN_EXT_RE.test(path)) {
-		path = path.replace(MARKDOWN_EXT_RE, "");
-		path = path.replace(TRAILING_SLASHES_RE, "") || "/";
+		path = routeKey(path.replace(MARKDOWN_EXT_RE, ""));
 	}
-	if (isMarkdownSibling && (path === "/index" || path === "")) return "/";
-	return path || "/";
+	return isMarkdownSibling && path === "/index" ? "/" : path;
 }
 
 export function markdownSiblingPath(pathname: string): string {

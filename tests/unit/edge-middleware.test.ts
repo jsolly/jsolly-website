@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { VercelConfig } from "@vercel/config/v1";
 import { pathToRegexp } from "@vercel/routing-utils";
 import ts from "typescript";
 import { describe, it } from "vitest";
@@ -28,12 +29,22 @@ import retiredCategories from "../../src/lib/blog/retired-categories.json" with 
 	type: "json",
 };
 import {
+	parseMaintenanceMode,
+	parseVercelEnv,
+} from "../../src/lib/build-env.ts";
+import {
 	astroCsp,
 	parseDirectives,
+	previewResponseHeaders,
 	siteHeaderPolicy,
 } from "../../src/lib/csp-policy.ts";
-import { createMiddleware } from "../../src/lib/edge-middleware.ts";
+import {
+	createMiddleware,
+	type MiddlewareOptions,
+	retiredPagePaths,
+} from "../../src/lib/edge-middleware.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.mjs";
+import { config as vercelConfig } from "../../vercel.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ORIGIN = "https://www.jsolly.com";
@@ -63,12 +74,36 @@ const SEARCH_LINK =
 	// biome-ignore lint/security/noSecrets: public site verification key, not a credential
 	'<https://context7.com/api/v2/ask?siteKey=ask_43369889032b1355b89bc7f4>; rel="search"; type="text/plain"; title="Search jsolly.com"';
 
-// The production deployment's middleware over the injected routes.
-const middleware = createMiddleware({
+// The whole Markdown body every agent request gets while the site is offline:
+// the notice the maintenance contract promises, then the Search section.
+const MAINTENANCE_BODY = `# Maintenance
+
+jsolly.com is temporarily offline for maintenance. There is no product API. Try again later, or check [${ORIGIN}/](${ORIGIN}/) for the HTML status page.
+
+${SEARCH_SECTION}`;
+
+// The vercel.ts header policy with the Vercel Toolbar hosts the Preview
+// deployment needs, as the toolbar documentation lists them.
+const PREVIEW_HEADER_POLICY = [
+	"img-src 'self' data: https://vercel.live https://vercel.com blob:",
+	"style-src 'self' 'unsafe-inline' https://vercel.live",
+	"font-src 'self' https://vercel.live https://assets.vercel.com",
+	"base-uri 'self'",
+	"form-action 'self'",
+	"object-src 'none'",
+	"frame-ancestors 'self'",
+	"upgrade-insecure-requests",
+].join("; ");
+
+// The production deployment's facts, with the injected routes in place of the
+// build's manifest and the site's real retired recipes and categories.
+const PRODUCTION: MiddlewareOptions = {
 	markdownRoutes: ROUTES,
-	vercelEnv: undefined,
+	retiredPaths: retiredPagePaths(retiredRecipes, retiredCategories),
+	pageHeaders: previewResponseHeaders("production", vercelConfig),
 	maintenance: false,
-});
+};
+const middleware = createMiddleware(PRODUCTION);
 
 function answer(path: string, accept: string, method = "GET"): Response {
 	return middleware(
@@ -76,12 +111,31 @@ function answer(path: string, accept: string, method = "GET"): Response {
 	);
 }
 
+// Vercel's published Routing Middleware response convention, which the
+// @vercel/edge `next()` and `rewrite()` helpers write
+// (https://vercel.com/docs/routing-middleware/api): `x-middleware-next: 1`
+// continues to the page or file, `x-middleware-rewrite` serves another URL.
+const MIDDLEWARE_NEXT = "x-middleware-next";
+const MIDDLEWARE_REWRITE = "x-middleware-rewrite";
+
 /** What Vercel and the client see of a middleware answer, minus its body. */
-function routing(response: Response) {
+interface RoutingView {
+	readonly status: number;
+	/** Vercel continues to the requested page or file. */
+	readonly next: boolean;
+	/** The URL Vercel serves instead, or null. */
+	readonly rewrite: string | null;
+	readonly type: string | null;
+	readonly vary: string | null;
+	readonly link: string | null;
+	readonly robots: string | null;
+}
+
+function routing(response: Response): RoutingView {
 	return {
 		status: response.status,
-		next: response.headers.get("x-middleware-next") === "1",
-		rewrite: response.headers.get("x-middleware-rewrite"),
+		next: response.headers.get(MIDDLEWARE_NEXT) === "1",
+		rewrite: response.headers.get(MIDDLEWARE_REWRITE),
 		type: response.headers.get("content-type"),
 		vary: response.headers.get("vary"),
 		link: response.headers.get("link"),
@@ -90,7 +144,7 @@ function routing(response: Response) {
 }
 
 /** Vercel serves the static file or page unchanged. */
-const PASS_THROUGH: ReturnType<typeof routing> = {
+const PASS_THROUGH: RoutingView = {
 	status: 200,
 	next: true,
 	rewrite: null,
@@ -101,11 +155,23 @@ const PASS_THROUGH: ReturnType<typeof routing> = {
 };
 
 /** Vercel serves the HTML page, marked as one of the URL's negotiated variants. */
-const NEGOTIATED_PAGE: ReturnType<typeof routing> = {
+const NEGOTIATED_PAGE: RoutingView = {
 	...PASS_THROUGH,
 	vary: "Accept",
 	link: SEARCH_LINK,
 };
+
+/** Vercel serves the page's generated static `.md` sibling. */
+function markdownSibling(sibling: string): RoutingView {
+	return {
+		...PASS_THROUGH,
+		next: false,
+		rewrite: `${ORIGIN}${sibling}`,
+		type: MARKDOWN_TYPE,
+		vary: "Accept",
+		link: SEARCH_LINK,
+	};
+}
 
 const LLMS_TXT = readFileSync(resolve(ROOT, "public/llms.txt"), "utf8");
 
@@ -259,34 +325,33 @@ describe("Accept content negotiation and path normalization", () => {
 		assert.equal(markdownSiblingPath("/contact/"), "/contact.md");
 	});
 
-	it("negotiates document routes while skipping static files, API routes, and non-GET methods", () => {
-		for (const [path, method] of [
-			["/", "GET"],
-			["/about/", "GET"],
-			["/about.md", "HEAD"],
-			["/no-such-page", "GET"],
-			["/apiculture/", "GET"],
-			["/blog/Real-Post/", "GET"],
-			["/recipes/greek-turkey-patties/", "GET"],
-			["/blog/nope/", "GET"],
-			["/recipes/nope/", "GET"],
-		] as const) {
-			assert.equal(shouldNegotiate(path, method), true, `${method} ${path}`);
-		}
-		for (const [path, method] of [
-			["/llms.txt", "GET"],
-			["/robots.txt", "GET"],
-			["/John-Solly-Resume.pdf", "GET"],
-			["/_astro/foo.js", "GET"],
-			["/", "POST"],
-			["/recipes/data/recipe-library.md", "GET"],
-			["/blog/x.avif", "GET"],
-			["/api/recipe-browse", "GET"],
-			["/api/recipe-browse/", "GET"],
-			["/api/other.md", "GET"],
-		] as const) {
-			assert.equal(shouldNegotiate(path, method), false, `${method} ${path}`);
-		}
+	it.for([
+		["GET", "/"],
+		["GET", "/about/"],
+		["HEAD", "/about.md"],
+		["GET", "/no-such-page"],
+		["GET", "/apiculture/"],
+		["GET", "/blog/Real-Post/"],
+		["GET", "/recipes/greek-turkey-patties/"],
+		["GET", "/blog/nope/"],
+		["GET", "/recipes/nope/"],
+	] as const)("negotiates the document route %s %s", ([method, path]) => {
+		assert.equal(shouldNegotiate(path, method), true);
+	});
+
+	it.for([
+		["GET", "/llms.txt"],
+		["GET", "/robots.txt"],
+		["GET", "/John-Solly-Resume.pdf"],
+		["GET", "/_astro/foo.js"],
+		["POST", "/"],
+		["GET", "/recipes/data/recipe-library.md"],
+		["GET", "/blog/x.avif"],
+		["GET", "/api/recipe-browse"],
+		["GET", "/api/recipe-browse/"],
+		["GET", "/api/other.md"],
+	] as const)("never negotiates %s %s", ([method, path]) => {
+		assert.equal(shouldNegotiate(path, method), false);
 	});
 });
 
@@ -323,22 +388,24 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		assert.match(termsBody, /You may visit, read, copy, share, and reuse/u);
 	});
 
-	it("serves explicit .md siblings regardless of Accept and returns empty HEAD bodies", async () => {
-		for (const accept of ["text/html", "application/json"]) {
+	it.for(["text/html", "application/json"])(
+		"serves an explicit .md sibling as Markdown even for Accept: %s",
+		async (accept) => {
 			const res = answer("/about.md", accept);
-			assert.equal(res.status, 200, accept);
-			assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE, accept);
-			// biome-ignore lint/performance/noAwaitInLoops: checking two sequential responses
+			assert.equal(res.status, 200);
+			assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE);
 			assert.match(await res.text(), /^# John Solly/mu);
-		}
+		},
+	);
 
+	it("answers HEAD with Markdown headers and an empty body", async () => {
 		const head = answer("/", "text/markdown", "HEAD");
 		assert.equal(head.status, 200);
 		assert.equal(head.headers.get("content-type"), MARKDOWN_TYPE);
 		assert.equal(await head.text(), "");
 	});
 
-	it("passes browser HTML Accept through to the page with Vary: Accept, and answers 406 with Vary but no search Link when unacceptable", async () => {
+	it("passes a browser's HTML Accept through to the page, with Vary: Accept and the search Link", () => {
 		assert.deepEqual(
 			routing(
 				answer(
@@ -348,7 +415,9 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 			),
 			NEGOTIATED_PAGE,
 		);
+	});
 
+	it("answers an unacceptable Accept with 406 and Vary: Accept, but no search Link", async () => {
 		const rejected = answer("/", "application/json");
 		assert.deepEqual(routing(rejected), {
 			...PASS_THROUGH,
@@ -367,84 +436,26 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		assert.equal(await headRejected.text(), "");
 	});
 
-	it("answers every Markdown request with the 503 maintenance notice, never page content, while HTML still reaches the built maintenance page", async () => {
-		const maintenance = createMiddleware({
-			markdownRoutes: ROUTES,
-			vercelEnv: undefined,
-			maintenance: true,
-		});
-		const notice = {
-			...PASS_THROUGH,
-			status: 503,
-			next: false,
-			type: MARKDOWN_TYPE,
-			vary: "Accept",
-			link: SEARCH_LINK,
-		};
-		for (const [path, accept] of [
-			["/about/", "text/markdown"],
-			["/about.md", "text/html"],
-			["/blog/Real-Post/", "text/markdown"],
-			["/no-such-page", "text/markdown"],
-		] as const) {
-			const label = `${path} ${accept}`;
-			const res = maintenance(
-				new Request(`${ORIGIN}${path}`, { headers: { accept } }),
-			);
-			assert.deepEqual(routing(res), notice, label);
-			// biome-ignore lint/performance/noAwaitInLoops: checking sequential responses
-			const body = await res.text();
-			assert.match(body, /^# Maintenance/mu, label);
-			assert.doesNotMatch(body, /^# John Solly/mu, label);
-			assert.ok(body.endsWith(`\n\n${SEARCH_SECTION}`), label);
-		}
-		const head = maintenance(
-			new Request(`${ORIGIN}/about/`, {
-				method: "HEAD",
-				headers: { accept: "text/markdown" },
-			}),
-		);
-		assert.deepEqual(routing(head), notice);
-		assert.equal(await head.text(), "");
-		assert.deepEqual(
-			routing(
-				maintenance(
-					new Request(`${ORIGIN}/about/`, { headers: { accept: "text/html" } }),
-				),
-			),
-			NEGOTIATED_PAGE,
-		);
-	});
-
-	it("rewrites published blog and recipe routes to static .md siblings and preserves case-sensitive percent-decoding", () => {
-		for (const [path, sibling] of [
-			["/blog/", "/blog.md"],
-			["/blog/Real-Post/", "/blog/Real-Post.md"],
-			["/blog/Real-Post", "/blog/Real-Post.md"],
-			["/recipes/greek-turkey-patties/", "/recipes/greek-turkey-patties.md"],
-			["/blog/caf%C3%A9-au-lait/", "/blog/caf%C3%A9-au-lait.md"],
-			["/blog/c%2B%2B-tips/", "/blog/c%2B%2B-tips.md"],
-		] as const) {
+	it.for([
+		["/blog/", "/blog.md"],
+		["/blog/Real-Post/", "/blog/Real-Post.md"],
+		["/blog/Real-Post", "/blog/Real-Post.md"],
+		["/recipes/greek-turkey-patties/", "/recipes/greek-turkey-patties.md"],
+		["/blog/caf%C3%A9-au-lait/", "/blog/caf%C3%A9-au-lait.md"],
+		["/blog/c%2B%2B-tips/", "/blog/c%2B%2B-tips.md"],
+	] as const)(
+		"rewrites Markdown requests for %s to its static sibling %s, and keeps HTML and 406 on the page",
+		([path, sibling]) => {
 			assert.deepEqual(
 				routing(answer(path, "text/markdown")),
-				{
-					...PASS_THROUGH,
-					next: false,
-					rewrite: `${ORIGIN}${sibling}`,
-					type: MARKDOWN_TYPE,
-					vary: "Accept",
-					link: SEARCH_LINK,
-				},
-				path,
+				markdownSibling(sibling),
 			);
-			assert.equal(answer(path, "application/json").status, 406, path);
-			assert.deepEqual(
-				routing(answer(path, "text/html")),
-				NEGOTIATED_PAGE,
-				path,
-			);
-		}
+			assert.equal(answer(path, "application/json").status, 406);
+			assert.deepEqual(routing(answer(path, "text/html")), NEGOTIATED_PAGE);
+		},
+	);
 
+	it("serves a requested static sibling in place as Markdown, and leaves non-GET requests to it alone", () => {
 		assert.deepEqual(
 			routing(answer("/blog/Real-Post.md", "application/json")),
 			{
@@ -464,48 +475,42 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 		);
 	});
 
-	it("returns Markdown 404 with recovery links for unknown routes, wrong case, encoded separators, malformed escapes, and extensionless data misses", async () => {
-		const paths = [
-			"/no-such-page",
-			"/blog/nope/",
-			"/blog/real-post/",
-			"/recipes/nope/",
-			"/blog%2FReal-Post/",
-			"/blog%5CReal-Post/",
-			"/blog/%E0%A4%A/",
-			"/recipes/data/nope/",
-		];
-		const bodies = await Promise.all(
-			paths.map((path) => {
-				const res = answer(path, "text/markdown");
-				assert.equal(res.status, 404, path);
-				assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE, path);
-				return res.text();
-			}),
-		);
-		for (const [index, body] of bodies.entries()) {
-			const label = paths[index] ?? String(index);
-			assert.match(body, /^# Not found/mu, label);
-			assert.match(body, /llms\.txt/u, label);
-			assert.match(body, /sitemap-index\.xml/u, label);
-		}
-	});
+	it.for([
+		"/no-such-page",
+		"/blog/nope/",
+		"/blog/real-post/",
+		"/recipes/nope/",
+		"/blog%2FReal-Post/",
+		"/blog%5CReal-Post/",
+		"/blog/%E0%A4%A/",
+		"/recipes/data/nope/",
+	])(
+		"answers %s with the Markdown 404 and its recovery links",
+		async (path) => {
+			const res = answer(path, "text/markdown");
+			assert.equal(res.status, 404);
+			assert.equal(res.headers.get("content-type"), MARKDOWN_TYPE);
+			const body = await res.text();
+			assert.match(body, /^# Not found/mu);
+			assert.match(body, /llms\.txt/u);
+			assert.match(body, /sitemap-index\.xml/u);
+		},
+	);
 
-	it("passes API routes, /recipes/data/ files, asset namespaces, media, feeds, and site text files through untouched", () => {
-		const untouched: (readonly [string, string])[] = [];
-		for (const path of [
-			"/api/recipe-browse",
-			"/api/recipe-browse/",
-			"/api/other.md",
-		]) {
-			for (const accept of ["application/json", "text/markdown"]) {
-				untouched.push([path, accept]);
-			}
-		}
-		for (const accept of ["text/markdown", "text/html", "application/json"]) {
-			untouched.push(["/recipes/data/recipe-library.md", accept]);
-		}
-		for (const path of [
+	const ANY_ACCEPT = ["application/json", "text/markdown", "text/html"];
+	const FEED_ACCEPT = [
+		"application/rss+xml",
+		"application/atom+xml",
+		"text/markdown",
+	];
+	it.for([
+		...["/api/recipe-browse", "/api/recipe-browse/", "/api/other.md"].flatMap(
+			(path) => ANY_ACCEPT.map((accept) => [path, accept] as const),
+		),
+		...ANY_ACCEPT.map(
+			(accept) => ["/recipes/data/recipe-library.md", accept] as const,
+		),
+		...[
 			"/_astro/example.md",
 			"/images/example.md",
 			"/scripts/example.md",
@@ -513,10 +518,8 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 			"/blog/x.avif",
 			"/recipes/media/chicken-posole-960.avif",
 			"/blog/media/clip.mp4",
-		]) {
-			untouched.push([path, "application/json"]);
-		}
-		for (const path of [
+		].flatMap((path) => ANY_ACCEPT.map((accept) => [path, accept] as const)),
+		...[
 			"/blog/rss.xml",
 			"/blog/atom.xml",
 			"/sitemap-index.xml",
@@ -524,129 +527,180 @@ describe("Agent Markdown responses, rewrites, and exemptions", () => {
 			"/robots.txt",
 			"/.well-known/security.txt",
 			"/pgp-key.txt",
-		]) {
-			for (const accept of [
-				"application/rss+xml",
-				"application/atom+xml",
-				"text/markdown",
-			]) {
-				untouched.push([path, accept]);
-			}
-		}
-		for (const [path, accept] of untouched) {
-			assert.deepEqual(
-				routing(answer(path, accept)),
-				PASS_THROUGH,
-				`${path} ${accept}`,
-			);
-		}
+		].flatMap((path) => FEED_ACCEPT.map((accept) => [path, accept] as const)),
+	])("passes %s (Accept: %s) through untouched", ([path, accept]) => {
+		assert.deepEqual(routing(answer(path, accept)), PASS_THROUGH);
+	});
+});
+
+describe("Maintenance mode", () => {
+	const offline = createMiddleware({ ...PRODUCTION, maintenance: true });
+	const NOTICE: RoutingView = {
+		...PASS_THROUGH,
+		status: 503,
+		next: false,
+		type: MARKDOWN_TYPE,
+		vary: "Accept",
+		link: SEARCH_LINK,
+	};
+	const request = (path: string, accept: string, method = "GET") =>
+		offline(new Request(`${ORIGIN}${path}`, { method, headers: { accept } }));
+
+	it.for([
+		["/about/", "text/markdown"],
+		["/about.md", "text/html"],
+		["/blog/Real-Post/", "text/markdown"],
+		["/no-such-page", "text/markdown"],
+	] as const)(
+		"answers %s (Accept: %s) with only the 503 maintenance notice",
+		async ([path, accept]) => {
+			const res = request(path, accept);
+			assert.deepEqual(routing(res), NOTICE);
+			assert.equal(await res.text(), MAINTENANCE_BODY);
+		},
+	);
+
+	it("answers HEAD with the notice's headers and an empty body", async () => {
+		const head = request("/about/", "text/markdown", "HEAD");
+		assert.deepEqual(routing(head), NOTICE);
+		assert.equal(await head.text(), "");
+	});
+
+	it("still sends HTML requests to the built maintenance page", () => {
+		assert.deepEqual(routing(request("/about/", "text/html")), NEGOTIATED_PAGE);
+	});
+});
+
+describe("Deployment switches the middleware entry module reads", () => {
+	it.for([
+		[undefined, false],
+		["false", false],
+		["true", true],
+	] as const)("reads MAINTENANCE_MODE=%s as %s", ([value, offline]) => {
+		assert.equal(parseMaintenanceMode(value), offline);
+	});
+
+	it.for(["1", "TRUE", "yes", ""])("rejects MAINTENANCE_MODE=%j", (value) => {
+		assert.throws(() => parseMaintenanceMode(value), {
+			name: "Error",
+			message: `MAINTENANCE_MODE must be "true" or "false", but is ${JSON.stringify(value)}.`,
+		});
+	});
+
+	it.for([undefined, "production", "preview", "development"] as const)(
+		"reads VERCEL_ENV=%s",
+		(value) => {
+			assert.equal(parseVercelEnv(value), value);
+		},
+	);
+
+	it.for(["Preview", "staging", ""])("rejects VERCEL_ENV=%j", (value) => {
+		assert.throws(() => parseVercelEnv(value), {
+			name: "Error",
+			message: `VERCEL_ENV must be "production", "preview" or "development", but is ${JSON.stringify(value)}.`,
+		});
 	});
 });
 
 describe("Retired pages and native recipe browse submissions", () => {
-	const [retiredRecipe] = retiredRecipes;
-	const [retiredCategory] = retiredCategories;
+	const retiredPages = [
+		...retiredRecipes.map(({ id }) => `/recipes/${id}/`),
+		...retiredCategories.map(({ slug }) => `/blog/category/${slug}/`),
+	];
 
-	it("marks retired recipes and categories noindex in every representation and leaves active pages indexable", () => {
-		assert.ok(retiredRecipe && retiredCategory, "retired fixtures exist");
-		for (const path of [
-			`/recipes/${retiredRecipe.id}/`,
-			`/blog/category/${retiredCategory.slug}/`,
-		]) {
-			for (const [url, accept] of [
-				[path, "text/html"],
-				[path, "text/markdown"],
-				[`${path.slice(0, -1)}.md`, "*/*"],
-			] as const) {
-				for (const method of ["GET", "HEAD"]) {
-					assert.equal(
-						answer(url, accept, method).headers.get("x-robots-tag"),
-						"noindex",
-						`${method} ${url} ${accept}`,
-					);
-				}
-			}
-		}
-		for (const path of [
-			"/recipes/greek-turkey-patties/",
-			"/blog/category/Geodev/",
-		]) {
-			for (const accept of ["text/html", "text/markdown"]) {
-				assert.equal(
-					answer(path, accept).headers.get("x-robots-tag"),
-					null,
-					`${path} ${accept}`,
-				);
-			}
-		}
+	it("has retired recipes and categories to check", () => {
+		assert.ok(retiredRecipes.length > 0 && retiredCategories.length > 0);
 	});
 
-	it("rewrites an explicit collection search to the browse function, uncached, with Vary: Accept and the search Link", () => {
-		const search = `/recipes/meals/?${new URLSearchParams({ browse: "1", q: "fish" })}`;
-		for (const method of ["GET", "HEAD"]) {
+	it.for(
+		retiredPages.flatMap((path) =>
+			(
+				[
+					[path, "text/html"],
+					[path, "text/markdown"],
+					[`${path.slice(0, -1)}.md`, "*/*"],
+					[path, "application/json"],
+				] as const
+			).flatMap(([url, accept]) =>
+				["GET", "HEAD"].map((method) => [method, url, accept] as const),
+			),
+		),
+	)("marks %s %s (Accept: %s) noindex", ([method, url, accept]) => {
+		assert.equal(
+			answer(url, accept, method).headers.get("x-robots-tag"),
+			"noindex",
+		);
+	});
+
+	it.for(
+		["/recipes/greek-turkey-patties/", "/blog/category/Geodev/"].flatMap(
+			(path) =>
+				["text/html", "text/markdown"].map((accept) => [path, accept] as const),
+		),
+	)("leaves the active page %s (Accept: %s) indexable", ([path, accept]) => {
+		assert.equal(answer(path, accept).headers.get("x-robots-tag"), null);
+	});
+
+	const fishSearch = `/recipes/meals/?${new URLSearchParams({ browse: "1", q: "fish" })}`;
+
+	it.for(["GET", "HEAD"])(
+		"rewrites an explicit %s collection search to the browse function, uncached, with Vary: Accept and the search Link",
+		(method) => {
 			const res = middleware(
-				new Request(`${ORIGIN}${search}`, {
+				new Request(`${ORIGIN}${fishSearch}`, {
 					method,
 					headers: { accept: "text/html" },
 				}),
 			);
-			assert.deepEqual(
-				routing(res),
-				{
-					...PASS_THROUGH,
-					next: false,
-					rewrite: `${ORIGIN}/api/recipe-browse/?browse=1&q=fish&path=%2Frecipes%2Fmeals%2F`,
-					vary: "Accept",
-					link: SEARCH_LINK,
-				},
-				method,
-			);
-			assert.equal(res.headers.get("cache-control"), "no-store", method);
-		}
-		assert.equal(
-			answer(search, "text/markdown").headers.get("x-middleware-rewrite"),
-			`${ORIGIN}/recipes/meals.md`,
-			"Markdown negotiation runs before the browse rewrite",
+			assert.deepEqual(routing(res), {
+				...PASS_THROUGH,
+				next: false,
+				rewrite: `${ORIGIN}/api/recipe-browse/?browse=1&q=fish&path=%2Frecipes%2Fmeals%2F`,
+				vary: "Accept",
+				link: SEARCH_LINK,
+			});
+			assert.equal(res.headers.get("cache-control"), "no-store");
+		},
+	);
+
+	it("negotiates Markdown before the browse rewrite", () => {
+		assert.deepEqual(
+			routing(answer(fishSearch, "text/markdown")),
+			markdownSibling("/recipes/meals.md"),
 		);
 	});
 });
 
 describe("Context7 Ask search discovery and public/llms.txt parity", () => {
-	it("appends the Search section and search Link header on Markdown pages, 404s, and rewritten siblings", async () => {
-		for (const [path, status] of [
-			["/about/", 200],
-			["/no-such-page", 404],
-		] as const) {
+	it.for([
+		["/about/", 200],
+		["/no-such-page", 404],
+	] as const)(
+		"ends the Markdown answer for %s (%i) with the Search section, offered once, and the search Link",
+		async ([path, status]) => {
 			const res = answer(path, "text/markdown");
 			assert.equal(res.status, status);
 			assert.equal(res.headers.get("link"), SEARCH_LINK);
-			// biome-ignore lint/performance/noAwaitInLoops: checking two sequential responses
 			const body = await res.text();
-			assert.ok(
-				body.endsWith(`\n\n${SEARCH_SECTION}`),
-				`${path} ends with Search`,
-			);
 			assert.equal(
-				body.split("This site has a search endpoint").length,
-				2,
-				`${path} offers the search endpoint exactly once`,
+				body.slice(-SEARCH_SECTION.length - 2),
+				`\n\n${SEARCH_SECTION}`,
 			);
-		}
+			assert.equal(body.split("This site has a search endpoint").length, 2);
+		},
+	);
 
-		for (const method of ["GET", "HEAD"]) {
-			const res = answer(
-				"/recipes/greek-turkey-patties/",
-				"text/markdown",
-				method,
+	it.for(["GET", "HEAD"])(
+		"sends the search Link with a %s rewrite to a static sibling",
+		(method) => {
+			assert.deepEqual(
+				routing(
+					answer("/recipes/greek-turkey-patties/", "text/markdown", method),
+				),
+				markdownSibling("/recipes/greek-turkey-patties.md"),
 			);
-			assert.equal(
-				res.headers.get("x-middleware-rewrite"),
-				`${ORIGIN}/recipes/greek-turkey-patties.md`,
-				method,
-			);
-			assert.equal(res.headers.get("link"), SEARCH_LINK, method);
-		}
-	});
+		},
+	);
 
 	it("keeps public/llms.txt aligned with site descriptions, portfolio .md siblings, and Context7 search guidance", () => {
 		for (const text of [
@@ -676,28 +730,15 @@ describe("Context7 Ask search discovery and public/llms.txt parity", () => {
 });
 
 describe("Content-Security-Policy configuration for production and Preview", () => {
-	// The vercel.ts header policy with the Vercel Toolbar hosts the Preview
-	// deployment needs, as the toolbar documentation lists them.
-	const PREVIEW_HEADER_POLICY = [
-		"img-src 'self' data: https://vercel.live https://vercel.com blob:",
-		"style-src 'self' 'unsafe-inline' https://vercel.live",
-		"font-src 'self' https://vercel.live https://assets.vercel.com",
-		"base-uri 'self'",
-		"form-action 'self'",
-		"object-src 'none'",
-		"frame-ancestors 'self'",
-		"upgrade-insecure-requests",
-	].join("; ");
-
-	it("keeps the strict same-origin meta policy outside Vercel Preview builds", () => {
-		const expectedProduction = {
-			directives: ["default-src 'self'"],
-			styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
-		};
-		for (const env of [undefined, "production", "development"] as const) {
-			assert.deepEqual(astroCsp(env), expectedProduction, `VERCEL_ENV=${env}`);
-		}
-	});
+	it.for([undefined, "production", "development"] as const)(
+		"keeps the strict same-origin meta policy for VERCEL_ENV=%s",
+		(vercelEnv) => {
+			assert.deepEqual(astroCsp(vercelEnv), {
+				directives: ["default-src 'self'"],
+				styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
+			});
+		},
+	);
 
 	it("adds the exact Vercel Toolbar directives to Preview Astro meta CSP", () => {
 		const csp = astroCsp("preview");
@@ -761,66 +802,83 @@ describe("Content-Security-Policy configuration for production and Preview", () 
 		}
 	});
 
-	it("sends the toolbar-widened header policy on Preview page and browse responses, and no policy of its own anywhere else", () => {
-		const preview = createMiddleware({
-			markdownRoutes: ROUTES,
-			vercelEnv: "preview",
-			maintenance: false,
+	it("widens the vercel.ts header policy with the Vercel Toolbar hosts on Preview", () => {
+		assert.deepEqual(previewResponseHeaders("preview", vercelConfig), {
+			"Content-Security-Policy": PREVIEW_HEADER_POLICY,
 		});
-		const page = new Request(`${ORIGIN}/about/`, {
-			headers: { accept: "text/html" },
-		});
-		const browse = new Request(`${ORIGIN}/recipes/?browse=1`);
-		for (const request of [page, browse]) {
-			assert.equal(
-				preview(request).headers.get("content-security-policy"),
-				PREVIEW_HEADER_POLICY,
-				request.url,
-			);
-		}
-		assert.equal(
-			preview(
-				new Request(`${ORIGIN}/about/`, {
-					headers: { accept: "text/markdown" },
-				}),
-			).headers.get("content-security-policy"),
-			null,
-			"Markdown answers carry no page policy",
-		);
-
-		for (const vercelEnv of [undefined, "production", "development"] as const) {
-			const deployed = createMiddleware({
-				markdownRoutes: ROUTES,
-				vercelEnv,
-				maintenance: false,
-			});
-			for (const request of [page, browse]) {
-				assert.equal(
-					deployed(request).headers.get("content-security-policy"),
-					null,
-					`${vercelEnv} ${request.url}`,
-				);
-			}
-		}
 	});
 
-	it("reads exactly one vercel.ts CSP rule, on every route", () => {
-		const rule = (source: string) => ({
-			source,
-			headers: [{ key: "Content-Security-Policy", value: "img-src 'self'" }],
+	it.for([undefined, "production", "development"] as const)(
+		"adds no page headers for VERCEL_ENV=%s",
+		(vercelEnv) => {
+			assert.deepEqual(previewResponseHeaders(vercelEnv, vercelConfig), {});
+		},
+	);
+
+	describe("on a Preview deployment", () => {
+		const preview = createMiddleware({
+			...PRODUCTION,
+			pageHeaders: previewResponseHeaders("preview", vercelConfig),
 		});
+
+		it.for([
+			["an HTML page", `${ORIGIN}/about/`],
+			["a browse rewrite", `${ORIGIN}/recipes/?browse=1`],
+		] as const)("sends the widened policy on %s", ([, url]) => {
+			assert.equal(
+				preview(
+					new Request(url, { headers: { accept: "text/html" } }),
+				).headers.get("content-security-policy"),
+				PREVIEW_HEADER_POLICY,
+			);
+		});
+
+		it("sends no page policy with Markdown answers", () => {
+			assert.equal(
+				preview(
+					new Request(`${ORIGIN}/about/`, {
+						headers: { accept: "text/markdown" },
+					}),
+				).headers.get("content-security-policy"),
+				null,
+			);
+		});
+	});
+
+	it.for([
+		["an HTML page", `${ORIGIN}/about/`],
+		["a browse rewrite", `${ORIGIN}/recipes/?browse=1`],
+	] as const)("sends no policy of its own on %s in production", ([, url]) => {
 		assert.equal(
-			siteHeaderPolicy({ headers: [rule("/(.*)")] }),
+			middleware(
+				new Request(url, { headers: { accept: "text/html" } }),
+			).headers.get("content-security-policy"),
+			null,
+		);
+	});
+
+	const cspRule = (source: string) => ({
+		source,
+		headers: [{ key: "Content-Security-Policy", value: "img-src 'self'" }],
+	});
+
+	it("reads the one vercel.ts CSP rule, on every route", () => {
+		assert.equal(
+			siteHeaderPolicy({ headers: [cspRule("/(.*)")] }),
 			"img-src 'self'",
 		);
-		for (const headers of [
-			[],
-			[rule("/blog/(.*)")],
-			[rule("/(.*)"), rule("/(.*)")],
-		]) {
-			assert.throws(() => siteHeaderPolicy({ headers }), /exactly one/u);
-		}
-		assert.throws(() => siteHeaderPolicy({}), /exactly one/u);
+	});
+
+	it.for<readonly [string, VercelConfig]>([
+		["no headers at all", {}],
+		["no CSP rule", { headers: [] }],
+		["a CSP rule on only some routes", { headers: [cspRule("/blog/(.*)")] }],
+		["two CSP rules", { headers: [cspRule("/(.*)"), cspRule("/(.*)")] }],
+	])("rejects a vercel.ts with %s", ([, config]) => {
+		assert.throws(() => siteHeaderPolicy(config), {
+			message:
+				'vercel.ts must send exactly one Content-Security-Policy, on "/(.*)"',
+		});
 	});
 
 	it("parses a policy into case-insensitive directives and rejects a repeated directive browsers would ignore", () => {
@@ -843,43 +901,37 @@ describe("Content-Security-Policy configuration for production and Preview", () 
 });
 
 describe("Native recipe browse routing", () => {
-	it("rewrites only explicit collection GET/HEAD submissions and overwrites any supplied path parameter", () => {
-		for (const path of [
-			"/recipes/",
-			"/recipes/meals/",
-			"/recipes/smoothies/",
-		]) {
-			for (const method of ["GET", "HEAD"]) {
-				const result = recipeBrowseDestination(
-					new Request(
-						`https://example.test${path}?browse=1&q=fish&path=/secrets`,
-						{ method },
-					),
-				);
-				assert.equal(result?.pathname, "/api/recipe-browse/");
-				assert.equal(result?.searchParams.get("path"), path);
-				assert.equal(result?.searchParams.get("q"), "fish");
-			}
-		}
-		for (const path of [
-			"/recipes/meals/",
-			"/recipes/meals/?browse=0",
-			"/recipes/meals.md?browse=1",
-			"/recipes/data/recipe-library.json?browse=1",
-			"/recipes/fish/?browse=1",
-			"/api/recipe-browse/?browse=1",
-		]) {
-			assert.equal(
-				recipeBrowseDestination(new Request(`https://example.test${path}`)),
-				null,
-				path,
+	it.for(
+		["/recipes/", "/recipes/meals/", "/recipes/smoothies/"].flatMap((path) =>
+			["GET", "HEAD"].map((method) => [method, path] as const),
+		),
+	)(
+		"rewrites an explicit %s submission on %s and overwrites any supplied path parameter",
+		([method, path]) => {
+			const destination = recipeBrowseDestination(
+				new Request(
+					`https://example.test${path}?browse=1&q=fish&path=/secrets`,
+					{ method },
+				),
 			);
-		}
+			assert.equal(destination?.pathname, "/api/recipe-browse/");
+			assert.equal(destination?.searchParams.get("path"), path);
+			assert.equal(destination?.searchParams.get("q"), "fish");
+		},
+	);
+
+	it.for([
+		["GET", "/recipes/meals/"],
+		["GET", "/recipes/meals/?browse=0"],
+		["GET", "/recipes/meals.md?browse=1"],
+		["GET", "/recipes/data/recipe-library.json?browse=1"],
+		["GET", "/recipes/fish/?browse=1"],
+		["GET", "/api/recipe-browse/?browse=1"],
+		["POST", "/recipes/?browse=1"],
+	] as const)("leaves %s %s alone", ([method, path]) => {
 		assert.equal(
 			recipeBrowseDestination(
-				new Request("https://example.test/recipes/?browse=1", {
-					method: "POST",
-				}),
+				new Request(`https://example.test${path}`, { method }),
 			),
 			null,
 		);
@@ -889,57 +941,55 @@ describe("Native recipe browse routing", () => {
 describe("Vercel middleware matcher and Edge bundling constraints", () => {
 	const matcher = readMiddlewareMatcher();
 
-	it("matches pages, explicit Markdown, and extensionless misses while excluding API, data, and static resources", () => {
-		for (const path of [
-			"/",
-			"/about/",
-			"/about.md",
-			"/about.MD",
-			"/about.md/",
-			"/blog/",
-			"/blog/Real-Post/",
-			"/blog/Real-Post.md",
-			"/blog/category/uncategorized/",
-			"/recipes/retired-recipe/",
-			"/recipes/meals/",
-			"/recipes/smoothies/",
-			"/recipes/meals.md",
-			"/recipes/data/nope/",
-			"/recipes/data/",
-			"/no-such-page",
-			"/no-such-page.md",
-			"/blog/caf%C3%A9/",
-			"/blog/c%2B%2B/",
-			"/blog/%E0%A4%A/",
-		]) {
-			assert.equal(matcher.test(path), true, path);
-		}
+	it.for([
+		"/",
+		"/about/",
+		"/about.md",
+		"/about.MD",
+		"/about.md/",
+		"/blog/",
+		"/blog/Real-Post/",
+		"/blog/Real-Post.md",
+		"/blog/category/uncategorized/",
+		"/recipes/retired-recipe/",
+		"/recipes/meals/",
+		"/recipes/smoothies/",
+		"/recipes/meals.md",
+		"/recipes/data/nope/",
+		"/recipes/data/",
+		"/no-such-page",
+		"/no-such-page.md",
+		"/blog/caf%C3%A9/",
+		"/blog/c%2B%2B/",
+		"/blog/%E0%A4%A/",
+	])("runs the middleware for %s", (path) => {
+		assert.equal(matcher.test(path), true);
+	});
 
-		for (const path of [
-			"/api/recipe-browse/",
-			"/api/other.md",
-			"/_astro/chunk.js",
-			"/_astro/notes.md",
-			"/images/notes.md",
-			"/scripts/notes.md",
-			"/favicons/notes.md",
-			"/recipes/data/recipe-library.md",
-			"/recipes/data/recipe-library.md/",
-			"/recipes/data/recipe.json",
-			"/recipes/media/chicken-960.webp",
-			"/recipes/service-worker.js",
-			"/recipes/pwa/manifest.webmanifest",
-			"/blog/rss.xml",
-			"/blog/atom.xml",
-			"/blog/media/hero.png",
-			"/release.json",
-			"/sitemap-index.xml",
-			"/.well-known/security.txt",
-			"/llms.txt",
-			"/robots.txt",
-		]) {
-			assert.equal(matcher.test(path), false, path);
-		}
+	it.for([
+		"/api/recipe-browse/",
+		"/api/other.md",
+		"/_astro/chunk.js",
+		"/_astro/notes.md",
+		"/images/notes.md",
+		"/scripts/notes.md",
+		"/favicons/notes.md",
+		"/recipes/data/recipe-library.md",
+		"/recipes/data/recipe-library.md/",
+		"/recipes/data/recipe.json",
+		"/recipes/media/chicken-960.webp",
+		"/recipes/service-worker.js",
+		"/recipes/pwa/manifest.webmanifest",
+		"/blog/rss.xml",
+		"/blog/atom.xml",
+		"/blog/media/hero.png",
+		"/release.json",
+		"/sitemap-index.xml",
+		"/.well-known/security.txt",
+		"/llms.txt",
+		"/robots.txt",
+	])("serves %s without the middleware", (path) => {
+		assert.equal(matcher.test(path), false);
 	});
 
 	it("agrees with shouldNegotiate across path variants and bypasses every non-Markdown checked-in public file", () => {
