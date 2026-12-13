@@ -1,38 +1,49 @@
-<script>
+<script lang="ts">
 	import { onMount, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { reportError } from "../../lib/report-error.js";
+	import { browserFailureReport, type ReportFailure } from "./recipe-failures.js";
 	import { browserRecipeStoragePorts } from "./recipe-offline.js";
 	import { pageRelease, saveRecipeOffline } from "./recipe-offline-save.js";
 
-	let { recipe } = $props();
+	/** Saving for offline use, bound once the island mounts where a service worker can save. */
+	interface OfflineSaving {
+		save(id: string): Promise<unknown>;
+		readonly reportFailure: ReportFailure;
+	}
+
+	let { recipe }: { recipe: { readonly id: string } } = $props();
 	let enabled = $state(false);
 	let saving = $state(false);
 	let failed = $state(false);
 	let status = $state("");
 	let disposed = false;
 	let generation = 0;
+	let offline: OfflineSaving | null = null;
+
 	async function save(id = recipe.id) {
+		if (!offline) return;
 		const own = ++generation;
 		saving = true; failed = false; status = "Saving recipe for offline use…";
 		try {
-			await saveRecipeOffline(browserRecipeStoragePorts(window), pageRelease(document), id);
+			await offline.save(id);
 			if (!disposed && own === generation) status = "Available offline";
 		} catch (error) {
-			void reportError("recipe-offline");
-			console.error(
-				"Recipe offline save failed.",
-				error instanceof Error ? error.name : "Unknown error",
-			);
+			offline.reportFailure("recipe-offline", "Recipe offline save failed.", error);
 			if (!disposed && own === generation) { failed = true; status = "This version could not be saved offline. Any previously saved version remains available."; }
 		} finally { if (!disposed && own === generation) saving = false; }
 	}
 	onMount(() => {
 		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
-		const controlled = () => { enabled = Boolean(navigator.serviceWorker.controller); };
-		navigator.serviceWorker.addEventListener("controllerchange", controlled);
+		const container = navigator.serviceWorker;
+		const ports = browserRecipeStoragePorts(window);
+		offline = {
+			save: (id) => saveRecipeOffline(ports, pageRelease(document), id),
+			reportFailure: browserFailureReport(window.console),
+		};
+		const controlled = () => { enabled = container.controller !== null; };
+		container.addEventListener("controllerchange", controlled);
 		controlled();
-		return () => { disposed = true; navigator.serviceWorker.removeEventListener("controllerchange", controlled); };
+		return () => { disposed = true; container.removeEventListener("controllerchange", controlled); };
 	});
 	$effect(() => { const id = recipe.id; if (enabled) untrack(() => { void save(id); }); });
 </script>

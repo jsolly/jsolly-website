@@ -1,46 +1,32 @@
-<script>
+<script lang="ts">
 	import Share2 from "@lucide/svelte/icons/share-2";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { reportError } from "../../lib/report-error.js";
+	import { browserSharePorts, shareRecipeLink } from "./recipe-share.js";
 	import { recipeHref } from "./recipe-url.js";
+	import type { RecipeIndexEntry, SettingsInput } from "./types.js";
+
+	interface Props {
+		recipe: RecipeIndexEntry & { readonly title: string };
+		settings: SettingsInput;
+		disabled?: boolean;
+	}
 
 	// Shares the recipe link with the reader's servings and optional side: the
 	// share sheet where there is one, else the clipboard, else the link itself.
-	let { recipe, settings, disabled = false } = $props();
+	let { recipe, settings, disabled = false }: Props = $props();
 	let message = $state("");
 	let fallbackUrl = $state("");
 
 	async function share() {
-		const url = new URL(recipeHref(recipe, settings), window.location.origin);
+		const url = new URL(recipeHref(recipe, settings), window.location.origin).href;
 		fallbackUrl = "";
 		message = "";
-		if (navigator.share) {
-			try {
-				await navigator.share({ title: recipe.title, url: url.href });
-				return;
-			} catch (error) {
-				if (error instanceof DOMException && error.name === "AbortError")
-					return;
-				if (!(error instanceof DOMException && error.name === "NotAllowedError")) {
-					void reportError("recipe-share");
-					console.error(`Sharing recipe ${recipe.id} failed.`, error);
-				}
-			}
+		const outcome = await shareRecipeLink({ title: recipe.title, url }, browserSharePorts(window));
+		if (outcome.kind === "copied") message = "Recipe link copied.";
+		else if (outcome.kind === "manual") {
+			fallbackUrl = outcome.url;
+			message = "Copy this recipe link:";
 		}
-		if (navigator.clipboard) {
-			try {
-				await navigator.clipboard.writeText(url.href);
-				message = "Recipe link copied.";
-				return;
-			} catch (error) {
-				if (!(error instanceof DOMException && error.name === "NotAllowedError")) {
-					void reportError("recipe-copy");
-					console.error(`Copying recipe ${recipe.id} link failed.`, error);
-				}
-			}
-		}
-		fallbackUrl = url.href;
-		message = "Copy this recipe link:";
 	}
 </script>
 

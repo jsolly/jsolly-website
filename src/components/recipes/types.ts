@@ -519,17 +519,23 @@ export interface RecipeSettings {
 	readonly units: UnitPreference;
 }
 
+/**
+ * What a recipe's cooking document renders by: validated settings and the
+ * chosen optional side, by recipe id ("" or no entry for none).
+ */
+export interface CookingSettings extends RecipeSettings {
+	readonly familyChoice: Readonly<Record<string, string>>;
+}
+
 /** An appliance a recipe can need and a reader can have on hand. */
 export type ApplianceKey = keyof typeof applianceChoices;
 /** How many of each appliance the reader has on hand. */
 export type ApplianceInventory = Readonly<Record<ApplianceKey, number>>;
 
 /** Everything the library saves for a reader (localStorage recipes-settings-v1). */
-export interface SavedSettings extends RecipeSettings {
+export interface SavedSettings extends CookingSettings {
 	readonly filters: RecipeFilters;
 	readonly appliancesOnHand: ApplianceInventory;
-	/** The chosen optional side, by recipe id; only sides the recipe offers. */
-	readonly familyChoice: Readonly<Record<string, string>>;
 }
 
 /** What links and saved settings read of a recipe: its collection and its optional sides. */

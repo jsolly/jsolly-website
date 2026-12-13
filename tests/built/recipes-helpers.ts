@@ -130,7 +130,8 @@ export interface OpenPageOptions {
 	javaScriptEnabled?: boolean;
 	reducedMotion?: "reduce" | "no-preference";
 	warnings?: boolean;
-	initScript?: () => void;
+	/** Browser permissions granted to the site, such as "clipboard-write". */
+	permissions?: string[];
 }
 
 export interface OpenedPage {
@@ -252,10 +253,8 @@ export async function openRecipePage(
 		javaScriptEnabled,
 		viewport: options.viewport ?? DESKTOP_VIEWPORT,
 		reducedMotion: options.reducedMotion ?? "reduce",
+		permissions: options.permissions ?? [],
 	});
-	if (options.initScript) {
-		await context.addInitScript(options.initScript);
-	}
 	const page = await context.newPage();
 	const errors: string[] = collectErrors(page, {
 		warnings: options.warnings ?? false,
@@ -285,10 +284,8 @@ export async function openLibraryPage(
 		javaScriptEnabled,
 		viewport: options.viewport ?? DESKTOP_VIEWPORT,
 		reducedMotion: options.reducedMotion ?? "reduce",
+		permissions: options.permissions ?? [],
 	});
-	if (options.initScript) {
-		await context.addInitScript(options.initScript);
-	}
 	const page = await context.newPage();
 	const errors: string[] = collectErrors(page, {
 		warnings: options.warnings ?? false,

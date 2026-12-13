@@ -7,7 +7,12 @@ import { reportError } from "../../lib/report-error.ts";
 /** The client-error categories (src/lib/error-categories.ts) these failures report. */
 export type RecipeFailureCategory = Extract<
 	ErrorCategory,
-	"recipe-storage-read" | "recipe-storage-write" | "recipe-print"
+	| "recipe-storage-read"
+	| "recipe-storage-write"
+	| "recipe-offline"
+	| "recipe-print"
+	| "recipe-share"
+	| "recipe-copy"
 >;
 
 /**

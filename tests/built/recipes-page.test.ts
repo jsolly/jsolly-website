@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { Browser, Locator } from "playwright";
+import type { Browser, Locator, Page } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { collectErrors } from "./pages.mjs";
 import {
@@ -54,22 +54,6 @@ function countFlowBranches(node: FlowNode): number {
 		1 +
 		node.children.reduce((total, child) => total + countFlowBranches(child), 0)
 	);
-}
-
-function blockSharing(): void {
-	Object.defineProperty(Navigator.prototype, "share", {
-		value: undefined,
-		configurable: true,
-	});
-	Object.defineProperty(Navigator.prototype, "clipboard", {
-		value: {
-			writeText: () =>
-				Promise.reject(
-					new DOMException("clipboard blocked", "NotAllowedError"),
-				),
-		},
-		configurable: true,
-	});
 }
 
 async function readRecipeBodySnapshot(body: Locator) {
@@ -302,7 +286,6 @@ it("servings, optional side, and sideDiners keep base nutrition intact, sync the
 		browser,
 		site.origin,
 		`${MEAL_PATH}?servings=6&units=us`,
-		{ initScript: blockSharing },
 	);
 	try {
 		const { page, errors } = session;
@@ -807,124 +790,70 @@ it("narrow mobile keeps notation control inside the viewport and dialog returns 
 	}
 });
 
-it("share link handles cancel, clipboard fallback, and manual copy link UX", async () => {
+it("Share this recipe shows the link to copy where clipboard writes are refused, and copies it where they are allowed", async () => {
 	assert.ok(site && browser);
-	const session = await openRecipePage(browser, site.origin, MEAL_PATH);
+	// Headless Chromium on Linux has no share sheet, and it refuses clipboard
+	// writes until the site is granted the permission: the two fallbacks a
+	// reader without a share sheet meets. The share sheet's own outcomes are
+	// covered against the share seam in tests/unit/recipe-share.test.ts.
 	const expectedUrl = `${site.origin}${MEAL_PATH}?servings=4&units=us&starch=`;
-	const scenarios = [
-		{ failure: "cancel", expectedStatus: "", expectsError: false },
-		{
-			failure: "share-permission",
-			expectedStatus: "Recipe link copied.",
-			expectsError: false,
-		},
-		{
-			failure: "share-unexpected",
-			expectedStatus: "Recipe link copied.",
-			expectsError: true,
-		},
-		{
-			failure: "copy-permission",
-			expectedStatus: "Copy this recipe link:",
-			expectsError: false,
-		},
-		{
-			failure: "copy-unexpected",
-			expectedStatus: "Copy this recipe link:",
-			expectsError: true,
-		},
-		{
-			failure: "unavailable",
-			expectedStatus: "Copy this recipe link:",
-			expectsError: false,
-		},
-	] as const;
-
-	try {
-		const { page, errors } = session;
+	const readShare = async (page: Page) => {
 		const share = page.locator(".recipe-share");
-		for (const { failure, expectedStatus, expectsError } of scenarios) {
-			errors.length = 0;
-			// biome-ignore lint/performance/noAwaitInLoops: each scenario reconfigures navigator share/clipboard on the same page.
-			await page.evaluate((scenario) => {
-				Object.defineProperty(navigator, "share", {
-					value: ["cancel", "share-permission", "share-unexpected"].includes(
-						scenario,
-					)
-						? () => {
-								if (scenario === "cancel") {
-									return Promise.reject(
-										new DOMException("Cancelled", "AbortError"),
-									);
-								}
-								if (scenario === "share-permission") {
-									return Promise.reject(
-										new DOMException("Share denied", "NotAllowedError"),
-									);
-								}
-								return Promise.reject(new Error("Share service failed"));
-							}
-						: undefined,
-					configurable: true,
-				});
-				Object.defineProperty(navigator, "clipboard", {
-					value:
-						scenario === "unavailable"
-							? undefined
-							: {
-									writeText: () => {
-										if (scenario === "copy-permission") {
-											return Promise.reject(
-												new DOMException("Copy denied", "NotAllowedError"),
-											);
-										}
-										if (scenario === "copy-unexpected") {
-											return Promise.reject(
-												new Error("Clipboard service failed"),
-											);
-										}
-										return Promise.resolve();
-									},
-								},
-					configurable: true,
-				});
-			}, failure);
+		await share.getByRole("button", { name: "Share this recipe" }).click();
+		const status = share.getByRole("status");
+		await status.filter({ hasText: /\S/u }).waitFor();
+		const links = await share
+			.getByRole("link")
+			.evaluateAll((anchors) =>
+				anchors.map((anchor) =>
+					anchor instanceof HTMLAnchorElement ? anchor.href : "",
+				),
+			);
+		// The status reads its message, then shows the link it offers by its URL.
+		const text = (await status.textContent()) ?? "";
+		return {
+			message: normalizeText(
+				links.reduce((rest, link) => rest.replace(link, ""), text),
+			),
+			links,
+		};
+	};
 
-			await share.getByRole("button", { name: "Share this recipe" }).click();
-			if (expectedStatus) {
-				await share
-					.getByRole("status")
-					.filter({ hasText: expectedStatus })
-					.waitFor();
-			}
-			const statusText = (await share.getByRole("status").textContent()) ?? "";
-			const isManualFallback = expectedStatus === "Copy this recipe link:";
-			assert.equal(
-				isManualFallback
-					? statusText.replace(expectedUrl, "").trim()
-					: statusText,
-				expectedStatus,
-				failure,
-			);
-			assert.deepEqual(
-				await share
-					.getByRole("link")
-					.evaluateAll((links) =>
-						links.map((link) =>
-							link instanceof HTMLAnchorElement ? link.href : "",
-						),
-					),
-				isManualFallback ? [expectedUrl] : [],
-				failure,
-			);
-			assert.equal(
-				errors.length > 0,
-				expectsError,
-				`${failure} error reporting`,
-			);
-		}
+	const refused = await openRecipePage(browser, site.origin, MEAL_PATH);
+	try {
+		assert.deepEqual(
+			{ ...(await readShare(refused.page)), errors: refused.errors },
+			{
+				message: "Copy this recipe link:",
+				links: [expectedUrl],
+				errors: [],
+			},
+		);
 	} finally {
-		await session.close();
+		await refused.close();
+	}
+
+	const allowed = await openRecipePage(browser, site.origin, MEAL_PATH, {
+		permissions: ["clipboard-write", "clipboard-read"],
+	});
+	try {
+		assert.deepEqual(
+			{
+				...(await readShare(allowed.page)),
+				clipboard: await allowed.page.evaluate(() =>
+					navigator.clipboard.readText(),
+				),
+				errors: allowed.errors,
+			},
+			{
+				message: "Recipe link copied.",
+				links: [],
+				clipboard: expectedUrl,
+				errors: [],
+			},
+		);
+	} finally {
+		await allowed.close();
 	}
 });
 

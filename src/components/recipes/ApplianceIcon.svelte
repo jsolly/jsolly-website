@@ -1,7 +1,7 @@
-<script>
+<script lang="ts">
 	// A line drawing of an appliance a recipe needs, labelled with its name
 	// unless decorative.
-	let { name, decorative = false } = $props();
+	let { name, decorative = false }: { name: string; decorative?: boolean } = $props();
 </script>
 
 <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role={decorative ? undefined : "img"} aria-hidden={decorative} aria-label={decorative ? undefined : name}>

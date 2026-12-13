@@ -1,12 +1,18 @@
-<script>
+<script lang="ts">
 	import CollapsibleRoot from "../../lib/components/ui/collapsible.svelte";
 	import CollapsibleContent from "../../lib/components/ui/collapsible-content.svelte";
 	import CollapsibleTrigger from "../../lib/components/ui/collapsible-trigger.svelte";
-	import { nutrientAmount } from "./nutrition.js";
+	import { type DailyNutrient, nutrientAmount } from "./nutrition.js";
+
+	interface Props {
+		nutrients: readonly DailyNutrient[];
+		interactive?: boolean;
+		printOnly?: boolean;
+	}
 
 	// The vitamins and minerals behind a disclosure, highest daily value first;
 	// the trigger previews the top three. Without JavaScript it is a <details>.
-	let { nutrients, interactive = true, printOnly = false } = $props();
+	let { nutrients, interactive = true, printOnly = false }: Props = $props();
 	const visibleNutrients = $derived(
 		nutrients
 			.filter((nutrient) => nutrient.percent !== 0)

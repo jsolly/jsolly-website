@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import PopoverRoot from "../../lib/components/ui/popover.svelte";
 	import PopoverTrigger from "../../lib/components/ui/popover-trigger.svelte";
 	import { nutritionThresholds } from "./constants.js";
@@ -10,14 +10,14 @@
 	// focus stays on the trigger and Tab moves on. Closing it moves focus only
 	// out of the help itself (a click can focus it), back to the trigger;
 	// focus anywhere else stays where it is.
-	let { topic = "filters" } = $props();
+	let { topic = "filters" }: { topic?: "filters" | "net-carbs" } = $props();
 	const OPEN_DELAY_MS = 100;
 	const CLOSE_DELAY_MS = 120;
 	const uid = $props.id();
 	const contentId = `${uid}-content`;
 	let open = $state(false);
-	let trigger = $state(null);
-	let content = $state(null);
+	let trigger = $state<HTMLElement | null>(null);
+	let content = $state<HTMLElement | null>(null);
 
 	// bits-ui's own restore goes to whatever had focus when the content's focus
 	// scope last mounted: the trigger only for a keyboard open (an earlier
@@ -25,7 +25,7 @@
 	// that scope once, a few milliseconds after it opens, and runs this then;
 	// moving focus there would pull a quick Tab back to the trigger. So the
 	// restore is always this one.
-	function restoreFocus(event) {
+	function restoreFocus(event: Event) {
 		event.preventDefault();
 		if (content?.contains(document.activeElement)) trigger?.focus();
 	}

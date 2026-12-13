@@ -1,15 +1,13 @@
-<script>
-	import { nutritionHighlights } from "./constants.js";
+<script lang="ts">
+	import type { NutritionPill } from "./types.js";
 
-	let { flags } = $props();
-	const highlights = $derived(
-		Object.entries(nutritionHighlights).filter(([key]) => flags[key]),
-	);
+	// The nutrition highlights a recipe earns, in the highlights' order.
+	let { pills }: { pills: readonly NutritionPill[] } = $props();
 </script>
 
-{#if highlights.length}
+{#if pills.length}
 	<ul class="nutrition-pills" aria-label="Nutrition highlights">
-		{#each highlights as [key, { label, description }] (key)}
+		{#each pills as { key, label, description } (key)}
 			<li data-nutrient={key} title={description}>{label}</li>
 		{/each}
 	</ul>

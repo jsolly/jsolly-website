@@ -1,8 +1,9 @@
-<script>
+<script lang="ts">
 	import RecipeContent from "./RecipeContent.svelte";
+	import type { CookingSettings, Recipe } from "./types.js";
 
 	// One card's recipe, or a whole collection: each recipe starts a new page.
-	let { recipes, settings } = $props();
+	let { recipes, settings }: { recipes: readonly Recipe[]; settings: CookingSettings } = $props();
 </script>
 
 <section class="print-document" aria-label={recipes.length === 1 ? "Printable recipe" : "Printable recipes"}>

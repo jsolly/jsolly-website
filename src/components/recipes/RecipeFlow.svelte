@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import Button from "../../lib/components/ui/button.svelte";
 	import Checkbox from "../../lib/components/ui/checkbox.svelte";
 	import DialogRoot from "../../lib/components/ui/dialog.svelte";
@@ -9,31 +9,47 @@
 	import { cookingNotes, OMITTED_PREPARATION } from "./cooking-notes.js";
 	import { cookingText } from "./cooking-quantities.js";
 	import { ingredientIcon } from "./ingredient-icon.js";
-	import { flowGrid } from "./trn-logic.js";
+	import { type FlowCell, flowGrid } from "./trn-logic.js";
+	import type { FlowNode, Recipe, SettingsInput } from "./types.js";
+
+	type IngredientCell = Extract<FlowCell, { readonly kind: "ingredient" }>;
+	/** The mobile flow: branches with their action, and leaves that name their table row. */
+	type MobileNode =
+		| { readonly action: string; readonly equipment: readonly string[]; readonly children: readonly MobileNode[] }
+		| { readonly row: number; readonly cell: IngredientCell };
+
+	interface Props {
+		recipe: Recipe;
+		settings: SettingsInput;
+		interactive?: boolean;
+		printOnly?: boolean;
+	}
 
 	// The recipe's Tabular Recipe Notation table. Interactive, each ingredient
 	// row has a check to tick as it goes in; the printed copy has plain boxes.
-	let { recipe, settings, interactive = true, printOnly = false } = $props();
+	let { recipe, settings, interactive = true, printOnly = false }: Props = $props();
 	const uid = $props.id();
 	const headingId = `${uid}-heading`;
 	const helpId = `${uid}-help`;
 	let methodOpen = $state(false);
-	let methodContent = $state(null);
+	let methodContent = $state<HTMLElement | null>(null);
 	const grid = $derived(flowGrid(recipe, settings));
 	const preparation = $derived(grid.prep.filter((text) => !OMITTED_PREPARATION.test(text)));
-	let checks = $state([]);
+	let checks = $state<number[]>([]);
 	// The same allocation leaves feed both views, with one shared check state.
 	const mobileFlow = $derived.by(() => {
 		let row = 0;
-		function branch(node) {
-			if (node.children) return { action: cookingText(recipe, node.action, settings), equipment: node.equipment, children: node.children.map(branch) };
+		function branch(node: FlowNode): MobileNode {
+			if ("children" in node) return { action: cookingText(recipe, node.action, settings), equipment: node.equipment, children: node.children.map(branch) };
 			const index = row++;
-			return { row: index, cell: grid.rows[index].cells.find((cell) => cell.kind === "ingredient") };
+			const cell = grid.rows[index]?.cells.find((candidate): candidate is IngredientCell => candidate.kind === "ingredient");
+			if (!cell) throw new Error(`${recipe.id}: flow leaf ${index} has no ingredient row`);
+			return { row: index, cell };
 		}
 		return branch(recipe.flow.root);
 	});
 
-	function toggle(row) {
+	function toggle(row: number) {
 		checks = checks.includes(row)
 			? checks.filter((checked) => checked !== row)
 			: [...checks, row];
@@ -41,23 +57,23 @@
 
 	// Opening the method dialog puts focus on the dialog itself, so a screen
 	// reader starts at its title rather than on the close button at the end.
-	function focusMethodDialog(event) {
+	function focusMethodDialog(event: Event) {
 		event.preventDefault();
 		methodContent?.focus();
 	}
 </script>
 
-{#snippet ingredient(cell)}
+{#snippet ingredient(cell: IngredientCell)}
 	<span><span class="ingredient-name">{cell.name}</span>{#if ingredientIcon(cell.name)}
 		<span class="ingredient-icon" aria-hidden="true">{ingredientIcon(cell.name)}</span>{/if}<strong class="ingredient-measures">{cell.text}</strong>{#each cell.alternatives || [] as choice (choice.name)}<span class="ingredient-name">or {choice.name}</span><strong class="ingredient-measures">{choice.quantity}</strong>{/each}<small>{cookingNotes(cell.state).replace("Use the proportional split described in the method.", "Use the amount shown for this branch.")}</small></span>
 {/snippet}
 
-{#snippet operationTools(equipment)}
+{#snippet operationTools(equipment: readonly string[])}
 	<div class="operation-tools">{#each equipment as name (name)}<ApplianceIcon {name} />{/each}</div>
 {/snippet}
 
-{#snippet mobileBranch(node)}
-	{#if node.children}
+{#snippet mobileBranch(node: MobileNode)}
+	{#if "children" in node}
 		<div class="mobile-branch">
 			<ul class="branch-inputs">{#each node.children as child, index (index)}<li>{@render mobileBranch(child)}</li>{/each}</ul>
 			<div class="branch-join"><span aria-hidden="true">↓</span><div class="operation-content">{@render operationTools(node.equipment)}<p>{node.action}</p></div></div>

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import NativeSelect from "../../lib/components/ui/native-select.svelte";
 	import ApplianceIcon from "./ApplianceIcon.svelte";
 	import { BASE_SERVINGS } from "./constants.js";
@@ -9,7 +9,19 @@
 	import { dailyNutrition } from "./nutrition.js";
 	import RecipeFlow from "./RecipeFlow.svelte";
 	import { displayNutrition, formatQuantity, ingredientAmount, nutritionHeading, nutritionPortionLabel, selectedSide, sideNutrition, totalTimeLabel } from "./recipe-logic.js";
-import { formatNutrition } from "./recipe-settings.js";
+	import { formatNutrition } from "./recipe-settings.js";
+	import type { CookingSettings, Recipe } from "./types.js";
+
+	interface Props {
+		recipe: Recipe;
+		settings: CookingSettings;
+		interactive?: boolean;
+		printOnly?: boolean;
+		/** The chosen side's id, or "" for none, as its control reads. */
+		onSideChange?: ((side: string) => void) | undefined;
+		/** How many people have the side, as its control reads. */
+		onSideDinersChange?: ((diners: string) => void) | undefined;
+	}
 
 	// A recipe's appliances, facts, photo, family side, cooking flow and
 	// nutrition, shared by the recipe page and printed card packets.
@@ -20,11 +32,11 @@ import { formatNutrition } from "./recipe-settings.js";
 		printOnly = false,
 		onSideChange,
 		onSideDinersChange,
-	} = $props();
+	}: Props = $props();
 	const sideId = $props.id();
 	const sideDinersId = `${sideId}-diners`;
 	const selectedSideId = $derived(
-		settings.familyChoice[recipe.id] || "",
+		settings.familyChoice[recipe.id] ?? "",
 	);
 	const baseNutrition = $derived(displayNutrition(recipe, settings.servings));
 	const dailyValues = $derived(
@@ -36,8 +48,9 @@ import { formatNutrition } from "./recipe-settings.js";
 	const sideMacros = $derived(sideNutrition(recipe, selectedSideId));
 	// The optional side is a fixed amount per diner, whatever the servings.
 	const sideAmount = $derived(
-		side && settings.familyDiners > 0 &&
-			ingredientMeasure(side, side.amount * settings.familyDiners, formatQuantity).quantity,
+		side && settings.familyDiners > 0
+			? ingredientMeasure(side, side.amount * settings.familyDiners, formatQuantity).quantity
+			: "",
 	);
 </script>
 
@@ -59,13 +72,13 @@ import { formatNutrition } from "./recipe-settings.js";
 	{#if recipe.familyOptions.length && (!printOnly || side)}
 		<div class="family-box" class:has-side={Boolean(side && settings.familyDiners > 0)}>
 			<label for={sideId}
-				>Add a side{#if printOnly}<span>{side.label}</span>{:else}<NativeSelect id={sideId} value={selectedSideId} disabled={!interactive} onchange={(event) => onSideChange?.(event.currentTarget.value)}>
+				>Add a side{#if printOnly && side}<span>{side.label}</span>{:else}<NativeSelect id={sideId} value={selectedSideId} disabled={!interactive} onchange={(event) => onSideChange?.(event.currentTarget.value)}>
 					<option value="">None</option>
 					{#each recipe.familyOptions as option (option.id)}<option value={option.id}>{option.label}</option>{/each}
 				</NativeSelect>{/if}</label
 			>
-			{#if side}
-				{#if !printOnly}<label class="side-diners recipe-enhanced" for={sideDinersId}>People having this side<NativeSelect id={sideDinersId} value={settings.familyDiners} disabled={!interactive} onchange={(event) => onSideDinersChange?.(Number(event.currentTarget.value))}>
+			{#if side && sideMacros}
+				{#if !printOnly}<label class="side-diners recipe-enhanced" for={sideDinersId}>People having this side<NativeSelect id={sideDinersId} value={settings.familyDiners} disabled={!interactive} onchange={(event) => onSideDinersChange?.(event.currentTarget.value)}>
 					{#each Array.from({ length: settings.servings + 1 }, (_, count) => count) as count (count)}<option value={count}>{count}</option>{/each}
 				</NativeSelect></label>{/if}
 				{#if settings.familyDiners > 0}<p>{sideAmount} {ingredientText(side.ingredientName)} · for {settings.familyDiners} {settings.familyDiners === 1 ? "person" : "people"} · serve separately</p>{:else}<p>No side prepared.</p>{/if}

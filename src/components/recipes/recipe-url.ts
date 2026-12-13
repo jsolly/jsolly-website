@@ -10,15 +10,14 @@ import {
 } from "./recipe-settings.ts";
 import retired from "./retired-recipes.json" with { type: "json" };
 import type {
+	CookingSettings,
 	RecipeIndexEntry,
-	RecipeSettings,
 	RecipeType,
 	SettingsInput,
 } from "./types.ts";
 
 /** What a recipe link carries: its target recipe (or "") and the reader's settings. */
-export interface RecipeLink extends RecipeSettings {
-	readonly familyChoice: Readonly<Record<string, string>>;
+export interface RecipeLink extends CookingSettings {
 	readonly recipeId: string;
 }
 /** What a recipe page link reads of its recipe. */
