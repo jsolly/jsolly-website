@@ -12,20 +12,13 @@ import type {
 	FlowNode,
 	NutritionEstimate,
 } from "../types.js";
-import {
-	type CliDeps,
-	type ExitCode,
-	jsonText,
-	nodeCliDeps,
-	readJson,
-	runCli,
-} from "./cli.js";
+import { type ExitCode, jsonText, readJson, runCli, writeText } from "./cli.js";
 
 const RECIPES = new URL("../recipes.json", import.meta.url);
 const USAGE =
 	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/order-ingredients.ts [--write]";
 
-export interface IngredientOrder {
+interface IngredientOrder {
 	readonly library: CanonicalLibrary;
 	/** Ids of the recipes whose lists moved, in library order. */
 	readonly changed: readonly string[];
@@ -100,7 +93,7 @@ function reorder(recipe: CanonicalRecipe): CanonicalRecipe {
 }
 
 /** The library with every ingredient list in cooking-flow order. Keys keep their order. */
-export function orderIngredients(library: CanonicalLibrary): IngredientOrder {
+function orderIngredients(library: CanonicalLibrary): IngredientOrder {
 	const recipes = library.recipes.map(reorder);
 	return {
 		library: { ...library, recipes },
@@ -110,25 +103,20 @@ export function orderIngredients(library: CanonicalLibrary): IngredientOrder {
 	};
 }
 
-export async function main(
-	argv: readonly string[],
-	deps: CliDeps,
-): Promise<ExitCode> {
+await runCli(async (argv): Promise<ExitCode> => {
 	const [mode, ...extra] = argv;
 	if ((mode !== undefined && mode !== "--write") || extra.length > 0)
 		throw new Error(USAGE);
 	const { library, changed } = orderIngredients(
-		parseCanonicalLibrary(await readJson(deps.files, RECIPES)),
+		parseCanonicalLibrary(await readJson(RECIPES)),
 	);
 	if (mode === "--write") {
-		await deps.files.write(RECIPES, jsonText(library));
-		deps.log.info(`Ordered ingredients in ${changed.length} recipes.`);
+		await writeText(RECIPES, jsonText(library));
+		console.info(`Ordered ingredients in ${changed.length} recipes.`);
 		return 0;
 	}
-	deps.log.info(
+	console.info(
 		`${changed.length} recipe ingredient lists differ from cooking-flow order.`,
 	);
 	return changed.length > 0 ? 1 : 0;
-}
-
-if (import.meta.main) await runCli(main, nodeCliDeps);
+});

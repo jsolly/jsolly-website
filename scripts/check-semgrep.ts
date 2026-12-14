@@ -2,10 +2,9 @@
 // Needs network: the CLI fetches p/default from semgrep.dev and fails closed when that
 // host cannot be reached. A reviewed false positive carries an inline
 // `nosemgrep: <rule-id> -- <reason>` comment on or above the line.
-import { spawnSync } from "node:child_process";
+import { type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { fieldsOf, isRecord } from "../src/lib/guards.ts";
-import type { Logger } from "../src/lib/ports.ts";
 
 /** The Semgrep CLI release run through uvx. The ruleset is not committed, so the pin is this release. */
 const SEMGREP_VERSION = "1.183.0";
@@ -14,9 +13,8 @@ const ALLOWED_SKIP = "semgrepignore_patterns_match";
 const USAGE =
 	"usage: check-semgrep.ts (it takes no arguments; it scans the repository root)";
 
-/** The scan: uvx runs the pinned Semgrep over the working directory, as JSON with every skipped file listed. */
-const SEMGREP_COMMAND = [
-	"uvx",
+/** The scan: uvx runs the pinned Semgrep over the repository root, as JSON with every skipped file listed. */
+const SEMGREP_ARGS = [
 	"--python",
 	"3.12",
 	`semgrep@${SEMGREP_VERSION}`,
@@ -32,22 +30,7 @@ const SEMGREP_COMMAND = [
 ] as const;
 
 /** How the scan process ended, as `spawnSync` reports it. */
-export interface ScanRun {
-	readonly status: number | null;
-	readonly signal: string | null;
-	readonly stdout: string;
-	readonly stderr: string;
-	/** Why the process could not run or finish, when it could not. */
-	readonly error?: Error | undefined;
-}
-
-export interface SemgrepDeps {
-	/** Runs `command` in the repository root and waits for it to end. */
-	readonly run: (
-		command: readonly [program: string, ...args: string[]],
-	) => ScanRun;
-	readonly log: Logger;
-}
+type ScanRun = SpawnSyncReturns<string>;
 
 interface Finding {
 	readonly rule: string;
@@ -149,56 +132,50 @@ function scanFindings(run: ScanRun): readonly Finding[] {
 	return results.map(parseFinding);
 }
 
+/** Runs the pinned Semgrep in the repository root and waits for it to end. */
+const runScan = (): ScanRun =>
+	spawnSync("uvx", SEMGREP_ARGS, {
+		cwd: fileURLToPath(new URL("..", import.meta.url)),
+		encoding: "utf8",
+		maxBuffer: 256 * 1024 * 1024,
+		timeout: TIMEOUT_MS,
+		env: {
+			...process.env,
+			SEMGREP_SEND_METRICS: "off",
+			SEMGREP_ENABLE_VERSION_CHECK: "0",
+		},
+	});
+
 /**
  * Scans the repository: 0 with no findings, 1 when Semgrep found something or
  * the scan did not complete cleanly, 2 for a usage error.
  */
-export function main(
-	argv: readonly string[],
-	{ run, log }: SemgrepDeps,
-): 0 | 1 | 2 {
+function scan(argv: readonly string[]): 0 | 1 | 2 {
 	if (argv.length > 0) {
-		log.error(USAGE);
+		console.error(USAGE);
 		return 2;
 	}
 	let findings: readonly Finding[];
 	try {
-		findings = scanFindings(run(SEMGREP_COMMAND));
+		findings = scanFindings(runScan());
 	} catch (error) {
 		if (!(error instanceof ScanFailure)) throw error;
-		log.error(`semgrep: ${error.message}`);
+		console.error(`semgrep: ${error.message}`);
 		return 1;
 	}
 	if (findings.length > 0) {
 		for (const finding of findings) {
-			log.error(
+			console.error(
 				`semgrep: ${finding.path}:${finding.line} ${finding.rule}\n    ${finding.message}`,
 			);
 		}
-		log.error(
+		console.error(
 			"semgrep: fix the finding, or mark a reviewed false positive with an inline `nosemgrep: <rule-id> -- <reason>` comment",
 		);
 		return 1;
 	}
-	log.info(`semgrep ${SEMGREP_VERSION} p/default: no findings`);
+	console.info(`semgrep ${SEMGREP_VERSION} p/default: no findings`);
 	return 0;
 }
 
-if (import.meta.main) {
-	const repoRoot = fileURLToPath(new URL("..", import.meta.url));
-	process.exitCode = main(process.argv.slice(2), {
-		run: ([program, ...args]) =>
-			spawnSync(program, args, {
-				cwd: repoRoot,
-				encoding: "utf8",
-				maxBuffer: 256 * 1024 * 1024,
-				timeout: TIMEOUT_MS,
-				env: {
-					...process.env,
-					SEMGREP_SEND_METRICS: "off",
-					SEMGREP_ENABLE_VERSION_CHECK: "0",
-				},
-			}),
-		log: console,
-	});
-}
+process.exitCode = scan(process.argv.slice(2));
