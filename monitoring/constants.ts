@@ -1,4 +1,12 @@
 // Keep this module dependency-free: the no-install OIDC report job imports WIDTHS.
+// The hosts a check may verify over plain http: the runner's own loopback.
+// Any other origin must use https.
+export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set([
+	"127.0.0.1",
+	"localhost",
+	"[::1]",
+]);
+
 // The viewport widths each page is audited at, desktop then mobile.
 export const WIDTHS = [1280, 390] as const;
 

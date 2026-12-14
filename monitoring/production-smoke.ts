@@ -15,9 +15,9 @@ import type {
 } from "playwright";
 import type { Clock, Deadline, Env, Timers } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
+import { LOOPBACK_HOSTS } from "./constants.ts";
 
 const REQUEST_ID = /^[\w-]{1,100}$/u;
-const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const PAGE_TIMEOUT_MS = 15_000;
 const TRACING = { screenshots: true, snapshots: true, sources: true } as const;
 

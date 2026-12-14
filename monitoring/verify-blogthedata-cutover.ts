@@ -20,6 +20,7 @@ import {
 } from "../build/blogthedata-redirects.ts";
 import { nodeClock, nodeDeadline } from "../src/lib/node-ports.ts";
 import type { Clock, Logger } from "../src/lib/ports.ts";
+import { LOOPBACK_HOSTS } from "./constants.ts";
 import {
 	fullPlan,
 	GROUP,
@@ -37,7 +38,6 @@ import {
 const REQUEST_TIMEOUT_MS = 30_000;
 // The longest body a check reads: every served file is a few KiB at most.
 const MAX_BODY_BYTES = 1 << 20;
-const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const USAGE = `usage: node monitoring/verify-blogthedata-cutover.ts
   --production [--sample]
   --base-url <url>`;
