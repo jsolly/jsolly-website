@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
 import { it } from "vitest";
+import { z } from "zod";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
 import {
 	type CanonicalRecipe,
@@ -31,15 +32,17 @@ const SMOOTHIE_SAFETY =
 const MEAL_SAFETY =
 	"Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.";
 
-interface ItemListJsonLd {
-	"@type"?: string;
-	itemListElement?: Array<{ position: number; url: string }>;
-}
+const itemListJsonLd = z.object({
+	"@type": z.string().optional(),
+	itemListElement: z
+		.array(z.object({ position: z.number(), url: z.string() }))
+		.optional(),
+});
 
-interface AssistantLibrary {
-	schemaVersion: number;
-	recipes: Array<{ recipeId: string; title: string }>;
-}
+const assistantLibrary = z.object({
+	schemaVersion: z.number(),
+	recipes: z.array(z.object({ recipeId: z.string(), title: z.string() })),
+});
 
 function literalFragments(value: string): string[] {
 	return value
@@ -117,9 +120,11 @@ function recipeMarkdownGaps(
 it("/recipes/all/ links every published recipe in canonical order with ItemList JSON-LD, sitemap entry, and zero islands", async () => {
 	const { recipes } = await loadCanonicalRecipes();
 	const actual = await readBuiltDocument("recipes/all", (document) => {
-		const scripts: ItemListJsonLd[] = [
+		const scripts = [
 			...document.querySelectorAll('script[type="application/ld+json"]'),
-		].map(({ textContent }) => JSON.parse(textContent ?? "{}"));
+		].map(({ textContent }) =>
+			itemListJsonLd.parse(JSON.parse(textContent ?? "{}")),
+		);
 		return {
 			links: [...document.querySelectorAll(".recipe-catalog a")].map((link) =>
 				link.getAttribute("href"),
@@ -321,8 +326,10 @@ it("representative meal and smoothie pages render complete SSR bodies and every 
 
 it("assistant downloads match canonical recipes, exclude retired IDs, and /recipes/saved/ is built as noindex", async () => {
 	const { recipes, retired } = await loadCanonicalRecipes();
-	const library: AssistantLibrary = JSON.parse(
-		await readFile(join(DIST, "recipes/data/recipe-library.json"), "utf8"),
+	const library = assistantLibrary.parse(
+		JSON.parse(
+			await readFile(join(DIST, "recipes/data/recipe-library.json"), "utf8"),
+		),
 	);
 	assert.equal(library.schemaVersion, 2);
 	assert.deepEqual(

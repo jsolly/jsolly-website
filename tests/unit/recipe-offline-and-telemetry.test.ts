@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "vitest";
+import { z } from "zod";
 import { buildRecipePwa } from "../../build/recipes/pwa-build.mjs";
 import {
 	PWA_FILES_PATH,
@@ -43,6 +44,24 @@ function namedError(name: string, message: string): Error {
 	const error = new Error(message);
 	error.name = name;
 	return error;
+}
+
+// A recipe's offline manifest as the PWA build writes it: the fields these
+// tests read, each asset as its path and the digest of its bytes.
+const offlineManifest = z.object({
+	image: z.string().optional(),
+	imagePaths: z.array(z.string()),
+	assets: z.array(
+		z.tuple([z.string(), z.object({ sha256: z.string(), size: z.number() })]),
+	),
+});
+
+function readOfflineManifest(root: string, id: string) {
+	return offlineManifest.parse(
+		JSON.parse(
+			readFileSync(join(root, `recipes/data/offline/${id}.json`), "utf8"),
+		),
+	);
 }
 
 function writeTree(root: string, files: Record<string, string>) {
@@ -136,12 +155,7 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 				existsSync(join(manifestRoot, "recipes/data/offline/carrot-cake.json")),
 				false,
 			);
-			const recipeManifest = JSON.parse(
-				readFileSync(
-					join(manifestRoot, "recipes/data/offline/test-recipe.json"),
-					"utf8",
-				),
-			);
+			const recipeManifest = readOfflineManifest(manifestRoot, "test-recipe");
 			assert.equal(recipeManifest.image, "/recipes/media/photo.svg");
 			assert.deepEqual(recipeManifest.imagePaths, [
 				"/recipes/media/photo.svg",
@@ -149,7 +163,7 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 				"/recipes/media/large.svg",
 			]);
 			assert.deepEqual(
-				recipeManifest.assets.map(([file]: [string]) => file),
+				recipeManifest.assets.map(([file]) => file),
 				[
 					"/_astro/component.js",
 					"/_astro/entry.js",
@@ -166,13 +180,6 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 
 		// Determinism and digest invalidation on rebuild.
 		const rebuildRoot = mkdtempSync(join(tmpdir(), "recipe-pwa-rebuild-"));
-		const readOfflineManifest = (id: string) =>
-			JSON.parse(
-				readFileSync(
-					join(rebuildRoot, `recipes/data/offline/${id}.json`),
-					"utf8",
-				),
-			);
 		try {
 			const rebuildFiles: Record<string, string> = {
 				"release.json": JSON.stringify({ sha: release }),
@@ -203,8 +210,8 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 				readFileSync(join(rebuildRoot, "recipes/service-worker.js"), "utf8"),
 				firstWorker,
 			);
-			const originalSharedDigest = new Map<string, string>(
-				readOfflineManifest("one").assets,
+			const originalSharedDigest = new Map(
+				readOfflineManifest(rebuildRoot, "one").assets,
 			).get("/shared.css");
 			writeFileSync(
 				join(rebuildRoot, "shared.css"),
@@ -216,16 +223,16 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 				["one", "two"],
 				["two", "one"],
 			] as const) {
-				const assets = new Map<string, string>(readOfflineManifest(id).assets);
+				const assets = new Map(readOfflineManifest(rebuildRoot, id).assets);
 				assert.notDeepEqual(assets.get("/shared.css"), originalSharedDigest);
 				assert.ok(assets.has(`/${id}.js`));
 				assert.equal(assets.has(`/${other}.js`), false);
 			}
 			assert.deepEqual(
-				new Map<string, string>(readOfflineManifest("one").assets).get(
+				new Map(readOfflineManifest(rebuildRoot, "one").assets).get(
 					"/shared.css",
 				),
-				new Map<string, string>(readOfflineManifest("two").assets).get(
+				new Map(readOfflineManifest(rebuildRoot, "two").assets).get(
 					"/shared.css",
 				),
 			);
@@ -262,38 +269,24 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 				assert.ok(urls.includes(`/_astro/${asset}`), asset);
 			}
 			assert.equal(urls.includes("/_astro/lazy.js"), false);
-			const pinnedManifest = JSON.parse(
-				readFileSync(
-					join(pinnedRoot, "recipes/data/offline/test-recipe.json"),
-					"utf8",
-				),
-			);
+			const pinnedManifest = readOfflineManifest(pinnedRoot, "test-recipe");
 			assert.ok(
 				pinnedManifest.assets.some(
-					([assetPath]: [string]) => assetPath === "/_astro/lazy.js",
+					([assetPath]) => assetPath === "/_astro/lazy.js",
 				),
 			);
 			assert.ok(
-				pinnedManifest.assets.every(
-					([assetPath]: [string]) => !assetPath.includes("?"),
-				),
+				pinnedManifest.assets.every(([assetPath]) => !assetPath.includes("?")),
 			);
 			writeFileSync(
 				join(pinnedRoot, "_astro/shared.js"),
 				"export const value = 3;",
 			);
 			await buildRecipePwa(pinnedRoot, { deploymentId });
-			const updatedManifest = JSON.parse(
-				readFileSync(
-					join(pinnedRoot, "recipes/data/offline/test-recipe.json"),
-					"utf8",
-				),
-			);
+			const updatedManifest = readOfflineManifest(pinnedRoot, "test-recipe");
 			assert.notDeepEqual(
-				new Map<string, string>(updatedManifest.assets).get(
-					"/_astro/shared.js",
-				),
-				new Map<string, string>(pinnedManifest.assets).get("/_astro/shared.js"),
+				new Map(updatedManifest.assets).get("/_astro/shared.js"),
+				new Map(pinnedManifest.assets).get("/_astro/shared.js"),
 			);
 		} finally {
 			rmSync(pinnedRoot, { recursive: true, force: true });
@@ -446,12 +439,24 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 			message: /^Usage:/u,
 		});
 
-		const manifest = JSON.parse(
-			await readFile(
-				join(PUBLIC_ROOT, PWA_FILES_PATH, "manifest.webmanifest"),
-				"utf8",
-			),
-		);
+		const manifest = z
+			.object({
+				name: z.string(),
+				short_name: z.string(),
+				theme_color: z.string(),
+				id: z.string(),
+				start_url: z.string(),
+				scope: z.string(),
+				icons: z.array(z.object({ src: z.string() })),
+			})
+			.parse(
+				JSON.parse(
+					await readFile(
+						join(PUBLIC_ROOT, PWA_FILES_PATH, "manifest.webmanifest"),
+						"utf8",
+					),
+				),
+			);
 		assert.equal(manifest.name, PWA_NAME);
 		assert.equal(manifest.short_name, PWA_NAME);
 		assert.equal(manifest.theme_color, PWA_THEME_COLOR);

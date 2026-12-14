@@ -917,13 +917,15 @@ describe("recipe service worker saved recipes", () => {
 			await (await from("/_astro/recipe-runtime.A.js")).text(),
 			'export const runtime = "A";',
 		);
-		assert.equal(
-			(
-				await (
-					await from("/recipes/data/packs/tacos.json", { release: A.release })
-				).json()
-			).releaseId,
-			A.release,
+		assert.deepEqual(
+			await (
+				await from("/recipes/data/packs/tacos.json", { release: A.release })
+			).json(),
+			{
+				schemaVersion: 1,
+				releaseId: A.release,
+				recipe: { id: "tacos", title: "Tacos" },
+			},
 		);
 		assert.equal(
 			await (await from("/recipes/media/tacos-small.webp")).text(),

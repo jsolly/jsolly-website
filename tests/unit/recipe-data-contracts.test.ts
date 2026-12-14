@@ -1120,9 +1120,9 @@ describe("recipe data contracts", () => {
 		for (const recipe of adapted) {
 			const sourceRecipe = new Proxy(recipe.sourceRecipe, {});
 			const document = recipeDocument({ ...recipe, sourceRecipe });
-			const roundTripped = new Map<string, unknown>(
-				Object.entries(JSON.parse(JSON.stringify(document))),
-			);
+			const parsed: unknown = JSON.parse(JSON.stringify(document));
+			assert.ok(typeof parsed === "object" && parsed !== null);
+			const roundTripped = new Map<string, unknown>(Object.entries(parsed));
 			assert.deepEqual(document.sourceRecipe, recipe.sourceRecipe, recipe.id);
 			assert.deepEqual(
 				roundTripped.get("sourceRecipe"),

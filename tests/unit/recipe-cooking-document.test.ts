@@ -1515,11 +1515,14 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 					familyChoice: { [salsaChicken.id]: firstOption.id },
 				});
 				assert.equal(bundle.schemaVersion, 2);
-				const document = JSON.parse(JSON.stringify(bundle)).recipes[0];
+				// The download is JSON: the bundle survives that trip unchanged.
+				assert.deepEqual(JSON.parse(JSON.stringify(bundle)), bundle);
+				const [document] = bundle.recipes;
+				assert.ok(document);
 				assert.deepEqual(document.sideNutritionPerDiner, expectedSide);
 				assert.deepEqual(document.nutrition, baseOnly.nutrition);
 				assert.equal(document.sideDiners, diners);
-				assert.equal(document.sideIngredient.choiceId, firstOption.id);
+				assert.equal(document.sideIngredient?.choiceId, firstOption.id);
 				assert.ok(
 					documentMarkdown(document).includes(
 						`Selected optional side only, per diner: Calories: ${firstOption.nutrition.kcal.toFixed(0)} kcal; protein: ${firstOption.nutrition.protein_g.toFixed(1)} g; fat: ${(expectedSide.fat_g ?? 0).toFixed(1)} g`,
@@ -1583,27 +1586,21 @@ describe("recipe cooking document, units, nutrition, TRN, export, and JSON-LD", 
 		assert.equal(noFamilyTurkey.sideIngredient, null);
 		assert.ok(!noFamilyTurkey.allergens.includes("wheat"));
 
-		const fullBundle = JSON.parse(
-			JSON.stringify(
-				recipeBundle(recipes, { servings: 4, units: "us", familyDiners: 0 }),
-			),
-		);
+		const fullBundle = recipeBundle(recipes, {
+			servings: 4,
+			units: "us",
+			familyDiners: 0,
+		});
+		assert.deepEqual(JSON.parse(JSON.stringify(fullBundle)), fullBundle);
 		assert.equal(fullBundle.schemaVersion, 2);
 		assert.equal(fullBundle.recipes.length, recipes.length);
 		assert.equal(
-			new Set(
-				fullBundle.recipes.map((doc: { recipeId: string }) => doc.recipeId),
-			).size,
+			new Set(fullBundle.recipes.map((doc) => doc.recipeId)).size,
 			recipes.length,
 		);
 		assert.ok(
 			fullBundle.recipes.every(
-				(doc: {
-					sources: unknown[];
-					steps: unknown[];
-					ingredients: unknown[];
-					image: unknown;
-				}) =>
+				(doc) =>
 					doc.sources.length > 0 &&
 					doc.steps.length > 0 &&
 					doc.ingredients.length > 0 &&

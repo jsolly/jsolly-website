@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
+import { z } from "zod";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
 	collectErrors,
@@ -148,10 +149,9 @@ function landmarkLinks(page: Page, name: string) {
 }
 
 beforeAll(async () => {
-	const releaseJson: { sha: string } = JSON.parse(
-		await readFile(`${DIST}/release.json`, "utf8"),
-	);
-	originalSha = releaseJson.sha;
+	originalSha = z
+		.object({ sha: z.string() })
+		.parse(JSON.parse(await readFile(`${DIST}/release.json`, "utf8"))).sha;
 	nextIndexHtml = (await readFile(`${DIST}/index.html`, "utf8")).replaceAll(
 		originalSha,
 		NEXT_SHA,

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
 import { beforeAll, it } from "vitest";
+import { z } from "zod";
 import { markdownRoutes } from "../../src/generated/route-manifest.js";
 import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
 	type: "json",
@@ -58,13 +59,14 @@ interface PostSource {
 	updatedAt: Date;
 }
 
-interface UrlMapRow {
-	id: string;
-	class: string;
-	action: string;
-	source: string;
-	destination: string;
-}
+const urlMapRow = z.object({
+	id: z.string(),
+	class: z.string(),
+	action: z.string(),
+	source: z.string(),
+	destination: z.string(),
+});
+type UrlMapRow = z.infer<typeof urlMapRow>;
 
 interface BuiltPostPage {
 	slug: string;
@@ -144,8 +146,9 @@ beforeAll(async () => {
 	]);
 	posts = loadedPosts;
 	published = posts.filter((post) => post.published);
-	const parsedMap: { rows: UrlMapRow[] } = JSON.parse(urlMapRaw);
-	urlMapRows = parsedMap.rows;
+	urlMapRows = z
+		.object({ rows: z.array(urlMapRow) })
+		.parse(JSON.parse(urlMapRaw)).rows;
 	postPages = await Promise.all(
 		published.map((post) =>
 			readBuilt(postHref(post.slug), (document: Document) => ({

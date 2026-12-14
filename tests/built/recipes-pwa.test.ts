@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright";
 import { it, vi } from "vitest";
+import { z } from "zod";
 import { collectErrors, readBuilt } from "./pages.mjs";
 import { type StaticSite, sortStrings } from "./recipes-helpers.ts";
 import {
@@ -139,16 +140,25 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 				script: registration?.active?.scriptURL ?? "",
 			};
 		}, MANIFEST_LINK);
-		assert.equal(metadata.manifest.id, SCOPE);
-		assert.equal(metadata.manifest.scope, SCOPE);
-		assert.equal(metadata.manifest.start_url, SCOPE);
-		assert.equal(metadata.manifest.display, "standalone");
+		const manifest = z
+			.object({
+				id: z.string(),
+				scope: z.string(),
+				start_url: z.string(),
+				display: z.string(),
+				icons: z.array(z.object({ src: z.string() })),
+			})
+			.parse(metadata.manifest);
+		assert.equal(manifest.id, SCOPE);
+		assert.equal(manifest.scope, SCOPE);
+		assert.equal(manifest.start_url, SCOPE);
+		assert.equal(manifest.display, "standalone");
 		assert.equal(metadata.scope, `${pwaFixture.site.origin}${SCOPE}`);
 		assert.equal(metadata.script, `${pwaFixture.site.origin}${WORKER}`);
 		assert.deepEqual(
 			await statuses(
 				page,
-				metadata.manifest.icons.map(({ src }: { src: string }) => src),
+				manifest.icons.map(({ src }) => src),
 			),
 			[200, 200],
 		);
