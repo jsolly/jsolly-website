@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import type { Browser, Page } from "playwright";
+import type { Browser } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import { z } from "zod";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
 	collectErrors,
@@ -12,8 +9,12 @@ import {
 	waitForHydration,
 } from "../browser.ts";
 import { DIST } from "../built-site.ts";
+import type { VercelSite } from "../vercel-site.ts";
+import { nodeReuse } from "./hydration-node-reuse.ts";
+import { landmarkLinks } from "./landmark-links.ts";
+import { nextReleaseIndexHtml } from "./next-release-index.ts";
+import { sameSet } from "./same-set.ts";
 
-const ISLAND_MODULE = /\s(?:component|renderer)-url="(?<url>[^"]+)"/gu;
 const GEO_DEV_LINK = /Geo Dev/u;
 const NEXT_SHA = "b".repeat(40);
 
@@ -42,120 +43,12 @@ const SITE_LINKS = [
 	},
 ];
 
-interface ServedSite {
-	origin: string;
-	close: () => Promise<void>;
-}
-
-declare global {
-	interface Window {
-		__ssrIslandNodes?: Element[];
-		__stableNodes?: Element[];
-	}
-}
-
 let browser: Browser;
-let site: ServedSite;
-let originalSha: string;
+let site: VercelSite;
 let nextIndexHtml: string;
 
-async function islandModules(path: string): Promise<Set<string>> {
-	const html = await readFile(join(DIST, path, "index.html"), "utf8");
-	return new Set(
-		[...html.matchAll(ISLAND_MODULE)]
-			.map((match) => {
-				const { url } = match.groups ?? {};
-				return url;
-			})
-			.filter((url): url is string => url !== undefined),
-	);
-}
-
-async function nodeReuse(path: string, stable = ":not(*)") {
-	const held = await islandModules(path);
-	const intercepted = new Set<string>();
-	let release: (() => void) | undefined;
-	const released = new Promise<void>((resolveRelease) => {
-		release = resolveRelease;
-	});
-	const context = await browser.newContext({ serviceWorkers: "block" });
-	try {
-		await stubOffOrigin(context, site.origin);
-		await context.route(
-			(url) => held.has(url.pathname),
-			async (route) => {
-				intercepted.add(new URL(route.request().url()).pathname);
-				await released;
-				await route.continue();
-			},
-		);
-		const page = await context.newPage();
-		const errors: string[] = collectErrors(page);
-		await page.goto(`${site.origin}${path}`, { waitUntil: "domcontentloaded" });
-		const { total, stableTotal } = await page.evaluate((selector) => {
-			window.__ssrIslandNodes = [
-				...document.querySelectorAll("astro-island[ssr] *"),
-			];
-			window.__stableNodes = [
-				...document.querySelectorAll(`astro-island[ssr] :is(${selector})`),
-			];
-			return {
-				total: window.__ssrIslandNodes.length,
-				stableTotal: window.__stableNodes.length,
-			};
-		}, stable);
-		release?.();
-		// Recipe summaries continue loading after hydration. Observe the actual
-		// hydration/preferences boundary rather than global network quiescence.
-		await page.waitForFunction(
-			() =>
-				!document.querySelector("astro-island[ssr]") &&
-				!document.querySelector('[data-preferences-ready="false"]'),
-		);
-		const { reused, stableReused } = await page.evaluate(() => ({
-			reused: (window.__ssrIslandNodes ?? []).filter((node) => node.isConnected)
-				.length,
-			stableReused: (window.__stableNodes ?? []).filter(
-				(node) => node.isConnected,
-			).length,
-		}));
-		return {
-			total,
-			reused,
-			stable: { reused: stableReused, total: stableTotal },
-			errors,
-			held,
-			intercepted,
-		};
-	} finally {
-		release?.();
-		await context.close();
-	}
-}
-
-function sameSet(a: Set<string>, b: Set<string>): boolean {
-	return a.size === b.size && [...a].every((item) => b.has(item));
-}
-
-function landmarkLinks(page: Page, name: string) {
-	return page.locator(`nav[aria-label="${name}"] a`).evaluateAll((links) =>
-		links.map((link) => ({
-			text: link.textContent.trim(),
-			href: link.getAttribute("href"),
-			target: link.getAttribute("target"),
-			rel: link.getAttribute("rel"),
-		})),
-	);
-}
-
 beforeAll(async () => {
-	originalSha = z
-		.object({ sha: z.string() })
-		.parse(JSON.parse(await readFile(`${DIST}/release.json`, "utf8"))).sha;
-	nextIndexHtml = (await readFile(`${DIST}/index.html`, "utf8")).replaceAll(
-		originalSha,
-		NEXT_SHA,
-	);
+	nextIndexHtml = await nextReleaseIndexHtml(DIST, NEXT_SHA);
 	site = await serveStatic(DIST, { "Cache-Control": "no-store" });
 	browser = await launchLoopbackBrowser();
 });
@@ -169,8 +62,9 @@ for (const { path, stable } of [
 	...FULL_REUSE_PAGES.map((route) => ({ path: route, stable: undefined })),
 	...STABLE_REUSE_PAGES,
 ]) {
+	// biome-ignore lint/suspicious/noLoopFunc: beforeAll assigns browser and site once, before any case runs.
 	it(`a visitor opening ${path} keeps its server-rendered UI through hydration`, async () => {
-		const report = await nodeReuse(path, stable);
+		const report = await nodeReuse(browser, site.origin, path, stable);
 		assert.ok(report.held.size > 0, `${path}: island modules exist`);
 		assert.ok(
 			sameSet(report.intercepted, report.held),

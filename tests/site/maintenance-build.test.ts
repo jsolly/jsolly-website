@@ -1,12 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { afterAll, beforeAll, it } from "vitest";
+import { it } from "vitest";
 import { SAMPLE } from "../../monitoring/constants.ts";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
-import type { Routing } from "../../src/lib/edge-routing.ts";
 import { ERROR_REPORT_ORIGIN } from "../../src/lib/error-categories.ts";
-import { siteRouter } from "../../src/lib/site-router.ts";
 import {
 	collectErrors,
 	servedAsProduction,
@@ -14,166 +10,23 @@ import {
 	waitForHydration,
 } from "../browser.ts";
 import {
-	type BuiltPage,
-	exists,
-	readBuiltPages,
-	routeManifest,
-} from "../built-site.ts";
-import {
-	attribute,
-	elementsUnder,
-	isHtmlElement,
-	parseHtml,
-} from "./html-tree.ts";
-import { type MarkdownHtmlFacts, markdownHtmlFacts } from "./markdown-html.ts";
-import { createTempCopy, requireSuccess, settleAll } from "./temp-copy.ts";
-
-/** The router's own response; a continuation or rewrite fails, naming what the router decided. */
-function ownResponse(routing: Routing): Response {
-	if (routing.kind !== "respond") {
-		throw new Error(
-			`The router decided to ${routing.kind} instead of answering itself.`,
-		);
-	}
-	return routing.response;
-}
-
-/** Registers a cleanup that runs after the suite. */
-type Defer = (cleanup: () => Promise<void>) => void;
-
-/**
- * Gathers a suite's facts in a beforeAll hook and returns their reader. The
- * facts are frozen, and reading them before the hook finished throws rather
- * than yielding undefined. `gather` hands every resource it opens to `defer`
- * as soon as it opens it, so the resource closes after the suite even when a
- * later step of `gather` fails. Every cleanup runs, even when another
- * fails.
- */
-function suiteFacts<T extends object>(
-	gather: (defer: Defer) => Promise<T>,
-	timeoutMs?: number,
-): () => Readonly<T> {
-	let facts: Readonly<T> | undefined;
-	const cleanups: (() => Promise<void>)[] = [];
-	beforeAll(async () => {
-		facts = Object.freeze(
-			await gather((cleanup) => {
-				cleanups.push(cleanup);
-			}),
-		);
-	}, timeoutMs);
-	afterAll(() =>
-		settleAll(
-			cleanups.map((cleanup) => cleanup()),
-			"suite cleanups",
-		),
-	);
-	return () => {
-		if (facts === undefined) {
-			throw new Error("suite facts read before their beforeAll hook finished");
-		}
-		return facts;
-	};
-}
+	buildMaintenanceSite,
+	RECIPE_WORKER,
+} from "./build-maintenance-site.ts";
+import { SITE_VERIFICATION } from "./context7-meta.ts";
+import { ownResponse } from "./router-own-response.ts";
+import { suiteFacts } from "./suite-facts.ts";
 
 // A MAINTENANCE_MODE=true build takes the whole site offline — portfolio,
 // blog, and recipes — while shipping no recipe service worker or manifest so
-// installed recipe apps keep their offline copy. The copy runs every stage of
-// `npm run build:maintenance` but the first, the blog media check: it reads no
-// switch, the gate's own build runs it, and it alone took about 22 seconds.
+// installed recipe apps keep their offline copy.
 const MAINTENANCE_HEADING = "Under Maintenance";
 const POST_TEXT = "I freaking love MDN";
 const BLOG_PAGE = "blog/works-cited/index.html";
-const RECIPE_WORKER = "recipes/service-worker.js";
-// biome-ignore lint/security/noSecrets: public Context7 site verification key, not a credential.
-const SITE_VERIFICATION = "ask_43369889032b1355b89bc7f4";
 const SEARCH_SECTION = `## Search\n\nThis site has a search endpoint: https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.\n`;
 const SEARCH_LINK = `<https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}>; rel="search"; type="text/plain"; title="Search jsolly.com"`;
 
-type MaintenancePageFacts = BuiltPage &
-	Pick<
-		MarkdownHtmlFacts,
-		| "main"
-		| "manifest"
-		| "blogPostings"
-		| "firstHeading"
-		| "noteHeading"
-		| "note"
-	> & {
-		readonly hasVerificationMeta: boolean;
-		readonly hasContext7Note: boolean;
-	};
-
-interface MaintenanceMarkdown {
-	readonly key: string;
-	readonly file: string;
-	readonly body: string;
-}
-
-function inspectContext7Meta(
-	html: string,
-): Pick<MaintenancePageFacts, "hasVerificationMeta" | "hasContext7Note"> {
-	const elements = [...elementsUnder(parseHtml(html))];
-	return {
-		hasVerificationMeta: elements.some(
-			(element) =>
-				element.tagName === "meta" &&
-				isHtmlElement(element) &&
-				attribute(element, "name") === "context7-site-verification" &&
-				attribute(element, "content") === SITE_VERIFICATION,
-		),
-		hasContext7Note: elements.some(
-			(element) => attribute(element, "data-context7-ask") !== null,
-		),
-	};
-}
-
-const suite = suiteFacts(async (defer) => {
-	const copy = await createTempCopy("maintenance", {
-		MAINTENANCE_MODE: "true",
-	});
-	defer(() => copy.remove());
-	requireSuccess(copy.astroBuild());
-	requireSuccess(copy.pwaBuild());
-	const dist = join(copy.dir, "dist");
-	const { markdownRoutes } = await routeManifest(copy.dir);
-	const markdownPages: readonly MaintenanceMarkdown[] = await Promise.all(
-		markdownRoutes.map(async ([key, file]) => ({
-			key,
-			file,
-			body: await readFile(join(dist, file), "utf8"),
-		})),
-	);
-	const pages: readonly MaintenancePageFacts[] = (
-		await readBuiltPages(dist)
-	).map(({ file, html }) => {
-		const { main, manifest, blogPostings, firstHeading, noteHeading, note } =
-			markdownHtmlFacts(html);
-		return {
-			file,
-			html,
-			main,
-			manifest,
-			blogPostings,
-			firstHeading,
-			noteHeading,
-			note,
-			...inspectContext7Meta(html),
-		};
-	});
-	return {
-		dist,
-		markdownPages,
-		pages,
-		workerBuilt: await exists(join(dist, RECIPE_WORKER)),
-		// The router a MAINTENANCE_MODE=true production deployment of this
-		// build runs.
-		maintenanceRouter: siteRouter(new Map(markdownRoutes), {
-			VERCEL_ENV: "production",
-			MAINTENANCE_MODE: "true",
-		}),
-	};
-});
+const suite = suiteFacts(buildMaintenanceSite);
 
 it("maintenance hides every generated Markdown body and answers direct or negotiated GET/HEAD with 503", async () => {
 	const { markdownPages, pages, maintenanceRouter } = suite();
