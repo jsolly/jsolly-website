@@ -92,15 +92,13 @@ const isDietaryPill = (
 	return isString(key) && Object.hasOwn(dietaryLabels, key) && isString(label);
 };
 
-/** A card for the recipe it summarizes. */
-function isCard(
+/** A library card, as the library renders it and a returning visit restores it. */
+export function isRecipeCardSummary(
 	value: unknown,
-	id: string,
-	type: RecipeType,
 ): value is RecipeCardSummary {
 	const {
-		id: cardId,
-		type: cardType,
+		id,
+		type,
 		title,
 		image,
 		activeMinutes,
@@ -112,8 +110,8 @@ function isCard(
 		dietaryPills,
 	} = fieldsOf(value);
 	return (
-		cardId === id &&
-		cardType === type &&
+		isString(id) &&
+		isRecipeType(type) &&
 		isString(title) &&
 		isCardImage(image) &&
 		isNullableNumber(activeMinutes) &&
@@ -125,6 +123,14 @@ function isCard(
 		isArrayOf(dietaryPills, isDietaryPill)
 	);
 }
+
+/** A card for the recipe it summarizes. */
+const isCard = (
+	value: unknown,
+	id: string,
+	type: RecipeType,
+): value is RecipeCardSummary =>
+	isRecipeCardSummary(value) && value.id === id && value.type === type;
 
 function isSummaryRecipe(value: unknown): value is SummaryRecipe {
 	const {

@@ -66,14 +66,14 @@ export function parseListReply(reply: unknown): readonly SavedRecord[] {
 }
 
 /** A recipe saved in this release's pack format: it browses, opens and prints offline. */
-interface SavedRecipe {
+export interface SavedRecipe {
 	readonly id: string;
 	readonly release: ReleaseId;
 	readonly recipe: Recipe;
 }
 
 /** A recipe saved in another pack format: only its saved page opens. */
-interface OlderSavedRecipe {
+export interface OlderSavedRecipe {
 	readonly id: string;
 	/** The saved recipe's title, or its id when the record names none. */
 	readonly title: string;

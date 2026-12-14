@@ -13,6 +13,8 @@ export type RecipeFailureCategory = Extract<
 	| "recipe-print"
 	| "recipe-share"
 	| "recipe-copy"
+	| "recipe-browse"
+	| "recipe-update-library"
 >;
 
 /**

@@ -24,8 +24,8 @@ const KETO_LANDING_HEADING = /^Keto meals & smoothies/u;
 const CARBS = /^Carbs:/u;
 const INGREDIENTS = /^Ingredients:/u;
 const EIGHT_SERVINGS = /8\s+servings/u;
-// Longer than the help popover's 120ms close delay.
-const HELP_CLOSE_WAIT_MS = 400;
+// Runs the page's timers past the help popover's 120ms hover close delay.
+const HELP_CLOSE_DELAY_MS = 400;
 // biome-ignore lint/security/noSecrets: CSS selector, not credential material.
 const NATIVE_CHECKBOX = "input[type=checkbox]:visible";
 
@@ -42,11 +42,27 @@ after(async () => {
 	await site?.close();
 });
 
+const NO_MATCHES = /^No (?:saved )?recipes match/u;
+const SHOWN_OF_TOTAL = /^\d+ of (?<total>\d+) recipes shown$/u;
+
+/**
+ * How many recipes match, as the reader reads it once the library settles:
+ * none when it says so, the total under "Load more recipes" while more
+ * remain, and otherwise the cards on the page.
+ */
 async function matchCount(page: Page): Promise<number> {
 	await waitForLibraryReady(page);
-	return Number(
-		await page.locator("#meal-results").getAttribute("data-match-count"),
-	);
+	const results = page.locator("#meal-results");
+	const status = (await results.locator(".no-results").textContent()) ?? "";
+	if (NO_MATCHES.test(status.trim())) return 0;
+	const progress = await results.locator(".load-more p").allTextContents();
+	if (progress.length === 0) return (await visibleCardIds(page)).length;
+	const { total } = SHOWN_OF_TOTAL.exec(progress.join("").trim())?.groups ?? {
+		total: undefined,
+	};
+	if (total === undefined)
+		throw new Error(`Unexpected load-more progress: ${progress.join(" ")}`);
+	return Number(total);
 }
 
 function visibleCardIds(page: Page): Promise<string[]> {
@@ -57,17 +73,13 @@ function visibleCardIds(page: Page): Promise<string[]> {
 		);
 }
 
-async function waitForMatchingCardIds(
+async function matchingCardIds(
 	page: Page,
 	expectedTotal: number,
 ): Promise<string[]> {
-	await page.waitForFunction((total) => {
-		const results = document.querySelector("#meal-results");
-		return (
-			results?.getAttribute("aria-busy") === "false" &&
-			Number(results.getAttribute("data-match-count")) === total
-		);
-	}, expectedTotal);
+	const total = await matchCount(page);
+	if (total !== expectedTotal)
+		throw new Error(`${total} recipes match, not ${expectedTotal}.`);
 	return sortStrings(await visibleCardIds(page));
 }
 
@@ -251,7 +263,7 @@ it("meal and smoothie filters, appliance inventory, zero-match state, scroll loa
 		page.getByRole("checkbox", { name, exact: true });
 
 	const assertMatches = async (expected: readonly CanonicalRecipe[]) => {
-		const shown = await waitForMatchingCardIds(page, expected.length);
+		const shown = await matchingCardIds(page, expected.length);
 		assert.ok(shown.length >= Math.min(6, expected.length));
 		assert.ok(shown.length <= expected.length);
 		assert.deepEqual(
@@ -736,10 +748,9 @@ describe("browse download failures, as the reader reads them", () => {
 	});
 });
 
-describe("QUARANTINE(phase-2): bits-ui FocusScope popover regression guards", () => {
-	// QUARANTINE(phase-2): These two tests guard third-party bits-ui FocusScope
-	// and Popover focus/hover behaviors via MutationObserver, rAF ticks, and
-	// focusin listeners. Re-evaluate in Phase 2 when upgrading/wrapping bits-ui.
+describe("popover focus", () => {
+	// AGENTS.md's popover focus rules for the nutrition help and the filter
+	// choices, which ride on bits-ui's Popover: re-run on any bits-ui bump.
 	const ON_HELP = { onHelp: true, inPopover: false, label: undefined };
 	const IMMUNE = { onHelp: false, inPopover: false, label: "Immune support" };
 	const EXPECTED_HELP = {
@@ -779,6 +790,7 @@ describe("QUARANTINE(phase-2): bits-ui FocusScope popover regression guards", ()
 			browser,
 			site.origin,
 			"/recipes/meals/",
+			{ installClock: true },
 		);
 		const { page, errors } = session;
 		try {
@@ -847,7 +859,7 @@ describe("QUARANTINE(phase-2): bits-ui FocusScope popover regression guards", ()
 			await popover.waitFor();
 			await help.click();
 			await moveToHeading();
-			await page.waitForTimeout(HELP_CLOSE_WAIT_MS);
+			await page.clock.runFor(HELP_CLOSE_DELAY_MS);
 			const clickedStaysOpen = await popover.isVisible();
 			await page.keyboard.press("Escape");
 			await popover.waitFor({ state: "detached" });
@@ -942,17 +954,18 @@ describe("QUARANTINE(phase-2): bits-ui FocusScope popover regression guards", ()
 				await waitForLibraryReady(page);
 				const trigger = page.getByRole("button", { name: triggerPattern });
 				const panel = page.getByRole("dialog", { name: `${label} choices` });
-				await page.evaluate(() => {
-					const escapes: string[] = [];
-					Reflect.set(window, "filterFocusEscapes", escapes);
+				// Every element focus moves to outside the panel once it has held focus.
+				const escapes = await page.evaluateHandle(() => {
+					const escaped: string[] = [];
 					let entered = false;
 					document.addEventListener("focusin", (event) => {
 						if (!(event.target instanceof Element)) return;
 						if (event.target.closest(".multi-options")) entered = true;
 						else if (entered && document.querySelector(".multi-options")) {
-							escapes.push(event.target.outerHTML);
+							escaped.push(event.target.outerHTML);
 						}
 					});
+					return escaped;
 				});
 
 				await trigger.focus();
@@ -976,7 +989,7 @@ describe("QUARANTINE(phase-2): bits-ui FocusScope popover regression guards", ()
 						}),
 				);
 				assert.deepEqual(
-					await page.evaluate(() => Reflect.get(window, "filterFocusEscapes")),
+					await escapes.jsonValue(),
 					[],
 					`${label}: remount never moves focus out of the open panel`,
 				);

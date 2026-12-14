@@ -193,7 +193,6 @@ export function renderBrowseHTML(
 		(node) => attr(node, "id") === "meal-results",
 		"its results",
 	);
-	setAttr(results, "data-match-count", String(result.total));
 	setAttr(results, "data-page", String(result.page));
 	setText(
 		find(library, (node) => hasClass(node, "no-results"), "its result status"),

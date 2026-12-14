@@ -29,15 +29,8 @@ export type RenderCard = (card: FragmentCard) => string;
  * Renders `Card`, the library's recipe card component, on the server. A
  * fragment carries no reader settings and no print action.
  */
-export function renderSvelteCard(
-	Card: Component<
-		FragmentCard & { readonly settings: undefined; readonly onPrint: undefined }
-	>,
-): RenderCard {
-	return (card) =>
-		render(Card, {
-			props: { ...card, settings: undefined, onPrint: undefined },
-		}).body;
+export function renderSvelteCard(Card: Component<FragmentCard>): RenderCard {
+	return (card) => render(Card, { props: card }).body;
 }
 
 /** Every `collection` recipe's card, rendered by `renderCard` for each servings choice. */

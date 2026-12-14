@@ -3,9 +3,10 @@
 // blogthedata.com: the recipe library opened on one collection.
 import RecipeLayout from "../../layouts/RecipeLayout.astro";
 import RecipeExperience from "./RecipeExperience.astro";
+import type { RecipeType } from "./types.js";
 
 interface Props {
-	collection: "meal" | "smoothie";
+	collection: RecipeType;
 	title: string;
 }
 

@@ -8,11 +8,13 @@ import { parseBrowseParams } from "./recipe-browse.js";
 import { renderBrowseFragments, renderSvelteCard, writeBrowseFragments } from "./recipe-browse-fragments.server.js";
 import { browseLibraryPath } from "./recipe-browse-library.js";
 import { loadRecipeLibrary } from "./recipe-data.server.js";
+import type { InitialBrowse } from "./recipe-library-controller.js";
 import { createBrowsePage } from "./recipe-summary.js";
+import type { RecipeIndexEntry, RecipeType } from "./types.js";
 
 // Only a collection's own page (RecipeCollectionPage) writes that
 // collection's card fragments, so each build renders them once.
-interface Props { collection?: "meal" | "smoothie"; saved?: boolean; writesFragments?: boolean; }
+interface Props { collection?: RecipeType; saved?: boolean; writesFragments?: boolean; }
 const { collection = "meal", saved = false, writesFragments = false } = Astro.props;
 const projectRoot = process.cwd();
 const release = releaseSha(process.env, gitHead(projectRoot));
@@ -23,8 +25,8 @@ const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchP
 const firstPage = createBrowsePage(saved ? [] : recipes, collection, state, release);
 // Saved pages still offer collection-wide control labels before their local records load.
 const filterChoices = saved ? createBrowsePage(recipes, collection, state, release).filterChoices : firstPage.filterChoices;
-const initial = { ...firstPage, filterChoices, summaryURL };
-const recipeIndex = recipes.map(({id,type,familyOptions}) => ({ id, type, familyOptions: familyOptions.map(({id: sideId}: {id: string}) => ({id: sideId})) }));
+const initial: InitialBrowse = { ...firstPage, filterChoices, summaryURL };
+const recipeIndex: readonly RecipeIndexEntry[] = recipes.map(({ id, type, familyOptions }) => ({ id, type, familyOptions: familyOptions.map((side) => ({ id: side.id })) }));
 if (import.meta.env.PROD && !maintenance && writesFragments) await writeBrowseFragments(projectRoot, collection, renderBrowseFragments(renderSvelteCard(RecipeCard), recipes, collection, release));
 ---
 <noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>

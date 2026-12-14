@@ -23,7 +23,13 @@ export interface RecipeLink extends CookingSettings {
 /** What a recipe page link reads of its recipe. */
 type LinkedRecipe = Pick<RecipeIndexEntry, "id" | "familyOptions">;
 
-const SETTINGS_PARAMS = ["servings", "units", "starch", "sideDiners"] as const;
+/** The query parameters a recipe link carries the reader's settings in. */
+export const SETTINGS_PARAMS = [
+	"servings",
+	"units",
+	"starch",
+	"sideDiners",
+] as const;
 
 const collectionAt = (pathname: string): RecipeType | undefined =>
 	Object.keys(COLLECTION_PATHS)

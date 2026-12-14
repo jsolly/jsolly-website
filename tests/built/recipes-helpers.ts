@@ -1,7 +1,18 @@
 // Shared canonical data loaders and black-box browser helpers for built recipe suites.
-import { readFile } from "node:fs/promises";
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { parseCanonicalLibrary } from "../../src/components/recipes/recipe-schema.server.ts";
+import recipesFile from "../../src/components/recipes/recipes.json" with {
+	type: "json",
+};
+import retired from "../../src/components/recipes/retired-recipes.json" with {
+	type: "json",
+};
+import type {
+	CanonicalRecipe,
+	FlowNode,
+	FlowOperation,
+} from "../../src/components/recipes/types.ts";
 import {
 	collectErrors,
 	exists,
@@ -20,104 +31,12 @@ export const VITAMINS_LABEL = /^Vitamins & minerals/u;
 export const LEARN_MORE_LABEL = "Learn more about Tabular Recipe Notation";
 
 const SPACES = /\s+/gu;
-const RECIPES_PATH = new URL(
-	"../../src/components/recipes/recipes.json",
-	import.meta.url,
-);
-const RETIRED_PATH = new URL(
-	"../../src/components/recipes/retired-recipes.json",
-	import.meta.url,
-);
 
-interface CanonicalNutrition {
-	kcal: number;
-	protein_g: number;
-	carbs_g: number;
-	fiber_g: number;
-	net_carbs_g: number;
-}
-
-interface CanonicalIngredient {
-	id: string;
-	name: string;
-	state: string;
-	note: string;
-	amount: number;
-	unit: string;
-}
-
-interface CanonicalStep {
-	title: string;
-	text: string;
-}
-
-interface CanonicalSource {
-	label: string;
-	url: string;
-}
-
-interface CanonicalFamilyOption {
-	id: string;
-	label: string;
-	amount: number;
-	unit: string;
-	nutrition: CanonicalNutrition;
-}
-
-interface CanonicalImage {
-	src: string;
-	cardSrcset: string;
-	detailSrcset: string;
-	alt: string;
-	caption: string;
-}
-
-export interface FlowBranchNode {
-	action: string;
-	children: FlowNode[];
-}
-
-interface FlowLeafNode {
-	ingredientId: string;
-}
-
-export type FlowNode = FlowBranchNode | FlowLeafNode;
-
-export interface CanonicalRecipe {
-	id: string;
-	title: string;
-	type: "meal" | "smoothie";
-	proteinType: string;
-	vegetarian: boolean;
-	appliancesNeeded: string[];
-	sharedTable: string;
-	safety?: string;
-	limitations: string[];
-	ingredients: CanonicalIngredient[];
-	steps: CanonicalStep[];
-	sources: CanonicalSource[];
-	sourceRecipe?: {
-		nutritionBasis?: string;
-	};
-	nutrition: CanonicalNutrition;
-	familyOptions: CanonicalFamilyOption[];
-	image: CanonicalImage;
-	flow: {
-		prep: string[];
-		root: FlowNode;
-	};
-}
-
-interface RetiredRecipe {
-	id: string;
-	title: string;
-	type: "meal" | "smoothie";
-	replacementId: string | null;
-}
+export type { CanonicalRecipe, FlowNode };
 
 export interface CanonicalRecipeCatalog {
-	recipes: CanonicalRecipe[];
-	retired: RetiredRecipe[];
+	readonly recipes: readonly CanonicalRecipe[];
+	readonly retired: typeof retired;
 }
 
 export interface StaticSite {
@@ -132,6 +51,8 @@ export interface OpenPageOptions {
 	warnings?: boolean;
 	/** Browser permissions granted to the site, such as "clipboard-write". */
 	permissions?: string[];
+	/** Installs Playwright's clock before the page loads, so a test can run its timers on demand. */
+	installClock?: boolean;
 }
 
 export interface OpenedPage {
@@ -141,19 +62,12 @@ export interface OpenedPage {
 	close: () => Promise<void>;
 }
 
-let cachedCatalog: Promise<CanonicalRecipeCatalog> | undefined;
-
+/** The committed registries, read through the schema the build reads them with. */
 export function loadCanonicalRecipes(): Promise<CanonicalRecipeCatalog> {
-	cachedCatalog ??= Promise.all([
-		readFile(RECIPES_PATH, "utf8"),
-		readFile(RETIRED_PATH, "utf8"),
-	]).then(([recipesRaw, retiredRaw]) => {
-		const parsedRecipes: { recipes: CanonicalRecipe[] } =
-			JSON.parse(recipesRaw);
-		const parsedRetired: RetiredRecipe[] = JSON.parse(retiredRaw);
-		return { recipes: parsedRecipes.recipes, retired: parsedRetired };
+	return Promise.resolve({
+		recipes: parseCanonicalLibrary(recipesFile).recipes,
+		retired,
 	});
-	return cachedCatalog;
 }
 
 export function findRecipe(
@@ -167,7 +81,7 @@ export function findRecipe(
 	return found;
 }
 
-export function isFlowBranch(node: FlowNode): node is FlowBranchNode {
+export function isFlowBranch(node: FlowNode): node is FlowOperation {
 	return "children" in node;
 }
 
@@ -291,6 +205,7 @@ export async function openLibraryPage(
 		warnings: options.warnings ?? false,
 		ignoreBlockedSw: true,
 	});
+	if (options.installClock) await page.clock.install();
 	await page.goto(`${origin}${path}`);
 	if (javaScriptEnabled) {
 		await waitForLibraryReady(page);
