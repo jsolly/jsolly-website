@@ -136,6 +136,7 @@ Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an u
   - `html.ts`: the article sanitizer and heading ids. `images.ts` owns local responsive image lookup and validates authored image paths.
   - `feeds.ts`: the pure `rssFeed` and `atomFeed` builders, links on the Astro `site`, and `legacyFeedIds`, whose compatibility rule is in Invariants.
   - `search.ts`: the search index parse and MiniSearch.
+  - `search-session.ts`: the search page's session, which loads the index within a 15-second deadline, logs and reports a failed load and offers Try again (one load at a time), and announces result counts once typing pauses; stopping it on unmount abandons a load still out. `Search` binds its fetch, deadline, timers, log and monitoring ports at mount.
   - `constants.ts`: `POSTS_DIR`, `POST_FILES`, `CATEGORIES_DIR`, `DEFAULT_IMAGE`, `EMBED_HOSTS`, `FEEDS` (each feed's path, media type and alternate title), the feed title and description, `LEGACY_SITE` and `ATOM_FEED_ID`.
 - **`.pages.yml`:** the PagesCMS config. Media uploads land in `public/blog/media` and are served at `/blog/media`; the posts and categories paths are `POSTS_DIR` and `CATEGORIES_DIR`.
 

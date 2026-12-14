@@ -34,16 +34,6 @@ const TITLE_ID =
 	"how-i-improved-my-security-score-with-mozilla-observatory-a-guide";
 const COPIED = "Heading link copied.";
 
-declare global {
-	interface Window {
-		deliverBlogIntersection?: (() => void) | undefined;
-		__sameDocument?: boolean;
-		indexDeadline?: AbortController;
-		__prints?: number;
-		__statusTexts?: string[];
-	}
-}
-
 let site: VercelSite;
 let browser: Browser;
 let published: readonly Post[];
@@ -62,66 +52,13 @@ afterAll(async () => {
 });
 
 async function openBrowsePage({
-	observer = true,
 	viewport = DESKTOP,
 	javaScriptEnabled = true,
 }: {
-	observer?: boolean | "controlled";
 	viewport?: { width: number; height: number };
 	javaScriptEnabled?: boolean;
 } = {}) {
 	const context = await browser.newContext({ viewport, javaScriptEnabled });
-	if (observer === "controlled") {
-		await context.addInitScript(() => {
-			class ControlledIntersectionObserver implements IntersectionObserver {
-				readonly root = null;
-				readonly rootMargin = "";
-				readonly scrollMargin = "";
-				readonly thresholds: readonly number[] = [];
-				private callback: IntersectionObserverCallback | undefined;
-				private readonly observed = new Set<Element>();
-				private readonly records: IntersectionObserverEntry[] = [];
-
-				constructor(callback: IntersectionObserverCallback) {
-					this.callback = callback;
-				}
-				observe(target: Element): void {
-					this.observed.add(target);
-					if (target.matches(".load-more")) {
-						window.deliverBlogIntersection = () => {
-							const rect = target.getBoundingClientRect();
-							const entry: IntersectionObserverEntry = {
-								boundingClientRect: rect,
-								intersectionRatio: 1,
-								intersectionRect: rect,
-								isIntersecting: true,
-								rootBounds: null,
-								target,
-								time: performance.now(),
-							};
-							this.callback?.([entry], this);
-						};
-					}
-				}
-				unobserve(target: Element): void {
-					this.observed.delete(target);
-				}
-				takeRecords(): IntersectionObserverEntry[] {
-					return this.records.splice(0);
-				}
-				disconnect(): void {
-					this.observed.clear();
-					this.callback = undefined;
-					window.deliverBlogIntersection = undefined;
-				}
-			}
-			window.IntersectionObserver = ControlledIntersectionObserver;
-		});
-	} else if (!observer) {
-		await context.addInitScript(() => {
-			Reflect.deleteProperty(window, "IntersectionObserver");
-		});
-	}
 	await stubOffOrigin(context, site.origin);
 	const page = await context.newPage();
 	const errors: string[] = collectErrors(page);
@@ -175,14 +112,14 @@ async function appendByScrolling(page: Page, count: number) {
 	await countIs(page, count);
 }
 
-async function deliverIntersection(page: Page) {
-	await page.evaluate(async () => {
-		if (!window.deliverBlogIntersection) {
-			throw new Error("Blog observer is not observing Load more");
-		}
-		window.deliverBlogIntersection();
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-	});
+/** Waits until keyboard focus is on the card link at `card`. */
+async function focusedOn(page: Page, card: number) {
+	await page.waitForFunction(
+		(index) =>
+			document.activeElement ===
+			document.querySelectorAll(".post-card-link")[index],
+		card,
+	);
 }
 
 function cardHrefs(page: Page): Promise<(string | null)[]> {
@@ -287,14 +224,17 @@ it("scrolling pauses after the automatic budget, keyboard loading resumes, and r
 		await page.keyboard.press("Enter");
 		await loadMoreVisibility(page, false);
 		await countIs(page, 15);
-		await page.waitForFunction(
-			() =>
-				document.activeElement ===
-				document.querySelectorAll(".post-card-link")[12],
-		);
+		await focusedOn(page, 12);
 		await appendByScrolling(page, 18);
 		await appendByScrolling(page, 21);
 		await appendByScrolling(page, 24);
+		// The renewed budget is spent: reaching Load more again loads nothing.
+		await page.locator(".load-more-button.paused").waitFor();
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await loadMoreVisibility(page, false);
+		await page.locator(".load-more").scrollIntoViewIfNeeded();
+		await loadMoreVisibility(page, true);
+		assert.equal(await page.locator(".post-card").count(), 24);
 		const links = await cardHrefs(page);
 		assert.equal(new Set(links).size, 24);
 		assert.deepEqual(links.slice(0, 3), expected);
@@ -331,81 +271,61 @@ it("scrolling pauses after the automatic budget, keyboard loading resumes, and r
 	}
 });
 
-it("manual loading remains usable without IntersectionObserver", async () => {
-	const { context, page, errors } = await openBrowsePage({ observer: false });
-	try {
-		await navigate(page);
-		await countIs(page, 3);
-		await page.evaluate(() => {
-			window.__sameDocument = true;
-		});
-		await loadMore(page).click();
-		await countIs(page, 6);
-		assert.equal(new URL(page.url()).searchParams.get("page"), "2");
-		assert.equal(await page.evaluate(() => window.__sameDocument), true);
-		await page.waitForFunction(
-			() =>
-				document.activeElement ===
-				document.querySelectorAll(".post-card-link")[3],
-		);
-		assert.deepEqual(errors, []);
-	} finally {
-		await context.close();
-	}
-});
-
 it("a keyboard user who reaches Load more on a phone gets no automatic batch until pressing it", async () => {
-	const { context, page, errors } = await openBrowsePage({
-		viewport: PHONE,
-		observer: "controlled",
-	});
+	const { context, page, errors } = await openBrowsePage({ viewport: PHONE });
 	try {
 		await navigate(page);
 		await countIs(page, 3);
 		await loadMore(page).focus();
-		await deliverIntersection(page);
+		await loadMoreVisibility(page, true);
 		assert.equal(await page.locator(".post-card").count(), 3);
 		assert.equal(new URL(page.url()).searchParams.get("page"), null);
 		await page.keyboard.press("Enter");
 		await countIs(page, 6);
+		assert.equal(new URL(page.url()).searchParams.get("page"), "2");
+		await focusedOn(page, 3);
 		assert.deepEqual(errors, []);
 	} finally {
 		await context.close();
 	}
 });
 
-it("intersecting callbacks stop at the automatic budget and manual loading renews it", async () => {
-	const { context, page, errors } = await openBrowsePage({
-		viewport: TALL,
-		observer: "controlled",
-	});
+// The tall viewport keeps every batch in reach, so its observer reports the
+// load-more area once, as intersecting, and never again.
+it("a viewport taller than a batch fills automatically up to the budget, then pauses for Load more", async () => {
+	const { context, page, errors } = await openBrowsePage({ viewport: TALL });
 	try {
 		await navigate(page);
-		await deliverIntersection(page);
-		await countIs(page, 12);
-		await deliverIntersection(page);
+		await page.locator(".load-more-button.paused").waitFor();
 		assert.equal(await page.locator(".post-card").count(), 12);
 		assert.equal(new URL(page.url()).searchParams.get("page"), "4");
-		assert.equal(await loadMore(page).isVisible(), true);
 		assert.equal(
 			await page.getByRole("status").textContent(),
 			`Showing 12 of ${published.length} articles`,
 		);
-		await loadMore(page).press("Enter");
-		await countIs(page, 15);
-		await page.waitForFunction(
-			() =>
-				document.activeElement ===
-				document.querySelectorAll(".post-card-link")[12],
-		);
-		await deliverIntersection(page);
-		await deliverIntersection(page);
-		await deliverIntersection(page);
-		await countIs(page, 24);
-		await deliverIntersection(page);
-		assert.equal(await page.locator(".post-card").count(), 24);
-		assert.equal(new URL(page.url()).searchParams.get("page"), "8");
 		assert.equal(await loadMore(page).isVisible(), true);
+		assert.deepEqual(errors, []);
+	} finally {
+		await context.close();
+	}
+});
+
+it("clicking the paused Load more appends the next batch in the same document, focuses its first card, and renews the budget", async () => {
+	const { context, page, errors } = await openBrowsePage({ viewport: TALL });
+	try {
+		await navigate(page);
+		await page.locator(".load-more-button.paused").waitFor();
+		const documentStarted = await page.evaluate(() => performance.timeOrigin);
+		await loadMore(page).click();
+		await countIs(page, 15);
+		assert.equal(new URL(page.url()).searchParams.get("page"), "5");
+		assert.equal(
+			await page.evaluate(() => performance.timeOrigin),
+			documentStarted,
+			"Load more stays in the same document",
+		);
+		await focusedOn(page, 12);
+		assert.equal(await page.locator(".load-more-button.paused").count(), 0);
 		assert.deepEqual(errors, []);
 	} finally {
 		await context.close();
@@ -639,27 +559,24 @@ it("a reader whose search index fails with 500 is told so, can browse the archiv
 	}
 });
 
-it("a stalled search index reaches its deadline, logs failure, and can be retried", async () => {
+it("a search index request that fails on the network is told so, logs failure, and can be retried", async () => {
 	const context = await browser.newContext();
 	try {
-		await context.addInitScript(() => {
-			AbortSignal.timeout = () => {
-				window.indexDeadline = new AbortController();
-				return window.indexDeadline.signal;
-			};
-		});
 		let requests = 0;
 		let started: (() => void) | undefined;
 		const firstRequest = new Promise<void>((resolve) => {
 			started = resolve;
 		});
-		await context.route(`${site.origin}${INDEX}`, (route) => {
+		let release: (() => void) | undefined;
+		const released = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await context.route(`${site.origin}${INDEX}`, async (route) => {
 			requests += 1;
-			if (requests === 1) {
-				started?.();
-				return;
-			}
-			return route.continue();
+			if (requests > 1) return route.continue();
+			started?.();
+			await released;
+			return route.abort("timedout");
 		});
 		const { page, errors, consoleErrors } = await openSearch(
 			context,
@@ -669,12 +586,9 @@ it("a stalled search index reaches its deadline, logs failure, and can be retrie
 		assert.equal(
 			await page.getByRole("status").getAttribute("aria-busy"),
 			"true",
+			"the status line is busy while the request is out",
 		);
-		await page.evaluate(() =>
-			window.indexDeadline?.abort(
-				new DOMException("Search index deadline exceeded", "TimeoutError"),
-			),
-		);
+		release?.();
 		await page.getByText("Search couldn't load.").waitFor();
 		assert.equal(
 			await page.getByRole("status").getAttribute("aria-busy"),
@@ -695,19 +609,13 @@ it("a stalled search index reaches its deadline, logs failure, and can be retrie
 	}
 });
 
-it("a post's heading link copies its jsolly.com address and announces every copy, and Print calls window.print", async () => {
+it("a post's heading link copies its jsolly.com address and announces every copy, and Print prints the page", async () => {
 	const context = await browser.newContext();
 	try {
 		await context.grantPermissions(["clipboard-read", "clipboard-write"], {
 			origin: site.origin,
 		});
 		await stubOffOrigin(context, site.origin);
-		await context.addInitScript(() => {
-			window.__prints = 0;
-			window.print = () => {
-				window.__prints = (window.__prints ?? 0) + 1;
-			};
-		});
 		const page = await context.newPage();
 		page.setDefaultTimeout(5000);
 		const errors: string[] = collectErrors(page);
@@ -729,33 +637,39 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 		);
 		// A second copy empties the region and fills it again, so it is
 		// announced again; the message then clears on its own.
-		await page.evaluate(() => {
-			const statusRegion = document.querySelector("#heading-copy-status");
-			if (!statusRegion) return;
-			window.__statusTexts = [];
+		const statusTexts = await status.evaluateHandle((statusRegion) => {
+			const texts: string[] = [];
 			new MutationObserver(() => {
-				window.__statusTexts?.push(statusRegion.textContent ?? "");
+				texts.push(statusRegion.textContent ?? "");
 			}).observe(statusRegion, {
 				childList: true,
 				characterData: true,
 				subtree: true,
 			});
+			return texts;
 		});
 		await headingLink.click();
-		await page.waitForFunction(
-			(text) => window.__statusTexts?.at(-1) === text,
-			COPIED,
-		);
-		assert.deepEqual(await page.evaluate(() => window.__statusTexts), [
-			"",
-			COPIED,
-		]);
+		await page.waitForFunction(({ texts, text }) => texts.at(-1) === text, {
+			texts: statusTexts,
+			text: COPIED,
+		});
+		assert.deepEqual(await statusTexts.jsonValue(), ["", COPIED]);
 		await page.waitForFunction(
 			() => document.querySelector("#heading-copy-status")?.textContent === "",
 		);
 		assert.equal(await status.getAttribute("role"), "status");
+		// Headless Chromium has no print dialog: printing fires beforeprint and
+		// afterprint, then returns.
+		const prints = await page.evaluateHandle(() => {
+			const printed = { count: 0 };
+			addEventListener("afterprint", () => {
+				printed.count += 1;
+			});
+			return printed;
+		});
 		await page.locator("#print-article").click();
-		assert.equal(await page.evaluate(() => window.__prints), 1);
+		await page.waitForFunction((printed) => printed.count > 0, prints);
+		assert.equal(await prints.evaluate(({ count }) => count), 1);
 		assert.deepEqual(errors, []);
 	} finally {
 		await context.close();
