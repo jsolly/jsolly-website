@@ -3,7 +3,6 @@
 // its open tabs close.
 import assert from "node:assert/strict";
 import { vi } from "vitest";
-import { collectErrors, stubOffOrigin } from "../helpers/browser.ts";
 import { DIST } from "../helpers/built-site.ts";
 import {
 	it as appIt,
@@ -17,11 +16,17 @@ import {
 	reopenedReleases,
 	servedRelease,
 } from "../recipes/offline-app.helpers.ts";
-import { nextReleaseIndexHtml } from "./releases.helpers.ts";
+import {
+	nextReleaseCheck,
+	nextReleaseIndexHtml,
+	openHomeBeforeRelease,
+} from "./releases.helpers.ts";
 
 const NEXT_SHA = "b".repeat(40);
 const SERVINGS = /^Servings/u;
 const UPDATE_READY = "The updated app is ready";
+const CHECK_FAILED = "Could not check the update.";
+const RELOAD_CHECK_FAILED = "Site update reload check failed.";
 
 const it = appIt.extend(
 	"nextIndexHtml",
@@ -35,51 +40,18 @@ it("A visitor with the site open is told about a new release, can dismiss and re
 	browser,
 	nextIndexHtml,
 }) => {
-	let release: "A" | "B" = "A";
-	const context = await browser.newContext({ serviceWorkers: "block" });
+	const { context, page, errors, deployNext } = await openHomeBeforeRelease(
+		browser,
+		site.origin,
+		NEXT_SHA,
+		nextIndexHtml,
+	);
 	try {
-		await stubOffOrigin(context, site.origin);
-		await context.route(`${site.origin}/release.json`, async (route) => {
-			if (release === "A") {
-				await route.continue();
-				return;
-			}
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				headers: { "Cache-Control": "no-store" },
-				body: JSON.stringify({ sha: NEXT_SHA }),
-			});
-		});
-		await context.route(`${site.origin}/`, async (route) => {
-			if (release === "A") {
-				await route.continue();
-				return;
-			}
-			await route.fulfill({
-				status: 200,
-				contentType: "text/html; charset=utf-8",
-				headers: { "Cache-Control": "no-store" },
-				body: nextIndexHtml,
-			});
-		});
-		const page = await context.newPage();
-		const errors: string[] = collectErrors(page);
-		await page.clock.install();
-		const initialCheck = page.waitForResponse((response) =>
-			response.url().endsWith("/release.json"),
-		);
-		await page.goto(`${site.origin}/`);
-		await initialCheck;
 		const notice = page.locator("#site-update-notice");
 		assert.equal(await notice.isVisible(), false);
 
-		release = "B";
-		const nextCheck = page.waitForResponse((response) =>
-			response.url().endsWith("/release.json"),
-		);
-		await page.clock.fastForward(6 * 60_000);
-		await nextCheck;
+		deployNext();
+		await nextReleaseCheck(page);
 		await notice.waitFor({ state: "visible" });
 
 		await page.getByRole("button", { name: "Later", exact: true }).click();
@@ -96,12 +68,54 @@ it("A visitor with the site open is told about a new release, can dismiss and re
 		await reloadButton.waitFor({ state: "visible" });
 
 		await Promise.all([page.waitForEvent("load"), reloadButton.click()]);
-		assert.equal(
-			await page.locator("#site-update-notice").getAttribute("data-release"),
-			NEXT_SHA,
-		);
+		assert.equal(await notice.getAttribute("data-release"), NEXT_SHA);
 		assert.equal(await notice.isVisible(), false);
 		assert.deepEqual(errors, []);
+	} finally {
+		await context.close();
+	}
+});
+
+it("A visitor who goes offline before reloading into a new release is told the check failed and can reload once reconnected", async ({
+	site,
+	browser,
+	nextIndexHtml,
+}) => {
+	const { context, page, errors, deployNext } = await openHomeBeforeRelease(
+		browser,
+		site.origin,
+		NEXT_SHA,
+		nextIndexHtml,
+	);
+	try {
+		const notice = page.locator("#site-update-notice");
+		deployNext();
+		await nextReleaseCheck(page);
+		await notice.waitFor({ state: "visible" });
+		const reloadButton = page.getByRole("button", {
+			name: "Update and reload",
+			exact: true,
+		});
+
+		await context.setOffline(true);
+		await reloadButton.click();
+		await notice
+			.getByRole("status")
+			.filter({ hasText: CHECK_FAILED })
+			.waitFor({ state: "visible" });
+		await reloadButton.waitFor({ state: "visible" });
+		assert.equal(await reloadButton.isEnabled(), true);
+		assert.notEqual(await notice.getAttribute("data-release"), NEXT_SHA);
+		// The notice logs why its check failed; nothing else goes wrong.
+		assert.deepEqual(
+			errors.map((error) => error.split(" Error")[0]),
+			[RELOAD_CHECK_FAILED],
+		);
+
+		await context.setOffline(false);
+		await Promise.all([page.waitForEvent("load"), reloadButton.click()]);
+		assert.equal(await notice.getAttribute("data-release"), NEXT_SHA);
+		assert.equal(await notice.isVisible(), false);
 	} finally {
 		await context.close();
 	}

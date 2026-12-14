@@ -114,3 +114,55 @@ export function landmarkLinks(page: Page, name: string) {
 export function sameSet(a: Set<string>, b: Set<string>): boolean {
 	return a.size === b.size && [...a].every((item) => b.has(item));
 }
+
+/** The origin pages report errors from; every other origin sends nothing. */
+const PRODUCTION_ORIGIN = "https://www.jsolly.com";
+const CLIENT_ERROR_PATH = "/api/client-error/";
+const REPORT_DEADLINE_MS = 10_000;
+
+interface ProductionPage {
+	readonly page: Page;
+	/** The next error report the page posts, as its JSON body; start it before the error. */
+	readonly nextReport: () => Promise<unknown>;
+	readonly close: () => Promise<void>;
+}
+
+/**
+ * Opens `path` as a visitor of the production site would: the browser is on
+ * https://www.jsolly.com, and each request there is answered by the local
+ * deployment at `origin`. The error endpoint writes to CloudWatch, so it is
+ * the one stand-in: it records the report the page posts and answers 204, as
+ * the receiver does.
+ */
+export async function openAsProduction(
+	browser: Browser,
+	origin: string,
+	path: string,
+): Promise<ProductionPage> {
+	const context = await browser.newContext({ serviceWorkers: "block" });
+	await stubOffOrigin(context, PRODUCTION_ORIGIN);
+	await context.route(
+		(url) => url.origin === PRODUCTION_ORIGIN,
+		async (route) => {
+			const request = route.request();
+			const url = new URL(request.url());
+			if (url.pathname === CLIENT_ERROR_PATH)
+				return route.fulfill({ status: 204 });
+			const response = await route.fetch({
+				url: `${origin}${url.pathname}${url.search}`,
+				maxRedirects: 0,
+			});
+			return route.fulfill({ response });
+		},
+	);
+	const page = await context.newPage();
+	await page.goto(`${PRODUCTION_ORIGIN}${path}`);
+	const nextReport = async () =>
+		(
+			await page.waitForRequest(
+				(request) => new URL(request.url()).pathname === CLIENT_ERROR_PATH,
+				{ timeout: REPORT_DEADLINE_MS },
+			)
+		).postDataJSON();
+	return { page, nextReport, close: () => context.close() };
+}

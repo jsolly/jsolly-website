@@ -80,6 +80,11 @@ line (`{"level":"info","message":"Production sanity check verified client-error
 forwarding.",...}`), so the `{ $.level = "error" }` metric filter and the alarm
 never count it, and the browser reporter cannot send it.
 
+The probe starts at the receiver, so the browser half has its own check:
+`tests/site/error-reporting.test.ts` serves the built site under
+`https://www.jsolly.com`, raises an uncaught error on a page and requires the
+browser to post exactly its category and pathname to `/api/client-error/`.
+
 A broken path (Vercel OIDC disabled or switched to the Global issuer, role trust
 drift, a deleted stream, an SDK regression) therefore fails that run and shows as
 `502` responses and `client-error-forward-failed` lines in the Vercel runtime
