@@ -1,20 +1,23 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
-import type { Browser, Page } from "playwright";
+import type { Browser } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { collectErrors, serveStatic, waitForHydration } from "../browser.ts";
 import type { VercelSite } from "../vercel-site.ts";
 import { loadCanonicalRecipes, sortStrings } from "./canonical-recipes.ts";
+import {
+	allPaginatedCardIds,
+	SHUFFLE_SEED_FIELD,
+	visibleCardIds,
+} from "./library-cards.ts";
 import { DESKTOP_VIEWPORT } from "./recipes-browser.ts";
 
 // biome-ignore lint/security/noSecrets: hostile public search fixture
 const HOSTILE_QUERY = "<script>alert(1)</script>";
 // biome-ignore lint/security/noSecrets: HTML canonical selector
 const CANONICAL = 'link[rel="canonical"]';
-// biome-ignore lint/security/noSecrets: public shuffle state form field selector
-const SHUFFLE_SEED_FIELD = 'input[name="seed"]';
 const NO_MATCHES = /No recipes match/u;
 
 let site: VercelSite | undefined;
@@ -29,39 +32,6 @@ after(async () => {
 	await browser?.close();
 	await site?.close();
 });
-
-function visibleCardIds(page: Page): Promise<string[]> {
-	return page
-		.locator(".recipe-card .title-button")
-		.evaluateAll((links) =>
-			links.map((link) => link.getAttribute("data-recipe-id") ?? ""),
-		);
-}
-
-async function allPaginatedCardIds(page: Page): Promise<string[]> {
-	const start = new URL(page.url());
-	if (start.searchParams.get("shuffle") === "1") {
-		start.searchParams.delete("shuffle");
-		start.searchParams.set(
-			"seed",
-			await page.locator(SHUFFLE_SEED_FIELD).inputValue(),
-		);
-	}
-	const ids: string[] = [];
-	let hasNext = true;
-	while (hasNext) {
-		// biome-ignore lint/performance/noAwaitInLoops: each native page must load before following Next recipes.
-		ids.push(...(await visibleCardIds(page)));
-		const next = page.getByRole("link", { name: "Next recipes", exact: true });
-		hasNext = (await next.count()) > 0;
-		if (!hasNext) break;
-		await Promise.all([page.waitForEvent("load"), next.click()]);
-	}
-	if (page.url() !== start.href) {
-		await page.goto(start.href);
-	}
-	return ids;
-}
 
 it("native filters, search, shuffle, reset, and pagination survive full-page reloads without JS", async () => {
 	assert.ok(site && browser);

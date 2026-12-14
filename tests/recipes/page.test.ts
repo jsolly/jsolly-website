@@ -1,17 +1,21 @@
 import assert from "node:assert/strict";
-import type { Browser, Locator, Page } from "playwright";
+import type { Browser } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { collectErrors, serveStatic } from "../browser.ts";
 import type { VercelSite } from "../vercel-site.ts";
 import {
 	collectFlowLeaves,
-	type FlowNode,
+	countFlowBranches,
 	findRecipe,
-	isFlowBranch,
 	loadCanonicalRecipes,
 	normalizeText,
 } from "./canonical-recipes.ts";
+import {
+	collectDetailParityAndControls,
+	NATIVE_CHECKBOX,
+	readShare,
+} from "./recipe-page-reader.ts";
 import {
 	DESKTOP_VIEWPORT,
 	FAMILY_SIDE_LABEL,
@@ -20,7 +24,6 @@ import {
 	normalizedLocatorText,
 	openRecipePage,
 	SERVINGS_LABEL,
-	VITAMINS_LABEL,
 	waitForRecipeReady,
 } from "./recipes-browser.ts";
 
@@ -29,8 +32,6 @@ const MEAL_PATH = `/recipes/${MEAL_ID}/`;
 const MEAL_SIDE = "bun_one";
 const SMOOTHIE_ID = "strawberry-avocado-smoothie";
 
-// biome-ignore lint/security/noSecrets: CSS selector, not credential material.
-const NATIVE_CHECKBOX = 'input[type="checkbox"]';
 const MISSING_TOTAL = /Not provided ready in/u;
 const KNOWN_TOTAL = /80 min ready in/u;
 const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
@@ -49,171 +50,15 @@ after(async () => {
 	await site?.close();
 });
 
-function countFlowBranches(node: FlowNode): number {
-	if (!isFlowBranch(node)) return 0;
-	return (
-		1 +
-		node.children.reduce((total, child) => total + countFlowBranches(child), 0)
-	);
-}
-
-async function readRecipeBodySnapshot(body: Locator) {
-	return {
-		appliances: normalizeText(
-			await body.locator(".detail-appliances").textContent(),
-		),
-		facts: normalizeText(await body.locator(".detail-facts").textContent()),
-		image: await body.locator(".recipe-photo img").getAttribute("src"),
-		flow: (
-			await body.locator(".trn-table tr:not(.reset-checks-row)").allInnerTexts()
-		).map(normalizeText),
-		macros: (await body.locator(".nutrition > dl dd").allTextContents()).map(
-			normalizeText,
-		),
-		nutrients: (
-			await body.locator(".daily-values:visible").allInnerTexts()
-		).map(normalizeText),
-		family: (await body.locator(".family-box p").allTextContents()).map(
-			normalizeText,
-		),
-		sharedTable: (await body.locator(".shared-table p").allTextContents()).map(
-			normalizeText,
-		),
-	};
-}
-
-async function collectDetailParityAndControls(id: string) {
-	if (!site || !browser) {
-		throw new Error("Test site and browser must be initialized");
-	}
-	const { recipes } = await loadCanonicalRecipes();
-	const recipe = findRecipe(recipes, id);
-
-	const plain = await openRecipePage(browser, site.origin, `/recipes/${id}/`, {
-		javaScriptEnabled: false,
-		viewport: DESKTOP_VIEWPORT,
-	});
-	const live = await openRecipePage(browser, site.origin, `/recipes/${id}/`, {
-		viewport: DESKTOP_VIEWPORT,
-		warnings: true,
-	});
-
-	try {
-		const staticDetail = plain.page.locator(".recipe-detail");
-		const staticFamilySelects = await staticDetail
-			.locator(".family-box select")
-			.evaluateAll((selects) =>
-				selects.map((element) =>
-					element instanceof HTMLSelectElement
-						? {
-								value: element.value,
-								first: element.options[0]?.textContent ?? "",
-							}
-						: null,
-				),
-			);
-		const staticSideCopyCount = await staticDetail
-			.locator(".family-box p, .side-nutrition")
-			.count();
-		const nativeFirst = staticDetail
-			.locator(`${NATIVE_CHECKBOX}:visible`)
-			.first();
-		await staticDetail
-			.locator("th.trn-ingredient label:visible")
-			.first()
-			.click();
-		const disclosure = staticDetail.locator("details.nutrient-disclosure");
-		await disclosure.locator("summary").click();
-		const staticControls = {
-			nativeChecks: (await staticDetail.locator(NATIVE_CHECKBOX).count()) > 0,
-			labelTicksBox: await nativeFirst.isChecked(),
-			shadcnChecks: await staticDetail
-				.locator("[data-slot=checkbox]:visible")
-				.count(),
-			detailsOpen: await disclosure.evaluate(
-				(element) => element instanceof HTMLDetailsElement && element.open,
-			),
-			shareLink: await staticDetail
-				.getByRole("link", { name: "Share recipe link" })
-				.getAttribute("href"),
-			shareIcon: await staticDetail
-				.getByRole("link", { name: "Share recipe link" })
-				.locator("svg")
-				.isVisible(),
-			shareButton: await staticDetail
-				.getByRole("button", { name: "Share this recipe" })
-				.count(),
-			methodLink: await staticDetail
-				.locator("a.learn-method")
-				.getAttribute("href"),
-		};
-
-		const liveDetail = live.page.locator(".recipe-detail");
-		const vitaminsTrigger = liveDetail.getByRole("button", {
-			name: VITAMINS_LABEL,
-		});
-		await vitaminsTrigger.click();
-		const liveBody = await readRecipeBodySnapshot(
-			liveDetail.locator(".recipe-body"),
-		);
-		const staticBody = await readRecipeBodySnapshot(
-			staticDetail.locator(".recipe-body"),
-		);
-
-		const checks = liveDetail.getByRole("checkbox");
-		const first = checks.nth(0);
-		const second = checks.nth(1);
-		await first.click();
-		await liveDetail
-			.locator("th.trn-ingredient label:visible")
-			.nth(1)
-			.locator("strong")
-			.click();
-		const background = (box: Locator) =>
-			box.evaluate((element) => getComputedStyle(element).backgroundColor);
-		const tickedLooksDifferent =
-			(await background(first)) !== (await background(checks.nth(2)));
-		const liveControls = {
-			disclosureExpanded: await vitaminsTrigger.getAttribute("aria-expanded"),
-			vitaminsVisible: await liveDetail
-				.locator(".nutrient-disclosure dl")
-				.isVisible(),
-			sharedTable: await liveDetail.locator(".shared-table p").textContent(),
-			firstChecked: await first.getAttribute("aria-checked"),
-			secondChecked: await second.getAttribute("aria-checked"),
-			struckRows: await liveDetail.locator("th.trn-ingredient.checked").count(),
-			nativeChecks: await liveDetail.locator(NATIVE_CHECKBOX).count(),
-			tickedLooksDifferent,
-		};
-
-		await liveDetail
-			.getByRole("button", { name: "Reset cooking checks" })
-			.click();
-		const struckAfterReset = await liveDetail
-			.locator("th.trn-ingredient.checked")
-			.count();
-
-		return {
-			expectedSharedTable: recipe.sharedTable,
-			staticFamilySelects,
-			staticSideCopyCount,
-			staticControls,
-			liveBody,
-			staticBody,
-			liveControls,
-			struckAfterReset,
-			errors: live.errors,
-		};
-	} finally {
-		await live.close();
-		await plain.close();
-	}
-}
-
 it("meal page matches between no-JS and hydrated renders with working cooking controls", {
 	timeout: 30_000,
 }, async () => {
-	const result = await collectDetailParityAndControls(MEAL_ID);
+	assert.ok(site && browser);
+	const result = await collectDetailParityAndControls(
+		browser,
+		site.origin,
+		MEAL_ID,
+	);
 	assert.deepEqual(result.staticFamilySelects, [{ value: "", first: "None" }]);
 	assert.equal(result.staticSideCopyCount, 0);
 	assert.deepEqual(result.staticControls, {
@@ -244,7 +89,12 @@ it("meal page matches between no-JS and hydrated renders with working cooking co
 it("smoothie page matches between no-JS and hydrated renders with working cooking controls", {
 	timeout: 30_000,
 }, async () => {
-	const result = await collectDetailParityAndControls(SMOOTHIE_ID);
+	assert.ok(site && browser);
+	const result = await collectDetailParityAndControls(
+		browser,
+		site.origin,
+		SMOOTHIE_ID,
+	);
 	assert.deepEqual(result.staticFamilySelects, []);
 	assert.equal(result.staticSideCopyCount, 0);
 	assert.deepEqual(result.staticControls, {
@@ -797,27 +647,6 @@ it("Share this recipe shows the link to copy where clipboard writes are refused,
 	// writes until the site is granted the permission: the two fallbacks a
 	// reader without a share sheet meets; the share sheet itself has no test.
 	const expectedUrl = `${site.origin}${MEAL_PATH}?servings=4&units=us&starch=`;
-	const readShare = async (page: Page) => {
-		const share = page.locator(".recipe-share");
-		await share.getByRole("button", { name: "Share this recipe" }).click();
-		const status = share.getByRole("status");
-		await status.filter({ hasText: /\S/u }).waitFor();
-		const links = await share
-			.getByRole("link")
-			.evaluateAll((anchors) =>
-				anchors.map((anchor) =>
-					anchor instanceof HTMLAnchorElement ? anchor.href : "",
-				),
-			);
-		// The status reads its message, then shows the link it offers by its URL.
-		const text = (await status.textContent()) ?? "";
-		return {
-			message: normalizeText(
-				links.reduce((rest, link) => rest.replace(link, ""), text),
-			),
-			links,
-		};
-	};
 
 	const refused = await openRecipePage(browser, site.origin, MEAL_PATH);
 	try {
