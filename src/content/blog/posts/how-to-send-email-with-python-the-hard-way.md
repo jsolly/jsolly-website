@@ -103,7 +103,7 @@ I ran those commands and forward/reverse DNS seem to work as expected.
 🍁johnsolly:22-05-08:~ $ dig -x 69.164.205.120 +short
 www.blogthedata.com.</code></pre>
 
-The <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/commit/bd104fd94b8012f5afca2fb4d8d235a449b350ba">final code change</a> was simply adjusting the EMAIL\_HOST variable to point to SendGrid instead of Gmail.
+The <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/commit/bd104fd94b8012f5afca2fb4d8d235a449b350ba">final code change</a> was simply adjusting the EMAIL\_HOST variable to point to SendGrid instead of Gmail.
 
 I just tried resetting my password at my password reset route and it works! Users can now reset their passwords. Woot!
 

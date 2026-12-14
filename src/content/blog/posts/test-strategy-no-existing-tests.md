@@ -30,7 +30,7 @@ My test strategy begins with the testing pyramid
 
 The TDD Gods can look down on me for writing code without tests; I'll take it up with them in the afterlife. I will create unit tests FIRST for all code <strong>written from this day forward</strong>.
 
-The plan is to have 100% unit test coverage. This is essential for when <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/issues/20">blogthedata.com is&nbsp;'reactified'</a> because it will break a lot of stuff. I expect separating the front and backend of the application to be difficult!
+The plan is to have 100% unit test coverage. This is essential for when <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/issues/20">blogthedata.com is&nbsp;'reactified'</a> because it will break a lot of stuff. I expect separating the front and backend of the application to be difficult!
 
 The second step is to write service level (also known as integration tests). My understanding of service level tests is that they cover two or more functions working together.
 

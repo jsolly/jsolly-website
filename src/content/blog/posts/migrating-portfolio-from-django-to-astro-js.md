@@ -214,7 +214,7 @@ Until next time!
 
 ## Reference
 
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/pull/404">PR removing portfolio from Django Blog</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/404">PR removing portfolio from Django Blog</a>
 
 <a target="_blank" rel="noopener noreferrer" href="https://johnsolly.dev/">New Portfolio Page</a>
 

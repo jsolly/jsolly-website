@@ -63,4 +63,4 @@ This way, the template is always fetching the correct url!
 
 After running into <a target="_blank" rel="noopener noreferrer" href="/blog/get-a-perfect-score-on-seo-tool-ahrefs/">issues with duplicate content</a> with my previous pagination implementation, I decided to use htmx to implement infinite scrolling. This resolved the duplication issue and introduced new functionality. I call that a win!
 
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/pull/142/files">See the PR where I implemented infinite scroll.</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/142/files">See the PR where I implemented infinite scroll.</a>

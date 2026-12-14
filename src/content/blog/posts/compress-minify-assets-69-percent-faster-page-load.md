@@ -22,7 +22,7 @@ related:
   - Adding-views-likes-to-posts
 ---
 
-Caching static assets is only half the game. Adding minification and compression dramatically boosts page speed. With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/pull/114">this PR,</a> all CSS/JS is now compressed and minified via <a target="_blank" rel="noopener noreferrer" href="https://whitenoise.evans.io/en/stable/">WhiteNoise</a>, HTML minified via <a target="_blank" rel="noopener noreferrer" href="https://docs.djangoproject.com/en/4.0/ref/middleware/#module-django.middleware.gzip">GzipMiddleware</a>, and images via <a target="_blank" rel="noopener noreferrer" href="https://imageoptim.com/howto.html">ImageOptim</a>.
+Caching static assets is only half the game. Adding minification and compression dramatically boosts page speed. With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/114">this PR,</a> all CSS/JS is now compressed and minified via <a target="_blank" rel="noopener noreferrer" href="https://whitenoise.evans.io/en/stable/">WhiteNoise</a>, HTML minified via <a target="_blank" rel="noopener noreferrer" href="https://docs.djangoproject.com/en/4.0/ref/middleware/#module-django.middleware.gzip">GzipMiddleware</a>, and images via <a target="_blank" rel="noopener noreferrer" href="https://imageoptim.com/howto.html">ImageOptim</a>.
 
 ## Before Optimization
 

@@ -29,7 +29,7 @@ Since writing this post, I moved to using <a target="_blank" rel="noopener noref
 
 ## Intro
 
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/features/actions">Github Actions</a> test and lint all code changes before they are pushed into a branch. You can see this ‘in-action' on the <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata/actions">actions tab of the blogthedata repo.</a> Actions can be added to any repo by placing a .yaml into the root directory.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/features/actions">Github Actions</a> test and lint all code changes before they are pushed into a branch. You can see this ‘in-action' on the <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/actions">actions tab of the blogthedata repo.</a> Actions can be added to any repo by placing a .yaml into the root directory.
 
 <pre><code class="language-yaml">name: Blogthedata Tests
 on:
@@ -67,7 +67,7 @@ jobs:
 
 <strong>Lines 10 - 11</strong> Set environment variables to be used by the container. These contain things like Django's SECRET\_KEY and any other sensitive tokens. When you use the {{secrets.\<name\>}} syntax, you’re accessing <a target="_blank" rel="noopener noreferrer" href="https://docs.github.com/en/actions/security-guides/encrypted-secrets"> encrypted secrets</a> set within your repo's settings page. This actually forced me to change my implementation because I was loading secrets with a configuration file not committed to source control. I switched to environment variables because that appeared to be easier and safer to use with Github Actions.
 
-<strong>Line 13</strong> - Check out code from the <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata">blogthedata repo</a>
+<strong>Line 13</strong> - Check out code from the <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog">blogthedata repo</a>
 
 <strong>Lines 14 - 22</strong> - Install Python and its dependencies within the Ubuntu container created on <strong>line 9</strong>
 
@@ -77,7 +77,7 @@ jobs:
 exclude = venv migrations
 ignore = E501</code></pre>
 
-<strong>Lines 26 - 29</strong> - Run code coverage using the <a target="_blank" rel="noopener noreferrer" href="https://coverage.readthedocs.io/en/6.3.3/">coverage module</a> <a target="_blank"> and unit tests with </a> <a target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/pytest/">PyTest</a>. I store the configuration in a <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata/blob/master/config/.coveragerc">.coveragerc</a> file. The configuration loads the <a target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/django-coverage/">django-coverage</a> plugin which I talk more about in my post about <a target="_blank" rel="noopener noreferrer" href="/blog/how-to-get-perfect-linting-compliance/">how to get perfect PEP 8 compliance</a>. It also excludes test files from coverage..it's a little overkill to have unit tests for my unit tests! 
+<strong>Lines 26 - 29</strong> - Run code coverage using the <a target="_blank" rel="noopener noreferrer" href="https://coverage.readthedocs.io/en/6.3.3/">coverage module</a> <a target="_blank"> and unit tests with </a> <a target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/pytest/">PyTest</a>. I store the configuration in a <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/blob/36d2d71bbb91faf79b6abaeecaaecfd43a4f8775/config/.coveragerc">.coveragerc</a> file. The configuration loads the <a target="_blank" rel="noopener noreferrer" href="https://pypi.org/project/django-coverage/">django-coverage</a> plugin which I talk more about in my post about <a target="_blank" rel="noopener noreferrer" href="/blog/how-to-get-perfect-linting-compliance/">how to get perfect PEP 8 compliance</a>. It also excludes test files from coverage..it's a little overkill to have unit tests for my unit tests! 
 
 <pre><code class="language-bash">[run]
 plugins = django_coverage_plugin

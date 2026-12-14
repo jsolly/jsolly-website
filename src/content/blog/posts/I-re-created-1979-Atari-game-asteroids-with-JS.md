@@ -24,10 +24,10 @@ related:
 
 After spending the last few months with Python and Django, I thought of a project to help sharpen my JavaScript skills. I found <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=H9CSWMxJx84">this Youtube Tutorial</a> where you re-create Asteroids in 2 hours and 45 mins. After completing the tutorial, the whole app becomes a <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/file/d/1tmjvMKxCcJeyTpi5pI6A8cgVxwWnyPXn/view">single HTML file</a> with a \<script\> that is about ~1000K lines long.
 
-I wanted the application to be more modular, so I split it into 10 files <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoAsteroids/pull/3/files">in this PR</a>. I think it looks and reads A LOT better. Instead of the code being one long file, I have separated out logic such as collisions, scoring, and sound effects. This way, adding new features will be much easier, and it's less of a maintenance nightmare. 
+I wanted the application to be more modular, so I split it into 10 files <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids/pull/3/files">in this PR</a>. I think it looks and reads A LOT better. Instead of the code being one long file, I have separated out logic such as collisions, scoring, and sound effects. This way, adding new features will be much easier, and it's less of a maintenance nightmare. 
 
 My goal for the project is to make it into a game for GIS nerds like me. You'll be able to upload your geospatial data and play the game with YOUR polygons. 
 
-Stay tuned for more updates. If you want to log a bug/enhancements, check out <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoAsteroids">GeoAsteroid's Github repo</a>.
+Stay tuned for more updates. If you want to log a bug/enhancements, check out <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids">GeoAsteroid's Github repo</a>.
 
 The game is live at <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids">GeoAsteroids.com</a>

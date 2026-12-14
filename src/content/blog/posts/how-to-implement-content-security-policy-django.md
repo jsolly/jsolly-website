@@ -48,7 +48,7 @@ CSP_OBJECT_SRC = ("'none'",)</code></pre>
 
 <p style="margin-left:0px;"><strong>CSP_DEFAULT_SRC</strong> - The master directive. With a value of ‘none’ it’s saying ‘block everything unless it’s specifically allowed,’ It’s a good security practice because an allow list won’t block items you might have forgotten. Block everything by default and then selectively allow what you need.</p>
 
-<p style="margin-left:0px;"><strong>CSP_STYLE_SRC</strong> - This tells Django where CSS may come from. In my case, I am allowing styles hosted on my server (self) and Bootstrap CSS, served through jsdeliver. I needed to include ‘unsafe-inline’ because a few plugins I use have inline styles. There’s an <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/issues/81">open issue</a> to resolve this one.</p>
+<p style="margin-left:0px;"><strong>CSP_STYLE_SRC</strong> - This tells Django where CSS may come from. In my case, I am allowing styles hosted on my server (self) and Bootstrap CSS, served through jsdeliver. I needed to include ‘unsafe-inline’ because a few plugins I use have inline styles. There’s an <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/issues/81">open issue</a> to resolve this one.</p>
 
 <p style="margin-left:0px;"><strong>CSP_SCRIPT_SRC</strong> - Same as STYLE_SRC, but this concerns what’s inside a &lt;script&gt; tag.</p>
 
@@ -76,7 +76,7 @@ CSP_OBJECT_SRC = ("'none'",)</code></pre>
 
 <h2 style="margin-left:0px;">Kofi Donate Button and Mailchimp Embed Form had inline styles and scripts</h2>
 
-<p style="margin-left:0px;">I had to reverse engineer HTML templates, so Kofi and Mailchimp did not violate the CSP. This involved hosting the JavaScript locally and moving inline styles into a separate CSS file. The changes are in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/pull/80/files">this PR</a>.</p>
+<p style="margin-left:0px;">I had to reverse engineer HTML templates, so Kofi and Mailchimp did not violate the CSP. This involved hosting the JavaScript locally and moving inline styles into a separate CSS file. The changes are in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/80/files">this PR</a>.</p>
 
 <h2 style="margin-left:0px;">Broken styling on the sitemap page</h2>
 

@@ -22,7 +22,7 @@ related:
   - how-to-get-a-perfect-mozilla-observatory-score
 ---
 
-When I first created this blog, I used Apache to handle all the web requests and serve static files. With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/pull/116">this PR</a> blogthedata.com has a new web server (Nginx) and application server (Gunicorn)!
+When I first created this blog, I used Apache to handle all the web requests and serve static files. With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/116">this PR</a> blogthedata.com has a new web server (Nginx) and application server (Gunicorn)!
 
 Here's what I did:
 

@@ -31,7 +31,7 @@ Time passes, and you decide red isn't so hot anymore. Now your favorite color is
 
 <code>/blue-is-my-favorite-color</code>
 
-But now everyone who visits the original link gets a 404. To fix that up, I followed the <a target="_blank" rel="noopener noreferrer" href="https://docs.djangoproject.com/en/4.0/ref/contrib/redirects/">Django Docs</a> and added the redirects app to my Django project in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata/commit/2524fb88d9f56ef5b80a868041149428b12760bc">this commit</a>. as of July 2022, all you have to do is:
+But now everyone who visits the original link gets a 404. To fix that up, I followed the <a target="_blank" rel="noopener noreferrer" href="https://docs.djangoproject.com/en/4.0/ref/contrib/redirects/">Django Docs</a> and added the redirects app to my Django project in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/commit/2524fb88d9f56ef5b80a868041149428b12760bc">this commit</a>. as of July 2022, all you have to do is:
 
 <ol><li>Ensure that the django.contrib.sites framework is installed.</li><li>Add 'django.contrib.redirects' to your INSTALLED_APPS setting.</li><li>Add 'django.contrib.redirects.middleware.RedirectFallbackMiddleware' to your MIDDLEWARE setting.</li><li>Run the command manage.py migrate.</li></ol>
 
