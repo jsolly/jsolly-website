@@ -25,6 +25,8 @@ import {
 	productionScenario,
 } from "../../monitoring/production-smoke-scenario.ts";
 import {
+	type CaptureStep,
+	captureSteps,
 	createEventJournal,
 	JOURNAL_FILE,
 	journalJson,
@@ -608,6 +610,49 @@ describe("event journal", () => {
 				entries: [],
 			},
 		);
+	});
+
+	it("runs capture steps in order until one fails, journaling that step as a capture gap and skipping the rest", async () => {
+		const journal = createEventJournal(createFakeTime());
+		const page = journal.openContext("block").openPage();
+		const ran: string[] = [];
+		const step = (name: string, fails = false): CaptureStep => [
+			name,
+			() => {
+				ran.push(name);
+				return fails
+					? Promise.reject(new Error(`${name} refused`))
+					: Promise.resolve();
+			},
+		];
+		await captureSteps(page, [
+			step("Runtime.enable"),
+			step("Runtime.addBinding"),
+		]);
+		await captureSteps(page, [
+			step("Network.enable"),
+			step("Page.enable", true),
+			step("Page.getFrameTree"),
+		]);
+		await captureSteps(page, []);
+		assert.deepEqual(ran, [
+			"Runtime.enable",
+			"Runtime.addBinding",
+			"Network.enable",
+			"Page.enable",
+		]);
+		assert.deepEqual(journal.document().entries, [
+			{
+				seq: 0,
+				at: 0,
+				context: 0,
+				page: 0,
+				source: "devtools",
+				event: "capture-gap",
+				step: "Page.enable",
+				error: "Error: Page.enable refused",
+			},
+		]);
 	});
 
 	it("is written beside the receipt of a run that fails", async () => {

@@ -202,8 +202,12 @@ it("the production smoke passes on the built site in its worker-blocked and work
 					"devtools Network.loadingFinished",
 					"devtools Page.frameNavigated",
 					"devtools Page.lifecycleEvent",
+					"lifecycle initial",
+					"lifecycle DOMContentLoaded",
+					"lifecycle load",
+					"lifecycle pageshow",
 				].every((event) => seen.has(event)),
-				`context ${context} journals Playwright and DevTools events: ${[...seen].join(", ")}`,
+				`context ${context} journals Playwright, DevTools and lifecycle events: ${[...seen].join(", ")}`,
 			);
 			assert.ok(
 				!seen.has("devtools capture-gap"),

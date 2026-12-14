@@ -1,13 +1,16 @@
 // The production smoke's event journal: every page event the runner's
-// classifier reads, and a Chromium DevTools record of each page's requests and
-// navigations, in the order the runner received them. Each entry carries one
-// sequence number across the whole run, the injected clock's time, and the
-// context and page that reported it. The journal decides nothing: the runner
-// writes it beside the receipt so a failure can be explained after the run,
-// in Playwright's order (page entries) and in DevTools' order (devtools
-// entries, with Chromium's own timestamps and loader ids). Sans-I/O: the
+// classifier reads, a Chromium DevTools record of each page's requests and
+// navigations, and each document's page-lifecycle reports
+// (`smoke-lifecycle.ts`), in the order the runner received them. Each entry
+// carries one sequence number across the whole run, the injected clock's
+// time, and the context and page that reported it. The journal decides
+// nothing: the runner writes it beside the receipt so a failure can be
+// explained after the run, in Playwright's order (page entries) and in
+// DevTools' order (devtools entries, with Chromium's own timestamps and loader
+// ids), next to what each document saw (lifecycle entries). Sans-I/O: the
 // runner feeds it plain facts and writes `journalJson`; it keeps every entry.
 import type { Clock } from "../src/lib/ports.ts";
+import type { LifecycleEvent } from "./smoke-lifecycle.ts";
 
 /** The file the runner writes the journal to, under its artifacts directory. */
 export const JOURNAL_FILE = "event-journal.json";
@@ -142,7 +145,11 @@ type DevtoolsEvent =
 			readonly url: string;
 	  }
 	| {
-			/** A step of the DevTools capture failed; the steps after it still run, and events already subscribed keep arriving. */
+			/**
+			 * A step of the DevTools capture failed, or a lifecycle report could not
+			 * be read; the rest of its group of steps is skipped, the other group
+			 * still installs, and events already subscribed keep arriving.
+			 */
 			readonly event: "capture-gap";
 			readonly step: string;
 			readonly error: string;
@@ -161,6 +168,7 @@ type JournalEntry = Stamp &
 	(
 		| ({ readonly source: "page" } & PageEvent)
 		| ({ readonly source: "devtools" } & DevtoolsEvent)
+		| ({ readonly source: "lifecycle" } & LifecycleEvent)
 	);
 
 /** A browser context the run opened, by index, with how many pages it journals. */
@@ -179,6 +187,7 @@ export interface EventJournalDocument {
 export interface PageJournal {
 	page(event: PageEvent): void;
 	devtools(event: DevtoolsEvent): void;
+	lifecycle(event: LifecycleEvent): void;
 }
 
 interface ContextJournal {
@@ -229,6 +238,13 @@ export function createEventJournal(clock: Clock): EventJournal {
 								...event,
 							});
 						},
+						lifecycle(event) {
+							entries.push({
+								...stamp(context, page),
+								source: "lifecycle",
+								...event,
+							});
+						},
 					};
 				},
 			};
@@ -248,4 +264,27 @@ export function createEventJournal(clock: Clock): EventJournal {
 export function journalJson(journal: EventJournalDocument): string {
 	const entries = journal.entries.map((entry) => JSON.stringify(entry));
 	return `{"contexts":${JSON.stringify(journal.contexts)},"entries":[\n${entries.join(",\n")}\n]}\n`;
+}
+
+/** One DevTools capture step: its name, as a `capture-gap` reports it, and its work. */
+export type CaptureStep = readonly [step: string, run: () => Promise<unknown>];
+
+/**
+ * Runs `steps` in order until one fails, which `journal` records as a
+ * `capture-gap`; the steps after it are skipped. Never rejects.
+ */
+export async function captureSteps(
+	journal: Pick<PageJournal, "devtools">,
+	steps: readonly CaptureStep[],
+): Promise<void> {
+	const [first, ...rest] = steps;
+	if (first === undefined) return;
+	const [step, run] = first;
+	try {
+		await run();
+	} catch (error) {
+		journal.devtools({ event: "capture-gap", step, error: String(error) });
+		return;
+	}
+	await captureSteps(journal, rest);
 }

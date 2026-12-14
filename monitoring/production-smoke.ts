@@ -12,18 +12,26 @@ import type {
 	Browser,
 	BrowserContext,
 	Request as BrowserRequest,
+	CDPSession,
 	Page,
 } from "playwright";
 import type { Clock, Deadline, Env, Timers } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
 import { LOOPBACK_HOSTS } from "./constants.ts";
 import {
+	captureSteps,
 	createEventJournal,
 	type FrameRole,
 	JOURNAL_FILE,
 	journalJson,
 	type PageJournal,
 } from "./smoke-journal.ts";
+import {
+	LIFECYCLE_BINDING,
+	LIFECYCLE_SCRIPT,
+	LIFECYCLE_WORLD,
+	lifecycleDocuments,
+} from "./smoke-lifecycle.ts";
 
 const REQUEST_ID = /^[\w-]{1,100}$/u;
 const PAGE_TIMEOUT_MS = 15_000;
@@ -339,127 +347,195 @@ function requestFacts(request: BrowserRequest, page: Page) {
 	};
 }
 
+/** DevTools' command that adds a script every new document runs. */
+// biome-ignore lint/security/noSecrets: a DevTools protocol method name, not credential material.
+const ADD_SCRIPT = "Page.addScriptToEvaluateOnNewDocument";
+
 /**
- * Journals `page`'s network and navigation events from its own Chromium
- * DevTools session, from now until the browser closes. Capture never fails a
- * run: a step that fails is journaled as a `capture-gap`. Listeners are
- * subscribed first, so events keep arriving after a later step fails.
+ * Journals `page`'s network and navigation events and each of its documents'
+ * lifecycle reports from its own Chromium DevTools session, from now until
+ * the browser closes. The lifecycle script runs in an isolated world and
+ * reports through a binding exposed only to that world, so the page's main
+ * world gains nothing. Capture never fails a run: a step that fails, or a
+ * report that cannot be read, is journaled as a `capture-gap`. Listeners are
+ * subscribed first, so events keep arriving after a later step fails, and the
+ * network and lifecycle steps install independently.
  */
-async function journalDevtools(
+export async function journalDevtools(
 	context: BrowserContext,
 	page: Page,
 	journal: PageJournal,
 ): Promise<void> {
-	let step = "newCDPSession";
+	let session: CDPSession;
 	try {
-		const session = await context.newCDPSession(page);
-		session.on("Network.requestWillBeSent", (sent) =>
-			journal.devtools({
-				event: "Network.requestWillBeSent",
-				requestId: sent.requestId,
-				loaderId: sent.loaderId,
-				frameId: sent.frameId ?? null,
-				documentURL: sent.documentURL,
-				url: sent.request.url,
-				method: sent.request.method,
-				type: sent.type ?? null,
-				timestamp: sent.timestamp,
-				wallTime: sent.wallTime,
-				redirect: sent.redirectResponse !== undefined,
-			}),
-		);
-		session.on("Network.responseReceived", (received) =>
-			journal.devtools({
-				event: "Network.responseReceived",
-				requestId: received.requestId,
-				loaderId: received.loaderId,
-				frameId: received.frameId ?? null,
-				url: received.response.url,
-				status: received.response.status,
-				type: received.type,
-				timestamp: received.timestamp,
-			}),
-		);
-		session.on("Network.loadingFinished", (finished) =>
-			journal.devtools({
-				event: "Network.loadingFinished",
-				requestId: finished.requestId,
-				timestamp: finished.timestamp,
-			}),
-		);
-		session.on("Network.loadingFailed", (failed) =>
-			journal.devtools({
-				event: "Network.loadingFailed",
-				requestId: failed.requestId,
-				type: failed.type,
-				errorText: failed.errorText,
-				canceled: failed.canceled ?? null,
-				blockedReason: failed.blockedReason ?? null,
-				timestamp: failed.timestamp,
-			}),
-		);
-		session.on("Page.frameRequestedNavigation", (requested) =>
-			journal.devtools({
-				event: "Page.frameRequestedNavigation",
-				frameId: requested.frameId,
-				url: requested.url,
-				reason: requested.reason,
-				disposition: requested.disposition,
-			}),
-		);
-		session.on("Page.frameStartedNavigating", (started) =>
-			journal.devtools({
-				event: "Page.frameStartedNavigating",
-				frameId: started.frameId,
-				loaderId: started.loaderId,
-				url: started.url,
-				navigationType: started.navigationType,
-			}),
-		);
-		session.on("Page.frameNavigated", ({ frame, type }) =>
-			journal.devtools({
-				event: "Page.frameNavigated",
-				frameId: frame.id,
-				parentId: frame.parentId ?? null,
-				loaderId: frame.loaderId,
-				url: frame.url,
-				type,
-			}),
-		);
-		session.on("Page.navigatedWithinDocument", (navigated) =>
-			journal.devtools({
-				event: "Page.navigatedWithinDocument",
-				frameId: navigated.frameId,
-				url: navigated.url,
-				navigationType: navigated.navigationType,
-			}),
-		);
-		session.on("Page.lifecycleEvent", (lifecycle) =>
-			journal.devtools({
-				event: "Page.lifecycleEvent",
-				frameId: lifecycle.frameId,
-				loaderId: lifecycle.loaderId,
-				name: lifecycle.name,
-				timestamp: lifecycle.timestamp,
-			}),
-		);
-		step = "Network.enable";
-		await session.send("Network.enable");
-		step = "Page.enable";
-		await session.send("Page.enable");
-		step = "Page.setLifecycleEventsEnabled";
-		await session.send("Page.setLifecycleEventsEnabled", { enabled: true });
-		step = "Page.getFrameTree";
-		const { frameTree } = await session.send("Page.getFrameTree");
-		journal.devtools({
-			event: "Page.getFrameTree",
-			mainFrameId: frameTree.frame.id,
-			loaderId: frameTree.frame.loaderId,
-			url: frameTree.frame.url,
-		});
+		session = await context.newCDPSession(page);
 	} catch (error) {
-		journal.devtools({ event: "capture-gap", step, error: String(error) });
+		journal.devtools({
+			event: "capture-gap",
+			step: "newCDPSession",
+			error: String(error),
+		});
+		return;
 	}
+	const documents = lifecycleDocuments();
+	session.on("Network.requestWillBeSent", (sent) =>
+		journal.devtools({
+			event: "Network.requestWillBeSent",
+			requestId: sent.requestId,
+			loaderId: sent.loaderId,
+			frameId: sent.frameId ?? null,
+			documentURL: sent.documentURL,
+			url: sent.request.url,
+			method: sent.request.method,
+			type: sent.type ?? null,
+			timestamp: sent.timestamp,
+			wallTime: sent.wallTime,
+			redirect: sent.redirectResponse !== undefined,
+		}),
+	);
+	session.on("Network.responseReceived", (received) =>
+		journal.devtools({
+			event: "Network.responseReceived",
+			requestId: received.requestId,
+			loaderId: received.loaderId,
+			frameId: received.frameId ?? null,
+			url: received.response.url,
+			status: received.response.status,
+			type: received.type,
+			timestamp: received.timestamp,
+		}),
+	);
+	session.on("Network.loadingFinished", (finished) =>
+		journal.devtools({
+			event: "Network.loadingFinished",
+			requestId: finished.requestId,
+			timestamp: finished.timestamp,
+		}),
+	);
+	session.on("Network.loadingFailed", (failed) =>
+		journal.devtools({
+			event: "Network.loadingFailed",
+			requestId: failed.requestId,
+			type: failed.type,
+			errorText: failed.errorText,
+			canceled: failed.canceled ?? null,
+			blockedReason: failed.blockedReason ?? null,
+			timestamp: failed.timestamp,
+		}),
+	);
+	session.on("Page.frameRequestedNavigation", (requested) =>
+		journal.devtools({
+			event: "Page.frameRequestedNavigation",
+			frameId: requested.frameId,
+			url: requested.url,
+			reason: requested.reason,
+			disposition: requested.disposition,
+		}),
+	);
+	session.on("Page.frameStartedNavigating", (started) =>
+		journal.devtools({
+			event: "Page.frameStartedNavigating",
+			frameId: started.frameId,
+			loaderId: started.loaderId,
+			url: started.url,
+			navigationType: started.navigationType,
+		}),
+	);
+	session.on("Page.frameNavigated", ({ frame, type }) => {
+		documents.committed(frame.id, frame.loaderId);
+		journal.devtools({
+			event: "Page.frameNavigated",
+			frameId: frame.id,
+			parentId: frame.parentId ?? null,
+			loaderId: frame.loaderId,
+			url: frame.url,
+			type,
+		});
+	});
+	session.on("Page.navigatedWithinDocument", (navigated) =>
+		journal.devtools({
+			event: "Page.navigatedWithinDocument",
+			frameId: navigated.frameId,
+			url: navigated.url,
+			navigationType: navigated.navigationType,
+		}),
+	);
+	session.on("Page.lifecycleEvent", (lifecycle) =>
+		journal.devtools({
+			event: "Page.lifecycleEvent",
+			frameId: lifecycle.frameId,
+			loaderId: lifecycle.loaderId,
+			name: lifecycle.name,
+			timestamp: lifecycle.timestamp,
+		}),
+	);
+	session.on("Runtime.executionContextCreated", ({ context: created }) => {
+		// DevTools names the context's frame in `auxData`, which it types loosely.
+		const { frameId }: { readonly frameId?: string } = created.auxData ?? {};
+		documents.created({
+			id: created.id,
+			name: created.name,
+			frameId: frameId ?? null,
+		});
+	});
+	session.on(
+		"Runtime.bindingCalled",
+		({ name, payload, executionContextId }) => {
+			if (name !== LIFECYCLE_BINDING) return;
+			const received = documents.received(executionContextId, payload);
+			if (received.ok) journal.lifecycle(received.event);
+			else {
+				journal.devtools({
+					event: "capture-gap",
+					step: "Runtime.bindingCalled",
+					error: received.error,
+				});
+			}
+		},
+	);
+	await captureSteps(journal, [
+		["Network.enable", () => session.send("Network.enable")],
+		["Page.enable", () => session.send("Page.enable")],
+		[
+			"Page.setLifecycleEventsEnabled",
+			() => session.send("Page.setLifecycleEventsEnabled", { enabled: true }),
+		],
+		[
+			"Page.getFrameTree",
+			async () => {
+				const { frameTree } = await session.send("Page.getFrameTree");
+				documents.committed(frameTree.frame.id, frameTree.frame.loaderId);
+				journal.devtools({
+					event: "Page.getFrameTree",
+					mainFrameId: frameTree.frame.id,
+					loaderId: frameTree.frame.loaderId,
+					url: frameTree.frame.url,
+				});
+			},
+		],
+	]);
+	// Runtime first: a binding call reaches the session only once it is on,
+	// and the script reports the open document as soon as it is added.
+	await captureSteps(journal, [
+		["Runtime.enable", () => session.send("Runtime.enable")],
+		[
+			"Runtime.addBinding",
+			() =>
+				session.send("Runtime.addBinding", {
+					name: LIFECYCLE_BINDING,
+					executionContextName: LIFECYCLE_WORLD,
+				}),
+		],
+		[
+			ADD_SCRIPT,
+			() =>
+				session.send(ADD_SCRIPT, {
+					source: LIFECYCLE_SCRIPT,
+					worldName: LIFECYCLE_WORLD,
+					runImmediately: true,
+				}),
+		],
+	]);
 }
 
 const sleep = (timers: Timers, ms: number) =>
