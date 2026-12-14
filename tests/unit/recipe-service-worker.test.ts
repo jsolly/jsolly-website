@@ -379,7 +379,9 @@ function createDevice(network: Network): Device {
 					return `attempt-${attempts}`;
 				},
 				timers: time,
-				sha256: subtleSha256(webcrypto.subtle),
+				// Hashed in-process: Web Crypto finishes on a thread pool, so a
+				// download could still be hashing when fake time fires its deadline.
+				sha256: async (bytes) => sha256(bytes),
 				log,
 			}),
 	};
