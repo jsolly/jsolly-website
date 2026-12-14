@@ -2,7 +2,7 @@
 // which release an update would bring, and what the visitor chose. Pure; the
 // controller in recipe-pwa-controller.ts feeds it what the browser reports
 // and applies `recipePwaView` to the page.
-import type { ReleaseId } from "../../lib/release-id.ts";
+import type { ReleaseId } from "../../lib/release-id.js";
 
 /** Why the status shows a retry message instead of the plain announcement. */
 type RecipePwaProblem = "stale-shell" | "target-changed" | "apply-failed";

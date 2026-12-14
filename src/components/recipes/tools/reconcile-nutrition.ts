@@ -1,22 +1,22 @@
 // Reconciles reviewed nutrient profiles to the measured cooking ingredients.
 // The cache holds public USDA responses; this command never fetches or rematches foods.
 //
-//   node src/components/recipes/tools/reconcile-nutrition.ts /absolute/usda-cache /absolute/recipe-output.json
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/reconcile-nutrition.ts /absolute/usda-cache /absolute/recipe-output.json
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
-import { ingredientGrams } from "../ingredient-units.ts";
+import { ingredientGrams } from "../ingredient-units.js";
 import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
 	parseWeightRegistry,
-} from "../recipe-schema.server.ts";
+} from "../recipe-schema.server.js";
 import {
 	type CliDeps,
 	jsonText,
 	nodeCliDeps,
 	readJson,
 	runCli,
-} from "./cli.ts";
+} from "./cli.js";
 import {
 	CACHE_FILE,
 	fdcIdOf,
@@ -36,9 +36,9 @@ import {
 	parseCacheRecord,
 	type RecipeMacros,
 	sideMacros,
-} from "./nutrition-model.ts";
-import { fdcSource, type UsdaFood } from "./usda.ts";
-import { observation } from "./usda-observation.ts";
+} from "./nutrition-model.js";
+import { fdcSource, type UsdaFood } from "./usda.js";
+import { observation } from "./usda-observation.js";
 
 const ROOT = new URL("../../../../", import.meta.url);
 const NUTRITION = new URL("src/components/recipes/nutrition-data.json", ROOT);
@@ -49,7 +49,7 @@ const EVIDENCE = new URL(
 	ROOT,
 );
 const USAGE =
-	"Usage: node src/components/recipes/tools/reconcile-nutrition.ts /absolute/usda-cache /absolute/recipe-output.json";
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/reconcile-nutrition.ts /absolute/usda-cache /absolute/recipe-output.json";
 const OBSOLETE_ASSUMPTION =
 	/g edible food per|unmeasured|to.taste|nutrition only/iu;
 /** Omega-3 fatty acids FoodData Central records separately: ALA, EPA and DHA. */

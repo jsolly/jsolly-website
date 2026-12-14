@@ -1,6 +1,6 @@
 // Print all's loading, imported only when it is chosen and importing only
 // types, so the library's startup bundle stays within its budget.
-import type { RecipeIndexEntry, RecipeType } from "./types.ts";
+import type { RecipeIndexEntry, RecipeType } from "./types.js";
 
 const COLLECTION_NOUNS: Readonly<Record<RecipeType, string>> = {
 	meal: "meals",

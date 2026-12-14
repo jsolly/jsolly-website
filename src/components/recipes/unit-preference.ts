@@ -1,19 +1,19 @@
 // A recipe page's preferences live in the library's saved settings
 // (localStorage recipes-settings-v1), so the page and the library share them.
 
-import { fieldsOf, isRecord } from "../../lib/guards.ts";
-import { BASE_SERVINGS, STORAGE_KEY } from "./constants.ts";
-import { validateSettings } from "./recipe-settings.ts";
+import { fieldsOf, isRecord } from "../../lib/guards.js";
+import { BASE_SERVINGS, STORAGE_KEY } from "./constants.js";
+import { validateSettings } from "./recipe-settings.js";
 import {
 	readStoredRecord,
 	type StoragePorts,
 	StoredRecordError,
-} from "./recipe-storage.ts";
+} from "./recipe-storage.js";
 import type {
 	RecipeIndexEntry,
 	RecipeSettings,
 	SettingsInput,
-} from "./types.ts";
+} from "./types.js";
 
 /** A recipe page's saved settings and its chosen side. */
 export interface RecipePreferences extends RecipeSettings {

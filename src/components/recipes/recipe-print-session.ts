@@ -2,8 +2,8 @@
 // print styles read, for as long as a print is prepared: through a Print
 // button or the browser's own print command. The document's prior mark is
 // restored afterwards.
-import { PRINT_FAILED } from "./constants.ts";
-import { browserFailureReport, type ReportFailure } from "./recipe-failures.ts";
+import { PRINT_FAILED } from "./constants.js";
+import { browserFailureReport, type ReportFailure } from "./recipe-failures.js";
 
 const PRINT_MARK = "data-recipe-print";
 

@@ -8,14 +8,14 @@ import {
 	serialize,
 	defaultTreeAdapter as tree,
 } from "parse5";
-import { COLLECTION_PATHS } from "./constants.ts";
+import { COLLECTION_PATHS } from "./constants.js";
 import {
 	type BrowseRequest,
 	browseFormValues,
 	paginateBrowseRecipes,
-} from "./recipe-browse.ts";
-import { recipeBrowseHref } from "./recipe-url.ts";
-import type { BrowseRecipe, RecipeType } from "./types.ts";
+} from "./recipe-browse.js";
+import { recipeBrowseHref } from "./recipe-url.js";
+import type { BrowseRecipe, RecipeType } from "./types.js";
 
 type Node = DefaultTreeAdapterMap["node"];
 type ParentNode = DefaultTreeAdapterMap["parentNode"];

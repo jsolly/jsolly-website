@@ -4,18 +4,18 @@
 // browser capability enters through `RecipePwaPorts`; recipe-pwa-client.ts
 // binds the real ones.
 
-import { fieldsOf } from "../../lib/guards.ts";
-import type { Timers } from "../../lib/ports.ts";
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
-import type { ReportError } from "../../lib/report-error-client.ts";
+import { fieldsOf } from "../../lib/guards.js";
+import type { Timers } from "../../lib/ports.js";
+import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import type { ReportError } from "../../lib/report-error-client.js";
 import {
 	confirmUpdateReload,
 	reloadForUpdate,
 	staleUpdateAttempt,
 	type UpdatePorts,
 	watchConnectedUpdates,
-} from "../../lib/website-update.ts";
-import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.ts";
+} from "../../lib/website-update.js";
+import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.js";
 import {
 	activationChanged,
 	beginApply,
@@ -34,7 +34,7 @@ import {
 	recipePwaView,
 	reopen,
 	updateObserved,
-} from "./recipe-pwa-status.ts";
+} from "./recipe-pwa-status.js";
 
 /** An event source the controller listens to for one event type. */
 interface Listenable<Type extends string> {

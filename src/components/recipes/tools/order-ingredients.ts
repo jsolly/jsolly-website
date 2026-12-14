@@ -2,16 +2,16 @@
 // first appearance of each ingredient in the cooking flow. Historical evidence
 // and independent branch order stay unchanged.
 //
-//   node src/components/recipes/tools/order-ingredients.ts           report drift (exit 1)
-//   node src/components/recipes/tools/order-ingredients.ts --write   rewrite recipes.json
-import { parseCanonicalLibrary } from "../recipe-schema.server.ts";
-import { validateFlow } from "../trn-logic.ts";
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/order-ingredients.ts           report drift (exit 1)
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/order-ingredients.ts --write   rewrite recipes.json
+import { parseCanonicalLibrary } from "../recipe-schema.server.js";
+import { validateFlow } from "../trn-logic.js";
 import type {
 	CanonicalLibrary,
 	CanonicalRecipe,
 	FlowNode,
 	NutritionEstimate,
-} from "../types.ts";
+} from "../types.js";
 import {
 	type CliDeps,
 	type ExitCode,
@@ -19,11 +19,11 @@ import {
 	nodeCliDeps,
 	readJson,
 	runCli,
-} from "./cli.ts";
+} from "./cli.js";
 
 const RECIPES = new URL("../recipes.json", import.meta.url);
 const USAGE =
-	"Usage: node src/components/recipes/tools/order-ingredients.ts [--write]";
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/order-ingredients.ts [--write]";
 
 export interface IngredientOrder {
 	readonly library: CanonicalLibrary;

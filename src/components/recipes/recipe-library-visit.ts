@@ -12,13 +12,13 @@ import {
 	isRecord,
 	isRecordOf,
 	isString,
-} from "../../lib/guards.ts";
-import type { ReleaseId } from "../../lib/release-id.ts";
-import { isRecipeType } from "./guards.ts";
-import { isRecipeCardSummary } from "./recipe-browse-library.ts";
-import { isApplianceKey } from "./recipe-settings.ts";
-import type { BrowseResult, FilterChoices } from "./recipe-summary.ts";
-import type { CheckFilter, RecipeType } from "./types.ts";
+} from "../../lib/guards.js";
+import type { ReleaseId } from "../../lib/release-id.js";
+import { isRecipeType } from "./guards.js";
+import { isRecipeCardSummary } from "./recipe-browse-library.js";
+import { isApplianceKey } from "./recipe-settings.js";
+import type { BrowseResult, FilterChoices } from "./recipe-summary.js";
+import type { CheckFilter, RecipeType } from "./types.js";
 
 /** The history entry field a visit is kept in. */
 const VISIT_KEY = "recipeList";

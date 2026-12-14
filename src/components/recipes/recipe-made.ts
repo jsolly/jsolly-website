@@ -1,10 +1,10 @@
-import { isString } from "../../lib/guards.ts";
-import { MADE_STORAGE_KEY } from "./constants.ts";
+import { isString } from "../../lib/guards.js";
+import { MADE_STORAGE_KEY } from "./constants.js";
 import {
 	readStoredRecord,
 	type StoragePorts,
 	StoredRecordError,
-} from "./recipe-storage.ts";
+} from "./recipe-storage.js";
 
 /**
  * Recipe id → the local calendar date (YYYY-MM-DD) the reader last made it,

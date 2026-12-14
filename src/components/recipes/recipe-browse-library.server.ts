@@ -1,13 +1,13 @@
 // Build-only projections of the published library into the release's browse
 // downloads. Cooking instructions and nutrient rows stay in detail packs.
 import type { AsPlainObject } from "minisearch";
-import type { ReleaseId } from "../../lib/release-id.ts";
-import { nutrientFilters } from "./nutrient-filters.ts";
-import type { BrowseLibrary } from "./recipe-browse-library.ts";
-import { buildRecipeSearchIndex } from "./recipe-search.ts";
-import { byServings } from "./recipe-settings.ts";
-import { recipeCardSummary } from "./recipe-summary.ts";
-import type { Recipe, ServingChoice } from "./types.ts";
+import type { ReleaseId } from "../../lib/release-id.js";
+import { nutrientFilters } from "./nutrient-filters.js";
+import type { BrowseLibrary } from "./recipe-browse-library.js";
+import { buildRecipeSearchIndex } from "./recipe-search.js";
+import { byServings } from "./recipe-settings.js";
+import { recipeCardSummary } from "./recipe-summary.js";
+import type { Recipe, ServingChoice } from "./types.js";
 
 /** The search download as built: one index per distinct servings choice. */
 interface SearchDownload {

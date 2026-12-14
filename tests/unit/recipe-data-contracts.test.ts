@@ -1819,7 +1819,7 @@ describe("recipe data contracts", () => {
 		const stale = memoryCli(new Map([[AUDIT, `${committed}\n`]]));
 		assert.equal(await unitAuditMain([], stale.deps), 1);
 		assert.deepEqual(messagesAt(stale.lines, "error"), [
-			"Stale recipe unit audit. Run node src/components/recipes/tools/audit-units.ts --write.",
+			"Stale recipe unit audit. Run node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write.",
 		]);
 		assert.equal(await unitAuditMain(["--write"], stale.deps), 0);
 		assert.equal(stale.written.get(AUDIT.href), committed);

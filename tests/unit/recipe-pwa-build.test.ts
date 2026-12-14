@@ -516,7 +516,7 @@ describe("recipe PWA build", () => {
 	});
 });
 
-describe("node build/recipes/pwa-build.ts", () => {
+describe("node --import ./build/ts-sources.ts build/recipes/pwa-build.ts", () => {
 	const directories: string[] = [];
 	afterEach(async () => {
 		await Promise.all(
@@ -675,7 +675,10 @@ describe("node build/recipes/pwa-build.ts", () => {
 
 		await assert.rejects(
 			main(["dist"], { ports: nodeSnapshotPorts(root), env: {}, log }),
-			{ message: /^usage: node build\/recipes\/pwa-build\.ts/u },
+			{
+				message:
+					/^usage: node --import \.\/build\/ts-sources\.ts build\/recipes\/pwa-build\.ts/u,
+			},
 		);
 
 		assert.deepEqual(lines, []);

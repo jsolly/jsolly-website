@@ -3,25 +3,25 @@
 // on the server. It reads the deployment, the maintenance switch, shuffle
 // seeds and the log only through the options the entry module binds.
 
-import { preferredType } from "../../lib/accept-negotiate.ts";
-import { fieldsOf, isString } from "../../lib/guards.ts";
-import type { Logger } from "../../lib/ports.ts";
+import { preferredType } from "../../lib/accept-negotiate.js";
+import { fieldsOf, isString } from "../../lib/guards.js";
+import type { Logger } from "../../lib/ports.js";
 import {
 	type BrowsePagePath,
 	browsePageCollection,
 	isBrowsePagePath,
-} from "../../lib/recipe-browse-route.ts";
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
-import { parseBrowseParams } from "./recipe-browse.ts";
-import type { ReleaseDownload } from "./recipe-browse-download.ts";
-import { parseBrowseFragments } from "./recipe-browse-fragments.ts";
-import { renderBrowseHTML } from "./recipe-browse-html.ts";
-import { browseLibraryDownload } from "./recipe-browse-library.ts";
+} from "../../lib/recipe-browse-route.js";
+import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import { parseBrowseParams } from "./recipe-browse.js";
+import type { ReleaseDownload } from "./recipe-browse-download.js";
+import { parseBrowseFragments } from "./recipe-browse-fragments.js";
+import { renderBrowseHTML } from "./recipe-browse-html.js";
+import { browseLibraryDownload } from "./recipe-browse-library.js";
 import {
 	browseLibraryState,
 	browseSearchDownload,
-} from "./recipe-browse-search.ts";
-import type { RecipeType } from "./types.ts";
+} from "./recipe-browse-search.js";
+import type { RecipeType } from "./types.js";
 
 /**
  * The deployment files the function reads. The deployment names each one; a

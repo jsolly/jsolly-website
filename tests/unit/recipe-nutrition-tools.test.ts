@@ -32,6 +32,10 @@ import {
 import { memoryCli } from "../support/fake-cli.ts";
 import { createFakeTime, messagesAt } from "../support/fake-ports.ts";
 
+// The resolver every plain Node command that reaches src/ preloads.
+const TS_SOURCES = fileURLToPath(
+	new URL("../../build/ts-sources.ts", import.meta.url),
+);
 const TOOLS_DIR = new URL(
 	"../../src/components/recipes/tools/",
 	import.meta.url,
@@ -1048,9 +1052,11 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 		];
 		for (const [script, args] of readOnlyTools) {
 			const scriptPath = fileURLToPath(new URL(script, TOOLS_DIR));
-			const result = spawnSync(process.execPath, [scriptPath, ...args], {
-				encoding: "utf8",
-			});
+			const result = spawnSync(
+				process.execPath,
+				["--import", TS_SOURCES, scriptPath, ...args],
+				{ encoding: "utf8" },
+			);
 			assert.equal(
 				result.status,
 				0,

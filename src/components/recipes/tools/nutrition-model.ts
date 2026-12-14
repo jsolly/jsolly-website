@@ -5,8 +5,8 @@
 // and keeps its place in the written file. The checked registries
 // (recipe-schema.server.ts) satisfy them.
 import { z } from "zod";
-import type { MeasureUnit } from "../types.ts";
-import { usdaFood } from "./usda.ts";
+import type { MeasureUnit } from "../types.js";
+import { usdaFood } from "./usda.js";
 
 export const MACRO_KEYS = ["kcal", "protein_g", "carbs_g", "fiber_g"] as const;
 export type MacroKey = (typeof MACRO_KEYS)[number];

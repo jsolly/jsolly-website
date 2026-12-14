@@ -3,21 +3,21 @@
 // display at every supported serving and diner count, each held to the
 // display rules below.
 //
-//   node src/components/recipes/tools/audit-units.ts           fail when the committed audit is stale
-//   node src/components/recipes/tools/audit-units.ts --write   rewrite it
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts           fail when the committed audit is stale
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write   rewrite it
 import { createHash } from "node:crypto";
-import { SERVING_CHOICES } from "../constants.ts";
+import { SERVING_CHOICES } from "../constants.js";
 import {
 	type IngredientMeasure,
 	type IngredientWeight,
 	ingredientGrams,
 	ingredientMeasure,
 	ingredientWeight,
-} from "../ingredient-units.ts";
+} from "../ingredient-units.js";
 import weightsData from "../ingredient-weights.json" with { type: "json" };
-import { loadRecipeLibrary } from "../recipe-data.server.ts";
-import { formatQuantity, ingredientAmount } from "../recipe-logic.ts";
-import { parseWeightRegistry } from "../recipe-schema.server.ts";
+import { loadRecipeLibrary } from "../recipe-data.server.js";
+import { formatQuantity, ingredientAmount } from "../recipe-logic.js";
+import { parseWeightRegistry } from "../recipe-schema.server.js";
 import type {
 	CanonicalAlternative,
 	FamilyOption,
@@ -27,23 +27,23 @@ import type {
 	Recipe,
 	RecipeLibrary,
 	WeightRegistry,
-} from "../types.ts";
+} from "../types.js";
 import {
 	type CliDeps,
 	type ExitCode,
 	jsonText,
 	nodeCliDeps,
 	runCli,
-} from "./cli.ts";
+} from "./cli.js";
 
 const AUDIT = new URL(
 	"../../../../docs/recipe-units-audit.json",
 	import.meta.url,
 );
 const USAGE =
-	"Usage: node src/components/recipes/tools/audit-units.ts [--write]";
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts [--write]";
 const STALE =
-	"Stale recipe unit audit. Run node src/components/recipes/tools/audit-units.ts --write.";
+	"Stale recipe unit audit. Run node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write.";
 const BAD_DISPLAY =
 	/unavailable|unspecified|to taste|NaN|Infinity|undefined|~|\(/u;
 const GRAMS = /^\d+ g$/u;

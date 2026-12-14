@@ -2,21 +2,21 @@
 // ingredients. Records missing from the public response cache are fetched
 // with the protected key on stdin (docs/recipes.md#usda-api-lookups).
 //
-//   node src/components/recipes/tools/refresh-nutrition.ts --cache /absolute/public-response-cache [--delay-ms 4000]
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/refresh-nutrition.ts --cache /absolute/public-response-cache [--delay-ms 4000]
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
-import { isRecord } from "../../../lib/guards.ts";
+import { isRecord } from "../../../lib/guards.js";
 import {
 	nodeClock,
 	nodeDeadline,
 	nodeTimers,
-} from "../../../lib/node-ports.ts";
-import type { Clock, Timers } from "../../../lib/ports.ts";
+} from "../../../lib/node-ports.js";
+import type { Clock, Timers } from "../../../lib/ports.js";
 import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
-} from "../recipe-schema.server.ts";
-import { type CliDeps, nodeCliDeps, readRequired, runCli } from "./cli.ts";
+} from "../recipe-schema.server.js";
+import { type CliDeps, nodeCliDeps, readRequired, runCli } from "./cli.js";
 import {
 	type CacheRecord,
 	fdcIdOf,
@@ -28,21 +28,21 @@ import {
 	parseCacheRecord,
 	type RefreshReceipt,
 	sideMacros,
-} from "./nutrition-model.ts";
-import { reconcileMacros } from "./reconcile-nutrition.ts";
+} from "./nutrition-model.js";
+import { reconcileMacros } from "./reconcile-nutrition.js";
 import {
 	fetchFood,
 	loadUsdaKey,
 	type UsdaClient,
 	type UsdaFood,
-} from "./usda.ts";
-import { type ObservedFood, observation } from "./usda-observation.ts";
+} from "./usda.js";
+import { type ObservedFood, observation } from "./usda-observation.js";
 
 const ROOT = new URL("../../../../", import.meta.url);
 const NUTRITION = new URL("src/components/recipes/nutrition-data.json", ROOT);
 const RECIPES = new URL("src/components/recipes/recipes.json", ROOT);
 const USAGE =
-	"Usage: node src/components/recipes/tools/refresh-nutrition.ts --cache /absolute/public-response-cache [--delay-ms 4000]";
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/refresh-nutrition.ts --cache /absolute/public-response-cache [--delay-ms 4000]";
 /** USDA's standard quota is 1,000 requests an hour: one every four seconds. */
 const DEFAULT_DELAY_MS = 4000;
 const MAX_DELAY_MS = 60_000;

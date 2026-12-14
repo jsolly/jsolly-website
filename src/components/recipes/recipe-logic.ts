@@ -5,26 +5,26 @@ import {
 	type dietaryLabels,
 	FLUID_OUNCE_ML,
 	KETO_NET_CARBS_MAX,
-} from "./constants.ts";
+} from "./constants.js";
 import {
 	ingredientGrams,
 	ingredientMeasure,
 	type Measurable,
-} from "./ingredient-units.ts";
+} from "./ingredient-units.js";
 import {
 	familyFat,
 	macroNutrition,
 	type NutritionSubject,
 	type ScalableIngredient,
 	type ServingNutrition,
-} from "./nutrition.ts";
-import { servingChoice } from "./recipe-settings.ts";
+} from "./nutrition.js";
+import { servingChoice } from "./recipe-settings.js";
 import type {
 	CanonicalIngredient,
 	MacroProfile,
 	RecipeType,
 	UnitPreference,
-} from "./types.ts";
+} from "./types.js";
 
 /** An ingredient that is both measured for display and scaled by servings. */
 export type ScaledMeasurable = Measurable & ScalableIngredient;

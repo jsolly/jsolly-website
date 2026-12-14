@@ -1,14 +1,14 @@
 // Page entry for RecipePwa.astro: binds the browser to the recipe app status.
 // Preview builds omit the status, so no cache-first worker registers there;
 // development registers none and renders no release to verify against.
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
-import { reportError } from "../../lib/report-error.ts";
-import { browserUpdatePorts } from "../../lib/website-update.ts";
-import { withRecipeActivation } from "./recipe-browse-coordination.ts";
+import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import { reportError } from "../../lib/report-error.js";
+import { browserUpdatePorts } from "../../lib/website-update.js";
+import { withRecipeActivation } from "./recipe-browse-coordination.js";
 import {
 	type DocumentActivation,
 	mountRecipePwa,
-} from "./recipe-pwa-controller.ts";
+} from "./recipe-pwa-controller.js";
 
 function requireElement<T extends Element>(
 	root: ParentNode,

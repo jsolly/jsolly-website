@@ -2,10 +2,10 @@
 // storage, and the replies it admits. Each request carries a MessagePort, and
 // the worker answers once on it.
 
-import { fieldsOf, isInteger, isString } from "../../lib/guards.ts";
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
-import { isPackedRecipe } from "./recipe-pack.ts";
-import type { Recipe } from "./types.ts";
+import { fieldsOf, isInteger, isString } from "../../lib/guards.js";
+import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import { isPackedRecipe } from "./recipe-pack.js";
+import type { Recipe } from "./types.js";
 
 export type RecipeStorageRequest =
 	/** Save the release's copy of a recipe for offline use. */

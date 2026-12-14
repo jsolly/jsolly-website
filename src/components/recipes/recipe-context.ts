@@ -1,9 +1,9 @@
 // The published library from the three canonical registries. Pure: callers
 // parse the registries and bind the result at their entry point; every rule
 // here throws a RecipeLibraryError on a broken link.
-import { requireOperationEquipment } from "./flow-equipment.ts";
-import { RecipeLibraryError } from "./recipe-library-error.ts";
-import { requirePublishedRecipe } from "./recipe-publication.ts";
+import { requireOperationEquipment } from "./flow-equipment.js";
+import { RecipeLibraryError } from "./recipe-library-error.js";
+import { requirePublishedRecipe } from "./recipe-publication.js";
 import type {
 	Calculation,
 	CanonicalIngredient,
@@ -16,7 +16,7 @@ import type {
 	RecipeLibrary,
 	WeightReference,
 	WeightRegistry,
-} from "./types.ts";
+} from "./types.js";
 
 type RowTable = NutritionRegistry["recipes"];
 

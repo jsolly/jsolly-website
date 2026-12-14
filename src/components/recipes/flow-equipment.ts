@@ -1,5 +1,5 @@
-import { RecipeLibraryError } from "./recipe-library-error.ts";
-import type { FlowNode, RecipeFlow } from "./types.ts";
+import { RecipeLibraryError } from "./recipe-library-error.js";
+import type { FlowNode, RecipeFlow } from "./types.js";
 
 // Canonical operation equipment identifiers.
 const FLOW_EQUIPMENT: ReadonlySet<string> = new Set([

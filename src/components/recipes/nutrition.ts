@@ -1,4 +1,4 @@
-import { BASE_SERVINGS, FLUID_OUNCE_ML } from "./constants.ts";
+import { BASE_SERVINGS, FLUID_OUNCE_ML } from "./constants.js";
 import type {
 	NutrientDefinition,
 	NutritionRow,
@@ -6,7 +6,7 @@ import type {
 	RecipeType,
 	RowMacros,
 	ScaleMode,
-} from "./types.ts";
+} from "./types.js";
 
 /** An ingredient a measured nutrition row scales with. */
 export interface ScalableIngredient {

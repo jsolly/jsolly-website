@@ -9,26 +9,26 @@ import {
 	isFiniteNumber,
 	isRecord,
 	isString,
-} from "../../lib/guards.ts";
-import type { ReleaseId } from "../../lib/release-id.ts";
+} from "../../lib/guards.js";
+import type { ReleaseId } from "../../lib/release-id.js";
 import {
 	dietaryLabels,
 	nutritionHighlights,
 	SERVING_CHOICES,
-} from "./constants.ts";
-import { isRecipeType } from "./guards.ts";
+} from "./constants.js";
+import { isRecipeType } from "./guards.js";
 import {
 	BrowseDownloadError,
 	type ReleaseDownload,
 	requireRelease,
-} from "./recipe-browse-download.ts";
+} from "./recipe-browse-download.js";
 import type {
 	NutrientFlags,
 	NutritionPill,
 	RecipeCardSummary,
 	RecipeType,
 	SummaryRecipe,
-} from "./types.ts";
+} from "./types.js";
 
 /** A parsed summary download. */
 export interface BrowseLibrary {

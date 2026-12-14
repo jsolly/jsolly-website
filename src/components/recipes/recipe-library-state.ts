@@ -11,21 +11,21 @@ import {
 	DEFAULT_FILTERS,
 	defaultAppliances,
 	RECIPE_BATCH_SIZE,
-} from "./constants.ts";
+} from "./constants.js";
 import {
 	BrowseDownloadError,
 	type BrowseDownloadFailure,
-} from "./recipe-browse-download.ts";
-import type { RecipeFailureCategory } from "./recipe-failures.ts";
-import type { LibraryVisit, VisitPosition } from "./recipe-library-visit.ts";
+} from "./recipe-browse-download.js";
+import type { RecipeFailureCategory } from "./recipe-failures.js";
+import type { LibraryVisit, VisitPosition } from "./recipe-library-visit.js";
 import type {
 	OlderSavedRecipe,
 	SavedRecipe,
 	SavedRecipes,
-} from "./recipe-offline-protocol.ts";
-import { orderRecipeIds } from "./recipe-order.ts";
-import { APPLIANCE_KEYS } from "./recipe-settings.ts";
-import type { BrowseResult, FilterChoices } from "./recipe-summary.ts";
+} from "./recipe-offline-protocol.js";
+import { orderRecipeIds } from "./recipe-order.js";
+import { APPLIANCE_KEYS } from "./recipe-settings.js";
+import type { BrowseResult, FilterChoices } from "./recipe-summary.js";
 import type {
 	CheckFilter,
 	ChoiceFilter,
@@ -34,7 +34,7 @@ import type {
 	RecipeIndexEntry,
 	RecipeType,
 	SavedSettings,
-} from "./types.ts";
+} from "./types.js";
 
 /** The server-rendered first page the library hydrates over. */
 export interface InitialBrowse extends BrowseResult {

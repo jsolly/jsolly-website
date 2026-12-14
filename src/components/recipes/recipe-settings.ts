@@ -2,7 +2,7 @@
 // values arrive untyped, and leave here validated against the choices the
 // library offers.
 
-import { fieldsOf, isInteger, isString } from "../../lib/guards.ts";
+import { fieldsOf, isInteger, isString } from "../../lib/guards.js";
 import {
 	applianceChoices,
 	applianceLimits,
@@ -12,7 +12,7 @@ import {
 	proteins,
 	SERVING_CHOICES,
 	starchOptions,
-} from "./constants.ts";
+} from "./constants.js";
 import type {
 	ApplianceInventory,
 	ApplianceKey,
@@ -23,7 +23,7 @@ import type {
 	ServingChoice,
 	SettingsInput,
 	UnitPreference,
-} from "./types.ts";
+} from "./types.js";
 
 export const UNIT_LABELS: Readonly<Record<UnitPreference, string>> = {
 	grams: "Grams",

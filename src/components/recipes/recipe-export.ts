@@ -1,15 +1,15 @@
-import { BASE_SERVINGS, mealLeftovers, recipeDisclaimer } from "./constants.ts";
-import { ingredientText } from "./cooking-notes.ts";
-import { cookingText } from "./cooking-quantities.ts";
+import { BASE_SERVINGS, mealLeftovers, recipeDisclaimer } from "./constants.js";
+import { ingredientText } from "./cooking-notes.js";
+import { cookingText } from "./cooking-quantities.js";
 import {
 	type IngredientMeasure,
 	ingredientMeasure,
-} from "./ingredient-units.ts";
+} from "./ingredient-units.js";
 import {
 	type DailyNutrient,
 	dailyNutrition,
 	type ServingNutrition,
-} from "./nutrition.ts";
+} from "./nutrition.js";
 import {
 	capacityNote,
 	dietaryClass,
@@ -25,13 +25,13 @@ import {
 	sideNutrition,
 	smoothieYieldNote,
 	totalTimeLabel,
-} from "./recipe-logic.ts";
+} from "./recipe-logic.js";
 import {
 	formatNutrition,
 	UNIT_LABELS,
 	validateSettings,
-} from "./recipe-settings.ts";
-import { type FlowCell, flowGrid, gridHtml } from "./trn-logic.ts";
+} from "./recipe-settings.js";
+import { type FlowCell, flowGrid, gridHtml } from "./trn-logic.js";
 import type {
 	NutritionEstimate,
 	Recipe,
@@ -40,7 +40,7 @@ import type {
 	RecipeType,
 	SettingsInput,
 	SourceRecipe,
-} from "./types.ts";
+} from "./types.js";
 
 /** An ingredient line: its measures, cleaned name and cooking notes. */
 interface DocumentIngredient extends IngredientMeasure {

@@ -10,8 +10,8 @@ import {
 } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { isMissingFile } from "../../../lib/node-ports.ts";
-import type { Logger } from "../../../lib/ports.ts";
+import { isMissingFile } from "../../../lib/node-ports.js";
+import type { Logger } from "../../../lib/ports.js";
 
 /** Files by URL. Tools resolve every path from their own module, never the cwd. */
 export interface Files {

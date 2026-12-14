@@ -1,19 +1,20 @@
 // Deterministic audit of every recipe and supported serving count. No network calls.
 //
-//   node src/components/recipes/tools/audit-nutrition.ts   print the audit as JSON
-import { FLUID_OUNCE_ML, SERVING_CHOICES } from "../constants.ts";
-import type { ServingNutrition } from "../nutrition.ts";
-import { loadRecipeLibrary } from "../recipe-data.server.ts";
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts   print the audit as JSON
+import { FLUID_OUNCE_ML, SERVING_CHOICES } from "../constants.js";
+import type { ServingNutrition } from "../nutrition.js";
+import { loadRecipeLibrary } from "../recipe-data.server.js";
 import {
 	displayNutrition,
 	ingredientAmount,
 	nutritionPortionLabel,
-} from "../recipe-logic.ts";
-import type { Recipe, RecipeLibrary } from "../types.ts";
-import { type CliDeps, nodeCliDeps, runCli } from "./cli.ts";
+} from "../recipe-logic.js";
+import type { Recipe, RecipeLibrary } from "../types.js";
+import { type CliDeps, nodeCliDeps, runCli } from "./cli.js";
 
 const SMOOTHIE_GLASS_ML = 8 * FLUID_OUNCE_ML;
-const USAGE = "Usage: node src/components/recipes/tools/audit-nutrition.ts";
+const USAGE =
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts";
 
 type EnergyInput = Pick<
 	ServingNutrition,

@@ -3,9 +3,9 @@
 // see these failures as copy chosen where they are shown; this module names
 // them only by code.
 
-import { fieldsOf } from "../../lib/guards.ts";
-import type { ReleaseId } from "../../lib/release-id.ts";
-import { createJsonDownloader, type DownloadPorts } from "./recipe-download.ts";
+import { fieldsOf } from "../../lib/guards.js";
+import type { ReleaseId } from "../../lib/release-id.js";
+import { createJsonDownloader, type DownloadPorts } from "./recipe-download.js";
 
 /**
  * Why a download failed. A release failure means the page must update and

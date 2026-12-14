@@ -3,10 +3,10 @@
 // the native browse function places into its result pages. They never enter
 // dist/.
 
-import { fieldsOf, isRecordOf, isString } from "../../lib/guards.ts";
-import type { ReleaseId } from "../../lib/release-id.ts";
-import { byServings } from "./recipe-settings.ts";
-import type { RecipeType, ServingChoice } from "./types.ts";
+import { fieldsOf, isRecordOf, isString } from "../../lib/guards.js";
+import type { ReleaseId } from "../../lib/release-id.js";
+import { byServings } from "./recipe-settings.js";
+import type { RecipeType, ServingChoice } from "./types.js";
 
 /** The directory, beside dist/, that holds each collection's fragments. */
 export const BROWSE_FRAGMENTS_DIR = ".recipe-browse";

@@ -1,8 +1,8 @@
 // JSON downloads for the recipe islands: one request per URL for the
 // downloader that owns it, a time limit, and the failures each kind of
 // download names for what kept a body from arriving.
-import { browserTimers } from "../../lib/browser-ports.ts";
-import type { Timers } from "../../lib/ports.ts";
+import { browserTimers } from "../../lib/browser-ports.js";
+import type { Timers } from "../../lib/ports.js";
 
 /** The slice of a fetch `Response` a download reads. */
 interface DownloadResponse {

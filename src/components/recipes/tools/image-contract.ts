@@ -1,7 +1,7 @@
 // The recipe illustration contract: descriptive alt text and disclosure, a
 // local responsive WebP family, and stored pixels that match each declared
 // width. Pure: the caller supplies the bytes of each asset.
-import type { RecipeImage } from "../types.ts";
+import type { RecipeImage } from "../types.js";
 
 /** The recipe fields the contract reads; the image may be absent or partial. */
 export interface ImageSubject {

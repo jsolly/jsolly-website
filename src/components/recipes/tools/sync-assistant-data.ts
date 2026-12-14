@@ -5,11 +5,11 @@
 //
 //   npm run recipes:sync    write both files
 //   npm run recipes:check   regenerate in memory and fail on drift
-import { BASE_SERVINGS } from "../constants.ts";
-import { loadRecipeLibrary } from "../recipe-data.server.ts";
-import { documentMarkdown, recipeBundle } from "../recipe-export.ts";
-import type { Recipe, SettingsInput } from "../types.ts";
-import { type CliDeps, type ExitCode, nodeCliDeps, runCli } from "./cli.ts";
+import { BASE_SERVINGS } from "../constants.js";
+import { loadRecipeLibrary } from "../recipe-data.server.js";
+import { documentMarkdown, recipeBundle } from "../recipe-export.js";
+import type { Recipe, SettingsInput } from "../types.js";
+import { type CliDeps, type ExitCode, nodeCliDeps, runCli } from "./cli.js";
 
 const OUT_DIR = new URL("../../../../public/recipes/data/", import.meta.url);
 const SETTINGS: SettingsInput = {
@@ -18,7 +18,7 @@ const SETTINGS: SettingsInput = {
 	familyDiners: 0,
 };
 const USAGE =
-	"Usage: node src/components/recipes/tools/sync-assistant-data.ts [--check]";
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/sync-assistant-data.ts [--check]";
 
 /** File name -> content for every generated download, in a fixed order. */
 export function generate(

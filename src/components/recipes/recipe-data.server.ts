@@ -4,14 +4,14 @@
 // named. Tests call contextualizeRecipes with their own registries.
 import ingredientWeights from "./ingredient-weights.json" with { type: "json" };
 import nutritionData from "./nutrition-data.json" with { type: "json" };
-import { contextualizeRecipes } from "./recipe-context.ts";
+import { contextualizeRecipes } from "./recipe-context.js";
 import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
 	parseWeightRegistry,
-} from "./recipe-schema.server.ts";
+} from "./recipe-schema.server.js";
 import recipes from "./recipes.json" with { type: "json" };
-import type { RecipeLibrary } from "./types.ts";
+import type { RecipeLibrary } from "./types.js";
 
 /**
  * Parses and links the committed registries. Pure and idempotent: every call

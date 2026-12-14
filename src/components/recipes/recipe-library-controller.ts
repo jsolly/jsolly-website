@@ -5,24 +5,24 @@
 // given: downloads under the browse lock, aborts, failure reports, timers and
 // network and page watches. It holds no browsing rule of its own. Only
 // `browserLibraryPorts` touches a browser window.
-import { browserTimers } from "../../lib/browser-ports.ts";
-import { fieldsOf, isString } from "../../lib/guards.ts";
-import type { ReportFault, Timers } from "../../lib/ports.ts";
-import type { ReleaseId } from "../../lib/release-id.ts";
-import type { BrowseState } from "./recipe-browse.ts";
-import { withRecipeBrowse } from "./recipe-browse-coordination.ts";
+import { browserTimers } from "../../lib/browser-ports.js";
+import { fieldsOf, isString } from "../../lib/guards.js";
+import type { ReportFault, Timers } from "../../lib/ports.js";
+import type { ReleaseId } from "../../lib/release-id.js";
+import type { BrowseState } from "./recipe-browse.js";
+import { withRecipeBrowse } from "./recipe-browse-coordination.js";
 import {
 	BrowseDownloadError,
 	type BrowseDownloader,
 	createBrowseDownloader,
-} from "./recipe-browse-download.ts";
+} from "./recipe-browse-download.js";
 import {
 	type BrowseLibrary,
 	browseLibraryDownload,
-} from "./recipe-browse-library.ts";
-import type { BrowseSearch } from "./recipe-browse-search.ts";
-import { browserDownloadPorts, type DownloadPorts } from "./recipe-download.ts";
-import { browserFailureReport, type ReportFailure } from "./recipe-failures.ts";
+} from "./recipe-browse-library.js";
+import type { BrowseSearch } from "./recipe-browse-search.js";
+import { browserDownloadPorts, type DownloadPorts } from "./recipe-download.js";
+import { browserFailureReport, type ReportFailure } from "./recipe-failures.js";
 import {
 	backgroundDue,
 	type InitialBrowse,
@@ -42,18 +42,18 @@ import {
 	shuffleable,
 	transition,
 	type WorkOutcome,
-} from "./recipe-library-state.ts";
-import type { LibraryVisit, VisitPosition } from "./recipe-library-visit.ts";
-import type { SavedRecipe, SavedRecipes } from "./recipe-offline-protocol.ts";
-import type { BrowseResult } from "./recipe-summary.ts";
+} from "./recipe-library-state.js";
+import type { LibraryVisit, VisitPosition } from "./recipe-library-visit.js";
+import type { SavedRecipe, SavedRecipes } from "./recipe-offline-protocol.js";
+import type { BrowseResult } from "./recipe-summary.js";
 import {
 	type RecipeLink,
 	recipeBrowseHref,
 	recipeHref,
 	retiredRecipePath,
 	SETTINGS_PARAMS,
-} from "./recipe-url.ts";
-import type { RecipeIndexEntry } from "./types.ts";
+} from "./recipe-url.js";
+import type { RecipeIndexEntry } from "./types.js";
 
 interface NetworkPort {
 	read(): NetworkConditions;
@@ -225,7 +225,7 @@ export function createLibraryController(
 		const library = await ports.library();
 		// Filtering and search load on first use, outside the startup bundle.
 		const { createBrowseLibraryPage } = await lazily(
-			() => import("./recipe-summary.ts"),
+			() => import("./recipe-summary.js"),
 		);
 		const browsing: BrowseState = { settings, query, seed };
 		if (!query.trim())
@@ -237,7 +237,7 @@ export function createLibraryController(
 			);
 		const search = await ports.search();
 		const { browseLibraryState } = await lazily(
-			() => import("./recipe-browse-search.ts"),
+			() => import("./recipe-browse-search.js"),
 		);
 		return createBrowseLibraryPage(
 			library.recipes,
@@ -270,7 +270,7 @@ export function createLibraryController(
 			let result: BrowseResult | null = null;
 			if (listed.current.length) {
 				const { createBrowseLibraryPage } = await lazily(
-					() => import("./recipe-summary.ts"),
+					() => import("./recipe-summary.js"),
 				);
 				const { collection, query, settings } = inputs;
 				result = createBrowseLibraryPage(
@@ -426,7 +426,7 @@ const browserPage = (window: Window & typeof globalThis): PagePort => ({
 
 /** What the search port uses of the search module it loads on first use. */
 type SearchModule = Pick<
-	typeof import("./recipe-browse-search.ts"),
+	typeof import("./recipe-browse-search.js"),
 	"browseSearchDownload" | "browseSearchPath"
 >;
 
@@ -464,14 +464,14 @@ export function browserLibraryPorts(
 	return {
 		library: () => library(release, summaryURL),
 		search: lazySearchPort(
-			() => import("./recipe-browse-search.ts"),
+			() => import("./recipe-browse-search.js"),
 			downloads,
 			release,
 			pin,
 		),
 		async listSaved() {
 			const { browserRecipeStoragePorts, listSavedRecipes } = await import(
-				"./recipe-offline.ts"
+				"./recipe-offline.js"
 			);
 			return listSavedRecipes(browserRecipeStoragePorts(window));
 		},

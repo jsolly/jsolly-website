@@ -1,5 +1,5 @@
 // Validates one USDA observation before it enters a nutrient model.
-import type { UsdaFoodNutrient } from "./usda.ts";
+import type { UsdaFoodNutrient } from "./usda.js";
 
 /** The parts of a FoodData Central record a nutrient observation reads. */
 export interface ObservedFood {

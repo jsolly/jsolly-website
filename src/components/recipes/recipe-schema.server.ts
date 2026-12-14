@@ -24,7 +24,7 @@ import type {
 	SourceRecipe,
 	WeightReference,
 	WeightRegistry,
-} from "./types.ts";
+} from "./types.js";
 
 /**
  * A schema that only checks: its input and output are the same domain type,

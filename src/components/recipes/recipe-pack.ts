@@ -2,15 +2,15 @@
 // that detail and print views render. A pack belongs to one release: the
 // request names the page's release, and the server answers 409 for another.
 
-import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.ts";
-import type { ReleaseId } from "../../lib/release-id.ts";
-import { isRecipeType } from "./guards.ts";
+import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.js";
+import type { ReleaseId } from "../../lib/release-id.js";
+import { isRecipeType } from "./guards.js";
 import {
 	createJsonDownloader,
 	type DownloadFailures,
 	type DownloadPorts,
-} from "./recipe-download.ts";
-import type { Recipe } from "./types.ts";
+} from "./recipe-download.js";
+import type { Recipe } from "./types.js";
 
 /** Why a pack could not be used. */
 export type RecipePackFailure =

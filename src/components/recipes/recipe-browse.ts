@@ -1,24 +1,24 @@
 // Browsing a collection: the native GET contract, the filters a collection
 // applies, seeded order and pagination. Shared by the server-rendered
 // browse, the static first page and the hydrated library.
-import { RECIPE_BATCH_SIZE } from "./constants.ts";
+import { RECIPE_BATCH_SIZE } from "./constants.js";
 import {
 	matchesRecipe,
 	nutrientFilters,
 	type RecipeCriteria,
 	smoothieIngredientChoices,
-} from "./nutrient-filters.ts";
-import { orderRecipeIds } from "./recipe-order.ts";
+} from "./nutrient-filters.js";
+import { orderRecipeIds } from "./recipe-order.js";
 import {
 	buildRecipeSearchIndex,
 	type RecipeSearchIndex,
 	searchRecipes,
-} from "./recipe-search.ts";
+} from "./recipe-search.js";
 import {
 	APPLIANCE_KEYS,
 	parseCount,
 	parseSavedSettings,
-} from "./recipe-settings.ts";
+} from "./recipe-settings.js";
 import type {
 	BrowseRecipe,
 	CheckFilter,
@@ -27,7 +27,7 @@ import type {
 	RecipeType,
 	SavedSettings,
 	ServingChoice,
-} from "./types.ts";
+} from "./types.js";
 
 /** What a browse shows: the reader's settings, search text and shuffle seed. */
 export interface BrowseState {

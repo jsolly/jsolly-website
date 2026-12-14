@@ -1,20 +1,20 @@
 // Shareable recipe and collection links. Their GET format (servings, units,
 // starch=<id>:<side>,…, sideDiners) is public: old shares must keep reading
 // the same way, so every parameter is parsed explicitly here.
-import { BASE_SERVINGS, COLLECTION_PATHS } from "./constants.ts";
-import { isRecipeType } from "./guards.ts";
+import { BASE_SERVINGS, COLLECTION_PATHS } from "./constants.js";
+import { isRecipeType } from "./guards.js";
 import {
 	clampDiners,
 	parseCount,
 	validateSettings,
-} from "./recipe-settings.ts";
+} from "./recipe-settings.js";
 import retired from "./retired-recipes.json" with { type: "json" };
 import type {
 	CookingSettings,
 	RecipeIndexEntry,
 	RecipeType,
 	SettingsInput,
-} from "./types.ts";
+} from "./types.js";
 
 /** What a recipe link carries: its target recipe (or "") and the reader's settings. */
 export interface RecipeLink extends CookingSettings {

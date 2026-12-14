@@ -7,7 +7,7 @@ import type {
 	dietaryLabels,
 	nutritionHighlights,
 	SERVING_CHOICES,
-} from "./constants.ts";
+} from "./constants.js";
 
 export type RecipeType = "meal" | "smoothie";
 export type ServingChoice = (typeof SERVING_CHOICES)[number];

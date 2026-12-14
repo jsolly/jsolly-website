@@ -1,8 +1,8 @@
 // Failures the recipe islands recover from: the reader keeps a working page,
 // monitoring learns the failure's category, and the console names its cause.
-import type { ErrorCategory } from "../../lib/error-categories.ts";
-import type { Logger } from "../../lib/ports.ts";
-import { reportError } from "../../lib/report-error.ts";
+import type { ErrorCategory } from "../../lib/error-categories.js";
+import type { Logger } from "../../lib/ports.js";
+import { reportError } from "../../lib/report-error.js";
 
 /** The client-error categories (src/lib/error-categories.ts) these failures report. */
 export type RecipeFailureCategory = Extract<

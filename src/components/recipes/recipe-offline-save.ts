@@ -1,11 +1,11 @@
 // Saving one recipe for offline use, kept apart from listing so a recipe
 // page loads only what saving needs.
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
+import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
 import {
 	type RecipeStoragePorts,
 	requestRecipeStorage,
-} from "./recipe-offline.ts";
-import { parseSaveReply, type SaveReceipt } from "./recipe-offline-protocol.ts";
+} from "./recipe-offline.js";
+import { parseSaveReply, type SaveReceipt } from "./recipe-offline-protocol.js";
 
 /**
  * Saves `release`'s copy of recipe `id`. Resolves once the worker has stored

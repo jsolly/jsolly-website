@@ -1,7 +1,7 @@
-import { recipeDocument } from "./recipe-export.ts";
-import { smoothieGlassesPerBatch } from "./recipe-logic.ts";
-import { formatNutrition } from "./recipe-settings.ts";
-import type { Recipe } from "./types.ts";
+import { recipeDocument } from "./recipe-export.js";
+import { smoothieGlassesPerBatch } from "./recipe-logic.js";
+import { formatNutrition } from "./recipe-settings.js";
+import type { Recipe } from "./types.js";
 
 // This is the four-portion document shown before saved preferences load.
 // Optional side dishes stay outside the base recipe and its nutrition.

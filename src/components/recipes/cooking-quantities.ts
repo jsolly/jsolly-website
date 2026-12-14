@@ -1,9 +1,9 @@
-import { cookText } from "./display-units.ts";
-import { ingredientMeasure, type Measurable } from "./ingredient-units.ts";
-import type { ScalableIngredient } from "./nutrition.ts";
-import { formatQuantity, ingredientAmount } from "./recipe-logic.ts";
-import { validateSettings } from "./recipe-settings.ts";
-import type { MeasureUnit, SettingsInput } from "./types.ts";
+import { cookText } from "./display-units.js";
+import { ingredientMeasure, type Measurable } from "./ingredient-units.js";
+import type { ScalableIngredient } from "./nutrition.js";
+import { formatQuantity, ingredientAmount } from "./recipe-logic.js";
+import { validateSettings } from "./recipe-settings.js";
+import type { MeasureUnit, SettingsInput } from "./types.js";
 
 /** What instruction quantities read: the recipe's measured ingredients. */
 export interface QuantitySubject {

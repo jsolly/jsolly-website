@@ -1,6 +1,6 @@
 // Recipe library constants shared by the recipe modules, their tests and
 // src/components/recipes/tools.
-import type { RecipeFilters, RecipeType } from "./types.ts";
+import type { RecipeFilters, RecipeType } from "./types.js";
 
 /** Recipe ingredient amounts and timings are written for this many adults. */
 export const BASE_SERVINGS = 4;

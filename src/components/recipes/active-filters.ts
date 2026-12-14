@@ -1,10 +1,10 @@
-import { nutritionHighlights, proteins, starchOptions } from "./constants.ts";
+import { nutritionHighlights, proteins, starchOptions } from "./constants.js";
 import type {
 	CheckFilter,
 	ChoiceFilter,
 	RecipeFilters,
 	RecipeType,
-} from "./types.ts";
+} from "./types.js";
 
 /** What removing one chip clears: a chosen id, a checked filter, or the search. */
 export type FilterTarget =

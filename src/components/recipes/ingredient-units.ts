@@ -1,11 +1,11 @@
-import { FLUID_OUNCE_ML } from "./constants.ts";
+import { FLUID_OUNCE_ML } from "./constants.js";
 import type {
 	DisplayPortion,
 	MeasureUnit,
 	PortionUnit,
 	VolumeUnit,
 	WeightReference,
-} from "./types.ts";
+} from "./types.js";
 
 // NIST customary units. A fluid ounce is volume, never mass.
 const OUNCE_GRAMS = 28.349523125;

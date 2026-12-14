@@ -2,8 +2,8 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { browseFragmentsFile } from "./recipe-browse-fragments.ts";
-import type { BrowseDeployment } from "./recipe-browse-handler.ts";
+import { browseFragmentsFile } from "./recipe-browse-fragments.js";
+import type { BrowseDeployment } from "./recipe-browse-handler.js";
 
 /** Where a deployment keeps its files. */
 export interface DeploymentDirectories {

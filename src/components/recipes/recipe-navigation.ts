@@ -1,10 +1,10 @@
 // Where a recipe page's Back link returns: the collection the reader came
 // from, or, after a legacy redirect, the collection link rather than history.
 
-import { fieldsOf } from "../../lib/guards.ts";
-import { COLLECTION_PATHS, RECIPES_PATH } from "./constants.ts";
-import type { StoragePorts } from "./recipe-storage.ts";
-import type { RecipeType } from "./types.ts";
+import { fieldsOf } from "../../lib/guards.js";
+import { COLLECTION_PATHS, RECIPES_PATH } from "./constants.js";
+import type { StoragePorts } from "./recipe-storage.js";
+import type { RecipeType } from "./types.js";
 
 /** The candidate as a URL against `base`, or null when it does not parse. */
 function parsedURL(candidate: string, base: URL): URL | null {

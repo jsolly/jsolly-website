@@ -1,16 +1,16 @@
-import { ingredientText } from "./cooking-notes.ts";
-import { cookingText } from "./cooking-quantities.ts";
+import { ingredientText } from "./cooking-notes.js";
+import { cookingText } from "./cooking-quantities.js";
 import {
 	type AlternativeMeasure,
 	ingredientGrams,
 	ingredientMeasure,
-} from "./ingredient-units.ts";
+} from "./ingredient-units.js";
 import {
 	formatQuantity,
 	ingredientAmount,
 	purchaseNote,
-} from "./recipe-logic.ts";
-import { validateSettings } from "./recipe-settings.ts";
+} from "./recipe-logic.js";
+import { validateSettings } from "./recipe-settings.js";
 import type {
 	FamilyOption,
 	FlowLeaf,
@@ -19,7 +19,7 @@ import type {
 	Ingredient,
 	RecipeFlow,
 	SettingsInput,
-} from "./types.ts";
+} from "./types.js";
 
 /** The ingredient fields a cooking flow measures, scales and describes. */
 type FlowIngredient = Pick<

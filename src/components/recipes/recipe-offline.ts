@@ -1,14 +1,14 @@
 // Requests to the recipe worker's offline storage. They run only on explicit
 // recipe opens, individual print requests and the saved view; nothing is
 // saved while a card renders, scrolls or is hovered.
-import { browserTimers } from "../../lib/browser-ports.ts";
-import type { Timers } from "../../lib/ports.ts";
+import { browserTimers } from "../../lib/browser-ports.js";
+import type { Timers } from "../../lib/ports.js";
 import {
 	parseListReply,
 	type RecipeStorageRequest,
 	type SavedRecipes,
 	sortSavedRecipes,
-} from "./recipe-offline-protocol.ts";
+} from "./recipe-offline-protocol.js";
 
 /** A service worker, as far as storage requests reach it. */
 export interface RecipeWorker {
@@ -102,7 +102,7 @@ export async function listSavedRecipes(
 	);
 	if (!records.length) return { current: [], older: [] };
 	// The keto check loads only once there are records to check.
-	const { isKetoSavedRecipe } = await import("./recipe-publication.ts");
+	const { isKetoSavedRecipe } = await import("./recipe-publication.js");
 	return sortSavedRecipes(records.filter(isKetoSavedRecipe));
 }
 

@@ -3,8 +3,8 @@
 // reader who dismisses the share sheet has chosen not to share, so nothing
 // falls back; a refused permission falls back without a report, since it is
 // the reader's or the browser's choice rather than a failure.
-import type { Logger } from "../../lib/ports.ts";
-import { browserFailureReport, type ReportFailure } from "./recipe-failures.ts";
+import type { Logger } from "../../lib/ports.js";
+import { browserFailureReport, type ReportFailure } from "./recipe-failures.js";
 
 /** The link a share sheet receives, as `navigator.share` takes it. */
 export interface SharedLink {

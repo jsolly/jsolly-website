@@ -6,15 +6,15 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Component } from "svelte";
 import { render } from "svelte/server";
-import type { ReleaseId } from "../../lib/release-id.ts";
+import type { ReleaseId } from "../../lib/release-id.js";
 import {
 	BROWSE_FRAGMENTS_DIR,
 	type BrowseFragments,
 	browseFragmentsFile,
-} from "./recipe-browse-fragments.ts";
-import { byServings } from "./recipe-settings.ts";
-import { recipeCardSummary } from "./recipe-summary.ts";
-import type { BrowseRecipe, RecipeCardSummary, RecipeType } from "./types.ts";
+} from "./recipe-browse-fragments.js";
+import { byServings } from "./recipe-settings.js";
+import { recipeCardSummary } from "./recipe-summary.js";
+import type { BrowseRecipe, RecipeCardSummary, RecipeType } from "./types.js";
 
 /** What a browse fragment's card shows: one recipe's summary and its page link. */
 interface FragmentCard {

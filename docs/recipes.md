@@ -187,11 +187,11 @@ its four-serving combined display and resolution status. Regenerate
 from this repository root after editing recipes or conversion references:
 
 ```bash
-node src/components/recipes/tools/audit-units.ts --write
+node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write
 ```
 
 The unit suite rejects stale audit bytes and checks all recipes at every supported
-serving count, including legacy unit-preference compatibility. `node src/components/recipes/tools/audit-units.ts` also checks
+serving count, including legacy unit-preference compatibility. `node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts` also checks
 the audit without writing it.
 
 `flow` stores the Tabular Recipe Notation operation tree: ingredient leaves with
@@ -211,9 +211,9 @@ ingredient quantities or historical evidence, then regenerate downloads and the
 unit audit:
 
 ```bash
-node src/components/recipes/tools/order-ingredients.ts --write
+node --import ./build/ts-sources.ts src/components/recipes/tools/order-ingredients.ts --write
 npm run recipes:sync
-node src/components/recipes/tools/audit-units.ts --write
+node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write
 ```
 
 Run the ordering tool without `--write` to check for drift.
@@ -288,7 +288,7 @@ Recipes with missing observations do not gain a pill from those observations.
 
 ### Fat and calorie audit
 
-`node src/components/recipes/tools/audit-nutrition.ts` reads all 140 published recipes and every supported
+`node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts` reads all 140 published recipes and every supported
 serving count. Its JSON report includes ingredient coverage, fat sources, serving
 units, displayed macros and the difference from general Atwater energy,
 4 kcal/g protein + 4 kcal/g total carbohydrate + 9 kcal/g fat. A difference over
@@ -386,7 +386,7 @@ Refresh reviewed ingredient matches from the same cwd:
 
 ```bash
 set -o pipefail
-env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_SECURITY_TOKEN aws ssm get-parameter --profile prod-admin --name arn:aws:ssm:us-east-1:730335616323:parameter/shared/nutrition/usda-api-key --with-decryption --region us-east-1 --query Parameter.Value --output text | node src/components/recipes/tools/refresh-nutrition.ts --cache /private/tmp/jsolly-usda-refresh-20261028
+env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_SECURITY_TOKEN aws ssm get-parameter --profile prod-admin --name arn:aws:ssm:us-east-1:730335616323:parameter/shared/nutrition/usda-api-key --with-decryption --region us-east-1 --query Parameter.Value --output text | node --import ./build/ts-sources.ts src/components/recipes/tools/refresh-nutrition.ts --cache /private/tmp/jsolly-usda-refresh-20261028
 ```
 
 The pipe carries the key directly to the process. Never use `tee`, shell tracing,
@@ -570,7 +570,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle is a
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. It binds the deployment's files, `MAINTENANCE_MODE`, a random shuffle seed and the function log to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which reads nothing else, keeps its parsed downloads per handler and retries a failed one on the next request; tests bind their own files, switch, seeds and log. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file; `tests/unit/vercel-functions.test.ts` ships the function that way, loads it in plain Node and answers a `/recipes/?browse=1&q=salmon` search from a fixture deployment, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It binds the deployment's files, `MAINTENANCE_MODE`, a random shuffle seed and the function log to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which reads nothing else, keeps its parsed downloads per handler and retries a failed one on the next request; tests bind their own files, switch, seeds and log. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates

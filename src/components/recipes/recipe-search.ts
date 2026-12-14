@@ -1,15 +1,15 @@
 import MiniSearch, { type AsPlainObject, type Options } from "minisearch";
-import { isString } from "../../lib/guards.ts";
+import { isString } from "../../lib/guards.js";
 import {
 	applianceChoices,
 	BASE_SERVINGS,
 	dietaryLabels,
 	proteins,
 	starchTypes,
-} from "./constants.ts";
-import { nutrientFilters, nutritionPills } from "./nutrient-filters.ts";
-import { dietaryClass } from "./recipe-logic.ts";
-import type { Recipe, ServingChoice } from "./types.ts";
+} from "./constants.js";
+import { nutrientFilters, nutritionPills } from "./nutrient-filters.js";
+import { dietaryClass } from "./recipe-logic.js";
+import type { Recipe, ServingChoice } from "./types.js";
 
 interface SearchDocument {
 	readonly id: string;

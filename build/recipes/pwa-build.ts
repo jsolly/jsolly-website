@@ -9,7 +9,7 @@
 // workers then get a 404 on their update check, which leaves them and their
 // caches as they were, instead of precaching the maintenance page.
 //
-//   node build/recipes/pwa-build.ts
+//   node --import ./build/ts-sources.ts build/recipes/pwa-build.ts
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,7 +27,7 @@ import {
 import { subtleSha256 } from "./worker/verify.ts";
 
 const USAGE =
-	"usage: node build/recipes/pwa-build.ts (it takes no arguments; it reads dist/)";
+	"usage: node --import ./build/ts-sources.ts build/recipes/pwa-build.ts (it takes no arguments; it reads dist/)";
 const WORKER_FILE = "service-worker.ts";
 const WORKER_SOURCE = fileURLToPath(new URL(WORKER_FILE, import.meta.url));
 

@@ -1,5 +1,5 @@
-import { temperature } from "./recipe-logic.ts";
-import type { UnitPreference } from "./types.ts";
+import { temperature } from "./recipe-logic.js";
+import type { UnitPreference } from "./types.js";
 
 const FRACTION_VALUES: ReadonlyMap<string, number> = new Map([
 	["¼", 0.25],

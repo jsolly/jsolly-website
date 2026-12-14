@@ -1,9 +1,9 @@
 // The static all-recipes catalog and its schema.org ItemList.
-import { BASE_SERVINGS, COLLECTION_PATHS } from "./constants.ts";
-import type { NutritionSubject } from "./nutrition.ts";
-import { servingNutrition, smoothiePortionNutrition } from "./recipe-logic.ts";
-import { formatNutrition } from "./recipe-settings.ts";
-import type { RecipeType } from "./types.ts";
+import { BASE_SERVINGS, COLLECTION_PATHS } from "./constants.js";
+import type { NutritionSubject } from "./nutrition.js";
+import { servingNutrition, smoothiePortionNutrition } from "./recipe-logic.js";
+import { formatNutrition } from "./recipe-settings.js";
+import type { RecipeType } from "./types.js";
 
 /** What the catalog reads of a recipe. */
 export interface CatalogRecipe extends NutritionSubject {

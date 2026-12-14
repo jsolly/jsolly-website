@@ -1,33 +1,33 @@
 // Browse results as the library renders them: card summaries for the visible
 // recipes and, for every filter control, whether choosing it can still match.
-import type { ReleaseId } from "../../lib/release-id.ts";
+import type { ReleaseId } from "../../lib/release-id.js";
 import {
 	BASE_SERVINGS,
 	defaultAppliances,
 	dietaryLabels,
 	proteins,
 	starchOptions,
-} from "./constants.ts";
+} from "./constants.js";
 import {
 	matchesRecipe,
 	nutrientFilters,
 	nutritionPills,
 	type RecipeCriteria,
 	smoothieIngredientChoices,
-} from "./nutrient-filters.ts";
+} from "./nutrient-filters.js";
 import {
 	type BrowseRequest,
 	type BrowseState,
 	browseFilterSettings,
 	filterBrowseRecipes,
 	paginateBrowseRecipes,
-} from "./recipe-browse.ts";
+} from "./recipe-browse.js";
 import {
 	dietaryClass,
 	servingNutrition,
 	smoothiePortionNutrition,
-} from "./recipe-logic.ts";
-import { APPLIANCE_KEYS } from "./recipe-settings.ts";
+} from "./recipe-logic.js";
+import { APPLIANCE_KEYS } from "./recipe-settings.js";
 import type {
 	ApplianceKey,
 	BrowseRecipe,
@@ -35,7 +35,7 @@ import type {
 	RecipeCardSummary,
 	RecipeType,
 	ServingChoice,
-} from "./types.ts";
+} from "./types.js";
 
 /** For each filter control: whether choosing it would leave any recipe in the collection. */
 export interface FilterChoices {

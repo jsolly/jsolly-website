@@ -2,15 +2,15 @@ import {
 	applianceNeeds,
 	defaultAppliances,
 	nutritionHighlights,
-} from "./constants.ts";
+} from "./constants.js";
 import {
 	type DailyNutrient,
 	dailyNutrition,
 	type NutritionSubject,
 	recordedOmega3,
-} from "./nutrition.ts";
-import { ingredientAmount } from "./recipe-logic.ts";
-import { isApplianceKey } from "./recipe-settings.ts";
+} from "./nutrition.js";
+import { ingredientAmount } from "./recipe-logic.js";
+import { isApplianceKey } from "./recipe-settings.js";
 import type {
 	ApplianceInventory,
 	ApplianceKey,
@@ -21,7 +21,7 @@ import type {
 	RecipeType,
 	ServingChoice,
 	SummaryRecipe,
-} from "./types.ts";
+} from "./types.js";
 
 /** What a recipe must match; an omitted criterion matches every recipe. */
 export interface RecipeCriteria {

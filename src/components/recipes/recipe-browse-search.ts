@@ -10,20 +10,20 @@ import {
 	isRecord,
 	isRecordOf,
 	isString,
-} from "../../lib/guards.ts";
-import type { ReleaseId } from "../../lib/release-id.ts";
-import type { BrowseState } from "./recipe-browse.ts";
+} from "../../lib/guards.js";
+import type { ReleaseId } from "../../lib/release-id.js";
+import type { BrowseState } from "./recipe-browse.js";
 import {
 	BrowseDownloadError,
 	type ReleaseDownload,
 	requireRelease,
-} from "./recipe-browse-download.ts";
+} from "./recipe-browse-download.js";
 import {
 	type RecipeSearchIndex,
 	restoreRecipeSearchIndex,
-} from "./recipe-search.ts";
-import { byServings } from "./recipe-settings.ts";
-import type { ServingChoice } from "./types.ts";
+} from "./recipe-search.js";
+import { byServings } from "./recipe-settings.js";
+import type { ServingChoice } from "./types.js";
 
 /** A parsed search download. */
 export interface BrowseSearch {

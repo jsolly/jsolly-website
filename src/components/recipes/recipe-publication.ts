@@ -1,9 +1,9 @@
-import { KETO_NET_CARBS_MAX } from "./constants.ts";
-import type { NutritionSubject } from "./nutrition.ts";
-import { RecipeLibraryError } from "./recipe-library-error.ts";
-import { displayNutrition } from "./recipe-logic.ts";
-import { retiredRecipePath } from "./recipe-url.ts";
-import type { RecipeNutrition, RecipeType } from "./types.ts";
+import { KETO_NET_CARBS_MAX } from "./constants.js";
+import type { NutritionSubject } from "./nutrition.js";
+import { RecipeLibraryError } from "./recipe-library-error.js";
+import { displayNutrition } from "./recipe-logic.js";
+import { retiredRecipePath } from "./recipe-url.js";
+import type { RecipeNutrition, RecipeType } from "./types.js";
 
 const isObject = (value: unknown): value is object =>
 	typeof value === "object" && value !== null;
