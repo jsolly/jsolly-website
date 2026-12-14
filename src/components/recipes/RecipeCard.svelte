@@ -31,10 +31,9 @@
 		.replace(/^./u, (letter) => letter.toUpperCase()));
 	const netCarbs = $derived(recipe.netCarbs);
 
-	// The photo loads once it nears the viewport, where the browser can tell.
+	// The photo loads once it nears the viewport.
 	function deferImage({ cardSrc, cardSrcset }: NonNullable<RecipeCardSummary["image"]>) {
 		return (node: HTMLImageElement) => {
-			if (!("IntersectionObserver" in window)) { node.src = cardSrc; node.srcset = cardSrcset; return; }
 			node.removeAttribute("src"); node.removeAttribute("srcset");
 			const observer = new IntersectionObserver((entries) => {
 				if (!entries.some((entry) => entry.isIntersecting)) return;

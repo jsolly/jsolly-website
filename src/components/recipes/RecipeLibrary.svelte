@@ -112,7 +112,6 @@
 	}
 
 	function watchMore(node: HTMLElement) {
-		if (!("IntersectionObserver" in window)) return;
 		const observer = new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) void showMore(false); }, { rootMargin: "300px" });
 		observer.observe(node);
 		return () => observer.disconnect();

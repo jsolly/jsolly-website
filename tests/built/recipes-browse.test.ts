@@ -9,6 +9,7 @@ import {
 	DESKTOP_VIEWPORT,
 	LEARN_MORE_LABEL,
 	loadCanonicalRecipes,
+	MOBILE_VIEWPORT,
 	openLibraryPage,
 	SERVINGS_LABEL,
 	sortStrings,
@@ -587,6 +588,69 @@ it("interactive search, active filter chips, shuffle, and Back history restorati
 			afterShuffle,
 			"Back restores the shuffled order on the collection page",
 		);
+		assert.deepEqual(errors, []);
+	} finally {
+		await session.close();
+	}
+});
+
+it("a card's photo loads only as the reader nears it", {
+	timeout: 30_000,
+}, async () => {
+	assert.ok(site && browser);
+	// Every recipe has a photo, so each of the six server-rendered cards shows one.
+	const { recipes } = await loadCanonicalRecipes();
+	const firstPage = recipes
+		.filter((recipe) => recipe.type === "meal")
+		.slice(0, 6);
+	const session = await openLibraryPage(
+		browser,
+		site.origin,
+		`${LANDING}meals/`,
+		{ viewport: MOBILE_VIEWPORT },
+	);
+	const { page, errors } = session;
+	const photos = page.locator(".recipe-card .card-photo > img");
+	const loaded = (index: number) =>
+		page.waitForFunction((at) => {
+			const image = [
+				...document.querySelectorAll(".recipe-card .card-photo > img"),
+			].at(at);
+			return (
+				image instanceof HTMLImageElement &&
+				image.complete &&
+				image.naturalWidth > 0
+			);
+		}, index);
+	const requested = (photo: Locator) =>
+		photo.evaluate((image: HTMLImageElement) => ({
+			src: image.getAttribute("src"),
+			current: image.currentSrc,
+		}));
+	const unrequested = { src: null, current: "" };
+	try {
+		assert.equal(await photos.count(), firstPage.length);
+		// On a phone the library's controls push even the first card below the fold.
+		const first = photos.first();
+		const firstBox = await first.boundingBox();
+		assert.ok(firstBox && firstBox.y > MOBILE_VIEWPORT.height);
+		for (const photo of await photos.all()) {
+			// biome-ignore lint/performance/noAwaitInLoops: one photo at a time keeps the failure named.
+			assert.deepEqual(await requested(photo), unrequested);
+		}
+
+		await first.scrollIntoViewIfNeeded();
+		await loaded(0);
+		const last = photos.last();
+		const lastBox = await last.boundingBox();
+		assert.ok(
+			lastBox && lastBox.y > 2 * MOBILE_VIEWPORT.height,
+			"the last card is still more than two screens down",
+		);
+		assert.deepEqual(await requested(last), unrequested);
+
+		await last.scrollIntoViewIfNeeded();
+		await loaded(firstPage.length - 1);
 		assert.deepEqual(errors, []);
 	} finally {
 		await session.close();
