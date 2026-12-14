@@ -1,8 +1,9 @@
 // Every same-origin link, image, script and form in a built page names a file
 // the build wrote, or a portfolio page's Markdown the middleware answers, and
 // every #fragment names an id on its target page.
-import { JSOLLY_ORIGIN } from "../build/blogthedata-redirects.ts";
-import { markdownForPath } from "../src/content/agent-pages.ts";
+
+import { markdownForPath } from "../../src/content/agent-pages.ts";
+import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
 import { type BuiltSite, fileFor } from "./built-site.ts";
 
 // /about.md answers the /about page key's Markdown; /index.md answers /.

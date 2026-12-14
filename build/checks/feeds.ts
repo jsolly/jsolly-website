@@ -5,7 +5,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
-import { LEGACY_PROJECT, parseUrlMap } from "../build/blogthedata-redirects.ts";
+import { LEGACY_PROJECT, parseUrlMap } from "../blogthedata-redirects.ts";
 import type { BuiltSite } from "./built-site.ts";
 import { ROOT } from "./built-site.ts";
 

@@ -320,7 +320,6 @@
 			// .js names to their .ts sources.
 			"includes": [
 				"build/**/*.ts",
-				"build-checks/**",
 				"monitoring/**",
 				"scripts/**",
 				"tests/**",

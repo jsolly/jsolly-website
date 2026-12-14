@@ -1,4 +1,4 @@
-// The finished build the checks read: every file in dist/ (exact case, as
+// The finished build the checks read: every file in the output directory (exact case, as
 // Vercel serves it) and, for each HTML page, its element ids and the URLs it
 // names. Read once and shared by every check.
 import { glob, readFile } from "node:fs/promises";
@@ -9,13 +9,13 @@ import {
 	defaultTreeAdapter,
 	parse,
 } from "parse5";
-import { JSOLLY_ORIGIN } from "../build/blogthedata-redirects.ts";
+import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
 
 type Node = DefaultTreeAdapterTypes.Node;
 type Element = DefaultTreeAdapterTypes.Element;
 
-export const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const DIST = join(ROOT, "dist");
+/** The repository root, where the source data the checks compare against lives. */
+export const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 // Attributes whose value is one URL.
 const URL_ATTRIBUTES = ["href", "src", "poster", "action", "data"] as const;
 const WHITESPACE = /\s+/u;
@@ -105,14 +105,13 @@ function readPage(file: string, html: string): BuiltPage {
 	return { ids, references, robots };
 }
 
-/** Reads dist/, as `npm run build` left it. Throws when there is no build. */
-export async function readBuiltSite(): Promise<BuiltSite> {
+/** Reads the build output directory astro build has just finished writing. */
+export async function readBuiltSite(dist: string): Promise<BuiltSite> {
 	const files = new Set(
-		await Array.fromAsync(glob("**/*", { cwd: DIST, withFileTypes: false })),
+		await Array.fromAsync(glob("**/*", { cwd: dist, withFileTypes: false })),
 	);
-	if (!files.has("index.html"))
-		throw new Error(`${DIST} holds no build: run astro build first`);
-	const text = (file: string) => readFile(join(DIST, file), "utf8");
+	if (!files.has("index.html")) throw new Error(`${dist} holds no index.html`);
+	const text = (file: string) => readFile(join(dist, file), "utf8");
 	const htmlFiles = [...files].filter((file) => file.endsWith(".html"));
 	const pages = new Map(
 		await Promise.all(

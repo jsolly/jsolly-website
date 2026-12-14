@@ -8,7 +8,7 @@ import {
 	JSOLLY_ORIGIN,
 	LEGACY_PROJECT,
 	parseUrlMap,
-} from "../build/blogthedata-redirects.ts";
+} from "../blogthedata-redirects.ts";
 import { type BuiltSite, fileFor, ROOT } from "./built-site.ts";
 
 const fragmentIds = z.strictObject({

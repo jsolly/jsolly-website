@@ -1,10 +1,11 @@
-// The checks a finished build must pass before it ships. `npm run build` runs
-// this last, after astro build and the recipe worker, so a failing check
-// fails the build here, in CI and on Vercel, and nothing broken deploys. Each
-// check reads dist/ and the source data only: no browser, no network.
-//
-//   node --import ./build/ts-sources.ts build-checks/run.ts
-import { readBuildEnv } from "../src/lib/build-env.ts";
+// The checks a finished build must pass before it ships. The builtSiteChecks
+// integration in astro.config.ts runs them in astro build's last
+// astro:build:done hook, after the sitemap, the pinned pages, the Markdown
+// siblings and the route manifest are written, so a failing check fails
+// astro build itself, in CI and on Vercel, and nothing broken deploys. Each
+// check reads the output directory and the source data only: no browser, no
+// network.
+import type { AstroIntegrationLogger } from "astro";
 import { readBuiltSite } from "./built-site.ts";
 import { draftProblems } from "./drafts.ts";
 import { feedProblems } from "./feeds.ts";
@@ -13,16 +14,13 @@ import { legacyLinkProblems } from "./legacy-links.ts";
 import { readPosts } from "./posts.ts";
 import { sitemapProblems } from "./sitemap.ts";
 
-const USAGE =
-	"usage: node --import ./build/ts-sources.ts build-checks/run.ts (it takes no arguments; it reads dist/)";
-
-if (process.argv.length > 2) throw new Error(USAGE);
-if (readBuildEnv().maintenance) {
-	// The notice replaces every page, so there are no links or feeds to check.
-	console.info("Maintenance build: build checks skipped.");
-} else {
+/** Runs every check on the build in `dist`; throws when any check finds a problem. */
+export async function checkBuiltSite(
+	dist: string,
+	logger: AstroIntegrationLogger,
+): Promise<void> {
 	const started = performance.now();
-	const [site, posts] = await Promise.all([readBuiltSite(), readPosts()]);
+	const [site, posts] = await Promise.all([readBuiltSite(dist), readPosts()]);
 	const checks: readonly [string, Promise<string[]> | string[]][] = [
 		["Old blogthedata.com links and fragments land", legacyLinkProblems(site)],
 		["Every internal link and #fragment resolves", internalLinkProblems(site)],
@@ -33,18 +31,19 @@ if (readBuildEnv().maintenance) {
 	const results = await Promise.all(
 		checks.map(async ([name, run]) => [name, await run] as const),
 	);
-	let failed = false;
+	const failed: string[] = [];
 	for (const [name, problems] of results) {
 		if (problems.length === 0) {
-			console.info(`✓ ${name}`);
+			logger.info(`✓ ${name}`);
 			continue;
 		}
-		failed = true;
-		console.error(`✗ ${name}`);
-		for (const problem of problems) console.error(`  ${problem}`);
+		failed.push(name);
+		logger.error(`✗ ${name}`);
+		for (const problem of problems) logger.error(`  ${problem}`);
 	}
-	console.info(
+	logger.info(
 		`Build checks finished in ${Math.round(performance.now() - started)} ms.`,
 	);
-	if (failed) process.exitCode = 1;
+	if (failed.length > 0)
+		throw new Error(`Build checks failed: ${failed.join("; ")}`);
 }
