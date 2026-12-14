@@ -1,6 +1,8 @@
 // Reader settings at their boundaries: links, saved preferences and form
 // values arrive untyped, and leave here validated against the choices the
 // library offers.
+
+import { fieldsOf, isInteger, isString } from "../../lib/guards.ts";
 import {
 	applianceChoices,
 	applianceLimits,
@@ -11,7 +13,6 @@ import {
 	SERVING_CHOICES,
 	starchOptions,
 } from "./constants.ts";
-import { fieldsOf, isInteger, isString } from "./guards.ts";
 import type {
 	ApplianceInventory,
 	ApplianceKey,

@@ -5,6 +5,7 @@
 //   node src/components/recipes/tools/refresh-nutrition.ts --cache /absolute/public-response-cache [--delay-ms 4000]
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
+import { isRecord } from "../../../lib/guards.ts";
 import {
 	nodeClock,
 	nodeDeadline,
@@ -178,8 +179,6 @@ export function refreshModels(
 
 /** A number as the reviver saw it, beside the JSON text that spelled it. */
 const sourceNumber = z.object({ number: z.number(), raw: z.string() });
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 const isList = (value: unknown): value is readonly unknown[] =>
 	Array.isArray(value);
 

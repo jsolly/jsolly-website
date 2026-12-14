@@ -13,6 +13,7 @@ import {
 	parseSearchIndex,
 } from "../../src/lib/blog/search.ts";
 import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
+import { isRecord } from "../../src/lib/guards.ts";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { PRODUCTION, sentHeaders } from "../support/routing.ts";
 import {
@@ -76,10 +77,6 @@ interface BuiltPostPage {
 	jsonLd: Record<string, unknown>[];
 	share: { host: string; pathname: string; url: string | null }[];
 	breadcrumb: (string | null)[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null;
 }
 
 function prop(record: Record<string, unknown>, key: string): unknown {

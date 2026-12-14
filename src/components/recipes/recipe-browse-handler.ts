@@ -4,6 +4,7 @@
 // seeds and the log only through the options the entry module binds.
 
 import { preferredType } from "../../lib/accept-negotiate.ts";
+import { fieldsOf, isString } from "../../lib/guards.ts";
 import type { Logger } from "../../lib/ports.ts";
 import {
 	type BrowsePagePath,
@@ -11,7 +12,6 @@ import {
 	isBrowsePagePath,
 } from "../../lib/recipe-browse-route.ts";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
-import { fieldsOf, isString } from "./guards.ts";
 import { parseBrowseParams } from "./recipe-browse.ts";
 import type { ReleaseDownload } from "./recipe-browse-download.ts";
 import { parseBrowseFragments } from "./recipe-browse-fragments.ts";

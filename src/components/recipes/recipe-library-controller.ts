@@ -5,8 +5,8 @@
 // lock, aborts, failure reports, timers and network watches. It holds no
 // browsing rule of its own. Only `browserLibraryPorts` touches a browser window.
 import { browserTimers } from "../../lib/browser-ports.ts";
+import { fieldsOf, isString } from "../../lib/guards.ts";
 import type { ReportFault, Timers } from "../../lib/ports.ts";
-import { fieldsOf, isString } from "./guards.ts";
 import type { BrowseState } from "./recipe-browse.ts";
 import { withRecipeBrowse } from "./recipe-browse-coordination.ts";
 import {

@@ -1,4 +1,5 @@
 import MiniSearch, { type AsPlainObject, type Options } from "minisearch";
+import { isString } from "../../lib/guards.ts";
 import {
 	applianceChoices,
 	BASE_SERVINGS,
@@ -6,7 +7,6 @@ import {
 	proteins,
 	starchTypes,
 } from "./constants.ts";
-import { isString } from "./guards.ts";
 import { nutrientFilters, nutritionPills } from "./nutrient-filters.ts";
 import { dietaryClass } from "./recipe-logic.ts";
 import type { Recipe, ServingChoice } from "./types.ts";

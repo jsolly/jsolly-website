@@ -3,6 +3,8 @@
 // on request, and renders the pure status in recipe-pwa-status.ts. Every
 // browser capability enters through `RecipePwaPorts`; recipe-pwa-client.ts
 // binds the real ones.
+
+import { fieldsOf } from "../../lib/guards.ts";
 import type { Timers } from "../../lib/ports.ts";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
 import type { ReportError } from "../../lib/report-error-client.ts";
@@ -14,7 +16,6 @@ import {
 	watchConnectedUpdates,
 } from "../../lib/website-update.ts";
 import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.ts";
-import { fieldsOf } from "./guards.ts";
 import {
 	activationChanged,
 	beginApply,

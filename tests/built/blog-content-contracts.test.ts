@@ -10,6 +10,7 @@ import {
 	DEFAULT_IMAGE,
 	POSTS_DIR,
 } from "../../src/lib/blog/constants.ts";
+import { isRecord } from "../../src/lib/guards.ts";
 import { exists, readBuilt, routeManifest } from "./pages.mjs";
 import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
 
@@ -94,10 +95,6 @@ const IMAGE_POST = {
 	related: [DRAFT_SLUG],
 	body: `<p>Uploaded through the CMS.</p>\n\n<p><img src="${UPLOAD}" alt="An upload"></p>\n`,
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null;
-}
 
 function prop(record: Record<string, unknown>, key: string): unknown {
 	return record[key];

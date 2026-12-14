@@ -3,8 +3,8 @@
 // see these failures as copy chosen where they are shown; this module names
 // them only by code.
 
+import { fieldsOf } from "../../lib/guards.ts";
 import type { ReleaseId } from "../../lib/release-id.ts";
-import { fieldsOf } from "./guards.ts";
 import { createJsonDownloader, type DownloadPorts } from "./recipe-download.ts";
 
 /**

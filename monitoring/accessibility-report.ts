@@ -6,6 +6,7 @@
 // reported an error line, and fails when the AWS CLI fails or CloudWatch
 // rejects an event.
 import { readFileSync } from "node:fs";
+import { isRecord } from "../src/lib/guards.ts";
 import type { Env } from "../src/lib/ports.ts";
 import { WIDTHS, type Width } from "./constants.ts";
 import {
@@ -52,9 +53,6 @@ interface Audit {
 	readonly error: string | null;
 	readonly results: readonly PageResult[];
 }
-
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-	typeof value === "object" && value !== null;
 
 function parseViolation(value: unknown): Violation | null {
 	if (!isRecord(value)) return null;

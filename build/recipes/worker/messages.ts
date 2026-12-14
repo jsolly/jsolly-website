@@ -3,7 +3,7 @@
 // are the wire format src/components/recipes/recipe-offline-protocol.ts
 // speaks from the page; this side stays free of that module's browser-window
 // bindings so it compiles for a service worker.
-import { fieldsOf, isString } from "../../../src/components/recipes/guards.ts";
+import { fieldsOf, isString } from "../../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../../src/lib/release-id.ts";
 
 export type WorkerMessage =

@@ -4,8 +4,8 @@
 	import Button from "../../lib/components/ui/button.svelte";
 	import Checkbox from "../../lib/components/ui/checkbox.svelte";
 	import NativeSelect from "../../lib/components/ui/native-select.svelte";
+	import { isRecord } from "../../lib/guards.js";
 	import { BASE_SERVINGS, SERVING_CHOICES } from "./constants.js";
-	import { isRecord } from "./guards.js";
 	import RecipeContent from "./RecipeContent.svelte";
 	import RecipeOfflineStatus from "./RecipeOfflineStatus.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";

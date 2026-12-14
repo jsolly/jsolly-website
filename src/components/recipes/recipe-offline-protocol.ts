@@ -1,8 +1,9 @@
 // The messages a recipe page sends the recipe service worker's offline
 // storage, and the replies it admits. Each request carries a MessagePort, and
 // the worker answers once on it.
+
+import { fieldsOf, isInteger, isString } from "../../lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.ts";
-import { fieldsOf, isInteger, isString } from "./guards.ts";
 import { isPackedRecipe } from "./recipe-pack.ts";
 import type { Recipe } from "./types.ts";
 

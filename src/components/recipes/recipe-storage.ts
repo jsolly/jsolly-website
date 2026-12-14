@@ -1,7 +1,8 @@
 // The reader's records in browser storage: where they are kept, how a stored
 // record is read back, and where a failure to read or write one is reported.
+
+import { isRecord } from "../../lib/guards.ts";
 import type { KeyValueStore } from "../../lib/ports.ts";
-import { isRecord } from "./guards.ts";
 import { browserFailureReport, type ReportFailure } from "./recipe-failures.ts";
 
 export interface StoragePorts {

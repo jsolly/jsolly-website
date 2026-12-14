@@ -19,11 +19,6 @@ import {
 	starchTypes,
 } from "../../src/components/recipes/constants.ts";
 import {
-	isArrayOf,
-	isRecord,
-	isString,
-} from "../../src/components/recipes/guards.ts";
-import {
 	hasAppliances,
 	matchesRecipe,
 	nutrientFilters,
@@ -102,6 +97,7 @@ import type {
 	ScaleMode,
 	ServingChoice,
 } from "../../src/components/recipes/types.ts";
+import { isArrayOf, isRecord, isString } from "../../src/lib/guards.ts";
 import type { Timers } from "../../src/lib/ports.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import { recordingLog } from "../support/fake-ports.ts";

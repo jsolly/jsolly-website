@@ -1,7 +1,8 @@
 // A recipe page's preferences live in the library's saved settings
 // (localStorage recipes-settings-v1), so the page and the library share them.
+
+import { fieldsOf, isRecord } from "../../lib/guards.ts";
 import { BASE_SERVINGS, STORAGE_KEY } from "./constants.ts";
-import { fieldsOf, isRecord } from "./guards.ts";
 import { validateSettings } from "./recipe-settings.ts";
 import {
 	readStoredRecord,

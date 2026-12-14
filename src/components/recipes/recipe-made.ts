@@ -1,5 +1,5 @@
+import { isString } from "../../lib/guards.ts";
 import { MADE_STORAGE_KEY } from "./constants.ts";
-import { isString } from "./guards.ts";
 import {
 	readStoredRecord,
 	type StoragePorts,

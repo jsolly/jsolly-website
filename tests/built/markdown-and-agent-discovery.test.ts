@@ -6,6 +6,7 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 import { parse } from "parse5";
 import { it } from "vitest";
 import { markdownRoutes, routes } from "../../src/generated/route-manifest.js";
+import { isRecord } from "../../src/lib/guards.ts";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { ownResponse, PRODUCTION, sentHeaders } from "../support/routing.ts";
 import { markdownHtmlFacts } from "./markdown-html.mjs";
@@ -37,10 +38,6 @@ const NATIVE_RECIPE_SEARCH = "/recipes/meals/?browse=1&q=salmon";
 interface PostSource {
 	slug: string;
 	published: boolean;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null;
 }
 
 function prop(record: Record<string, unknown>, key: string): unknown {

@@ -13,6 +13,7 @@ import retiredRecipes from "../../src/components/recipes/retired-recipes.json" w
 	type: "json",
 };
 import { postHref } from "../../src/lib/blog/urls.ts";
+import { isRecord } from "../../src/lib/guards.ts";
 import {
 	categorySlugs,
 	DIST,
@@ -100,10 +101,6 @@ interface SitemapData {
 interface BuiltIndexPages {
 	indexable: string[];
 	noindex: string[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null;
 }
 
 function prop(record: Record<string, unknown>, key: string): unknown {

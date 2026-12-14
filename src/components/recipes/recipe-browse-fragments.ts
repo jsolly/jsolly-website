@@ -3,8 +3,8 @@
 // the native browse function places into its result pages. They never enter
 // dist/.
 
+import { fieldsOf, isRecordOf, isString } from "../../lib/guards.ts";
 import type { ReleaseId } from "../../lib/release-id.ts";
-import { fieldsOf, isRecordOf, isString } from "./guards.ts";
 import { byServings } from "./recipe-settings.ts";
 import type { RecipeType, ServingChoice } from "./types.ts";
 

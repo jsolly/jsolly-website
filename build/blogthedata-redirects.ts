@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { isRecord } from "../src/lib/guards.ts";
 import type { Logger } from "../src/lib/ports.ts";
 
 /** The legacy project's directory, from the repository root. */
@@ -389,10 +390,6 @@ export function vercelConfig(map: UrlMap): LegacyVercelConfig {
 				: [],
 		),
 	};
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // How committed vercel.json text differs from the generated `expected` text:

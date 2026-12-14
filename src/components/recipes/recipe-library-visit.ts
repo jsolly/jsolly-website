@@ -2,18 +2,19 @@
 // collection as the reader left it: the results with every card loaded, in
 // their order and with their shuffle seed, the search, how far the reader had
 // loaded and scrolled, and the recipe they opened. The library writes it on leaving and reads it on return.
-import type { ReleaseId } from "../../lib/release-id.ts";
+
 import {
 	fieldsOf,
 	isArrayOf,
 	isBoolean,
 	isFiniteNumber,
 	isInteger,
-	isRecipeType,
 	isRecord,
 	isRecordOf,
 	isString,
-} from "./guards.ts";
+} from "../../lib/guards.ts";
+import type { ReleaseId } from "../../lib/release-id.ts";
+import { isRecipeType } from "./guards.ts";
 import { isRecipeCardSummary } from "./recipe-browse-library.ts";
 import { isApplianceKey } from "./recipe-settings.ts";
 import type { BrowseResult, FilterChoices } from "./recipe-summary.ts";

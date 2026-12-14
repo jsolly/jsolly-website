@@ -1,14 +1,10 @@
 // A recipe's pack (/recipes/data/packs/<id>.json) carries the published recipe
 // that detail and print views render. A pack belongs to one release: the
 // request names the page's release, and the server answers 409 for another.
+
+import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.ts";
 import type { ReleaseId } from "../../lib/release-id.ts";
-import {
-	fieldsOf,
-	isArrayOf,
-	isRecipeType,
-	isRecord,
-	isString,
-} from "./guards.ts";
+import { isRecipeType } from "./guards.ts";
 import {
 	createJsonDownloader,
 	type DownloadFailures,

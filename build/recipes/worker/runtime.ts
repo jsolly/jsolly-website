@@ -2,8 +2,9 @@
 // `WorkerPorts` it is handed: the service-worker entry binds them to its global
 // scope, and tests bind in-memory stores. The decisions themselves live in the
 // pure modules beside it.
-import { fieldsOf, isInteger } from "../../../src/components/recipes/guards.ts";
+
 import { savedVersionResponse } from "../../../src/components/recipes/saved-version-notice.ts";
+import { fieldsOf, isInteger } from "../../../src/lib/guards.ts";
 import type { Clock, Logger, Timers } from "../../../src/lib/ports.ts";
 import {
 	type AssetDigest,

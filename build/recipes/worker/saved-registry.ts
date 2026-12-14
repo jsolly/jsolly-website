@@ -13,7 +13,7 @@ import {
 	isInteger,
 	isRecordOf,
 	isString,
-} from "../../../src/components/recipes/guards.ts";
+} from "../../../src/lib/guards.ts";
 
 /** The cache holding the saved-recipe registry. */
 export const REGISTRY_CACHE = "recipe-saved-registry-v1";

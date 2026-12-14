@@ -12,7 +12,7 @@ import {
 	isInteger,
 	isRecordOf,
 	isString,
-} from "../../../src/components/recipes/guards.ts";
+} from "../../../src/lib/guards.ts";
 
 /** Every release shell cache starts with this prefix. */
 export const SHELL_PREFIX = "recipe-pages-pwa-";

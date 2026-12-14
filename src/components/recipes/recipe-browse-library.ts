@@ -2,21 +2,21 @@
 // its path, and the parser that admits it only when it belongs to the page's
 // release and holds every field browsing reads.
 
+import {
+	fieldsOf,
+	isArrayOf,
+	isBoolean,
+	isFiniteNumber,
+	isRecord,
+	isString,
+} from "../../lib/guards.ts";
 import type { ReleaseId } from "../../lib/release-id.ts";
 import {
 	dietaryLabels,
 	nutritionHighlights,
 	SERVING_CHOICES,
 } from "./constants.ts";
-import {
-	fieldsOf,
-	isArrayOf,
-	isBoolean,
-	isFiniteNumber,
-	isRecipeType,
-	isRecord,
-	isString,
-} from "./guards.ts";
+import { isRecipeType } from "./guards.ts";
 import {
 	BrowseDownloadError,
 	type ReleaseDownload,

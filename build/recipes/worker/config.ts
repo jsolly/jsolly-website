@@ -9,7 +9,7 @@ import {
 	isInteger,
 	isRecordOf,
 	isString,
-} from "../../../src/components/recipes/guards.ts";
+} from "../../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../../src/lib/release-id.ts";
 import { isShellCache } from "./snapshots.ts";
 

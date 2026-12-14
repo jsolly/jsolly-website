@@ -2,7 +2,6 @@
 // one serialized index per distinct servings choice, downloaded only for a
 // nonblank query and restored at most once per index.
 import type { AsPlainObject } from "minisearch";
-import type { ReleaseId } from "../../lib/release-id.ts";
 import {
 	fieldsOf,
 	isArrayOf,
@@ -11,7 +10,8 @@ import {
 	isRecord,
 	isRecordOf,
 	isString,
-} from "./guards.ts";
+} from "../../lib/guards.ts";
+import type { ReleaseId } from "../../lib/release-id.ts";
 import type { BrowseState } from "./recipe-browse.ts";
 import {
 	BrowseDownloadError,

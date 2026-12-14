@@ -7,11 +7,7 @@ import { join } from "node:path";
 import { escapeAttribute } from "entities";
 import { JSDOM } from "jsdom";
 import TurndownService from "turndown";
-import {
-	isArrayOf,
-	isRecipeType,
-	isRecord,
-} from "../src/components/recipes/guards.ts";
+import { isRecipeType } from "../src/components/recipes/guards.ts";
 import { loadRecipeLibrary } from "../src/components/recipes/recipe-data.server.ts";
 import {
 	documentMarkdown,
@@ -26,6 +22,7 @@ import {
 	maintenanceMarkdown,
 	withSiteSearch,
 } from "../src/content/agent-pages.ts";
+import { isArrayOf, isRecord } from "../src/lib/guards.ts";
 
 const ORIGIN = "https://www.jsolly.com";
 const SECTIONS = ["/blog/", "/recipes/"];
