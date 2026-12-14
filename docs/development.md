@@ -43,7 +43,7 @@ The recipe browser suites separate control behavior from content enumeration. Fi
 
 The shared built-test server loads DOM and frontmatter parsers only when a caller requests those readers. CI installs the pinned Chromium headless shell used by every browser test and its OS dependencies, omitting the unused headed Chromium download.
 
-The CSP suite parses each built page once into immutable facts, retaining its separate policy, script-byte/order, and image checks. Maintenance and CMS fixture builds each run the same suite against their own output. The PWA suite builds isolated release snapshots with `setupRecipePwaFixture`.
+The CSP suite parses each built page once into immutable facts, retaining its separate policy, script-byte/order, and image checks. Maintenance and CMS fixture builds each run the same suite against their own output. The PWA suite builds isolated release snapshots with `openRecipePwaFixture`.
 
 ## Git hooks
 
