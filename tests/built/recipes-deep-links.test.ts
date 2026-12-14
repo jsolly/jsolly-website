@@ -297,14 +297,13 @@ it("Back to a library left before any browsing restores its first page, place an
 		.filter((recipe) => recipe.type === "meal")
 		.slice(0, 6)
 		.map(({ id }) => id);
-	// Holding the page's timers holds the background download, and on a phone
-	// the next batch's trigger stays far below the second card, so the reader
-	// leaves the very cards the server rendered.
+	// On a phone the next batch's trigger stays far below the second card, so
+	// the reader leaves the very cards the server rendered.
 	const session = await openLibraryPage(
 		browser,
 		site.origin,
 		`${LANDING}${COLLECTIONS.meal}/`,
-		{ installClock: true, viewport: MOBILE_VIEWPORT },
+		{ viewport: MOBILE_VIEWPORT },
 	);
 	const { page, errors } = session;
 	const titles = page.locator(".recipe-card a.title-button");

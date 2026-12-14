@@ -37,7 +37,10 @@ export interface OpenPageOptions {
 	warnings?: boolean;
 	/** Browser permissions granted to the site, such as "clipboard-write". */
 	permissions?: string[];
-	/** Installs Playwright's clock before the page loads, so a test can run its timers on demand. */
+	/**
+	 * Installs Playwright's clock before the page loads. Time still flows; a
+	 * test runs the page's timers ahead only to show one never fires.
+	 */
 	installClock?: boolean;
 }
 

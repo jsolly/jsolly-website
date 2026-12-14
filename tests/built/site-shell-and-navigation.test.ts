@@ -406,7 +406,6 @@ it("detects a new release, lets the visitor dismiss and reopen the notice, and r
 			response.url().endsWith("/release.json"),
 		);
 		await page.goto(`${site.origin}/`);
-		await page.clock.runFor(100);
 		await initialCheck;
 		const notice = page.locator("#site-update-notice");
 		assert.equal(await notice.isVisible(), false);
