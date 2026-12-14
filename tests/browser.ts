@@ -1,10 +1,8 @@
 // Browser helpers for the integration suites: a local Vercel deployment of a
 // built dist/ and the Playwright wiring every browser test shares.
-import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { next, rewrite } from "@vercel/edge";
 import type { BrowserContext, Page } from "playwright";
-import { fileDeployment } from "../src/components/recipes/recipe-browse-deployment.server.ts";
 import { BROWSE_FRAGMENTS_DIR } from "../src/components/recipes/recipe-browse-fragments.ts";
 import { createBrowseHandler } from "../src/components/recipes/recipe-browse-handler.ts";
 import { ERROR_REPORT_ORIGIN } from "../src/lib/error-categories.ts";
@@ -49,13 +47,9 @@ export function serveStatic(
 		middleware: { handler: browseRewrite },
 		functions: {
 			"/api/recipe-browse/": createBrowseHandler({
-				deployment: fileDeployment({
-					dist: root,
-					fragments: join(ROOT, BROWSE_FRAGMENTS_DIR),
-				}),
+				dist: root,
+				fragments: join(ROOT, BROWSE_FRAGMENTS_DIR),
 				maintenance: false,
-				newSeed: () => randomBytes(8).toString("hex"),
-				log: console,
 			}),
 		},
 	});

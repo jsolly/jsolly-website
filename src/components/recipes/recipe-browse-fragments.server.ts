@@ -1,6 +1,6 @@
 // Build-time card fragments for native browsing: RecipeExperience renders each
 // collection's cards once per servings choice and writes them beside dist/,
-// where the browse function's deployment reads them.
+// where the browse function reads them.
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -22,52 +22,39 @@ interface FragmentCard {
 	readonly href: string;
 }
 
-/** The library's recipe card as HTML, without the reader's badge or print action. */
-export type RenderCard = (card: FragmentCard) => string;
-
 /**
- * Renders `Card`, the library's recipe card component, on the server. A
- * fragment carries no reader settings and no print action.
+ * Renders every `collection` recipe's card for each servings choice with
+ * `Card`, the library's recipe card component, on the server (a fragment
+ * carries no reader settings and no print action), and writes them into the
+ * build's `BROWSE_FRAGMENTS_DIR` under the working directory, replacing any
+ * earlier file, so writing the same fragments twice leaves one identical
+ * file. Only Astro and Svelte files import components, so the caller passes
+ * it in.
  */
-export function renderSvelteCard(Card: Component<FragmentCard>): RenderCard {
-	return (card) => render(Card, { props: card }).body;
-}
-
-/** Every `collection` recipe's card, rendered by `renderCard` for each servings choice. */
-export function renderBrowseFragments(
-	renderCard: RenderCard,
+export async function writeBrowseFragments(
+	Card: Component<FragmentCard>,
 	recipes: readonly BrowseRecipe[],
 	collection: RecipeType,
 	release: ReleaseId,
-): BrowseFragments {
+): Promise<void> {
 	const listed = recipes.filter((recipe) => recipe.type === collection);
-	return {
+	const fragments: BrowseFragments = {
 		release,
 		cards: byServings((servings) =>
 			Object.fromEntries(
 				listed.map((recipe) => [
 					recipe.id,
-					renderCard({
-						recipe: recipeCardSummary(recipe, servings),
-						href: `/recipes/${recipe.id}/`,
-					}),
+					render(Card, {
+						props: {
+							recipe: recipeCardSummary(recipe, servings),
+							href: `/recipes/${recipe.id}/`,
+						},
+					}).body,
 				]),
 			),
 		),
 	};
-}
-
-/**
- * Writes `collection`'s fragments into the build's `BROWSE_FRAGMENTS_DIR`
- * under `projectRoot`, replacing any earlier file, so writing the same
- * fragments twice leaves one identical file.
- */
-export async function writeBrowseFragments(
-	projectRoot: string,
-	collection: RecipeType,
-	fragments: BrowseFragments,
-): Promise<void> {
-	const directory = join(projectRoot, BROWSE_FRAGMENTS_DIR);
+	const directory = join(process.cwd(), BROWSE_FRAGMENTS_DIR);
 	await mkdir(directory, { recursive: true });
 	await writeFile(
 		join(directory, browseFragmentsFile(collection)),

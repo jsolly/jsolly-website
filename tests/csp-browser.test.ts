@@ -3,7 +3,6 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
 import { siteHeaderPolicy } from "../src/lib/csp-policy.ts";
-import { config as vercelConfig } from "../vercel.ts";
 import { collectErrors, serveStatic, stubOffOrigin } from "./browser.ts";
 import { DIST } from "./support/built-site.ts";
 import type { VercelSite } from "./support/vercel-site.ts";
@@ -230,7 +229,7 @@ async function visitAll(specs: readonly CspPageSpec[]) {
 }
 
 beforeAll(async () => {
-	headerPolicy = siteHeaderPolicy(vercelConfig);
+	headerPolicy = siteHeaderPolicy();
 	site = await serveStatic(DIST, { "Content-Security-Policy": headerPolicy });
 	browser = await launchLoopbackBrowser();
 });

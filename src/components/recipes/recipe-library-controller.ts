@@ -1,14 +1,10 @@
 // The recipe library island's shell around its state machine
 // (recipe-library-state.ts): it feeds the machine the reader's actions,
 // network changes, the page's comings and goings, timer ticks and download
-// answers, and runs the effects the machine returns through the ports it is
-// given: downloads under the browse lock, aborts, failure reports, timers and
-// network and page watches. It holds no browsing rule of its own. Only
-// `browserLibraryPorts` touches a browser window.
-import { browserTimers } from "../../lib/browser-ports.js";
+// answers, and runs the effects the machine returns: downloads under the
+// browse lock, aborts, failure reports, timers and network and page watches.
+// It holds no browsing rule of its own.
 import { fieldsOf, isString } from "../../lib/guards.js";
-import type { ReportFault, Timers } from "../../lib/ports.js";
-import type { ReleaseId } from "../../lib/release-id.js";
 import type { BrowseState } from "./recipe-browse.js";
 import { withRecipeBrowse } from "./recipe-browse-coordination.js";
 import {
@@ -16,16 +12,11 @@ import {
 	type BrowseDownloader,
 	createBrowseDownloader,
 } from "./recipe-browse-download.js";
-import {
-	type BrowseLibrary,
-	browseLibraryDownload,
-} from "./recipe-browse-library.js";
+import { browseLibraryDownload } from "./recipe-browse-library.js";
 import type { BrowseSearch } from "./recipe-browse-search.js";
-import { browserDownloadPorts, type DownloadPorts } from "./recipe-download.js";
-import { browserFailureReport, type ReportFailure } from "./recipe-failures.js";
+import { reportFailure } from "./recipe-failures.js";
 import {
 	backgroundDue,
-	type InitialBrowse,
 	initialLibraryState,
 	type LibraryChange,
 	type LibraryEffect,
@@ -44,7 +35,7 @@ import {
 	type WorkOutcome,
 } from "./recipe-library-state.js";
 import type { LibraryVisit, VisitPosition } from "./recipe-library-visit.js";
-import type { SavedRecipe, SavedRecipes } from "./recipe-offline-protocol.js";
+import type { SavedRecipe } from "./recipe-offline-protocol.js";
 import type { BrowseResult } from "./recipe-summary.js";
 import {
 	type RecipeLink,
@@ -54,46 +45,6 @@ import {
 	SETTINGS_PARAMS,
 } from "./recipe-url.js";
 import type { RecipeIndexEntry } from "./types.js";
-
-interface NetworkPort {
-	read(): NetworkConditions;
-	/** Calls `changed` whenever the conditions may have changed; returns the function that stops. */
-	watch(changed: () => void): () => void;
-}
-
-/** The page's lifecycle: the reader leaving it, and it showing again. */
-interface PagePort {
-	/**
-	 * Calls `left` when the reader leaves the page (pagehide) and `shown`
-	 * whenever it shows (pageshow); returns the function that stops.
-	 */
-	watch(left: () => void, shown: () => void): () => void;
-}
-
-export interface LibraryPorts {
-	/** The page release's summary library. */
-	readonly library: () => Promise<BrowseLibrary>;
-	/** The page release's search index, downloaded only to search. */
-	readonly search: () => Promise<BrowseSearch>;
-	/** The recipes saved on this device. */
-	readonly listSaved: () => Promise<SavedRecipes>;
-	/**
-	 * Runs one browse alongside other tabs' browses, never while a new recipe
-	 * worker activates. A browse still waiting when `signal` aborts rejects
-	 * with the signal's reason and never runs.
-	 */
-	readonly browseLock: <Result>(
-		signal: AbortSignal,
-		run: () => Promise<Result>,
-	) => Promise<Result>;
-	/** A fresh shuffle seed. */
-	readonly newSeed: () => string;
-	readonly timers: Timers;
-	readonly network: NetworkPort;
-	readonly page: PagePort;
-	readonly reportFailure: ReportFailure;
-	readonly reportFault: ReportFault;
-}
 
 export interface LibraryController {
 	readonly view: LibraryView;
@@ -135,12 +86,55 @@ interface Running {
 	readonly outcome: PromiseWithResolvers<WorkOutcome>;
 }
 
+/** Network conditions as the browser reports them. */
+function readNetwork(): NetworkConditions {
+	const connection = connectionOf();
+	return {
+		online: navigator.onLine,
+		hidden: document.hidden,
+		saveData: connection?.saveData ?? false,
+		effectiveType: connection?.effectiveType ?? "",
+	};
+}
+
+/** Calls `changed` whenever the network conditions may have changed; returns the function that stops. */
+function watchNetwork(changed: () => void): () => void {
+	const connection = connectionOf()?.target;
+	document.addEventListener("visibilitychange", changed);
+	window.addEventListener("online", changed);
+	window.addEventListener("offline", changed);
+	connection?.addEventListener("change", changed);
+	return () => {
+		document.removeEventListener("visibilitychange", changed);
+		window.removeEventListener("online", changed);
+		window.removeEventListener("offline", changed);
+		connection?.removeEventListener("change", changed);
+	};
+}
+
+/**
+ * Calls `left` when the reader leaves the page (pagehide) and `shown`
+ * whenever it shows (pageshow); returns the function that stops.
+ */
+function watchPage(left: () => void, shown: () => void): () => void {
+	window.addEventListener("pagehide", left);
+	window.addEventListener("pageshow", shown);
+	return () => {
+		window.removeEventListener("pagehide", left);
+		window.removeEventListener("pageshow", shown);
+	};
+}
+
 export function createLibraryController(
 	page: LibraryPage,
-	ports: LibraryPorts,
 	onChange: (view: LibraryView) => void,
 ): LibraryController {
-	const { release } = page.initial;
+	const { release, summaryURL } = page.initial;
+	const libraryDownload = createBrowseDownloader(browseLibraryDownload);
+	// The search download shares the summary library's deployment pin.
+	const queryStart = summaryURL.indexOf("?");
+	const pin = queryStart === -1 ? "" : summaryURL.slice(queryStart);
+	let searchDownload: BrowseDownloader<BrowseSearch> | null = null;
 	let state = initialLibraryState(page);
 	let view = libraryView(state);
 	const running = new Map<number, Running>();
@@ -181,10 +175,10 @@ export function createLibraryController(
 				running.delete(effect.ticket);
 				return;
 			case "report":
-				ports.reportFailure(effect.category, effect.message, effect.cause);
+				reportFailure(effect.category, effect.message, effect.cause);
 				return;
 			case "fault":
-				ports.reportFault(effect.error);
+				window.reportError(effect.error);
 				return;
 			case "return":
 				returned.resolve(effect.position);
@@ -199,12 +193,13 @@ export function createLibraryController(
 	/** Keeps the background download's timer running exactly while one is due. */
 	function keepBackground() {
 		const due = backgroundDue(state);
-		if (due && !cancelBackground)
-			cancelBackground = ports.timers.after(BACKGROUND_DELAY_MS, () => {
+		if (due && !cancelBackground) {
+			const timer = setTimeout(() => {
 				cancelBackground = null;
 				dispatch({ type: "idle" });
-			});
-		else if (!due && cancelBackground) {
+			}, BACKGROUND_DELAY_MS);
+			cancelBackground = () => clearTimeout(timer);
+		} else if (!due && cancelBackground) {
 			cancelBackground();
 			cancelBackground = null;
 		}
@@ -217,12 +212,25 @@ export function createLibraryController(
 		return work.outcome.promise;
 	}
 
+	/**
+	 * The page release's search index, downloaded only to search. Its module,
+	 * split out of the startup bundle, loads on first use; one that fails to
+	 * load fails the search as a download the reader can retry.
+	 */
+	async function search(): Promise<BrowseSearch> {
+		const { browseSearchDownload, browseSearchPath } = await lazily(
+			() => import("./recipe-browse-search.js"),
+		);
+		searchDownload ??= createBrowseDownloader(browseSearchDownload);
+		return searchDownload(release, browseSearchPath(release) + pin);
+	}
+
 	/** The results for `inputs` in `seed`'s order, from the release's library. */
 	async function results(
 		{ collection, query, settings }: LibraryInputs,
 		seed: string,
 	): Promise<BrowseResult> {
-		const library = await ports.library();
+		const library = await libraryDownload(release, summaryURL);
 		// Filtering and search load on first use, outside the startup bundle.
 		const { createBrowseLibraryPage } = await lazily(
 			() => import("./recipe-summary.js"),
@@ -235,14 +243,14 @@ export function createLibraryController(
 				browsing,
 				release,
 			);
-		const search = await ports.search();
+		const index = await search();
 		const { browseLibraryState } = await lazily(
 			() => import("./recipe-browse-search.js"),
 		);
 		return createBrowseLibraryPage(
 			library.recipes,
 			collection,
-			browseLibraryState(search, browsing),
+			browseLibraryState(index, browsing),
 			release,
 		);
 	}
@@ -253,7 +261,9 @@ export function createLibraryController(
 	) {
 		let answer: LibraryEvent;
 		try {
-			const result = await ports.browseLock(signal, () =>
+			// Runs alongside other tabs' browses, never while a new recipe worker
+			// activates; one still waiting when `signal` aborts never runs.
+			const result = await withRecipeBrowse(signal, () =>
 				results(inputs, seed),
 			);
 			answer = { type: "browsed", ticket, result };
@@ -266,7 +276,8 @@ export function createLibraryController(
 	async function list({ ticket, inputs, seed }: LibraryWork) {
 		let answer: LibraryEvent;
 		try {
-			const listed = await ports.listSaved();
+			const { listSavedRecipes } = await import("./recipe-offline.js");
+			const listed = await listSavedRecipes();
 			let result: BrowseResult | null = null;
 			if (listed.current.length) {
 				const { createBrowseLibraryPage } = await lazily(
@@ -292,13 +303,13 @@ export function createLibraryController(
 			return view;
 		},
 		start(start) {
-			dispatch({ type: "start", start, network: ports.network.read() });
-			const stopNetwork = ports.network.watch(() => {
-				dispatch({ type: "network", network: ports.network.read() });
+			dispatch({ type: "start", start, network: readNetwork() });
+			const stopNetwork = watchNetwork(() => {
+				dispatch({ type: "network", network: readNetwork() });
 			});
-			const stopPage = ports.page.watch(
+			const stopPage = watchPage(
 				() => dispatch({ type: "leave" }),
-				() => dispatch({ type: "show", network: ports.network.read() }),
+				() => dispatch({ type: "show", network: readNetwork() }),
 			);
 			stopWatching = () => {
 				stopNetwork();
@@ -324,7 +335,7 @@ export function createLibraryController(
 		},
 		async shuffle() {
 			if (!shuffleable(state)) return false;
-			dispatch({ type: "shuffle", seed: ports.newSeed() });
+			dispatch({ type: "shuffle", seed: crypto.randomUUID() });
 			const { work } = state;
 			return work?.purpose === "shuffle"
 				? (await outcomeOf(work)) === "shown"
@@ -370,118 +381,14 @@ export function legacyRedirect(
 }
 
 /** The Network Information API's connection, where the browser offers one. */
-function connectionOf(window: Window & typeof globalThis) {
-	const { navigator } = window;
+function connectionOf() {
 	if (!("connection" in navigator)) return null;
 	const { connection } = navigator;
-	if (!(connection instanceof window.EventTarget)) return null;
+	if (!(connection instanceof EventTarget)) return null;
 	const { saveData, effectiveType } = fieldsOf(connection);
 	return {
 		target: connection,
 		saveData: saveData === true,
 		effectiveType: isString(effectiveType) ? effectiveType : "",
-	};
-}
-
-/** Network conditions as a browser window reports them. */
-function browserNetwork(window: Window & typeof globalThis): NetworkPort {
-	const { navigator, document } = window;
-	return {
-		read() {
-			const connection = connectionOf(window);
-			return {
-				online: navigator.onLine,
-				hidden: document.hidden,
-				saveData: connection?.saveData ?? false,
-				effectiveType: connection?.effectiveType ?? "",
-			};
-		},
-		watch(changed) {
-			const connection = connectionOf(window)?.target;
-			document.addEventListener("visibilitychange", changed);
-			window.addEventListener("online", changed);
-			window.addEventListener("offline", changed);
-			connection?.addEventListener("change", changed);
-			return () => {
-				document.removeEventListener("visibilitychange", changed);
-				window.removeEventListener("online", changed);
-				window.removeEventListener("offline", changed);
-				connection?.removeEventListener("change", changed);
-			};
-		},
-	};
-}
-
-/** The page's pagehide and pageshow events. */
-const browserPage = (window: Window & typeof globalThis): PagePort => ({
-	watch(left, shown) {
-		window.addEventListener("pagehide", left);
-		window.addEventListener("pageshow", shown);
-		return () => {
-			window.removeEventListener("pagehide", left);
-			window.removeEventListener("pageshow", shown);
-		};
-	},
-});
-
-/** What the search port uses of the search module it loads on first use. */
-type SearchModule = Pick<
-	typeof import("./recipe-browse-search.js"),
-	"browseSearchDownload" | "browseSearchPath"
->;
-
-/**
- * The library's search port: loads the search module, split out of the
- * startup bundle, on first use, then downloads `release`'s search through
- * `downloads` with the summary library's deployment `pin`. A module that
- * fails to load fails the search as a download the reader can retry.
- */
-function lazySearchPort(
-	load: () => Promise<SearchModule>,
-	downloads: DownloadPorts,
-	release: ReleaseId,
-	pin: string,
-): LibraryPorts["search"] {
-	let search: BrowseDownloader<BrowseSearch> | null = null;
-	return async () => {
-		const { browseSearchDownload, browseSearchPath } = await lazily(load);
-		search ??= createBrowseDownloader(downloads, browseSearchDownload);
-		return search(release, browseSearchPath(release) + pin);
-	};
-}
-
-/** Binds the library's ports to a browser window, for `initial`'s release. */
-export function browserLibraryPorts(
-	window: Window & typeof globalThis,
-	initial: InitialBrowse,
-): LibraryPorts {
-	const { release, summaryURL } = initial;
-	const downloads = browserDownloadPorts(window);
-	const library = createBrowseDownloader(downloads, browseLibraryDownload);
-	// The search download shares the summary library's deployment pin.
-	const query = summaryURL.indexOf("?");
-	const pin = query === -1 ? "" : summaryURL.slice(query);
-	return {
-		library: () => library(release, summaryURL),
-		search: lazySearchPort(
-			() => import("./recipe-browse-search.js"),
-			downloads,
-			release,
-			pin,
-		),
-		async listSaved() {
-			const { browserRecipeStoragePorts, listSavedRecipes } = await import(
-				"./recipe-offline.js"
-			);
-			return listSavedRecipes(browserRecipeStoragePorts(window));
-		},
-		browseLock: (signal, run) =>
-			withRecipeBrowse(window.navigator.locks, signal, run),
-		newSeed: () => window.crypto.randomUUID(),
-		timers: browserTimers(window),
-		network: browserNetwork(window),
-		page: browserPage(window),
-		reportFailure: browserFailureReport(window.console),
-		reportFault: (error) => window.reportError(error),
 	};
 }

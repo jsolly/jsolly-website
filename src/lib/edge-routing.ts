@@ -1,6 +1,5 @@
 // What the site's request router decides, with no platform in it: the Vercel
-// boundary (src/lib/vercel-middleware.ts) is the one module that turns a
-// decision into a platform response.
+// boundary (middleware.ts) turns a decision into a platform response.
 
 /** Response header fields, name to value. */
 export type HeaderFields = Readonly<Record<string, string>>;
@@ -21,8 +20,9 @@ export type Routing =
 	| { readonly kind: "respond"; readonly response: Response };
 
 /**
- * Why the router refused an option. `header` is spelled as the refused part
- * wrote it: for `header-twice`, the second part that set the header.
+ * Why the router refused its configuration. `header` is spelled as the
+ * refused part wrote it: for `header-twice`, the second part that set the
+ * header.
  */
 export type RoutingConfigProblem =
 	| { readonly reason: "header-name"; readonly header: string }
@@ -44,7 +44,7 @@ export type RoutingConfigProblem =
 			readonly expected: string;
 	  };
 
-/** A router option the router refuses to start with; `problem` says why. */
+/** A configuration the router refuses to start with; `problem` says why. */
 export class RoutingConfigError extends Error {
 	override readonly name = "RoutingConfigError";
 	readonly problem: RoutingConfigProblem;

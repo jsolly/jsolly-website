@@ -5,7 +5,7 @@
 
 import { fieldsOf } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
-import { createJsonDownloader, type DownloadPorts } from "./recipe-download.js";
+import { createJsonDownloader } from "./recipe-download.js";
 
 /**
  * Why a download failed. A release failure means the page must update and
@@ -69,10 +69,9 @@ const DEPLOYMENT_PIN = /^\?dpl=dpl_[A-Za-z0-9]+$/u;
  * request still pending after fifteen seconds as RECIPE_DOWNLOAD_UNAVAILABLE.
  */
 export function createBrowseDownloader<Artifact>(
-	ports: DownloadPorts,
 	download: ReleaseDownload<Artifact>,
 ): BrowseDownloader<Artifact> {
-	const fetchJson = createJsonDownloader<Artifact>(ports, {
+	const fetchJson = createJsonDownloader<Artifact>({
 		unreachable: (cause) =>
 			new BrowseDownloadError("RECIPE_DOWNLOAD_UNAVAILABLE", { cause }),
 		refused: (status) =>

@@ -3,29 +3,9 @@
 // button or the browser's own print command. The document's prior mark is
 // restored afterwards.
 import { PRINT_FAILED } from "./constants.js";
-import { browserFailureReport, type ReportFailure } from "./recipe-failures.js";
+import { reportFailure } from "./recipe-failures.js";
 
 const PRINT_MARK = "data-recipe-print";
-
-export interface PrintPorts {
-	/** The document element the mark goes on. */
-	readonly root: Pick<
-		Element,
-		"getAttribute" | "setAttribute" | "removeAttribute"
-	>;
-	readonly window: {
-		print(): void;
-		addEventListener(
-			type: "beforeprint" | "afterprint",
-			listener: () => void,
-		): void;
-		removeEventListener(
-			type: "beforeprint" | "afterprint",
-			listener: () => void,
-		): void;
-	};
-	readonly reportFailure: ReportFailure;
-}
 
 /** An island's part in printing: what it renders once marked, and drops once restored. */
 export interface PrintHooks {
@@ -49,18 +29,21 @@ export interface RecipePrintSession {
 	print(settle?: () => Promise<void>): Promise<string>;
 }
 
-export function createRecipePrintSession(
-	{ root, window, reportFailure }: PrintPorts,
-	{ prepared, restored }: PrintHooks = {},
-): RecipePrintSession {
+/** A print session that marks the document element and follows the window's print events. */
+export function createRecipePrintSession({
+	prepared,
+	restored,
+}: PrintHooks = {}): RecipePrintSession {
 	// The mark found when this session first prepared; held until restored.
 	let prior: { readonly mark: string | null } | null = null;
 	function prepare() {
+		const root = document.documentElement;
 		prior ??= { mark: root.getAttribute(PRINT_MARK) };
 		root.setAttribute(PRINT_MARK, "recipe");
 		prepared?.();
 	}
 	function restore() {
+		const root = document.documentElement;
 		if (prior) {
 			if (prior.mark === null) root.removeAttribute(PRINT_MARK);
 			else root.setAttribute(PRINT_MARK, prior.mark);
@@ -90,15 +73,4 @@ export function createRecipePrintSession(
 		}
 	}
 	return { prepare, restore, listen, print };
-}
-
-/** Binds the print ports to a browser window and its document element. */
-export function browserPrintPorts(
-	window: Window & typeof globalThis,
-): PrintPorts {
-	return {
-		root: window.document.documentElement,
-		window,
-		reportFailure: browserFailureReport(window.console),
-	};
 }

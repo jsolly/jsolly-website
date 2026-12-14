@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Share2 from "@lucide/svelte/icons/share-2";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { browserSharePorts, type ShareOutcome, shareRecipeLink } from "./recipe-share.js";
+	import { type ShareOutcome, shareRecipeLink } from "./recipe-share.js";
 	import { recipeHref } from "./recipe-url.js";
 	import type { RecipeIndexEntry, SettingsInput } from "./types.js";
 
@@ -27,7 +27,7 @@
 		message = "";
 		try {
 			const url = new URL(recipeHref(recipe, settings), window.location.origin).href;
-			announce(await shareRecipeLink({ title: recipe.title, url }, browserSharePorts(window)));
+			announce(await shareRecipeLink({ title: recipe.title, url }));
 		} finally {
 			sharing = false;
 		}

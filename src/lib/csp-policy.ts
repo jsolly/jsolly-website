@@ -1,5 +1,5 @@
-import type { VercelConfig } from "@vercel/config/v1";
 import type { AstroUserConfig } from "astro";
+import { config as vercelConfig } from "../../vercel.js";
 import type { VercelEnv } from "./build-env.js";
 
 type AstroCsp = Exclude<
@@ -57,8 +57,8 @@ export function astroCsp(vercelEnv: VercelEnv | undefined): AstroCsp {
 }
 
 /** The one Content-Security-Policy vercel.ts sends on every route. */
-export function siteHeaderPolicy(config: VercelConfig): string {
-	const policies = (config.headers ?? []).flatMap(({ source, headers }) =>
+export function siteHeaderPolicy(): string {
+	const policies = (vercelConfig.headers ?? []).flatMap(({ source, headers }) =>
 		headers
 			.filter(({ key }) => key.toLowerCase() === "content-security-policy")
 			.map(({ value }) => ({ source, value })),
@@ -114,13 +114,8 @@ function previewHeaderPolicy(policy: string): string {
  */
 export function previewResponseHeaders(
 	vercelEnv: VercelEnv | undefined,
-	config: VercelConfig,
 ): Readonly<Record<string, string>> {
 	return vercelEnv === "preview"
-		? {
-				"Content-Security-Policy": previewHeaderPolicy(
-					siteHeaderPolicy(config),
-				),
-			}
+		? { "Content-Security-Policy": previewHeaderPolicy(siteHeaderPolicy()) }
 		: {};
 }

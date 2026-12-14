@@ -3,7 +3,7 @@
 
 import { fieldsOf } from "../../lib/guards.js";
 import { COLLECTION_PATHS, RECIPES_PATH } from "./constants.js";
-import type { StoragePorts } from "./recipe-storage.js";
+import { reportFailure } from "./recipe-failures.js";
 import type { RecipeType } from "./types.js";
 
 /** The candidate as a URL against `base`, or null when it does not parse. */
@@ -49,12 +49,9 @@ export function collectionReturn(
 // sessionStorage for the page.
 const LEGACY_REDIRECT_KEY = "recipes-legacy-redirect";
 
-export function markLegacyRedirect(
-	id: string,
-	{ storage, reportFailure }: StoragePorts,
-): void {
+export function markLegacyRedirect(id: string): void {
 	try {
-		storage.setItem(LEGACY_REDIRECT_KEY, id);
+		sessionStorage.setItem(LEGACY_REDIRECT_KEY, id);
 	} catch (error) {
 		reportFailure(
 			"recipe-storage-write",
@@ -65,13 +62,10 @@ export function markLegacyRedirect(
 }
 
 /** Consumes the library's mark for this recipe; true when the page was redirected to. */
-export function takeLegacyRedirect(
-	id: string,
-	{ storage, reportFailure }: StoragePorts,
-): boolean {
+export function takeLegacyRedirect(id: string): boolean {
 	try {
-		if (storage.getItem(LEGACY_REDIRECT_KEY) !== id) return false;
-		storage.removeItem(LEGACY_REDIRECT_KEY);
+		if (sessionStorage.getItem(LEGACY_REDIRECT_KEY) !== id) return false;
+		sessionStorage.removeItem(LEGACY_REDIRECT_KEY);
 		return true;
 	} catch (error) {
 		reportFailure(
@@ -84,12 +78,9 @@ export function takeLegacyRedirect(
 }
 
 /** An ordinary library visit drops a mark whose redirect never reached its page. */
-export function clearLegacyRedirect({
-	storage,
-	reportFailure,
-}: StoragePorts): void {
+export function clearLegacyRedirect(): void {
 	try {
-		storage.removeItem(LEGACY_REDIRECT_KEY);
+		sessionStorage.removeItem(LEGACY_REDIRECT_KEY);
 	} catch (error) {
 		reportFailure(
 			"recipe-storage-write",

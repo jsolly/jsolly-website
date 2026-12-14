@@ -8,7 +8,6 @@ import { isRecipeType } from "./guards.js";
 import {
 	createJsonDownloader,
 	type DownloadFailures,
-	type DownloadPorts,
 } from "./recipe-download.js";
 import type { Recipe } from "./types.js";
 
@@ -112,11 +111,8 @@ const PACK_FAILURES: DownloadFailures = {
  * request is forgotten, so the next load retries it. A request still pending
  * after fifteen seconds is aborted and fails as RECIPE_PACK_UNAVAILABLE.
  */
-export function createRecipePackLoader(
-	ports: DownloadPorts,
-	release: ReleaseId,
-): RecipePackLoader {
-	const fetchJson = createJsonDownloader<Recipe>(ports, PACK_FAILURES);
+export function createRecipePackLoader(release: ReleaseId): RecipePackLoader {
+	const fetchJson = createJsonDownloader<Recipe>(PACK_FAILURES);
 	return (id) =>
 		ID.test(id)
 			? fetchJson({

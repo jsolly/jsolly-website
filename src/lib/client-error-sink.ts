@@ -1,23 +1,10 @@
 import {
-	type CloudWatchLogsClientConfig,
+	CloudWatchLogsClient,
 	PutLogEventsCommand,
-	type PutLogEventsCommandOutput,
 } from "@aws-sdk/client-cloudwatch-logs";
-import type { AwsCredentialsProviderInit } from "@vercel/oidc-aws-credentials-provider";
+import { awsCredentialsProvider } from "@vercel/oidc-aws-credentials-provider";
 import { CLIENT_ERROR_LOG } from "./client-error-constants.js";
 import type { ClientErrorReport } from "./client-error-server.js";
-import type { Clock, Deadline } from "./ports.js";
-
-/** One `PutLogEvents` call, as `CloudWatchLogsClient#send` makes it. */
-export type SendLogEvents = (
-	command: PutLogEventsCommand,
-	options: { readonly abortSignal: AbortSignal },
-) => Promise<PutLogEventsCommandOutput>;
-
-/** Federated credentials for `init`, as `awsCredentialsProvider` returns them. */
-export type FederateCredentials = (
-	init: AwsCredentialsProviderInit,
-) => NonNullable<CloudWatchLogsClientConfig["credentials"]>;
 
 // Per-attempt limits for both the STS credential exchange and the write. The Logs
 // write gets one attempt: PutLogEvents is not idempotent, so a retry after a slow
@@ -95,55 +82,40 @@ function beforeDeadline<T>(
 	});
 }
 
-/**
- * Writes each report as one event stamped by `clock`, under one
- * `deadline(8000)` signal for the whole forward. A failed, late or dropped
- * write rejects, so the handler answers 502.
- */
-export function createCloudWatchRecorder({
-	send,
-	clock,
-	deadline,
-}: {
-	readonly send: SendLogEvents;
-	readonly clock: Clock;
-	readonly deadline: Deadline;
-}): (report: ClientErrorReport) => Promise<void> {
-	return async (report) => {
-		const command = new PutLogEventsCommand({
-			logGroupName: CLIENT_ERROR_LOG.logGroupName,
-			logStreamName: CLIENT_ERROR_LOG.logStreamName,
-			logEvents: [{ timestamp: clock.now(), message: logLine(report) }],
-		});
-		const signal = deadline(FORWARD_DEADLINE_MS);
-		const result = await beforeDeadline(
-			send(command, { abortSignal: signal }),
-			signal,
-			FORWARD_DEADLINE_MS,
-		);
-		if (result.rejectedLogEventsInfo) throw new ClientErrorEventRejected();
-	};
-}
+// Vercel production OIDC federates into the stack's write-only role; the
+// credential exchange may retry once, and the write never does.
+const logs = new CloudWatchLogsClient({
+	region: CLIENT_ERROR_LOG.region,
+	maxAttempts: 1,
+	requestHandler: REQUEST_HANDLER,
+	credentials: awsCredentialsProvider({
+		roleArn: CLIENT_ERROR_LOG.roleArn,
+		clientConfig: {
+			region: CLIENT_ERROR_LOG.region,
+			maxAttempts: 2,
+			requestHandler: REQUEST_HANDLER,
+		},
+	}),
+});
 
 /**
- * The production client's configuration: Vercel production OIDC federates
- * into the stack's write-only role, the credential exchange may retry once,
- * and the write never does.
+ * Writes `report` as one event stamped with the current time, under one
+ * eight-second deadline for the whole forward. A failed, late or dropped
+ * write rejects, so the handler answers 502.
  */
-export function productionClientConfig(
-	federate: FederateCredentials,
-): CloudWatchLogsClientConfig {
-	return {
-		region: CLIENT_ERROR_LOG.region,
-		maxAttempts: 1,
-		requestHandler: REQUEST_HANDLER,
-		credentials: federate({
-			roleArn: CLIENT_ERROR_LOG.roleArn,
-			clientConfig: {
-				region: CLIENT_ERROR_LOG.region,
-				maxAttempts: 2,
-				requestHandler: REQUEST_HANDLER,
-			},
-		}),
-	};
+export async function recordClientError(
+	report: ClientErrorReport,
+): Promise<void> {
+	const command = new PutLogEventsCommand({
+		logGroupName: CLIENT_ERROR_LOG.logGroupName,
+		logStreamName: CLIENT_ERROR_LOG.logStreamName,
+		logEvents: [{ timestamp: Date.now(), message: logLine(report) }],
+	});
+	const signal = AbortSignal.timeout(FORWARD_DEADLINE_MS);
+	const result = await beforeDeadline(
+		logs.send(command, { abortSignal: signal }),
+		signal,
+		FORWARD_DEADLINE_MS,
+	);
+	if (result.rejectedLogEventsInfo) throw new ClientErrorEventRejected();
 }

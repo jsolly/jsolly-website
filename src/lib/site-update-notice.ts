@@ -1,7 +1,8 @@
-// The site update notice controller: wires the notice's buttons and the
-// connected-update watch to the pure state in site-update-state.ts and renders
-// it. Recipe pages controlled by the offline worker hide this notice; the
-// recipe app announces its own updates.
+// The site update notice, the page entry UpdateNotice.astro loads: wires the
+// notice's buttons and the connected-update watch to the pure state in
+// site-update-state.ts and renders it. Development, Previews and maintenance
+// builds render no notice. Recipe pages controlled by the offline worker hide
+// this notice; the recipe app announces its own updates.
 
 import { isReleaseId, type ReleaseId } from "./release-id.js";
 import {
@@ -22,30 +23,18 @@ import {
 	readRelease,
 	reloadForUpdate,
 	staleUpdateAttempt,
-	type UpdatePorts,
 	watchConnectedUpdates,
 } from "./website-update.js";
 
-/** The notice's elements, as UpdateNotice.astro renders them. */
-export interface SiteUpdateElements {
-	/** Carries the loaded release in `data-release`. */
-	readonly notice: HTMLElement;
-	readonly status: HTMLElement;
-	readonly details: HTMLElement;
-	readonly reopen: HTMLElement;
-	readonly update: HTMLButtonElement;
-	readonly later: HTMLButtonElement;
-	readonly show: HTMLButtonElement;
-}
-
-/** Whether a service worker controls the page, and when that changes. */
-export interface WorkerControl {
-	controlled(): boolean;
-	subscribe(listener: () => void): () => void;
-}
-
-export interface SiteUpdatePorts extends UpdatePorts {
-	readonly workers: WorkerControl;
+function requireElement<T extends Element>(
+	root: ParentNode,
+	selector: string,
+	type: abstract new () => T,
+): T {
+	const element = root.querySelector(selector);
+	if (!(element instanceof type))
+		throw new Error(`Site update notice is missing ${selector}`);
+	return element;
 }
 
 function loadedRelease(notice: HTMLElement): ReleaseId {
@@ -57,23 +46,35 @@ function loadedRelease(notice: HTMLElement): ReleaseId {
 	return release;
 }
 
-/** Starts the notice; the returned function stops checking and removes every listener. */
-export function mountSiteUpdateNotice(
-	elements: SiteUpdateElements,
-	ports: SiteUpdatePorts,
-): () => void {
-	const { notice, status, details, update, later, show } = elements;
+/** Whether a service worker controls the page; never where workers are unsupported. */
+const controlled = (): boolean =>
+	"serviceWorker" in navigator && navigator.serviceWorker.controller !== null;
+
+/** Starts the notice rendered as `notice`. */
+function mountSiteUpdateNotice(notice: HTMLElement): void {
+	// biome-ignore lint/security/noSecrets: selector for the live status, not secret material.
+	const status = requireElement(notice, '[role="status"]', HTMLElement);
+	const details = requireElement(notice, "#site-update-details", HTMLElement);
+	const reopenAction = requireElement(
+		notice,
+		"#site-update-reopen",
+		HTMLElement,
+	);
+	const update = requireElement(
+		notice,
+		"#site-update-button",
+		HTMLButtonElement,
+	);
+	const later = requireElement(notice, "#site-update-later", HTMLButtonElement);
+	const show = requireElement(notice, "#site-update-show", HTMLButtonElement);
 	const loaded = loadedRelease(notice);
-	const controlled = () => ports.workers.controlled();
 	let state: NoticeState = initialNotice(
 		loaded,
-		controlled() ? null : staleUpdateAttempt("site", loaded, ports),
+		controlled() ? null : staleUpdateAttempt("site", loaded),
 	);
 	// Each check or Update and reload request takes the next number; a scheduled
 	// check that resolves after a newer one started is ignored.
 	let sequence = 0;
-	// Aborted on unmount: abandons an Update and reload still reading the release.
-	const mounted = new AbortController();
 
 	function render() {
 		const view = noticeView(state, controlled());
@@ -85,7 +86,7 @@ export function mountSiteUpdateNotice(
 			status.textContent = view.message;
 		status.setAttribute("data-target", view.target);
 		details.hidden = view.actionsHidden;
-		elements.reopen.hidden = view.reopenHidden;
+		reopenAction.hidden = view.reopenHidden;
 		update.disabled = view.busy;
 		later.disabled = view.busy;
 	}
@@ -98,7 +99,7 @@ export function mountSiteUpdateNotice(
 		sequence += 1;
 		const observation = sequence;
 		try {
-			const release = await readRelease(ports, signal);
+			const release = await readRelease(signal);
 			if (
 				!signal.aborted &&
 				!controlled() &&
@@ -111,14 +112,14 @@ export function mountSiteUpdateNotice(
 			return true;
 		} catch (error) {
 			if (!signal.aborted)
-				ports.log.error("Site update check failed.", ...errorDetails(error));
+				console.error("Site update check failed.", ...errorDetails(error));
 			return false;
 		}
 	}
 
 	async function apply() {
 		if (state.applying || controlled()) return;
-		if (!confirmUpdateReload(ports)) {
+		if (!confirmUpdateReload()) {
 			update.focus();
 			return;
 		}
@@ -126,69 +127,44 @@ export function mountSiteUpdateNotice(
 		sequence += 1;
 		render();
 		try {
-			if (!ports.page.online()) throw new Error("Offline");
-			const current = await readRelease(ports, mounted.signal);
+			if (!navigator.onLine) throw new Error("Offline");
+			const current = await readRelease();
 			if (controlled()) {
 				state = endApply(state);
 			} else {
 				const decision = decideApply(state, current);
 				if (decision.kind === "reload") {
-					reloadForUpdate("site", loaded, decision.target, ports);
+					reloadForUpdate("site", loaded, decision.target);
 					state = endApply(state);
 				} else {
 					state = decision.state;
 				}
 			}
 		} catch (error) {
-			if (mounted.signal.aborted) return;
-			ports.log.error(
-				"Site update reload check failed.",
-				...errorDetails(error),
-			);
+			console.error("Site update reload check failed.", ...errorDetails(error));
 			state = failApply(state);
 		}
 		render();
 	}
 
-	const onLater = () => {
+	later.addEventListener("click", () => {
 		state = dismiss(state);
 		render();
 		show.focus();
-	};
-	const onShow = () => {
+	});
+	show.addEventListener("click", () => {
 		state = reopen(state);
 		render();
 		update.focus();
-	};
-	const onUpdate = () => {
-		apply().catch(ports.reportFault);
-	};
-	later.addEventListener("click", onLater);
-	show.addEventListener("click", onShow);
-	update.addEventListener("click", onUpdate);
-	const stopWatching = watchConnectedUpdates(check, ports);
-	const stopWorkers = ports.workers.subscribe(render);
+	});
+	update.addEventListener("click", () => {
+		apply().catch((error: unknown) => window.reportError(error));
+	});
+	watchConnectedUpdates(check);
+	if ("serviceWorker" in navigator)
+		navigator.serviceWorker.addEventListener("controllerchange", render);
 	render();
-	return () => {
-		mounted.abort();
-		stopWatching();
-		stopWorkers();
-		later.removeEventListener("click", onLater);
-		show.removeEventListener("click", onShow);
-		update.removeEventListener("click", onUpdate);
-	};
 }
 
-/** The service worker control of a browser navigator; none where workers are unsupported. */
-export function browserWorkerControl(navigator: Navigator): WorkerControl {
-	if (!("serviceWorker" in navigator))
-		return { controlled: () => false, subscribe: () => () => undefined };
-	const container = navigator.serviceWorker;
-	return {
-		controlled: () => container.controller !== null,
-		subscribe(listener) {
-			container.addEventListener("controllerchange", listener);
-			return () => container.removeEventListener("controllerchange", listener);
-		},
-	};
-}
+const rendered = document.querySelector("#site-update-notice");
+if (rendered instanceof HTMLElement) mountSiteUpdateNotice(rendered);

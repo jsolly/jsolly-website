@@ -22,7 +22,7 @@ interface UpdateSchedule {
 
 /**
  * `suspended` while the page sits in the back/forward cache; `stopped`, once
- * the page unloads or the watch's owner or a fault stops it, is final.
+ * the page unloads or a fault stops it, is final.
  */
 type WatchPhase = "running" | "suspended" | "stopped";
 
@@ -56,7 +56,7 @@ export type WatchEvent =
 	| { readonly type: "hide"; readonly persisted: boolean }
 	/** The page was shown, including on return from the back/forward cache. */
 	| { readonly type: "show"; readonly connected: boolean }
-	/** The watch's owner stopped it, or a fault did. */
+	/** A fault stopped the watch. */
 	| { readonly type: "stop" }
 	/** The armed timer fired. */
 	| { readonly type: "due" }
