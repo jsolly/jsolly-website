@@ -142,7 +142,7 @@ type DevtoolsEvent =
 			readonly url: string;
 	  }
 	| {
-			/** A step of the DevTools capture failed; no devtools entry follows it for this page. */
+			/** A step of the DevTools capture failed; the steps after it still run, and events already subscribed keep arriving. */
 			readonly event: "capture-gap";
 			readonly step: string;
 			readonly error: string;

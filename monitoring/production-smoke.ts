@@ -342,8 +342,8 @@ function requestFacts(request: BrowserRequest, page: Page) {
 /**
  * Journals `page`'s network and navigation events from its own Chromium
  * DevTools session, from now until the browser closes. Capture never fails a
- * run: a step that fails is journaled as a `capture-gap`, and no devtools
- * entry follows it.
+ * run: a step that fails is journaled as a `capture-gap`. Listeners are
+ * subscribed first, so events keep arriving after a later step fails.
  */
 async function journalDevtools(
 	context: BrowserContext,
