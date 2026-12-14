@@ -47,13 +47,16 @@ const USDA_FOOD = {
 	],
 };
 
+/** A dotted host name or address anywhere in a message, such as the API's. */
+const NAMES_A_HOST = /\b[\w-]+(?:\.[\w-]+)+\b/u;
+
 /** Whether `error` is a lookup failure naming `category` and nothing secret-bearing. */
 const redacted = (category: RegExp) => (error: unknown) =>
 	error instanceof Error &&
 	error.message.startsWith("USDA lookup failed. ") &&
 	category.test(error.message) &&
 	!error.message.includes(USDA_KEY) &&
-	!error.message.includes("api.nal.usda.gov") &&
+	!NAMES_A_HOST.test(error.message) &&
 	error.cause === undefined;
 
 /** `value`, which the test requires to be present. */

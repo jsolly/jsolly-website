@@ -42,6 +42,7 @@ export interface VercelSite {
 	readonly origin: string;
 	/** Every request served so far. */
 	readonly requests: readonly ServedRequest[];
+	/** Stops serving; rejects with every fault the site under test raised. */
 	close(): Promise<void>;
 }
 
@@ -250,6 +251,7 @@ export async function serveVercelSite(
 ): Promise<VercelSite> {
 	const handle = vercelSite(options);
 	const requests: ServedRequest[] = [];
+	const faults: unknown[] = [];
 	let origin = "";
 	const server = createServer((incoming, outgoing) => {
 		webRequest(origin, incoming)
@@ -259,14 +261,15 @@ export async function serveVercelSite(
 			})
 			.then((answer) => send(answer, outgoing))
 			.catch((error: unknown) => {
-				// A fault in the site under test answers 500 and names itself, or
-				// cuts the response short once its head has gone out.
+				// A fault in the site under test answers a bare 500 (or cuts the
+				// response short once its head has gone out) and fails close().
+				faults.push(error);
 				if (outgoing.headersSent) {
-					outgoing.destroy(error instanceof Error ? error : undefined);
+					outgoing.destroy();
 					return;
 				}
 				outgoing.writeHead(500, { "Content-Type": "text/plain" });
-				outgoing.end(String(error));
+				outgoing.end("The site under test failed.");
 			});
 	});
 	await new Promise<void>((resolveListen, rejectListen) => {
@@ -284,10 +287,14 @@ export async function serveVercelSite(
 	return {
 		origin,
 		requests,
-		close: () =>
-			new Promise((resolveClose) => {
+		close: async () => {
+			await new Promise<void>((resolveClose) => {
 				server.closeAllConnections();
 				server.close(() => resolveClose());
-			}),
+			});
+			if (faults.length > 0) {
+				throw new AggregateError(faults, "The site under test raised faults.");
+			}
+		},
 	};
 }
