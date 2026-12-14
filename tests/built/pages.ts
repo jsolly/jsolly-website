@@ -14,6 +14,7 @@ import { z } from "zod";
 import { fileDeployment } from "../../src/components/recipes/recipe-browse-deployment.server.ts";
 import { BROWSE_FRAGMENTS_DIR } from "../../src/components/recipes/recipe-browse-fragments.ts";
 import { createBrowseHandler } from "../../src/components/recipes/recipe-browse-handler.ts";
+import { ERROR_REPORT_ORIGIN } from "../../src/lib/error-categories.ts";
 import { isMissingFile } from "../../src/lib/node-ports.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.ts";
 import { serveVercelSite, type VercelSite } from "../support/vercel-site.ts";
@@ -39,6 +40,7 @@ const OFF_ORIGIN_IMAGE =
 	'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" />';
 const OFF_ORIGIN_DOCUMENT = "<!doctype html><title>stand-in</title>";
 const BLOCKED_WORKER = "Service Worker registration blocked by Playwright";
+const CLIENT_ERROR_ENDPOINT = "/api/client-error/";
 
 /** One built HTML page: its path relative to the site root, and its markup. */
 export interface BuiltPage {
@@ -273,6 +275,41 @@ export async function stubOffOrigin(
 		},
 	);
 	return hosts;
+}
+
+/**
+ * Serves `site` to `context` at the production origin, the only one whose
+ * pages send client error reports, so a test sees what production would hear.
+ * Each POST to the client error endpoint is answered 204 and its JSON body
+ * kept, in order, in the returned list; Vercel's own scripts (Speed Insights,
+ * which loads only there) get an empty script; every other path is answered
+ * from `site`. Every other host gets stubOffOrigin's stand-ins.
+ */
+export async function servedAsProduction(
+	context: BrowserContext,
+	site: VercelSite,
+): Promise<readonly unknown[]> {
+	const reports: unknown[] = [];
+	await stubOffOrigin(context, ERROR_REPORT_ORIGIN);
+	await context.route(
+		(url) => url.origin === ERROR_REPORT_ORIGIN,
+		async (route) => {
+			const request = route.request();
+			const { pathname, search } = new URL(request.url());
+			if (pathname === CLIENT_ERROR_ENDPOINT && request.method() === "POST") {
+				reports.push(request.postDataJSON());
+				return route.fulfill({ status: 204 });
+			}
+			if (pathname.startsWith("/_vercel/")) {
+				return route.fulfill({ contentType: "text/javascript", body: "" });
+			}
+			const response = await route.fetch({
+				url: `${site.origin}${pathname}${search}`,
+			});
+			return route.fulfill({ response });
+		},
+	);
+	return reports;
 }
 
 // The core YAML schema keeps a timestamp as its source text; it must name a

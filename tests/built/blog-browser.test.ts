@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
+import { ERROR_REPORT_ORIGIN } from "../../src/lib/error-categories.ts";
 import type { VercelSite } from "../support/vercel-site.ts";
 import {
 	collectErrors,
 	DIST,
+	distFileFor,
 	type Post,
 	publishedPosts,
 	readBuilt,
 	robotsMeta,
+	servedAsProduction,
 	serveStatic,
 	stubOffOrigin,
 	waitForHydration,
@@ -33,6 +38,7 @@ const POST_SLUG = "how-to-get-a-perfect-mozilla-observatory-score";
 const TITLE_ID =
 	"how-i-improved-my-security-score-with-mozilla-observatory-a-guide";
 const COPIED = "Heading link copied.";
+const STATUS_REGION = '<span id="heading-copy-status" role="status"></span>';
 
 let site: VercelSite;
 let browser: Browser;
@@ -672,6 +678,37 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 		await page.waitForFunction((printed) => printed.count > 0, prints);
 		assert.equal(await prints.evaluate(({ count }) => count), 1);
 		assert.deepEqual(errors, []);
+	} finally {
+		await context.close();
+	}
+});
+
+it("a rendered post missing its status region fails loudly, and production hears of it", async () => {
+	const href = postHref(POST_SLUG);
+	const built = await readFile(join(DIST, distFileFor(href)), "utf8");
+	const broken = built.replace(STATUS_REGION, "");
+	assert.notEqual(broken, built, "the built post has its status region");
+	const context = await browser.newContext({ serviceWorkers: "block" });
+	try {
+		const reports = await servedAsProduction(context, site);
+		await context.route(`${ERROR_REPORT_ORIGIN}${href}`, (route) =>
+			route.fulfill({ contentType: "text/html", body: broken }),
+		);
+		const page = await context.newPage();
+		page.setDefaultTimeout(5000);
+		const errors: string[] = collectErrors(page);
+		const reported = page.waitForResponse(
+			`${ERROR_REPORT_ORIGIN}/api/client-error/`,
+		);
+		await page.goto(`${ERROR_REPORT_ORIGIN}${href}`);
+		await reported;
+		assert.deepEqual(
+			{ errors, reports },
+			{
+				errors: ["Error: The post has no #heading-copy-status region."],
+				reports: [{ category: "client-runtime", page: href }],
+			},
+		);
 	} finally {
 		await context.close();
 	}

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { it } from "vitest";
+import { SAMPLE } from "../../monitoring/constants.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { ERROR_REPORT_ORIGIN } from "../../src/lib/error-categories.ts";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { ownResponse } from "../support/routing.ts";
 import { suiteFacts } from "../support/suite-facts.ts";
@@ -14,9 +17,13 @@ import {
 import { type MarkdownHtmlFacts, markdownHtmlFacts } from "./markdown-html.ts";
 import {
 	type BuiltPage,
+	collectErrors,
 	exists,
 	readBuiltPages,
 	routeManifest,
+	servedAsProduction,
+	serveStatic,
+	waitForHydration,
 } from "./pages.ts";
 import { createTempCopy, requireSuccess } from "./temp-copy.ts";
 
@@ -105,6 +112,7 @@ const suite = suiteFacts(async (defer) => {
 		};
 	});
 	return {
+		dist,
 		markdownPages,
 		pages,
 		workerBuilt: await exists(join(dist, RECIPE_WORKER)),
@@ -232,4 +240,35 @@ it("a maintenance build shows only the maintenance notice on every page, keeps t
 		[],
 		"pages that still carry a post's BlogPosting JSON-LD",
 	);
+});
+
+it("every page template of a maintenance build loads at the production origin without an error or a client error report", {
+	timeout: 120_000,
+}, async () => {
+	const { dist } = suite();
+	const site = await serveStatic(dist);
+	const browser = await launchLoopbackBrowser();
+	try {
+		const context = await browser.newContext({ serviceWorkers: "block" });
+		const reports = await servedAsProduction(context, site);
+		// One page per template, each with its own error list, so every error
+		// names the route that raised it.
+		const failed = await Promise.all(
+			SAMPLE.map(async ({ route }) => {
+				const page = await context.newPage();
+				const errors = collectErrors(page, { ignoreBlockedSw: true });
+				await page.goto(`${ERROR_REPORT_ORIGIN}${route}`);
+				await waitForHydration(page);
+				return errors.map((error) => `${route}: ${error}`);
+			}),
+		);
+		assert.deepEqual(
+			{ errors: failed.flat(), reports },
+			{ errors: [], reports: [] },
+			"maintenance pages that failed in the browser, and what production heard",
+		);
+	} finally {
+		await browser.close();
+		await site.close();
+	}
 });
