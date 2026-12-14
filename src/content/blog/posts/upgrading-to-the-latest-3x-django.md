@@ -27,7 +27,7 @@ Django puts out a <a target="_blank" rel="noopener noreferrer" href="https://doc
 
 ## Review Release Notes
 
-I read the release notes for versions between my current version and the latest. For me that’s 3.2.8-\>3.2.9-\>3.2.10-\>3.2.11\>3.2.12\>3.2.13. I see nothing stand out that would break my app. I’m fortunate this is not a large version jump (like 3.x to 4.x) which comes with depreciations and breaking changes. There's currently <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/issues/37">an open issue</a> to do this major version upgrade on blogthedata.com
+I read the release notes for versions between my current version and the latest. For me that’s 3.2.8-\>3.2.9-\>3.2.10-\>3.2.11\>3.2.12\>3.2.13. I see nothing stand out that would break my app. I’m fortunate this is not a large version jump (like 3.x to 4.x) which comes with depreciations and breaking changes. There's currently <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/issues/37">an open issue</a> to do this major version upgrade on blogthedata.com
 
 ## Resolve depreciation warnings and run unit tests
 
@@ -56,6 +56,6 @@ I re-ran my unit tests and everything passed!
 
 ## Perform the Upgrade in Prod
 
-First I <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/commit/c26af01cd34563e508e465f5e8cdc3462b3345bc">commit the requirements file</a> to source control. Then I use it to upgrade Django in production.
+First I <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/commit/c26af01cd34563e508e465f5e8cdc3462b3345bc">commit the requirements file</a> to source control. Then I use it to upgrade Django in production.
 
 Everything went smoothly! Prod is now on the latest 3.x Django version!

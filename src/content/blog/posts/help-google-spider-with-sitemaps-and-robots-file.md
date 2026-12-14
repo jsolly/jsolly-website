@@ -23,7 +23,7 @@ related:
   - Adding-views-likes-to-posts
 ---
 
-Yesterday, I posted <a target="_blank" rel="noopener noreferrer" href="/blog/how-to-get-a-perfect-mozilla-observatory-score/">how to get an A+ in Mozilla's Observator security audit tool</a>. The security auditing tools also revealed my site was missing a robots.txt file. With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata/pull/44/files">this PR</a>, a proper robots.txt file is added to blogthedata.com!
+Yesterday, I posted <a target="_blank" rel="noopener noreferrer" href="/blog/how-to-get-a-perfect-mozilla-observatory-score/">how to get an A+ in Mozilla's Observator security audit tool</a>. The security auditing tools also revealed my site was missing a robots.txt file. With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/44/files">this PR</a>, a proper robots.txt file is added to blogthedata.com!
 
 The robots.txt file tells website spiders (also known as crawlers) which pages they may visit. It further communicates which urls are relevant and how often they update. I initially thought spiders were bad, but it’s more accurate to say that some spiders are naughty and some are nice. I guess that's true in real life, too!
 

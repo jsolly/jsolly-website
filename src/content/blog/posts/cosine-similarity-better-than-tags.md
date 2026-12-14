@@ -79,7 +79,7 @@ When a post is saved, a signal in signals.py listens for the post-created event.
 	def trigger_similarity_computation(sender, instance, **kwargs):
     	compute_similarity(instance.id)</code></pre>
 
-<code>compute_simularity</code> is a pretty complex function, but the gist of it is that every post is compared pairwise to every other post using <a target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/Cosine_similarity">Cosine Similarity</a>. If there are 100 posts, each post will have 99 cosine similarities. If you want to see the complete implementation, check out <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog">awesome-django-blog</a> on GitHub!
+<code>compute_simularity</code> is a pretty complex function, but the gist of it is that every post is compared pairwise to every other post using <a target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/Cosine_similarity">Cosine Similarity</a>. If there are 100 posts, each post will have 99 cosine similarities. If you want to see the complete implementation, check out <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog">awesome-django-blog</a> on GitHub!
 
 ## Conclusion
 

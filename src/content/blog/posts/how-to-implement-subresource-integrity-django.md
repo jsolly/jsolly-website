@@ -25,7 +25,7 @@ related:
 
 <blockquote><p>Subresource integrity is a recent W3C standard that protects against attackers modifying the contents of JavaScript libraries hosted on content delivery networks (CDNs) in order to create vulnerabilities in all websites that make use of that hosted library.</p><p><a target="_blank" rel="noopener noreferrer" href="https://infosec.mozilla.org/guidelines/web_security#subresource-integrity">Mozilla Infosec</a></p></blockquote>
 
-Earlier this month, I ran a <a target="_blank" rel="noopener noreferrer" href="/blog/how-to-get-a-perfect-mozilla-observatory-score/">Mozilla Observatory Audit and got an F</a>. I implemented SRI in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/pull/67/files">this PR</a>, which <a target="_blank" rel="noopener noreferrer" href="https://observatory.mozilla.org/analyze/blogthedata.com">upgraded my score to a &nbsp;B</a> !
+Earlier this month, I ran a <a target="_blank" rel="noopener noreferrer" href="/blog/how-to-get-a-perfect-mozilla-observatory-score/">Mozilla Observatory Audit and got an F</a>. I implemented SRI in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/67/files">this PR</a>, which <a target="_blank" rel="noopener noreferrer" href="https://observatory.mozilla.org/analyze/blogthedata.com">upgraded my score to a &nbsp;B</a> !
 
 <img class="image_resized" style="width:586px;" src="/blog/media/migrated/image-d54d3bddba7e30d8e8de1340-586.webp" alt="Mozilla Observatory security scores. F on May 3rd. B on May 21st.">
 
@@ -63,4 +63,4 @@ After implementing SRI, I re-ran the Mozilla audit and was still getting flagged
 
 ## Conclusion
 
-SRI boosts site security by preventing CDN attacks. Many packages, like bootstrap, offer SRI protection out of the box, but I found several dependencies on my site without it. For those CSS/JS files, I hosted them locally on my server. I generated hashes using a combination of the django-sri module and the openssl library. My final security task to get a perfect score on Mozilla Observatory is to <a target="_blank" rel="noopener noreferrer" href="http://github.com/jsolly/awesome-django-blog/issues/41">add&nbsp;a Content security policy</a>. Expect a future post about that adventure!
+SRI boosts site security by preventing CDN attacks. Many packages, like bootstrap, offer SRI protection out of the box, but I found several dependencies on my site without it. For those CSS/JS files, I hosted them locally on my server. I generated hashes using a combination of the django-sri module and the openssl library. My final security task to get a perfect score on Mozilla Observatory is to <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/issues/41">add&nbsp;a Content security policy</a>. Expect a future post about that adventure!

@@ -23,7 +23,7 @@ related:
   - code-analysis-and-pip-dependency-check-in-GitHub
 ---
 
-This week I used ESlint to resolve over 150 issues in a game I created, <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids">GeoAsteroids</a>. You can see the work in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoAsteroids/pull/20/files">this PR</a>. I also use a pre-commit hook to lint and format code pushing to remote. All I had to do was install a tool called Husky, and add a pre-commit file in the .github folder. pre-commit runs:
+This week I used ESlint to resolve over 150 issues in a game I created, <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids">GeoAsteroids</a>. You can see the work in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids/pull/20/files">this PR</a>. I also use a pre-commit hook to lint and format code pushing to remote. All I had to do was install a tool called Husky, and add a pre-commit file in the .github folder. pre-commit runs:
 
 <pre><code class="language-bash">npm run lint-fix</code></pre>
 

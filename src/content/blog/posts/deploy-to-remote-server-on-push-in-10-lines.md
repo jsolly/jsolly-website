@@ -23,7 +23,7 @@ related:
   - code-analysis-and-pip-dependency-check-in-GitHub
 ---
 
-I was researching ways to automatic deployments for blogthedata.com when I push code into main and everything I came across was super complicated. The solution I came up with was to just add a job to my existing CI workflow to SSH into my server and do a <code>git pull</code>. I implemented it in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/pull/124">this PR</a>.
+I was researching ways to automatic deployments for blogthedata.com when I push code into main and everything I came across was super complicated. The solution I came up with was to just add a job to my existing CI workflow to SSH into my server and do a <code>git pull</code>. I implemented it in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/124">this PR</a>.
 
 <pre><code class="language-yaml">  deploy:
     runs-on: ubuntu-latest

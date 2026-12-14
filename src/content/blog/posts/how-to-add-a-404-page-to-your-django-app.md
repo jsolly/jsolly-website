@@ -25,7 +25,7 @@ related:
 
 I was watching an excellent LinkedIn learning course, <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/learning-login/share?account=42290089&amp;forceAccount=false&amp;redirect=https%3A%2F%2Fwww.linkedin.com%2Flearning%2Fadvanced-django%3Ftrk%3Dshare_ent_url%26shareId%3DMLA9EnspTR23PH%252B%252BTGsVfA%253D%253D">Advanced Django</a>, when I came across an example where the author talked about setting up a 404 page. 
 
-I implemented it on blogthedata.com with <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata/commit/f3364ac7eb3b2375ce1cf56f9de2a9c0b7c8838f">this commit</a>. Go ahead, try it out!
+I implemented it on blogthedata.com with <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/commit/f3364ac7eb3b2375ce1cf56f9de2a9c0b7c8838f">this commit</a>. Go ahead, try it out!
 
 https://blogthedata.com/doesnotexist
 

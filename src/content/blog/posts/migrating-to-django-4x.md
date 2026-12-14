@@ -25,7 +25,7 @@ related:
 
 <p style="margin-left:0px;">My friend Justin created an issue in my repo for migrating to Django 4.0. I couldn’t because a dependency, <a target="_blank" rel="noopener noreferrer" href="https://github.com/dmpayton/django-admin-honeypot">django-admin-honeypot</a>, and <a target="_blank" rel="noopener noreferrer" href="https://django-htmx.readthedocs.io/en/latest/installation.html">HTMX</a> did not work on 4.0. I made the leap after HTMX officially started advertising 4.0 support.</p>
 
-<p style="margin-left:0px;">With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata/pull/105/commits/51116b5017ecd6b13dc505be0fcb9a92cbab759f">this PR</a>, I’ve migrated blogthedata.com to Django 4.0.5.</p>
+<p style="margin-left:0px;">With <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/105/commits/51116b5017ecd6b13dc505be0fcb9a92cbab759f">this PR</a>, I’ve migrated blogthedata.com to Django 4.0.5.</p>
 
 <h2 style="margin-left:0px;"><strong>The upgrade</strong></h2>
 

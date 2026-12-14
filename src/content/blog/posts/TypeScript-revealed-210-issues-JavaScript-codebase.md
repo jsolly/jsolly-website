@@ -23,7 +23,7 @@ related:
   - how-to-implement-subresource-integrity-django
 ---
 
-All I needed to do to add TypeScript to my JavaScript project was install TypeScript, add a config file, and change the file extensions from .js to .ts. You can see the code change in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoAsteroids/pull/22/files">this PR</a>.
+All I needed to do to add TypeScript to my JavaScript project was install TypeScript, add a config file, and change the file extensions from .js to .ts. You can see the code change in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids/pull/22/files">this PR</a>.
 
 <pre><code class="language-bash">sudo npm install -g typescript</code></pre>
 

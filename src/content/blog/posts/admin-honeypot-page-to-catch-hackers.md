@@ -23,7 +23,7 @@ related:
   - how-to-ask-questions-like-a-senior-engineer
 ---
 
-I recently came across this python module, <a target="_blank" rel="noopener noreferrer" href="https://duckduckgo.com/?q=django-admin-honeypot&amp;t=osx&amp;ia=web">django-admin-honeypot</a>, and it's genius! The way django-admin-honeypot works is that it changes the /admin route to a fake login page and logs any login attempts in the database. See <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/blogthedata/pull/39">my PR</a> for more details on the implementation.
+I recently came across this python module, <a target="_blank" rel="noopener noreferrer" href="https://duckduckgo.com/?q=django-admin-honeypot&amp;t=osx&amp;ia=web">django-admin-honeypot</a>, and it's genius! The way django-admin-honeypot works is that it changes the /admin route to a fake login page and logs any login attempts in the database. See <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/pull/39">my PR</a> for more details on the implementation.
 
 Try logging into my admin page with whatever username/password you want.
 

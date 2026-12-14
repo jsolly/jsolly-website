@@ -34,4 +34,4 @@ in <a target="_blank" rel="noopener noreferrer" href="https://developer.mozilla.
 <pre><code class="language-typescript language-javascript">for (item of myArray) {
     // do something with item</code></pre>
 
-I think that looks a lot better! I changed several of my for loops to for...of loops in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoAsteroids/commit/8eff2c9c86eb6943a1dae8b2c0a9fc37afdb368f">this commit</a>.
+I think that looks a lot better! I changed several of my for loops to for...of loops in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/GeoRoids/commit/8eff2c9c86eb6943a1dae8b2c0a9fc37afdb368f">this commit</a>.

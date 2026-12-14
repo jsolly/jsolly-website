@@ -86,7 +86,7 @@ urllib3==1.26.3
 wsproto==1.1.0
 </code></pre>
 
-It's hard to figure out what my app <i>really</i> requires. The approach I switched to in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/commit/edc447bd2045bd4ea0a1edf7c4e358ae36777b42">this commit</a> is to only include modules that are actually used by my application.
+It's hard to figure out what my app <i>really</i> requires. The approach I switched to in <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/commit/edc447bd2045bd4ea0a1edf7c4e358ae36777b42">this commit</a> is to only include modules that are actually used by my application.
 
 <pre><code class="language-python">black==22.3.0
 chromedriver-autoinstaller==0.3.1

@@ -25,7 +25,7 @@ related:
 
 ## TailwindCSS is awesome!
 
-Tailwind utility classes are a great way to build applications quickly, reduce application load time, and increase locality of behavior in your codebase. This comes from someone who has spent much time writing CSS. In fact, this blog relies on no CSS frameworks and has a <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-django-blog/blob/master/static/css/main.css">main.css</a> that is over 1K lines long!
+Tailwind utility classes are a great way to build applications quickly, reduce application load time, and increase locality of behavior in your codebase. This comes from someone who has spent much time writing CSS. In fact, this blog relies on no CSS frameworks and has a <a target="_blank" rel="noopener noreferrer" href="https://github.com/jsolly/awesome-blog/blob/36d2d71bbb91faf79b6abaeecaaecfd43a4f8775/static/css/main.css">main.css</a> that is over 1K lines long!
 
 I've found that TailwindCSS is excellent for many use cases except three: <strong>pseudo-elements</strong>, <strong>focus/hover states, and transitions/animations.</strong>
 
