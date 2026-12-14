@@ -14,11 +14,10 @@
 //
 //   node build/recipes/pwa-build.ts
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type BuildOptions, build as esbuild } from "esbuild";
-import { globby } from "globby";
 import {
 	PWA_FILES_PATH,
 	PWA_WORKER_PATH,
@@ -45,7 +44,10 @@ import { SHELL_PREFIX } from "./worker/snapshots.ts";
  * "recipes/index.html". `siteDirectory` binds one on disk.
  */
 export interface SiteFiles {
-	/** Every file under `directory`, as paths relative to the site root. */
+	/**
+	 * Every file under `directory`, as paths relative to the site root;
+	 * rejects when the site has no such directory.
+	 */
 	list(directory: string): Promise<readonly string[]>;
 	/** A file's bytes, or undefined when the site has no file at `path`. */
 	read(path: string): Promise<Uint8Array | undefined>;
@@ -117,20 +119,24 @@ function releaseOf(bytes: Uint8Array): ReleaseId {
 	return sha;
 }
 
-/**
- * One build's reads of an immutable output tree: each file is read once and
- * each byte string digested once, while every build starts fresh.
- */
-function buildReader(site: SiteFiles) {
+/** One build's view of the site it reads, which the build never rewrites. */
+interface BuildReader {
+	/**
+	 * The bytes at site path `path`. `referrer` is the file that names it, or
+	 * ROOT for a file the build itself needs; the error for a missing file
+	 * names both.
+	 */
+	read(path: string, referrer: string): Promise<Uint8Array>;
+	/** The digest a manifest records for `bytes`. */
+	describe(bytes: Uint8Array): AssetDigest;
+}
+
+/** A reader that reads each file once and digests each byte string once; every build makes its own. */
+function buildReader(site: SiteFiles): BuildReader {
 	const files = new Map<string, Promise<Uint8Array>>();
 	const digests = new WeakMap<Uint8Array, AssetDigest>();
 	return {
-		/**
-		 * The bytes at site path `path`, which the file at `referrer` names, or
-		 * the build itself when `referrer` is the root; throws when the build
-		 * has no such file.
-		 */
-		read(path: string, referrer: string): Promise<Uint8Array> {
+		read(path, referrer) {
 			const known = files.get(path);
 			if (known !== undefined) return known;
 			const contents = site.read(fileOf(path)).then((bytes) => {
@@ -143,7 +149,7 @@ function buildReader(site: SiteFiles) {
 			files.set(path, contents);
 			return contents;
 		},
-		describe(bytes: Uint8Array): AssetDigest {
+		describe(bytes) {
 			const known = digests.get(bytes);
 			if (known !== undefined) return known;
 			const digest = {
@@ -155,8 +161,6 @@ function buildReader(site: SiteFiles) {
 		},
 	};
 }
-
-type Reader = ReturnType<typeof buildReader>;
 
 /** Whether the snapshot can skip `path`: a WOFF font whose WOFF2 encoding it already has. Every browser this worker runs in reads WOFF2. */
 function isFallbackFont(path: string, paths: Iterable<string>): boolean {
@@ -171,16 +175,15 @@ function isFallbackFont(path: string, paths: Iterable<string>): boolean {
 /** What every step of one build shares. */
 interface Build {
 	readonly site: SiteFiles;
-	readonly reader: Reader;
+	readonly reader: BuildReader;
 	readonly assetPin: string | undefined;
 	readonly release: ReleaseId;
 }
 
 /**
- * `seed` with every file `start` names (site path → bytes), then every file
- * those name, until nothing new turns up. The worker is never part of its own
- * snapshot: the client script names it, and a copied build may already hold
- * an older one.
+ * The files `start` names, and the files they name in turn, added to `seed`
+ * (site path → bytes). The worker is never part of its own snapshot: the
+ * client script names it, and a copied build may already hold an older one.
  */
 async function collect(
 	{ reader, assetPin }: Build,
@@ -246,7 +249,7 @@ const sortedFiles = (
 /** A manifest's file list: each of `files`, in path order, with its digest. */
 const digestList = (
 	files: Iterable<readonly [string, Uint8Array]>,
-	reader: Reader,
+	reader: BuildReader,
 ): DigestEntry[] =>
 	sortedFiles(files).map(([path, contents]) => [
 		path,
@@ -317,8 +320,9 @@ async function writeWorker(
  * Writes the recipe worker, each recipe's offline manifest and the saved
  * view's manifest into `site`, and returns the worker's cache and shell.
  * `assetPin` is the `?dpl=` pin generated assets carry (BuildEnv.assetPin).
- * Throws when the landing page links no recipe app manifest, when a page or
- * file names one the build does not contain, or on an unexpected asset pin.
+ * Throws when the landing page links no recipe app manifest, when /_astro/
+ * holds no offline API module, when a page or file names one the build does
+ * not contain, or on an unexpected asset pin.
  */
 export async function buildRecipePwa(
 	site: SiteFiles,
@@ -350,6 +354,11 @@ export async function buildRecipePwa(
 	const fromRoot = (paths: Iterable<string>): Reference[] =>
 		[...paths].map((value) => ({ value, base: ROOT }));
 	const modules = (await site.list("_astro")).map((file) => `/${file}`);
+	const offlineApi = modules.filter((path) => OFFLINE_API.test(path));
+	if (offlineApi.length === 0)
+		throw new Error(
+			"pwa-build: /_astro/ holds no recipe offline API module (recipe-offline.*.js), which the app shell needs to save recipes",
+		);
 
 	const shell = await collect(
 		build,
@@ -365,7 +374,7 @@ export async function buildRecipePwa(
 				]),
 			// Icons are named by the manifest JSON, not an HTML resource attribute.
 			...fromRoot(local.filter((path) => path.startsWith(PWA_FILES_PATH))),
-			...fromRoot(modules.filter((path) => OFFLINE_API.test(path))),
+			...fromRoot(offlineApi),
 		],
 		"static",
 	);
@@ -433,8 +442,13 @@ const isMissing = (error: unknown): boolean =>
 export function siteDirectory(root: string): SiteFiles {
 	return {
 		async list(directory) {
-			const files = await globby("**/*", { cwd: join(root, directory) });
-			return files.map((file) => `${directory}/${file}`);
+			const entries = await readdir(join(root, directory), {
+				recursive: true,
+				withFileTypes: true,
+			});
+			return entries
+				.filter((entry) => entry.isFile())
+				.map((entry) => relative(root, join(entry.parentPath, entry.name)));
 		},
 		async read(path) {
 			try {
@@ -459,7 +473,10 @@ export interface PwaBuildDeps {
 	readonly log: Pick<Logger, "info">;
 }
 
-/** Builds the recipe worker into `site`, or none for a maintenance build. */
+/**
+ * Builds the recipe worker into `site`, or none for a maintenance build.
+ * Resolves the exit code, 0; every failure rejects.
+ */
 export async function main(
 	argv: readonly string[],
 	{ site, env, log }: PwaBuildDeps,

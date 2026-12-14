@@ -126,6 +126,22 @@ async function checkForUpdate(context: BrowserContext): Promise<void> {
 	}
 }
 
+/**
+ * Opens the app in a new tab and closes it again; resolves the releases that
+ * tab saw: its document's, then its marker's.
+ */
+async function reopenedReleases(
+	context: BrowserContext,
+): Promise<readonly [unknown, unknown]> {
+	const tab = await context.newPage();
+	try {
+		await navigate(tab, LANDING);
+		return [await servedRelease(tab), await markerRelease(tab)];
+	} finally {
+		await tab.close();
+	}
+}
+
 /** Runs `scenario` in a fresh browser context, which it then closes. */
 async function inContext(
 	options: BrowserContextOptions,
@@ -390,15 +406,18 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 			.getByRole("button", { name: "Update and reload" })
 			.waitFor({ state: "visible" });
 		await last.close();
-		// A navigation that starts before the browser hands the app to the
-		// waiting worker still reaches the old one, so wait for the handover.
-		await reopened.waitForFunction(async (scope) => {
-			const registration = await navigator.serviceWorker.getRegistration(scope);
-			return (
-				registration?.waiting === null &&
-				registration.active?.state === "activated"
-			);
-		}, url(LANDING));
+		// The browser hands the app over once its last recipe tab closes. A tab
+		// opened before then still gets the old snapshot and holds the handover
+		// back until it closes, so the reader reopens the app until B serves it.
+		await vi.waitFor(
+			async () => {
+				assert.deepEqual(await reopenedReleases(context), [
+					B.release,
+					B.release,
+				]);
+			},
+			{ timeout: 30_000, interval: 100 },
+		);
 		await navigate(reopened, LANDING);
 		assert.equal(await servedRelease(reopened), B.release);
 		assert.equal(await markerRelease(reopened), B.release);
