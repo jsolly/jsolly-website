@@ -1,0 +1,26 @@
+{
+	"$schema": "https://json.schemastore.org/tsconfig",
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"types": ["node"],
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		// Every Node-run module is TypeScript; route-manifest.js is typed by its .d.ts.
+		"allowJs": false
+	},
+	"include": [
+		"src/env.d.ts",
+		"src/types/*.d.ts",
+		"api/**/*.ts",
+		"build/**/*.ts",
+		"monitoring/**/*.ts",
+		"scripts/**/*.ts",
+		"tests/**/*.ts",
+		"vitest.config.ts"
+	],
+	"exclude": [
+		"**/node_modules/**",
+		"dist/**",
+		".astro",
+		"build/recipes/service-worker.ts"
+	]
+}

@@ -1,18 +1,27 @@
-<script>
+<script lang="ts">
 	import Check from "@lucide/svelte/icons/check";
 	import Button from "../../lib/components/ui/button.svelte";
 	import ApplianceIcon from "./ApplianceIcon.svelte";
 	import NutritionPills from "./NutritionPills.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
-	import { formatNutrition } from "./recipe-settings.mjs";
-	import { recipeHref } from "./recipe-url.mjs";
+	import { formatNutrition } from "./recipe-settings.js";
+	import { recipeHref } from "./recipe-url.js";
+	import type { CookingSettings, RecipeCardSummary } from "./types.js";
 
 	// One recipe's card in the library grid: its group, photo, title, active
 	// time, net carbs per serving and appliances. `href` is the
 	// recipe page with the reader's servings and family side. `madeOn` is the
 	// local date the reader last made it, shown as a "Made it!" badge; server
 	// fragments never pass one.
-	let { recipe, href, madeOn = "", settings, onPrint, disabled = false } = $props();
+	interface Props {
+		recipe: RecipeCardSummary;
+		href: string;
+		madeOn?: string;
+		/** The card's Print button, with the settings its Safari print link carries; server fragments have none. */
+		print?: { readonly settings: CookingSettings; readonly onPrint: () => void; readonly disabled: boolean };
+	}
+
+	let { recipe, href, madeOn = "", print }: Props = $props();
 	// Diet labels live with the other highlights; retain canonical source titles.
 	const cardTitle = $derived(recipe.title
 		.replace(/\(\s*(?:(?:keto|low[ -]carb)\s*(?:\+|-)?\s*)+\)/giu, "")
@@ -21,27 +30,26 @@
 		.replace(/\s+/gu, " ").trim()
 		.replace(/^./u, (letter) => letter.toUpperCase()));
 	const netCarbs = $derived(recipe.netCarbs);
-	const cardSrc = $derived(recipe.image?.cardSrc);
-	const cardSrcset = $derived(recipe.image?.cardSrcset);
 
-	function deferImage(node) {
-		if (!("IntersectionObserver" in window)) { node.src = cardSrc; node.srcset = cardSrcset; return; }
-		const src = cardSrc, srcset = cardSrcset;
-		node.removeAttribute("src"); node.removeAttribute("srcset");
-		const observer = new IntersectionObserver((entries) => {
-			if (!entries.some((entry) => entry.isIntersecting)) return;
-			if (srcset) node.setAttribute("srcset", srcset);
-			if (src) node.setAttribute("src", src);
-			observer.disconnect();
-		}, { rootMargin: "300px" });
-		observer.observe(node);
-		return () => observer.disconnect();
+	// The photo loads once it nears the viewport.
+	function deferImage({ cardSrc, cardSrcset }: NonNullable<RecipeCardSummary["image"]>) {
+		return (node: HTMLImageElement) => {
+			node.removeAttribute("src"); node.removeAttribute("srcset");
+			const observer = new IntersectionObserver((entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				if (cardSrcset) node.setAttribute("srcset", cardSrcset);
+				if (cardSrc) node.setAttribute("src", cardSrc);
+				observer.disconnect();
+			}, { rootMargin: "300px" });
+			observer.observe(node);
+			return () => observer.disconnect();
+		};
 	}
 </script>
 
 <article class="recipe-card">
 
-	{#if recipe.image}<figure class="card-photo"><img class="deferred-card-image" {@attach deferImage} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /><noscript><img src={recipe.image.cardSrc} srcset={recipe.image.cardSrcset} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /></noscript></figure>{/if}
+	{#if recipe.image}<figure class="card-photo"><img class="deferred-card-image" {@attach deferImage(recipe.image)} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /><noscript><img src={recipe.image.cardSrc} srcset={recipe.image.cardSrcset} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /></noscript></figure>{/if}
 	<!-- The detail page uses this same-origin navigation to return to the collection. -->
 	<h3><a referrerpolicy="same-origin" class="title-button" data-recipe-id={recipe.id} {href}>{cardTitle}</a></h3>
 	{#if madeOn}<p class="made-badge"><span class="made-check" aria-hidden="true"><Check size={10} strokeWidth={3.5} /></span>Made it!</p>{/if}
@@ -60,9 +68,9 @@
 				<dd class="appliance-icons">{#each recipe.appliancesNeeded as name (name)}<ApplianceIcon {name} />{/each}</dd>
 			</div>
 		</dl>
-		<div class="card-nutrition"><NutritionPills flags={Object.fromEntries(recipe.nutritionPills.map((pill) => [pill.key, true]))} /></div>
+		<div class="card-nutrition"><NutritionPills pills={recipe.nutritionPills} /></div>
 	</div>
-	<div class="card-actions"><Button referrerpolicy="same-origin" class="open-button" {href} aria-label={`Open recipe: ${cardTitle}`}>Open recipe <span aria-hidden="true">→</span></Button>{#if onPrint}<RecipePrintButton href={recipeHref(recipe, settings)} {onPrint} {disabled} />{/if}</div>
+	<div class="card-actions"><Button referrerpolicy="same-origin" class="open-button" {href} aria-label={`Open recipe: ${cardTitle}`}>Open recipe <span aria-hidden="true">→</span></Button>{#if print}<RecipePrintButton href={recipeHref(recipe, print.settings)} onPrint={print.onPrint} disabled={print.disabled} />{/if}</div>
 </article>
 
 <style>

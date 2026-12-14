@@ -60,7 +60,7 @@
 	onMount(() => {
 		const requested = Number(new URLSearchParams(window.location.search).get("page") || 1);
 		page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), pages) : 1;
-		if (!sentinel || !("IntersectionObserver" in window)) return;
+		if (!sentinel) return;
 		const observer = new IntersectionObserver(
 			(entries) => {
 				if (entries.some((entry) => entry.isIntersecting)) void loadMoreFromScroll();

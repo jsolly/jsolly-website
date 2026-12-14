@@ -96,7 +96,7 @@ macros are retained separately. The display rounds. Library cards always show th
 four-serving model (or per 8 fl oz smoothie glass), independent of batch size.
 Recipe time summaries use the upper end of a recorded range without a plus sign;
 capacity and cooking endpoint notes still apply. `servingNutrition` adjusts fixed minimums for smaller batches.
-Optional side nutrition is displayed separately per person; base nutrition and dietary classification exclude the side. Every published recipe has at most 12.5 g net carbohydrates per base serving, using the four-serving meal model or estimated 8 fl oz smoothie glass. The data boundary rejects non-keto recipes and missing shared-table guidance. Cards and cooking pages use the same derived classification, independent of selected batch size. Keto is the collection's default, so neither collection has a keto filter. Extended nutrition (`nutrition.mjs`) covers 23 vitamins,
+Optional side nutrition is displayed separately per person; base nutrition and dietary classification exclude the side. Every published recipe has at most 12.5 g net carbohydrates per base serving, using the four-serving meal model or estimated 8 fl oz smoothie glass. The data boundary rejects non-keto recipes and missing shared-table guidance. Cards and cooking pages use the same derived classification, independent of selected batch size. Keto is the collection's default, so neither collection has a keto filter. Extended nutrition (`nutrition.ts`) covers 23 vitamins,
 minerals and choline plus total fat, saturated fat and cholesterol, against FDA
 Daily Values, using USDA profiles on the same ingredient weights as the macro
 model. Values apply no cooking-retention factors. A nutrient total with a missing
@@ -160,6 +160,7 @@ and saved preferences remain valid for cooking temperatures and dimensions;
 they do not hide ingredient equivalents. `oz` remains mass and `fl oz` volume.
 
 Ingredient rows use explicit `weightRef` identities in `ingredient-weights.json`.
+Publication keeps each `weightRef` and attaches the reference record it names as `weightReference`.
 Each reference records the food state, portion observation, gram weight, source
 and review. Direct observed units take priority; volume interpolation requires
 an explicit reviewed basis. Counts, package sizes, alternatives and unusual
@@ -186,16 +187,16 @@ its four-serving combined display and resolution status. Regenerate
 from this repository root after editing recipes or conversion references:
 
 ```bash
-node src/components/recipes/tools/audit-units.mjs --write
+node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write
 ```
 
 The unit suite rejects stale audit bytes and checks all recipes at every supported
-serving count, including legacy unit-preference compatibility. `node src/components/recipes/tools/audit-units.mjs` also checks
+serving count, including legacy unit-preference compatibility. `node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts` also checks
 the audit without writing it.
 
 `flow` stores the Tabular Recipe Notation operation tree: ingredient leaves with
 fractional allocations that sum to 1 (or a paired salt pinch and remainder),
-operations with children, and preparation rows. `trn-logic.mjs` validates every
+operations with children, and preparation rows. `trn-logic.ts` validates every
 ingredient, compacts successive actions on the same input, and computes
 non-overlapping rowspan and colspan cells. Optional sides stay outside the base
 tree.
@@ -210,9 +211,9 @@ ingredient quantities or historical evidence, then regenerate downloads and the
 unit audit:
 
 ```bash
-node src/components/recipes/tools/order-ingredients.mjs --write
+node --import ./build/ts-sources.ts src/components/recipes/tools/order-ingredients.ts --write
 npm run recipes:sync
-node src/components/recipes/tools/audit-units.mjs --write
+node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write
 ```
 
 Run the ordering tool without `--write` to check for drift.
@@ -250,7 +251,7 @@ are stored with the rows. No build or test calls a nutrition API. Each ingredien
 stores a snapshot of its canonical ingredient inputs; the unit suite rejects stale
 snapshots after a recipe edit. To revise a model, review its food record and edible
 gram assumptions, update the recorded per-100-g observations/grams and snapshots,
-then run `src/components/recipes/tools/reconcile-nutrition.mjs` with the reviewed public FDC
+then run `src/components/recipes/tools/reconcile-nutrition.ts` with the reviewed public FDC
 response cache and an output path for the reconciled recipe metadata. Its output
 keeps cooking data separate from the nutrition metadata merge. Complete fields
 sum `macros[field] × grams / 100` across rows and divide by four; incomplete
@@ -287,7 +288,7 @@ Recipes with missing observations do not gain a pill from those observations.
 
 ### Fat and calorie audit
 
-`node src/components/recipes/tools/audit-nutrition.mjs` reads all 140 published recipes and every supported
+`node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts` reads all 140 published recipes and every supported
 serving count. Its JSON report includes ingredient coverage, fat sources, serving
 units, displayed macros and the difference from general Atwater energy,
 4 kcal/g protein + 4 kcal/g total carbohydrate + 9 kcal/g fat. A difference over
@@ -341,9 +342,13 @@ The human-operated `recipes:usda` command searches FoodData Central or fetches
 an identified food record. It accepts one API key through stdin, keeps it in
 memory and sends it only in the fixed USDA origin's `X-Api-Key` header. It does
 not resolve AWS credentials, read AWS configuration or retrieve secrets. Empty,
-malformed, oversized or failed input stops before a USDA request. Errors omit
-input contents and credential-bearing diagnostics. The command does not modify
-recipe data or run during builds, tests or browser requests.
+malformed, oversized or failed input stops before a USDA request. Each request,
+its response body included, is abandoned after 30 seconds. Errors omit input
+contents and credential-bearing diagnostics; a failed lookup names only its
+category: a request that did not complete, the HTTP status, a body that was not
+complete JSON, a record of an unexpected shape, or a response that repeated the
+key. The command does not modify recipe data or run during builds, tests or
+browser requests.
 
 John runs the following steps in his own terminal. Agents do not run the human
 secret-read command or borrow human credentials. AgentMcp intentionally cannot
@@ -381,7 +386,7 @@ Refresh reviewed ingredient matches from the same cwd:
 
 ```bash
 set -o pipefail
-env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_SECURITY_TOKEN aws ssm get-parameter --profile prod-admin --name arn:aws:ssm:us-east-1:730335616323:parameter/shared/nutrition/usda-api-key --with-decryption --region us-east-1 --query Parameter.Value --output text | node src/components/recipes/tools/refresh-nutrition.mjs --cache /private/tmp/jsolly-usda-refresh-20261028
+env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_SECURITY_TOKEN aws ssm get-parameter --profile prod-admin --name arn:aws:ssm:us-east-1:730335616323:parameter/shared/nutrition/usda-api-key --with-decryption --region us-east-1 --query Parameter.Value --output text | node --import ./build/ts-sources.ts src/components/recipes/tools/refresh-nutrition.ts --cache /private/tmp/jsolly-usda-refresh-20261028
 ```
 
 The pipe carries the key directly to the process. Never use `tee`, shell tracing,
@@ -482,7 +487,7 @@ npm run recipes:check   # fail when they differ from what recipes.json generates
 npm test && npm run build && npm run test:built
 ```
 
-`src/components/recipes/tools/sync-assistant-data.mjs` regenerates the two assistant
+`src/components/recipes/tools/sync-assistant-data.ts` regenerates the two assistant
 downloads from `recipes.json`. Their settings are fixed: four adults, US units,
 simultaneous ingredient equivalents and no optional side selected, with each recipe's per-person side choices
 listed. The JSON uses `schemaVersion: 2` and holds stable recipe ids, readable
@@ -501,7 +506,7 @@ canonical portion, independent of the selected batch or side diner count. JSON
 consumers of version 1 must migrate to these fields rather than treating the new
 side values as a combined meal total. The complete-library JSON uses the version 2 envelope.
 
-These files use one `recipeDocument` from `recipe-export.mjs`. Screen and print cooking content share `RecipeContent.svelte`. The files are committed, and Biome and markdownlint skip
+These files use one `recipeDocument` from `recipe-export.ts`. Screen and print cooking content share `RecipeContent.svelte`. The files are committed, and Biome and markdownlint skip
 `public/recipes/data/` so their bytes stay exactly what the script writes. The
 gate's `recipes:check` fails on drift, so run `recipes:sync` after every edit to
 `recipes.json` and commit the result with it.
@@ -523,7 +528,7 @@ The library's **Filters** section holds the protein and carb choices (ingredient
 on smoothies) above the nutrition checks; appliances on hand sit above it as the
 reader's kitchen, not a filter. Because filters persist, the interactive library
 shows each active filter and the search as a removable chip under the results
-heading (`active-filters.mjs`), with **Clear all**, which removes every shown
+heading (`active-filters.ts`), with **Clear all**, which removes every shown
 chip. Chips count only filters the browse applies, so meal choices kept while
 viewing smoothies stay saved, and appliances are never cleared. Removing a
 chip moves keyboard focus to the chip now in its place (the new last chip when
@@ -565,7 +570,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle is a
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.mjs` serves native HTML for no-JavaScript browse submissions from this deployment. Responses use private build-time card fragments in `.recipe-browse/`, never a full collection embedded in the initial HTML. Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance and rendering failures return 503. Failed interactive library requests retain existing cards and offer Retry.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file; `tests/unit/vercel-functions.test.ts` ships the function that way, loads it in plain Node and answers a `/recipes/?browse=1&q=salmon` search from a fixture deployment, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It binds the deployment's files, `MAINTENANCE_MODE`, a random shuffle seed and the function log to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which reads nothing else, keeps its parsed downloads per handler and retries a failed one on the next request; tests bind their own files, switch, seeds and log. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates
@@ -586,7 +591,7 @@ card link, decides the side itself.
 
 A reader can tick **I made this** on a recipe page. It records the local date in
 `localStorage` under `recipes-made-v1`, a separate record mapping recipe ids to
-`YYYY-MM-DD` (`recipe-made.mjs`); unticking removes that recipe. The page shows
+`YYYY-MM-DD` (`recipe-made.ts`); unticking removes that recipe. The page shows
 the last-made date and a **Made it today** button once that date is in the past,
 and cards in the interactive library show a green-check "Made it!" badge (server-rendered
 browse results do not). Both pages re-read the record when another tab changes
@@ -687,11 +692,14 @@ exercise installation, atomic saves, release mismatches, browser restart,
 negotiated representations, update confirmation and maintenance behavior.
 Production smoke separately verifies worker activation at `/recipes/` and
 control after reload, then saves one opened recipe and reopens it offline. The
-smoke records cancellations of summary GET requests already in flight at its
-explicit reload, card navigation or offline step as verification observations,
-and waits for rendered card images before following a card link. HTTP errors,
-unexpected network failures and offline cooking-resource failures still fail
-smoke. That check does not substitute for the broader saved-recipe tests.
+smoke records any same-origin request aborted after an answered main-frame
+navigation (its own reload included) began replacing the document that sent
+it as a navigation cancellation naming that navigation and its status. It
+waits for rendered card images before following a card link. HTTP errors,
+other network failures, an abort while the sending document is current or
+whose navigation got no answer, console errors and offline cooking-resource
+failures still fail smoke. That check does not substitute for the broader
+saved-recipe tests.
 
 When saved recipes exist, an app update also verifies its own deferred saved-view
 search, filter and print code in a separate cache. Empty installations
@@ -714,7 +722,7 @@ which adds `Content-Type: application/javascript` and `Cache-Control: no-cache`.
 
 The kill-switch files are never removed while the old host is served: a browser
 that has not yet made its update check would otherwise keep serving the old
-cached recipe pages. `tests/built/blogthedata-killswitch.test.mjs` proves both
+cached recipe pages. `tests/built/blogthedata-killswitch.test.ts` proves both
 retirements in Chromium across two origins. Visitors who had the old app
 installed install the new one from `/recipes/`.
 

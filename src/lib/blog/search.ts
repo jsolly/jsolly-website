@@ -5,7 +5,7 @@ import { z } from "zod";
 // the site's CSP without unsafe-eval.
 z.config({ jitless: true });
 
-export const searchEntry = z.object({
+const searchEntry = z.object({
 	slug: z.string(),
 	title: z.string(),
 	description: z.string(),

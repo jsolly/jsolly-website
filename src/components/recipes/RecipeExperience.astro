@@ -1,26 +1,33 @@
 ---
-import { deploymentAssetPin } from "../../../build/vercel-static-assets.mjs";
-import { buildReleaseSha } from "../../lib/build-release.js";
+import { readBuildEnv } from "../../lib/build-env.js";
+import { gitHead, releaseSha } from "../../lib/build-release.js";
 import noScriptStyles from "../../styles/recipes/recipes-no-script.css?url";
 import RecipeCard from "./RecipeCard.svelte";
 import RecipeLibrary from "./RecipeLibrary.svelte";
-import { parseBrowseParams } from "./recipe-browse.mjs";
-import { writeBrowseFragments } from "./recipe-browse-fragments.server.mjs";
-import { browseLibraryPath } from "./recipe-browse-library.mjs";
-import data from "./recipe-data.server.mjs";
-import { createBrowsePage } from "./recipe-summary.mjs";
+import { parseBrowseParams } from "./recipe-browse.js";
+import { renderBrowseFragments, renderSvelteCard, writeBrowseFragments } from "./recipe-browse-fragments.server.js";
+import { browseLibraryPath } from "./recipe-browse-library.js";
+import { loadRecipeLibrary } from "./recipe-data.server.js";
+import type { InitialBrowse } from "./recipe-library-state.js";
+import { createBrowsePage } from "./recipe-summary.js";
+import type { RecipeIndexEntry, RecipeType } from "./types.js";
 
-interface Props { collection?: "meal" | "smoothie"; saved?: boolean; }
-const { collection = "meal", saved = false } = Astro.props;
-const release = buildReleaseSha();
-const state = parseBrowseParams(new URLSearchParams(), data.recipes);
-const deployment = deploymentAssetPin(process.env);
+// Only a collection's own page (RecipeCollectionPage) writes that
+// collection's card fragments, so each build renders them once.
+interface Props { collection?: RecipeType; saved?: boolean; writesFragments?: boolean; }
+const { collection = "meal", saved = false, writesFragments = false } = Astro.props;
+const projectRoot = process.cwd();
+const release = releaseSha(process.env, gitHead(projectRoot));
+const { maintenance, assetPin: deployment } = readBuildEnv(process.env);
+const { recipes } = loadRecipeLibrary();
+const state = parseBrowseParams(new URLSearchParams(), recipes);
 const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchParams({ dpl: deployment })}` : "");
-const initial = { ...createBrowsePage(saved ? [] : data.recipes, collection, state, release), summaryURL };
+const firstPage = createBrowsePage(saved ? [] : recipes, collection, state, release);
 // Saved pages still offer collection-wide control labels before their local records load.
-if (saved) initial.filterChoices = createBrowsePage(data.recipes, collection, state, release).filterChoices;
-const recipeIndex = data.recipes.map(({id,type,familyOptions}) => ({ id, type, familyOptions: familyOptions.map(({id: sideId}: {id: string}) => ({id: sideId})) }));
-if (import.meta.env.PROD && process.env.MAINTENANCE_MODE !== "true" && !saved) await writeBrowseFragments(RecipeCard, data.recipes, collection, release);
+const filterChoices = saved ? createBrowsePage(recipes, collection, state, release).filterChoices : firstPage.filterChoices;
+const initial: InitialBrowse = { ...firstPage, filterChoices, summaryURL };
+const recipeIndex: readonly RecipeIndexEntry[] = recipes.map(({ id, type, familyOptions }) => ({ id, type, familyOptions: familyOptions.map((side) => ({ id: side.id })) }));
+if (import.meta.env.PROD && !maintenance && writesFragments) await writeBrowseFragments(projectRoot, collection, renderBrowseFragments(renderSvelteCard(RecipeCard), recipes, collection, release));
 ---
 <noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>
 <div class="recipe-experience"><RecipeLibrary initialCollection={collection} pathname={Astro.url.pathname} {initial} {recipeIndex} {saved} client:load /></div>

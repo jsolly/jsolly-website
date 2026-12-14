@@ -8,14 +8,14 @@ Secrets, workflows, infrastructure templates, source code, and dependencies are 
 - **Pre-push (`.git-hooks/pre-push`)** runs `gitleaks` over each pushed ref's outgoing commits, excluding the destination's advertised old commit when available locally. New refs scan their whole history. Removed secrets and non-HEAD refs are still checked.
 - **CI (`.github/workflows/ci.yml`)** runs every security check inside the required `ci` job:
   - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on pull requests, `HEAD` on `main` pushes and manual dispatches), refusing 3+-parent merges that `--diff-merges=remerge` cannot read.
-  - Path-scoped Semgrep `p/default` (`npm run check:semgrep` → `scripts/check-semgrep.mjs` via `uvx`).
+  - Path-scoped Semgrep `p/default` (`npm run check:semgrep` → `scripts/check-semgrep.ts` via `uvx`).
   - Path-scoped OSV-Scanner (`npm run check:osv` → `scripts/check-osv.sh`, verifying the pinned official binary by SHA-256).
   - Path-scoped `zizmor --online` and `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`) for `.github/workflows/`.
   - Path-scoped `cfn-lint` for `config/aws/*/template.json`.
 
 Pre-push log options are `--root --text --diff-merges=remerge --no-color --no-textconv` plus the outgoing ref. CI's range scan uses `--text --diff-merges=remerge --no-color --no-textconv` with the branch range.
 
-Semgrep metrics and version checking are disabled. Rules are fetched from `p/default`; that service-managed rule set can change independently of the pinned CLI. Generated output, installed dependencies, exported notebooks, and inert recipe evidence are excluded in `.semgrepignore`; `scripts/check-semgrep.mjs` fails closed if any other file is skipped for an unexpected reason. Inline `nosemgrep` comments identify reviewed individual audit false positives and explain the trusted data or fixture boundary.
+Semgrep metrics and version checking are disabled. Rules are fetched from `p/default`; that service-managed rule set can change independently of the pinned CLI. Generated output, installed dependencies, exported notebooks, and inert recipe evidence are excluded in `.semgrepignore`; `scripts/check-semgrep.ts` fails closed if any other file is skipped for an unexpected reason. Inline `nosemgrep` comments identify reviewed individual audit false positives and explain the trusted data or fixture boundary.
 
 This repository has CloudFormation under `config/aws/` and no CDK. `cfn-lint` applies; `cdk-nag` and Checkov do not. Trivy stays excluded. Dependabot covers npm and full-SHA Actions with a seven-day proposal cooldown. `.npmrc` also enforces `min-release-age=7`.
 
