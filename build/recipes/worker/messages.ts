@@ -31,7 +31,8 @@ export interface SavedListing {
 	readonly recipe: unknown;
 }
 
-type WorkerReply =
+/** A reply the worker posts on the `MessagePort` a request transferred. */
+export type WorkerReply =
 	| {
 			readonly saved: true;
 			readonly id: string;
@@ -41,11 +42,6 @@ type WorkerReply =
 	| { readonly recipes: readonly SavedListing[] }
 	| { readonly error: string }
 	| { readonly release: ReleaseId };
-
-/** Where the worker answers a request: the `MessagePort` the request transferred. */
-export interface ReplyPort {
-	postMessage(reply: WorkerReply): void;
-}
 
 /** The message `data` carries, or null for anything no current page sends. */
 export function parseWorkerMessage(data: unknown): WorkerMessage | null {

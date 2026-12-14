@@ -1,10 +1,12 @@
-// Which fetches the recipe worker answers, and from which cache key. Pure:
-// the decision depends only on the request and the shell's asset list.
+// Which fetches the recipe worker answers, and from which cache key: the
+// decision depends only on the request, the worker's origin and the shell's
+// asset list.
 import {
 	markdownSiblingPath,
 	preferredType,
 } from "../../../src/lib/accept-negotiate.ts";
 import { recipeBrowseDestination } from "../../../src/lib/recipe-browse-route.ts";
+import type { AssetDigests } from "./config.ts";
 import { recipePageId } from "./saved-registry.ts";
 
 /**
@@ -18,14 +20,6 @@ export const NETWORK_ONLY_PREFIXES = [
 	"/recipes/data/search/",
 ] as const;
 
-/** The parts of a fetch that decide its route. */
-export interface RouteRequest {
-	readonly method: string;
-	readonly url: URL;
-	readonly mode: RequestMode;
-	readonly accept: string | null;
-}
-
 export type Route =
 	/** Leave the request to the browser: the worker does not answer it. */
 	| { readonly kind: "network" }
@@ -37,24 +31,17 @@ export type Route =
 const NETWORK: Route = { kind: "network" };
 
 /**
- * The route for `request` in the worker at `origin` whose shell holds `assets`.
- * Canonical page URLs negotiate HTML or Markdown first: saved recipe pages
- * outlive the current release's asset list, so their URL shape decides too.
+ * The route for `request` in a worker whose shell holds `assets`. Canonical
+ * page URLs negotiate HTML or Markdown first: saved recipe pages outlive the
+ * current release's asset list, so their URL shape decides too.
  */
-export function routeRequest(
-	request: RouteRequest,
-	{
-		origin,
-		assets,
-	}: {
-		readonly origin: string;
-		readonly assets: Pick<ReadonlySet<string>, "has">;
-	},
-): Route {
-	const { method, url, mode, accept } = request;
+export function routeRequest(request: Request, assets: AssetDigests): Route {
+	const { method, mode } = request;
+	const url = new URL(request.url);
+	const accept = request.headers.get("accept");
 	if (
 		(method !== "GET" && method !== "HEAD") ||
-		url.origin !== origin ||
+		url.origin !== location.origin ||
 		url.pathname === "/release.json" ||
 		NETWORK_ONLY_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) ||
 		(recipeBrowseDestination({ url: url.href, method }) !== null &&
