@@ -73,7 +73,7 @@ export const COLLECTION_PATHS = {
 	meal: "/recipes/meals/",
 	smoothie: "/recipes/smoothies/",
 } as const satisfies Readonly<Record<RecipeType, string>>;
-/** The recipe app's service worker, which build/recipes/pwa-build.mjs writes. */
+/** The recipe app's service worker, which build/recipes/pwa-build.ts writes. */
 export const PWA_WORKER_PATH = "/recipes/service-worker.js";
 /** The recipe app's manifest and icons. */
 export const PWA_FILES_PATH = "/recipes/pwa/";
