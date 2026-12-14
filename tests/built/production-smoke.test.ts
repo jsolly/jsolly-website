@@ -4,10 +4,10 @@
 // matcher, then the static files), in a Chromium that resolves nothing but
 // this machine. Both of the runner's contexts run: the scenario with service
 // workers blocked, then the recipe worker's install, control, saving and
-// offline reopening.
+// offline reopening. A failing run keeps its artifacts at KEPT, which CI
+// uploads; a passing run leaves nothing there.
 import assert from "node:assert/strict";
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, it } from "vitest";
@@ -19,6 +19,7 @@ import {
 	runSmoke,
 } from "../../monitoring/production-smoke.ts";
 import { productionScenario } from "../../monitoring/production-smoke-scenario.ts";
+import { JOURNAL_FILE } from "../../monitoring/smoke-journal.ts";
 import {
 	nodeClock,
 	nodeDeadline,
@@ -28,6 +29,10 @@ import { rootVercelRoutes } from "../support/vercel-routes.ts";
 import { serveVercelSite, type VercelSite } from "../support/vercel-site.ts";
 
 const DIST = fileURLToPath(new URL("../../dist/", import.meta.url));
+// Gitignored; .github/workflows/ci.yml uploads it when CI fails.
+const KEPT = fileURLToPath(
+	new URL("../../test-results/production-smoke-built/", import.meta.url),
+);
 const POST_PATH = /^\/blog\/[^/]+\/$/u;
 // Every page and file the scenario checks over HTTP, besides one blog post.
 const CHECKED_PATHS = new Set([
@@ -46,8 +51,21 @@ const ARTIFACTS = [
 	"trace.zip",
 	"service-worker.png",
 	"service-worker-trace.zip",
+	JOURNAL_FILE,
 ];
 const releaseFile = z.object({ sha: z.string() });
+const journalFile = z.object({
+	contexts: z.array(
+		z.object({
+			context: z.number(),
+			serviceWorkers: z.string(),
+			pages: z.number(),
+		}),
+	),
+	entries: z.array(
+		z.object({ context: z.number(), source: z.string(), event: z.string() }),
+	),
+});
 
 let site: VercelSite;
 
@@ -66,7 +84,8 @@ afterAll(async () => {
 it("the production smoke passes on the built site in its worker-blocked and worker-enabled contexts", {
 	timeout: 180_000,
 }, async () => {
-	const artifactsDir = await mkdtemp(join(tmpdir(), "production-smoke-built-"));
+	const artifactsDir = KEPT;
+	await rm(artifactsDir, { recursive: true, force: true });
 	// The service worker scripts each browser context started, by context.
 	const workersByContext: string[][] = [];
 	try {
@@ -152,7 +171,50 @@ it("the production smoke passes on the built site in its worker-blocked and work
 		await Promise.all(
 			ARTIFACTS.map((file) => access(join(artifactsDir, file))),
 		);
-	} finally {
-		await rm(artifactsDir, { recursive: true, force: true });
+
+		const journal = journalFile.parse(
+			JSON.parse(await readFile(join(artifactsDir, JOURNAL_FILE), "utf8")),
+		);
+		assert.deepEqual(
+			journal.contexts,
+			[
+				{ context: 0, serviceWorkers: "block", pages: 1 },
+				{ context: 1, serviceWorkers: "allow", pages: 1 },
+			],
+			"the journal names both contexts and their one page each",
+		);
+		const events = (context: number) =>
+			new Set(
+				journal.entries.flatMap((entry) =>
+					entry.context === context ? [`${entry.source} ${entry.event}`] : [],
+				),
+			);
+		for (const context of [0, 1]) {
+			const seen = events(context);
+			assert.ok(
+				[
+					"page request",
+					"page response",
+					"page requestfinished",
+					"page framenavigated",
+					"devtools Page.getFrameTree",
+					"devtools Network.requestWillBeSent",
+					"devtools Network.loadingFinished",
+					"devtools Page.frameNavigated",
+					"devtools Page.lifecycleEvent",
+				].every((event) => seen.has(event)),
+				`context ${context} journals Playwright and DevTools events: ${[...seen].join(", ")}`,
+			);
+			assert.ok(
+				!seen.has("devtools capture-gap"),
+				`context ${context} capture`,
+			);
+		}
+	} catch (error) {
+		throw new Error(
+			`The built-site smoke failed; its receipt, screenshots, traces and ${JOURNAL_FILE} are kept in ${artifactsDir}`,
+			{ cause: error },
+		);
 	}
+	await rm(artifactsDir, { recursive: true, force: true });
 });

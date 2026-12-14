@@ -2,10 +2,11 @@
 // accepts, the origins and worker paths it refuses, and the readiness wait
 // it bounds, each driven through its real seams with fake time and no
 // network; and how it tells a request that a navigation cancelled from one
-// that failed, fed fake requests in the browser's event order.
+// that failed, fed fake requests in the browser's event order; and the event
+// journal it writes beside its receipt, fed events with fake time.
 // tests/built/production-smoke.test.ts runs the browser half.
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "vitest";
@@ -23,6 +24,12 @@ import {
 	PRODUCTION_ORIGIN,
 	productionScenario,
 } from "../../monitoring/production-smoke-scenario.ts";
+import {
+	createEventJournal,
+	JOURNAL_FILE,
+	journalJson,
+	type RequestFacts,
+} from "../../monitoring/smoke-journal.ts";
 import { createFakeTime, type FakeTime } from "../support/fake-ports.ts";
 
 const RELEASE_SHA = "ab12".repeat(10);
@@ -409,5 +416,231 @@ describe("requests a navigation cancels", () => {
 				navigationStatus: 200,
 			},
 		);
+	});
+});
+
+describe("event journal", () => {
+	const HOME = `${PRODUCTION_ORIGIN}/`;
+	const request: RequestFacts = {
+		url: RELEASE_URL,
+		method: "GET",
+		resourceType: "fetch",
+		frame: "main",
+		navigation: false,
+	};
+
+	it("keeps every page and DevTools event in the order it arrives, stamped with the clock, its context and its page", async () => {
+		const time = createFakeTime(1_000);
+		const journal = createEventJournal(time);
+		const blocked = journal.openContext("block").openPage();
+		blocked.devtools({
+			event: "Page.getFrameTree",
+			mainFrameId: "MAIN",
+			loaderId: "BLANK",
+			url: "about:blank",
+		});
+		await time.advance(5);
+		blocked.devtools({
+			event: "Page.frameNavigated",
+			frameId: "MAIN",
+			parentId: null,
+			loaderId: "HOME",
+			url: HOME,
+			type: "Navigation",
+		});
+		blocked.page({ event: "framenavigated", frame: "main", url: HOME });
+		blocked.page({ event: "request", ...request });
+		blocked.devtools({
+			event: "Network.requestWillBeSent",
+			requestId: "7.1",
+			loaderId: "HOME",
+			frameId: "MAIN",
+			documentURL: HOME,
+			url: RELEASE_URL,
+			method: "GET",
+			type: "Fetch",
+			timestamp: 81.5,
+			wallTime: 1_700_000_000.5,
+			redirect: false,
+		});
+		await time.advance(20);
+		blocked.devtools({
+			event: "Network.loadingFailed",
+			requestId: "7.1",
+			type: "Fetch",
+			errorText: ABORTED,
+			canceled: true,
+			blockedReason: null,
+			timestamp: 81.52,
+		});
+		blocked.page({
+			event: "requestfailed",
+			...request,
+			failure: ABORTED,
+			leaving: null,
+		});
+		const allowed = journal.openContext("allow").openPage();
+		allowed.page({ event: "pageerror", text: "Error: boom" });
+		blocked.page({
+			event: "console",
+			type: "error",
+			text: "Site update check failed.",
+			url: HOME,
+		});
+
+		const document = journal.document();
+		assert.deepEqual(document.contexts, [
+			{ context: 0, serviceWorkers: "block", pages: 1 },
+			{ context: 1, serviceWorkers: "allow", pages: 1 },
+		]);
+		assert.deepEqual(
+			document.entries.map(({ seq, at, context, page, source, event }) => ({
+				seq,
+				at,
+				context,
+				page,
+				source,
+				event,
+			})),
+			[
+				[1_000, 0, "devtools", "Page.getFrameTree"],
+				[1_005, 0, "devtools", "Page.frameNavigated"],
+				[1_005, 0, "page", "framenavigated"],
+				[1_005, 0, "page", "request"],
+				[1_005, 0, "devtools", "Network.requestWillBeSent"],
+				[1_025, 0, "devtools", "Network.loadingFailed"],
+				[1_025, 0, "page", "requestfailed"],
+				[1_025, 1, "page", "pageerror"],
+				[1_025, 0, "page", "console"],
+			].map(([at, context, source, event], seq) => ({
+				seq,
+				at,
+				context,
+				page: 0,
+				source,
+				event,
+			})),
+		);
+		assert.deepEqual(document.entries[6], {
+			seq: 6,
+			at: 1_025,
+			context: 0,
+			page: 0,
+			source: "page",
+			event: "requestfailed",
+			url: RELEASE_URL,
+			method: "GET",
+			resourceType: "fetch",
+			frame: "main",
+			navigation: false,
+			failure: ABORTED,
+			leaving: null,
+		});
+		assert.deepEqual(document.entries[4], {
+			seq: 4,
+			at: 1_005,
+			context: 0,
+			page: 0,
+			source: "devtools",
+			event: "Network.requestWillBeSent",
+			requestId: "7.1",
+			loaderId: "HOME",
+			frameId: "MAIN",
+			documentURL: HOME,
+			url: RELEASE_URL,
+			method: "GET",
+			type: "Fetch",
+			timestamp: 81.5,
+			wallTime: 1_700_000_000.5,
+			redirect: false,
+		});
+	});
+
+	it("numbers each context's pages from 0", () => {
+		const journal = createEventJournal(createFakeTime());
+		const context = journal.openContext("allow");
+		const first = context.openPage();
+		const second = context.openPage();
+		second.page({ event: "pageerror", text: "second" });
+		first.page({ event: "pageerror", text: "first" });
+		assert.deepEqual(journal.document(), {
+			contexts: [{ context: 0, serviceWorkers: "allow", pages: 2 }],
+			entries: [
+				{
+					seq: 0,
+					at: 0,
+					context: 0,
+					page: 1,
+					source: "page",
+					event: "pageerror",
+					text: "second",
+				},
+				{
+					seq: 1,
+					at: 0,
+					context: 0,
+					page: 0,
+					source: "page",
+					event: "pageerror",
+					text: "first",
+				},
+			],
+		});
+	});
+
+	it("serializes as JSON with one entry per line", () => {
+		const journal = createEventJournal(createFakeTime());
+		const page = journal.openContext("block").openPage();
+		page.page({ event: "framenavigated", frame: "main", url: HOME });
+		page.page({ event: "request", ...request });
+		const document = journal.document();
+		const text = journalJson(document);
+		assert.deepEqual(JSON.parse(text), document);
+		const lines = text.split("\n");
+		assert.deepEqual(
+			lines.slice(1, -2).map((line) => JSON.parse(line.replace(/,$/u, ""))),
+			document.entries,
+		);
+		assert.deepEqual(
+			JSON.parse(journalJson(createEventJournal(createFakeTime()).document())),
+			{
+				contexts: [],
+				entries: [],
+			},
+		);
+	});
+
+	it("is written beside the receipt of a run that fails", async () => {
+		const time = createFakeTime();
+		const { deps } = unreachable(time);
+		const receipt = await runSmoke({
+			scenario: productionScenario("http://www.jsolly.com"),
+			request: REQUEST,
+			artifactsDir,
+			deps,
+			deadlines: DEADLINES,
+		});
+		assert.equal(receipt.success, false);
+		assert.deepEqual(
+			JSON.parse(await readFile(join(artifactsDir, JOURNAL_FILE), "utf8")),
+			{ contexts: [], entries: [] },
+		);
+	});
+
+	it("fails the run loudly when it cannot be written, after the receipt is", async () => {
+		await mkdir(join(artifactsDir, JOURNAL_FILE));
+		const time = createFakeTime();
+		const { deps } = unreachable(time);
+		await assert.rejects(
+			runSmoke({
+				scenario: productionScenario("http://www.jsolly.com"),
+				request: REQUEST,
+				artifactsDir,
+				deps,
+				deadlines: DEADLINES,
+			}),
+			{ code: "EISDIR" },
+		);
+		assert.partialDeepStrictEqual(await writtenReceipt(), { success: false });
 	});
 });

@@ -3,8 +3,9 @@
 // proves in a fresh worker-enabled context that the scenario's service worker
 // activates at its scope and controls its page after a reload. Every
 // diagnostic lands in the receipt, which it writes under `artifactsDir` with
-// each context's screenshot and trace. It reaches the network, the browser,
-// time and the clock only through `SmokeDeps`; `artifactsDir` is its one path.
+// each context's screenshot and trace and the run's event journal
+// (`smoke-journal.ts`). It reaches the network, the browser, time and the
+// clock only through `SmokeDeps`; `artifactsDir` is its one path.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type {
@@ -16,6 +17,13 @@ import type {
 import type { Clock, Deadline, Env, Timers } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
 import { LOOPBACK_HOSTS } from "./constants.ts";
+import {
+	createEventJournal,
+	type FrameRole,
+	JOURNAL_FILE,
+	journalJson,
+	type PageJournal,
+} from "./smoke-journal.ts";
 
 const REQUEST_ID = /^[\w-]{1,100}$/u;
 const PAGE_TIMEOUT_MS = 15_000;
@@ -153,7 +161,7 @@ const DEADLINES: SmokeDeadlines = {
 export interface SmokeRun {
 	readonly scenario: SmokeScenario;
 	readonly request: SmokeRequest;
-	/** The directory that receives receipt.json, screenshots and traces. */
+	/** The directory that receives receipt.json, screenshots, traces and the event journal. */
 	readonly artifactsDir: string;
 	readonly deps: SmokeDeps;
 	readonly deadlines?: SmokeDeadlines;
@@ -309,16 +317,148 @@ export async function navigationCancellation(
 }
 
 /**
- * Whether `request` asks for a new document in `page`'s main frame. A
- * navigation request for a frame not created yet has no frame to return, and
- * so is never the main frame's.
+ * Which of `page`'s frames sent `request`. A navigation request for a frame
+ * not created yet has no frame to return, and so is never the main frame's.
  */
-function isMainFrameNavigation(request: BrowserRequest, page: Page): boolean {
-	if (!request.isNavigationRequest()) return false;
+function frameRole(request: BrowserRequest, page: Page): FrameRole {
 	try {
-		return request.frame() === page.mainFrame();
+		return request.frame() === page.mainFrame() ? "main" : "child";
 	} catch {
-		return false;
+		return "none";
+	}
+}
+
+/** `request` as the event journal records it. */
+function requestFacts(request: BrowserRequest, page: Page) {
+	return {
+		url: request.url(),
+		method: request.method(),
+		resourceType: request.resourceType(),
+		frame: frameRole(request, page),
+		navigation: request.isNavigationRequest(),
+	};
+}
+
+/**
+ * Journals `page`'s network and navigation events from its own Chromium
+ * DevTools session, from now until the browser closes. Capture never fails a
+ * run: a step that fails is journaled as a `capture-gap`, and no devtools
+ * entry follows it.
+ */
+async function journalDevtools(
+	context: BrowserContext,
+	page: Page,
+	journal: PageJournal,
+): Promise<void> {
+	let step = "newCDPSession";
+	try {
+		const session = await context.newCDPSession(page);
+		session.on("Network.requestWillBeSent", (sent) =>
+			journal.devtools({
+				event: "Network.requestWillBeSent",
+				requestId: sent.requestId,
+				loaderId: sent.loaderId,
+				frameId: sent.frameId ?? null,
+				documentURL: sent.documentURL,
+				url: sent.request.url,
+				method: sent.request.method,
+				type: sent.type ?? null,
+				timestamp: sent.timestamp,
+				wallTime: sent.wallTime,
+				redirect: sent.redirectResponse !== undefined,
+			}),
+		);
+		session.on("Network.responseReceived", (received) =>
+			journal.devtools({
+				event: "Network.responseReceived",
+				requestId: received.requestId,
+				loaderId: received.loaderId,
+				frameId: received.frameId ?? null,
+				url: received.response.url,
+				status: received.response.status,
+				type: received.type,
+				timestamp: received.timestamp,
+			}),
+		);
+		session.on("Network.loadingFinished", (finished) =>
+			journal.devtools({
+				event: "Network.loadingFinished",
+				requestId: finished.requestId,
+				timestamp: finished.timestamp,
+			}),
+		);
+		session.on("Network.loadingFailed", (failed) =>
+			journal.devtools({
+				event: "Network.loadingFailed",
+				requestId: failed.requestId,
+				type: failed.type,
+				errorText: failed.errorText,
+				canceled: failed.canceled ?? null,
+				blockedReason: failed.blockedReason ?? null,
+				timestamp: failed.timestamp,
+			}),
+		);
+		session.on("Page.frameRequestedNavigation", (requested) =>
+			journal.devtools({
+				event: "Page.frameRequestedNavigation",
+				frameId: requested.frameId,
+				url: requested.url,
+				reason: requested.reason,
+				disposition: requested.disposition,
+			}),
+		);
+		session.on("Page.frameStartedNavigating", (started) =>
+			journal.devtools({
+				event: "Page.frameStartedNavigating",
+				frameId: started.frameId,
+				loaderId: started.loaderId,
+				url: started.url,
+				navigationType: started.navigationType,
+			}),
+		);
+		session.on("Page.frameNavigated", ({ frame, type }) =>
+			journal.devtools({
+				event: "Page.frameNavigated",
+				frameId: frame.id,
+				parentId: frame.parentId ?? null,
+				loaderId: frame.loaderId,
+				url: frame.url,
+				type,
+			}),
+		);
+		session.on("Page.navigatedWithinDocument", (navigated) =>
+			journal.devtools({
+				event: "Page.navigatedWithinDocument",
+				frameId: navigated.frameId,
+				url: navigated.url,
+				navigationType: navigated.navigationType,
+			}),
+		);
+		session.on("Page.lifecycleEvent", (lifecycle) =>
+			journal.devtools({
+				event: "Page.lifecycleEvent",
+				frameId: lifecycle.frameId,
+				loaderId: lifecycle.loaderId,
+				name: lifecycle.name,
+				timestamp: lifecycle.timestamp,
+			}),
+		);
+		step = "Network.enable";
+		await session.send("Network.enable");
+		step = "Page.enable";
+		await session.send("Page.enable");
+		step = "Page.setLifecycleEventsEnabled";
+		await session.send("Page.setLifecycleEventsEnabled", { enabled: true });
+		step = "Page.getFrameTree";
+		const { frameTree } = await session.send("Page.getFrameTree");
+		journal.devtools({
+			event: "Page.getFrameTree",
+			mainFrameId: frameTree.frame.id,
+			loaderId: frameTree.frame.loaderId,
+			url: frameTree.frame.url,
+		});
+	} catch (error) {
+		journal.devtools({ event: "capture-gap", step, error: String(error) });
 	}
 }
 
@@ -329,8 +469,9 @@ const sleep = (timers: Timers, ms: number) =>
 
 /**
  * Runs `scenario` against its origin for `request` and resolves to the
- * receipt it also writes; every failure is in `errors`, so it only rejects
- * when the receipt itself cannot be written.
+ * receipt it also writes, then writes the run's event journal; every failure
+ * is in `errors`, so it only rejects when the receipt or the journal cannot be
+ * written.
  */
 export async function runSmoke({
 	scenario,
@@ -340,6 +481,7 @@ export async function runSmoke({
 	deadlines = DEADLINES,
 }: SmokeRun): Promise<SmokeReceipt> {
 	await mkdir(artifactsDir, { recursive: true });
+	const journal = createEventJournal(deps.clock);
 	const observations: SmokeObservation[] = [];
 	const errors: string[] = [];
 	const recordError = (error: unknown) => {
@@ -373,28 +515,61 @@ export async function runSmoke({
 	// Watches one page: every console error, page error, same-origin HTTP
 	// error and failed request becomes a receipt error, except a request
 	// aborted after an answered navigation (a reload included) began leaving
-	// the document that sent it.
-	const watchPage = (target: Page) => {
+	// the document that sent it. Every event it reads, and the page's DevTools
+	// record, also goes to the page's journal, which decides nothing.
+	const watchPage = async (
+		owner: BrowserContext,
+		target: Page,
+		pageJournal: PageJournal,
+	) => {
 		const documents = documentNavigations<BrowserRequest>();
 		target.setDefaultTimeout(PAGE_TIMEOUT_MS);
 		target.on("request", (sent) => {
-			if (isMainFrameNavigation(sent, target)) documents.navigating(sent);
-			else documents.sent(sent);
+			const facts = requestFacts(sent, target);
+			pageJournal.page({ event: "request", ...facts });
+			if (facts.navigation && facts.frame === "main") {
+				documents.navigating(sent);
+			} else documents.sent(sent);
 		});
 		target.on("framenavigated", (frame) => {
-			if (frame === target.mainFrame()) documents.committed();
+			const main = frame === target.mainFrame();
+			pageJournal.page({
+				event: "framenavigated",
+				frame: main ? "main" : "child",
+				url: frame.url(),
+			});
+			if (main) documents.committed();
 		});
 		target.on("requestfinished", (finished) => {
+			pageJournal.page({
+				event: "requestfinished",
+				...requestFacts(finished, target),
+			});
 			documents.finished(finished);
 		});
 		target.on("console", (message) => {
+			pageJournal.page({
+				event: "console",
+				type: message.type(),
+				text: message.text(),
+				url: message.location().url,
+			});
 			if (message.type() === "error") recordError(`console: ${message.text()}`);
 		});
-		target.on("pageerror", (error) => recordError(`pageerror: ${error}`));
+		target.on("pageerror", (error) => {
+			pageJournal.page({ event: "pageerror", text: String(error) });
+			recordError(`pageerror: ${error}`);
+		});
 		target.on("requestfailed", (failed) => {
 			const navigation = documents.leaving(failed);
-			if (new URL(failed.url()).origin !== origin) return;
 			const failure = failed.failure()?.errorText ?? "unknown failure";
+			pageJournal.page({
+				event: "requestfailed",
+				...requestFacts(failed, target),
+				failure,
+				leaving: navigation?.url() ?? null,
+			});
+			if (new URL(failed.url()).origin !== origin) return;
 			diagnostics.push(
 				(async () => {
 					const cancelled = await navigationCancellation(
@@ -424,6 +599,12 @@ export async function runSmoke({
 			);
 		});
 		target.on("response", (answer) => {
+			pageJournal.page({
+				event: "response",
+				...requestFacts(answer.request(), target),
+				url: answer.url(),
+				status: answer.status(),
+			});
 			if (new URL(answer.url()).origin !== origin) return;
 			if (answer.status() >= 400) {
 				recordError(`HTTP ${answer.status()}: ${answer.url()}`);
@@ -439,6 +620,7 @@ export async function runSmoke({
 				});
 			}
 		});
+		await journalDevtools(owner, target, pageJournal);
 	};
 
 	let browser: Browser | undefined;
@@ -474,9 +656,10 @@ export async function runSmoke({
 		// Routing disables the HTTP cache so every document comes from the network.
 		await blocked.route("**/*", (route) => route.continue());
 		await blocked.tracing.start(TRACING);
+		const blockedJournal = journal.openContext("block");
 		const mainPage = await blocked.newPage();
 		page = mainPage;
-		watchPage(mainPage);
+		await watchPage(blocked, mainPage, blockedJournal.openPage());
 		scenarioRun = (async () => {
 			const response = await mainPage.goto(home, {
 				waitUntil: "domcontentloaded",
@@ -494,9 +677,10 @@ export async function runSmoke({
 			const allowed = await launched.newContext({ serviceWorkers: "allow" });
 			workerContext = allowed;
 			await allowed.tracing.start(TRACING);
+			const allowedJournal = journal.openContext("allow");
 			const controlledPage = await allowed.newPage();
 			workerPage = controlledPage;
-			watchPage(controlledPage);
+			await watchPage(allowed, controlledPage, allowedJournal.openPage());
 			observations.push(
 				await verifyServiceWorker(
 					controlledPage,
@@ -554,6 +738,10 @@ export async function runSmoke({
 	await writeFile(
 		join(artifactsDir, "receipt.json"),
 		`${JSON.stringify(receipt, null, 2)}\n`,
+	);
+	await writeFile(
+		join(artifactsDir, JOURNAL_FILE),
+		journalJson(journal.document()),
 	);
 	return receipt;
 }

@@ -45,6 +45,21 @@ The shared built-test server loads DOM and frontmatter parsers only when a calle
 
 The CSP suite parses each built page once into immutable facts, retaining its separate policy, script-byte/order, and image checks. Maintenance and CMS fixture builds each run the same suite against their own output. The PWA suite builds isolated release snapshots with `openRecipePwaFixture`.
 
+## Production smoke artifacts
+
+`runSmoke` (`monitoring/production-smoke.ts`) writes every run's diagnostics to the directory it is given, whether the run passes or fails:
+
+- `receipt.json`: the request, the observations, the errors and the verdict.
+- `page.png` and `trace.zip`: the worker-blocked context's last screenshot and Playwright trace.
+- `service-worker.png` and `service-worker-trace.zip`: the same for the worker-enabled context.
+- `event-journal.json`: every page event the runner's classifier reads, and each page's Chromium DevTools record, in the order the runner received them. `contexts` lists each browser context by index (`0` worker-blocked, `1` worker-enabled) with its page count. Each line of `entries` is one event with `seq` (its place in the whole run), `at` (the injected clock's time), `context`, `page` and `source`:
+  - `page` entries are the Playwright events `request`, `response`, `requestfinished`, `requestfailed`, `framenavigated`, `console` and `pageerror`, with the frame (`main`, `child` or `none`), URL, method, resource type and failure text; a `requestfailed` entry also names the navigation the runner charged with leaving the request's document (`leaving`, null when none).
+  - `devtools` entries come from a DevTools session of the page's own: `Network.requestWillBeSent`, `responseReceived`, `loadingFinished` and `loadingFailed` (with `requestId`, `loaderId`, `frameId`, `documentURL`, `errorText`, `canceled` and Chromium's monotonic `timestamp`), and `Page.frameRequestedNavigation`, `frameStartedNavigating`, `frameNavigated`, `navigatedWithinDocument` and `lifecycleEvent`. `Page.getFrameTree` records the main frame's id when the session attached; a `capture-gap` entry records a DevTools step that failed, after which that page has no more `devtools` entries.
+
+  To explain a failed request, find its `Network.loadingFailed`, follow its `requestId` to `Network.requestWillBeSent` for the `loaderId` of the document that sent it, and compare that with the main frame's `Page.frameNavigated` loader ids; the `seq` of the `page` entries gives the order Playwright reported. The journal decides nothing and keeps every event (a full built-site run is about 3,000 entries); a journal that cannot be written rejects the run, after `receipt.json` is written.
+
+The Production smoke workflow uploads `production-smoke-artifacts/` after every run. In CI, `tests/built/production-smoke.test.ts` writes to the gitignored `test-results/production-smoke-built/`, keeps it only when the test fails, names it in the failure, and the `ci` job uploads it as the `production-smoke-built` artifact for seven days. It holds the built site's content and the loopback test server's URLs, and no credentials.
+
 ## Git hooks
 
 `npm run worktree:init` sets `core.hooksPath` to the relative `.git-hooks`, so Git runs each checkout's tracked `pre-commit` and `pre-push` straight from its working tree, and every linked worktree runs its own copy.
