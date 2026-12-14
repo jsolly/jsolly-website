@@ -18,7 +18,7 @@ commit. Preview builds do not register the offline worker, so its
 cache cannot hide changes. Production keeps the offline app's normal update
 behavior and changes only after the change merges to `main`.
 
-Before marking ready or merging, run the local checks (`npm run check:ts`, `npm test`, `npm run build`, `npm run test:built`) and
+Before marking ready or merging, run the local checks (`npm run check:ts`, `npm run build`, `npm test`) and
 wait for required `ci` on the current head; every PR push runs full CI.
 
 ## Data contract
@@ -484,7 +484,7 @@ modelled limits are also in `recipes.json` itself.
 ```bash
 npm run recipes:sync    # rewrite public/recipes/data/recipe-library.{json,md}
 npm run recipes:check   # fail when they differ from what recipes.json generates
-npm test && npm run build && npm run test:built
+npm run build && npm test
 ```
 
 `src/components/recipes/tools/sync-assistant-data.ts` regenerates the two assistant
@@ -722,7 +722,7 @@ which adds `Content-Type: application/javascript` and `Cache-Control: no-cache`.
 
 The kill-switch files are never removed while the old host is served: a browser
 that has not yet made its update check would otherwise keep serving the old
-cached recipe pages. `tests/built/blogthedata-killswitch.test.ts` proves both
+cached recipe pages. `tests/blogthedata-killswitch.test.ts` proves both
 retirements in Chromium across two origins. Visitors who had the old app
 installed install the new one from `/recipes/`.
 

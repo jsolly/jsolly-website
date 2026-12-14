@@ -5,7 +5,7 @@
 //
 // Modules under src/ name each relative import by the .js file it compiles
 // to, because Vercel's Node builder compiles every traced file on its own and
-// leaves its import specifiers as written (tests/unit/vercel-functions.test.ts).
+// leaves its import specifiers as written.
 // Node's type stripping runs the .ts sources and resolves specifiers exactly,
 // so for a .ts module this hook resolves a relative .js name that names no
 // file to the .ts source beside it. Every other specifier resolves as Node's

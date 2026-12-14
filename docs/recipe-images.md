@@ -89,18 +89,10 @@ regenerate the assistant downloads. Inspect card and detail
 views on desktop and mobile, including the actual responsive image selected by
 the browser. Check printed and exported attribution after regeneration.
 
-The Node contract test checks every canonical recipe for local asset paths,
-supported style version, dish-specific alt text, the illustration caption,
-responsive candidates and actual WebP dimensions. It also rejects stale SVG
-metadata. Existing vector placeholders must be replaced, not exempted.
-
-Run from `/Users/johnsolly/code/jsolly-website`:
-
-```bash
-npx --no-install vitest run tests/unit/recipe-data-contracts.test.ts
-```
-
-The test is also included by `npm test`. It does not replace visual
-review. A future style change needs a new documented version and an explicit
-supported-version update in the test; new recipes continue using the approved
-version until that change is reviewed.
+Review every changed recipe for local asset paths, the supported style
+version, dish-specific alt text, the illustration caption, responsive
+candidates and actual WebP dimensions, and remove stale SVG metadata. Existing
+vector placeholders must be replaced, not exempted. No automated check holds
+these: the browser suite loads recipe pages and their images, but it does not
+audit image metadata. A future style change needs a new documented version;
+new recipes continue using the approved version until that change is reviewed.

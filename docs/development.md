@@ -12,7 +12,7 @@ On a fresh checkout or worktree, run:
 npm run worktree:init
 ```
 
-`worktree:init` runs `npm ci` and points `core.hooksPath` at `.git-hooks`. Run `npm run browser:install` once when you need Playwright's Chromium headless shell for `npm run test:built` or `npm run check:a11y`. No setup command deploys the application or infrastructure.
+`worktree:init` runs `npm ci` and points `core.hooksPath` at `.git-hooks`. Run `npm run browser:install` once when you need Playwright's Chromium headless shell for `npm test` or `npm run check:a11y`. No setup command deploys the application or infrastructure.
 
 `package.json` keeps `engines.node` (`26.x`), which Vercel reads to choose its build and runtime Node. GitHub Actions uses `actions/setup-node` with `node-version-file: .nvmrc` and `cache: npm`.
 
@@ -25,19 +25,20 @@ npx --no-install biome ci . --error-on-warnings
 npm run check:knip
 npm run check:md
 npm run check:ts
-npm test
 npm run build
-npm run test:built
+npm test
 ```
+
+`npm test` runs the browser end-to-end scenarios in `tests/` against the `dist/` the build just wrote. They are the repository's only tests.
 
 Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-arm` (`timeout-minutes: 30`) covering:
 
 - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on PRs, `HEAD` on `main` pushes and manual dispatches).
 - Path-scoped security checks: Semgrep `p/default` (`scripts/check-semgrep.ts`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
 - Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, Markdown lint, and `check:ts`.
-- Unit tests (`npm test`), production build + CSP verification (`npm run build`), built-output browser tests (`npm run test:built`), and sampled accessibility audit (`npm run check:a11y:sample`).
+- The production build (`npm run build`), the browser end-to-end scenarios (`npm test`), and the sampled accessibility audit (`npm run check:a11y:sample`).
 
-Static link and Markdown checks read HTML through parse5 instead of allocating browser-like DOM windows. XML feeds use an XML parser. Browser scenarios launch Chromium via `monitoring/loopback-browser.ts` with `--host-resolver-rules` blocking external DNS.
+Browser scenarios launch Chromium via `monitoring/loopback-browser.ts` with `--host-resolver-rules` blocking external DNS.
 
 The recipe browser suites separate control behavior from content enumeration. Filter/navigation cases check independently expected totals, the initial batch, and a later filtered batch. Complete recipe partitions and pagination stay in the module/API suites; dedicated browser cases retain scrolling, button pagination, and focus/recovery. The filter/navigation suite blocks service workers; offline/install/update suites exercise real workers separately.
 
@@ -59,13 +60,13 @@ The CSP suite parses each built page once into immutable facts, retaining its se
 
   To explain a failed request, find its `Network.loadingFailed` (a request cancelled by a navigation can have none: look for a `Network.requestWillBeSent` with no `loadingFinished` or `loadingFailed` after it), follow its `requestId` to `Network.requestWillBeSent` for the `loaderId` of the document that sent it, and compare that with the main frame's `Page.frameNavigated` loader ids; the `seq` of the `page` entries gives the order Playwright reported. To see what the page saw when it gave up a request, read the `lifecycle` entries with the same `loaderId` around that time. The site's update watch (`src/lib/website-update.ts`) aborts a running check on a `pagehide`, or on a `focus` at `window`, an `online`, `offline`, `visibilitychange` or `pageshow` that it reads with `hidden` true or `onLine` false. The journal decides nothing and keeps every event (a full built-site run is about 3,000 entries); a journal that cannot be written rejects the run, after `receipt.json` is written.
 
-The Production smoke workflow uploads `production-smoke-artifacts/` after every run. `tests/built/production-smoke.test.ts` writes to the gitignored `test-results/production-smoke-built/`, keeps it only when the test fails, names it in the failure, and in CI the `ci` job uploads it as the `production-smoke-built` artifact for seven days. It holds the built site's content and the loopback test server's URLs, and no credentials.
+The Production smoke workflow uploads `production-smoke-artifacts/` after every run. `tests/production-smoke.test.ts` writes to the gitignored `test-results/production-smoke-built/`, keeps it only when the test fails, names it in the failure, and in CI the `ci` job uploads it as the `production-smoke-built` artifact for seven days. It holds the built site's content and the loopback test server's URLs, and no credentials.
 
 ## Git hooks
 
 `npm run worktree:init` sets `core.hooksPath` to the relative `.git-hooks`, so Git runs each checkout's tracked `pre-commit` and `pre-push` straight from its working tree, and every linked worktree runs its own copy.
 
-- **Pre-commit (`.git-hooks/pre-commit`)** runs staged `gitleaks`, Markdown lint when Markdown is staged, Biome, `check:ts`, and `npm test`. Docs-only commits stop after the staged checks. Slow network scanners stay off pre-commit.
+- **Pre-commit (`.git-hooks/pre-commit`)** runs staged `gitleaks`, Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after the staged checks. Slow network scanners and the browser suite, which needs a build, stay off pre-commit.
 - **Pre-push (`.git-hooks/pre-push`)** runs only `gitleaks` over each pushed ref's outgoing commit range.
 
 Never check out or execute third-party/fork PR code in a trusted clone; review its diff through GitHub.
