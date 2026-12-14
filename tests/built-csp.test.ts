@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { globby } from "globby";
-import { beforeAll, it } from "vitest";
+import { it } from "vitest";
 import { parseVercelEnv } from "../src/lib/build-env.ts";
 import {
 	type Directives,
@@ -20,6 +20,7 @@ import {
 	textOf,
 } from "./built/html-tree.ts";
 import { DIST, NOTEBOOK_RENDERS, readBuiltPages } from "./built/pages.ts";
+import { suiteFacts } from "./support/suite-facts.ts";
 
 const WHITESPACE = /\s+/u;
 const SCHEME_SOURCE = /^[a-z][a-z\d+.-]*:$/iu;
@@ -151,12 +152,12 @@ function pageFacts({ file, html }: { file: string; html: string }): PageFacts {
 // retaining parsed values rather than sharing live documents across tests.
 // Each build invocation (including isolated maintenance/CMS builds) reads its
 // own dist; nothing is cached across builds or test processes.
-let pages: readonly PageFacts[] = [];
-beforeAll(async () => {
-	pages = (await readBuiltPages()).map(pageFacts);
-});
+const suite = suiteFacts(async () => ({
+	pages: (await readBuiltPages()).map(pageFacts),
+}));
 
 it("final built pages authorize Astro bootstrap through hashes and retain CSP", () => {
+	const { pages } = suite();
 	assert.ok(pages.length > 0, "built HTML is required");
 	for (const page of pages) {
 		const { file, scripts } = page;
@@ -186,6 +187,7 @@ it("final built pages authorize Astro bootstrap through hashes and retain CSP", 
 });
 
 it("every built page image loads under both the header and the page meta policy", () => {
+	const { pages } = suite();
 	const headerImages = imageSources(
 		parseDirectives(siteHeaderPolicy(vercelConfig)),
 	);
@@ -208,6 +210,7 @@ it("every built page image loads under both the header and the page meta policy"
 });
 
 it("blog pages retain same-origin images and allow only the configured embed hosts in their meta policy", () => {
+	const { pages } = suite();
 	const blogPages = pages.filter(({ file }) => file.startsWith(BLOG_PAGES));
 	assert.ok(blogPages.length > 0, "built blog pages are required");
 	for (const page of pages) {

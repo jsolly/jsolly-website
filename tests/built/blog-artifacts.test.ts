@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
-import { beforeAll, it } from "vitest";
+import { it } from "vitest";
 import { z } from "zod";
 import { markdownRoutes } from "../../src/generated/route-manifest.js";
 import retiredCategories from "../../src/lib/blog/retired-categories.json" with {
@@ -16,6 +16,7 @@ import { categoryHref, postHref } from "../../src/lib/blog/urls.ts";
 import { isRecord } from "../../src/lib/guards.ts";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { PRODUCTION, sentHeaders } from "../support/routing.ts";
+import { suiteFacts } from "../support/suite-facts.ts";
 import {
 	allPosts,
 	categorySlugs,
@@ -112,7 +113,7 @@ function articleFacts(document: Document) {
 	};
 }
 
-function redirectRows(rows: UrlMapRow[], kind: "post" | "category") {
+function redirectRows(rows: readonly UrlMapRow[], kind: "post" | "category") {
 	return rows
 		.filter((row) => row.class === kind && row.action === "redirect-301")
 		.map((row) => {
@@ -126,22 +127,16 @@ function redirectRows(rows: UrlMapRow[], kind: "post" | "category") {
 		});
 }
 
-let posts: readonly Post[];
-let published: readonly Post[];
-let postPages: BuiltPostPage[];
-let urlMapRows: UrlMapRow[];
-
-beforeAll(async () => {
-	const [loadedPosts, urlMapRaw] = await Promise.all([
+const suite = suiteFacts(async () => {
+	const [posts, urlMapRaw] = await Promise.all([
 		allPosts(),
 		readFile(URL_MAP, "utf8"),
 	]);
-	posts = loadedPosts;
-	published = posts.filter((post) => post.published);
-	urlMapRows = z
+	const published = posts.filter((post) => post.published);
+	const urlMapRows: readonly UrlMapRow[] = z
 		.object({ rows: z.array(urlMapRow) })
 		.parse(JSON.parse(urlMapRaw)).rows;
-	postPages = await Promise.all(
+	const postPages: readonly BuiltPostPage[] = await Promise.all(
 		published.map((post) =>
 			readBuilt(postHref(post.slug), (document: Document) => ({
 				slug: post.slug,
@@ -169,9 +164,11 @@ beforeAll(async () => {
 			})),
 		),
 	);
+	return { posts, published, urlMapRows, postPages };
 });
 
 it("every legacy post and category redirect maps to a live blog destination, and each post is built, archived, searchable, in the sitemap and in the route manifest exactly when published", async () => {
+	const { posts, published, urlMapRows, postPages } = suite();
 	const descriptions = await Promise.all(
 		["blog", "blog/all-posts"].map((path) =>
 			readBuilt(path, (document: Document) => ({
@@ -266,7 +263,7 @@ it("every legacy post and category redirect maps to a live blog destination, and
 		parsedIndex.documents.length,
 		"one search entry per slug",
 	);
-	const manifest = new Set<string>(await routeManifest());
+	const manifest = new Set((await routeManifest()).routes);
 
 	const presence = await Promise.all(
 		posts.map(async (post) => {
@@ -318,6 +315,7 @@ it("every legacy post and category redirect maps to a live blog destination, and
 });
 
 it("related cards render the selected published associations", () => {
+	const { published, postPages } = suite();
 	const slugs = new Set(published.map((post) => post.slug));
 	const expected = published.map((post) => ({
 		slug: post.slug,
@@ -332,6 +330,7 @@ it("related cards render the selected published associations", () => {
 });
 
 it("every post page names its jsolly.com URL in its JSON-LD and share links and links its built category", async () => {
+	const { published, postPages } = suite();
 	assert.deepEqual(
 		postPages.map(({ slug, jsonLd, share, breadcrumb }) => ({
 			slug,
@@ -435,6 +434,7 @@ it("retired categories keep noindex HTML and Markdown notices outside navigation
 });
 
 function expectedFeedEntries(feedList: readonly Post[]) {
+	const { urlMapRows } = suite();
 	const legacy = new Map(
 		redirectRows(urlMapRows, "post").map((row) => [
 			row.path,
@@ -449,8 +449,8 @@ function expectedFeedEntries(feedList: readonly Post[]) {
 }
 
 function topFeedPosts(): readonly Post[] {
-	return published
-		.toSorted(
+	return suite()
+		.published.toSorted(
 			(a, b) =>
 				b.updatedAt.getTime() - a.updatedAt.getTime() ||
 				b.publishedAt.getTime() - a.publishedAt.getTime(),

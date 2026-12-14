@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { globby } from "globby";
 import { JSDOM } from "jsdom";
-import { beforeAll, it } from "vitest";
+import { it } from "vitest";
 import { fieldLines, fieldValues } from "../../build/site-files.ts";
 import recipeData from "../../src/components/recipes/recipes.json" with {
 	type: "json",
@@ -14,11 +14,11 @@ import retiredRecipes from "../../src/components/recipes/retired-recipes.json" w
 };
 import { postHref } from "../../src/lib/blog/urls.ts";
 import { isRecord } from "../../src/lib/guards.ts";
+import { suiteFacts } from "../support/suite-facts.ts";
 import {
 	categorySlugs,
 	DIST,
 	exists,
-	type Post,
 	publishedPosts,
 	readBuilt,
 	robotsMeta,
@@ -219,18 +219,15 @@ async function readHeadMetadata(file: string) {
 	}
 }
 
-let manifestRoutes: readonly string[];
-let builtPages: BuiltIndexPages;
-let sitemap: SitemapData;
-let published: readonly Post[];
-
-beforeAll(async () => {
-	[manifestRoutes, builtPages, sitemap, published] = await Promise.all([
-		routeManifest(),
-		readBuiltIndexPages(),
-		readSitemap(),
-		publishedPosts(),
-	]);
+const suite = suiteFacts(async () => {
+	const [{ routes: manifestRoutes }, builtPages, sitemap, published] =
+		await Promise.all([
+			routeManifest(),
+			readBuiltIndexPages(),
+			readSitemap(),
+			publishedPosts(),
+		]);
+	return { manifestRoutes, builtPages, sitemap, published };
 });
 
 it("the built release identity names the exact build commit", async () => {
@@ -249,6 +246,7 @@ it("the built release identity names the exact build commit", async () => {
 });
 
 it("the route manifest middleware ships lists exactly the pages the build wrote to dist/", async () => {
+	const { manifestRoutes } = suite();
 	const pages = (await globby("**/index.html", { cwd: DIST }))
 		.map((file) => `/${file.replace(INDEX_SUFFIX, "")}`)
 		.filter((route) => !ERROR_PAGES.has(route));
@@ -260,6 +258,7 @@ it("the route manifest middleware ships lists exactly the pages the build wrote 
 });
 
 it("crawlers find every indexable page in the sitemap, each post with its updated time as lastmod", () => {
+	const { builtPages, sitemap, published } = suite();
 	assert.deepEqual(
 		sitemap.chunks,
 		[`${SITE}/sitemap-0.xml`],
@@ -290,6 +289,7 @@ it("crawlers find every indexable page in the sitemap, each post with its update
 });
 
 it("crawlers are kept off only the noindex blog search, which the sitemap leaves out", async () => {
+	const { builtPages, sitemap } = suite();
 	const { fields, unparsed } = fieldLines(
 		await readFile(join(DIST, "robots.txt"), "utf8"),
 	);
@@ -331,6 +331,7 @@ it("security researchers reach security.txt, the contact page and the kept /pgp-
 });
 
 it("error pages are noindex and name no URL of their own, while indexable pages keep their self URLs", async () => {
+	const { published } = suite();
 	const errorPages = ["404.html", "500.html"];
 	const errorHeads = await Promise.all(
 		errorPages.map(
@@ -368,6 +369,7 @@ it("error pages are noindex and name no URL of their own, while indexable pages 
 });
 
 it("every indexable site page carries one connected WebSite, Organization and Person graph", async () => {
+	const { manifestRoutes } = suite();
 	await Promise.all(
 		manifestRoutes.map(async (path) => {
 			const page = await readBuilt(path, (document: Document) => ({
@@ -400,6 +402,7 @@ it("every indexable site page carries one connected WebSite, Organization and Pe
 });
 
 it("post, category and published recipe breadcrumb JSON-LD matches the visible navigation", async () => {
+	const { published } = suite();
 	const slugs = await categorySlugs();
 	const paths = [
 		...published.map((post) => `/blog/${post.slug}/`),

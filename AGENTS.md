@@ -78,8 +78,8 @@ npm run check:actions       # pinned actionlint + shellcheck over .github/workfl
 npm run check:semgrep       # pinned Semgrep p/default scan via uvx
 npm run check:osv           # pinned OSV-Scanner lockfile scan
 npm run fix                 # check:fix + check:ts (combined)
-npm test                    # unit tests: src/**/*.test.{ts,mjs} and tests/unit/*.test.{ts,mjs}
-npm run test:built          # built-output tests: tests/built/*.test.{ts,mjs} against dist/ (run after build)
+npm test                    # unit tests: tests/unit/*.test.ts
+npm run test:built          # built-output tests: tests/built/*.test.ts against dist/ (run after build)
 npm run smoke:production    # the production smoke itself, against the pinned production URL
 npm run redirects:write     # regenerate legacy/blogthedata/vercel.json from url-map.json
 npm run redirects:check     # fail when legacy/blogthedata/vercel.json differs from what url-map.json generates
@@ -91,7 +91,7 @@ npm run check:a11y:sample   # the PR CI axe sample: one page per template (monit
 
 ## Tests
 
-Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.ts`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.ts`).
+Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.ts`), `built` (`npm run test:built`: `tests/built/*.test.ts`), `csp` (at the end of `npm run build`: `tests/built-csp.test.ts`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.ts`).
 
 - Built tests read `dist/` through `tests/built/pages.ts` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Its static server and the built-site smoke both serve through `tests/support/vercel-site.ts`, a local Vercel deployment of a built directory: compiled `vercel.ts` routes, then a Routing Middleware behind its matcher, then functions and static files. Local browser launches use `monitoring/loopback-browser.ts`, which blocks external DNS via Chromium `--host-resolver-rules`.
 - A built test that needs its own build uses a `tests/built/temp-copy.ts` copy of the working tree, never the real tree.
@@ -203,7 +203,7 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 - **Blog stylesheets are layered.** Every blog and recipe stylesheet and every recipe component `<style>` block declares `@layer properties, theme, base, components, utilities, blog, blog-no-script;`. Ported rules sit in `blog` (or `blog-no-script`), declared last, so the relative cascade is unchanged.
 - **Whitespace is lossless.** `astro.config.ts` sets `compressHTML: true`; Astro 7's default `"jsx"` drops line-break whitespace next to elements and glues prose to inline links and code. `tests/built/site-metadata-and-seo.test.ts` checks the rendered text of the portfolio pages.
 - **Heading IDs are stable source attributes.** Portfolio headings declare their existing fragment ids explicitly, independent of later text edits. Blog and recipe pages own their ids separately (Invariants → heading-fragment algorithm).
-- **Code layout.** Pure logic lives in tested modules (`src/lib/blog/*.ts`, `src/components/recipes/*.{ts,mjs}`), with types in `types.ts` and literals in `constants.ts`. `content.ts` is collection wiring only. Pages stay flat where Astro routing allows. Modules take the environment and other I/O as typed parameters (shared seam types live in `src/lib/ports.ts`, which imports nothing); only an outermost entry binds the production value, through `src/lib/browser-ports.ts` for a window or the service worker and `src/lib/node-ports.ts` for Node. `src/types/unknown-json.d.ts` types `JSON.parse` and `Body.json()` as `unknown`, so outside JSON reaches typed code only through a parser; the shared JSON guards live in `src/lib/guards.ts`. Every Node command-line entry exports `main(argv, deps)` and binds its Node defaults only in its `import.meta.main` block, so importing it runs nothing.
+- **Code layout.** Pure logic lives in tested modules (`src/lib/blog/*.ts`, `src/components/recipes/*.ts`), with types in `types.ts` and literals in `constants.ts`. `content.ts` is collection wiring only. Pages stay flat where Astro routing allows. Modules take the environment and other I/O as typed parameters (shared seam types live in `src/lib/ports.ts`, which imports nothing); only an outermost entry binds the production value, through `src/lib/browser-ports.ts` for a window or the service worker and `src/lib/node-ports.ts` for Node. `src/types/unknown-json.d.ts` types `JSON.parse` and `Body.json()` as `unknown`, so outside JSON reaches typed code only through a parser; the shared JSON guards live in `src/lib/guards.ts`. Every Node command-line entry exports `main(argv, deps)` and binds its Node defaults only in its `import.meta.main` block, so importing it runs nothing.
 
 ## Local UI verification
 

@@ -9,18 +9,21 @@
 //   every entry of the real one except .astro and .vite, so each copy keeps its
 //   own Astro data store and Vite cache.
 // - Guard: remove() fails when the real tree's node_modules/.astro/data-store.json
-//   changed while the copy existed. Astro writes that file only for content
-//   collections, so until the site has some it checks the file stays absent.
+//   changed while the copy existed (its bytes or its mtime). Astro writes that
+//   file only for content collections, so until the site has some it checks
+//   the file stays absent.
 // - Commands: astroBuild() and npmRun() run in the copy without colour
 //   (CI=true makes Astro colour its error text) and return a CommandResult,
 //   the output being stdout then stderr with any escape codes stripped, so
 //   tests can match error messages the same way locally and on CI.
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
+import { settleAll } from "../support/settle-all.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const REAL_MODULES = join(ROOT, "node_modules");
@@ -36,7 +39,10 @@ const VITE_MODE_FLAGS: ReadonlySet<string> = new Set(["DEV", "PROD", "MODE"]);
 export interface CommandResult {
 	/** The command and the copy it ran in, for failure messages. */
 	readonly command: string;
+	/** The exit code, or null when a signal ended the command. */
 	readonly status: number | null;
+	/** The signal that ended the command, or null when it exited. */
+	readonly signal: NodeJS.Signals | null;
 	/** Standard output then standard error, escape codes stripped. */
 	readonly output: string;
 }
@@ -57,28 +63,49 @@ export interface TempCopy {
 const isMissing = (error: unknown): boolean =>
 	error instanceof Error && "code" in error && error.code === "ENOENT";
 
-/** The data store's mtime, or null while the tree has no content collections. */
-async function dataStoreMtime(): Promise<number | null> {
+/**
+ * The data store's mtime and content digest, or "absent" while the tree has
+ * no content collections. Equal fingerprints mean the file was not rewritten,
+ * even within one mtime tick.
+ */
+async function dataStoreFingerprint(): Promise<string> {
 	try {
-		return (await fs.stat(DATA_STORE)).mtimeMs;
+		const [{ mtimeMs }, bytes] = await Promise.all([
+			fs.stat(DATA_STORE),
+			fs.readFile(DATA_STORE),
+		]);
+		const digest = createHash("sha256").update(bytes).digest("hex");
+		return `mtime ${mtimeMs}, sha256 ${digest}`;
 	} catch (error) {
-		if (isMissing(error)) return null;
+		if (isMissing(error)) return "absent";
 		throw error;
 	}
 }
 
-function workingTreeFiles(): readonly string[] {
-	const listed = spawnSync(
-		"git",
-		["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-		{ cwd: ROOT, encoding: "utf8", maxBuffer: OUTPUT_LIMIT },
-	);
-	if (listed.status !== 0) {
-		throw new Error(`git ls-files failed: ${listed.stderr}`, {
-			cause: listed.error,
+/** `git args` in the real tree; its standard output, or a thrown failure. */
+function git(args: readonly string[]): string {
+	const result = spawnSync("git", args, {
+		cwd: ROOT,
+		encoding: "utf8",
+		maxBuffer: OUTPUT_LIMIT,
+	});
+	if (result.status !== 0) {
+		throw new Error(`git ${args.join(" ")} failed: ${result.stderr}`, {
+			cause: result.error,
 		});
 	}
-	return [...new Set(listed.stdout.split("\0").filter(Boolean))];
+	return result.stdout;
+}
+
+function workingTreeFiles(): readonly string[] {
+	const listed = git([
+		"ls-files",
+		"-z",
+		"--cached",
+		"--others",
+		"--exclude-standard",
+	]);
+	return [...new Set(listed.split("\0").filter(Boolean))];
 }
 
 async function copyFile(relative: string, dir: string): Promise<void> {
@@ -92,14 +119,6 @@ async function copyFile(relative: string, dir: string): Promise<void> {
 	}
 }
 
-/** Settles every task, then rethrows the first failure, so no write outlives a cleanup. */
-async function settleAll(tasks: readonly Promise<void>[]): Promise<void> {
-	const failure = (await Promise.allSettled(tasks)).find(
-		(result) => result.status === "rejected",
-	);
-	if (failure) throw failure.reason;
-}
-
 async function linkModules(dir: string): Promise<void> {
 	const modules = join(dir, "node_modules");
 	await fs.mkdir(modules);
@@ -110,17 +129,20 @@ async function linkModules(dir: string): Promise<void> {
 			.map((entry) =>
 				fs.symlink(join(REAL_MODULES, entry), join(modules, entry)),
 			),
+		"node_modules links",
 	);
 }
 
 /**
  * The environment commands in a copy run with: `inherited` less Vite's
- * test-mode flags, as a production build. Copies deliberately omit .git, so
- * the source commit comes from GITHUB_SHA when CI sets it, else from this
- * checkout, as CI and Vercel supply it.
+ * test-mode flags, as a production build of source `commit`. Copies
+ * deliberately omit .git, so the commit arrives as GITHUB_SHA, as CI and
+ * Vercel supply it.
  */
-function copyEnv(inherited: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-	const { GITHUB_SHA: commit } = inherited;
+function copyEnv(
+	inherited: NodeJS.ProcessEnv,
+	commit: string,
+): NodeJS.ProcessEnv {
 	return {
 		...Object.fromEntries(
 			Object.entries(inherited).filter(([key]) => !VITE_MODE_FLAGS.has(key)),
@@ -128,12 +150,7 @@ function copyEnv(inherited: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 		// Vitest sets NODE_ENV=test. These isolated builds must reproduce the
 		// production output built by the gate, including release notices.
 		NODE_ENV: "production",
-		GITHUB_SHA:
-			commit ??
-			execFileSync("git", ["rev-parse", "HEAD"], {
-				cwd: ROOT,
-				encoding: "utf8",
-			}).trim(),
+		GITHUB_SHA: commit,
 		NO_COLOR: "1",
 		FORCE_COLOR: "0",
 	};
@@ -156,6 +173,7 @@ function run(
 	return {
 		command: `${command} in ${dir}`,
 		status: result.status,
+		signal: result.signal,
 		output: stripVTControlCharacters(`${result.stdout}${result.stderr}`),
 	};
 }
@@ -164,21 +182,28 @@ function run(
 export function requireSuccess({
 	command,
 	status,
+	signal,
 	output,
 }: CommandResult): void {
-	if (status !== 0) {
-		throw new Error(`${command} failed (exit ${status}):\n${output}`);
-	}
+	if (status === 0) return;
+	const ending = signal === null ? `exit ${status}` : `killed by ${signal}`;
+	throw new Error(`${command} failed (${ending}):\n${output}`);
 }
 
 /** A fresh copy of the working tree in a new temporary directory named for `label`. */
 export async function createTempCopy(label: string): Promise<TempCopy> {
-	const env = copyEnv(process.env);
-	const before = await dataStoreMtime();
+	// CI names the commit it checked out; a local run builds this checkout's HEAD.
+	const { GITHUB_SHA: ciCommit } = process.env;
+	const env = copyEnv(
+		process.env,
+		ciCommit ?? git(["rev-parse", "HEAD"]).trim(),
+	);
+	const before = await dataStoreFingerprint();
 	const dir = await fs.mkdtemp(join(tmpdir(), `jsolly-${label}-`));
 	try {
 		await settleAll(
 			workingTreeFiles().map((relative) => copyFile(relative, dir)),
+			"file copies",
 		);
 		await linkModules(dir);
 	} catch (error) {
@@ -193,10 +218,10 @@ export async function createTempCopy(label: string): Promise<TempCopy> {
 			run(dir, env, `npm run ${script}`, ["npm", "run", script]),
 		async remove() {
 			await fs.rm(dir, { recursive: true, force: true });
-			const after = await dataStoreMtime();
+			const after = await dataStoreFingerprint();
 			if (after !== before) {
 				throw new Error(
-					`${DATA_STORE} changed while the temp copy existed (mtime ${before} -> ${after}); a copy must never write to the real tree.`,
+					`${DATA_STORE} changed while the temp copy existed (${before} -> ${after}); a copy must never write to the real tree.`,
 				);
 			}
 		},

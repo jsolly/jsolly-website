@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { afterAll, beforeAll, it } from "vitest";
-import { z } from "zod";
-import type { Routing } from "../../src/lib/edge-routing.ts";
+import { it } from "vitest";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { ownResponse } from "../support/routing.ts";
+import { suiteFacts } from "../support/suite-facts.ts";
 import {
 	attribute,
 	elementsUnder,
@@ -14,8 +12,13 @@ import {
 	parseHtml,
 } from "./html-tree.ts";
 import { type MarkdownHtmlFacts, markdownHtmlFacts } from "./markdown-html.ts";
-import { type BuiltPage, exists, readBuiltPages } from "./pages.ts";
-import { createTempCopy, requireSuccess, type TempCopy } from "./temp-copy.ts";
+import {
+	type BuiltPage,
+	exists,
+	readBuiltPages,
+	routeManifest,
+} from "./pages.ts";
+import { createTempCopy, requireSuccess } from "./temp-copy.ts";
 
 // `npm run build:maintenance` (MAINTENANCE_MODE=true) takes the whole site
 // offline — portfolio, blog, and recipes — while shipping no recipe service
@@ -33,11 +36,6 @@ const SITE_VERIFICATION = "ask_43369889032b1355b89bc7f4";
 const SEARCH_SECTION = `## Search\n\nThis site has a search endpoint: https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.\n`;
 const SEARCH_LINK = `<https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}>; rel="search"; type="text/plain"; title="Search jsolly.com"`;
 
-// The generated module's shape, as src/generated/route-manifest.d.ts declares it.
-const ROUTE_MANIFEST = z.object({
-	markdownRoutes: z.array(z.tuple([z.string(), z.string()])),
-});
-
 type MaintenancePageFacts = BuiltPage &
 	Pick<
 		MarkdownHtmlFacts,
@@ -53,12 +51,14 @@ type MaintenancePageFacts = BuiltPage &
 	};
 
 interface MaintenanceMarkdown {
-	key: string;
-	file: string;
-	body: string;
+	readonly key: string;
+	readonly file: string;
+	readonly body: string;
 }
 
-function inspectContext7Meta(html: string) {
+function inspectContext7Meta(
+	html: string,
+): Pick<MaintenancePageFacts, "hasVerificationMeta" | "hasContext7Note"> {
 	const elements = [...elementsUnder(parseHtml(html))];
 	return {
 		hasVerificationMeta: elements.some(
@@ -74,41 +74,24 @@ function inspectContext7Meta(html: string) {
 	};
 }
 
-let copy: TempCopy | undefined;
-let pages: MaintenancePageFacts[];
-let workerBuilt: boolean;
-let markdownPages: MaintenanceMarkdown[];
-let maintenanceRouter: (request: Request) => Routing;
-
-beforeAll(async () => {
-	const activeCopy = await createTempCopy("maintenance");
-	copy = activeCopy;
-	requireSuccess(activeCopy.npmRun("build:maintenance"));
-	const dist = join(activeCopy.dir, "dist");
-	const manifestModule = ROUTE_MANIFEST.parse(
-		await import(
-			pathToFileURL(join(activeCopy.dir, "src/generated/route-manifest.js"))
-				.href
-		),
-	);
-	// The router a MAINTENANCE_MODE=true production deployment of this build
-	// runs.
-	maintenanceRouter = siteRouter(new Map(manifestModule.markdownRoutes), {
-		VERCEL_ENV: "production",
-		MAINTENANCE_MODE: "true",
-	});
-	markdownPages = await Promise.all(
-		manifestModule.markdownRoutes.map(async ([key, file]) => ({
+const suite = suiteFacts(async (defer) => {
+	const copy = await createTempCopy("maintenance");
+	defer(() => copy.remove());
+	requireSuccess(copy.npmRun("build:maintenance"));
+	const dist = join(copy.dir, "dist");
+	const { markdownRoutes } = await routeManifest(copy.dir);
+	const markdownPages: readonly MaintenanceMarkdown[] = await Promise.all(
+		markdownRoutes.map(async ([key, file]) => ({
 			key,
 			file,
 			body: await readFile(join(dist, file), "utf8"),
 		})),
 	);
-	workerBuilt = await exists(join(dist, RECIPE_WORKER));
-	pages = (await readBuiltPages(dist)).map(({ file, html }) => {
+	const pages: readonly MaintenancePageFacts[] = (
+		await readBuiltPages(dist)
+	).map(({ file, html }) => {
 		const { main, manifest, blogPostings, firstHeading, noteHeading, note } =
 			markdownHtmlFacts(html);
-		const { hasVerificationMeta, hasContext7Note } = inspectContext7Meta(html);
 		return {
 			file,
 			html,
@@ -118,17 +101,24 @@ beforeAll(async () => {
 			firstHeading,
 			noteHeading,
 			note,
-			hasVerificationMeta,
-			hasContext7Note,
+			...inspectContext7Meta(html),
 		};
 	});
+	return {
+		markdownPages,
+		pages,
+		workerBuilt: await exists(join(dist, RECIPE_WORKER)),
+		// The router a MAINTENANCE_MODE=true production deployment of this
+		// build runs.
+		maintenanceRouter: siteRouter(new Map(markdownRoutes), {
+			VERCEL_ENV: "production",
+			MAINTENANCE_MODE: "true",
+		}),
+	};
 }, MAINTENANCE_BUILD_TIMEOUT_MS);
 
-afterAll(async () => {
-	await copy?.remove();
-});
-
 it("maintenance hides every generated Markdown body and answers direct or negotiated GET/HEAD with 503", async () => {
+	const { markdownPages, pages, maintenanceRouter } = suite();
 	assert.equal(
 		markdownPages.length,
 		pages.filter(
@@ -174,6 +164,7 @@ it("maintenance hides every generated Markdown body and answers direct or negoti
 });
 
 it("a maintenance build shows only the maintenance notice on every page, keeps the Context7 outline, and ships no recipe service worker or manifest", () => {
+	const { pages, workerBuilt } = suite();
 	assert.ok(
 		pages.some(({ file }) => file === BLOG_PAGE),
 		"the maintenance build includes the blog pages",

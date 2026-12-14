@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { beforeAll, it } from "vitest";
+import { it } from "vitest";
 import { z } from "zod";
 import {
 	LEGACY_PROJECT,
 	parseUrlMap,
 	type UrlRow,
 } from "../../build/blogthedata-redirects.ts";
+import { suiteFacts } from "../support/suite-facts.ts";
 import { attribute, elementsUnder, parseHtml } from "./html-tree.ts";
 import { DIST, distFileFor, distFiles } from "./pages.ts";
 
@@ -55,22 +56,22 @@ function collectElementIds(html: string): ReadonlySet<string> {
 	);
 }
 
-let files: Set<string>;
-let mapRows: readonly UrlRow[];
-let fragmentPages: Record<string, string[]>;
-
-beforeAll(async () => {
-	files = await distFiles(DIST);
-	mapRows = parseUrlMap(await legacyText("url-map.json")).rows;
-	fragmentPages = fragmentIdsSchema.parse(
-		JSON.parse(await legacyText("fragment-ids.json")),
-	).pages;
+const suite = suiteFacts(async () => {
+	const files = await distFiles(DIST);
 	if (!files.has("index.html")) {
 		throw new Error("dist/ is required: run `npm run build` first");
 	}
+	const [{ rows: mapRows }, { pages: fragmentPages }] = await Promise.all([
+		legacyText("url-map.json").then(parseUrlMap),
+		legacyText("fragment-ids.json").then((text) =>
+			fragmentIdsSchema.parse(JSON.parse(text)),
+		),
+	]);
+	return { files, mapRows, fragmentPages };
 });
 
 it("every blogthedata.com 301 redirect destination exists exact-case in dist/", () => {
+	const { files, mapRows } = suite();
 	const paths = [
 		...new Set(
 			mapRows.flatMap((row) =>
@@ -86,6 +87,7 @@ it("every blogthedata.com 301 redirect destination exists exact-case in dist/", 
 });
 
 it("every old blogthedata.com fragment id still exists on the page its URL now redirects to", async () => {
+	const { files, mapRows, fragmentPages } = suite();
 	const oldPaths = Object.keys(fragmentPages);
 	assert.ok(oldPaths.length > 0, "fragment-ids.json lists old pages");
 

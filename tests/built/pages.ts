@@ -14,7 +14,6 @@ import { z } from "zod";
 import { fileDeployment } from "../../src/components/recipes/recipe-browse-deployment.server.ts";
 import { BROWSE_FRAGMENTS_DIR } from "../../src/components/recipes/recipe-browse-fragments.ts";
 import { createBrowseHandler } from "../../src/components/recipes/recipe-browse-handler.ts";
-import { fieldsOf, isArrayOf, isString } from "../../src/lib/guards.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.ts";
 import { serveVercelSite, type VercelSite } from "../support/vercel-site.ts";
 import {
@@ -46,28 +45,45 @@ export interface BuiltPage {
 	readonly html: string;
 }
 
+/**
+ * Whether `path` exists. Only a missing entry reads as false: any other
+ * failure (a permission error, a file where a directory belongs) throws.
+ */
 export async function exists(path: string): Promise<boolean> {
 	try {
 		await access(path);
 		return true;
-	} catch {
-		return false;
+	} catch (error) {
+		if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+			return false;
+		}
+		throw error;
 	}
 }
 
+// The generated module's shape, as src/generated/route-manifest.d.ts declares it.
+const routeManifestSchema = z.object({
+	routes: z.array(z.string()),
+	markdownRoutes: z.array(z.tuple([z.string(), z.string()])),
+});
+
+/** The lists src/generated/route-manifest.js exports. */
+export type RouteManifest = z.infer<typeof routeManifestSchema>;
+
 /**
- * The routes in the route manifest the last build of the project at `root`
- * (this checkout, or a temp copy's directory) wrote: the list middleware.ts
- * ships.
+ * The route manifest the last build of the project at `root` (this checkout,
+ * or a temp copy's directory) wrote: the lists middleware.ts ships.
  */
-export async function routeManifest(root = ROOT): Promise<readonly string[]> {
+export async function routeManifest(root = ROOT): Promise<RouteManifest> {
 	const manifest = pathToFileURL(join(root, "src/generated/route-manifest.js"));
 	const loaded: unknown = await import(manifest.href);
-	const { routes } = fieldsOf(loaded);
-	if (!isArrayOf(routes, isString)) {
-		throw new Error(`${manifest.href} exports no routes list`);
+	const parsed = routeManifestSchema.safeParse(loaded);
+	if (!parsed.success) {
+		throw new Error(`${manifest.href}: ${z.prettifyError(parsed.error)}`, {
+			cause: parsed.error,
+		});
 	}
-	return routes;
+	return parsed.data;
 }
 
 /**
@@ -260,9 +276,15 @@ export async function stubOffOrigin(
 	return hosts;
 }
 
+// The core YAML schema keeps a timestamp as its source text; it must name a
+// real instant.
+const timestamp = z
+	.string()
+	.transform((text) => new Date(text))
+	.refine((date) => !Number.isNaN(date.getTime()), "invalid timestamp");
+
 // A post's frontmatter as the post files write it, read on its own terms
-// rather than through the site's post schema. The core YAML schema keeps
-// timestamps as their source text.
+// rather than through the site's post schema.
 const frontmatterSchema = z.object({
 	slug: z.string(),
 	category: z.string(),
@@ -273,8 +295,8 @@ const frontmatterSchema = z.object({
 	description: z.string(),
 	feedAuthor: z.string().default("John_Solly"),
 	imageAttribution: z.string().default(""),
-	published: z.string(),
-	updated: z.string(),
+	published: timestamp,
+	updated: timestamp,
 });
 
 /** A post as its file states it, so a test can hold the built pages to it. */
@@ -308,8 +330,8 @@ function readPost(file: string, source: string): Post {
 	return {
 		...fields,
 		published: draft === false,
-		publishedAt: new Date(published),
-		updatedAt: new Date(updated),
+		publishedAt: published,
+		updatedAt: updated,
 		body: content,
 	};
 }

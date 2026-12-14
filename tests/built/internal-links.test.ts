@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { extname } from "node:path";
-import { beforeAll, it } from "vitest";
+import { it } from "vitest";
+import { suiteFacts } from "../support/suite-facts.ts";
 import { categorySlugs, DIST, publishedPosts } from "./pages.ts";
 import {
 	brokenReferences,
@@ -10,26 +11,26 @@ import {
 	miscasedLinks,
 	mixedCaseRoutes,
 	readSite,
-	type Site,
 	sourceValues,
 } from "./site-links.ts";
 
 // Link checks over the whole build. dist/ is read and parsed once into a site
 // model (site-links.ts readSite) that all four tests share.
-let site: Site;
-
-beforeAll(async () => {
-	site = await readSite(DIST);
+const suite = suiteFacts(async () => {
+	const site = await readSite(DIST);
 	if (!site.files.has("index.html")) {
 		throw new Error("dist/ is required: run `npm run build` first");
 	}
+	return { site };
 });
 
 it("(a) every same-origin link, image, script, manifest and icon in the build resolves, and every #fragment names an id on its page", () => {
+	const { site } = suite();
 	assert.deepEqual(brokenReferences(site), [], "broken same-origin references");
 });
 
 it("(b) the build links nothing on the old blog host; prose may name it and the feeds keep their legacy ids", async () => {
+	const { site } = suite();
 	assert.deepEqual(
 		legacyHostLinks(site, await legacyHosts()),
 		[],
@@ -38,6 +39,7 @@ it("(b) the build links nothing on the old blog host; prose may name it and the 
 });
 
 it("(c) every link to a mixed-case post or category uses the slug's exact case", async () => {
+	const { site } = suite();
 	const posts = (await publishedPosts())
 		.map((post) => post.slug)
 		.filter((slug) => slug !== slug.toLowerCase());
@@ -54,6 +56,7 @@ it("(c) every link to a mixed-case post or category uses the slug's exact case",
 });
 
 it("(d) no legacy root path is built in src/ code or in the build's JS, JSON, XML and manifests", async () => {
+	const { site } = suite();
 	const built = [...site.values]
 		.filter(([file]) =>
 			[".js", ".json", ".xml", ".webmanifest"].includes(extname(file)),

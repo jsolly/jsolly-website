@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { afterAll, beforeAll, it } from "vitest";
+import { it } from "vitest";
 import { stringify } from "yaml";
 import {
 	CATEGORIES_DIR,
@@ -11,8 +10,9 @@ import {
 	POSTS_DIR,
 } from "../../src/lib/blog/constants.ts";
 import { isRecord } from "../../src/lib/guards.ts";
+import { suiteFacts } from "../support/suite-facts.ts";
 import { exists, readBuilt, routeManifest } from "./pages.ts";
-import { createTempCopy, requireSuccess, type TempCopy } from "./temp-copy.ts";
+import { createTempCopy, requireSuccess } from "./temp-copy.ts";
 
 // Blog content contracts over an isolated temp copy of the working tree:
 // verifies PagesCMS frontmatter compatibility, CMS media uploads under
@@ -130,46 +130,9 @@ async function filesContaining(
 	return leaks.flat();
 }
 
-let copy: TempCopy | undefined;
-let built: {
-	cms: {
-		heading: string;
-		code: string | null;
-		time: string | null;
-		author: unknown;
-		image: string | null;
-	};
-	draft: {
-		leaks: string[];
-		routeBuilt: boolean;
-		markdownBuilt: boolean;
-		publishedMarkdownBuilt: boolean;
-		manifestListsPublished: boolean;
-		manifestDraftRoutes: string[];
-		markdownManifestListsPublished: boolean;
-		markdownManifestDraftRoutes: [string, string][];
-		relatedSection: boolean;
-	};
-	image: {
-		page: {
-			hero: string | null;
-			body: (string | null)[];
-			social: string | null;
-			structured: unknown;
-		};
-		card: string | null;
-		uploadBuilt: boolean;
-	};
-	emptyCategory: {
-		title: string | null;
-		cards: number;
-		notice: boolean;
-	};
-};
-
-beforeAll(async () => {
+const built = suiteFacts(async (defer) => {
 	const activeCopy = await createTempCopy("content-contracts");
-	copy = activeCopy;
+	defer(() => activeCopy.remove());
 	const dist = join(activeCopy.dir, "dist");
 	const readCopy = <T>(path: string, read: (document: Document) => T) =>
 		readBuilt(path, read, dist);
@@ -219,13 +182,7 @@ beforeAll(async () => {
 			};
 		}),
 		(async () => {
-			const routes = await routeManifest(activeCopy.dir);
-			const manifestModule: { markdownRoutes: [string, string][] } =
-				await import(
-					pathToFileURL(join(activeCopy.dir, "src/generated/route-manifest.js"))
-						.href
-				);
-			const { markdownRoutes } = manifestModule;
+			const { routes, markdownRoutes } = await routeManifest(activeCopy.dir);
 			return {
 				leaks: await filesContaining(
 					dist,
@@ -299,15 +256,11 @@ beforeAll(async () => {
 					?.textContent.includes("No posts in this category yet.") ?? false,
 		})),
 	]);
-	built = { cms, draft, image, emptyCategory };
-});
-
-afterAll(async () => {
-	await copy?.remove();
+	return { cms, draft, image, emptyCategory };
 });
 
 it("a post saved by PagesCMS builds with its title, preformatted indentation, exact timestamps and the default author intact", () => {
-	assert.deepEqual(built.cms, {
+	assert.deepEqual(built().cms, {
 		heading: "CMS source compatibility",
 		code: "  keep indentation\n",
 		time: "2026-10-02T18:00:23.123Z",
@@ -317,7 +270,7 @@ it("a post saved by PagesCMS builds with its title, preformatted indentation, ex
 });
 
 it("a draft leaves zero bytes across dist/ (HTML and Markdown siblings), is excluded from routes and markdownRoutes, and renders no related card", () => {
-	assert.deepEqual(built.draft, {
+	assert.deepEqual(built().draft, {
 		leaks: [],
 		routeBuilt: false,
 		markdownBuilt: false,
@@ -331,7 +284,7 @@ it("a draft leaves zero bytes across dist/ (HTML and Markdown siblings), is excl
 });
 
 it("a CMS image under /blog/media/ is served from jsolly.com as the post image and in the post body", () => {
-	assert.deepEqual(built.image, {
+	assert.deepEqual(built().image, {
 		page: {
 			hero: UPLOAD,
 			body: [UPLOAD],
@@ -344,7 +297,7 @@ it("a CMS image under /blog/media/ is served from jsolly.com as the post image a
 });
 
 it("an active category with no published posts renders its empty state in an isolated fixture", () => {
-	assert.deepEqual(built.emptyCategory, {
+	assert.deepEqual(built().emptyCategory, {
 		title: "Empty category fixture",
 		cards: 0,
 		notice: true,
