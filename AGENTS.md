@@ -91,7 +91,7 @@ npm run check:a11y:sample   # the PR CI axe sample: one page per template (monit
 
 ## Tests
 
-Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.ts`), `built` (`npm run test:built`: `tests/built/*.test.ts`), `csp` (at the end of `npm run build`: `tests/built-csp.test.ts`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.ts`).
+Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.ts`), `built` (`npm run test:built`: `tests/built/*.test.ts`), `csp` (at the end of `npm run build`: `tests/built-csp.test.ts`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.ts`). Each suite runs at most its own cap of files at once (four for `built`, two for `unit`, one otherwise), and never more than the CPUs the machine gives it (`os.availableParallelism()`), because a built file may run Chromium and Astro builds.
 
 - Built tests read `dist/` through `tests/built/pages.ts` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Its static server and the built-site smoke both serve through `tests/support/vercel-site.ts`, a local Vercel deployment of a built directory: compiled `vercel.ts` routes, then a Routing Middleware behind its matcher, then functions and static files. Local browser launches use `monitoring/loopback-browser.ts`, which blocks external DNS via Chromium `--host-resolver-rules`.
 - A built test that needs its own build uses a `tests/built/temp-copy.ts` copy of the working tree, never the real tree.
