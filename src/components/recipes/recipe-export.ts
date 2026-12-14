@@ -81,7 +81,10 @@ export interface RecipeDocument {
 	readonly sharedTable: string;
 	readonly activeMinutes: number;
 	readonly portionLabel: "portions" | "adult servings";
-	readonly timeBasis: "publisher preparation" | "active per base batch";
+	readonly timeBasis:
+		| "publisher preparation"
+		| "estimated preparation"
+		| "active per base batch";
 	readonly sourceRecipe: SourceRecipe | null;
 	readonly totalTime: string;
 	readonly attentionSummary: string;
@@ -276,9 +279,12 @@ export function recipeDocument(
 		sharedTable: text(recipe.sharedTable),
 		activeMinutes: recipe.activeMinutes,
 		portionLabel: recipe.sourceRecipe ? "portions" : "adult servings",
-		timeBasis: recipe.sourceRecipe
-			? "publisher preparation"
-			: "active per base batch",
+		// An adaptation whose publisher gave no prep time carries a reviewed estimate.
+		timeBasis: !recipe.sourceRecipe
+			? "active per base batch"
+			: recipe.sourceRecipe.prepMinutes === recipe.activeMinutes
+				? "publisher preparation"
+				: "estimated preparation",
 		sourceRecipe: recipe.sourceRecipe
 			? copySourceRecipe(recipe.sourceRecipe)
 			: null,

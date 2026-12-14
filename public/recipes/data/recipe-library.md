@@ -1722,7 +1722,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## One-pan keto green chili chicken
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · 25 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 25 min
 
 Shredded chicken in a creamy green-chili cheese sauce with garlic and jalapeno, cooked in one pan.
 
@@ -2422,7 +2422,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Sesame Chicken Keto Stir Fry
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · 25 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 25 min
 
 Sesame Chicken Keto Stir Fry. Original recipe adapted with source quantities and workflow.
 
@@ -5208,7 +5208,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Cabbage Casserole with Ground Beef
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 20 min
 
 Cabbage Casserole with Ground Beef. Original recipe adapted with source quantities and workflow.
 
@@ -6064,7 +6064,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Low Carb Taco Casserole
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 20 min
 
 Low Carb Taco Casserole. Original recipe adapted with source quantities and workflow.
 
@@ -7366,7 +7366,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Sausage Sheet Pan Dinner
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 30 min
 
 Sausage Sheet Pan Dinner. Original recipe adapted with source quantities and workflow.
 
@@ -8690,7 +8690,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Keto Parmesan Tilapia and Asparagus for One
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 20 min
 
 Keto Parmesan Tilapia and Asparagus for One. Original recipe adapted with source quantities and workflow.
 
@@ -13102,7 +13102,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Easy Cajun Pork Chops with Lemon Garlic Zucchini
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · 25 min
+4 portions · US imperial measures · keto · 10 min estimated preparation · 25 min
 
 Easy Cajun Pork Chops with Lemon Garlic Zucchini, adapted from Christina Cherrier.
 

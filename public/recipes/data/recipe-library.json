@@ -11511,7 +11511,7 @@
       "sharedTable": "Serve the green chili chicken as written, with cooked rice or warmed tortillas in separate dishes. Spoon the chicken onto each plate before adding that diner's starch.",
       "activeMinutes": 5,
       "portionLabel": "portions",
-      "timeBasis": "publisher preparation",
+      "timeBasis": "estimated preparation",
       "sourceRecipe": {
         "url": "https://thebestketorecipes.com/one-pan-keto-green-chili-chicken/",
         "author": "Annie Holmes",
@@ -17218,7 +17218,7 @@
       "sharedTable": "Serve the sesame chicken and zucchini with the measured cashews and green onions. Offer cooked rice separately and spoon it only into non-keto bowls.",
       "activeMinutes": 5,
       "portionLabel": "portions",
-      "timeBasis": "publisher preparation",
+      "timeBasis": "estimated preparation",
       "sourceRecipe": {
         "sourceIndex": 4,
         "url": "https://www.maebells.com/keto-sesame-chicken-stir-fry-one-pan-low-carb/",
@@ -38669,7 +38669,7 @@
       "sharedTable": "Keep the beef, cabbage and tomato casserole as written. Offer cooked rice separately and add it only to individual non-keto bowls.",
       "activeMinutes": 5,
       "portionLabel": "portions",
-      "timeBasis": "publisher preparation",
+      "timeBasis": "estimated preparation",
       "sourceRecipe": {
         "sourceIndex": 26,
         "url": "https://www.maebells.com/one-pan-cabbage-casserole/",
@@ -44985,7 +44985,7 @@
       "sharedTable": "Serve the taco cabbage skillet as a bowl. Put tortillas or tortilla chips beside it for diners to add to their own portions.",
       "activeMinutes": 5,
       "portionLabel": "portions",
-      "timeBasis": "publisher preparation",
+      "timeBasis": "estimated preparation",
       "sourceRecipe": {
         "sourceIndex": 33,
         "url": "https://thebestketorecipes.com/one-pan-cheesy-taco-cabbage-skillet-keto-low-carb/",
@@ -54365,7 +54365,7 @@
       "sharedTable": "Serve the sausage links and green beans as written; offer separate rolls so other diners can make sausage sandwiches.",
       "activeMinutes": 5,
       "portionLabel": "portions",
-      "timeBasis": "publisher preparation",
+      "timeBasis": "estimated preparation",
       "sourceRecipe": {
         "sourceIndex": 44,
         "url": "https://thebestketorecipes.com/sausage-and-green-bean-sheet-pan-dinner/",
@@ -64804,7 +64804,7 @@
       "sharedTable": "Keep the Parmesan-topped tilapia and asparagus in the shared baking dish. Offer potatoes cooked separately for non-keto plates.",
       "activeMinutes": 5,
       "portionLabel": "portions",
-      "timeBasis": "publisher preparation",
+      "timeBasis": "estimated preparation",
       "sourceRecipe": {
         "sourceIndex": 54,
         "url": "https://thebestketorecipes.com/keto-parmesan-tilapia-and-asparagus-for-one/",
@@ -101309,7 +101309,7 @@
       "sharedTable": "Serve the Cajun pork and zucchini to everyone. Put cooked rice in a separate serving bowl for non-keto diners.",
       "activeMinutes": 10,
       "portionLabel": "portions",
-      "timeBasis": "publisher preparation",
+      "timeBasis": "estimated preparation",
       "sourceRecipe": {
         "sourceIndex": 86,
         "url": "https://www.eatwell101.com/cajun-pork-chops-recipe",
