@@ -65,7 +65,8 @@ const urlMapRow = z.object({
 	class: z.string(),
 	action: z.string(),
 	source: z.string(),
-	destination: z.string(),
+	// stays-404 rows have no destination.
+	destination: z.string().nullable(),
 });
 type UrlMapRow = z.infer<typeof urlMapRow>;
 
@@ -126,6 +127,11 @@ function redirectRows(rows: UrlMapRow[], kind: "post" | "category") {
 	return rows
 		.filter((row) => row.class === kind && row.action === "redirect-301")
 		.map((row) => {
+			if (row.destination === null) {
+				throw new Error(
+					`url-map row ${row.id} redirects without a destination`,
+				);
+			}
 			const { origin, pathname } = new URL(row.destination);
 			return { id: row.id, origin, path: pathname, source: row.source };
 		});
