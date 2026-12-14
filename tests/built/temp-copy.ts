@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
+import { isMissingFile } from "../../src/lib/node-ports.ts";
 import { settleAll } from "../support/settle-all.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -60,9 +61,6 @@ export interface TempCopy {
 	readonly remove: () => Promise<void>;
 }
 
-const isMissing = (error: unknown): boolean =>
-	error instanceof Error && "code" in error && error.code === "ENOENT";
-
 /**
  * The data store's mtime and content digest, or "absent" while the tree has
  * no content collections. Equal fingerprints mean the file was not rewritten,
@@ -77,7 +75,7 @@ async function dataStoreFingerprint(): Promise<string> {
 		const digest = createHash("sha256").update(bytes).digest("hex");
 		return `mtime ${mtimeMs}, sha256 ${digest}`;
 	} catch (error) {
-		if (isMissing(error)) return "absent";
+		if (isMissingFile(error)) return "absent";
 		throw error;
 	}
 }
@@ -115,7 +113,7 @@ async function copyFile(relative: string, dir: string): Promise<void> {
 		await fs.cp(join(ROOT, relative), target, { verbatimSymlinks: true });
 	} catch (error) {
 		// A tracked file deleted from the working tree is not part of it.
-		if (!isMissing(error)) throw error;
+		if (!isMissingFile(error)) throw error;
 	}
 }
 

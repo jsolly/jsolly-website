@@ -256,7 +256,7 @@ export class ContractError extends Error {
 }
 
 /** The commands' file access, by path from the repository root, and where they report. */
-export interface RedirectsIo {
+export interface RedirectsDeps {
 	readonly readText: (file: string) => string;
 	readonly writeText: (file: string, text: string) => void;
 	readonly log: Logger;
@@ -416,46 +416,44 @@ function driftOf(expected: string, committed: string): string {
 }
 
 /** `--write` regenerates vercel.json from url-map.json; `--check` fails when the committed file is not what the map generates. */
-export function main(argv: readonly string[], io: RedirectsIo): 0 | 1 | 2 {
+export function main(argv: readonly string[], deps: RedirectsDeps): 0 | 1 | 2 {
 	const [mode, ...extra] = argv;
 	if ((mode !== "--write" && mode !== "--check") || extra.length > 0) {
-		io.log.error(USAGE);
+		deps.log.error(USAGE);
 		return 2;
 	}
 	try {
-		const config = vercelConfig(parseUrlMap(io.readText(URL_MAP)));
+		const config = vercelConfig(parseUrlMap(deps.readText(URL_MAP)));
 		// Tab-indented JSON.stringify output is already Biome's JSON format.
 		const expected = `${JSON.stringify(config, null, "\t")}\n`;
 		if (mode === "--write") {
-			io.writeText(VERCEL_JSON, expected);
-			io.log.info(
+			deps.writeText(VERCEL_JSON, expected);
+			deps.log.info(
 				`✓ wrote ${VERCEL_JSON} (${config.redirects.length} redirects).`,
 			);
 			return 0;
 		}
-		const committed = io.readText(VERCEL_JSON);
+		const committed = deps.readText(VERCEL_JSON);
 		if (committed !== expected) {
-			io.log.error(
+			deps.log.error(
 				`✗ ${VERCEL_JSON} ${driftOf(expected, committed)}. Run \`npm run redirects:write\` and commit the result.`,
 			);
 			return 1;
 		}
-		io.log.info(`✓ ${VERCEL_JSON} matches ${URL_MAP}.`);
+		deps.log.info(`✓ ${VERCEL_JSON} matches ${URL_MAP}.`);
 		return 0;
 	} catch (error) {
 		if (!(error instanceof ContractError)) throw error;
-		io.log.error(`✗ ${error.message}`);
+		deps.log.error(`✗ ${error.message}`);
 		return 1;
 	}
 }
 
 if (import.meta.main) {
 	const root = fileURLToPath(new URL("..", import.meta.url));
-	process.exit(
-		main(process.argv.slice(2), {
-			readText: (file) => readFileSync(join(root, file), "utf8"),
-			writeText: (file, text) => writeFileSync(join(root, file), text),
-			log: console,
-		}),
-	);
+	process.exitCode = main(process.argv.slice(2), {
+		readText: (file) => readFileSync(join(root, file), "utf8"),
+		writeText: (file, text) => writeFileSync(join(root, file), text),
+		log: console,
+	});
 }

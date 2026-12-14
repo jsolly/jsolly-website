@@ -63,10 +63,8 @@ const STACK_QUERY = /[?#].*$/u;
 const UNAVAILABLE =
 	"Recipe browsing is temporarily unavailable. Reload the collection to try again.";
 
-const parseJson = (text: string): unknown => JSON.parse(text);
-
 function parseRelease(text: string): ReleaseId {
-	const { sha } = fieldsOf(parseJson(text));
+	const { sha } = fieldsOf(JSON.parse(text));
 	if (!isReleaseId(sha))
 		throw new Error("Recipe browse release is missing or invalid.");
 	return sha;
@@ -86,7 +84,7 @@ function releaseCache<Artifact>(
 	return (release) => {
 		if (latest?.release === release) return latest.load;
 		const load = read(download.path(release)).then((text) =>
-			download.parse(parseJson(text), release),
+			download.parse(JSON.parse(text), release),
 		);
 		const entry = { release, load };
 		latest = entry;
@@ -155,7 +153,7 @@ export function createBrowseHandler({
 			deployment.readPage(path),
 			deployment
 				.readFragments(collection)
-				.then((text) => parseBrowseFragments(parseJson(text), release)),
+				.then((text) => parseBrowseFragments(JSON.parse(text), release)),
 		]);
 		return renderBrowseHTML(
 			html,

@@ -67,22 +67,22 @@ export async function main(
 				io.files.write(new URL(name, OUT_DIR), content),
 			),
 		);
-		io.stdout("✓ Wrote public/recipes/data/recipe-library.{json,md}.");
+		io.log.info("✓ Wrote public/recipes/data/recipe-library.{json,md}.");
 		return 0;
 	}
 	const drifted = await drift(files, (name) =>
 		io.files.read(new URL(name, OUT_DIR)),
 	);
 	if (drifted.length === 0) {
-		io.stdout("✓ public/recipes/data matches recipes.json.");
+		io.log.info("✓ public/recipes/data matches recipes.json.");
 		return 0;
 	}
 	for (const name of drifted) {
-		io.stderr(
+		io.log.error(
 			`✗ public/recipes/data/${name} is missing or differs from what recipes.json generates.`,
 		);
 	}
-	io.stderr("Run npm run recipes:sync and commit the result.");
+	io.log.error("Run npm run recipes:sync and commit the result.");
 	return 1;
 }
 

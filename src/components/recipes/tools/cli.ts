@@ -10,6 +10,8 @@ import {
 } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMissingFile } from "../../../lib/node-ports.ts";
+import type { Logger } from "../../../lib/ports.ts";
 
 /** Files by URL. Tools resolve every path from their own module, never the cwd. */
 export interface Files {
@@ -25,10 +27,8 @@ export interface Files {
 
 export interface CliIO {
 	readonly files: Files;
-	/** Writes one line of output. */
-	stdout(line: string): void;
-	/** Writes one line of diagnostics. */
-	stderr(line: string): void;
+	/** Output lines go to `info`, diagnostics to `error`. */
+	readonly log: Logger;
 }
 
 /** 0 when the tool succeeded or found nothing to report; 1 when it found a problem. */
@@ -47,23 +47,14 @@ export async function readRequired(files: Files, file: URL): Promise<string> {
 	return text;
 }
 
-/** JSON text's value, still unchecked. */
-export function parseJson(text: string): unknown {
-	const value: unknown = JSON.parse(text);
-	return value;
-}
-
 /** The file's JSON value, still unchecked; a missing file is an error that names it. */
 export async function readJson(files: Files, file: URL): Promise<unknown> {
-	return parseJson(await readRequired(files, file));
+	return JSON.parse(await readRequired(files, file));
 }
 
 /** JSON as the repository formats it: tab-indented, with a final newline. */
 export const jsonText = (value: unknown): string =>
 	`${JSON.stringify(value, null, "\t")}\n`;
-
-const isMissingFile = (error: unknown) =>
-	error instanceof Error && "code" in error && error.code === "ENOENT";
 
 export const nodeCliIO: CliIO = {
 	files: {
@@ -85,12 +76,7 @@ export const nodeCliIO: CliIO = {
 			return pathToFileURL(`${await realpath(directory)}/`);
 		},
 	},
-	stdout: (line) => {
-		process.stdout.write(`${line}\n`);
-	},
-	stderr: (line) => {
-		process.stderr.write(`${line}\n`);
-	},
+	log: console,
 };
 
 /**
@@ -104,7 +90,7 @@ export async function runCli<IO extends CliIO>(
 	try {
 		process.exitCode = await main(process.argv.slice(2), io);
 	} catch (error) {
-		io.stderr(error instanceof Error ? error.message : String(error));
+		io.log.error(error instanceof Error ? error.message : String(error));
 		process.exitCode = 1;
 	}
 }

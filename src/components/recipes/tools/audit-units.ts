@@ -329,11 +329,11 @@ export async function main(
 	);
 	if (mode === "--write") {
 		await io.files.write(AUDIT, expected);
-		io.stdout("✓ Wrote docs/recipe-units-audit.json.");
+		io.log.info("✓ Wrote docs/recipe-units-audit.json.");
 		return 0;
 	}
 	if ((await io.files.read(AUDIT)) === expected) return 0;
-	io.stderr(STALE);
+	io.log.error(STALE);
 	return 1;
 }
 

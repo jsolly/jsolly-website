@@ -477,7 +477,7 @@ export async function main(argv: readonly string[], io: CliIO): Promise<0> {
 	if (JSON.stringify(nutrition) !== JSON.stringify(result.nutrition))
 		await io.files.write(NUTRITION, jsonText(result.nutrition));
 	await io.files.write(pathToFileURL(output), jsonText(result.recipes));
-	io.stdout(
+	io.log.info(
 		`Reconciled ${result.recipes.recipes.length} recipes; review recipe metadata at ${output}.`,
 	);
 	return 0;

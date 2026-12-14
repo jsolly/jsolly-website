@@ -14,6 +14,7 @@ import { z } from "zod";
 import { fileDeployment } from "../../src/components/recipes/recipe-browse-deployment.server.ts";
 import { BROWSE_FRAGMENTS_DIR } from "../../src/components/recipes/recipe-browse-fragments.ts";
 import { createBrowseHandler } from "../../src/components/recipes/recipe-browse-handler.ts";
+import { isMissingFile } from "../../src/lib/node-ports.ts";
 import { recipeBrowseDestination } from "../../src/lib/recipe-browse-route.ts";
 import { serveVercelSite, type VercelSite } from "../support/vercel-site.ts";
 import {
@@ -54,9 +55,7 @@ export async function exists(path: string): Promise<boolean> {
 		await access(path);
 		return true;
 	} catch (error) {
-		if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-			return false;
-		}
+		if (isMissingFile(error)) return false;
 		throw error;
 	}
 }

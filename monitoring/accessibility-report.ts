@@ -7,6 +7,7 @@
 // rejects an event.
 import { readFileSync } from "node:fs";
 import { isRecord } from "../src/lib/guards.ts";
+import { isMissingFile } from "../src/lib/node-ports.ts";
 import type { Env } from "../src/lib/ports.ts";
 import { WIDTHS, type Width } from "./constants.ts";
 import {
@@ -275,8 +276,7 @@ function readIfPresent(path: string): string | null {
 	try {
 		return readFileSync(path, "utf8");
 	} catch (error) {
-		if (error instanceof Error && "code" in error && error.code === "ENOENT")
-			return null;
+		if (isMissingFile(error)) return null;
 		throw error;
 	}
 }

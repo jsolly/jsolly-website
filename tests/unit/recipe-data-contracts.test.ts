@@ -81,6 +81,7 @@ import type {
 	SourceRecipe,
 } from "../../src/components/recipes/types.ts";
 import { memoryCli } from "../support/fake-cli.ts";
+import { messagesAt } from "../support/fake-ports.ts";
 
 const data = loadRecipeLibrary();
 const PUBLIC_ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
@@ -1808,12 +1809,16 @@ describe("recipe data contracts", () => {
 		);
 		const committed = await readFile(AUDIT, "utf8");
 		const fresh = memoryCli(new Map(), (file) => readFile(file, "utf8"));
-		assert.equal(await unitAuditMain([], fresh.io), 0, fresh.stderr.join("\n"));
-		assert.deepEqual(fresh.stderr, []);
+		assert.equal(
+			await unitAuditMain([], fresh.io),
+			0,
+			messagesAt(fresh.lines, "error").join("\n"),
+		);
+		assert.deepEqual(messagesAt(fresh.lines, "error"), []);
 
 		const stale = memoryCli(new Map([[AUDIT, `${committed}\n`]]));
 		assert.equal(await unitAuditMain([], stale.io), 1);
-		assert.deepEqual(stale.stderr, [
+		assert.deepEqual(messagesAt(stale.lines, "error"), [
 			"Stale recipe unit audit. Run node src/components/recipes/tools/audit-units.ts --write.",
 		]);
 		assert.equal(await unitAuditMain(["--write"], stale.io), 0);

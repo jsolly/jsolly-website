@@ -24,6 +24,7 @@ import {
 	main as syncMain,
 } from "../../src/components/recipes/tools/sync-assistant-data.ts";
 import { memoryCli } from "../support/fake-cli.ts";
+import { messagesAt } from "../support/fake-ports.ts";
 
 const data = loadRecipeLibrary();
 const PUBLIC_ROOT = fileURLToPath(new URL("../../public", import.meta.url));
@@ -142,13 +143,13 @@ describe("saved-version notices and assistant downloads", () => {
 		const OUT_DIR = new URL("../../public/recipes/data/", import.meta.url);
 		const repository = memoryCli(new Map(), (file) => readFile(file, "utf8"));
 		assert.equal(await syncMain(["--check"], repository.io), 0);
-		assert.deepEqual(repository.stdout, [
-			"✓ public/recipes/data matches recipes.json.",
+		assert.deepEqual(repository.lines, [
+			["info", "✓ public/recipes/data matches recipes.json."],
 		]);
 		const empty = memoryCli();
 		assert.equal(await syncMain(["--check"], empty.io), 1);
 		assert.equal(
-			empty.stderr.at(-1),
+			messagesAt(empty.lines, "error").at(-1),
 			"Run npm run recipes:sync and commit the result.",
 		);
 		assert.equal(await syncMain([], empty.io), 0);

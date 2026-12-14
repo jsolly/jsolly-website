@@ -255,7 +255,7 @@ export async function main(argv: readonly string[], io: UsdaIO): Promise<0> {
 	} else if (command === "search" && rest.length > 0) {
 		result = await searchFoods(rest.join(" "), io);
 	} else throw new Error(USAGE);
-	io.stdout(JSON.stringify(result, null, 2));
+	io.log.info(JSON.stringify(result, null, 2));
 	return 0;
 }
 

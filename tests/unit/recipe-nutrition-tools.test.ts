@@ -30,7 +30,7 @@ import {
 	main as usdaMain,
 } from "../../src/components/recipes/tools/usda.ts";
 import { memoryCli } from "../support/fake-cli.ts";
-import { createFakeTime } from "../support/fake-ports.ts";
+import { createFakeTime, messagesAt } from "../support/fake-ports.ts";
 
 const TOOLS_DIR = new URL(
 	"../../src/components/recipes/tools/",
@@ -699,7 +699,7 @@ describe("USDA nutrition refresh", () => {
 				{ message },
 			);
 			assert.deepEqual([...cli.written.keys()], []);
-			assert.deepEqual(cli.stdout, []);
+			assert.deepEqual(cli.lines, []);
 		}
 		for (const argv of [
 			[],
@@ -944,8 +944,11 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 				deadline: createFakeTime().deadline,
 			});
 			assert.equal(exitCode, 0);
-			assert.partialDeepStrictEqual(JSON.parse(cli.stdout.join("\n")), printed);
-			assert.deepEqual(cli.stderr, []);
+			assert.partialDeepStrictEqual(
+				JSON.parse(messagesAt(cli.lines, "info").join("\n")),
+				printed,
+			);
+			assert.deepEqual(messagesAt(cli.lines, "error"), []);
 		}
 	});
 

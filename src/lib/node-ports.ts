@@ -3,6 +3,10 @@
 // drives a real run) uses these bindings; the cores it starts receive them.
 import type { Clock, Deadline, Timers } from "./ports.js";
 
+/** Whether `error` is Node's report that nothing exists at a file path. */
+export const isMissingFile = (error: unknown): boolean =>
+	error instanceof Error && "code" in error && error.code === "ENOENT";
+
 /** Wall-clock time from the system clock. */
 export const nodeClock: Clock = { now: () => Date.now() };
 

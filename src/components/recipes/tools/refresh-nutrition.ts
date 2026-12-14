@@ -16,13 +16,7 @@ import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
 } from "../recipe-schema.server.ts";
-import {
-	type CliIO,
-	nodeCliIO,
-	parseJson,
-	readRequired,
-	runCli,
-} from "./cli.ts";
+import { type CliIO, nodeCliIO, readRequired, runCli } from "./cli.ts";
 import {
 	type CacheRecord,
 	fdcIdOf,
@@ -209,7 +203,7 @@ function serializePreservingNumbers(
 	value: unknown,
 	originalText: string,
 ): string {
-	const parsed = parseJson(originalText);
+	const parsed = JSON.parse(originalText);
 	if (JSON.stringify(parsed) === JSON.stringify(value)) return originalText;
 	// A first refresh only appends its receipt: keep every other byte.
 	if (
@@ -292,8 +286,8 @@ export async function main(argv: readonly string[], io: RefreshIO): Promise<0> {
 		throw new Error("Public response cache must be outside the repository.");
 	const nutritionText = await readRequired(io.files, NUTRITION);
 	const recipeText = await readRequired(io.files, RECIPES);
-	const nutrition = parseNutritionRegistry(parseJson(nutritionText));
-	const recipes = parseCanonicalLibrary(parseJson(recipeText));
+	const nutrition = parseNutritionRegistry(JSON.parse(nutritionText));
+	const recipes = parseCanonicalLibrary(JSON.parse(recipeText));
 	const ids = reviewedIds(nutrition);
 	let key: Promise<string> | undefined;
 	const client: UsdaClient = {
@@ -317,9 +311,9 @@ export async function main(argv: readonly string[], io: RefreshIO): Promise<0> {
 			};
 			await io.files.write(file, `${JSON.stringify(record)}\n`);
 			await pause(io.timers, delayMs);
-		} else record = parseCacheRecord(parseJson(cached));
+		} else record = parseCacheRecord(JSON.parse(cached));
 		records.set(id, record);
-		io.stdout(`Reviewed FDC ${id} (${records.size}/${ids.length})`);
+		io.log.info(`Reviewed FDC ${id} (${records.size}/${ids.length})`);
 	}
 	const [retrievedAt] = [...records.values()]
 		.map((record) => record.retrievedAt)
@@ -337,7 +331,7 @@ export async function main(argv: readonly string[], io: RefreshIO): Promise<0> {
 			RECIPES,
 			serializePreservingNumbers(refreshed.recipes, recipeText),
 		);
-	io.stdout(
+	io.log.info(
 		JSON.stringify({
 			foods: foods.size,
 			refreshedRows: refreshed.receipt.refreshedRows,

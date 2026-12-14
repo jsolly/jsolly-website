@@ -122,10 +122,10 @@ export async function main(
 	);
 	if (mode === "--write") {
 		await io.files.write(RECIPES, jsonText(library));
-		io.stdout(`Ordered ingredients in ${changed.length} recipes.`);
+		io.log.info(`Ordered ingredients in ${changed.length} recipes.`);
 		return 0;
 	}
-	io.stdout(
+	io.log.info(
 		`${changed.length} recipe ingredient lists differ from cooking-flow order.`,
 	);
 	return changed.length > 0 ? 1 : 0;

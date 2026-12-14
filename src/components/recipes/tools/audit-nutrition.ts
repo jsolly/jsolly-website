@@ -173,7 +173,7 @@ export function auditNutrition(library: RecipeLibrary): NutritionAudit {
 
 export function main(argv: readonly string[], io: CliIO): 0 {
 	if (argv.length > 0) throw new Error(USAGE);
-	io.stdout(JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"));
+	io.log.info(JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"));
 	return 0;
 }
 

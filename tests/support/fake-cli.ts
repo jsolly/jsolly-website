@@ -1,13 +1,14 @@
 // An in-memory CliIO for driving the recipe tools' `main(argv, io)` entries:
 // files live in a map keyed by URL, and output is kept line by line.
 import type { CliIO } from "../../src/components/recipes/tools/cli.ts";
+import { type LoggedLine, recordingLog } from "./fake-ports.ts";
 
 export interface MemoryCli {
 	readonly io: CliIO;
 	/** Every write, by file URL, in write order. */
 	readonly written: Map<string, string>;
-	readonly stdout: string[];
-	readonly stderr: string[];
+	/** Every line the tool logged, in order. */
+	readonly lines: LoggedLine[];
 }
 
 /**
@@ -21,8 +22,7 @@ export function memoryCli(
 ): MemoryCli {
 	const files = new Map([...seed].map(([file, text]) => [file.href, text]));
 	const written = new Map<string, string>();
-	const stdout: string[] = [];
-	const stderr: string[] = [];
+	const { log, lines } = recordingLog();
 	const directoryOf = (directory: URL) =>
 		directory.href.endsWith("/") ? directory.href : `${directory.href}/`;
 	return {
@@ -52,15 +52,9 @@ export function memoryCli(
 				realDirectory: (directory) =>
 					Promise.resolve(new URL(directoryOf(directory))),
 			},
-			stdout: (line) => {
-				stdout.push(line);
-			},
-			stderr: (line) => {
-				stderr.push(line);
-			},
+			log,
 		},
 		written,
-		stdout,
-		stderr,
+		lines,
 	};
 }

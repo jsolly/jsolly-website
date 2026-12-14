@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { type BuildOptions, build as esbuild } from "esbuild";
 import { PWA_WORKER_PATH } from "../../src/components/recipes/constants.ts";
 import { readBuildEnv } from "../../src/lib/build-env.ts";
+import { isMissingFile } from "../../src/lib/node-ports.ts";
 import type { Logger } from "../../src/lib/ports.ts";
 import {
 	buildRecipePwa,
@@ -64,9 +65,6 @@ const esbuildWorker: WorkerCompiler = {
 		}),
 };
 
-const isMissing = (error: unknown): boolean =>
-	error instanceof Error && "code" in error && error.code === "ENOENT";
-
 /** The built site in the directory `root` on disk. */
 function siteDirectory(root: string): SiteFiles {
 	return {
@@ -83,7 +81,7 @@ function siteDirectory(root: string): SiteFiles {
 			try {
 				return await readFile(join(root, path));
 			} catch (error) {
-				if (isMissing(error)) return;
+				if (isMissingFile(error)) return;
 				throw error;
 			}
 		},
