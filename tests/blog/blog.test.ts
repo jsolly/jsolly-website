@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Browser, BrowserContext, Page } from "playwright";
+import type { Browser } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
@@ -22,14 +22,28 @@ import {
 	robotsMeta,
 } from "../built-site.ts";
 import type { VercelSite } from "../vercel-site.ts";
+import {
+	appendByScrolling,
+	cardHrefs,
+	categoryLinks,
+	countIs,
+	countLine,
+	focusedOn,
+	listing,
+	loadMore,
+	loadMoreVisibility,
+	navigate,
+	openBrowsePage,
+	openSearch,
+	searchHeading,
+	searchResults,
+} from "./blog-browser.ts";
 
 const SITE = "https://www.jsolly.com";
-const DESKTOP = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 // Tall enough that the load-more area stays in reach after every batch.
 const TALL = { width: 1280, height: 6000 };
 const INDEX = "/blog/search-index.json";
-const RESULT_COUNT = /^\d+ results?$/u;
 const DJANGO = /django/iu;
 const HTMX = /htmx/iu;
 const NO_MATCH = "No articles matched. Try a shorter phrase or another topic.";
@@ -59,137 +73,6 @@ afterAll(async () => {
 	await site.close();
 });
 
-async function openBrowsePage({
-	viewport = DESKTOP,
-	javaScriptEnabled = true,
-}: {
-	viewport?: { width: number; height: number };
-	javaScriptEnabled?: boolean;
-} = {}) {
-	const context = await browser.newContext({ viewport, javaScriptEnabled });
-	await stubOffOrigin(context, site.origin);
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page);
-	page.setDefaultTimeout(5000);
-	return { context, page, errors };
-}
-
-async function navigate(page: Page, path = "/blog/") {
-	await page.goto(`${site.origin}${path}`, { waitUntil: "domcontentloaded" });
-	await waitForHydration(page);
-}
-
-async function countIs(page: Page, count: number) {
-	await page.waitForFunction(
-		(expected) => document.querySelectorAll(".post-card").length === expected,
-		count,
-	);
-}
-
-// Let the real observer deliver the previous scroll before issuing another
-// input. A rendered batch alone does not mean its async observer callback ended.
-async function loadMoreVisibility(page: Page, intersecting: boolean) {
-	const observerHandle = await page
-		.locator(".load-more")
-		.evaluateHandle((node, expected) => {
-			const state: {
-				complete: boolean;
-				observer: IntersectionObserver | null;
-			} = { complete: false, observer: null };
-			const observer = new IntersectionObserver((entries) => {
-				if (entries.some((entry) => entry.isIntersecting === expected)) {
-					state.complete = true;
-					observer.disconnect();
-				}
-			});
-			state.observer = observer;
-			observer.observe(node);
-			return state;
-		}, intersecting);
-	try {
-		await page.waitForFunction((value) => value.complete, observerHandle);
-	} finally {
-		await observerHandle.evaluate((value) => value.observer?.disconnect());
-		await observerHandle.dispose();
-	}
-}
-
-async function appendByScrolling(page: Page, count: number) {
-	await page.locator(".load-more").scrollIntoViewIfNeeded();
-	await loadMoreVisibility(page, false);
-	await countIs(page, count);
-}
-
-/** Waits until keyboard focus is on the card link at `card`. */
-async function focusedOn(page: Page, card: number) {
-	await page.waitForFunction(
-		(index) =>
-			document.activeElement ===
-			document.querySelectorAll(".post-card-link")[index],
-		card,
-	);
-}
-
-function cardHrefs(page: Page): Promise<(string | null)[]> {
-	return page
-		.locator(".post-card-link")
-		.evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-}
-
-function loadMore(page: Page) {
-	return page.getByRole("link", { name: "Load more posts", exact: true });
-}
-
-function categoryLinks(document: Document): (string | null)[] {
-	return [...document.querySelectorAll(".post-card .post-meta a")].map((link) =>
-		link.getAttribute("href"),
-	);
-}
-
-async function openSearch(context: BrowserContext, search = "") {
-	await stubOffOrigin(context, site.origin);
-	const page = await context.newPage();
-	page.setDefaultTimeout(5000);
-	// Page and console errors stay apart: the failed-index tests expect a logged
-	// console error while page errors stay empty.
-	const errors: string[] = [];
-	const consoleErrors: string[] = [];
-	page.on("pageerror", (error) => errors.push(String(error)));
-	page.on("console", (message) => {
-		if (message.type() === "error") consoleErrors.push(message.text());
-	});
-	await page.goto(`${site.origin}/blog/search/${search}`, {
-		waitUntil: "domcontentloaded",
-	});
-	await waitForHydration(page);
-	return { page, errors, consoleErrors };
-}
-
-function searchHeading(page: Page) {
-	return page.getByRole("heading", { level: 1 }).textContent();
-}
-
-function countLine(count: number) {
-	return `${count} ${count === 1 ? "result" : "results"}`;
-}
-
-async function searchResults(page: Page) {
-	const status = page.getByRole("status");
-	await status.getByText(RESULT_COUNT).waitFor();
-	const hrefs = (await cardHrefs(page)).filter(
-		(href): href is string => href !== null,
-	);
-	return {
-		count: (await status.textContent())?.trim() ?? "",
-		hrefs,
-		firstTitle:
-			hrefs.length > 0
-				? await page.locator(".post-card-link").first().textContent()
-				: null,
-		cardsInStatus: await status.locator(".post-card").count(),
-	};
-}
-
 const LISTED: {
 	countMatchesCards: boolean;
 	severalPosts: boolean;
@@ -202,21 +85,12 @@ const LISTED: {
 	cardsInStatus: 0,
 };
 
-function listing(found: Awaited<ReturnType<typeof searchResults>>) {
-	return {
-		countMatchesCards: found.count === countLine(found.hrefs.length),
-		severalPosts: found.hrefs.length > 1,
-		unpublished: found.hrefs.filter((href) => !publishedHrefs.has(href)),
-		cardsInStatus: found.cardsInStatus,
-	};
-}
-
 it("scrolling pauses after the automatic budget, keyboard loading resumes, and returning preserves loaded articles", {
 	timeout: 30_000,
 }, async () => {
-	const { context, page, errors } = await openBrowsePage();
+	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
-		await navigate(page);
+		await navigate(site, page);
 		await countIs(page, 3);
 		const expected = await cardHrefs(page);
 		await appendByScrolling(page, 6);
@@ -258,9 +132,9 @@ it("scrolling pauses after the automatic budget, keyboard loading resumes, and r
 		await page.waitForURL(`${site.origin}${href}`);
 		await page.goBack({ waitUntil: "domcontentloaded" });
 		await countIs(page, 24);
-		await navigate(page, "/blog/?page=3");
+		await navigate(site, page, "/blog/?page=3");
 		await countIs(page, 9);
-		await navigate(page, "/blog/?page=999");
+		await navigate(site, page, "/blog/?page=999");
 		const total = published.length;
 		await countIs(page, total);
 		assert.equal(await loadMore(page).count(), 0);
@@ -280,9 +154,11 @@ it("scrolling pauses after the automatic budget, keyboard loading resumes, and r
 });
 
 it("a keyboard user who reaches Load more on a phone gets no automatic batch until pressing it", async () => {
-	const { context, page, errors } = await openBrowsePage({ viewport: PHONE });
+	const { context, page, errors } = await openBrowsePage(browser, site, {
+		viewport: PHONE,
+	});
 	try {
-		await navigate(page);
+		await navigate(site, page);
 		await countIs(page, 3);
 		await loadMore(page).focus();
 		await loadMoreVisibility(page, true);
@@ -301,9 +177,11 @@ it("a keyboard user who reaches Load more on a phone gets no automatic batch unt
 // The tall viewport keeps every batch in reach, so its observer reports the
 // load-more area once, as intersecting, and never again.
 it("a viewport taller than a batch fills automatically up to the budget, then pauses for Load more", async () => {
-	const { context, page, errors } = await openBrowsePage({ viewport: TALL });
+	const { context, page, errors } = await openBrowsePage(browser, site, {
+		viewport: TALL,
+	});
 	try {
-		await navigate(page);
+		await navigate(site, page);
 		await page.locator(".load-more-button.paused").waitFor();
 		assert.equal(await page.locator(".post-card").count(), 12);
 		assert.equal(new URL(page.url()).searchParams.get("page"), "4");
@@ -319,9 +197,11 @@ it("a viewport taller than a batch fills automatically up to the budget, then pa
 });
 
 it("clicking the paused Load more appends the next batch in the same document, focuses its first card, and renews the budget", async () => {
-	const { context, page, errors } = await openBrowsePage({ viewport: TALL });
+	const { context, page, errors } = await openBrowsePage(browser, site, {
+		viewport: TALL,
+	});
 	try {
-		await navigate(page);
+		await navigate(site, page);
 		await page.locator(".load-more-button.paused").waitFor();
 		const documentStarted = await page.evaluate(() => performance.timeOrigin);
 		await loadMore(page).click();
@@ -341,9 +221,9 @@ it("clicking the paused Load more appends the next batch in the same document, f
 });
 
 it("a ?page= value that is not a positive whole number shows the first three cards", async () => {
-	const { context, page, errors } = await openBrowsePage();
+	const { context, page, errors } = await openBrowsePage(browser, site);
 	const firstBatchAt = async (value: string) => {
-		await navigate(page, `/blog/?page=${value}`);
+		await navigate(site, page, `/blog/?page=${value}`);
 		assert.equal(await page.locator(".post-card").count(), 3, value);
 	};
 	try {
@@ -357,7 +237,9 @@ it("a ?page= value that is not a positive whole number shows the first three car
 });
 
 it("without JavaScript the blog home offers the full archive instead of Load more, and the archive lists every published post", async () => {
-	const { context, page } = await openBrowsePage({ javaScriptEnabled: false });
+	const { context, page } = await openBrowsePage(browser, site, {
+		javaScriptEnabled: false,
+	});
 	try {
 		await page.goto(`${site.origin}/blog/`);
 		assert.equal(await page.locator(".post-card").count(), 3);
@@ -402,9 +284,9 @@ it("category pages list only their own published posts", async () => {
 		links: Array.from({ length: 3 }, () => "/blog/category/Geodev/"),
 		status: `Showing 3 of ${geodevSlugs.length} articles`,
 	});
-	const { context, page, errors } = await openBrowsePage();
+	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
-		await navigate(page, "/blog/category/Geodev/?page=999");
+		await navigate(site, page, "/blog/category/Geodev/?page=999");
 		await countIs(page, geodevSlugs.length);
 		const codePointOrder = (a: string, b: string) =>
 			a < b ? -1 : a > b ? 1 : 0;
@@ -425,12 +307,16 @@ it("category pages list only their own published posts", async () => {
 it("a reader arriving with ?searched=django sees published django posts, typing filters live, and the form searches again by GET", async () => {
 	const context = await browser.newContext();
 	try {
-		const { page, errors } = await openSearch(context, "?searched=django");
+		const { page, errors } = await openSearch(
+			site,
+			context,
+			"?searched=django",
+		);
 		const django = await searchResults(page);
 		assert.equal(await searchHeading(page), "Search posts");
 		const searchbox = page.getByRole("searchbox", { name: "Search articles" });
 		assert.equal(await searchbox.inputValue(), "django");
-		assert.deepEqual(listing(django), LISTED, "django");
+		assert.deepEqual(listing(publishedHrefs, django), LISTED, "django");
 		assert.match(django.firstTitle ?? "", DJANGO, "a title match ranks first");
 
 		await searchbox.fill("htmx");
@@ -463,7 +349,7 @@ it("a reader arriving with ?searched=django sees published django posts, typing 
 		await waitForHydration(page);
 		const htmx = await searchResults(page);
 		assert.equal(await searchHeading(page), "Search posts");
-		assert.deepEqual(listing(htmx), LISTED, "htmx");
+		assert.deepEqual(listing(publishedHrefs, htmx), LISTED, "htmx");
 		assert.match(htmx.firstTitle ?? "", HTMX, "a title match ranks first");
 		assert.deepEqual(errors, []);
 	} finally {
@@ -474,7 +360,11 @@ it("a reader arriving with ?searched=django sees published django posts, typing 
 it("a reader whose search query matches nothing is told so with no cards", async () => {
 	const context = await browser.newContext();
 	try {
-		const { page, errors } = await openSearch(context, "?searched=zzzznomatch");
+		const { page, errors } = await openSearch(
+			site,
+			context,
+			"?searched=zzzznomatch",
+		);
 		const none = await searchResults(page);
 		assert.equal(await searchHeading(page), "Search posts");
 		assert.equal(none.count, "0 results");
@@ -490,7 +380,7 @@ it("the bare search page is noindex and gives the search hint, and without JavaS
 	assert.equal(await robotsMeta("blog/search"), "noindex, follow");
 	const context = await browser.newContext();
 	try {
-		const { page, errors } = await openSearch(context);
+		const { page, errors } = await openSearch(site, context);
 		const status = page.getByRole("status");
 		await status.getByText(HINT, { exact: true }).waitFor();
 		assert.equal(await searchHeading(page), "Search posts");
@@ -534,6 +424,7 @@ it("a reader whose search index fails with 500 is told so, can browse the archiv
 				: route.continue();
 		});
 		const { page, errors, consoleErrors } = await openSearch(
+			site,
 			context,
 			"?searched=django",
 		);
@@ -547,7 +438,11 @@ it("a reader whose search index fails with 500 is told so, can browse the archiv
 		assert.equal(await page.locator(".post-card").count(), 0);
 		await page.getByRole("button", { name: "Try again" }).click();
 		const recovered = await searchResults(page);
-		assert.deepEqual(listing(recovered), LISTED, "after Try again");
+		assert.deepEqual(
+			listing(publishedHrefs, recovered),
+			LISTED,
+			"after Try again",
+		);
 		assert.equal(requests, 2, "one failed index request, then one retry");
 		assert.equal(await page.getByText("Search couldn't load.").count(), 0);
 		assert.equal(
@@ -587,6 +482,7 @@ it("a search index request that fails on the network is told so, logs failure, a
 			return route.abort("timedout");
 		});
 		const { page, errors, consoleErrors } = await openSearch(
+			site,
 			context,
 			"?searched=django",
 		);
@@ -609,7 +505,10 @@ it("a search index request that fails on the network is told so, logs failure, a
 			),
 		);
 		await page.getByRole("button", { name: "Try again" }).click();
-		assert.deepEqual(listing(await searchResults(page)), LISTED);
+		assert.deepEqual(
+			listing(publishedHrefs, await searchResults(page)),
+			LISTED,
+		);
 		assert.equal(requests, 2);
 		assert.deepEqual(errors, []);
 	} finally {

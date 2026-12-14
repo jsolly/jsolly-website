@@ -11,7 +11,6 @@ import { access, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, it } from "vitest";
-import { z } from "zod";
 import middleware, { config } from "../../middleware.ts";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
@@ -22,6 +21,7 @@ import { productionScenario } from "../../monitoring/production-smoke-scenario.t
 import { JOURNAL_FILE } from "../../monitoring/smoke-journal.ts";
 import { rootVercelRoutes } from "../vercel-routes.ts";
 import { serveVercelSite, type VercelSite } from "../vercel-site.ts";
+import { journalFile, releaseFile } from "./smoke-file-schemas.ts";
 
 const DIST = fileURLToPath(new URL("../../dist/", import.meta.url));
 // Gitignored; .github/workflows/ci.yml uploads it when CI fails.
@@ -48,19 +48,6 @@ const ARTIFACTS = [
 	"service-worker-trace.zip",
 	JOURNAL_FILE,
 ];
-const releaseFile = z.object({ sha: z.string() });
-const journalFile = z.object({
-	contexts: z.array(
-		z.object({
-			context: z.number(),
-			serviceWorkers: z.string(),
-			pages: z.number(),
-		}),
-	),
-	entries: z.array(
-		z.object({ context: z.number(), source: z.string(), event: z.string() }),
-	),
-});
 
 let site: VercelSite;
 
