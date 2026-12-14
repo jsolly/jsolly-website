@@ -12,7 +12,7 @@
 //   changed while the copy existed (its bytes or its mtime). Astro writes that
 //   file only for content collections, so until the site has some it checks
 //   the file stays absent.
-// - Commands: astroBuild() and pwaBuild() run in the copy without colour
+// - Commands: astroBuild(), pwaBuild() and cspCheck() run in the copy without colour
 //   (CI=true makes Astro colour its error text) and return a CommandResult,
 //   the output being stdout then stderr with any escape codes stripped, so
 //   tests can match error messages the same way locally and on CI.
@@ -35,6 +35,9 @@ const OUTPUT_LIMIT = 64 * 1024 * 1024;
 // Vitest exports Vite's test-mode flags into the worker environment. A child
 // Astro build must compute its own production flags instead.
 const VITE_MODE_FLAGS: ReadonlySet<string> = new Set(["DEV", "PROD", "MODE"]);
+// A copy builds with only the switches its caller names, never one the shell
+// that runs the tests happens to export.
+const BUILD_SWITCHES: ReadonlySet<string> = new Set(["MAINTENANCE_MODE"]);
 
 /** How one command in the copy ended. */
 export interface CommandResult {
@@ -54,6 +57,8 @@ export interface TempCopy {
 	readonly astroBuild: () => CommandResult;
 	/** The build's PWA stage (build/recipes/pwa-build.ts), over the copy's dist/. */
 	readonly pwaBuild: () => CommandResult;
+	/** The build's closing CSP suite (tests/built-csp.test.ts), over the copy's dist/. */
+	readonly cspCheck: () => CommandResult;
 	/**
 	 * Deletes the copy (symlinks are unlinked, never followed), then fails
 	 * if the real tree's data store changed while the copy existed.
@@ -145,15 +150,17 @@ function copyEnv(
 ): NodeJS.ProcessEnv {
 	return {
 		...Object.fromEntries(
-			Object.entries(inherited).filter(([key]) => !VITE_MODE_FLAGS.has(key)),
+			Object.entries(inherited).filter(
+				([key]) => !(VITE_MODE_FLAGS.has(key) || BUILD_SWITCHES.has(key)),
+			),
 		),
+		...switches,
 		// Vitest sets NODE_ENV=test. These isolated builds must reproduce the
 		// production output built by the gate, including release notices.
 		NODE_ENV: "production",
 		GITHUB_SHA: commit,
 		NO_COLOR: "1",
 		FORCE_COLOR: "0",
-		...switches,
 	};
 }
 
@@ -228,6 +235,12 @@ export async function createTempCopy(
 				"--import",
 				"./build/ts-sources.ts",
 				"build/recipes/pwa-build.ts",
+			]),
+		cspCheck: () =>
+			run(dir, { ...env, TEST_SUITE: "csp" }, "CSP suite", [
+				process.execPath,
+				join(REAL_MODULES, "vitest", "vitest.mjs"),
+				"run",
 			]),
 		async remove() {
 			await fs.rm(dir, { recursive: true, force: true });

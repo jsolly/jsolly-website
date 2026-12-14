@@ -29,10 +29,9 @@ import { createTempCopy, requireSuccess } from "./temp-copy.ts";
 
 // A MAINTENANCE_MODE=true build takes the whole site offline — portfolio,
 // blog, and recipes — while shipping no recipe service worker or manifest so
-// installed recipe apps keep their offline copy. The copy runs only the two
-// stages that read the switch, Astro and the PWA stage: the media check and the
-// CSP suite of `npm run build:maintenance` read no switch, and the gate's own
-// build runs both.
+// installed recipe apps keep their offline copy. The copy runs every stage of
+// `npm run build:maintenance` but the first, the blog media check: it reads no
+// switch, the gate's own build runs it, and it alone took about 22 seconds.
 const MAINTENANCE_HEADING = "Under Maintenance";
 const POST_TEXT = "I freaking love MDN";
 const BLOG_PAGE = "blog/works-cited/index.html";
@@ -87,6 +86,7 @@ const suite = suiteFacts(async (defer) => {
 	defer(() => copy.remove());
 	requireSuccess(copy.astroBuild());
 	requireSuccess(copy.pwaBuild());
+	requireSuccess(copy.cspCheck());
 	const dist = join(copy.dir, "dist");
 	const { markdownRoutes } = await routeManifest(copy.dir);
 	const markdownPages: readonly MaintenanceMarkdown[] = await Promise.all(
