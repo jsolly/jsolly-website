@@ -10,7 +10,13 @@ import {
 	parseNutritionRegistry,
 	parseWeightRegistry,
 } from "../recipe-schema.server.ts";
-import { type CliIO, jsonText, nodeCliIO, readJson, runCli } from "./cli.ts";
+import {
+	type CliDeps,
+	jsonText,
+	nodeCliDeps,
+	readJson,
+	runCli,
+} from "./cli.ts";
 import {
 	CACHE_FILE,
 	fdcIdOf,
@@ -411,7 +417,7 @@ const absoluteDirectory = (path: string) =>
 	pathToFileURL(path.endsWith("/") ? path : `${path}/`);
 
 /** `<cache> <output>`: absolute paths to the public USDA cache and the reconciled recipes. */
-export async function main(argv: readonly string[], io: CliIO): Promise<0> {
+export async function main(argv: readonly string[], deps: CliDeps): Promise<0> {
 	const [cache, output, ...extra] = argv;
 	if (
 		cache === undefined ||
@@ -421,17 +427,21 @@ export async function main(argv: readonly string[], io: CliIO): Promise<0> {
 		!output.startsWith("/")
 	)
 		throw new Error(USAGE);
-	const nutrition = parseNutritionRegistry(await readJson(io.files, NUTRITION));
-	const recipes = parseCanonicalLibrary(await readJson(io.files, RECIPES));
-	const registry = parseWeightRegistry(await readJson(io.files, WEIGHTS));
-	const evidence = evidenceSchema.parse(await readJson(io.files, EVIDENCE));
+	const nutrition = parseNutritionRegistry(
+		await readJson(deps.files, NUTRITION),
+	);
+	const recipes = parseCanonicalLibrary(await readJson(deps.files, RECIPES));
+	const registry = parseWeightRegistry(await readJson(deps.files, WEIGHTS));
+	const evidence = evidenceSchema.parse(await readJson(deps.files, EVIDENCE));
 	const cacheDirectory = absoluteDirectory(cache);
-	const names = (await io.files.list(cacheDirectory)).filter((name) =>
+	const names = (await deps.files.list(cacheDirectory)).filter((name) =>
 		CACHE_FILE.test(name),
 	);
 	const records = await Promise.all(
 		names.map(async (name) =>
-			parseCacheRecord(await readJson(io.files, new URL(name, cacheDirectory))),
+			parseCacheRecord(
+				await readJson(deps.files, new URL(name, cacheDirectory)),
+			),
 		),
 	);
 	const foods = new Map(records.map(({ food }) => [food.fdcId, food]));
@@ -475,12 +485,12 @@ export async function main(argv: readonly string[], io: CliIO): Promise<0> {
 				: undefined),
 	});
 	if (JSON.stringify(nutrition) !== JSON.stringify(result.nutrition))
-		await io.files.write(NUTRITION, jsonText(result.nutrition));
-	await io.files.write(pathToFileURL(output), jsonText(result.recipes));
-	io.log.info(
+		await deps.files.write(NUTRITION, jsonText(result.nutrition));
+	await deps.files.write(pathToFileURL(output), jsonText(result.recipes));
+	deps.log.info(
 		`Reconciled ${result.recipes.recipes.length} recipes; review recipe metadata at ${output}.`,
 	);
 	return 0;
 }
 
-if (import.meta.main) await runCli(main, nodeCliIO);
+if (import.meta.main) await runCli(main, nodeCliDeps);

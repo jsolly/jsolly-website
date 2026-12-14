@@ -10,7 +10,7 @@ import {
 	nutritionPortionLabel,
 } from "../recipe-logic.ts";
 import type { Recipe, RecipeLibrary } from "../types.ts";
-import { type CliIO, nodeCliIO, runCli } from "./cli.ts";
+import { type CliDeps, nodeCliDeps, runCli } from "./cli.ts";
 
 const SMOOTHIE_GLASS_ML = 8 * FLUID_OUNCE_ML;
 const USAGE = "Usage: node src/components/recipes/tools/audit-nutrition.ts";
@@ -171,10 +171,12 @@ export function auditNutrition(library: RecipeLibrary): NutritionAudit {
 	};
 }
 
-export function main(argv: readonly string[], io: CliIO): 0 {
+export function main(argv: readonly string[], deps: CliDeps): 0 {
 	if (argv.length > 0) throw new Error(USAGE);
-	io.log.info(JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"));
+	deps.log.info(
+		JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"),
+	);
 	return 0;
 }
 
-if (import.meta.main) await runCli(main, nodeCliIO);
+if (import.meta.main) await runCli(main, nodeCliDeps);

@@ -203,7 +203,7 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 		});
 	}
 
-	function memoryIo(files: ReadonlyMap<string, string>) {
+	function memoryDeps(files: ReadonlyMap<string, string>) {
 		const written = new Map<string, string>();
 		const { log, lines } = recordingLog();
 		return {
@@ -214,7 +214,7 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 			get err() {
 				return messagesAt(lines, "error");
 			},
-			io: {
+			deps: {
 				readText: (file: string) => {
 					const text = written.get(file) ?? files.get(file);
 					if (text === undefined) throw new Error(`no file ${file}`);
@@ -383,20 +383,20 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 			[VERCEL_JSON, repoText(VERCEL_JSON)],
 		]);
 
-		const check = memoryIo(committed);
-		assert.equal(redirects(["--check"], check.io), 0);
+		const check = memoryDeps(committed);
+		assert.equal(redirects(["--check"], check.deps), 0);
 		assert.deepEqual(check.err, []);
 		assert.deepEqual(check.out, [`✓ ${VERCEL_JSON} matches ${URL_MAP}.`]);
 
-		const write = memoryIo(new Map([...committed, [VERCEL_JSON, "stale"]]));
-		assert.equal(redirects(["--write"], write.io), 0);
+		const write = memoryDeps(new Map([...committed, [VERCEL_JSON, "stale"]]));
+		assert.equal(redirects(["--write"], write.deps), 0);
 		assert.equal(write.written.get(VERCEL_JSON), repoText(VERCEL_JSON));
 		assert.deepEqual(write.out, [
 			`✓ wrote ${VERCEL_JSON} (${redirectRows.length} redirects).`,
 		]);
-		assert.equal(redirects(["--check"], write.io), 0);
+		assert.equal(redirects(["--check"], write.deps), 0);
 
-		const moved = memoryIo(
+		const moved = memoryDeps(
 			new Map([
 				...committed,
 				[
@@ -408,12 +408,12 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 				],
 			]),
 		);
-		assert.equal(redirects(["--check"], moved.io), 1);
+		assert.equal(redirects(["--check"], moved.deps), 1);
 		assert.deepEqual(moved.err, [
 			`✗ ${VERCEL_JSON} differs from what url-map.json generates in: redirects. Run \`npm run redirects:write\` and commit the result.`,
 		]);
 
-		const reformatted = memoryIo(
+		const reformatted = memoryDeps(
 			new Map([
 				...committed,
 				[
@@ -422,15 +422,15 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 				],
 			]),
 		);
-		assert.equal(redirects(["--check"], reformatted.io), 1);
+		assert.equal(redirects(["--check"], reformatted.deps), 1);
 		assert.match(
 			reformatted.err.join("\n"),
 			/differs from what url-map\.json generates only in formatting/u,
 		);
 
 		for (const argv of [[], ["--fix"], ["--check", "--write"]]) {
-			const usage = memoryIo(committed);
-			assert.equal(redirects(argv, usage.io), 2, argv.join(" "));
+			const usage = memoryDeps(committed);
+			assert.equal(redirects(argv, usage.deps), 2, argv.join(" "));
 			assert.deepEqual(usage.err, [
 				"usage: node build/blogthedata-redirects.ts --write|--check",
 			]);
@@ -553,20 +553,20 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 		];
 		for (const { name, text, error } of brokenEdits) {
 			assert.throws(() => parseUrlMap(text), error, name);
-			const cli = memoryIo(
+			const cli = memoryDeps(
 				new Map([
 					[URL_MAP, text],
 					[VERCEL_JSON, repoText(VERCEL_JSON)],
 				]),
 			);
-			assert.equal(redirects(["--check"], cli.io), 1, name);
+			assert.equal(redirects(["--check"], cli.deps), 1, name);
 			assert.match(cli.err.join("\n"), error, name);
 		}
 	});
 
 	it("lets a file it cannot read throw rather than report it as a broken contract", () => {
-		const missing = memoryIo(new Map());
-		assert.throws(() => redirects(["--check"], missing.io), {
+		const missing = memoryDeps(new Map());
+		assert.throws(() => redirects(["--check"], missing.deps), {
 			message: `no file ${URL_MAP}`,
 		});
 		assert.deepEqual(missing.err, []);

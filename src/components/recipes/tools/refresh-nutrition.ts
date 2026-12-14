@@ -16,7 +16,7 @@ import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
 } from "../recipe-schema.server.ts";
-import { type CliIO, nodeCliIO, readRequired, runCli } from "./cli.ts";
+import { type CliDeps, nodeCliDeps, readRequired, runCli } from "./cli.ts";
 import {
 	type CacheRecord,
 	fdcIdOf,
@@ -224,7 +224,7 @@ function serializePreservingNumbers(
 	return `${JSON.stringify(preserveNumbers(value, original), null, "\t")}\n`;
 }
 
-export interface RefreshIO extends CliIO, UsdaClient {
+export interface RefreshDeps extends CliDeps, UsdaClient {
 	readonly clock: Clock;
 	readonly timers: Timers;
 }
@@ -279,41 +279,44 @@ const reviewedIds = (nutrition: NutritionModel) =>
  * recipes.json from the reviewed records, fetching only those the cache lacks
  * and reading the key at most once.
  */
-export async function main(argv: readonly string[], io: RefreshIO): Promise<0> {
+export async function main(
+	argv: readonly string[],
+	deps: RefreshDeps,
+): Promise<0> {
 	const { cache, delayMs } = refreshOptions(argv);
-	const cacheDirectory = await io.files.realDirectory(pathToFileURL(cache));
+	const cacheDirectory = await deps.files.realDirectory(pathToFileURL(cache));
 	if (cacheDirectory.href.startsWith(ROOT.href))
 		throw new Error("Public response cache must be outside the repository.");
-	const nutritionText = await readRequired(io.files, NUTRITION);
-	const recipeText = await readRequired(io.files, RECIPES);
+	const nutritionText = await readRequired(deps.files, NUTRITION);
+	const recipeText = await readRequired(deps.files, RECIPES);
 	const nutrition = parseNutritionRegistry(JSON.parse(nutritionText));
 	const recipes = parseCanonicalLibrary(JSON.parse(recipeText));
 	const ids = reviewedIds(nutrition);
 	let key: Promise<string> | undefined;
 	const client: UsdaClient = {
 		readKey: () => {
-			key ??= io.readKey();
+			key ??= deps.readKey();
 			return key;
 		},
-		fetch: io.fetch,
-		deadline: io.deadline,
+		fetch: deps.fetch,
+		deadline: deps.deadline,
 	};
 	const records = new Map<number, CacheRecord>();
 	for (const id of ids) {
 		const file = new URL(`${id}.json`, cacheDirectory);
 		// biome-ignore lint/performance/noAwaitInLoops: sequential reads and fetches keep within the hourly quota.
-		const cached = await io.files.read(file);
+		const cached = await deps.files.read(file);
 		let record: CacheRecord;
 		if (cached === null) {
 			record = {
-				retrievedAt: new Date(io.clock.now()).toISOString(),
+				retrievedAt: new Date(deps.clock.now()).toISOString(),
 				food: await fetchFood(id, client),
 			};
-			await io.files.write(file, `${JSON.stringify(record)}\n`);
-			await pause(io.timers, delayMs);
+			await deps.files.write(file, `${JSON.stringify(record)}\n`);
+			await pause(deps.timers, delayMs);
 		} else record = parseCacheRecord(JSON.parse(cached));
 		records.set(id, record);
-		io.log.info(`Reviewed FDC ${id} (${records.size}/${ids.length})`);
+		deps.log.info(`Reviewed FDC ${id} (${records.size}/${ids.length})`);
 	}
 	const [retrievedAt] = [...records.values()]
 		.map((record) => record.retrievedAt)
@@ -322,16 +325,16 @@ export async function main(argv: readonly string[], io: RefreshIO): Promise<0> {
 		throw new Error("nutrition-data.json names no reviewed FDC record.");
 	const foods = new Map([...records].map(([id, { food }]) => [id, food]));
 	const refreshed = refreshModels(nutrition, recipes, foods, retrievedAt);
-	await io.files.write(
+	await deps.files.write(
 		NUTRITION,
 		serializePreservingNumbers(refreshed.nutrition, nutritionText),
 	);
 	if (JSON.stringify(recipes) !== JSON.stringify(refreshed.recipes))
-		await io.files.write(
+		await deps.files.write(
 			RECIPES,
 			serializePreservingNumbers(refreshed.recipes, recipeText),
 		);
-	io.log.info(
+	deps.log.info(
 		JSON.stringify({
 			foods: foods.size,
 			refreshedRows: refreshed.receipt.refreshedRows,
@@ -343,7 +346,7 @@ export async function main(argv: readonly string[], io: RefreshIO): Promise<0> {
 
 if (import.meta.main) {
 	await runCli(main, {
-		...nodeCliIO,
+		...nodeCliDeps,
 		readKey: () => loadUsdaKey(process.stdin),
 		fetch,
 		deadline: nodeDeadline,

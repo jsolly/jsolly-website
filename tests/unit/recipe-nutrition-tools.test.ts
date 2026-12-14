@@ -25,8 +25,8 @@ import {
 	fetchFood,
 	loadUsdaKey,
 	searchFoods,
+	type UsdaDeps,
 	type UsdaFetch,
-	type UsdaIO,
 	main as usdaMain,
 } from "../../src/components/recipes/tools/usda.ts";
 import { memoryCli } from "../support/fake-cli.ts";
@@ -689,7 +689,7 @@ describe("USDA nutrition refresh", () => {
 			// biome-ignore lint/performance/noAwaitInLoops: each case runs against its own fresh IO.
 			await assert.rejects(
 				refreshMain(argv, {
-					...cli.io,
+					...cli.deps,
 					readKey: () => Promise.reject(new Error("credentials touched")),
 					fetch: () => Promise.reject(new Error("network touched")),
 					deadline: time.deadline,
@@ -710,7 +710,7 @@ describe("USDA nutrition refresh", () => {
 		]) {
 			const cli = memoryCli();
 			// biome-ignore lint/performance/noAwaitInLoops: each case runs against its own fresh IO.
-			await assert.rejects(reconcileMain(argv, cli.io), {
+			await assert.rejects(reconcileMain(argv, cli.deps), {
 				message: /^Usage:/u,
 			});
 			assert.deepEqual([...cli.written.keys()], []);
@@ -720,8 +720,8 @@ describe("USDA nutrition refresh", () => {
 
 describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 	/** Lookup IO with the fixture key, `fetch` and deadlines on `time`. */
-	const lookupIO = (fetch: UsdaFetch, time = createFakeTime()): UsdaIO => ({
-		...memoryCli().io,
+	const lookupIO = (fetch: UsdaFetch, time = createFakeTime()): UsdaDeps => ({
+		...memoryCli().deps,
 		readKey: () => Promise.resolve(USDA_KEY),
 		fetch,
 		deadline: time.deadline,
@@ -825,8 +825,8 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 	});
 
 	it("rejects malformed lookups before reading the key, starting a deadline or opening a connection", async () => {
-		const untouched: UsdaIO = {
-			...memoryCli().io,
+		const untouched: UsdaDeps = {
+			...memoryCli().deps,
 			readKey: () => Promise.reject(new Error("credentials touched")),
 			fetch: () => Promise.reject(new Error("network touched")),
 			deadline: () => {
@@ -938,7 +938,7 @@ describe("USDA CLI client and read-only recipe CLI tool smoke", () => {
 			const cli = memoryCli();
 			// biome-ignore lint/performance/noAwaitInLoops: each command prints to its own IO.
 			const exitCode = await usdaMain(argv, {
-				...cli.io,
+				...cli.deps,
 				readKey: () => Promise.resolve(USDA_KEY),
 				fetch: respond,
 				deadline: createFakeTime().deadline,

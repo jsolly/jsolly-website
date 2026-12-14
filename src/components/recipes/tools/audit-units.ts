@@ -29,10 +29,10 @@ import type {
 	WeightRegistry,
 } from "../types.ts";
 import {
-	type CliIO,
+	type CliDeps,
 	type ExitCode,
 	jsonText,
-	nodeCliIO,
+	nodeCliDeps,
 	runCli,
 } from "./cli.ts";
 
@@ -319,7 +319,7 @@ export function unitAudit(
 
 export async function main(
 	argv: readonly string[],
-	io: CliIO,
+	deps: CliDeps,
 ): Promise<ExitCode> {
 	const [mode, ...extra] = argv;
 	if ((mode !== undefined && mode !== "--write") || extra.length > 0)
@@ -328,13 +328,13 @@ export async function main(
 		unitAudit(loadRecipeLibrary(), parseWeightRegistry(weightsData)),
 	);
 	if (mode === "--write") {
-		await io.files.write(AUDIT, expected);
-		io.log.info("✓ Wrote docs/recipe-units-audit.json.");
+		await deps.files.write(AUDIT, expected);
+		deps.log.info("✓ Wrote docs/recipe-units-audit.json.");
 		return 0;
 	}
-	if ((await io.files.read(AUDIT)) === expected) return 0;
-	io.log.error(STALE);
+	if ((await deps.files.read(AUDIT)) === expected) return 0;
+	deps.log.error(STALE);
 	return 1;
 }
 
-if (import.meta.main) await runCli(main, nodeCliIO);
+if (import.meta.main) await runCli(main, nodeCliDeps);

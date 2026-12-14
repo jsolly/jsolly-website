@@ -1810,21 +1810,21 @@ describe("recipe data contracts", () => {
 		const committed = await readFile(AUDIT, "utf8");
 		const fresh = memoryCli(new Map(), (file) => readFile(file, "utf8"));
 		assert.equal(
-			await unitAuditMain([], fresh.io),
+			await unitAuditMain([], fresh.deps),
 			0,
 			messagesAt(fresh.lines, "error").join("\n"),
 		);
 		assert.deepEqual(messagesAt(fresh.lines, "error"), []);
 
 		const stale = memoryCli(new Map([[AUDIT, `${committed}\n`]]));
-		assert.equal(await unitAuditMain([], stale.io), 1);
+		assert.equal(await unitAuditMain([], stale.deps), 1);
 		assert.deepEqual(messagesAt(stale.lines, "error"), [
 			"Stale recipe unit audit. Run node src/components/recipes/tools/audit-units.ts --write.",
 		]);
-		assert.equal(await unitAuditMain(["--write"], stale.io), 0);
+		assert.equal(await unitAuditMain(["--write"], stale.deps), 0);
 		assert.equal(stale.written.get(AUDIT.href), committed);
-		assert.equal(await unitAuditMain([], stale.io), 0);
-		await assert.rejects(unitAuditMain(["--check"], stale.io), {
+		assert.equal(await unitAuditMain([], stale.deps), 0);
+		await assert.rejects(unitAuditMain(["--check"], stale.deps), {
 			message: /^Usage:/u,
 		});
 

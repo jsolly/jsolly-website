@@ -1,5 +1,5 @@
 // The I/O every recipe command-line tool shares, and its Node binding. A tool
-// exports `main(argv, io)`, which reaches files and output only through `io`,
+// exports `main(argv, deps)`, which reaches files and output only through `deps`,
 // and binds the Node values below only when Node runs it as the entry module.
 import {
 	mkdir,
@@ -25,7 +25,7 @@ export interface Files {
 	realDirectory(directory: URL): Promise<URL>;
 }
 
-export interface CliIO {
+export interface CliDeps {
 	readonly files: Files;
 	/** Output lines go to `info`, diagnostics to `error`. */
 	readonly log: Logger;
@@ -35,9 +35,9 @@ export interface CliIO {
 export type ExitCode = 0 | 1;
 
 /** A tool's entry: it returns the process exit code and throws only on failure. */
-export type CliMain<IO extends CliIO> = (
+export type CliMain<Deps extends CliDeps> = (
 	argv: readonly string[],
-	io: IO,
+	deps: Deps,
 ) => Promise<ExitCode> | ExitCode;
 
 /** The file's text; a missing file is an error that names it. */
@@ -56,7 +56,7 @@ export async function readJson(files: Files, file: URL): Promise<unknown> {
 export const jsonText = (value: unknown): string =>
 	`${JSON.stringify(value, null, "\t")}\n`;
 
-export const nodeCliIO: CliIO = {
+export const nodeCliDeps: CliDeps = {
 	files: {
 		async read(file) {
 			try {
@@ -83,14 +83,14 @@ export const nodeCliIO: CliIO = {
  * Runs a tool's entry with this process's arguments. A failure prints only its
  * message, never a stack, cause or input echo, and exits 1.
  */
-export async function runCli<IO extends CliIO>(
-	main: CliMain<IO>,
-	io: IO,
+export async function runCli<Deps extends CliDeps>(
+	main: CliMain<Deps>,
+	deps: Deps,
 ): Promise<void> {
 	try {
-		process.exitCode = await main(process.argv.slice(2), io);
+		process.exitCode = await main(process.argv.slice(2), deps);
 	} catch (error) {
-		io.log.error(error instanceof Error ? error.message : String(error));
+		deps.log.error(error instanceof Error ? error.message : String(error));
 		process.exitCode = 1;
 	}
 }

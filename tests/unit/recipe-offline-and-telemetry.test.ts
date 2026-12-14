@@ -142,17 +142,17 @@ describe("saved-version notices and assistant downloads", () => {
 
 		const OUT_DIR = new URL("../../public/recipes/data/", import.meta.url);
 		const repository = memoryCli(new Map(), (file) => readFile(file, "utf8"));
-		assert.equal(await syncMain(["--check"], repository.io), 0);
+		assert.equal(await syncMain(["--check"], repository.deps), 0);
 		assert.deepEqual(repository.lines, [
 			["info", "✓ public/recipes/data matches recipes.json."],
 		]);
 		const empty = memoryCli();
-		assert.equal(await syncMain(["--check"], empty.io), 1);
+		assert.equal(await syncMain(["--check"], empty.deps), 1);
 		assert.equal(
 			messagesAt(empty.lines, "error").at(-1),
 			"Run npm run recipes:sync and commit the result.",
 		);
-		assert.equal(await syncMain([], empty.io), 0);
+		assert.equal(await syncMain([], empty.deps), 0);
 		assert.deepEqual(
 			[...empty.written],
 			[...generated].map(([name, content]) => [
@@ -160,8 +160,8 @@ describe("saved-version notices and assistant downloads", () => {
 				content,
 			]),
 		);
-		assert.equal(await syncMain(["--check"], empty.io), 0);
-		await assert.rejects(syncMain(["--write"], empty.io), {
+		assert.equal(await syncMain(["--check"], empty.deps), 0);
+		await assert.rejects(syncMain(["--write"], empty.deps), {
 			message: /^Usage:/u,
 		});
 

@@ -9,7 +9,7 @@ import { BASE_SERVINGS } from "../constants.ts";
 import { loadRecipeLibrary } from "../recipe-data.server.ts";
 import { documentMarkdown, recipeBundle } from "../recipe-export.ts";
 import type { Recipe, SettingsInput } from "../types.ts";
-import { type CliIO, type ExitCode, nodeCliIO, runCli } from "./cli.ts";
+import { type CliDeps, type ExitCode, nodeCliDeps, runCli } from "./cli.ts";
 
 const OUT_DIR = new URL("../../../../public/recipes/data/", import.meta.url);
 const SETTINGS: SettingsInput = {
@@ -55,7 +55,7 @@ export async function drift(
 
 export async function main(
 	argv: readonly string[],
-	io: CliIO,
+	deps: CliDeps,
 ): Promise<ExitCode> {
 	const [mode, ...extra] = argv;
 	if ((mode !== undefined && mode !== "--check") || extra.length > 0)
@@ -64,26 +64,26 @@ export async function main(
 	if (mode === undefined) {
 		await Promise.all(
 			[...files].map(([name, content]) =>
-				io.files.write(new URL(name, OUT_DIR), content),
+				deps.files.write(new URL(name, OUT_DIR), content),
 			),
 		);
-		io.log.info("✓ Wrote public/recipes/data/recipe-library.{json,md}.");
+		deps.log.info("✓ Wrote public/recipes/data/recipe-library.{json,md}.");
 		return 0;
 	}
 	const drifted = await drift(files, (name) =>
-		io.files.read(new URL(name, OUT_DIR)),
+		deps.files.read(new URL(name, OUT_DIR)),
 	);
 	if (drifted.length === 0) {
-		io.log.info("✓ public/recipes/data matches recipes.json.");
+		deps.log.info("✓ public/recipes/data matches recipes.json.");
 		return 0;
 	}
 	for (const name of drifted) {
-		io.log.error(
+		deps.log.error(
 			`✗ public/recipes/data/${name} is missing or differs from what recipes.json generates.`,
 		);
 	}
-	io.log.error("Run npm run recipes:sync and commit the result.");
+	deps.log.error("Run npm run recipes:sync and commit the result.");
 	return 1;
 }
 
-if (import.meta.main) await runCli(main, nodeCliIO);
+if (import.meta.main) await runCli(main, nodeCliDeps);

@@ -7,7 +7,7 @@
 import { z } from "zod";
 import { nodeDeadline } from "../../../lib/node-ports.ts";
 import type { Deadline } from "../../../lib/ports.ts";
-import { type CliIO, nodeCliIO, runCli } from "./cli.ts";
+import { type CliDeps, nodeCliDeps, runCli } from "./cli.ts";
 
 const FINAL_NEWLINE = /\r?\n$/u;
 const API_KEY = /^[A-Za-z0-9_-]{16,256}$/u;
@@ -237,7 +237,7 @@ export async function searchFoods(
 	);
 }
 
-export interface UsdaIO extends CliIO, UsdaClient {}
+export interface UsdaDeps extends CliDeps, UsdaClient {}
 
 /** The number `text` spells in canonical decimal form, or NaN when it spells none. */
 function decimal(text: string): number {
@@ -246,22 +246,25 @@ function decimal(text: string): number {
 }
 
 /** `food <fdcId>` or `search <words…>`; prints the public record as JSON. */
-export async function main(argv: readonly string[], io: UsdaIO): Promise<0> {
+export async function main(
+	argv: readonly string[],
+	deps: UsdaDeps,
+): Promise<0> {
 	const [command, ...rest] = argv;
 	const [id, ...extra] = rest;
 	let result: UsdaFood | UsdaSearch;
 	if (command === "food" && id !== undefined && extra.length === 0) {
-		result = await fetchFood(decimal(id), io);
+		result = await fetchFood(decimal(id), deps);
 	} else if (command === "search" && rest.length > 0) {
-		result = await searchFoods(rest.join(" "), io);
+		result = await searchFoods(rest.join(" "), deps);
 	} else throw new Error(USAGE);
-	io.log.info(JSON.stringify(result, null, 2));
+	deps.log.info(JSON.stringify(result, null, 2));
 	return 0;
 }
 
 if (import.meta.main) {
 	await runCli(main, {
-		...nodeCliIO,
+		...nodeCliDeps,
 		readKey: () => loadUsdaKey(process.stdin),
 		fetch,
 		deadline: nodeDeadline,

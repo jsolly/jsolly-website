@@ -13,10 +13,10 @@ import type {
 	NutritionEstimate,
 } from "../types.ts";
 import {
-	type CliIO,
+	type CliDeps,
 	type ExitCode,
 	jsonText,
-	nodeCliIO,
+	nodeCliDeps,
 	readJson,
 	runCli,
 } from "./cli.ts";
@@ -112,23 +112,23 @@ export function orderIngredients(library: CanonicalLibrary): IngredientOrder {
 
 export async function main(
 	argv: readonly string[],
-	io: CliIO,
+	deps: CliDeps,
 ): Promise<ExitCode> {
 	const [mode, ...extra] = argv;
 	if ((mode !== undefined && mode !== "--write") || extra.length > 0)
 		throw new Error(USAGE);
 	const { library, changed } = orderIngredients(
-		parseCanonicalLibrary(await readJson(io.files, RECIPES)),
+		parseCanonicalLibrary(await readJson(deps.files, RECIPES)),
 	);
 	if (mode === "--write") {
-		await io.files.write(RECIPES, jsonText(library));
-		io.log.info(`Ordered ingredients in ${changed.length} recipes.`);
+		await deps.files.write(RECIPES, jsonText(library));
+		deps.log.info(`Ordered ingredients in ${changed.length} recipes.`);
 		return 0;
 	}
-	io.log.info(
+	deps.log.info(
 		`${changed.length} recipe ingredient lists differ from cooking-flow order.`,
 	);
 	return changed.length > 0 ? 1 : 0;
 }
 
-if (import.meta.main) await runCli(main, nodeCliIO);
+if (import.meta.main) await runCli(main, nodeCliDeps);

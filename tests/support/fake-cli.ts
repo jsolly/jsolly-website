@@ -1,10 +1,10 @@
-// An in-memory CliIO for driving the recipe tools' `main(argv, io)` entries:
+// An in-memory CliDeps for driving the recipe tools' `main(argv, deps)` entries:
 // files live in a map keyed by URL, and output is kept line by line.
-import type { CliIO } from "../../src/components/recipes/tools/cli.ts";
+import type { CliDeps } from "../../src/components/recipes/tools/cli.ts";
 import { type LoggedLine, recordingLog } from "./fake-ports.ts";
 
 export interface MemoryCli {
-	readonly io: CliIO;
+	readonly deps: CliDeps;
 	/** Every write, by file URL, in write order. */
 	readonly written: Map<string, string>;
 	/** Every line the tool logged, in order. */
@@ -26,7 +26,7 @@ export function memoryCli(
 	const directoryOf = (directory: URL) =>
 		directory.href.endsWith("/") ? directory.href : `${directory.href}/`;
 	return {
-		io: {
+		deps: {
 			files: {
 				read: (file) => {
 					const text = files.get(file.href);
