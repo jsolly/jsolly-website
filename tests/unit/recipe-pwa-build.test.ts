@@ -392,19 +392,22 @@ describe("recipe PWA build", () => {
 		);
 	});
 
-	it("refuses an asset pinned to another deployment, or any pin in an unpinned build", async () => {
+	it.each([
+		{
+			build: "a build pinned to another deployment",
+			assetPin: "dpl_fixture_A",
+		},
+		{ build: "an unpinned build", assetPin: undefined },
+	])("refuses a pinned asset in $build", async ({ assetPin }) => {
 		const built = memorySite({
 			...APP_FILES,
 			"recipes/index.html": `${APP_MANIFEST_LINK}<script src="/_astro/entry.js?dpl=other"></script>`,
 			"_astro/entry.js": "export {};",
 		});
-		for (const assetPin of ["dpl_fixture_A", undefined]) {
-			// biome-ignore lint/performance/noAwaitInLoops: one build at a time over the same site.
-			await assert.rejects(buildRecipePwa(portsOf(built), { assetPin }), {
-				message:
-					"pwa-build: generated asset has an unexpected deployment pin: /_astro/entry.js?dpl=other",
-			});
-		}
+		await assert.rejects(buildRecipePwa(portsOf(built), { assetPin }), {
+			message:
+				"pwa-build: generated asset has an unexpected deployment pin: /_astro/entry.js?dpl=other",
+		});
 		assert.equal(built.has(WORKER), false);
 	});
 
@@ -417,24 +420,34 @@ describe("recipe PWA build", () => {
 		});
 	});
 
-	it("refuses a page that names a path climbing by a '..' segment, naming the page", async () => {
-		for (const href of [
-			"/../outside.css",
-			"../../outside.css",
-			"/recipes/%2E%2E/outside.css",
-		]) {
+	it("names the script that imports a missing file, not the page that loads the script", async () => {
+		const built = twoRecipeSite();
+		built.set("recipes/one/index.html", '<script src="/one.js"></script>');
+		built.set("one.js", 'import "/two-helper.js";');
+		await assert.rejects(build(built), {
+			message:
+				"pwa-build: /one.js names /two-helper.js, which the build does not contain",
+		});
+	});
+
+	it.each([
+		"/../outside.css",
+		"../../outside.css",
+		"/recipes/%2E%2E/outside.css",
+	])(
+		"refuses a page that names %s, which climbs by a '..' segment, naming the page",
+		async (href) => {
 			const built = twoRecipeSite();
 			built.set(
 				"recipes/one/index.html",
 				`<link rel="stylesheet" href="${href}"><script src="/one.js"></script>`,
 			);
-			// biome-ignore lint/performance/noAwaitInLoops: one build per page.
 			await assert.rejects(build(built), {
 				message: `pwa-build: /recipes/one/ names ${href}, which climbs by a ".." segment`,
 			});
-			assert.equal(built.has(WORKER), false, href);
-		}
-	});
+			assert.equal(built.has(WORKER), false);
+		},
+	);
 
 	it("refuses a path that would not name its file byte for byte, naming who needs it", async () => {
 		const escaped = twoRecipeSite();
@@ -536,10 +549,7 @@ describe("node build/recipes/pwa-build.ts", () => {
 		const root = await siteOnDisk();
 		const { log, lines } = recordingLog();
 
-		assert.equal(
-			await main([], { ports: nodeSnapshotPorts(root), env: {}, log }),
-			0,
-		);
+		await main([], { ports: nodeSnapshotPorts(root), env: {}, log });
 
 		const [line, ...more] = messagesAt(lines, "info");
 		assert.deepEqual(more, []);
@@ -562,6 +572,30 @@ describe("node build/recipes/pwa-build.ts", () => {
 			one.assets.get("/shared.css"),
 			digestOf("body { color: black; }"),
 		);
+	});
+
+	it("rebuilds an unchanged site on disk to the same esbuild worker and manifests, byte for byte", async () => {
+		const root = await siteOnDisk();
+		const outputs = () =>
+			Promise.all(
+				[
+					WORKER,
+					"recipes/data/offline/one.json",
+					"recipes/data/offline/two.json",
+					"recipes/data/offline/_saved-view.json",
+				].map((path) => readFile(join(root, path))),
+			);
+		const rebuild = async () => {
+			const { log, lines } = recordingLog();
+			await main([], { ports: nodeSnapshotPorts(root), env: {}, log });
+			return { reports: messagesAt(lines, "info"), files: await outputs() };
+		};
+
+		const first = await rebuild();
+		const second = await rebuild();
+
+		assert.deepEqual(second.reports, first.reports);
+		assert.deepEqual(second.files, first.files);
 	});
 
 	it("reports a file missing on disk as missing from the build", async () => {
@@ -598,14 +632,11 @@ describe("node build/recipes/pwa-build.ts", () => {
 		const root = await siteOnDisk();
 		const { log, lines } = recordingLog();
 
-		assert.equal(
-			await main([], {
-				ports: nodeSnapshotPorts(root),
-				env: { MAINTENANCE_MODE: "true" },
-				log,
-			}),
-			0,
-		);
+		await main([], {
+			ports: nodeSnapshotPorts(root),
+			env: { MAINTENANCE_MODE: "true" },
+			log,
+		});
 
 		assert.deepEqual(messagesAt(lines, "info"), [
 			"Maintenance build: no recipe service worker written.",
@@ -632,7 +663,7 @@ describe("node build/recipes/pwa-build.ts", () => {
 				log: recordingLog().log,
 			});
 
-		assert.equal(await run(vercel("dpl_built")), 0);
+		await run(vercel("dpl_built"));
 		await assert.rejects(run(vercel("dpl_other")), {
 			message: /unexpected deployment pin/u,
 		});

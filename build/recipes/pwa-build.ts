@@ -48,7 +48,7 @@ async function bundle(options: BuildOptions): Promise<string> {
 }
 
 /** The recipe worker as esbuild compiles it from service-worker.ts. */
-export const esbuildWorker: WorkerCompiler = {
+const esbuildWorker: WorkerCompiler = {
 	policy: () => bundle({ entryPoints: [WORKER_SOURCE], format: "esm" }),
 	script: (config) =>
 		bundle({
@@ -111,25 +111,24 @@ export interface PwaBuildDeps {
 
 /**
  * Builds the recipe worker into the site, or none for a maintenance build.
- * Resolves the exit code, 0; every failure rejects.
+ * Every failure rejects, which the process reports and exits nonzero on.
  */
 export async function main(
 	argv: readonly string[],
 	{ ports, env, log }: PwaBuildDeps,
-): Promise<0> {
+): Promise<void> {
 	if (argv.length > 0) throw new Error(USAGE);
 	const { maintenance, assetPin } = readBuildEnv(env);
 	if (maintenance) {
 		log.info("Maintenance build: no recipe service worker written.");
-		return 0;
+		return;
 	}
 	const { cache, shell } = await buildRecipePwa(ports, { assetPin });
 	log.info(`Wrote ${PWA_WORKER_PATH}: ${cache}, ${shell.length} files.`);
-	return 0;
 }
 
 if (import.meta.main)
-	process.exitCode = await main(process.argv.slice(2), {
+	await main(process.argv.slice(2), {
 		ports: nodeSnapshotPorts(
 			fileURLToPath(new URL("../../dist", import.meta.url)),
 		),
