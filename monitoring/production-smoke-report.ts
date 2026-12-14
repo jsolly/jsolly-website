@@ -22,6 +22,8 @@ import {
 } from "./scheduled-check-report.ts";
 
 const CHECK = "production-smoke";
+const USAGE =
+	"usage: node monitoring/production-smoke-report.ts (it takes no arguments; it reads its run from the environment)";
 
 /**
  * Pure: the events for one run, from the smoke job's result (an unknown one
@@ -67,11 +69,17 @@ export function smokeEvents({
 
 type SmokeVariable = RunVariable | "SMOKE_JOB_RESULT" | "SMOKE_RELEASE_SHA";
 
+export interface SmokeReportDeps extends ReportDeps {
+	readonly env: Env<SmokeVariable>;
+}
+
 /**
  * Reports one smoke run; 1 when it reported a failure. The workflow's report
  * job is continue-on-error, so only the smoke job decides the run's conclusion.
  */
-export function main(env: Env<SmokeVariable>, deps: ReportDeps): 0 | 1 {
+export function main(argv: readonly string[], deps: SmokeReportDeps): 0 | 1 {
+	if (argv.length > 0) throw new Error(USAGE);
+	const { env } = deps;
 	const run = runFromEnv(env);
 	const events = smokeEvents({
 		run,
@@ -81,4 +89,8 @@ export function main(env: Env<SmokeVariable>, deps: ReportDeps): 0 | 1 {
 	return sendEvents({ run, check: CHECK, events }, deps) ? 1 : 0;
 }
 
-if (import.meta.main) process.exitCode = main(process.env, nodeReportDeps());
+if (import.meta.main)
+	process.exitCode = main(process.argv.slice(2), {
+		...nodeReportDeps(),
+		env: process.env,
+	});

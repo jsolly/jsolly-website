@@ -708,8 +708,8 @@ describe("Accessibility scheduled check reporting", () => {
 		const cloudWatch = fakeCloudWatch(cloudWatchOptions);
 		const { log, lines } = recordingLog();
 		const reported = (env: A11yOverrides) =>
-			reportAudit(
-				{
+			reportAudit([], {
+				env: {
 					...runEnv,
 					AUDIT_JOB_RESULT: "failure",
 					A11Y_RESULTS: RESULTS_PATH,
@@ -717,13 +717,11 @@ describe("Accessibility scheduled check reporting", () => {
 					A11Y_SYNTHETIC: "false",
 					...env,
 				},
-				{
-					writer: cloudWatch.writer,
-					clock,
-					log,
-					readResults: (path) => files.get(path) ?? null,
-				},
-			);
+				writer: cloudWatch.writer,
+				clock,
+				log,
+				readResults: (path) => files.get(path) ?? null,
+			});
 		return { reported, cloudWatch, lines };
 	}
 
@@ -959,10 +957,12 @@ describe("Production smoke scheduled check reporting", () => {
 			readonly SMOKE_JOB_RESULT: string;
 			readonly SMOKE_RELEASE_SHA?: string;
 		}) =>
-			reportSmoke(
-				{ ...runEnv, SMOKE_RELEASE_SHA: release, ...env },
-				{ writer: cloudWatch.writer, clock, log },
-			);
+			reportSmoke([], {
+				env: { ...runEnv, SMOKE_RELEASE_SHA: release, ...env },
+				writer: cloudWatch.writer,
+				clock,
+				log,
+			});
 		return { reported, cloudWatch, lines };
 	}
 
@@ -1036,5 +1036,43 @@ describe("Production smoke scheduled check reporting", () => {
 		);
 		assert.deepEqual(rejects.cloudWatch.eventsIn(stream), []);
 		assert.deepEqual(rejects.lines, []);
+	});
+});
+
+describe("Scheduled check reporter entries", () => {
+	it("refuse any argument before reporting, since each reads its run from the environment alone", () => {
+		const cloudWatch = fakeCloudWatch();
+		const { log, lines } = recordingLog();
+		const deps = { writer: cloudWatch.writer, clock, log };
+		assert.throws(
+			() =>
+				reportSmoke(["--release", "e".repeat(40)], {
+					...deps,
+					env: { ...runEnv, SMOKE_JOB_RESULT: "success" },
+				}),
+			{
+				message:
+					"usage: node monitoring/production-smoke-report.ts (it takes no arguments; it reads its run from the environment)",
+			},
+		);
+		assert.throws(
+			() =>
+				reportAudit(["results.json"], {
+					...deps,
+					env: {
+						...runEnv,
+						AUDIT_JOB_RESULT: "success",
+						A11Y_RESULTS: "results.json",
+						A11Y_SYNTHETIC: "false",
+					},
+					readResults: () => null,
+				}),
+			{
+				message:
+					"usage: node monitoring/accessibility-report.ts (it takes no arguments; it reads its run from the environment)",
+			},
+		);
+		assert.deepEqual([...cloudWatch.streams.keys()], []);
+		assert.deepEqual(lines, []);
 	});
 });

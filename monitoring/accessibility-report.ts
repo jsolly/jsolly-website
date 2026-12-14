@@ -224,6 +224,7 @@ type A11yVariable =
 	| "A11Y_SYNTHETIC";
 
 export interface A11yReportDeps extends ReportDeps {
+	readonly env: Env<A11yVariable>;
 	/** The results file's text, or null when the file does not exist. */
 	readonly readResults: (path: string) => string | null;
 }
@@ -246,8 +247,13 @@ function syntheticFrom(env: Env<A11yVariable>): boolean {
 	return value === "true";
 }
 
+const USAGE =
+	"usage: node monitoring/accessibility-report.ts (it takes no arguments; it reads its run from the environment)";
+
 /** Reports one audit run; 1 when it reported an error line, which fails the run. */
-export function main(env: Env<A11yVariable>, deps: A11yReportDeps): 0 | 1 {
+export function main(argv: readonly string[], deps: A11yReportDeps): 0 | 1 {
+	if (argv.length > 0) throw new Error(USAGE);
+	const { env } = deps;
 	const run = runFromEnv(env);
 	const jobResult = requireVariable(env, "AUDIT_JOB_RESULT");
 	const resultsPath = requireVariable(env, "A11Y_RESULTS");
@@ -276,7 +282,8 @@ function readIfPresent(path: string): string | null {
 }
 
 if (import.meta.main)
-	process.exitCode = main(process.env, {
+	process.exitCode = main(process.argv.slice(2), {
 		...nodeReportDeps(),
+		env: process.env,
 		readResults: readIfPresent,
 	});

@@ -3,9 +3,11 @@
 // upload fails the build instead of shipping a broken post image.
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const BLOG_MEDIA = "public/blog/media";
+const USAGE =
+	"usage: node build/check-blog-media.ts (it takes no arguments; it checks public/blog/media)";
 
 // Whether `data` is a complete RIFF WebP container: the RIFF and WEBP tags
 // and a RIFF size that matches the file's length.
@@ -50,4 +52,19 @@ export async function checkBlogMedia(directory: string): Promise<void> {
 	}
 }
 
-if (import.meta.main) await checkBlogMedia(BLOG_MEDIA);
+/** Checks `mediaDirectory`; rejects, naming the file, on the first bad upload. */
+export async function main(
+	argv: readonly string[],
+	{ mediaDirectory }: { readonly mediaDirectory: string },
+): Promise<0> {
+	if (argv.length > 0) throw new Error(USAGE);
+	await checkBlogMedia(mediaDirectory);
+	return 0;
+}
+
+if (import.meta.main)
+	process.exitCode = await main(process.argv.slice(2), {
+		mediaDirectory: fileURLToPath(
+			new URL("../public/blog/media", import.meta.url),
+		),
+	});

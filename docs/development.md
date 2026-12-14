@@ -33,7 +33,7 @@ npm run test:built
 Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-arm` (`timeout-minutes: 30`) covering:
 
 - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on PRs, `HEAD` on `main` pushes and manual dispatches).
-- Path-scoped security checks: Semgrep `p/default` (`scripts/check-semgrep.mjs`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
+- Path-scoped security checks: Semgrep `p/default` (`scripts/check-semgrep.ts`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
 - Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, Markdown lint, and `check:ts`.
 - Unit tests (`npm test`), production build + CSP verification (`npm run build`), built-output browser tests (`npm run test:built`), and sampled accessibility audit (`npm run check:a11y:sample`).
 

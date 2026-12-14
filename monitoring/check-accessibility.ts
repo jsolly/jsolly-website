@@ -232,18 +232,18 @@ async function settle(
 	}
 }
 
-/** 0 when every page passed, 1 when any has a violation; rejects when the audit did not complete. */
-async function main({
-	argv,
-	env,
-	root,
-	log,
-}: {
-	readonly argv: readonly string[];
+export interface AuditDeps {
 	readonly env: Env<"A11Y_RESULTS">;
+	/** The built site to serve and audit. */
 	readonly root: string;
 	readonly log: Logger;
-}): Promise<0 | 1> {
+}
+
+/** 0 when every page passed, 1 when any has a violation; rejects when the audit did not complete. */
+export async function main(
+	argv: readonly string[],
+	{ env, root, log }: AuditDeps,
+): Promise<0 | 1> {
 	const pages = await pagesToAudit(argv, root);
 	const output = env.A11Y_RESULTS ?? "accessibility-results.json";
 	const site = await serveDirectory(root);
@@ -285,8 +285,7 @@ async function main({
 }
 
 if (import.meta.main)
-	process.exitCode = await main({
-		argv: process.argv.slice(2),
+	process.exitCode = await main(process.argv.slice(2), {
 		env: process.env,
 		root: fileURLToPath(new URL("../dist", import.meta.url)),
 		log: console,
