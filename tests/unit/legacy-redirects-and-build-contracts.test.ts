@@ -40,7 +40,7 @@ import {
 	RequestFailure,
 } from "../../monitoring/cutover/transport.ts";
 import { main as verifyCutover } from "../../monitoring/verify-blogthedata-cutover.ts";
-import type { Logger } from "../../src/lib/ports.ts";
+import { messagesAt, recordingLog } from "../support/fake-ports.ts";
 import { git } from "../support/git.ts";
 import { legacyVercelRoutes, routePath } from "../support/vercel-routes.ts";
 
@@ -126,27 +126,6 @@ function trackedLegacyPublicFiles(): string[] {
 		.map((path) => path.slice(LEGACY_PUBLIC.length));
 }
 
-function recordingLog(): {
-	readonly out: string[];
-	readonly err: string[];
-	readonly log: Logger;
-} {
-	const out: string[] = [];
-	const err: string[] = [];
-	return {
-		out,
-		err,
-		log: {
-			info: (line) => {
-				out.push(line);
-			},
-			error: (line) => {
-				err.push(line);
-			},
-		},
-	};
-}
-
 function makeSecurityTxt({
 	contact = "Contact: https://www.jsolly.com/contact/",
 	expires = "Expires: 2027-09-01T00:00:00.000Z",
@@ -226,11 +205,15 @@ describe("Legacy blogthedata redirect map, Vercel config, and ignoreCommand", ()
 
 	function memoryIo(files: ReadonlyMap<string, string>) {
 		const written = new Map<string, string>();
-		const { out, err, log } = recordingLog();
+		const { log, lines } = recordingLog();
 		return {
 			written,
-			out,
-			err,
+			get out() {
+				return messagesAt(lines, "info");
+			},
+			get err() {
+				return messagesAt(lines, "error");
+			},
 			io: {
 				readText: (file: string) => {
 					const text = written.get(file) ?? files.get(file);
@@ -986,13 +969,15 @@ describe("Legacy blogthedata cutover verifier", () => {
 			readonly files?: (path: string) => Uint8Array;
 		},
 	) {
-		const { out, err, log } = recordingLog();
+		const { log, lines } = recordingLog();
 		const code = await verifyCutover(argv, {
 			request,
 			clock: { now: () => now },
 			readFile: files,
 			log,
 		});
+		const out = messagesAt(lines, "info");
+		const err = messagesAt(lines, "error");
 		const failures = lexSorted(out.filter((line) => FAILURE_LINE.test(line)));
 		const tallies = out.filter((line) => !FAILURE_LINE.test(line));
 		return {

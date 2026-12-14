@@ -21,7 +21,8 @@ import {
 	type ScheduledEvent,
 	sendEvents,
 } from "../../monitoring/scheduled-check-report.ts";
-import type { Clock, Logger } from "../../src/lib/ports.ts";
+import type { Clock } from "../../src/lib/ports.ts";
+import { recordingLog } from "../support/fake-ports.ts";
 
 const A11Y_FIXTURE = readFileSync(
 	new URL("../fixtures/accessibility-results.json", import.meta.url),
@@ -37,20 +38,6 @@ const RESULTS_PATH = "/home/runner/work/_temp/a11y/accessibility-results.json";
 const REJECTED_EVENTS = /CloudWatch Logs rejected events/u;
 
 const clock: Clock = { now: () => NOW };
-
-/** What a reporter printed, one `info`/`error` line per call. */
-function recordingLog() {
-	const lines: string[] = [];
-	const log: Logger = {
-		info: (line) => {
-			lines.push(`info: ${line}`);
-		},
-		error: (line) => {
-			lines.push(`error: ${line}`);
-		},
-	};
-	return { log, lines };
-}
 
 /**
  * CloudWatch Logs in memory, as the scheduled-checks group behaves: a stream is
@@ -182,7 +169,10 @@ describe("Shared scheduled-check writer", () => {
 		});
 		assert.equal(message.length, 500);
 		assert.deepEqual(lines, [
-			`info: Reported 1 events to ${LOG_GROUP}:jsolly-website/raw-check/123-2; 1 error lines.`,
+			[
+				"info",
+				`Reported 1 events to ${LOG_GROUP}:jsolly-website/raw-check/123-2; 1 error lines.`,
+			],
 		]);
 	});
 
@@ -849,7 +839,10 @@ describe("Accessibility scheduled check reporting", () => {
 			assert.deepEqual(
 				lines,
 				[
-					`info: Reported ${scenario.events.length} events to ${LOG_GROUP}:${stream}; ${errorLines} error lines.`,
+					[
+						"info",
+						`Reported ${scenario.events.length} events to ${LOG_GROUP}:${stream}; ${errorLines} error lines.`,
+					],
 				],
 				scenario.name,
 			);
@@ -986,7 +979,7 @@ describe("Production smoke scheduled check reporting", () => {
 			{ level: "info", event: "heartbeat", ...common, outcome: "fail" },
 		]);
 		assert.deepEqual(failed.lines, [
-			`info: Reported 2 events to ${LOG_GROUP}:${stream}; 1 error lines.`,
+			["info", `Reported 2 events to ${LOG_GROUP}:${stream}; 1 error lines.`],
 		]);
 
 		const passed = smokeReporter();

@@ -30,7 +30,8 @@ import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import {
 	createFakeTime,
 	type FakeTime,
-	recordLog,
+	type LoggedLine,
+	recordingLog,
 } from "../support/fake-ports.ts";
 
 const ORIGIN = "https://www.jsolly.com";
@@ -329,7 +330,7 @@ function memoryLocks(): Locks {
 interface Device {
 	readonly caches: SnapshotStorage;
 	readonly time: FakeTime;
-	readonly errors: unknown[][];
+	readonly logged: LoggedLine[];
 	readonly windows: Map<string, ClientRef>;
 	readonly skipped: Label[];
 	/** Opens a window client `id` showing `path`. */
@@ -342,14 +343,14 @@ function createDevice(network: Network): Device {
 	const caches = memoryCaches();
 	const locks = memoryLocks();
 	const time = createFakeTime(SAVED_AT);
-	const log = recordLog();
+	const { log, lines: logged } = recordingLog();
 	const windows = new Map<string, ClientRef>();
 	const skipped: Label[] = [];
 	let attempts = 0;
 	return {
 		caches,
 		time,
-		errors: log.errors,
+		logged,
 		windows,
 		skipped,
 		open(id, path) {
@@ -379,7 +380,7 @@ function createDevice(network: Network): Device {
 				},
 				timers: time,
 				sha256: subtleSha256(webcrypto.subtle),
-				diagnostics: log.port,
+				log,
 			}),
 	};
 }
@@ -642,7 +643,7 @@ describe("recipe service worker shell lifecycle", () => {
 			await (await respond(worker, "/_astro/app.A.js")).text(),
 			'export const app = "A";',
 		);
-		assert.deepEqual(harness.device.errors, []);
+		assert.deepEqual(harness.device.logged, []);
 	});
 
 	it("rejects a tampered download, keeping the previous shell and discarding the candidate", async () => {
@@ -855,7 +856,7 @@ describe("recipe service worker shell lifecycle", () => {
 			),
 			[],
 		);
-		assert.deepEqual(device.errors, []);
+		assert.deepEqual(device.logged, []);
 
 		const unknown = { type: "PURGE_EVERYTHING" };
 		assert.deepEqual(await message(worker, unknown, tab), []);
@@ -867,9 +868,10 @@ describe("recipe service worker shell lifecycle", () => {
 			),
 			[],
 		);
-		assert.deepEqual(device.errors, [
-			["Recipe worker ignored an unrecognized message.", unknown],
+		assert.deepEqual(device.logged, [
+			["error", "Recipe worker ignored an unrecognized message.", unknown],
 			[
+				"error",
 				"Recipe worker ignored an unrecognized message.",
 				{ type: "RECIPE_CLIENT_READY", release: "v2" },
 			],
@@ -942,7 +944,7 @@ describe("recipe service worker saved recipes", () => {
 			/Failed to fetch/u,
 			"a pack request for another release never reads this bundle",
 		);
-		assert.deepEqual(device.errors, []);
+		assert.deepEqual(device.logged, []);
 	});
 
 	it("refuses saves for another release, an unpublished recipe or a manifest naming another recipe, leaving nothing visible", async () => {
@@ -964,14 +966,15 @@ describe("recipe service worker saved recipes", () => {
 			],
 			[A.release, "tacos", "Recipe manifest identity changed during saving."],
 		] as const) {
-			device.errors.length = 0;
+			device.logged.length = 0;
 			// biome-ignore lint/performance/noAwaitInLoops: saves of one recipe are serialized anyway.
 			const refused = await save(worker, tab, release, id);
 			assert.deepEqual(refused, { saved: false, error: SAVE_FAILED });
 			assert.throws(() => parseSaveReply(refused, { id, release }), {
 				message: SAVE_FAILED,
 			});
-			const [[logged, error] = []] = device.errors;
+			const [[level, logged, error] = []] = device.logged;
+			assert.equal(level, "error");
 			assert.equal(logged, "Recipe save failed in service worker.");
 			assert.ok(error instanceof Error);
 			assert.equal(error.message, cause);
@@ -999,7 +1002,7 @@ describe("recipe service worker saved recipes", () => {
 		assert.equal(answered, false);
 		await device.time.advance(1);
 		assert.deepEqual(await saving, { saved: false, error: SAVE_FAILED });
-		const [[, error] = []] = device.errors;
+		const [[, , error] = []] = device.logged;
 		assert.ok(error instanceof Error);
 		assert.equal(
 			error.message,

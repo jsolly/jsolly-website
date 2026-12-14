@@ -25,7 +25,6 @@ import {
 	type SendLogEvents,
 } from "../../src/lib/client-error-sink.ts";
 import type { ErrorCategory } from "../../src/lib/error-categories.ts";
-import type { Logger } from "../../src/lib/ports.ts";
 import {
 	createLazyReporter,
 	reportUncaughtFailures,
@@ -34,6 +33,7 @@ import {
 	createErrorReporter,
 	type ReportError,
 } from "../../src/lib/report-error-client.ts";
+import { type LoggedLine, recordingLog } from "../support/fake-ports.ts";
 
 const ORIGIN = "https://www.jsolly.com";
 const ENDPOINT = "/api/client-error/";
@@ -94,20 +94,11 @@ function parseJSON(text: string): unknown {
 	return JSON.parse(text);
 }
 
-/** A Logger that keeps each error line; these modules never write info lines. */
-function recordingLog(): { readonly log: Logger; readonly errors: string[] } {
-	const errors: string[] = [];
-	return {
-		errors,
-		log: {
-			info: (line) => {
-				throw new Error(`Unexpected info line: ${line}`);
-			},
-			error: (line) => {
-				errors.push(line);
-			},
-		},
-	};
+/** A logged line's JSON: these modules log each failure as one error line of JSON, with no details. */
+function loggedJSON([level, line, ...details]: LoggedLine): unknown {
+	if (level !== "error" || details.length > 0)
+		throw new Error(`Unexpected ${level} line with ${details.length} details`);
+	return parseJSON(line);
 }
 
 /** Deadlines that expire only when the test says so. */
@@ -142,7 +133,7 @@ function reporterFixture({
 	readonly navigator?: Pick<Navigator, "onLine" | "userAgent">;
 } = {}) {
 	const requests: { input: unknown; init: RequestInit | undefined }[] = [];
-	const { log, errors } = recordingLog();
+	const { log, lines } = recordingLog();
 	const deadlines = manualDeadlines();
 	const report = createErrorReporter({
 		location,
@@ -160,7 +151,7 @@ function reporterFixture({
 			if (typeof body !== "string") throw new TypeError("Body is not text");
 			return parseJSON(body);
 		});
-	return { report, requests, bodies, errors, deadlines };
+	return { report, requests, bodies, lines, deadlines };
 }
 
 function serverFixture({
@@ -171,10 +162,10 @@ function serverFixture({
 	readonly admit?: (report: ClientErrorReport) => Promise<Admission>;
 } = {}) {
 	const recorded: ClientErrorReport[] = [];
-	const { log, errors } = recordingLog();
+	const { log, lines } = recordingLog();
 	return {
 		recorded,
-		failures: () => errors.map(parseJSON),
+		failures: () => lines.map(loggedJSON),
 		handle: createClientErrorHandler({
 			paths: new Set(["/", "/recipes/meals/", "/privacy/"]),
 			admit,
@@ -218,7 +209,7 @@ function makeReportRequest(
 
 describe("Browser error reporter", () => {
 	it("posts only the category and pathname, without cookies, referrer, query or fragment, under a five-second deadline", async () => {
-		const { report, requests, bodies, deadlines, errors } = reporterFixture({
+		const { report, requests, bodies, deadlines, lines } = reporterFixture({
 			href: `${ORIGIN}/recipes/meals/?searched=private#private`,
 		});
 		await report("recipe-print");
@@ -239,7 +230,7 @@ describe("Browser error reporter", () => {
 		assert.equal(init.signal.aborted, false);
 		deadlines.expire();
 		assert.equal(init.signal.aborted, true);
-		assert.deepEqual(errors, []);
+		assert.deepEqual(lines, []);
 	});
 
 	it("deduplicates categories, shares one recipe-update slot across phases, and caps at three reports per page load", async () => {
@@ -285,7 +276,7 @@ describe("Browser error reporter", () => {
 					{ category: "recipe-print", page: "/recipes/" },
 					{ category: "recipe-share", page: "/recipes/" },
 				]);
-				assert.deepEqual(page.errors, []);
+				assert.deepEqual(page.lines, []);
 			}),
 		);
 	});
@@ -313,8 +304,8 @@ describe("Browser error reporter", () => {
 				await assert.doesNotReject(report("recipe-share"));
 			}),
 		);
-		for (const { errors } of failures) {
-			assert.deepEqual(errors, [REPORTING_FAILED]);
+		for (const { lines } of failures) {
+			assert.deepEqual(lines, [["error", REPORTING_FAILED]]);
 		}
 	});
 
@@ -324,14 +315,14 @@ describe("Browser error reporter", () => {
 			// biome-ignore lint/performance/noAwaitInLoops: one page per origin, each checked on its own
 			await page.report("recipe-print");
 			assert.deepEqual(page.requests, []);
-			assert.deepEqual(page.errors, []);
+			assert.deepEqual(page.lines, []);
 		}
 
 		const page = reporterFixture();
 		await page.report("recipe-print", SCRIPT_404);
 		await page.report("recipe-update-registration", PERMISSION_DENIED);
 		assert.deepEqual(page.requests, []);
-		assert.deepEqual(page.errors, [REPORTING_FAILED]);
+		assert.deepEqual(page.lines, [["error", REPORTING_FAILED]]);
 		await page.report("recipe-update-registration", SCRIPT_404);
 		assert.deepEqual(page.bodies(), [
 			{
@@ -352,7 +343,7 @@ describe("Browser error reporter", () => {
 		});
 		await crawler.report("recipe-update-registration", SCRIPT_404);
 		assert.deepEqual(crawler.requests, []);
-		assert.deepEqual(crawler.errors, []);
+		assert.deepEqual(crawler.lines, []);
 	});
 
 	it("accepts only the browser vocabulary at compile time", () => {
@@ -368,7 +359,7 @@ describe("Browser error reporter", () => {
 		const failedLoads = 2;
 		const loads: number[] = [];
 		const received: [ErrorCategory, unknown][] = [];
-		const { log, errors } = recordingLog();
+		const { log, lines } = recordingLog();
 		const report = createLazyReporter({
 			load: () => {
 				loads.push(loads.length + 1);
@@ -388,7 +379,7 @@ describe("Browser error reporter", () => {
 		await report("recipe-share");
 		assert.deepEqual(loads, [1, 2]);
 		assert.deepEqual(received, []);
-		assert.deepEqual(errors, [LOAD_FAILED]);
+		assert.deepEqual(lines, [["error", LOAD_FAILED]]);
 
 		await report("recipe-update-registration", SCRIPT_404);
 		await report("blog-copy");
@@ -397,7 +388,7 @@ describe("Browser error reporter", () => {
 			["recipe-update-registration", SCRIPT_404],
 			["blog-copy", undefined],
 		]);
-		assert.deepEqual(errors, [LOAD_FAILED]);
+		assert.deepEqual(lines, [["error", LOAD_FAILED]]);
 	});
 
 	it("maps uncaught errors, unhandled rejections, and Astro hydration errors to fixed categories until stopped", () => {
@@ -879,7 +870,7 @@ describe("Rate-limit admission and bucket isolation", () => {
 
 	it("derives secret-keyed, deterministic, distinct bucket keys per scope and sends only the site's host", async () => {
 		const { calls, checkRateLimit } = recordingLimiter();
-		const { log, errors } = recordingLog();
+		const { log, lines } = recordingLog();
 		const admit = createClientErrorAdmission({
 			bucketSecret: BUCKET_SECRET,
 			checkRateLimit,
@@ -888,7 +879,7 @@ describe("Rate-limit admission and bucket isolation", () => {
 		assert.equal(await admit(REPORT), "allow");
 		assert.equal(await admit(REPORT), "allow");
 		assert.equal(await admit({ ...REPORT, page: "/privacy/" }), "allow");
-		assert.deepEqual(errors, []);
+		assert.deepEqual(lines, []);
 
 		assert.deepEqual(
 			calls.map(({ id }) => id),
@@ -929,7 +920,7 @@ describe("Rate-limit admission and bucket isolation", () => {
 	});
 
 	it("short-circuits exhausted ingestion budgets, identifies duplicates, and skips duplicate checks for probes", async () => {
-		const { log, errors } = recordingLog();
+		const { log, lines } = recordingLog();
 		const limited = recordingLimiter(() =>
 			Promise.resolve({ rateLimited: true }),
 		);
@@ -971,7 +962,7 @@ describe("Rate-limit admission and bucket isolation", () => {
 			probe.calls.map(({ id }) => id),
 			["client-error-ingestion"],
 		);
-		assert.deepEqual(errors, []);
+		assert.deepEqual(lines, []);
 	});
 
 	it("fails closed on missing rules, firewall blocks, and limiter exceptions, logging each without its detail", async () => {
@@ -983,7 +974,7 @@ describe("Rate-limit admission and bucket isolation", () => {
 			{ failAt: "client-error-duplicate", failure: "blocked" },
 			{ failAt: "client-error-duplicate", failure: "throws" },
 		] as const;
-		const { log, errors } = recordingLog();
+		const { log, lines } = recordingLog();
 		for (const { failAt, failure } of cases) {
 			const admit = createClientErrorAdmission({
 				bucketSecret: BUCKET_SECRET,
@@ -999,7 +990,7 @@ describe("Rate-limit admission and bucket isolation", () => {
 			// biome-ignore lint/performance/noAwaitInLoops: each failure mode on its own limiter
 			assert.equal(await admit(REPORT), "unavailable");
 		}
-		assert.deepEqual(errors.map(parseJSON), [
+		assert.deepEqual(lines.map(loggedJSON), [
 			{
 				event: "client-error-admission-unavailable",
 				stage: "ingestion",
@@ -1031,13 +1022,13 @@ describe("Rate-limit admission and bucket isolation", () => {
 				error: "Error",
 			},
 		]);
-		assert.doesNotMatch(errors.join("\n"), PROVIDER_DETAIL);
+		assert.doesNotMatch(JSON.stringify(lines), PROVIDER_DETAIL);
 	});
 
 	it("answers unavailable without any counter check when the bucket secret is missing or short, logging it once", async () => {
 		for (const bucketSecret of [undefined, "", "x".repeat(31)]) {
 			const limiter = recordingLimiter();
-			const { log, errors } = recordingLog();
+			const { log, lines } = recordingLog();
 			const admit = createClientErrorAdmission({
 				bucketSecret,
 				checkRateLimit: limiter.checkRateLimit,
@@ -1047,7 +1038,7 @@ describe("Rate-limit admission and bucket isolation", () => {
 			assert.equal(await admit(REPORT), "unavailable");
 			assert.equal(await admit(PROBE), "unavailable");
 			assert.deepEqual(limiter.calls, []);
-			assert.deepEqual(errors.map(parseJSON), [
+			assert.deepEqual(lines.map(loggedJSON), [
 				{
 					event: "client-error-admission-unavailable",
 					reason: "missing-or-short-bucket-secret",
@@ -1253,7 +1244,7 @@ describe("CloudWatch Logs sink and production client bounds", () => {
 describe("End-to-end client error pipeline", () => {
 	it("flows a browser failure through handler, admission, and CloudWatch sink and deduplicates repeat reports", async () => {
 		const seenBuckets = new Set<string>();
-		const { log, errors } = recordingLog();
+		const { log, lines } = recordingLog();
 		const admit = createClientErrorAdmission({
 			bucketSecret: BUCKET_SECRET,
 			checkRateLimit: (id, { rateLimitKey }) => {
@@ -1305,7 +1296,7 @@ describe("End-to-end client error pipeline", () => {
 		await pageLoad()("recipe-print");
 
 		assert.deepEqual(statuses, [204, 204]);
-		assert.deepEqual(errors, []);
+		assert.deepEqual(lines, []);
 		assert.equal(sink.sent.length, 1);
 		const [write] = sink.sent;
 		assert.ok(write);

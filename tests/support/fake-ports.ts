@@ -84,15 +84,43 @@ export function createFakeTime(start = 0): FakeTime {
 	};
 }
 
-/** An error log that keeps each reported failure as `[message, ...details]`. */
-export function recordLog() {
-	const errors: unknown[][] = [];
-	const port: Pick<Logger, "error"> = {
-		error: (message, ...details) => {
-			errors.push([message, ...details]);
+/** One call a recording log received: its level and message, then any details. */
+export type LoggedLine = readonly [
+	level: "info" | "error",
+	message: string,
+	...details: unknown[],
+];
+
+export interface RecordingLog {
+	readonly log: Logger;
+	/** Every call, in order. */
+	readonly lines: LoggedLine[];
+}
+
+/** A Logger that keeps every call it receives, in order. */
+export function recordingLog(): RecordingLog {
+	const lines: LoggedLine[] = [];
+	return {
+		lines,
+		log: {
+			info: (line) => {
+				lines.push(["info", line]);
+			},
+			error: (message, ...details) => {
+				lines.push(["error", message, ...details]);
+			},
 		},
 	};
-	return { errors, port };
+}
+
+/** The messages logged at `level`, in order, as a command-line entry prints them. */
+export function messagesAt(
+	lines: readonly LoggedLine[],
+	level: LoggedLine[0],
+): string[] {
+	return lines.flatMap(([logged, message]) =>
+		logged === level ? [message] : [],
+	);
 }
 
 /** Storage in memory, holding `seed` to begin with, as a tab's earlier document left it. */

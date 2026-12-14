@@ -128,7 +128,7 @@ export interface WorkerPorts<Page extends PageRequest = Request> {
 	readonly uuid: () => string;
 	readonly timers: Timers;
 	readonly sha256: Sha256;
-	readonly diagnostics: Pick<Logger, "error">;
+	readonly log: Pick<Logger, "error">;
 }
 
 /** The parts of a fetch event the worker answers from. */
@@ -188,7 +188,7 @@ export function createRecipeWorker<Page extends PageRequest = Request>(
 	config: RecipeWorkerConfig,
 	ports: WorkerPorts<Page>,
 ): RecipeWorker<Page> {
-	const { caches, locks, clients, timers, diagnostics, origin } = ports;
+	const { caches, locks, clients, timers, log, origin } = ports;
 	const request = (path: string) => snapshotRequest(origin, path);
 	const recordKey = (path: string) => new URL(path, origin).href;
 	const keys = {
@@ -600,10 +600,7 @@ export function createRecipeWorker<Page extends PageRequest = Request>(
 		} catch (error) {
 			// A full disk must not make a complete saved recipe unreadable:
 			// canonical-URL recovery needs no storage write.
-			diagnostics.error(
-				"Could not persist saved recipe client ownership.",
-				error,
-			);
+			log.error("Could not persist saved recipe client ownership.", error);
 		}
 	}
 
@@ -720,7 +717,7 @@ export function createRecipeWorker<Page extends PageRequest = Request>(
 		if (!source || !inScope(source)) return undefined;
 		const parsed = parseWorkerMessage(data);
 		if (!parsed) {
-			diagnostics.error("Recipe worker ignored an unrecognized message.", data);
+			log.error("Recipe worker ignored an unrecognized message.", data);
 			return undefined;
 		}
 		switch (parsed.type) {
@@ -738,7 +735,7 @@ export function createRecipeWorker<Page extends PageRequest = Request>(
 							});
 						},
 						(error: unknown) => {
-							diagnostics.error("Recipe save failed in service worker.", error);
+							log.error("Recipe save failed in service worker.", error);
 							reply?.postMessage({ saved: false, error: SAVE_FAILED });
 						},
 					);
@@ -748,10 +745,7 @@ export function createRecipeWorker<Page extends PageRequest = Request>(
 						reply?.postMessage({ recipes });
 					},
 					(error: unknown) => {
-						diagnostics.error(
-							"Saved recipes read failed in service worker.",
-							error,
-						);
+						log.error("Saved recipes read failed in service worker.", error);
 						reply?.postMessage({ error: "Saved recipes could not be read." });
 					},
 				);

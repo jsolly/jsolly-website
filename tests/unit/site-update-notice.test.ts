@@ -18,7 +18,7 @@ import {
 	bodyOf,
 	createFakeTime,
 	memoryStore,
-	recordLog,
+	recordingLog,
 	settle,
 } from "../support/fake-ports.ts";
 
@@ -104,7 +104,7 @@ function mountNotice({
 	};
 
 	const time = createFakeTime();
-	const log = recordLog();
+	const { log, lines: logged } = recordingLog();
 	const faults: unknown[] = [];
 	const server: {
 		release: ReleaseId | Error;
@@ -151,7 +151,7 @@ function mountNotice({
 		clock: time,
 		timers: time,
 		random: () => 0.5,
-		log: log.port,
+		log,
 		reportFault: (error) => {
 			faults.push(error);
 		},
@@ -197,6 +197,7 @@ function mountNotice({
 		network,
 		workers,
 		log,
+		logged,
 		faults,
 		prompts,
 		announcements,
@@ -307,7 +308,7 @@ describe("site update notice", () => {
 		assert.equal(
 			staleUpdateAttempt("site", A, {
 				session: notice.session,
-				log: notice.log.port,
+				log: notice.log,
 			}),
 			B,
 			"the attempt is recorded for a reload that still gets the old shell",
@@ -360,8 +361,8 @@ describe("site update notice", () => {
 		await offline.click(offline.elements.update);
 		assert.equal(offline.server.reads, reads, "no request while offline");
 		assert.deepEqual(offline.view(), { ...OFFERED, message: CHECK_FAILED });
-		assert.deepEqual(offline.log.errors, [
-			["Site update reload check failed.", "Error"],
+		assert.deepEqual(offline.logged, [
+			["error", "Site update reload check failed.", "Error"],
 		]);
 
 		const failing = mountNotice();
@@ -379,8 +380,8 @@ describe("site update notice", () => {
 		notice.server.release = new TypeError("Failed to fetch");
 		await notice.time.advance(0);
 		assert.equal(notice.view().shown, false);
-		assert.deepEqual(notice.log.errors, [
-			["Site update check failed.", "TypeError"],
+		assert.deepEqual(notice.logged, [
+			["error", "Site update check failed.", "TypeError"],
 		]);
 		assert.deepEqual(notice.faults, [], "a failed check is not a fault");
 	});
@@ -390,8 +391,9 @@ describe("site update notice", () => {
 		notice.server.status = 503;
 		await notice.time.advance(0);
 		assert.equal(notice.view().shown, false);
-		assert.deepEqual(notice.log.errors, [
+		assert.deepEqual(notice.logged, [
 			[
+				"error",
 				"Site update check failed.",
 				"ReleaseMetadataError",
 				"Release metadata request failed with HTTP 503",
@@ -418,10 +420,9 @@ describe("site update notice", () => {
 
 	it("leaves a manual retry notice when a reload still received the old release", async () => {
 		const store = memoryStore();
-		const previous = recordLog();
 		reloadForUpdate("site", A, B, {
 			session: store,
-			log: previous.port,
+			log: recordingLog().log,
 			reload: () => undefined,
 		});
 
@@ -449,7 +450,7 @@ describe("site update notice", () => {
 		const store = memoryStore();
 		reloadForUpdate("site", A, B, {
 			session: store,
-			log: recordLog().port,
+			log: recordingLog().log,
 			reload: () => undefined,
 		});
 		const controlled = mountNotice({ session: store, controlled: true });
@@ -500,7 +501,7 @@ describe("site update notice", () => {
 		notice.stop();
 		await notice.time.advance(MINUTE);
 		assert.equal(notice.reloads, 0);
-		assert.deepEqual(notice.log.errors, []);
+		assert.deepEqual(notice.logged, []);
 		assert.deepEqual(notice.faults, []);
 	});
 });

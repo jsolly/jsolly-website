@@ -29,7 +29,7 @@ import type { PageSignal } from "../../src/lib/website-update.ts";
 import {
 	createFakeTime,
 	memoryStore,
-	recordLog,
+	recordingLog,
 	settle,
 } from "../support/fake-ports.ts";
 
@@ -419,7 +419,7 @@ function mountApp({
 
 	const device = createDevice(registering);
 	const time = createFakeTime();
-	const log = recordLog();
+	const { log, lines: logged } = recordingLog();
 	const reports: [ErrorCategory, ...unknown[]][] = [];
 	const faults: unknown[] = [];
 	const prompts: string[] = [];
@@ -440,7 +440,7 @@ function mountApp({
 		clock: time,
 		timers: time,
 		random: () => 0.5,
-		log: log.port,
+		log,
 		reportFault: (error) => {
 			faults.push(error);
 		},
@@ -494,7 +494,7 @@ function mountApp({
 		elements,
 		device,
 		time,
-		log,
+		logged,
 		reports,
 		faults,
 		prompts,
@@ -592,7 +592,7 @@ describe("recipe app registration (docs/recipes.md: production pages register th
 		// All is well online, so the aside stays out of the way.
 		assert.equal(app.visible(), false);
 		assert.equal(app.reloads, 0);
-		assert.deepEqual(app.log.errors, []);
+		assert.deepEqual(app.logged, []);
 		assert.deepEqual(app.reports, []);
 	});
 
@@ -621,7 +621,7 @@ describe("recipe app registration (docs/recipes.md: production pages register th
 		assert.equal(app.visible(), false);
 		await app.time.advance(30 * MINUTE);
 		assert.equal(app.time.pending, 0, "no update checks are scheduled");
-		assert.deepEqual(app.log.errors, []);
+		assert.deepEqual(app.logged, []);
 		assert.deepEqual(app.reports, []);
 		assert.deepEqual(app.announcements, []);
 	});
@@ -653,8 +653,8 @@ describe("recipe app registration (docs/recipes.md: production pages register th
 		assert.equal(await app.status(), NOT_SAVED);
 		assert.equal(app.visible(), true);
 		assert.deepEqual(app.reports, [["recipe-update-download"]]);
-		assert.deepEqual(app.log.errors, [
-			["Recipe offline download failed:", SCRIPT],
+		assert.deepEqual(app.logged, [
+			["error", "Recipe offline download failed:", SCRIPT],
 		]);
 	});
 
@@ -1060,7 +1060,8 @@ describe("recipe app update failures", () => {
 		assert.equal(await app.status(), DOWNLOAD_FAILED);
 		assert.deepEqual(app.reports.at(-1), ["recipe-update-download"]);
 		// The built PWA suite reads this console diagnostic.
-		assert.deepEqual(app.log.errors.at(-1), [
+		assert.deepEqual(app.logged.at(-1), [
+			"error",
 			"Recipe update download failed:",
 			SCRIPT,
 		]);
@@ -1120,7 +1121,8 @@ describe("recipe app update failures", () => {
 		await app.checkForUpdate();
 		assert.equal(await app.status(), CHECK_FAILED);
 		assert.deepEqual(app.reports, [["recipe-update-check"]]);
-		assert.deepEqual(app.log.errors.at(-1), [
+		assert.deepEqual(app.logged.at(-1), [
+			"error",
 			"Recipe failure report failed:",
 			unreachable,
 		]);

@@ -56,7 +56,7 @@ export function startRecipeWorker(
 			},
 		},
 		sha256: subtleSha256(scope.crypto.subtle),
-		diagnostics: console,
+		log: console,
 	});
 
 	scope.addEventListener("install", (event) => {

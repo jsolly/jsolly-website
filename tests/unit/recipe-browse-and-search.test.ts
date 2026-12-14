@@ -104,6 +104,7 @@ import type {
 } from "../../src/components/recipes/types.ts";
 import type { Timers } from "../../src/lib/ports.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
+import { recordingLog } from "../support/fake-ports.ts";
 
 const { recipes } = loadRecipeLibrary();
 const MEALS = recipes.filter((recipe) => recipe.type === "meal");
@@ -1204,15 +1205,6 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		cards: { 2: mealCards, 4: mealCards, 6: mealCards, 8: mealCards },
 	};
 
-	/** A log that keeps each line it receives. */
-	function recordingLog(): {
-		log: BrowseHandlerOptions["log"];
-		lines: string[];
-	} {
-		const lines: string[] = [];
-		return { log: { error: (line: string) => lines.push(line) }, lines };
-	}
-
 	/** A handler over the fixture deployment, outside maintenance, that refuses to shuffle. */
 	const browse = (options: Partial<BrowseHandlerOptions> = {}) =>
 		createBrowseHandler({
@@ -1752,8 +1744,9 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			})(browseRequest(`q=${encodeURIComponent("<script>secret</script>")}`));
 			assert.equal(response.status, 503);
 			assert.equal(await response.text(), UNAVAILABLE);
-			assert.equal(lines.length, 1);
-			const [line = ""] = lines;
+			const [[level, line = ""] = [], ...rest] = lines;
+			assert.equal(level, "error");
+			assert.deepEqual(rest, []);
 			assert.equal(line.includes("secret"), false, line);
 			const event: unknown = JSON.parse(line);
 			assert.ok(isRecord(event));
@@ -1802,7 +1795,10 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			})(browseRequest());
 			assert.equal(response.status, 503);
 			assert.equal(await response.text(), UNAVAILABLE);
-			assert.equal(lines.length, 1);
+			assert.deepEqual(
+				lines.map(([level]) => level),
+				["error"],
+			);
 		},
 	);
 

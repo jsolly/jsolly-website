@@ -7,7 +7,7 @@ import {
 	type PageAudit,
 } from "../../monitoring/check-accessibility.ts";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
-import type { Logger } from "../../src/lib/ports.ts";
+import { recordingLog } from "../support/fake-ports.ts";
 
 // Two documents whose axe outcome is known from the WCAG rules themselves: a
 // complete landmark page, and the same page with an <img> that has no text
@@ -50,19 +50,6 @@ afterAll(async () => {
 	});
 });
 
-function recordingLog() {
-	const lines: string[] = [];
-	const log: Logger = {
-		info: (line) => {
-			lines.push(line);
-		},
-		error: (line) => {
-			lines.push(`error: ${line}`);
-		},
-	};
-	return { log, lines };
-}
-
 /** Each page-viewport as `<width> <path>: <violated rule ids>`, in a stable order. */
 const findings = (results: readonly PageAudit[]) =>
 	results
@@ -90,12 +77,12 @@ describe("auditSite", () => {
 			"390 /missing-alt/: image-alt",
 		]);
 		assert.deepEqual(
-			lines.toSorted((a, b) => a.localeCompare(b)),
+			lines.toSorted(([, a], [, b]) => a.localeCompare(b)),
 			[
-				"1280 /clean/: 0 violations, 0 need review",
-				"1280 /missing-alt/: 1 violations, 0 need review",
-				"390 /clean/: 0 violations, 0 need review",
-				"390 /missing-alt/: 1 violations, 0 need review",
+				["info", "1280 /clean/: 0 violations, 0 need review"],
+				["info", "1280 /missing-alt/: 1 violations, 0 need review"],
+				["info", "390 /clean/: 0 violations, 0 need review"],
+				["info", "390 /missing-alt/: 1 violations, 0 need review"],
 			],
 		);
 	});

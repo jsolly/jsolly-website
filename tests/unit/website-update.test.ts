@@ -31,7 +31,7 @@ import {
 	createFakeTime,
 	type FakeTime,
 	memoryStore,
-	recordLog,
+	recordingLog,
 } from "../support/fake-ports.ts";
 
 // docs/development.md "Website updates": checks at startup, on foreground and
@@ -922,16 +922,16 @@ describe("error details for the log", () => {
 
 describe("update attempts across a reload", () => {
 	function attemptPorts(session: KeyValueStore) {
-		const log = recordLog();
+		const { log, lines: logged } = recordingLog();
 		let reloads = 0;
 		return {
-			log,
+			logged,
 			get reloads() {
 				return reloads;
 			},
 			ports: {
 				session,
-				log: log.port,
+				log,
 				reload: () => {
 					reloads += 1;
 				},
@@ -949,7 +949,7 @@ describe("update attempts across a reload", () => {
 			B,
 			"the retry notice persists until a reload succeeds",
 		);
-		assert.deepEqual(tab.log.errors, []);
+		assert.deepEqual(tab.logged, []);
 	});
 
 	it("forgets the attempt once the tab loads the target or another release", () => {
@@ -992,8 +992,8 @@ describe("update attempts across a reload", () => {
 			// Discarded: a later read finds no record, and reports nothing more.
 			assert.equal(staleUpdateAttempt("site", A, tab.ports), null, stored);
 			assert.deepEqual(
-				tab.log.errors,
-				[["Discarded an invalid update attempt record."]],
+				tab.logged,
+				[["error", "Discarded an invalid update attempt record."]],
 				stored,
 			);
 		}
@@ -1004,12 +1004,14 @@ describe("update attempts across a reload", () => {
 		assert.equal(staleUpdateAttempt("site", A, tab.ports), null);
 		reloadForUpdate("site", A, B, tab.ports);
 		assert.equal(tab.reloads, 1);
-		assert.deepEqual(tab.log.errors, [
+		assert.deepEqual(tab.logged, [
 			[
+				"error",
 				"Could not read update attempt state from sessionStorage.",
 				"SecurityError",
 			],
 			[
+				"error",
 				"Could not persist update attempt state to sessionStorage.",
 				"SecurityError",
 			],
