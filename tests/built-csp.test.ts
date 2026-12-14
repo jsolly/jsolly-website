@@ -150,7 +150,7 @@ function pageFacts({ file, html }: { file: string; html: string }): PageFacts {
 
 // These three checks inspect the same immutable build. Parse each page once,
 // retaining parsed values rather than sharing live documents across tests.
-// Each build invocation (including isolated maintenance/CMS builds) reads its
+// Each build invocation (including the isolated maintenance build) reads its
 // own dist; nothing is cached across builds or test processes.
 const suite = suiteFacts(async () => ({
 	pages: (await readBuiltPages()).map(pageFacts),

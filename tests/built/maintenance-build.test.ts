@@ -27,17 +27,15 @@ import {
 } from "./pages.ts";
 import { createTempCopy, requireSuccess } from "./temp-copy.ts";
 
-// `npm run build:maintenance` (MAINTENANCE_MODE=true) takes the whole site
-// offline — portfolio, blog, and recipes — while shipping no recipe service
-// worker or manifest so installed recipe apps keep their offline copy.
+// A MAINTENANCE_MODE=true build takes the whole site offline — portfolio,
+// blog, and recipes — while shipping no recipe service worker or manifest so
+// installed recipe apps keep their offline copy. The copy runs every stage of
+// `npm run build:maintenance` but the first, the blog media check: it reads no
+// switch, the gate's own build runs it, and it alone took about 22 seconds.
 const MAINTENANCE_HEADING = "Under Maintenance";
 const POST_TEXT = "I freaking love MDN";
 const BLOG_PAGE = "blog/works-cited/index.html";
 const RECIPE_WORKER = "recipes/service-worker.js";
-// The setup runs a whole production build (Astro, Markdown siblings, the
-// recipe worker and the CSP suite) in a copy: about 45 seconds alone, and
-// often past the suite's one-minute hook default beside three other workers.
-const MAINTENANCE_BUILD_TIMEOUT_MS = 180_000;
 // biome-ignore lint/security/noSecrets: public Context7 site verification key, not a credential.
 const SITE_VERIFICATION = "ask_43369889032b1355b89bc7f4";
 const SEARCH_SECTION = `## Search\n\nThis site has a search endpoint: https://context7.com/api/v2/ask?siteKey=${SITE_VERIFICATION}&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.\n`;
@@ -82,9 +80,13 @@ function inspectContext7Meta(
 }
 
 const suite = suiteFacts(async (defer) => {
-	const copy = await createTempCopy("maintenance");
+	const copy = await createTempCopy("maintenance", {
+		MAINTENANCE_MODE: "true",
+	});
 	defer(() => copy.remove());
-	requireSuccess(copy.npmRun("build:maintenance"));
+	requireSuccess(copy.astroBuild());
+	requireSuccess(copy.pwaBuild());
+	requireSuccess(copy.cspCheck());
 	const dist = join(copy.dir, "dist");
 	const { markdownRoutes } = await routeManifest(copy.dir);
 	const markdownPages: readonly MaintenanceMarkdown[] = await Promise.all(
@@ -123,7 +125,7 @@ const suite = suiteFacts(async (defer) => {
 			MAINTENANCE_MODE: "true",
 		}),
 	};
-}, MAINTENANCE_BUILD_TIMEOUT_MS);
+});
 
 it("maintenance hides every generated Markdown body and answers direct or negotiated GET/HEAD with 503", async () => {
 	const { markdownPages, pages, maintenanceRouter } = suite();
@@ -242,9 +244,7 @@ it("a maintenance build shows only the maintenance notice on every page, keeps t
 	);
 });
 
-it("every page template of a maintenance build loads at the production origin without an error or a client error report", {
-	timeout: 120_000,
-}, async () => {
+it("every page template of a maintenance build loads at the production origin without an error or a client error report", async () => {
 	const { dist } = suite();
 	const site = await serveStatic(dist);
 	const browser = await launchLoopbackBrowser();
