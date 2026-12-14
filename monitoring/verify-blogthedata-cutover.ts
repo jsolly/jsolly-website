@@ -7,9 +7,6 @@
 // Modes:
 //   --production [--sample]   Check meta.hosts over https and http, and the destinations on jsolly.com.
 //   --base-url <url>          Check every url-map row on one https (or loopback http) deployment.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
 	ContractError,
@@ -18,37 +15,23 @@ import {
 	parseUrlMap,
 	parseUrlUnion,
 } from "../build/blogthedata-redirects.ts";
-import { nodeClock, nodeDeadline } from "../src/lib/node-ports.ts";
-import type { Clock, Logger } from "../src/lib/ports.ts";
 import { LOOPBACK_HOSTS } from "./constants.ts";
 import {
 	fullPlan,
 	GROUP,
 	type Plan,
-	type ReadFile,
+	repoFile,
 	samplePlan,
 } from "./cutover/plan.ts";
-import { type CutoverRequest, cutoverFetch } from "./cutover/transport.ts";
 import {
 	type CheckResult,
 	type Target,
 	verifyCutover,
 } from "./cutover/verify.ts";
 
-const REQUEST_TIMEOUT_MS = 30_000;
-// The longest body a check reads: every served file is a few KiB at most.
-const MAX_BODY_BYTES = 1 << 20;
 const USAGE = `usage: node monitoring/verify-blogthedata-cutover.ts
   --production [--sample]
   --base-url <url>`;
-
-/** What the verifier reaches: the network, the clock, the repository's files and its report. */
-export interface CutoverDeps {
-	readonly request: CutoverRequest;
-	readonly clock: Clock;
-	readonly readFile: ReadFile;
-	readonly log: Logger;
-}
 
 type Mode =
 	| { readonly kind: "production"; readonly sample: boolean }
@@ -119,26 +102,19 @@ function parseMode(argv: readonly string[]): Mode {
 	return { kind: "base-url", origin: baseOrigin(baseUrl) };
 }
 
-function legacyJson(readFile: ReadFile, name: string): string {
-	return new TextDecoder().decode(readFile(`${LEGACY_PROJECT}/${name}`));
+function legacyJson(name: string): string {
+	return new TextDecoder().decode(repoFile(`${LEGACY_PROJECT}/${name}`));
 }
 
 // The mode's plan, the deployments it probes, and the line that names them.
-function run(
-	mode: Mode,
-	readFile: ReadFile,
-): {
+function run(mode: Mode): {
 	readonly summary: string;
 	readonly plan: Plan;
 	readonly targets: readonly Target[];
 } {
-	const map = parseUrlMap(legacyJson(readFile, "url-map.json"));
+	const map = parseUrlMap(legacyJson("url-map.json"));
 	const full = (): Plan =>
-		fullPlan(
-			map,
-			parseUrlUnion(legacyJson(readFile, "url-union.json")),
-			readFile,
-		);
+		fullPlan(map, parseUrlUnion(legacyJson("url-union.json")));
 	const destinations = `destinations on ${JSOLLY_ORIGIN}`;
 	if (mode.kind === "base-url") {
 		return {
@@ -150,7 +126,7 @@ function run(
 	const { hosts } = map.meta;
 	return {
 		summary: `${mode.sample ? "the url-map.json sample" : "url-map.json"} on ${hosts.join(", ")} (https and http); ${destinations}`,
-		plan: mode.sample ? samplePlan(map, readFile) : full(),
+		plan: mode.sample ? samplePlan(map) : full(),
 		targets: hosts.map((host) => ({
 			origin: `https://${host}`,
 			upgradeOrigin: `http://${host}`,
@@ -159,20 +135,20 @@ function run(
 }
 
 // Every failure, then each group's tally in report order, then the total.
-function report(results: readonly CheckResult[], log: Logger): 0 | 1 {
+function report(results: readonly CheckResult[]): 0 | 1 {
 	const failures = results.filter((result) => result.problem !== null);
 	for (const { group, url, problem } of failures) {
-		log.info(`✗ ${group} ${url}: ${problem}`);
+		console.info(`✗ ${group} ${url}: ${problem}`);
 	}
 	for (const group of Object.values(GROUP)) {
 		const inGroup = results.filter((result) => result.group === group);
 		if (inGroup.length === 0) continue;
 		const failed = inGroup.filter((result) => result.problem !== null).length;
-		log.info(
+		console.info(
 			`${failed > 0 ? "✗" : "✓"} ${group}: ${inGroup.length - failed} of ${inGroup.length} passed`,
 		);
 	}
-	log.info(
+	console.info(
 		failures.length > 0
 			? `✗ ${failures.length} of ${results.length} checks failed.`
 			: `✓ all ${results.length} checks passed.`,
@@ -180,53 +156,21 @@ function report(results: readonly CheckResult[], log: Logger): 0 | 1 {
 	return failures.length > 0 ? 1 : 0;
 }
 
-/**
- * Runs the checks `argv` asks for: 0 when all pass, 1 when any fails or a
- * committed data file breaks its contract, 2 for a usage error. Anything else
- * that goes wrong is a bug and rejects.
- */
-export async function main(
-	argv: readonly string[],
-	{ request, clock, readFile, log }: CutoverDeps,
-): Promise<0 | 1 | 2> {
-	try {
-		const { summary, plan, targets } = run(parseMode(argv), readFile);
-		log.info(`Checking ${summary}.`);
-		const results = await verifyCutover({
-			plan,
-			targets,
-			destinationOrigin: JSOLLY_ORIGIN,
-			request,
-			startedAt: clock.now(),
-			onRetry: ({ url, code }) => log.error(`⚠ retrying ${url} after ${code}`),
-		});
-		return report(results, log);
-	} catch (error) {
-		if (error instanceof UsageError) {
-			log.error(`✗ ${error.message}\n${USAGE}`);
-			return 2;
-		}
-		if (error instanceof ContractError) {
-			log.error(`✗ ${error.message}`);
-			return 1;
-		}
+// Exits 0 when every check passes, 1 when any fails or a committed data file
+// breaks its contract, and 2 for a usage error. Anything else that goes wrong
+// is a bug and rejects.
+try {
+	const { summary, plan, targets } = run(parseMode(process.argv.slice(2)));
+	console.info(`Checking ${summary}.`);
+	process.exitCode = report(await verifyCutover(plan, targets));
+} catch (error) {
+	if (error instanceof UsageError) {
+		console.error(`✗ ${error.message}\n${USAGE}`);
+		process.exitCode = 2;
+	} else if (error instanceof ContractError) {
+		console.error(`✗ ${error.message}`);
+		process.exitCode = 1;
+	} else {
 		throw error;
 	}
-}
-
-if (import.meta.main) {
-	const root = fileURLToPath(new URL("..", import.meta.url));
-	process.exitCode = await main(process.argv.slice(2), {
-		request: cutoverFetch({
-			fetch,
-			deadline: () => nodeDeadline(REQUEST_TIMEOUT_MS),
-			maxBodyBytes: MAX_BODY_BYTES,
-		}),
-		clock: nodeClock,
-		// Only committed paths reach readFile: the two data files, jsolly.com's
-		// security.txt, and the served rows' files, which url-map.json's
-		// contract keeps under legacy/blogthedata/public.
-		readFile: (path) => readFileSync(join(root, path)),
-		log: console,
-	});
 }

@@ -2,14 +2,13 @@
 // classifier reads, a Chromium DevTools record of each page's requests and
 // navigations, and each document's page-lifecycle reports
 // (`smoke-lifecycle.ts`), in the order the runner received them. Each entry
-// carries one sequence number across the whole run, the injected clock's
-// time, and the context and page that reported it. The journal decides
+// carries one sequence number across the whole run, the wall-clock time it
+// arrived, and the context and page that reported it. The journal decides
 // nothing: the runner writes it beside the receipt so a failure can be
 // explained after the run, in Playwright's order (page entries) and in
 // DevTools' order (devtools entries, with Chromium's own timestamps and loader
-// ids), next to what each document saw (lifecycle entries). Sans-I/O: the
-// runner feeds it plain facts and writes `journalJson`; it keeps every entry.
-import type { Clock } from "../src/lib/ports.ts";
+// ids), next to what each document saw (lifecycle entries). The runner feeds
+// it plain facts and writes `journalJson`; it keeps every entry.
 import type { LifecycleEvent } from "./smoke-lifecycle.ts";
 
 /** The file the runner writes the journal to, under its artifacts directory. */
@@ -158,7 +157,7 @@ type DevtoolsEvent =
 interface Stamp {
 	/** The entry's position in the whole run's journal, from 0. */
 	readonly seq: number;
-	/** The injected clock's time when the runner received the event. */
+	/** `Date.now()` when the runner received the event. */
 	readonly at: number;
 	readonly context: number;
 	readonly page: number;
@@ -195,14 +194,14 @@ interface ContextJournal {
 	openPage(): PageJournal;
 }
 
-export interface EventJournal {
+interface EventJournal {
 	/** Starts journaling the run's next browser context. */
 	openContext(serviceWorkers: JournalContext["serviceWorkers"]): ContextJournal;
 	/** Everything journaled so far. */
 	document(): EventJournalDocument;
 }
 
-export function createEventJournal(clock: Clock): EventJournal {
+export function createEventJournal(): EventJournal {
 	const contexts: {
 		serviceWorkers: JournalContext["serviceWorkers"];
 		pages: number;
@@ -210,7 +209,7 @@ export function createEventJournal(clock: Clock): EventJournal {
 	const entries: JournalEntry[] = [];
 	const stamp = (context: number, page: number): Stamp => ({
 		seq: entries.length,
-		at: clock.now(),
+		at: Date.now(),
 		context,
 		page,
 	});
@@ -267,7 +266,7 @@ export function journalJson(journal: EventJournalDocument): string {
 }
 
 /** One DevTools capture step: its name, as a `capture-gap` reports it, and its work. */
-export type CaptureStep = readonly [step: string, run: () => Promise<unknown>];
+type CaptureStep = readonly [step: string, run: () => Promise<unknown>];
 
 /**
  * Runs `steps` in order until one fails, which `journal` records as a

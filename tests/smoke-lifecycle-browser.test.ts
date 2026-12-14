@@ -23,7 +23,6 @@ import {
 	LIFECYCLE_BINDING,
 	type LifecycleEvent,
 } from "../monitoring/smoke-lifecycle.ts";
-import { nodeClock } from "../src/lib/node-ports.ts";
 
 type Entry = EventJournalDocument["entries"][number];
 
@@ -68,7 +67,7 @@ afterAll(async () => {
  * settles as soon as the runner's capture journals it.
  */
 function watchedJournal() {
-	const journal = createEventJournal(nodeClock);
+	const journal = createEventJournal();
 	const target = journal.openContext("block").openPage();
 	const checks = new Set<() => void>();
 	const journaled = () => {

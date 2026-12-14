@@ -17,7 +17,6 @@ import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
 import { parseSmokeRequest, runSmoke } from "../monitoring/production-smoke.ts";
 import { productionScenario } from "../monitoring/production-smoke-scenario.ts";
 import { JOURNAL_FILE } from "../monitoring/smoke-journal.ts";
-import { nodeClock, nodeDeadline, nodeTimers } from "../src/lib/node-ports.ts";
 import { rootVercelRoutes } from "./support/vercel-routes.ts";
 import { serveVercelSite, type VercelSite } from "./support/vercel-site.ts";
 
@@ -92,22 +91,14 @@ it("the production smoke passes on the built site in its worker-blocked and work
 				PRODUCTION_SMOKE_RELEASE_SHA: sha,
 			}),
 			artifactsDir,
-			deps: {
-				fetch,
-				launch: async () => {
-					const browser = await launchLoopbackBrowser();
-					browser.on("context", (context) => {
-						const workers: string[] = [];
-						workersByContext.push(workers);
-						context.on("serviceworker", (started) =>
-							workers.push(started.url()),
-						);
-					});
-					return browser;
-				},
-				clock: nodeClock,
-				timers: nodeTimers,
-				deadline: nodeDeadline,
+			launch: async () => {
+				const browser = await launchLoopbackBrowser();
+				browser.on("context", (context) => {
+					const workers: string[] = [];
+					workersByContext.push(workers);
+					context.on("serviceworker", (started) => workers.push(started.url()));
+				});
+				return browser;
 			},
 		});
 		assert.deepEqual(receipt.errors, []);

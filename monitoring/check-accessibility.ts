@@ -4,15 +4,14 @@
 // file (default accessibility-results.json), which records every completed
 // page-viewport, the number expected, and what stopped the audit, if anything;
 // the a11y workflow reports it through monitoring/accessibility-report.ts.
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AxeResults } from "axe-core";
 import axeCore from "axe-core";
 import type { Browser } from "playwright";
-import type { Env, Logger } from "../src/lib/ports.ts";
-import { builtPages } from "./accessibility-pages.ts";
+import type { Logger } from "../src/lib/ports.ts";
 import { SAMPLE, WIDTHS, type Width } from "./constants.ts";
 import { launchLoopbackBrowser } from "./loopback-browser.ts";
 
@@ -49,7 +48,7 @@ export interface PageAudit {
 }
 
 /** Every page-viewport that completed, and what stopped the others. */
-export interface SiteAudit {
+interface SiteAudit {
 	readonly results: readonly PageAudit[];
 	readonly failures: readonly unknown[];
 }
@@ -207,15 +206,33 @@ async function serveDirectory(root: string) {
 	};
 }
 
+const DIST = fileURLToPath(new URL("../dist", import.meta.url));
+const INDEX_HTML = /index\.html$/u;
+// Vercel's build output, which is not a page.
+const VERCEL_OUTPUT = "_vercel";
+
+/**
+ * Every built HTML document under DIST as a served route: `/blog/` for
+ * dist/blog/index.html, `/404.html` for dist/404.html.
+ */
+async function builtPages(): Promise<string[]> {
+	const files = await readdir(DIST, { recursive: true });
+	return files
+		.filter(
+			(file) =>
+				file.endsWith(".html") && !file.split(sep).includes(VERCEL_OUTPUT),
+		)
+		.map((file) => `/${file.split(sep).join("/").replace(INDEX_HTML, "")}`);
+}
+
 async function pagesToAudit(
 	args: readonly string[],
-	root: string,
 ): Promise<readonly string[]> {
 	if (args.includes("--sample")) {
 		if (args.length > 1) throw new Error("--sample takes no route arguments");
 		return SAMPLE.map(({ route }) => route);
 	}
-	const pages = args.length ? args : await builtPages(root);
+	const pages = args.length ? args : await builtPages();
 	if (!pages.length)
 		throw new Error("No HTML pages found. Run npm run build first.");
 	return pages;
@@ -232,21 +249,12 @@ async function settle(
 	}
 }
 
-export interface AuditDeps {
-	readonly env: Env<"A11Y_RESULTS">;
-	/** The built site to serve and audit. */
-	readonly root: string;
-	readonly log: Logger;
-}
-
-/** 0 when every page passed, 1 when any has a violation; rejects when the audit did not complete. */
-export async function main(
-	argv: readonly string[],
-	{ env, root, log }: AuditDeps,
-): Promise<0 | 1> {
-	const pages = await pagesToAudit(argv, root);
-	const output = env.A11Y_RESULTS ?? "accessibility-results.json";
-	const site = await serveDirectory(root);
+// Exits 0 when every page passed and 1 when any has a violation; rejects when
+// the audit did not complete.
+if (import.meta.main) {
+	const pages = await pagesToAudit(process.argv.slice(2));
+	const output = process.env.A11Y_RESULTS ?? "accessibility-results.json";
+	const site = await serveDirectory(DIST);
 	const failures: unknown[] = [];
 	const results: PageAudit[] = [];
 	await settle(async () => {
@@ -257,7 +265,7 @@ export async function main(
 				pages,
 				widths: WIDTHS,
 				browser,
-				log,
+				log: console,
 			});
 			results.push(...audit.results);
 			failures.push(...audit.failures);
@@ -281,12 +289,7 @@ export async function main(
 	);
 	if (failures.length)
 		throw new AggregateError(failures, "Accessibility audit failed");
-	return results.some(({ violations }) => violations.length) ? 1 : 0;
+	process.exitCode = results.some(({ violations }) => violations.length)
+		? 1
+		: 0;
 }
-
-if (import.meta.main)
-	process.exitCode = await main(process.argv.slice(2), {
-		env: process.env,
-		root: fileURLToPath(new URL("../dist", import.meta.url)),
-		log: console,
-	});

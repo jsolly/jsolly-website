@@ -7,18 +7,11 @@
 // rejects an event.
 import { readFileSync } from "node:fs";
 import { isRecord } from "../src/lib/guards.ts";
-import { isMissingFile } from "../src/lib/node-ports.ts";
-import type { Env } from "../src/lib/ports.ts";
 import { WIDTHS, type Width } from "./constants.ts";
 import {
-	boundedEvents,
 	commonFields,
 	type JobResult,
-	nodeReportDeps,
 	parseJobResult,
-	type ReportDeps,
-	type RunIdentity,
-	type RunVariable,
 	requireVariable,
 	runFromEnv,
 	type ScheduledEvent,
@@ -30,21 +23,21 @@ const MAX_VIOLATIONS = 50;
 const ARTIFACT_ID = /^[1-9]\d*$/u;
 
 /** The parts of one axe violation a report carries: never its nodes, whose markup stays in the artifact. */
-export interface Violation {
+interface Violation {
 	readonly id: string;
 	readonly impact: string;
 	readonly help: string;
 }
 
 /** One audited page at one width. */
-export interface PageResult {
+interface PageResult {
 	readonly path: string;
 	readonly width: Width;
 	readonly violations: readonly Violation[];
 }
 
 /** What one run reports: its results, and the check-failed message when they are incomplete. */
-export interface AuditOutcome {
+interface AuditOutcome {
 	readonly results: readonly PageResult[];
 	readonly failure: string | null;
 }
@@ -123,23 +116,17 @@ function auditFailure(
 }
 
 /**
- * Pure: what one run reports, from what the audit job handed over: the
+ * What one run reports, from what the audit job handed over: the
  * accessibility-results.json text (null when none arrived), that job's result
  * and the ID of the artifact it published (empty when it published none).
  * `failure` comes from this fixed vocabulary only: the audit's own error text
- * (stack traces, URLs, browser output) stays in the run's artifact. An unknown
- * job result throws.
+ * (stack traces, URLs, browser output) stays in the run's artifact.
  */
-export function auditOutcome({
-	text,
-	jobResult: rawJobResult,
-	artifactId,
-}: {
-	readonly text: string | null;
-	readonly jobResult: string;
-	readonly artifactId: string;
-}): AuditOutcome {
-	const jobResult = parseJobResult(rawJobResult, "audit");
+function auditOutcome(
+	text: string | null,
+	jobResult: JobResult,
+	artifactId: string,
+): AuditOutcome {
 	if (text === null)
 		return {
 			results: [],
@@ -157,17 +144,12 @@ export function auditOutcome({
 	return { results: audit.results, failure: auditFailure(audit, jobResult) };
 }
 
-/** Pure: the log events for one run. The heartbeat is always last, whatever the outcome. */
-export function reportEvents({
-	run,
-	results,
-	failure,
-	synthetic,
-}: AuditOutcome & {
-	readonly run: RunIdentity;
-	readonly synthetic: boolean;
-}): ScheduledEvent[] {
-	const common = commonFields(run, CHECK);
+/** The log events for one run. The heartbeat is always last, whatever the outcome. */
+function reportEvents(
+	common: ReturnType<typeof commonFields>,
+	{ results, failure }: AuditOutcome,
+	withSynthetic: boolean,
+): ScheduledEvent[] {
 	const violations: ScheduledEvent[] = results.flatMap(
 		({ path, width, violations: found }) =>
 			found.map(({ id, impact, help }) => ({
@@ -181,7 +163,7 @@ export function reportEvents({
 				help,
 			})),
 	);
-	if (synthetic)
+	if (withSynthetic)
 		violations.push({
 			level: "error",
 			event: "a11y-violation",
@@ -214,24 +196,11 @@ export function reportEvents({
 		outcome: events.length ? "fail" : "pass",
 		violations: violations.length,
 	});
-	return boundedEvents(events);
+	return events;
 }
 
-type A11yVariable =
-	| RunVariable
-	| "AUDIT_JOB_RESULT"
-	| "A11Y_RESULTS"
-	| "A11Y_ARTIFACT_ID"
-	| "A11Y_SYNTHETIC";
-
-export interface A11yReportDeps extends ReportDeps {
-	readonly env: Env<A11yVariable>;
-	/** The results file's text, or null when the file does not exist. */
-	readonly readResults: (path: string) => string | null;
-}
-
-function artifactIdFrom(env: Env<A11yVariable>): string {
-	const id = env.A11Y_ARTIFACT_ID ?? "";
+function artifactIdFromEnv(): string {
+	const { A11Y_ARTIFACT_ID: id = "" } = process.env;
 	if (id !== "" && !ARTIFACT_ID.test(id))
 		throw new Error(
 			`A11Y_ARTIFACT_ID must be empty or an artifact ID, got ${JSON.stringify(id)}`,
@@ -239,8 +208,8 @@ function artifactIdFrom(env: Env<A11yVariable>): string {
 	return id;
 }
 
-function syntheticFrom(env: Env<A11yVariable>): boolean {
-	const value = requireVariable(env, "A11Y_SYNTHETIC");
+function syntheticFromEnv(): boolean {
+	const value = requireVariable("A11Y_SYNTHETIC");
 	if (value !== "true" && value !== "false")
 		throw new Error(
 			`A11Y_SYNTHETIC must be true or false, got ${JSON.stringify(value)}`,
@@ -248,42 +217,35 @@ function syntheticFrom(env: Env<A11yVariable>): boolean {
 	return value === "true";
 }
 
-const USAGE =
-	"usage: node monitoring/accessibility-report.ts (it takes no arguments; it reads its run from the environment)";
-
-/** Reports one audit run; 1 when it reported an error line, which fails the run. */
-export function main(argv: readonly string[], deps: A11yReportDeps): 0 | 1 {
-	if (argv.length > 0) throw new Error(USAGE);
-	const { env } = deps;
-	const run = runFromEnv(env);
-	const jobResult = requireVariable(env, "AUDIT_JOB_RESULT");
-	const resultsPath = requireVariable(env, "A11Y_RESULTS");
-	const artifactId = artifactIdFrom(env);
-	const synthetic = syntheticFrom(env);
-	const events = reportEvents({
-		run,
-		...auditOutcome({
-			text: deps.readResults(resultsPath),
-			jobResult,
-			artifactId,
-		}),
-		synthetic,
-	});
-	return sendEvents({ run, check: CHECK, events }, deps) ? 1 : 0;
-}
-
+/** The results file's text, or null when the file does not exist. */
 function readIfPresent(path: string): string | null {
 	try {
 		return readFileSync(path, "utf8");
 	} catch (error) {
-		if (isMissingFile(error)) return null;
+		if (error instanceof Error && "code" in error && error.code === "ENOENT")
+			return null;
 		throw error;
 	}
 }
 
-if (import.meta.main)
-	process.exitCode = main(process.argv.slice(2), {
-		...nodeReportDeps(),
-		env: process.env,
-		readResults: readIfPresent,
-	});
+const USAGE =
+	"usage: node monitoring/accessibility-report.ts (it takes no arguments; it reads its run from the environment)";
+
+// Reports one audit run; exits 1 when it reported an error line, which fails the run.
+if (process.argv.length > 2) throw new Error(USAGE);
+const run = runFromEnv();
+const rawJobResult = requireVariable("AUDIT_JOB_RESULT");
+const resultsPath = requireVariable("A11Y_RESULTS");
+const publishedArtifact = artifactIdFromEnv();
+const synthetic = syntheticFromEnv();
+const resultsText = readIfPresent(resultsPath);
+const events = reportEvents(
+	commonFields(run, CHECK),
+	auditOutcome(
+		resultsText,
+		parseJobResult(rawJobResult, "audit"),
+		publishedArtifact,
+	),
+	synthetic,
+);
+process.exitCode = sendEvents({ run, check: CHECK, events }) ? 1 : 0;

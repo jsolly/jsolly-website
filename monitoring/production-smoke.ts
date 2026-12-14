@@ -4,10 +4,11 @@
 // activates at its scope and controls its page after a reload. Every
 // diagnostic lands in the receipt, which it writes under `artifactsDir` with
 // each context's screenshot and trace and the run's event journal
-// (`smoke-journal.ts`). It reaches the network, the browser, time and the
-// clock only through `SmokeDeps`; `artifactsDir` is its one path.
+// (`smoke-journal.ts`). Its caller supplies the browser launch: a loopback
+// Chromium for a local build, a plain one for production.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import type {
 	Browser,
 	BrowserContext,
@@ -15,7 +16,6 @@ import type {
 	CDPSession,
 	Page,
 } from "playwright";
-import type { Clock, Deadline, Env, Timers } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
 import { LOOPBACK_HOSTS } from "./constants.ts";
 import {
@@ -36,9 +36,15 @@ import {
 const REQUEST_ID = /^[\w-]{1,100}$/u;
 const PAGE_TIMEOUT_MS = 15_000;
 const TRACING = { screenshots: true, snapshots: true, sources: true } as const;
+// How long a run waits for readiness, between readiness polls, for the browser
+// steps and for one HTTP check.
+const READINESS_MS = 120_000;
+const POLL_MS = 10_000;
+const BEHAVIOR_MS = 90_000;
+const REQUEST_MS = 15_000;
 
 /** The release a run verifies and the request that asked for it. */
-export interface SmokeRequest {
+interface SmokeRequest {
 	readonly requestId: string;
 	readonly releaseSha: string;
 }
@@ -47,9 +53,10 @@ export interface SmokeRequest {
  * The smoke request a workflow passes in `env`; throws when either value is
  * missing or malformed, so no run starts without a release to hold the site to.
  */
-export function parseSmokeRequest(
-	env: Env<"PRODUCTION_SMOKE_REQUEST_ID" | "PRODUCTION_SMOKE_RELEASE_SHA">,
-): SmokeRequest {
+export function parseSmokeRequest(env: {
+	readonly PRODUCTION_SMOKE_REQUEST_ID?: string | undefined;
+	readonly PRODUCTION_SMOKE_RELEASE_SHA?: string | undefined;
+}): SmokeRequest {
 	const {
 		PRODUCTION_SMOKE_REQUEST_ID: requestId,
 		PRODUCTION_SMOKE_RELEASE_SHA: releaseSha,
@@ -134,45 +141,18 @@ type SmokeObservation =
 			readonly controlled: true;
 	  });
 
-export interface SmokeReceipt extends SmokeRequest {
+interface SmokeReceipt extends SmokeRequest {
 	readonly observations: readonly SmokeObservation[];
 	readonly errors: readonly string[];
 	readonly success: boolean;
 }
 
-type SmokeFetch = (url: string, init: RequestInit) => Promise<Response>;
-
-/** Everything outside the runner that a run reaches. */
-interface SmokeDeps {
-	readonly fetch: SmokeFetch;
-	readonly launch: () => Promise<Browser>;
-	readonly clock: Clock;
-	readonly timers: Timers;
-	readonly deadline: Deadline;
-}
-
-/** How long a run waits for readiness, between readiness polls, for the browser steps and for one HTTP check. */
-interface SmokeDeadlines {
-	readonly readinessMs: number;
-	readonly pollMs: number;
-	readonly behaviorMs: number;
-	readonly requestMs: number;
-}
-
-const DEADLINES: SmokeDeadlines = {
-	readinessMs: 120_000,
-	pollMs: 10_000,
-	behaviorMs: 90_000,
-	requestMs: 15_000,
-};
-
-export interface SmokeRun {
+interface SmokeRun {
 	readonly scenario: SmokeScenario;
 	readonly request: SmokeRequest;
 	/** The directory that receives receipt.json, screenshots, traces and the event journal. */
 	readonly artifactsDir: string;
-	readonly deps: SmokeDeps;
-	readonly deadlines?: SmokeDeadlines;
+	readonly launch: () => Promise<Browser>;
 }
 
 interface WorkerUrls {
@@ -237,11 +217,11 @@ const ABORTED = "net::ERR_ABORTED";
  * navigation's request. A request that fails while no navigation has started
  * since its document committed had no navigation to cancel it.
  */
-interface DocumentNavigations<R> {
+interface DocumentNavigations {
 	/** The page's current document sent `request`. */
-	sent(request: R): void;
+	sent(request: BrowserRequest): void;
 	/** The main frame requested `navigation`, a new document. */
-	navigating(navigation: R): void;
+	navigating(navigation: BrowserRequest): void;
 	/**
 	 * The main frame committed a document, or navigated within one: either way
 	 * a request sent from now on belongs to a document no navigation has left.
@@ -251,17 +231,17 @@ interface DocumentNavigations<R> {
 	 * Forgets `request`, which failed, and returns the latest navigation started
 	 * since the document that sent it committed, if any.
 	 */
-	leaving(request: R): R | undefined;
+	leaving(request: BrowserRequest): BrowserRequest | undefined;
 	/** Forgets `request`, which finished. */
-	finished(request: R): void;
+	finished(request: BrowserRequest): void;
 }
 
-function documentNavigations<R>(): DocumentNavigations<R> {
-	const navigations: R[] = [];
+function documentNavigations(): DocumentNavigations {
+	const navigations: BrowserRequest[] = [];
 	// How many navigations had started when the current document committed.
 	let committedAfter = 0;
 	// Each tracked request's `committedAfter` when its document sent it.
-	const sentAfter = new Map<R, number>();
+	const sentAfter = new Map<BrowserRequest, number>();
 	return {
 		sent(request) {
 			sentAfter.set(request, committedAfter);
@@ -285,18 +265,6 @@ function documentNavigations<R>(): DocumentNavigations<R> {
 	};
 }
 
-/** A failed request as the runner reads it. */
-interface FailedRequest {
-	url(): string;
-	method(): string;
-}
-
-/** A navigation as the runner reads it: its URL and whether it was answered. */
-interface NavigationRequest {
-	url(): string;
-	response(): Promise<{ status(): number } | null>;
-}
-
 /**
  * The observation that `failed`, a request that failed with `failure`, was
  * cancelled by `navigation` leaving the document that sent it;
@@ -307,9 +275,9 @@ interface NavigationRequest {
  * error.
  */
 async function navigationCancellation(
-	failed: FailedRequest,
+	failed: BrowserRequest,
 	failure: string,
-	navigation: NavigationRequest | undefined,
+	navigation: BrowserRequest | undefined,
 ): Promise<SmokeObservation | null> {
 	if (navigation === undefined || failure !== ABORTED) return null;
 	const answer = await navigation.response();
@@ -538,11 +506,6 @@ export async function journalDevtools(
 	]);
 }
 
-const sleep = (timers: Timers, ms: number) =>
-	new Promise<void>((resolve) => {
-		timers.after(ms, resolve);
-	});
-
 /**
  * Runs `scenario` against its origin for `request` and resolves to the
  * receipt it also writes, then writes the run's event journal; every failure
@@ -553,11 +516,10 @@ export async function runSmoke({
 	scenario,
 	request,
 	artifactsDir,
-	deps,
-	deadlines = DEADLINES,
+	launch,
 }: SmokeRun): Promise<SmokeReceipt> {
 	await mkdir(artifactsDir, { recursive: true });
-	const journal = createEventJournal(deps.clock);
+	const journal = createEventJournal();
 	const observations: SmokeObservation[] = [];
 	const errors: string[] = [];
 	const recordError = (error: unknown) => {
@@ -574,10 +536,10 @@ export async function runSmoke({
 	};
 	let origin = "";
 	const verifyHttp: VerifyHttp = async (url) => {
-		const response = await deps.fetch(url, {
+		const response = await fetch(url, {
 			redirect: "follow",
 			cache: "no-store",
-			signal: deps.deadline(deadlines.requestMs),
+			signal: AbortSignal.timeout(REQUEST_MS),
 		});
 		observations.push({
 			source: "http",
@@ -598,7 +560,7 @@ export async function runSmoke({
 		target: Page,
 		pageJournal: PageJournal,
 	) => {
-		const documents = documentNavigations<BrowserRequest>();
+		const documents = documentNavigations();
 		target.setDefaultTimeout(PAGE_TIMEOUT_MS);
 		target.on("request", (sent) => {
 			const facts = requestFacts(sent, target);
@@ -705,27 +667,27 @@ export async function runSmoke({
 	let workerContext: BrowserContext | undefined;
 	let workerPage: Page | undefined;
 	let scenarioRun: Promise<void> | undefined;
-	let cancelBehaviorDeadline: (() => void) | undefined;
+	let behaviorDeadline: NodeJS.Timeout | undefined;
 	let success = false;
 	try {
 		origin = verifiableOrigin(scenario.origin);
 		const urls = workerUrls(scenario.serviceWorker, origin);
 		const home = `${origin}/`;
-		const ready = deps.clock.now() + deadlines.readinessMs;
+		const ready = Date.now() + READINESS_MS;
 		for (;;) {
 			try {
 				// biome-ignore lint/performance/noAwaitInLoops: readiness retries must wait for the preceding request.
 				await verifyHttp(home);
 				break;
 			} catch (error) {
-				const left = ready - deps.clock.now();
+				const left = ready - Date.now();
 				if (left <= 0) {
 					throw new Error(`Readiness deadline: ${error}`, { cause: error });
 				}
-				await sleep(deps.timers, Math.min(deadlines.pollMs, left));
+				await sleep(Math.min(POLL_MS, left));
 			}
 		}
-		const launched = await deps.launch();
+		const launched = await launch();
 		browser = launched;
 		const blocked = await launched.newContext({ serviceWorkers: "block" });
 		context = blocked;
@@ -758,12 +720,7 @@ export async function runSmoke({
 			workerPage = controlledPage;
 			await watchPage(allowed, controlledPage, allowedJournal.openPage());
 			observations.push(
-				await verifyServiceWorker(
-					controlledPage,
-					urls,
-					scenario.serviceWorker,
-					deadlines.behaviorMs,
-				),
+				await verifyServiceWorker(controlledPage, urls, scenario.serviceWorker),
 			);
 			await drainDiagnostics();
 			if (errors.length > 0) throw new Error("Browser diagnostics failed");
@@ -771,8 +728,9 @@ export async function runSmoke({
 		await Promise.race([
 			scenarioRun,
 			new Promise<never>((_, reject) => {
-				cancelBehaviorDeadline = deps.timers.after(deadlines.behaviorMs, () =>
-					reject(new Error("Behavior deadline exceeded")),
+				behaviorDeadline = setTimeout(
+					() => reject(new Error("Behavior deadline exceeded")),
+					BEHAVIOR_MS,
 				);
 			}),
 		]);
@@ -780,7 +738,7 @@ export async function runSmoke({
 	} catch (error) {
 		recordError(error);
 	} finally {
-		cancelBehaviorDeadline?.();
+		clearTimeout(behaviorDeadline);
 		await page
 			?.screenshot({ path: join(artifactsDir, "page.png"), fullPage: true })
 			.catch(recordError);
@@ -831,7 +789,6 @@ async function verifyServiceWorker(
 	page: Page,
 	urls: WorkerUrls,
 	check: ServiceWorkerCheck,
-	behaviorMs: number,
 ): Promise<SmokeObservation> {
 	const response = await page.goto(urls.page, {
 		waitUntil: "domcontentloaded",
@@ -854,7 +811,7 @@ async function verifyServiceWorker(
 			navigator.serviceWorker.controller?.scriptURL === script &&
 			navigator.serviceWorker.controller.state === "activated",
 		urls,
-		{ timeout: behaviorMs },
+		{ timeout: BEHAVIOR_MS },
 	);
 	// Background pagination may keep a healthy page continuously busy.
 	await page.waitForLoadState("load");
@@ -862,7 +819,7 @@ async function verifyServiceWorker(
 	await page.waitForFunction(
 		({ script }) => navigator.serviceWorker.controller?.scriptURL === script,
 		urls,
-		{ timeout: behaviorMs },
+		{ timeout: BEHAVIOR_MS },
 	);
 	if (page.url() !== urls.page) throw new Error("Worker page redirected");
 	const evidence = await check.verify(page);
