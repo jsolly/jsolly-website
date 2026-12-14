@@ -3,6 +3,7 @@
 // here throws a RecipeLibraryError on a broken link.
 import { requireOperationEquipment } from "./flow-equipment.js";
 import { RecipeLibraryError } from "./recipe-library-error.js";
+import { requireDerivedNutrition } from "./recipe-nutrition-integrity.js";
 import { requirePublishedRecipe } from "./recipe-publication.js";
 import type {
 	Calculation,
@@ -158,9 +159,10 @@ function weighIngredient(
 }
 
 /**
- * One published recipe: its operation equipment checked, every weightRef
- * weighed (the weightRef stays), its own nutrition rows attached, and the
- * result passed through the publication boundary.
+ * One published recipe: its operation equipment checked, its own nutrition
+ * rows attached once its recorded nutrition follows from them, every weightRef
+ * weighed (the weightRef stays), and the result passed through the
+ * publication boundary.
  */
 function publish(
 	canonical: CanonicalRecipe,
@@ -168,6 +170,8 @@ function publish(
 	nutrition: NutritionRegistry,
 ): Recipe {
 	const recipe = requireOperationEquipment(canonical);
+	const calculation = calculationFor(recipe, nutrition);
+	requireDerivedNutrition(recipe, calculation);
 	return requirePublishedRecipe({
 		...recipe,
 		ingredients: recipe.ingredients.map((ingredient) =>
@@ -176,7 +180,7 @@ function publish(
 		familyOptions: recipe.familyOptions.map((option) =>
 			weigh(references, recipe.id, option),
 		),
-		calculation: calculationFor(recipe, nutrition),
+		calculation,
 	});
 }
 

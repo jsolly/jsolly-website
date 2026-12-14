@@ -1,6 +1,7 @@
 // Deterministic audit of every recipe and supported serving count. No network calls.
 //
-//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts   print the audit as JSON
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts            fail on any review trigger
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts --report   print the audit as JSON
 import { FLUID_OUNCE_ML, SERVING_CHOICES } from "../constants.js";
 import type { ServingNutrition } from "../nutrition.js";
 import { loadRecipeLibrary } from "../recipe-data.server.js";
@@ -14,7 +15,7 @@ import { runCli } from "./cli.js";
 
 const SMOOTHIE_GLASS_ML = 8 * FLUID_OUNCE_ML;
 const USAGE =
-	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts";
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts [--report]";
 
 type EnergyInput = Pick<
 	ServingNutrition,
@@ -172,8 +173,34 @@ function auditNutrition(library: RecipeLibrary): NutritionAudit {
 	};
 }
 
+/** One line per recipe portion that fails the fat or energy screen, or cites no source. */
+function auditIssues(audit: NutritionAudit): string[] {
+	return audit.entries.flatMap((entry) => [
+		...(entry.sourceUrls.length === 0
+			? [`${entry.recipeId}: no nutrition source`]
+			: []),
+		...entry.servings.flatMap((portion) =>
+			[portion.fat.issue, portion.energy.issue]
+				.filter((issue): issue is string => issue !== null)
+				.map((issue) => `${entry.recipeId} at ${portion.servings}: ${issue}`),
+		),
+	]);
+}
+
 await runCli((argv) => {
-	if (argv.length > 0) throw new Error(USAGE);
-	console.info(JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"));
+	const [mode, ...extra] = argv;
+	if ((mode !== undefined && mode !== "--report") || extra.length > 0)
+		throw new Error(USAGE);
+	const audit = auditNutrition(loadRecipeLibrary());
+	if (mode === "--report") {
+		console.info(JSON.stringify(audit, null, "\t"));
+		return 0;
+	}
+	const issues = auditIssues(audit);
+	for (const issue of issues) console.error(issue);
+	if (issues.length > 0) return 1;
+	console.info(
+		`✓ ${audit.recipeCount} recipes pass the fat and 4/4/9 energy screens at every serving count.`,
+	);
 	return 0;
 });

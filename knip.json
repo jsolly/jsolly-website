@@ -5,8 +5,6 @@
 		"build/recipes/service-worker.ts",
 		"src/lib/blog/heading-link-copy.ts",
 		"tests/**/*.test.ts",
-		"src/components/recipes/tools/audit-nutrition.ts",
-		"src/components/recipes/tools/audit-units.ts",
 		"src/components/recipes/tools/order-ingredients.ts",
 		"src/components/recipes/tools/reconcile-nutrition.ts",
 		"src/components/recipes/tools/refresh-nutrition.ts",

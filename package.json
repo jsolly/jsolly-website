@@ -21,6 +21,7 @@
 		"redirects:check": "node build/blogthedata-redirects.ts --check",
 		"recipes:sync": "node --import ./build/ts-sources.ts src/components/recipes/tools/sync-assistant-data.ts",
 		"recipes:check": "node --import ./build/ts-sources.ts src/components/recipes/tools/sync-assistant-data.ts --check",
+		"recipes:audit": "node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts && node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts",
 		"check:md": "npx --no-install markdownlint-cli2 \"**/*.md\"",
 		"check:yaml": "uvx yamllint@1.38.0 -s .",
 		"check:fix": "biome check --write --error-on-warnings .",

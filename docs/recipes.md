@@ -190,9 +190,8 @@ from this repository root after editing recipes or conversion references:
 node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write
 ```
 
-The unit suite rejects stale audit bytes and checks all recipes at every supported
-serving count, including legacy unit-preference compatibility. `node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts` also checks
-the audit without writing it.
+`npm run recipes:audit`, part of the CI gate, runs `audit-units.ts` without
+`--write`, which fails when the committed audit differs from what the recipes generate.
 
 `flow` stores the Tabular Recipe Notation operation tree: ingredient leaves with
 fractional allocations that sum to 1 (or a paired salt pinch and remainder),
@@ -248,8 +247,9 @@ retrieved 2026-10-10, with archive SHA-256
 Coconut flour and xanthan gum use Bob's Red Mill label observations instead;
 label rounding and unlisted micronutrients remain limitations. Their source URLs
 are stored with the rows. No build or test calls a nutrition API. Each ingredient row and publisher model
-stores a snapshot of its canonical ingredient inputs; the unit suite rejects stale
-snapshots after a recipe edit. To revise a model, review its food record and edible
+stores a snapshot of its canonical ingredient inputs; the build fails on a stale
+snapshot after a recipe edit, and on a recorded macro or net-carb value that no longer
+follows from the rows (`recipe-nutrition-integrity.ts`). To revise a model, review its food record and edible
 gram assumptions, update the recorded per-100-g observations/grams and snapshots,
 then run `src/components/recipes/tools/reconcile-nutrition.ts` with the reviewed public FDC
 response cache and an output path for the reconciled recipe metadata. Its output
@@ -289,13 +289,13 @@ Recipes with missing observations do not gain a pill from those observations.
 ### Fat and calorie audit
 
 `node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts` reads all 140 published recipes and every supported
-serving count. Its JSON report includes ingredient coverage, fat sources, serving
+serving count and fails on any review trigger; `--report` prints the JSON report instead. The report includes ingredient coverage, fat sources, serving
 units, displayed macros and the difference from general Atwater energy,
 4 kcal/g protein + 4 kcal/g total carbohydrate + 9 kcal/g fat. A difference over
 both 10% and 25 kcal requires review. This is a discrepancy screen, not a claim
 that every food has the same energy factors. USDA specific Atwater factors,
 fiber, alcohol, sugar alcohols, organic acids and rounded labels can differ.
-The unit suite requires every recipe and supported portion to pass this screen.
+`npm run recipes:audit` requires every recipe and supported portion to pass this screen.
 Fat is never calculated as the remaining calories divided by nine.
 
 The 2026-10-15 review added 21 missing ingredient fat observations across nine

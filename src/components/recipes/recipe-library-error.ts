@@ -12,7 +12,9 @@ type RecipeRule =
 	| "invalid-operation-equipment"
 	| "retired"
 	| "not-keto"
-	| "missing-shared-table";
+	| "missing-shared-table"
+	| "missing-nutrition-estimate"
+	| "inconsistent-net-carbs";
 
 export type RecipeLibraryFault =
 	| {
@@ -20,6 +22,18 @@ export type RecipeLibraryFault =
 			readonly recipeId: string;
 			/** The weightRef the weight registry does not hold. */
 			readonly weightRef: string;
+	  }
+	| {
+			readonly kind: "stale-ingredient-snapshot";
+			readonly recipeId: string;
+			/** The ingredient or side whose recorded snapshot no longer matches it. */
+			readonly ingredientId: string;
+	  }
+	| {
+			readonly kind: "macro-total-mismatch";
+			readonly recipeId: string;
+			/** The estimated macro whose row total differs from the recorded value. */
+			readonly field: string;
 	  }
 	| { readonly kind: RecipeRule; readonly recipeId: string };
 
@@ -39,11 +53,24 @@ const FAULTS: Readonly<Record<RecipeLibraryFault["kind"], string>> = {
 	retired: "is retired and cannot be published",
 	"not-keto": "does not qualify as keto",
 	"missing-shared-table": "has no shared-table guidance",
+	"missing-nutrition-estimate": "has no nutrition estimate",
+	"inconsistent-net-carbs":
+		"records net carbs other than carbs minus fiber and erythritol",
+	"stale-ingredient-snapshot":
+		"has a nutrition snapshot that no longer matches its ingredient; rerun reconcile-nutrition",
+	"macro-total-mismatch":
+		"records a macro other than the per-serving total of its nutrition rows",
 };
 
 function describeFault(fault: RecipeLibraryFault): string {
 	const detail =
-		fault.kind === "unknown-weight-reference" ? `: ${fault.weightRef}` : "";
+		fault.kind === "unknown-weight-reference"
+			? `: ${fault.weightRef}`
+			: fault.kind === "stale-ingredient-snapshot"
+				? `: ${fault.ingredientId}`
+				: fault.kind === "macro-total-mismatch"
+					? `: ${fault.field}`
+					: "";
 	return `Recipe ${fault.recipeId} ${FAULTS[fault.kind]}${detail}`;
 }
 
