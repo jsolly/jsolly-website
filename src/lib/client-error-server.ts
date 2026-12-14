@@ -15,7 +15,7 @@ import {
 
 /**
  * A validated report: a fixed category with its fixed text and a published
- * page. Browser failures are errors; the production smoke's forwarding probe
+ * page. Browser failures are errors; the production sanity check's forwarding probe
  * is the one info report.
  */
 export type ClientErrorReport =

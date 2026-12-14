@@ -7,14 +7,14 @@
 // update check must install the kill-switch, which empties the caches,
 // unregisters and reloads the tab onto origin B's mapped page.
 import assert from "node:assert/strict";
-import { it as suiteIt } from "../suite.helpers.ts";
+import { it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	afterRetirement,
 	createCutoverHarness,
 	LANDING_TIMEOUT_MS,
 	openUnderOldWorker,
 	RECIPE_POST,
-} from "./cutover-harness.helpers.ts";
+} from "./redirects.helpers.ts";
 
 const it = suiteIt.extend(
 	"harness",
@@ -32,7 +32,7 @@ const OLD_TITLE = "Recipes on blogthedata.com";
 // Chromium's error for a navigation nothing answers with the network gone.
 const OFFLINE_FAILURE = /net::ERR_INTERNET_DISCONNECTED/u;
 
-it("a recipe tab under the old root worker lands on jsolly.com after an update check", async ({
+it("A visitor with an old blogthedata.com recipe tab lands on jsolly.com once the old site's worker updates", async ({
 	harness,
 	browser,
 }) => {
@@ -63,7 +63,7 @@ it("a recipe tab under the old root worker lands on jsolly.com after an update c
 	}
 });
 
-it("the old recipe post under its own worker lands on jsolly.com /recipes/ after a reload", async ({
+it("A visitor reloading the old blogthedata.com recipe post lands on jsolly.com /recipes/", async ({
 	harness,
 	browser,
 }) => {

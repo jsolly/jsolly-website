@@ -33,8 +33,8 @@ node_modules/
 !.cursor/worktrees.json
 !.cursor/environment.json
 
-# Production browser smoke diagnostics
-production-smoke-artifacts/
+# Production browser sanity diagnostics
+production-sanity-artifacts/
 
 # Claude desktop nests session worktrees here; committed so tools that read only
 # .gitignore (Biome, markdownlint globs) skip them. Fleet canon: new-solly-repo row 13.
@@ -43,5 +43,5 @@ production-smoke-artifacts/
 # Local axe scan reports
 /accessibility-results.json
 
-# Built-site smoke artifacts a failing run keeps (CI uploads them)
+# Built-site sanity artifacts a failing run keeps (CI uploads them)
 /test-results/

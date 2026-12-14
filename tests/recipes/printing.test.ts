@@ -1,33 +1,27 @@
 import assert from "node:assert/strict";
 import { z } from "zod";
-import { collectErrors } from "../browser.helpers.ts";
-import {
-	byText,
-	findRecipe,
-	loadCanonicalRecipes,
-} from "../canonical-recipes.helpers.ts";
-import {
-	waitForLibraryReady,
-	waitForRecipeReady,
-} from "../recipes-browser.helpers.ts";
-import { DESKTOP, it, PHONE } from "../suite.helpers.ts";
+import { collectErrors } from "../helpers/browser.ts";
+import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
 import {
 	anyShown,
+	byText,
 	clickWhilePrinting,
-	matches,
-	shown,
-	textContents,
-	watchPrints,
-} from "./print-probes.helpers.ts";
-import {
 	cookingCopy,
+	findRecipe,
+	loadCanonicalRecipes,
 	MEAL_ID,
+	matches,
 	openRecipeForPrint,
 	packets,
 	RECIPE_PAGE_PRINTED,
 	readRestoredRecipePage,
 	recipePageLayout,
-} from "./printed-recipes.helpers.ts";
+	shown,
+	textContents,
+	waitForLibraryReady,
+	waitForRecipeReady,
+	watchPrints,
+} from "./recipes.helpers.ts";
 
 const SMOOTHIE_ID = "strawberry-avocado-smoothie";
 const PRINT_ONLY_BOILERPLATE =
@@ -60,7 +54,7 @@ const RESTORED_RECIPE_PAGE = {
 	nutrientContent: true,
 };
 
-it("recipe page Print recipe hides chrome, nutrition, photo, and pills, shows cooking table with paper checks, and restores on afterprint", async ({
+it("A visitor can print a recipe with Print recipe, getting only its cooking table with paper checkboxes, and the page returns afterward", async ({
 	site,
 	browser,
 }) => {
@@ -125,7 +119,7 @@ it("recipe page Print recipe hides chrome, nutrition, photo, and pills, shows co
 	}
 });
 
-it("the browser's own print command prints a recipe page the same way and restores it", async ({
+it("A visitor can print a recipe page with the browser's own print command and get the same printout", async ({
 	site,
 	browser,
 }) => {
@@ -174,7 +168,7 @@ const COOKING_COPY_PROBES = {
 	controls: ".library-controls",
 } as const;
 
-it("library card Print recipe matches the recipe page cooking copy for meals and smoothies", {
+it("A visitor can print a meal or smoothie from its library card and get the same cooking copy as its page", {
 	timeout: 90_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -269,7 +263,7 @@ it("library card Print recipe matches the recipe page cooking copy for meals and
 const SETTINGS_KEY = "recipes-settings-v1";
 const savedSettings = z.object({ servings: z.number(), units: z.string() });
 
-it("a servings change in the library keeps the units a recipe page chose, in saved settings, card links and the printed card", {
+it("A visitor who changes servings in the library keeps the units they chose on a recipe page, in saved settings, card links and printouts", {
 	timeout: 60_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -360,7 +354,7 @@ it("a servings change in the library keeps the units a recipe page chose, in sav
 	}
 });
 
-it("Print all smoothies renders every canonical smoothie cooking table and restores the library on afterprint", {
+it("A visitor can print all smoothies at once and return to the library afterward", {
 	timeout: 60_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();

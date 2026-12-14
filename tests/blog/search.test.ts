@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { postHref } from "../../src/lib/blog/urls.ts";
-import { waitForHydration } from "../browser.helpers.ts";
-import { publishedPosts, robotsMeta } from "../built-site.helpers.ts";
-import { it as suiteIt } from "../suite.helpers.ts";
+import { waitForHydration } from "../helpers/browser.ts";
+import { it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	cardHrefs,
 	countLine,
 	listing,
 	openSearch,
+	publishedPosts,
+	robotsMeta,
 	searchHeading,
 	searchResults,
-} from "./blog-browser.helpers.ts";
+} from "./blog.helpers.ts";
 
 const DJANGO = /django/iu;
 const HTMX = /htmx/iu;
@@ -43,7 +44,7 @@ const it = suiteIt
 		({ published }) => new Set(published.map((post) => postHref(post.slug))),
 	);
 
-it("a reader arriving with ?searched=django sees published django posts, typing filters live, and the form searches again by GET", async ({
+it("A visitor arriving with ?searched=django sees django posts, can filter as they type, and can search again", async ({
 	site,
 	browser,
 	publishedHrefs,
@@ -100,7 +101,7 @@ it("a reader arriving with ?searched=django sees published django posts, typing 
 	}
 });
 
-it("a reader whose search query matches nothing is told so with no cards", async ({
+it("A visitor whose search matches nothing is told so", async ({
 	site,
 	browser,
 }) => {
@@ -122,7 +123,7 @@ it("a reader whose search query matches nothing is told so with no cards", async
 	}
 });
 
-it("the bare search page is noindex and gives the search hint, and without JavaScript offers the archive link without a loading line", async ({
+it("A visitor on the bare search page sees a search hint, and without JavaScript gets the archive link; the page stays out of search indexes", async ({
 	site,
 	browser,
 }) => {

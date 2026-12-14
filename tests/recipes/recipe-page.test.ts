@@ -1,26 +1,22 @@
 import assert from "node:assert/strict";
-import { collectErrors } from "../browser.helpers.ts";
-import {
-	collectFlowLeaves,
-	countFlowBranches,
-	findRecipe,
-	loadCanonicalRecipes,
-	normalizeText,
-} from "../canonical-recipes.helpers.ts";
-import {
-	FAMILY_SIDE_LABEL,
-	LEARN_MORE_LABEL,
-	normalizedLocatorText,
-	openRecipePage,
-	SERVINGS_LABEL,
-	waitForRecipeReady,
-} from "../recipes-browser.helpers.ts";
-import { DESKTOP, it, PHONE } from "../suite.helpers.ts";
+import { collectErrors } from "../helpers/browser.ts";
+import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
 import {
 	collectDetailParityAndControls,
+	collectFlowLeaves,
+	countFlowBranches,
+	FAMILY_SIDE_LABEL,
+	findRecipe,
+	LEARN_MORE_LABEL,
+	loadCanonicalRecipes,
 	NATIVE_CHECKBOX,
+	normalizedLocatorText,
+	normalizeText,
+	openRecipePage,
 	readShare,
-} from "./recipe-page-reader.helpers.ts";
+	SERVINGS_LABEL,
+	waitForRecipeReady,
+} from "./recipes.helpers.ts";
 
 const MEAL_ID = "greek-turkey-patties";
 const MEAL_PATH = `/recipes/${MEAL_ID}/`;
@@ -32,7 +28,7 @@ const KNOWN_TOTAL = /80 min ready in/u;
 const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
 const QUANTITY_TEMPLATE = /\{\{[^}]+\}\}/u;
 
-it("meal page matches between no-JS and hydrated renders with working cooking controls", {
+it("A visitor sees the same meal page with or without JavaScript and can use its cooking controls", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const result = await collectDetailParityAndControls(
@@ -67,7 +63,7 @@ it("meal page matches between no-JS and hydrated renders with working cooking co
 	assert.deepEqual(result.errors, []);
 });
 
-it("smoothie page matches between no-JS and hydrated renders with working cooking controls", {
+it("A visitor sees the same smoothie page with or without JavaScript and can use its cooking controls", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const result = await collectDetailParityAndControls(
@@ -102,7 +98,7 @@ it("smoothie page matches between no-JS and hydrated renders with working cookin
 	assert.deepEqual(result.errors, []);
 });
 
-it("servings, optional side, and sideDiners keep base nutrition intact, sync the URL, and persist across reload", {
+it("A visitor can change servings and add an optional side without changing base nutrition, and the choice stays in the link and after reload", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -257,7 +253,7 @@ it("servings, optional side, and sideDiners keep base nutrition intact, sync the
 	}
 });
 
-it("publisher recipes show equipment icons, known or absent times, source links, and net carbs help without provenance prose", async ({
+it("A visitor sees a publisher recipe's equipment, times, source link and net carbs help", async ({
 	site,
 	browser,
 }) => {
@@ -362,7 +358,7 @@ it("publisher recipes show equipment icons, known or absent times, source links,
 	}
 });
 
-it("mobile flow preserves ingredient order, operation icons, and check sync across resize and print media without overflow", {
+it("A phone visitor can cook through a recipe and check off steps as the page resizes and prints, without sideways scrolling", {
 	timeout: 45_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -563,7 +559,7 @@ it("mobile flow preserves ingredient order, operation icons, and check sync acro
 	}
 });
 
-it("narrow mobile keeps notation control inside the viewport and dialog returns focus on Escape and Close", async ({
+it("A phone visitor can open the notation guide and close it with Escape or Close, and focus returns to its button", async ({
 	site,
 	browser,
 }) => {
@@ -623,7 +619,7 @@ it("narrow mobile keeps notation control inside the viewport and dialog returns 
 	}
 });
 
-it("Share this recipe copies the recipe link and says so", async ({
+it("A visitor can copy a recipe's link with Share this recipe and is told it was copied", async ({
 	site,
 	browser,
 }) => {
@@ -656,7 +652,7 @@ it("Share this recipe copies the recipe link and says so", async ({
 	}
 });
 
-it('"I made this" and "Made it today" persist across reloads and update when cooked again on a later day', {
+it('A visitor can mark a recipe "I made this", and the mark lasts across reloads and updates when they cook it again', {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const context = await browser.newContext({

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { PRODUCTION_ORIGIN } from "../../monitoring/production-smoke-scenario.ts";
+import { PRODUCTION_ORIGIN } from "../../monitoring/production-sanity-scenario.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
 import {
 	collectErrors,
 	stubOffOrigin,
 	waitForHydration,
-} from "../browser.helpers.ts";
-import { it } from "../suite.helpers.ts";
-import { navigate, openBrowsePage } from "./blog-browser.helpers.ts";
+} from "../helpers/browser.ts";
+import { it } from "../helpers/fixtures.ts";
+import { navigate, openBrowsePage } from "./blog.helpers.ts";
 
 const POST_SLUG = "how-to-get-a-perfect-mozilla-observatory-score";
 // The post's h1 id, a legacy fragment (legacy/blogthedata/fragment-ids.json).
@@ -15,7 +15,7 @@ const TITLE_ID =
 	"how-i-improved-my-security-score-with-mozilla-observatory-a-guide";
 const COPIED = "Heading link copied.";
 
-it("a post's heading link copies its jsolly.com address and announces every copy", async ({
+it("A visitor can copy a post heading's link, and each copy is announced", async ({
 	site,
 	browser,
 }) => {
@@ -74,7 +74,10 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 	}
 });
 
-it("a post's Print button prints the page", async ({ site, browser }) => {
+it("A visitor can print a post with its Print button", async ({
+	site,
+	browser,
+}) => {
 	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
 		await navigate(site, page, postHref(POST_SLUG));

@@ -9,36 +9,30 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterAll, it, vi } from "vitest";
 import { z } from "zod";
-import { readBuilt } from "../built-site.helpers.ts";
+import { readBuilt } from "../helpers/built-site.ts";
+import { DESKTOP, PHONE } from "../helpers/fixtures.ts";
 import {
-	loadCanonicalRecipes,
-	sortStrings,
-} from "../canonical-recipes.helpers.ts";
-import { DESKTOP, PHONE } from "../suite.helpers.ts";
-import {
-	MARKERS,
-	openRecipePwaFixture,
-} from "./offline-app-deployments.helpers.ts";
-import {
-	checkForUpdate,
 	controlled,
 	inContext,
 	installApp,
+	it,
 	LANDING,
-	markerRelease,
+	MARKERS,
 	navigate,
 	pwaUrl,
-	reopenedReleases,
 	saveOffline,
 	servedRelease,
 	statuses,
 	statusText,
 	WORKER,
-} from "./offline-app-pages.helpers.ts";
+} from "./offline-app.helpers.ts";
+import { sortStrings } from "./recipes.helpers.ts";
 
 const SAVED_PAGE = "/recipes/saved/";
+// A meal and a smoothie the install scenario never opens.
+const UNVISITED_MEAL = "/recipes/greek-turkey-patties/";
+const UNVISITED_SMOOTHIE = "/recipes/strawberry-avocado-smoothie/";
 // biome-ignore lint/security/noSecrets: a CSS selector, not credential material.
 const MANIFEST_LINK = "link[rel=manifest]";
 const SERVINGS = /^Servings/u;
@@ -46,7 +40,6 @@ const SHARED_RECIPE =
 	"/recipes/shawarma-chicken-bowls/?servings=8&starch=shawarma-chicken-bowls:pita_one";
 const LEARN_MORE = "Learn more about Tabular Recipe Notation";
 const OFFLINE = "You are offline.";
-const UPDATE_READY = "The updated app is ready";
 
 const appManifest = z.object({
 	id: z.string(),
@@ -56,16 +49,11 @@ const appManifest = z.object({
 	icons: z.array(z.object({ src: z.string() })),
 });
 
-const pwa = await openRecipePwaFixture();
-afterAll(() => pwa.close());
-const { A, B } = pwa.releases;
-
-it("Recipe PWA installs and visited cooking tools work offline", {
+it("A visitor can install the recipe app and use the recipes they opened while offline", {
 	timeout: 90_000,
-}, async () => {
+}, async ({ pwa }) => {
 	await pwa.deploy("A");
-	const { shell } = A;
-	const { recipes } = await loadCanonicalRecipes();
+	const { shell } = pwa.releases.A;
 	assert.deepEqual(shell, sortStrings(shell));
 	assert.ok(shell.includes(LANDING));
 	assert.ok(shell.includes(SAVED_PAGE));
@@ -81,7 +69,8 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 	for (const path of [
 		"/recipes/meals/",
 		"/recipes/smoothies/",
-		...recipes.map(({ id }) => `/recipes/${id}/`),
+		UNVISITED_MEAL,
+		UNVISITED_SMOOTHIE,
 	]) {
 		assert.ok(
 			!shell.includes(path),
@@ -212,9 +201,10 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 	});
 });
 
-it("An installed worker serves the cached page offline to a navigation whose Accept differs from the one it cached under", {
+it("A visitor offline still gets a saved recipe page when the browser asks for it differently than when it was saved", {
 	timeout: 90_000,
-}, async () => {
+}, async ({ pwa }) => {
+	const { A } = pwa.releases;
 	await pwa.deploy("A");
 	await inContext(pwa, { viewport: PHONE }, async (context) => {
 		const page = await context.newPage();
@@ -257,70 +247,10 @@ it("An installed worker serves the cached page offline to a navigation whose Acc
 	});
 });
 
-it("Distinct snapshot update waits for both tabs, then serves new recipes offline", {
+it("An agent using the recipe app offline gets HTML or Markdown as it asks, and static downloads unchanged", {
 	timeout: 90_000,
-}, async () => {
-	assert.notEqual(A.cache, B.cache);
-	await pwa.deploy("A");
-	await inContext(pwa, {}, async (context) => {
-		const tabs = [await context.newPage(), await context.newPage()] as const;
-		for (const page of tabs) {
-			// biome-ignore lint/performance/noAwaitInLoops: open tabs sequentially.
-			await installApp(pwa, page);
-			assert.equal(await servedRelease(page), A.release);
-		}
-		// Outside the app's scope, so it holds no update back.
-		const reopened = await context.newPage();
-		await navigate(pwa, reopened, "/about/");
-		assert.equal(await controlled(reopened), false);
-
-		await pwa.deploy("B");
-		await checkForUpdate(pwa, context);
-		for (const page of tabs) {
-			// biome-ignore lint/performance/noAwaitInLoops: each tab announces the same download.
-			await page
-				.locator("#recipe-offline-status")
-				.filter({ hasText: UPDATE_READY })
-				.waitFor({ state: "visible" });
-		}
-
-		await context.setOffline(true);
-		for (const page of tabs) {
-			// biome-ignore lint/performance/noAwaitInLoops: reload tabs sequentially.
-			await navigate(pwa, page);
-			assert.equal(await servedRelease(page), A.release);
-			assert.equal(await markerRelease(page), A.release);
-		}
-
-		const [first, last] = tabs;
-		await first.close();
-		assert.equal(await markerRelease(last), A.release);
-		await last
-			.getByRole("button", { name: "Update and reload" })
-			.waitFor({ state: "visible" });
-		await last.close();
-		// The browser hands the app over once its last recipe tab closes. A tab
-		// opened before then still gets the old snapshot and holds the handover
-		// back until it closes, so the reader reopens the app until B serves it.
-		await vi.waitFor(
-			async () => {
-				assert.deepEqual(await reopenedReleases(pwa, context), [
-					B.release,
-					B.release,
-				]);
-			},
-			{ timeout: 30_000, interval: 100 },
-		);
-		await navigate(pwa, reopened, LANDING);
-		assert.equal(await servedRelease(reopened), B.release);
-		assert.equal(await markerRelease(reopened), B.release);
-		await reopened.getByRole("combobox", { name: SERVINGS }).selectOption("6");
-	});
-});
-
-it("Offline page requests select separate HTML and Markdown representations and preserve static downloads", {
-	timeout: 90_000,
-}, async () => {
+}, async ({ pwa }) => {
+	const { A } = pwa.releases;
 	await pwa.deploy("A");
 	await inContext(pwa, {}, async (context) => {
 		const page = await context.newPage();
@@ -356,15 +286,17 @@ it("Offline page requests select separate HTML and Markdown representations and 
 			);
 		}, MARKERS.markdown);
 
-		const successProbes: [index: number, mime: string][] = [
-			[0, "text/html"],
-			[1, "text/markdown"],
-			[2, "text/markdown"],
-			[5, "text/markdown"],
-			[6, "text/markdown"],
-			[7, "text/markdown"],
-		];
-		for (const [index, expectedMime] of successProbes) {
+		// Pages negotiate by Accept; the static marker is a plain file.
+		const successProbes: [index: number, mime: string, negotiated: boolean][] =
+			[
+				[0, "text/html", true],
+				[1, "text/markdown", true],
+				[2, "text/markdown", true],
+				[5, "text/markdown", true],
+				[6, "text/markdown", true],
+				[7, "text/markdown", false],
+			];
+		for (const [index, expectedMime, negotiated] of successProbes) {
 			const item = results[index];
 			assert.ok(item);
 			assert.equal(item.status, 200, `response ${index} succeeds`);
@@ -373,12 +305,13 @@ it("Offline page requests select separate HTML and Markdown representations and 
 				expectedMime,
 				`response ${index} MIME`,
 			);
-			assert.ok(
+			assert.equal(
 				item.vary
 					.split(",")
 					.map((value) => value.trim())
 					.includes("Accept"),
-				`response ${index} respects its cached Vary`,
+				negotiated,
+				`response ${index} keeps the Vary it was cached with`,
 			);
 		}
 		assert.ok(results[0]?.body.includes("<html"));

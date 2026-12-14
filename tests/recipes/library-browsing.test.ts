@@ -1,31 +1,30 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
 import type { Locator } from "playwright";
 import { describe } from "vitest";
-import {
-	type CanonicalRecipe,
-	loadCanonicalRecipes,
-	sortStrings,
-} from "../canonical-recipes.helpers.ts";
-import {
-	followLibraryLink,
-	LEARN_MORE_LABEL,
-	openLibraryPage,
-	SERVINGS_LABEL,
-	waitForLibraryReady,
-	waitForRecipeReady,
-} from "../recipes-browser.helpers.ts";
-import { DESKTOP, it, PHONE } from "../suite.helpers.ts";
+import { collectErrors, waitForHydration } from "../helpers/browser.ts";
+import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
 import {
 	afterTwoFrames,
+	allPaginatedCardIds,
+	type CanonicalRecipe,
 	focusReaches,
 	focusWithin,
+	followLibraryLink,
 	hasFocus,
-} from "./focus.helpers.ts";
-import {
+	LEARN_MORE_LABEL,
+	loadCanonicalRecipes,
 	matchCount,
 	matchingCardIds,
+	openLibraryPage,
+	SERVINGS_LABEL,
+	SHUFFLE_SEED_FIELD,
+	sortStrings,
 	visibleCardIds,
-} from "./library-cards.helpers.ts";
+	waitForLibraryReady,
+	waitForRecipeReady,
+} from "./recipes.helpers.ts";
 
 const LANDING = "/recipes/";
 const PROTEINS = /^Proteins:/u;
@@ -37,8 +36,11 @@ const EIGHT_SERVINGS = /8\s+servings/u;
 const HELP_CLOSE_DELAY_MS = 400;
 // biome-ignore lint/security/noSecrets: CSS selector, not credential material.
 const NATIVE_CHECKBOX = "input[type=checkbox]:visible";
+// biome-ignore lint/security/noSecrets: HTML canonical selector
+const CANONICAL = 'link[rel="canonical"]';
+const NO_MATCHES = /No recipes match/u;
 
-it("card macros stay per-serving across serving changes and collection pages navigate without JavaScript", {
+it("A visitor sees per-serving macros on cards as servings change, and can page through collections without JavaScript", {
 	timeout: 60_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -190,7 +192,7 @@ it("card macros stay per-serving across serving changes and collection pages nav
 	}
 });
 
-it("meal and smoothie filters, appliance inventory, zero-match state, scroll load-more, and reload persistence", {
+it("A visitor can filter meals and smoothies, including by their appliances, sees when nothing matches, loads more by scrolling, and keeps filters after reload", {
 	timeout: 120_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -446,7 +448,7 @@ it("meal and smoothie filters, appliance inventory, zero-match state, scroll loa
 	}
 });
 
-it("interactive search, active filter chips, shuffle, and Back history restoration work together", {
+it("A visitor can search, remove filter chips, shuffle, and go Back to earlier results", {
 	timeout: 60_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -538,7 +540,7 @@ it("interactive search, active filter chips, shuffle, and Back history restorati
 	}
 });
 
-it("a card's photo loads only as the reader nears it", {
+it("A visitor's browser loads a card's photo only as they scroll near it", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	// Every recipe has a photo, so each of the six server-rendered cards shows one.
@@ -602,8 +604,8 @@ it("a card's photo loads only as the reader nears it", {
 
 // AGENTS.md's popover focus rules for the filter choices and the nutrition
 // help, which ride on bits-ui's Popover: re-run these on any bits-ui bump.
-describe("filters and help with keyboard and mouse", () => {
-	it("a keyboard user picks a protein, closes the list with Escape, and tabs on past it", async ({
+describe("A visitor using the filters and nutrition help", () => {
+	it("A keyboard user can pick a protein, close the list with Escape, and tab on past it", async ({
 		site,
 		browser,
 	}) => {
@@ -644,7 +646,7 @@ describe("filters and help with keyboard and mouse", () => {
 		}
 	});
 
-	it("a mouse user with the protein list open picks a servings count straight away", async ({
+	it("A mouse user with the protein list open can pick a servings count straight away", async ({
 		site,
 		browser,
 	}) => {
@@ -668,7 +670,7 @@ describe("filters and help with keyboard and mouse", () => {
 		}
 	});
 
-	it("a keyboard user opens the nutrition help, reads it, and returns to the button with Escape", async ({
+	it("A keyboard user can open the nutrition help, read it, and return to the button with Escape", async ({
 		site,
 		browser,
 	}) => {
@@ -700,7 +702,7 @@ describe("filters and help with keyboard and mouse", () => {
 		}
 	});
 
-	it("a mouse user hovers the nutrition help to read it, and a click keeps it open after the pointer leaves", async ({
+	it("A mouse user can hover the nutrition help to read it, and a click keeps it open after the pointer leaves", async ({
 		site,
 		browser,
 	}) => {
@@ -737,4 +739,226 @@ describe("filters and help with keyboard and mouse", () => {
 			await session.close();
 		}
 	});
+});
+
+it("A visitor without JavaScript can filter, search, shuffle, reset and page through the library", async ({
+	site,
+	browser,
+}) => {
+	const { recipes } = await loadCanonicalRecipes();
+	const mealCount = recipes.filter((recipe) => recipe.type === "meal").length;
+	const salmonFishIds = sortStrings(
+		recipes
+			.filter(
+				(recipe) =>
+					recipe.type === "meal" &&
+					recipe.proteinType === "fish" &&
+					recipe.title.toLowerCase().includes("salmon"),
+			)
+			.map((recipe) => recipe.id),
+	);
+	const ketoSmoothieIds = sortStrings(
+		recipes
+			.filter(
+				(recipe) =>
+					recipe.type === "smoothie" && recipe.nutrition.net_carbs_g <= 12.5,
+			)
+			.map((recipe) => recipe.id),
+	);
+
+	const context = await browser.newContext({
+		javaScriptEnabled: false,
+		viewport: DESKTOP,
+		serviceWorkers: "block",
+	});
+	const page = await context.newPage();
+	const errors: string[] = collectErrors(page, { warnings: true });
+	try {
+		await page.goto(`${site.origin}/recipes/meals/`);
+		assert.equal(
+			await page.locator(".recipe-card").count(),
+			Math.min(6, mealCount),
+		);
+		await page
+			.getByRole("searchbox", { name: "Search recipes" })
+			.fill("salmon");
+		assert.equal(
+			await page
+				.getByRole("checkbox", { name: "Not keto", exact: true })
+				.count(),
+			0,
+		);
+		await page.getByRole("checkbox", { name: "Fish", exact: true }).check();
+		await page.getByRole("button", { name: "Apply filters" }).click();
+		await page.waitForURL("**/recipes/meals/?**");
+		assert.equal(new URL(page.url()).searchParams.get("q"), "salmon");
+		assert.equal(
+			await page
+				.getByRole("searchbox", { name: "Search recipes" })
+				.inputValue(),
+			"salmon",
+		);
+
+		const original = await allPaginatedCardIds(page);
+		assert.deepEqual(sortStrings(original), salmonFishIds);
+
+		const orders = new Set<string>([original.join(",")]);
+		async function shuffleOnce() {
+			await Promise.all([
+				page.waitForEvent("load"),
+				page.getByRole("button", { name: "Shuffle meals" }).click(),
+			]);
+			const ids = await allPaginatedCardIds(page);
+			assert.deepEqual(sortStrings(ids), sortStrings(original));
+			orders.add(ids.join(","));
+			assert.equal(
+				await page
+					.getByRole("searchbox", { name: "Search recipes" })
+					.inputValue(),
+				"salmon",
+			);
+		}
+		await shuffleOnce();
+		await shuffleOnce();
+		await shuffleOnce();
+		assert.ok(
+			orders.size > 1,
+			"shuffle changes order while preserving every match",
+		);
+
+		const savedOrder = await allPaginatedCardIds(page);
+		const savedSeed = await page.locator(SHUFFLE_SEED_FIELD).inputValue();
+		assert.ok(savedSeed);
+		assert.equal(
+			await page
+				.getByRole("checkbox", { name: "Fish", exact: true })
+				.isChecked(),
+			true,
+		);
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("button", { name: "Apply filters" }).click(),
+		]);
+		assert.deepEqual(await allPaginatedCardIds(page), savedOrder);
+		assert.equal(
+			await page.locator(SHUFFLE_SEED_FIELD).inputValue(),
+			savedSeed,
+		);
+
+		await page.getByRole("link", { name: "Reset filters" }).click();
+		await page.waitForURL("**/recipes/meals/");
+		assert.equal(
+			await page.locator(".recipe-card").count(),
+			Math.min(6, mealCount),
+		);
+		const pageOneIds = await visibleCardIds(page);
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("link", { name: "Next recipes", exact: true }).click(),
+		]);
+		const pageTwoIds = await visibleCardIds(page);
+		assert.equal(pageTwoIds.length, 6);
+		assert.ok(pageTwoIds.every((id) => !pageOneIds.includes(id)));
+
+		await page.goto(`${site.origin}/recipes/smoothies/`);
+		assert.equal(
+			await page.getByRole("button", { name: "Shuffle smoothies" }).count(),
+			1,
+		);
+		assert.deepEqual(
+			sortStrings(await allPaginatedCardIds(page)),
+			ketoSmoothieIds,
+		);
+		await page
+			.getByRole("searchbox", { name: "Search recipes" })
+			.fill("impossiblezzznomatch");
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("button", { name: "Apply filters" }).click(),
+		]);
+		assert.equal(await page.locator(".recipe-card").count(), 0);
+		assert.match(
+			(await page.locator(".no-results").textContent()) ?? "",
+			NO_MATCHES,
+		);
+		assert.deepEqual(errors, []);
+	} finally {
+		await context.close();
+	}
+});
+
+it("A visitor without JavaScript gets search results that keep their query and stay out of caches and search indexes", async ({
+	site,
+	browser,
+}) => {
+	const original = new JSDOM(
+		await readFile("dist/recipes/meals/index.html", "utf8"),
+	);
+	const query = new URLSearchParams({
+		browse: "1",
+		q: "salmon",
+	});
+	const response = await fetch(`${site.origin}/recipes/meals/?${query}`, {
+		headers: { accept: "text/html" },
+	});
+	assert.equal(response.status, 200);
+	assert.equal(response.headers.get("cache-control"), "no-store");
+	assert.equal(response.headers.get("x-robots-tag"), "noindex, follow");
+
+	const rendered = new JSDOM(await response.text());
+	try {
+		const beforeDocument = original.window.document;
+		const afterDocument = rendered.window.document;
+		assert.equal(
+			afterDocument.querySelector(CANONICAL)?.getAttribute("href"),
+			"https://www.jsolly.com/recipes/meals/",
+		);
+		assert.equal(
+			afterDocument.querySelector(".recipe-server-browse astro-island"),
+			null,
+		);
+		assert.equal(
+			afterDocument.querySelectorAll("astro-island").length,
+			beforeDocument.querySelectorAll("astro-island").length - 1,
+		);
+		const queryInput = afterDocument.querySelector('[name="q"]');
+		assert.ok(queryInput instanceof rendered.window.HTMLInputElement);
+		assert.equal(queryInput.value, query.get("q"));
+		assert.equal(
+			afterDocument.querySelector("#recipe-browse-form")?.closest("noscript"),
+			null,
+		);
+
+		const context = await browser.newContext({ serviceWorkers: "block" });
+		try {
+			const page = await context.newPage();
+			const errors: string[] = collectErrors(page, {
+				warnings: true,
+				ignoreBlockedSw: true,
+			});
+			await page.goto(
+				`${site.origin}/recipes/meals/?${new URLSearchParams({
+					browse: "1",
+					q: "salmon",
+				})}`,
+			);
+			await waitForHydration(page);
+			assert.equal(
+				await page
+					.getByRole("searchbox", { name: "Search recipes" })
+					.inputValue(),
+				"salmon",
+			);
+			assert.equal(
+				await page.locator(".recipe-server-browse").isVisible(),
+				true,
+			);
+			assert.deepEqual(errors, []);
+		} finally {
+			await context.close();
+		}
+	} finally {
+		original.window.close();
+		rendered.window.close();
+	}
 });

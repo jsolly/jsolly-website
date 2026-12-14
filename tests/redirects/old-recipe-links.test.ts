@@ -1,15 +1,17 @@
 // Old blogthedata.com recipe links used fragments of one page; the recipe
 // library sends each to its own page or to its retirement notice.
 import assert from "node:assert/strict";
-import { collectErrors } from "../browser.helpers.ts";
-import { loadCanonicalRecipes } from "../canonical-recipes.helpers.ts";
-import { waitForLibraryReady } from "../recipes-browser.helpers.ts";
-import { DESKTOP, it } from "../suite.helpers.ts";
-import { collectLegacyRedirectResult } from "./legacy-fragment-redirect.helpers.ts";
+import { collectErrors } from "../helpers/browser.ts";
+import { DESKTOP, it } from "../helpers/fixtures.ts";
+import {
+	loadCanonicalRecipes,
+	waitForLibraryReady,
+} from "../recipes/recipes.helpers.ts";
+import { collectLegacyRedirectResult } from "./redirects.helpers.ts";
 
 const LANDING = "/recipes/";
 
-it("legacy /recipes/#<meal-id> replaces history and returns to meals after reload", {
+it("A visitor following an old /recipes/#<meal-id> link lands on the meal and returns to meals after reload", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -29,7 +31,7 @@ it("legacy /recipes/#<meal-id> replaces history and returns to meals after reloa
 	);
 });
 
-it("legacy /recipes/#<smoothie-id> replaces history and returns to smoothies after reload", {
+it("A visitor following an old /recipes/#<smoothie-id> link lands on the smoothie and returns to smoothies after reload", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -47,7 +49,7 @@ it("legacy /recipes/#<smoothie-id> replaces history and returns to smoothies aft
 	);
 });
 
-it("cross-collection /recipes/meals/#<smoothie-id> redirects to the smoothie and returns to smoothies", {
+it("A visitor following an old /recipes/meals/#<smoothie-id> link lands on the smoothie and returns to smoothies", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -70,7 +72,7 @@ it("cross-collection /recipes/meals/#<smoothie-id> redirects to the smoothie and
 	);
 });
 
-it("retired fragment /recipes/#carrot-cake redirects to its retirement notice", {
+it("A visitor following an old link to a retired recipe sees its retirement notice", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const context = await browser.newContext({
@@ -103,7 +105,7 @@ it("retired fragment /recipes/#carrot-cake redirects to its retirement notice", 
 	}
 });
 
-it("/recipes/#meal-results stays on the landing page and scrolls the results into view", async ({
+it("A visitor following an old /recipes/#meal-results link stays on the landing page, scrolled to the results", async ({
 	site,
 	browser,
 }) => {

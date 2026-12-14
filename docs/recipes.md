@@ -348,7 +348,7 @@ contents and credential-bearing diagnostics; a failed lookup names only its
 category: a request that did not complete, the HTTP status, a body that was not
 complete JSON, a record of an unexpected shape, or a response that repeated the
 key. The command does not modify recipe data or run during builds, browser tests
-or browser requests. The Contracts workflow runs it daily as described below.
+or browser requests. The Third-party APIs workflow runs it daily as described below.
 
 John runs the following steps in his own terminal. Agents do not run the human
 secret-read command or borrow human credentials. AgentMcp intentionally cannot
@@ -451,11 +451,11 @@ set -o pipefail
 env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_SECURITY_TOKEN aws ssm get-parameter --profile prod-admin --name arn:aws:ssm:us-east-1:730335616323:parameter/shared/nutrition/usda-api-key --with-decryption --region us-east-1 --query Parameter.Value --output text | gh secret set USDA_API_KEY --repo jsolly/jsolly-website
 ```
 
-`.github/workflows/contracts.yml` passes it to one step on `main`, which runs
-`npm run test:contracts`: `tests/contracts/usda-fooddata-central.test.ts` pipes it to the real
+`.github/workflows/third-party-apis.yml` passes it to one step on `main`, which runs
+`npm run test:third-party-apis`: `tests/third-party-apis/usda-fooddata-central.test.ts` pipes it to the real
 `recipes:usda` command, checks that FDC 168389's printed record still matches
 the reviewed values in `nutrition-data.json`, that a search answers, and that
-neither prints the key. Scheduled and manual runs report as `usda-contract`
+neither prints the key. Scheduled and manual runs report as `usda-api`
 ([shared-infra fields](shared-infra.md)). A failed run after a rotation usually
 means the secret still holds the old key. This source migration removes the website's agent
 credential consumer; it does not remove the historical IAM exception, installed
@@ -582,7 +582,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle is a
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/library-without-javascript.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/library-browsing.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates
@@ -702,15 +702,15 @@ The worker does not register in development or preview deployments. Verify
 production output with `npm run build && npm run preview`. The built PWA suites
 exercise installation, atomic saves, release mismatches, browser restart,
 negotiated representations, update confirmation and maintenance behavior.
-Production smoke separately verifies worker activation at `/recipes/` and
+Production sanity separately verifies worker activation at `/recipes/` and
 control after reload, then saves one opened recipe and reopens it offline. The
-smoke records any same-origin request aborted after an answered main-frame
+sanity check records any same-origin request aborted after an answered main-frame
 navigation (its own reload included) began replacing the document that sent
 it as a navigation cancellation naming that navigation and its status. It
 waits for rendered card images before following a card link. HTTP errors,
 other network failures, an abort while the sending document is current or
 whose navigation got no answer, console errors and offline cooking-resource
-failures still fail smoke. That check does not substitute for the broader
+failures still fail the sanity check. That check does not substitute for the broader
 saved-recipe tests.
 
 When saved recipes exist, an app update also verifies its own deferred saved-view

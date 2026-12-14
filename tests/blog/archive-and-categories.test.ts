@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { postHref } from "../../src/lib/blog/urls.ts";
-import { publishedPosts, readBuilt } from "../built-site.helpers.ts";
-import { it as suiteIt } from "../suite.helpers.ts";
+import { readBuilt } from "../helpers/built-site.ts";
+import { it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	cardHrefs,
 	categoryLinks,
 	countIs,
 	navigate,
 	openBrowsePage,
-} from "./blog-browser.helpers.ts";
+	publishedPosts,
+} from "./blog.helpers.ts";
 
 const it = suiteIt.extend(
 	"published",
@@ -17,7 +18,7 @@ const it = suiteIt.extend(
 	async ({}) => publishedPosts(),
 );
 
-it("without JavaScript the blog home offers the full archive instead of Load more, and the archive lists every published post", async ({
+it("A visitor without JavaScript gets an archive link instead of Load more, and the archive lists every published post", async ({
 	site,
 	browser,
 	published,
@@ -53,7 +54,7 @@ it("without JavaScript the blog home offers the full archive instead of Load mor
 	}
 });
 
-it("category pages list only their own published posts", async ({
+it("A visitor on a category page sees only that category's published posts", async ({
 	site,
 	browser,
 	published,

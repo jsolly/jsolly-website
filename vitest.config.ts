@@ -8,20 +8,19 @@ interface SuiteConfig {
 	readonly maxWorkers: number;
 }
 
-const PRODUCTION_ACCEPTANCE = "tests/smoke/smoke-on-live-site.test.ts";
-const CONTRACTS = "tests/contracts/**/*.test.ts";
+const PRODUCTION_ACCEPTANCE = "tests/sanity/sanity-on-live-site.test.ts";
+const THIRD_PARTY_APIS = "tests/third-party-apis/**/*.test.ts";
 
 /**
  * Each `TEST_SUITE` the scripts in package.json select: the browser scenarios
- * over the built site, the live production acceptance, and the live contracts
- * with third-party APIs. Browser files run Chromium and some run Astro builds,
- * so a worker beyond the machine's CPUs only slows every file down:
+ * over the built site, the live production acceptance, and the live
+ * third-party APIs. Browser files run Chromium, so a worker beyond the machine's CPUs only slows every file down:
  * `selectSuite` caps each suite at the CPUs it may use.
  */
 const SUITES = {
 	e2e: {
 		include: ["tests/**/*.test.ts"],
-		exclude: [PRODUCTION_ACCEPTANCE, CONTRACTS],
+		exclude: [PRODUCTION_ACCEPTANCE, THIRD_PARTY_APIS],
 		maxWorkers: 4,
 	},
 	production: {
@@ -29,8 +28,8 @@ const SUITES = {
 		exclude: [],
 		maxWorkers: 1,
 	},
-	contract: {
-		include: [CONTRACTS],
+	"third-party-apis": {
+		include: [THIRD_PARTY_APIS],
 		exclude: [],
 		maxWorkers: 1,
 	},

@@ -2,7 +2,7 @@
 // scheduled-checks log group through the shared writer
 // (monitoring/scheduled-check-report.ts):
 //
-//   node monitoring/job-report.ts production-smoke | usda-contract
+//   node monitoring/job-report.ts production-sanity | usda-api
 //
 // A failed job writes one `check-failed` error line, which pages through the
 // shared error alarm; every run writes one heartbeat last, whose absence for
@@ -12,7 +12,7 @@
 // continue-on-error, so only the checked job decides the run's conclusion.
 //
 // It reads the job's result from JOB_RESULT (an unknown one throws) and, for
-// production-smoke, the release it verified from RELEASE_SHA, which is empty,
+// production-sanity, the release it verified from RELEASE_SHA, which is empty,
 // or not a release SHA, when the job failed before resolving one; only a full
 // SHA is reported. The message comes from the fixed text below only, never
 // from the run's output.
@@ -27,10 +27,10 @@ import {
 } from "./scheduled-check-report.ts";
 
 const CHECKS: Readonly<Record<string, (result: JobResult) => string>> = {
-	"production-smoke": (result) =>
-		`The production smoke job ended ${result}. See the run and its production-smoke artifact for the failing step.`,
-	"usda-contract": (result) =>
-		`The USDA FoodData Central contract job ended ${result}. See the run's log for the failing assertion.`,
+	"production-sanity": (result) =>
+		`The production sanity job ended ${result}. See the run and its production-sanity artifact for the failing step.`,
+	"usda-api": (result) =>
+		`The USDA FoodData Central API job ended ${result}. See the run's log for the failing assertion.`,
 };
 const USAGE = `usage: node monitoring/job-report.ts <${Object.keys(CHECKS).join(" | ")}> (it reads its run from the environment)`;
 

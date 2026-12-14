@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
-import { collectErrors } from "../browser.helpers.ts";
-import { loadCanonicalRecipes } from "../canonical-recipes.helpers.ts";
+import { collectErrors } from "../helpers/browser.ts";
+import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
 import {
 	COLLECTIONS,
 	FAMILY_SIDE_LABEL,
+	loadCanonicalRecipes,
 	openLibraryPage,
 	SERVINGS_LABEL,
 	waitForLibraryReady,
 	waitForRecipeReady,
-} from "../recipes-browser.helpers.ts";
-import { DESKTOP, it, PHONE } from "../suite.helpers.ts";
+} from "./recipes.helpers.ts";
 
 const LANDING = "/recipes/";
 
-it("explicit shared-link defaults override prior saved recipe preferences across reload", {
+it("A visitor opening a shared recipe link sees the sender's settings instead of their own saved ones, even after reload", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();
@@ -92,7 +92,7 @@ it("explicit shared-link defaults override prior saved recipe preferences across
 	}
 });
 
-it("Back to a library left before any browsing restores its first page, place and focus", {
+it("A visitor who leaves the library and comes Back returns to its first page, place and focus", {
 	timeout: 30_000,
 }, async ({ site, browser }) => {
 	const { recipes } = await loadCanonicalRecipes();

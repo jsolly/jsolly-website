@@ -61,7 +61,7 @@ export async function admitClientError(
 		]);
 		if (budget.error) return unavailable("ingestion", budget.error);
 		if (budget.rateLimited) return "limited";
-		// A probe must prove a new write, even when another smoke just ran.
+		// A probe must prove a new write, even when another sanity check just ran.
 		// It still consumes the same ingestion budget as every browser report.
 		if (report.level === "info") return "allow";
 		const duplicate = await counter(limits.duplicate.id, [

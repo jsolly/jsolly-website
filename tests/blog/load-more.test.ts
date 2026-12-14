@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { publishedPosts } from "../built-site.helpers.ts";
-import { PHONE, it as suiteIt } from "../suite.helpers.ts";
+import { PHONE, it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	appendByScrolling,
 	cardHrefs,
@@ -10,7 +9,8 @@ import {
 	loadMoreVisibility,
 	navigate,
 	openBrowsePage,
-} from "./blog-browser.helpers.ts";
+	publishedPosts,
+} from "./blog.helpers.ts";
 
 // Tall enough that the load-more area stays in reach after every batch.
 const TALL = { width: 1280, height: 6000 };
@@ -22,7 +22,7 @@ const it = suiteIt.extend(
 	async ({}) => publishedPosts(),
 );
 
-it("scrolling pauses after the automatic budget, keyboard loading resumes, and returning preserves loaded articles", {
+it("A visitor scrolling the blog loads posts until a pause, continues by keyboard, and keeps the loaded posts on return", {
 	timeout: 30_000,
 }, async ({ site, browser, published }) => {
 	const { context, page, errors } = await openBrowsePage(browser, site);
@@ -90,7 +90,7 @@ it("scrolling pauses after the automatic budget, keyboard loading resumes, and r
 	}
 });
 
-it("a phone keyboard user presses Load more for the next three posts, and focus lands on the first new one", async ({
+it("A phone keyboard user can press Load more for the next three posts, and focus lands on the first new one", async ({
 	site,
 	browser,
 }) => {
@@ -116,7 +116,7 @@ it("a phone keyboard user presses Load more for the next three posts, and focus 
 
 // The tall viewport keeps every batch in reach, so its observer reports the
 // load-more area once, as intersecting, and never again.
-it("a viewport taller than a batch fills automatically up to the budget, then pauses for Load more", async ({
+it("A visitor with a tall screen gets posts loaded automatically until the pause, then sees Load more", async ({
 	site,
 	browser,
 	published,
@@ -140,7 +140,7 @@ it("a viewport taller than a batch fills automatically up to the budget, then pa
 	}
 });
 
-it("clicking the paused Load more appends the next batch in the same document, focuses its first card, and renews the budget", async ({
+it("A visitor can click Load more to add the next posts in place, and focus lands on the first new one", async ({
 	site,
 	browser,
 }) => {

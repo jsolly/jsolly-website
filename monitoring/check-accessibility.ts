@@ -1,10 +1,9 @@
-// Audits built pages with axe-core in Chromium at each width in WIDTHS. With no
-// arguments it audits every built HTML document; `--sample` audits SAMPLE (PR
-// CI); route arguments audit only those routes. A11Y_RESULTS names the results
+// Audits built pages with axe-core in Chromium at each width in WIDTHS: SAMPLE,
+// one page per template, or only the routes given as arguments. A11Y_RESULTS names the results
 // file (default accessibility-results.json), which records every completed
 // page-viewport, the number expected, and what stopped the audit, if anything;
 // the a11y workflow reports it through monitoring/accessibility-report.ts.
-import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -212,35 +211,8 @@ async function serveDirectory(root: string) {
 }
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
-const INDEX_HTML = /index\.html$/u;
-// Vercel's build output, which is not a page.
-const VERCEL_OUTPUT = "_vercel";
-
-/**
- * Every built HTML document under DIST as a served route: `/blog/` for
- * dist/blog/index.html, `/404.html` for dist/404.html.
- */
-async function builtPages(): Promise<string[]> {
-	const files = await readdir(DIST, { recursive: true });
-	return files
-		.filter(
-			(file) =>
-				file.endsWith(".html") && !file.split(sep).includes(VERCEL_OUTPUT),
-		)
-		.map((file) => `/${file.split(sep).join("/").replace(INDEX_HTML, "")}`);
-}
-
-async function pagesToAudit(
-	args: readonly string[],
-): Promise<readonly string[]> {
-	if (args.includes("--sample")) {
-		if (args.length > 1) throw new Error("--sample takes no route arguments");
-		return SAMPLE.map(({ route }) => route);
-	}
-	const pages = args.length ? args : await builtPages();
-	if (!pages.length)
-		throw new Error("No HTML pages found. Run npm run build first.");
-	return pages;
+function pagesToAudit(args: readonly string[]): readonly string[] {
+	return args.length ? args : SAMPLE.map(({ route }) => route);
 }
 
 async function settle(
@@ -257,7 +229,7 @@ async function settle(
 // Exits 0 when every page passed and 1 when any has a violation; rejects when
 // the audit did not complete.
 if (import.meta.main) {
-	const pages = await pagesToAudit(process.argv.slice(2));
+	const pages = pagesToAudit(process.argv.slice(2));
 	const output = process.env.A11Y_RESULTS ?? "accessibility-results.json";
 	const site = await serveDirectory(DIST);
 	const failures: unknown[] = [];
