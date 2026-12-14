@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
 	cpSync,
 	existsSync,
@@ -1214,6 +1214,123 @@ describe("Legacy blogthedata cutover verifier", () => {
 			),
 		);
 		assert.equal(code, 0);
+	});
+
+	// Runs the verifier's own command line in a fresh Node process with `env`,
+	// resolving with its exit status and its output lines once it exits.
+	function runCommandLine(
+		argv: readonly string[],
+		env: Readonly<Record<string, string>>,
+	): Promise<{ status: number | null; out: string[]; err: string[] }> {
+		const child = spawn(
+			process.execPath,
+			[join(ROOT, "monitoring/verify-blogthedata-cutover.ts"), ...argv],
+			{ env, stdio: ["ignore", "pipe", "pipe"] },
+		);
+		const out: string[] = [];
+		const err: string[] = [];
+		child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+			out.push(chunk);
+		});
+		child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+			err.push(chunk);
+		});
+		const lines = (chunks: readonly string[]) =>
+			chunks
+				.join("")
+				.split("\n")
+				.filter((line) => line !== "");
+		return new Promise((resolveRun, rejectRun) => {
+			child.once("error", rejectRun);
+			child.once("close", (status) => {
+				resolveRun({ status, out: lines(out), err: lines(err) });
+			});
+		});
+	}
+
+	it("ends its command line with the report's exit status while keep-alive connections stay open", async (context) => {
+		// The deployment serves the committed config over loopback and never
+		// closes an idle connection itself, so a process that waited on its
+		// sockets would never exit.
+		let connections = 0;
+		let requests = 0;
+		const deploymentServer = createServer((req, res) => {
+			requests += 1;
+			const served = legacyHost(new URL(req.url ?? "/", "http://loopback"));
+			res.writeHead(served.status, {
+				...(served.location === undefined ? {} : { Location: served.location }),
+				...(served.contentType === undefined
+					? {}
+					: { "Content-Type": served.contentType }),
+				...(served.cacheControl === undefined
+					? {}
+					: { "Cache-Control": served.cacheControl }),
+			});
+			res.end(served.body);
+		});
+		deploymentServer.keepAliveTimeout = 600_000;
+		deploymentServer.on("connection", () => {
+			connections += 1;
+		});
+		// jsolly.com is out of reach: the run's https proxy accepts each tunnel
+		// and drops it before TLS completes, as a reset connection would.
+		const tunnels: string[] = [];
+		const proxy = createServer();
+		proxy.on("connect", (req, socket) => {
+			tunnels.push(req.url ?? "");
+			socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+			socket.once("data", () => socket.destroy());
+		});
+		context.onTestFinished(async () => {
+			await Promise.all(
+				[deploymentServer, proxy].map((server) => {
+					server.closeAllConnections();
+					return new Promise<void>((done) => server.close(() => done()));
+				}),
+			);
+		});
+		const origin = await listen(deploymentServer);
+		const proxyOrigin = await listen(proxy);
+		const { status, out, err } = await runCommandLine(["--base-url", origin], {
+			NODE_USE_ENV_PROXY: "1",
+			HTTPS_PROXY: proxyOrigin,
+		});
+		const known = knownChecks(origin);
+		const destinations = known.get("destination 200");
+		if (destinations === undefined)
+			throw new Error("url-map.json has no redirects");
+		const outOfReach = [...destinations].map(
+			(url) => ["destination 200", url, "request failed: ECONNRESET"] as const,
+		);
+		assert.equal(status, 1);
+		assert.deepEqual(
+			out.filter((line) => !FAILURE_LINE.test(line)),
+			expectedReport(baseUrlSummary(origin), known, outOfReach).filter(
+				(line) => !FAILURE_LINE.test(line),
+			),
+		);
+		assert.deepEqual(
+			failedChecks(out),
+			new Map([["destination 200", destinations]]),
+		);
+		assert.ok(
+			out
+				.filter((line) => FAILURE_LINE.test(line))
+				.every((line) => line.endsWith(": request failed: ECONNRESET")),
+		);
+		const retried = err.map((line) => {
+			const { url } =
+				/^⚠ retrying (?<url>\S+) after ECONNRESET$/u.exec(line)?.groups ?? {};
+			return url === undefined ? line : decoded(url);
+		});
+		assert.deepEqual(new Set(retried), destinations);
+		assert.deepEqual(new Set(tunnels), new Set(["www.jsolly.com:443"]));
+		// Connections carried more than one request each, so keep-alive held
+		// them open while the run went on.
+		assert.ok(
+			requests > connections,
+			`${requests} requests on ${connections} connections`,
+		);
 	});
 
 	it("passes the daily sample on every legacy host over https and through http's 308, and jsolly.com's own security.txt", async () => {

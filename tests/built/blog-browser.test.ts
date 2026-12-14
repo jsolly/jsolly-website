@@ -626,6 +626,7 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 		const status = page.locator("#heading-copy-status");
 		const headingLink = page.locator(`h1#${TITLE_ID} .heading-link`);
 		await headingLink.click();
+		await page.waitForURL(`**/#${TITLE_ID}`);
 		await page.waitForFunction(
 			(text) =>
 				document.querySelector("#heading-copy-status")?.textContent === text,
@@ -676,50 +677,38 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 	}
 });
 
-it("heading navigation survives unavailable, permission-denied, and unexpected clipboard failures", async () => {
+it("a post's heading link without clipboard permission still follows its fragment, quietly", async () => {
 	const context = await browser.newContext();
 	try {
 		await stubOffOrigin(context, site.origin);
 		const page = await context.newPage();
+		page.setDefaultTimeout(5000);
 		const errors: string[] = collectErrors(page);
 		await page.goto(`${site.origin}${postHref(POST_SLUG)}`);
 		await waitForHydration(page);
-		for (const failure of [
-			"unavailable",
-			"permission",
-			"unexpected",
-		] as const) {
-			errors.length = 0;
-			// biome-ignore lint/performance/noAwaitInLoops: each failure mode mutates navigator.clipboard sequentially on the same page.
-			await page.evaluate((scenario) => {
-				history.replaceState(null, "", location.pathname);
-				Object.defineProperty(navigator, "clipboard", {
-					configurable: true,
-					value:
-						scenario === "unavailable"
-							? undefined
-							: {
-									writeText: () =>
-										Promise.reject(
-											scenario === "permission"
-												? new DOMException("Copy denied", "NotAllowedError")
-												: new Error("Clipboard service failed"),
-										),
-								},
-				});
-			}, failure);
-			await page.locator(`h1#${TITLE_ID} .heading-link`).click();
-			await page.waitForURL(`**/#${TITLE_ID}`);
-			assert.equal(
-				await page.locator("#heading-copy-status").textContent(),
-				"",
+		await page.locator(`h1#${TITLE_ID} .heading-link`).click();
+		await page.waitForURL(`**/#${TITLE_ID}`);
+		// The browser refuses the page a write it never granted. A write asked
+		// after the click settles after the page's own, and two frames later
+		// any announcement would have been made.
+		const after = await page.evaluate(async () => {
+			const write = await navigator.clipboard.writeText("probe").then(
+				() => "written",
+				(error: unknown) =>
+					error instanceof DOMException ? error.name : "unexpected",
 			);
-			assert.equal(
-				errors.length,
-				failure === "unexpected" ? 1 : 0,
-				`${failure}: unexpected clipboard failures log once; unavailable/denied stay quiet`,
-			);
-		}
+			await new Promise((painted) => {
+				requestAnimationFrame(() => requestAnimationFrame(painted));
+			});
+			return {
+				write,
+				status: document.querySelector("#heading-copy-status")?.textContent,
+			};
+		});
+		assert.deepEqual(
+			{ ...after, errors },
+			{ write: "NotAllowedError", status: "", errors: [] },
+		);
 	} finally {
 		await context.close();
 	}

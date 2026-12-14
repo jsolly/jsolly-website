@@ -103,47 +103,27 @@ const breadcrumb = jsonLd(breadcrumbList(crumbs, site));
 	<AuthorCard />
 </BlogLayout>
 <script>
+	import {
+		browserClipboard,
+		createHeadingLinkCopier,
+	} from "../../lib/blog/heading-link-copy.js";
+	import { browserTimers } from "../../lib/browser-ports.js";
 	import { reportError } from "../../lib/report-error.js";
 
-	const COPIED = "Heading link copied.";
-	// How long the copy message stays before the status region empties.
-	const ANNOUNCE_MS = 3000;
-	let clearTimer: number | undefined;
-
-	// Empties the status region, then fills it on the next frame, so a screen
-	// reader announces every copy (not only the first); it empties again later.
-	function announceCopy(status: Element) {
-		window.clearTimeout(clearTimer);
-		status.textContent = "";
-		requestAnimationFrame(() => {
-			status.textContent = COPIED;
-			clearTimer = window.setTimeout(() => {
-				status.textContent = "";
-			}, ANNOUNCE_MS);
-		});
-	}
-
-	// Copies the heading's address on the post's canonical (jsolly.com) URL,
-	// whichever host serves the page.
-	async function copyHeadingLink(link: HTMLAnchorElement) {
-		if (!navigator.clipboard) return;
-		const canonical =
-			document.querySelector<HTMLLinkElement>("link[rel=canonical]")?.href ??
-			window.location.href;
-		try {
-			await navigator.clipboard.writeText(
-				new URL(link.getAttribute("href") ?? "", canonical).href,
-			);
-			const status = document.querySelector("#heading-copy-status");
-			if (status) announceCopy(status);
-		} catch (error) {
-			// Following the fragment still works without clipboard permission.
-			if (!(error instanceof DOMException && error.name === "NotAllowedError")) {
-				console.error("Copying blog heading link failed.", error);
-				void reportError("blog-copy");
-			}
-		}
-	}
+	const status = document.querySelector("#heading-copy-status");
+	if (status === null) throw new Error("The post has no #heading-copy-status region.");
+	const copyHeadingLink = createHeadingLinkCopier(
+		(message) => {
+			status.textContent = message;
+		},
+		{
+			writeText: browserClipboard(navigator),
+			nextFrame: (callback) => requestAnimationFrame(callback),
+			timers: browserTimers(window),
+			log: console,
+			report: reportError,
+		},
+	);
 
 	document
 		.querySelector("#print-article")
@@ -152,7 +132,14 @@ const breadcrumb = jsonLd(breadcrumbList(crumbs, site));
 		".heading-link",
 	)) {
 		link.addEventListener("click", () => {
-			void copyHeadingLink(link);
+			const href = link.getAttribute("href");
+			if (href === null) throw new Error("A heading link has no href.");
+			void copyHeadingLink(href, {
+				canonical:
+					document.querySelector<HTMLLinkElement>("link[rel=canonical]")
+						?.href ?? null,
+				location: window.location.href,
+			});
 		});
 	}
 </script>

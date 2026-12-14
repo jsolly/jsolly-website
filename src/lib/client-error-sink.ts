@@ -50,7 +50,7 @@ class ClientErrorEventRejected extends Error {
 /**
  * One structured line. An error report takes the shape shared-infra's enricher
  * reads, `message` plus top-level `error: { name, message }`; the forwarding
- * probe is an info line the `{ $.level = "error" }` metric filter never counts.
+ * probe is an info line the `{ $.level = "error" }` metric pattern never counts.
  * Only validated fields reach it: a fixed category, its fixed text, a published
  * route, and, for a classified recipe registration failure, that failure's
  * cause name and canonical cause message.

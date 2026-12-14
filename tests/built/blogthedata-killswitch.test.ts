@@ -4,7 +4,7 @@ import type { Server, ServerResponse } from "node:http";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Browser, BrowserContext } from "playwright";
+import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import {
 	JSOLLY_ORIGIN,
@@ -210,38 +210,67 @@ afterAll(async () => {
 	await harness.close();
 });
 
+// The old site's page title, as the tab shows it while a worker serves it.
+const OLD_TITLE = "Recipes on blogthedata.com";
+// Chromium's error for a navigation nothing answers with the network gone.
+const OFFLINE_FAILURE = /net::ERR_INTERNET_DISCONNECTED/u;
+
+/** What a tab shows for a navigation: the page's title, or why the navigation failed. */
+type Shown = { readonly title: string } | { readonly failure: string };
+
+// Navigates `page` to `url` with the network gone and reports what it shows.
+async function showOffline(
+	context: BrowserContext,
+	page: Page,
+	url: string,
+): Promise<Shown> {
+	await context.setOffline(true);
+	try {
+		await page.goto(url);
+		return { title: await page.title() };
+	} catch (error) {
+		if (!(error instanceof Error)) throw error;
+		return { failure: error.message };
+	} finally {
+		await context.setOffline(false);
+	}
+}
+
+// Opens `path` on the old site, waits until its worker controls the tab, then
+// returns the tab and what it shows for `path` with the network gone.
 async function openUnderOldWorker(context: BrowserContext, path: string) {
 	harness.setLegacyMode(false);
 	const page = await context.newPage();
-	await page.goto(`${harness.origins.blogthedata}${path}`);
+	const url = `${harness.origins.blogthedata}${path}`;
+	await page.goto(url);
 	await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-	return { page, precached: await page.evaluate(() => caches.keys()) };
+	return { page, offline: await showOffline(context, page, url) };
 }
 
-async function waitForRetiredOrigin(context: BrowserContext) {
+// Waits until the old origin has no worker registered, then returns what a
+// new tab shows for `path` there with the network gone.
+async function afterRetirement(
+	context: BrowserContext,
+	path: string,
+): Promise<Shown> {
 	const page = await context.newPage();
 	await page.goto(`${harness.origins.blogthedata}/404.html`);
 	await page.waitForFunction(
-		async () =>
-			(await caches.keys()).length === 0 &&
-			(await navigator.serviceWorker.getRegistrations()).length === 0,
+		async () => (await navigator.serviceWorker.getRegistrations()).length === 0,
 		undefined,
 		{ timeout: LANDING_TIMEOUT_MS },
 	);
-	return page.evaluate(async () => ({
-		caches: await caches.keys(),
-		registrations: (await navigator.serviceWorker.getRegistrations()).length,
-	}));
+	return showOffline(context, page, `${harness.origins.blogthedata}${path}`);
 }
 
 it("a recipe tab under the old root worker lands on jsolly.com after an update check", async () => {
 	const context = await browser.newContext();
 	try {
-		const { page, precached } = await openUnderOldWorker(
+		const { page, offline } = await openUnderOldWorker(
 			context,
 			"/recipes/meals/",
 		);
-		assert.deepEqual(precached, ["recipe-pages-pwa-fixture"]);
+		assert.deepEqual(offline, { title: OLD_TITLE });
 		harness.setLegacyMode(true);
 		// Fire the update check without awaiting it: the kill-switch navigates
 		// this tab away, which would destroy an awaited evaluation's context.
@@ -253,10 +282,9 @@ it("a recipe tab under the old root worker lands on jsolly.com after an update c
 		await page.waitForURL(`${harness.origins.jsolly}/recipes/meals/`, {
 			timeout: LANDING_TIMEOUT_MS,
 		});
-		assert.deepEqual(await waitForRetiredOrigin(context), {
-			caches: [],
-			registrations: 0,
-		});
+		const retired = await afterRetirement(context, "/recipes/meals/");
+		assert.ok("failure" in retired, `still served: ${JSON.stringify(retired)}`);
+		assert.match(retired.failure, OFFLINE_FAILURE);
 	} finally {
 		await context.close();
 	}
@@ -265,8 +293,8 @@ it("a recipe tab under the old root worker lands on jsolly.com after an update c
 it("the old recipe post under its own worker lands on jsolly.com /recipes/ after a reload", async () => {
 	const context = await browser.newContext();
 	try {
-		const { page, precached } = await openUnderOldWorker(context, RECIPE_POST);
-		assert.deepEqual(precached, ["recipe-pwa-fixture"]);
+		const { page, offline } = await openUnderOldWorker(context, RECIPE_POST);
+		assert.deepEqual(offline, { title: OLD_TITLE });
 		harness.setLegacyMode(true);
 		// The cached page answers the reload; the navigation's update check
 		// then installs the kill-switch.
@@ -274,10 +302,9 @@ it("the old recipe post under its own worker lands on jsolly.com /recipes/ after
 		await page.waitForURL(`${harness.origins.jsolly}/recipes/`, {
 			timeout: LANDING_TIMEOUT_MS,
 		});
-		assert.deepEqual(await waitForRetiredOrigin(context), {
-			caches: [],
-			registrations: 0,
-		});
+		const retired = await afterRetirement(context, RECIPE_POST);
+		assert.ok("failure" in retired, `still served: ${JSON.stringify(retired)}`);
+		assert.match(retired.failure, OFFLINE_FAILURE);
 	} finally {
 		await context.close();
 	}

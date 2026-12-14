@@ -216,19 +216,17 @@ export async function main(
 
 if (import.meta.main) {
 	const root = fileURLToPath(new URL("..", import.meta.url));
-	process.exit(
-		await main(process.argv.slice(2), {
-			request: cutoverFetch({
-				fetch,
-				deadline: () => nodeDeadline(REQUEST_TIMEOUT_MS),
-				maxBodyBytes: MAX_BODY_BYTES,
-			}),
-			clock: nodeClock,
-			// Only committed paths reach readFile: the two data files, jsolly.com's
-			// security.txt, and the served rows' files, which url-map.json's
-			// contract keeps under legacy/blogthedata/public.
-			readFile: (path) => readFileSync(join(root, path)),
-			log: console,
+	process.exitCode = await main(process.argv.slice(2), {
+		request: cutoverFetch({
+			fetch,
+			deadline: () => nodeDeadline(REQUEST_TIMEOUT_MS),
+			maxBodyBytes: MAX_BODY_BYTES,
 		}),
-	);
+		clock: nodeClock,
+		// Only committed paths reach readFile: the two data files, jsolly.com's
+		// security.txt, and the served rows' files, which url-map.json's
+		// contract keeps under legacy/blogthedata/public.
+		readFile: (path) => readFileSync(join(root, path)),
+		log: console,
+	});
 }
