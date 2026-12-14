@@ -1,6 +1,7 @@
 // The recipe service worker's entry. The build bundles a generated module
 // that calls `startRecipeWorker(self, <config>)`; this binds the worker's
 // ports to its global scope and wires its events, and nothing else.
+import { browserTimers } from "../../src/lib/browser-ports.ts";
 import { parseWorkerConfig } from "./worker/config.ts";
 import { NETWORK_ONLY_PREFIXES } from "./worker/routing.ts";
 import { type ClientRef, createRecipeWorker } from "./worker/runtime.ts";
@@ -49,12 +50,7 @@ export function startRecipeWorker(
 		skipWaiting: () => scope.skipWaiting(),
 		clock: { now: () => Date.now() },
 		uuid: () => scope.crypto.randomUUID(),
-		timers: {
-			after(delayMs, callback) {
-				const timer = scope.setTimeout(callback, delayMs);
-				return () => scope.clearTimeout(timer);
-			},
-		},
+		timers: browserTimers(scope),
 		sha256: subtleSha256(scope.crypto.subtle),
 		log: console,
 	});
