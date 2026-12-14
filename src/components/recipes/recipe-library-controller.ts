@@ -8,6 +8,7 @@
 import { browserTimers } from "../../lib/browser-ports.ts";
 import { fieldsOf, isString } from "../../lib/guards.ts";
 import type { ReportFault, Timers } from "../../lib/ports.ts";
+import type { ReleaseId } from "../../lib/release-id.ts";
 import type { BrowseState } from "./recipe-browse.ts";
 import { withRecipeBrowse } from "./recipe-browse-coordination.ts";
 import {
@@ -20,7 +21,7 @@ import {
 	browseLibraryDownload,
 } from "./recipe-browse-library.ts";
 import type { BrowseSearch } from "./recipe-browse-search.ts";
-import { browserDownloadPorts } from "./recipe-download.ts";
+import { browserDownloadPorts, type DownloadPorts } from "./recipe-download.ts";
 import { browserFailureReport, type ReportFailure } from "./recipe-failures.ts";
 import {
 	backgroundDue,
@@ -423,6 +424,32 @@ const browserPage = (window: Window & typeof globalThis): PagePort => ({
 	},
 });
 
+/** What the search port uses of the search module it loads on first use. */
+type SearchModule = Pick<
+	typeof import("./recipe-browse-search.ts"),
+	"browseSearchDownload" | "browseSearchPath"
+>;
+
+/**
+ * The library's search port: loads the search module, split out of the
+ * startup bundle, on first use, then downloads `release`'s search through
+ * `downloads` with the summary library's deployment `pin`. A module that
+ * fails to load fails the search as a download the reader can retry.
+ */
+export function lazySearchPort(
+	load: () => Promise<SearchModule>,
+	downloads: DownloadPorts,
+	release: ReleaseId,
+	pin: string,
+): LibraryPorts["search"] {
+	let search: BrowseDownloader<BrowseSearch> | null = null;
+	return async () => {
+		const { browseSearchDownload, browseSearchPath } = await lazily(load);
+		search ??= createBrowseDownloader(downloads, browseSearchDownload);
+		return search(release, browseSearchPath(release) + pin);
+	};
+}
+
 /** Binds the library's ports to a browser window, for `initial`'s release. */
 export function browserLibraryPorts(
 	window: Window & typeof globalThis,
@@ -434,16 +461,14 @@ export function browserLibraryPorts(
 	// The search download shares the summary library's deployment pin.
 	const query = summaryURL.indexOf("?");
 	const pin = query === -1 ? "" : summaryURL.slice(query);
-	let search: BrowseDownloader<BrowseSearch> | null = null;
 	return {
 		library: () => library(release, summaryURL),
-		async search() {
-			const { browseSearchDownload, browseSearchPath } = await import(
-				"./recipe-browse-search.ts"
-			);
-			search ??= createBrowseDownloader(downloads, browseSearchDownload);
-			return search(release, browseSearchPath(release) + pin);
-		},
+		search: lazySearchPort(
+			() => import("./recipe-browse-search.ts"),
+			downloads,
+			release,
+			pin,
+		),
 		async listSaved() {
 			const { browserRecipeStoragePorts, listSavedRecipes } = await import(
 				"./recipe-offline.ts"

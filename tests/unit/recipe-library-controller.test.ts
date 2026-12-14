@@ -26,6 +26,7 @@ import type { RecipeFailureCategory } from "../../src/components/recipes/recipe-
 import {
 	createLibraryController,
 	type LibraryPorts,
+	lazySearchPort,
 	legacyRedirect,
 } from "../../src/components/recipes/recipe-library-controller.ts";
 import {
@@ -589,6 +590,73 @@ describe("failures, as the reader is offered a way past them", () => {
 		assert.deepEqual(browser.failures, [], "a fault is no download failure");
 		assert.deepEqual(view.failure, { message: UNAVAILABLE, remedy: "retry" });
 		assert.deepEqual(ids(view), idsOf(MEALS.slice(0, PAGE)));
+	});
+
+	it("fails a search whose module cannot load as a download to retry, not as a page fault", async () => {
+		const browser = fakeBrowser();
+		const chunk = new TypeError(
+			"Failed to fetch dynamically imported module: recipe-browse-search.js",
+		);
+		let loads = 0;
+		let load: Parameters<typeof lazySearchPort>[0] = () => {
+			loads += 1;
+			return Promise.reject(chunk);
+		};
+		const requested: string[] = [];
+		const search = lazySearchPort(
+			() => load(),
+			{
+				fetch: (url) => {
+					requested.push(url);
+					return Promise.resolve({
+						ok: true,
+						status: 200,
+						json: () => Promise.resolve(SEARCH_FILE),
+					});
+				},
+				timers: browser.time,
+			},
+			release,
+			"",
+		);
+		const { library, settled } = open(libraryPage("meal"), {
+			...browser,
+			ports: { ...browser.ports, search },
+		});
+		await library.start(start());
+		library.update({ query: "salmon" });
+		const view = await settled();
+		assert.deepEqual(
+			{
+				failure: view.failure,
+				faults: browser.faults,
+				failures: browser.failures.map(({ category, cause }) => ({
+					category,
+					code: cause instanceof BrowseDownloadError ? cause.code : cause,
+					cause: cause instanceof Error ? cause.cause : undefined,
+				})),
+				loads,
+				requested,
+			},
+			{
+				failure: { message: UNAVAILABLE, remedy: "retry" },
+				faults: [],
+				failures: [
+					{
+						category: "recipe-browse",
+						code: "RECIPE_DOWNLOAD_UNAVAILABLE",
+						cause: chunk,
+					},
+				],
+				loads: 1,
+				requested: [],
+			},
+		);
+		load = () => import("../../src/components/recipes/recipe-browse-search.ts");
+		await library.retry();
+		assert.equal(library.view.failure, null);
+		assert.deepEqual(requested, [`/recipes/data/search/index-${release}.json`]);
+		assert.ok(library.view.total > 0, "the retried search finds salmon");
 	});
 
 	it("logs and reports a failure once, while the reader stays on the page", async () => {
