@@ -9,27 +9,20 @@ interface SuiteConfig {
 }
 
 const PRODUCTION_ACCEPTANCE = "tests/sanity/sanity-on-live-site.test.ts";
-const THIRD_PARTY_APIS = "tests/third-party-apis/**/*.test.ts";
 
 /**
  * Each `TEST_SUITE` the scripts in package.json select: the browser scenarios
- * over the built site, the live production acceptance, and the live
- * third-party APIs. Browser files run Chromium, so a worker beyond the machine's CPUs only slows every file down:
+ * over the built site and the live production acceptance. Browser files run Chromium, so a worker beyond the machine's CPUs only slows every file down:
  * `selectSuite` caps each suite at the CPUs it may use.
  */
 const SUITES = {
 	e2e: {
 		include: ["tests/**/*.test.ts"],
-		exclude: [PRODUCTION_ACCEPTANCE, THIRD_PARTY_APIS],
+		exclude: [PRODUCTION_ACCEPTANCE],
 		maxWorkers: 4,
 	},
 	production: {
 		include: [PRODUCTION_ACCEPTANCE],
-		exclude: [],
-		maxWorkers: 1,
-	},
-	"third-party-apis": {
-		include: [THIRD_PARTY_APIS],
 		exclude: [],
 		maxWorkers: 1,
 	},

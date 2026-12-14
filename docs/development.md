@@ -29,7 +29,7 @@ npm run build
 npm test
 ```
 
-`npm test` runs the browser end-to-end scenarios in `tests/` (one folder per site area) against the `dist/` the build just wrote. The only other tests are the live third-party API tests in `tests/third-party-apis/`, which `npm run test:third-party-apis` runs with `USDA_API_KEY` set; the Third-party APIs workflow runs them daily on `main`.
+`npm test` runs the browser end-to-end scenarios in `tests/` (one folder per site area) against the `dist/` the build just wrote.
 
 Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-arm` (`timeout-minutes: 30`) covering:
 

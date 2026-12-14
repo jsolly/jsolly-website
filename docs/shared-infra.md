@@ -11,7 +11,6 @@ instead ([client errors](client-errors.md)).
 | --- | --- | --- | --- |
 | `a11y` | `monitoring/accessibility-report.ts` ([accessibility](accessibility.md)) | push to `main`, daily, dispatch | `jsolly-website/a11y/<run id>-<attempt>` |
 | `production-sanity` | `monitoring/job-report.ts production-sanity` | daily (`47 10 * * *`) and dispatch on `main` | `jsolly-website/production-sanity/<run id>-<attempt>` |
-| `usda-api` | `monitoring/job-report.ts usda-api` (`.github/workflows/third-party-apis.yml`) | daily (`23 4 * * *`) and dispatch on `main` | `jsolly-website/usda-api/<run id>-<attempt>` |
 
 Every event carries:
 
@@ -20,7 +19,7 @@ Every event carries:
 | `level` | `error` (alarmed) or `info` |
 | `event` | one of the events below |
 | `repo` | `jsolly-website` |
-| `check` | `a11y`, `production-sanity` or `usda-api` |
+| `check` | `a11y` or `production-sanity` |
 | `run_url` | `https://github.com/jsolly/jsolly-website/actions/runs/<run id>/attempts/<attempt>` |
 | `sha` | the workflow's commit (`GITHUB_SHA`); for `a11y`, the audited commit |
 
@@ -37,12 +36,12 @@ run verified, when the run resolved one.
 Each completed run writes exactly one `heartbeat`, last. String values are one
 line of at most 500 characters and never contain page markup or raw error text;
 the run's `accessibility-results-<attempt>` or `production-sanity-<request id>`
-artifact, or for `usda-api` the run's log, holds the full report.
+artifact holds the full report.
 
 To read a run's events, open its stream in that log group, or query the group in
 CloudWatch Logs Insights with `fields @timestamp, event, page, width, rule, message
 | filter repo = "jsolly-website" and check = "a11y" | sort @timestamp desc`
-(or `check = "production-sanity"`, `check = "usda-api"`).
+(or `check = "production-sanity"`).
 
 ## Coverage
 
@@ -56,13 +55,11 @@ What emails John, and what does not:
   emails about 30 hours after the last heartbeat. Until then:
   - `a11y`: the run fails, so GitHub's failed-run notification and
     `gh run list --repo jsolly/jsolly-website --workflow a11y.yml` show it.
-  - `production-sanity` and `usda-api`: the report job is
+  - `production-sanity`: the report job is
     `continue-on-error`, so the run keeps the checked job's conclusion and a lost
     report never turns a dispatched release check red. Only the report job's own
     result shows the lost report
     (`gh run view <run id> --repo jsolly/jsolly-website --json jobs`).
-- The Third-party APIs workflow's push runs on `main` never report, so only the daily
-  run resets `usda-api`'s heartbeat window.
 - Production sanity's post-deployment runs (`deployment_status`) never report,
   because their token subject follows the deployment's ref. The release process
   waits on them; a failure from a deploy no release process follows shows only as

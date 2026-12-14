@@ -2,7 +2,7 @@
 // scheduled-checks log group through the shared writer
 // (monitoring/scheduled-check-report.ts):
 //
-//   node monitoring/job-report.ts production-sanity | usda-api
+//   node monitoring/job-report.ts production-sanity
 //
 // A failed job writes one `check-failed` error line, which pages through the
 // shared error alarm; every run writes one heartbeat last, whose absence for
@@ -29,8 +29,6 @@ import {
 const CHECKS: Readonly<Record<string, (result: JobResult) => string>> = {
 	"production-sanity": (result) =>
 		`The production sanity job ended ${result}. See the run and its production-sanity artifact for the failing step.`,
-	"usda-api": (result) =>
-		`The USDA FoodData Central API job ended ${result}. See the run's log for the failing assertion.`,
 };
 const USAGE = `usage: node monitoring/job-report.ts <${Object.keys(CHECKS).join(" | ")}> (it reads its run from the environment)`;
 

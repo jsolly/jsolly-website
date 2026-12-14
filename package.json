@@ -29,7 +29,6 @@
 		"check:semgrep": "node scripts/check-semgrep.ts",
 		"check:osv": "bash scripts/check-osv.sh",
 		"sanity:production": "TEST_SUITE=production npx --no-install vitest run",
-		"test:third-party-apis": "TEST_SUITE=third-party-apis npx --no-install vitest run",
 		"recipes:usda": "node --import ./build/ts-sources.ts src/components/recipes/tools/usda.ts",
 		"check:a11y": "node monitoring/check-accessibility.ts"
 	},

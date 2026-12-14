@@ -348,7 +348,7 @@ contents and credential-bearing diagnostics; a failed lookup names only its
 category: a request that did not complete, the HTTP status, a body that was not
 complete JSON, a record of an unexpected shape, or a response that repeated the
 key. The command does not modify recipe data or run during builds, browser tests
-or browser requests. The Third-party APIs workflow runs it daily as described below.
+or browser requests.
 
 John runs the following steps in his own terminal. Agents do not run the human
 secret-read command or borrow human credentials. AgentMcp intentionally cannot
@@ -442,22 +442,7 @@ never save the credential response or enable credential-bearing SDK diagnostics.
 Ownership: shared-infra owns `/shared/nutrition/usda-api-key` in account
 `730335616323`, `us-east-1`, and its human provisioning/rotation procedure. John
 enters the SecureString value outside CloudFormation. Neither repository stores
-the key or a placeholder in its files. One copy lives outside the files: the
-`USDA_API_KEY` GitHub Actions secret, which John sets from the parameter and
-sets again after each rotation:
-
-```bash
-set -o pipefail
-env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_SECURITY_TOKEN aws ssm get-parameter --profile prod-admin --name arn:aws:ssm:us-east-1:730335616323:parameter/shared/nutrition/usda-api-key --with-decryption --region us-east-1 --query Parameter.Value --output text | gh secret set USDA_API_KEY --repo jsolly/jsolly-website
-```
-
-`.github/workflows/third-party-apis.yml` passes it to one step on `main`, which runs
-`npm run test:third-party-apis`: `tests/third-party-apis/usda-fooddata-central.test.ts` pipes it to the real
-`recipes:usda` command, checks that FDC 168389's printed record still matches
-the reviewed values in `nutrition-data.json`, that a search answers, and that
-neither prints the key. Scheduled and manual runs report as `usda-api`
-([shared-infra fields](shared-infra.md)). A failed run after a rotation usually
-means the secret still holds the old key. This source migration removes the website's agent
+the key or a placeholder in its files. This source migration removes the website's agent
 credential consumer; it does not remove the historical IAM exception, installed
 helpers, cached sessions or saved cloud environments. Shared-trust retirement
 requires the separate dependency and native-acceptance evidence. No AgentMcp
@@ -477,7 +462,7 @@ without printing headers, key bytes, provider payloads or credential diagnostics
 Do not change recipe data until public records and nutritional assumptions are
 reviewed. Source merge does not prove a live key read, human recovery or refresh.
 
-No offline tests cover the tools; the live contract above is their test.
+No tests cover the tools; a maintainer runs them by hand while authoring recipes, and the site never calls USDA at build or run time.
 
 ### Evidence
 
