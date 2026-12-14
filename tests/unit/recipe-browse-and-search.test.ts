@@ -85,6 +85,7 @@ import {
 	normalizeSelection,
 	parseSavedSettings,
 	validateSettings,
+	withServings,
 } from "../../src/components/recipes/recipe-settings.ts";
 import { createBrowsePage } from "../../src/components/recipes/recipe-summary.ts";
 import retired from "../../src/components/recipes/retired-recipes.json" with {
@@ -94,6 +95,7 @@ import type {
 	ApplianceInventory,
 	NutritionRow,
 	Recipe,
+	SavedSettings,
 	ScaleMode,
 	ServingChoice,
 } from "../../src/components/recipes/types.ts";
@@ -533,6 +535,26 @@ describe("recipe filters, settings, search, catalog, and browse logic", () => {
 				validateSettings({ servings: 6, familyDiners: 20, units: "metric" }),
 				{ servings: 6, familyDiners: 6, units: "metric" },
 			);
+		});
+
+		it("withServings changes only servings, capping side diners at them, and keeps units and every other setting", () => {
+			const metric: SavedSettings = {
+				...saved,
+				servings: 8,
+				familyDiners: 5,
+				units: "metric",
+			};
+			assert.deepEqual(withServings(metric, 2), {
+				...metric,
+				servings: 2,
+				familyDiners: 2,
+			});
+			assert.deepEqual(withServings(metric, 6), { ...metric, servings: 6 });
+			assert.deepEqual(withServings(metric, "six"), {
+				...metric,
+				servings: 4,
+				familyDiners: 4,
+			});
 		});
 
 		it("parseSavedSettings restores every setting a valid record saved", () => {

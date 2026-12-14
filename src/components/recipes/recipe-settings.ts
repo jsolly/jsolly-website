@@ -66,11 +66,18 @@ export function unitPreference(value: unknown): UnitPreference {
 	return isUnitPreference(value) ? value : "us";
 }
 
+/** A servings count from a link, storage or control; anything not offered is the base servings. */
+export function servingChoice(value: unknown): ServingChoice {
+	return isServingChoice(value) ? value : BASE_SERVINGS;
+}
+
 /**
- * The boundary validator for settings from links, storage and controls:
- * servings must be an offered choice, side diners a whole number of people
- * (at most the servings) and units a known system. Anything else, including
- * text a caller forgot to parse, restores that setting's default.
+ * The boundary validator for a whole settings record from a link, storage or
+ * controls: servings must be an offered choice, side diners a whole number of
+ * people (at most the servings) and units a known system. Anything else,
+ * including a setting the record omits or text a caller forgot to parse,
+ * restores that setting's default, so validating part of a record resets the
+ * rest: change one setting of settings already held with `withServings`.
  *
  * Restoring defaults is this boundary's recovery policy, not a lapse: a stale
  * link or a record an older release saved must still show the library, so
@@ -82,11 +89,28 @@ export function validateSettings({
 	familyDiners,
 	units,
 }: SettingsInput = {}): RecipeSettings {
-	const validServings = isServingChoice(servings) ? servings : BASE_SERVINGS;
+	const validServings = servingChoice(servings);
 	return {
 		servings: validServings,
 		familyDiners: clampDiners(validServings, familyDiners),
 		units: unitPreference(units),
+	};
+}
+
+/**
+ * `settings` with the servings a control chose (anything not offered is the
+ * base servings) and side diners capped at them. Units, sides, filters and
+ * every other setting stay as they were.
+ */
+export function withServings<Settings extends RecipeSettings>(
+	settings: Settings,
+	value: unknown,
+): Settings {
+	const servings = servingChoice(value);
+	return {
+		...settings,
+		servings,
+		familyDiners: clampDiners(servings, settings.familyDiners),
 	};
 }
 

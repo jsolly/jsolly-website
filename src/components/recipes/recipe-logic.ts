@@ -18,7 +18,7 @@ import {
 	type ScalableIngredient,
 	type ServingNutrition,
 } from "./nutrition.ts";
-import { validateSettings } from "./recipe-settings.ts";
+import { servingChoice } from "./recipe-settings.ts";
 import type {
 	CanonicalIngredient,
 	MacroProfile,
@@ -86,7 +86,7 @@ export function ingredientAmount(
 	servings: number,
 ): number {
 	const { amount, scale } = ingredient;
-	const validServings = validateSettings({ servings }).servings;
+	const validServings = servingChoice(servings);
 	if (scale === "fixed") return amount;
 	if (scale === "whole-batch") {
 		return amount * Math.ceil(validServings / BASE_SERVINGS);
@@ -127,11 +127,7 @@ export function servingNutrition(
 	recipe: NutritionSubject,
 	servings: number = BASE_SERVINGS,
 ): ServingNutrition {
-	return macroNutrition(
-		recipe,
-		validateSettings({ servings }).servings,
-		ingredientAmount,
-	);
+	return macroNutrition(recipe, servingChoice(servings), ingredientAmount);
 }
 
 /** Smoothie volumes are explicit estimates, separate from the canonical per-recipe-portion macros. */
@@ -205,16 +201,14 @@ export function nutritionPortionLabel(
 ): string {
 	return recipe.type === "smoothie"
 		? "per estimated 8 fl oz (237 mL) glass"
-		: `per serving (1/${validateSettings({ servings }).servings} of prepared batch)`;
+		: `per serving (1/${servingChoice(servings)} of prepared batch)`;
 }
 export function smoothieYieldNote(
 	recipe: NutritionSubject,
 	servings: number = BASE_SERVINGS,
 ): string {
 	const glasses =
-		(smoothieGlassesPerBatch(recipe) *
-			validateSettings({ servings }).servings) /
-		BASE_SERVINGS;
+		(smoothieGlassesPerBatch(recipe) * servingChoice(servings)) / BASE_SERVINGS;
 	return `This batch makes about ${glasses.toFixed(1)} eight-fluid-ounce glasses. Yield is estimated; added liquid and blending affect actual volume.`;
 }
 
@@ -230,7 +224,7 @@ export function sideNutrition(
 }
 
 export function capacityNote(servings: number) {
-	const count = validateSettings({ servings }).servings;
+	const count = servingChoice(servings);
 	if (count > BASE_SERVINGS) {
 		return "More than four servings may need extra pan or basket batches. Keep the stated food thickness and thermometer endpoint; total time can increase.";
 	}

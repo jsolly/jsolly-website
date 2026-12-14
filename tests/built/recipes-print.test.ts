@@ -467,6 +467,103 @@ it("library card Print recipe matches the recipe page cooking copy for meals and
 	}
 });
 
+// The reader's saved settings, as docs/recipes.md documents the record the
+// recipe pages and the library share.
+const SETTINGS_KEY = "recipes-settings-v1";
+const savedSettings = z.object({ servings: z.number(), units: z.string() });
+
+it("a servings change in the library keeps the units a recipe page chose, in saved settings, card links and the printed card", {
+	timeout: 60_000,
+}, async () => {
+	assert.ok(site && browser);
+	const { recipes } = await loadCanonicalRecipes();
+	const recipe = findRecipe(recipes, MEAL_ID);
+	const context = await browser.newContext({
+		viewport: DESKTOP_VIEWPORT,
+		reducedMotion: "reduce",
+		serviceWorkers: "block",
+	});
+	try {
+		const prints = await watchPrints(context, COOKING_COPY_PROBES);
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+		const saved = async () =>
+			savedSettings.parse(
+				JSON.parse(
+					(await page.evaluate(
+						(key) => localStorage.getItem(key),
+						SETTINGS_KEY,
+					)) ?? "null",
+				),
+			);
+		const servings = page.getByRole("combobox", {
+			name: "Servings",
+			exact: true,
+		});
+
+		// A metric link to the recipe page; choosing servings there saves both.
+		await page.goto(`${site.origin}/recipes/${MEAL_ID}/?units=metric`);
+		await waitForRecipeReady(page);
+		await servings.selectOption("6");
+		const pagePrinting = prints.next();
+		await clickWhilePrinting(
+			page,
+			page.getByRole("button", { name: "Print recipe", exact: true }),
+		);
+		const pageCopy = cookingCopy(await pagePrinting);
+		await page.emulateMedia({ media: "screen" });
+		assert.deepEqual(await saved(), { servings: 6, units: "metric" });
+
+		// The library starts from those settings; the reader changes servings twice.
+		await page.goto(`${site.origin}/recipes/meals/`);
+		await waitForLibraryReady(page);
+		await servings.selectOption("2");
+		await servings.selectOption("6");
+		await page
+			.getByRole("searchbox", { name: "Search recipes" })
+			.fill(recipe.title);
+		const card = page.locator(".recipe-card").filter({
+			has: page.getByRole("link", { name: recipe.title, exact: true }),
+		});
+		const open = new URL(
+			(await card
+				.getByRole("link", {
+					name: `Open recipe: ${recipe.title}`,
+					exact: true,
+				})
+				.getAttribute("href")) ?? "",
+			site.origin,
+		);
+		const cardPrinting = prints.next();
+		await clickWhilePrinting(
+			page,
+			card.getByRole("button", { name: "Print recipe", exact: true }),
+		);
+		const cardCopy = cookingCopy(await cardPrinting);
+		await page.emulateMedia({ media: "screen" });
+
+		assert.deepEqual(
+			{
+				saved: await saved(),
+				link: {
+					servings: open.searchParams.get("servings"),
+					units: open.searchParams.get("units"),
+				},
+				printed: cardCopy,
+				errors,
+			},
+			{
+				saved: { servings: 6, units: "metric" },
+				link: { servings: "6", units: "metric" },
+				printed: pageCopy,
+				errors: [],
+			},
+		);
+	} finally {
+		await context.close();
+	}
+});
+
 it("Print all smoothies renders every canonical smoothie cooking table and restores the library on afterprint", {
 	timeout: 60_000,
 }, async () => {

@@ -20,7 +20,7 @@
 	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.js";
 	import { createRecipePackLoader, type RecipePackLoader } from "./recipe-pack.js";
 	import { browserPrintPorts, createRecipePrintSession, type RecipePrintSession } from "./recipe-print-session.js";
-	import { parseCount, parseSavedSettings, validateSettings } from "./recipe-settings.js";
+	import { parseCount, parseSavedSettings, withServings } from "./recipe-settings.js";
 	import { browserStoragePorts, readStoredRecord, type StoragePorts } from "./recipe-storage.js";
 	import { collectionHref, readRecipeURL, recipeBrowseHref } from "./recipe-url.js";
 	import type { Recipe, RecipeIndexEntry, RecipeType, SavedSettings } from "./types.js";
@@ -151,7 +151,7 @@
 	}
 
 	function setServings(value: string) {
-		update({ settings: { ...settings, ...validateSettings({ servings: parseCount(value), familyDiners: settings.familyDiners }) } });
+		update({ settings: withServings(settings, parseCount(value)) });
 	}
 
 	const failedMessage = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong. Try again.");

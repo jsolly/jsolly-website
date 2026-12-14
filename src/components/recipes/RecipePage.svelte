@@ -12,7 +12,7 @@
 	import { madeDate, madeDateFor, madeDateLabel, readMadeRecipes, watchMadeRecipes, writeMadeRecipe } from "./recipe-made.js";
 	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.js";
 	import { browserPrintPorts, createRecipePrintSession, type RecipePrintSession } from "./recipe-print-session.js";
-	import { parseCount, validateSettings } from "./recipe-settings.js";
+	import { parseCount, validateSettings, withServings } from "./recipe-settings.js";
 	import { browserStoragePorts, type StoragePorts } from "./recipe-storage.js";
 	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.js";
 	import ShareRecipe from "./ShareRecipe.svelte";
@@ -73,7 +73,7 @@
 	}
 
 	function setServings(value: string) {
-		settings = { ...settings, ...validateSettings({ ...settings, servings: parseCount(value) }) };
+		settings = withServings(settings, parseCount(value));
 		replacePageURL();
 		persistPreferences();
 	}
