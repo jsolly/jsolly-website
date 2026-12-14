@@ -26,14 +26,25 @@ interface HeadingCopyPorts {
 	readonly report: ReportError;
 }
 
-/** Where the post page is: its canonical URL, when it declares one, and its own address. */
+/** Where the post page is, as the page declares it and as the browser loaded it. */
 export interface PageAddress {
+	/** The canonical link's absolute `href` attribute, or null where the page has none. */
 	readonly canonical: string | null;
+	/** The page's own address. */
 	readonly location: string;
 }
 
 /** Copies the address of the heading link whose `href` attribute is `href`. */
 type CopyHeadingLink = (href: string, page: PageAddress) => Promise<void>;
+
+/**
+ * The address a heading link names on the post's canonical URL, or on the
+ * page's own address where it declares none. A canonical URL that is not
+ * absolute throws a `TypeError`.
+ */
+function headingAddress(href: string, { canonical, location }: PageAddress) {
+	return new URL(href, canonical ?? location).href;
+}
 
 /**
  * The clipboard writer of a browser's `navigator`, or null where it has
@@ -50,7 +61,9 @@ export function browserClipboard(navigator: {
  * A copier that writes each status message through `show`. Each copy first
  * empties the region, then fills it on the next frame, so a screen reader
  * announces every copy (not only the first); the message clears three
- * seconds after the latest copy.
+ * seconds after the latest copy. Any failure but a refused permission, a
+ * malformed canonical address included, is logged with its cause and
+ * reported as `blog-copy`.
  */
 export function createHeadingLinkCopier(
 	show: (message: string) => void,
@@ -66,15 +79,16 @@ export function createHeadingLinkCopier(
 			cancelClear = timers.after(ANNOUNCE_MS, () => show(""));
 		});
 	}
-	return async (href, { canonical, location }) => {
+	return async (href, page) => {
 		if (writeText === null) return;
-		const address = new URL(href, canonical ?? location).href;
 		try {
-			await writeText(address);
+			await writeText(headingAddress(href, page));
 		} catch (error) {
 			if (error instanceof DOMException && error.name === "NotAllowedError")
 				return;
 			log.error("Copying blog heading link failed.", error);
+			// The log line names the cause; the report carries only the
+			// category, since only registration reports take a cause.
 			await report("blog-copy");
 			return;
 		}

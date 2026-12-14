@@ -18,9 +18,11 @@ const ON_LEGACY_HOST: PageAddress = {
 		"https://www.blogthedata.com/post/how-to-get-a-perfect-mozilla-observatory-score/",
 };
 const COPIED_ADDRESS = `${ON_LEGACY_HOST.canonical}${FRAGMENT}`;
-// What the post page's status region announces (tests/built/blog-browser.test.ts).
+// The documented contract, written out rather than imported from the module
+// under test: the post page's status region announces this text (as
+// tests/built/blog-browser.test.ts reads it in a real browser) and keeps it
+// three seconds after the latest copy.
 const COPIED = "Heading link copied.";
-// The message stays three seconds after the latest copy.
 const ANNOUNCE_MS = 3000;
 const COPY_FAILED = "Copying blog heading link failed.";
 
@@ -72,7 +74,6 @@ function fakePage(clipboard: Answer | null) {
 	);
 	return {
 		copy,
-		writeText,
 		copied,
 		shown,
 		reported,
@@ -119,14 +120,19 @@ describe("copying a post heading's link", () => {
 		]);
 	});
 
-	it("announces every copy, keeping the message three seconds after the latest one", async () => {
+	it("announces a second copy afresh and keeps it three seconds after that copy", async () => {
 		const page = fakePage("accept");
 		await page.copy(FRAGMENT, ON_LEGACY_HOST);
 		page.paint();
 		await page.time.advance(2000);
 		await page.copy(FRAGMENT, ON_LEGACY_HOST);
+		// The region empties, so a screen reader hears the refill as new.
+		assert.deepEqual(page.shown, ["", COPIED, ""]);
 		page.paint();
 		assert.deepEqual(page.shown, ["", COPIED, "", COPIED]);
+		// Only the second copy's clear is waiting.
+		assert.equal(page.time.pending, 1);
+		// The first copy's three seconds pass without emptying the region.
 		await page.time.advance(ANNOUNCE_MS - 1);
 		assert.deepEqual(page.shown, ["", COPIED, "", COPIED]);
 		await page.time.advance(1);
@@ -137,7 +143,6 @@ describe("copying a post heading's link", () => {
 
 	it("does nothing where the browser has no clipboard", async () => {
 		const page = fakePage(null);
-		assert.equal(page.writeText, null);
 		await page.copy(FRAGMENT, ON_LEGACY_HOST);
 		page.paint();
 		assert.deepEqual(
@@ -175,6 +180,24 @@ describe("copying a post heading's link", () => {
 				reported: [["blog-copy", undefined]],
 			},
 		);
+		assert.equal(page.time.pending, 0);
+	});
+
+	it("logs and reports a malformed canonical URL once, copying and announcing nothing", async () => {
+		const page = fakePage("accept");
+		await page.copy(FRAGMENT, {
+			canonical: "https://[jsolly.com/blog/a-post/",
+			location: ON_LEGACY_HOST.location,
+		});
+		page.paint();
+		assert.deepEqual(
+			{ copied: page.copied, shown: page.shown, reported: page.reported },
+			{ copied: [], shown: [], reported: [["blog-copy", undefined]] },
+		);
+		assert.equal(page.lines.length, 1);
+		const [level, message, cause] = page.lines[0] ?? [];
+		assert.deepEqual([level, message], ["error", COPY_FAILED]);
+		assert.ok(cause instanceof TypeError);
 		assert.equal(page.time.pending, 0);
 	});
 });

@@ -128,16 +128,15 @@ const breadcrumb = jsonLd(breadcrumbList(crumbs, site));
 	document
 		.querySelector("#print-article")
 		?.addEventListener("click", () => window.print());
-	for (const link of document.querySelectorAll<HTMLAnchorElement>(
-		".heading-link",
-	)) {
+	for (const link of document.querySelectorAll(".heading-link")) {
 		link.addEventListener("click", () => {
 			const href = link.getAttribute("href");
 			if (href === null) throw new Error("A heading link has no href.");
 			void copyHeadingLink(href, {
 				canonical:
-					document.querySelector<HTMLLinkElement>("link[rel=canonical]")
-						?.href ?? null,
+					document
+						.querySelector("link[rel=canonical]")
+						?.getAttribute("href") ?? null,
 				location: window.location.href,
 			});
 		});
