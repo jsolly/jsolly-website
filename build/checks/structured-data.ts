@@ -8,14 +8,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { markdownForPath } from "../../src/content/agent-pages.ts";
 import { isRecord } from "../../src/lib/guards.ts";
 import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
 import {
 	type BuiltSite,
 	type Crumb,
-	fileFor,
 	ROOT,
+	serves,
 	urlFor,
 } from "./built-site.ts";
 import type { PostFacts } from "./posts.ts";
@@ -86,12 +85,6 @@ function* stringsAndReferences(
 	}
 }
 
-const served = (site: BuiltSite, url: URL) =>
-	site.files.has(fileFor(url.pathname)) ||
-	(url.pathname.endsWith(".md") &&
-		markdownForPath(url.pathname.slice(0, -".md".length), JSOLLY_ORIGIN) !==
-			null);
-
 /** Parse, context, URL and reference problems of one page's blocks. */
 function blockProblems(
 	site: BuiltSite,
@@ -127,7 +120,7 @@ function blockProblems(
 		}
 		if (!found.string.startsWith(`${JSOLLY_ORIGIN}/`)) continue;
 		const url = new URL(found.string);
-		if (!served(site, url))
+		if (!serves(site, url.pathname))
 			problems.push(
 				`${file}: JSON-LD names ${url.pathname}, which the site does not serve`,
 			);

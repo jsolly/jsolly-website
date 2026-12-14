@@ -21,7 +21,7 @@ import {
 	SITE_SEARCH_NOTE,
 } from "../../src/content/constants.ts";
 import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
-import { type BuiltSite, fileFor, ROOT, urlFor } from "./built-site.ts";
+import { type BuiltSite, fileFor, ROOT, serves, urlFor } from "./built-site.ts";
 
 const ROUTE_MANIFEST = "src/generated/route-manifest.js";
 // Astro renders these through the shared shell, but they are not routes.
@@ -56,13 +56,6 @@ async function readRouteManifest(): Promise<RouteManifest> {
 
 /** A route's page key: `/about/` is `/about`, and `/` stays `/`. */
 const pageKey = (route: string) => (route === "/" ? "/" : route.slice(0, -1));
-
-/** The portfolio Markdown the middleware answers for `/about.md` or `/index.md`. */
-function middlewareMarkdown(pathname: string): boolean {
-	if (!pathname.endsWith(".md")) return false;
-	const key = pathname === "/index.md" ? "/" : pathname.slice(0, -".md".length);
-	return markdownForPath(key, JSOLLY_ORIGIN) !== null;
-}
 
 function routeProblems(site: BuiltSite, { routes }: RouteManifest): string[] {
 	const listed = new Set(routes);
@@ -171,7 +164,7 @@ async function llmsProblems(site: BuiltSite): Promise<string[]> {
 			.filter((path) => !PATTERN_PATH.test(path)),
 	];
 	for (const path of new Set(paths))
-		if (!(middlewareMarkdown(path) || site.files.has(fileFor(path))))
+		if (!serves(site, path))
 			problems.push(`${LLMS_TXT} names ${path}, which the site does not serve`);
 	return problems;
 }

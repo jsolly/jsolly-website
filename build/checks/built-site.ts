@@ -9,6 +9,7 @@ import {
 	defaultTreeAdapter,
 	parse,
 } from "parse5";
+import { markdownForPath } from "../../src/content/agent-pages.ts";
 import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
 
 type Node = DefaultTreeAdapterTypes.Node;
@@ -65,6 +66,21 @@ export interface BuiltSite {
 export function fileFor(pathname: string): string {
 	const path = pathname.split("/").map(decodeURIComponent).join("/").slice(1);
 	return path === "" || path.endsWith("/") ? `${path}index.html` : path;
+}
+
+/**
+ * Whether the middleware answers `pathname` with a portfolio page's Markdown:
+ * `/about.md` for the `/about` page, `/index.md` for `/`.
+ */
+export function middlewareMarkdown(pathname: string): boolean {
+	if (!pathname.endsWith(".md")) return false;
+	const key = pathname === "/index.md" ? "/" : pathname.slice(0, -".md".length);
+	return markdownForPath(key, JSOLLY_ORIGIN) !== null;
+}
+
+/** Whether the site serves `pathname`: a built file or a portfolio page's Markdown. */
+export function serves(site: BuiltSite, pathname: string): boolean {
+	return site.files.has(fileFor(pathname)) || middlewareMarkdown(pathname);
 }
 
 /** The URL a built file is served at: x/index.html is /x/. */
