@@ -6,6 +6,7 @@
 // check reads the output directory and the source data only: no browser, no
 // network.
 import type { AstroIntegrationLogger } from "astro";
+import { agentDiscoveryProblems } from "./agent-discovery.ts";
 import { readBuiltSite } from "./built-site.ts";
 import { draftProblems } from "./drafts.ts";
 import { feedProblems } from "./feeds.ts";
@@ -13,6 +14,7 @@ import { internalLinkProblems } from "./internal-links.ts";
 import { legacyLinkProblems } from "./legacy-links.ts";
 import { readPosts } from "./posts.ts";
 import { sitemapProblems } from "./sitemap.ts";
+import { structuredDataProblems } from "./structured-data.ts";
 
 /** Runs every check on the build in `dist`; throws when any check finds a problem. */
 export async function checkBuiltSite(
@@ -27,6 +29,11 @@ export async function checkBuiltSite(
 		["Feeds keep the ids readers know (J8)", feedProblems(site)],
 		["Drafts ship nothing", draftProblems(site, posts)],
 		["The sitemap lists every indexable page", sitemapProblems(site, posts)],
+		["Agents can find and read every page", agentDiscoveryProblems(site)],
+		[
+			"Structured data matches the posts, recipes and breadcrumbs",
+			structuredDataProblems(site, posts),
+		],
 	];
 	const results = await Promise.all(
 		checks.map(async ([name, run]) => [name, await run] as const),

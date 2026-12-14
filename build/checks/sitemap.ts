@@ -33,7 +33,10 @@ export async function sitemapProblems(
 		.filter(
 			([file, page]) =>
 				PAGE.test(file) &&
-				!page.robots.split(",").some((d) => d.trim() === "noindex"),
+				!(page.meta.get("robots") ?? "")
+					.toLowerCase()
+					.split(",")
+					.some((d) => d.trim() === "noindex"),
 		)
 		.map(([file]) => urlFor(file).href);
 	const problems = [

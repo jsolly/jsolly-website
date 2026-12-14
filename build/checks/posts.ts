@@ -1,14 +1,22 @@
-// The blog's posts as their files declare them: slug, draft switch and
-// updated time, read with the same PagesCMS parser the site uses.
+// The blog's posts as their files declare them: slug, title, draft switch
+// and times, read with the same PagesCMS parser the site uses.
 import { postFrontmatter } from "../../src/lib/blog/post-loader.ts";
 import { postSchema } from "../../src/lib/blog/schemas.ts";
 import { ROOT } from "./built-site.ts";
 
-const facts = postSchema.pick({ slug: true, draft: true, updated: true });
+const facts = postSchema.pick({
+	slug: true,
+	title: true,
+	draft: true,
+	published: true,
+	updated: true,
+});
 
 export interface PostFacts {
 	readonly slug: string;
+	readonly title: string;
 	readonly draft: boolean;
+	readonly published: Date;
 	readonly updated: Date;
 }
 
