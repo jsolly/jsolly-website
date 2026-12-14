@@ -1,9 +1,10 @@
 // The recipe library island's shell around its state machine
 // (recipe-library-state.ts): it feeds the machine the reader's actions,
-// network changes, timer ticks and download answers, and runs the effects the
-// machine returns through the ports it is given: downloads under the browse
-// lock, aborts, failure reports, timers and network watches. It holds no
-// browsing rule of its own. Only `browserLibraryPorts` touches a browser window.
+// network changes, the page's comings and goings, timer ticks and download
+// answers, and runs the effects the machine returns through the ports it is
+// given: downloads under the browse lock, aborts, failure reports, timers and
+// network and page watches. It holds no browsing rule of its own. Only
+// `browserLibraryPorts` touches a browser window.
 import { browserTimers } from "../../lib/browser-ports.ts";
 import { fieldsOf, isString } from "../../lib/guards.ts";
 import type { ReportFault, Timers } from "../../lib/ports.ts";
@@ -59,6 +60,15 @@ interface NetworkPort {
 	watch(changed: () => void): () => void;
 }
 
+/** The page's lifecycle: the reader leaving it, and it showing again. */
+interface PagePort {
+	/**
+	 * Calls `left` when the reader leaves the page (pagehide) and `shown`
+	 * whenever it shows (pageshow); returns the function that stops.
+	 */
+	watch(left: () => void, shown: () => void): () => void;
+}
+
 export interface LibraryPorts {
 	/** The page release's summary library. */
 	readonly library: () => Promise<BrowseLibrary>;
@@ -79,6 +89,7 @@ export interface LibraryPorts {
 	readonly newSeed: () => string;
 	readonly timers: Timers;
 	readonly network: NetworkPort;
+	readonly page: PagePort;
 	readonly reportFailure: ReportFailure;
 	readonly reportFault: ReportFault;
 }
@@ -88,7 +99,9 @@ export interface LibraryController {
 	/**
 	 * Starts browsing from the reader's `start`. Resolves to where the
 	 * returning reader was once their visit's cards show, or to null when
-	 * there is no visit to return to.
+	 * there is no visit to return to. When the reader leaves the page, the
+	 * work under way is dropped, so the browser cancelling its requests is no
+	 * failure; it starts again if the page shows again.
 	 */
 	start(start: LibraryStart): Promise<VisitPosition | null>;
 	update(change: LibraryChange): void;
@@ -140,7 +153,7 @@ export function createLibraryController(
 		state = next.state;
 		for (const effect of next.effects) run(effect);
 		keepBackground();
-		if (state !== before && state.phase !== "stopped") {
+		if (state !== before && state.phase === "running") {
 			view = libraryView(state);
 			onChange(view);
 		}
@@ -279,9 +292,17 @@ export function createLibraryController(
 		},
 		start(start) {
 			dispatch({ type: "start", start, network: ports.network.read() });
-			stopWatching = ports.network.watch(() => {
+			const stopNetwork = ports.network.watch(() => {
 				dispatch({ type: "network", network: ports.network.read() });
 			});
+			const stopPage = ports.page.watch(
+				() => dispatch({ type: "leave" }),
+				() => dispatch({ type: "show", network: ports.network.read() }),
+			);
+			stopWatching = () => {
+				stopNetwork();
+				stopPage();
+			};
 			return returned.promise;
 		},
 		update(change) {
@@ -390,6 +411,18 @@ function browserNetwork(window: Window & typeof globalThis): NetworkPort {
 	};
 }
 
+/** The page's pagehide and pageshow events. */
+const browserPage = (window: Window & typeof globalThis): PagePort => ({
+	watch(left, shown) {
+		window.addEventListener("pagehide", left);
+		window.addEventListener("pageshow", shown);
+		return () => {
+			window.removeEventListener("pagehide", left);
+			window.removeEventListener("pageshow", shown);
+		};
+	},
+});
+
 /** Binds the library's ports to a browser window, for `initial`'s release. */
 export function browserLibraryPorts(
 	window: Window & typeof globalThis,
@@ -422,6 +455,7 @@ export function browserLibraryPorts(
 		newSeed: () => window.crypto.randomUUID(),
 		timers: browserTimers(window),
 		network: browserNetwork(window),
+		page: browserPage(window),
 		reportFailure: browserFailureReport(window.console),
 		reportFault: (error) => window.reportError(error),
 	};

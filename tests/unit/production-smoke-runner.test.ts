@@ -1,8 +1,8 @@
 // The production smoke runner's contract up to the browser: the request it
 // accepts, the origins and worker paths it refuses, and the readiness wait
 // it bounds, each driven through its real seams with fake time and no
-// network; and how it tells a background fetch that a navigation cancelled
-// from one that failed, fed fake requests in the browser's event order.
+// network; and how it tells a request that a navigation cancelled from one
+// that failed, fed fake requests in the browser's event order.
 // tests/built/production-smoke.test.ts runs the browser half.
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -247,9 +247,13 @@ function fakeRequest(url: string, answer: number | null = 200) {
 type FakeRequest = ReturnType<typeof fakeRequest>;
 
 const RELEASE_URL = `${PRODUCTION_ORIGIN}/release.json`;
+// Any request a document sends, whatever its kind, is one a navigation can cancel.
+const MODULE_URL = `${PRODUCTION_ORIGIN}/_astro/recipe-summary.Bvruh6iz.js`;
+const SUMMARIES_URL = `${PRODUCTION_ORIGIN}/recipes/data/summaries/library-${RELEASE_SHA}.json`;
+const IMAGE_URL = `${PRODUCTION_ORIGIN}/_astro/salmon.webp`;
 const ABORTED = "net::ERR_ABORTED";
 
-describe("background fetches a navigation cancels", () => {
+describe("requests a navigation cancels", () => {
 	it("blames the navigation started after the document that sent the fetch, whether its failure arrives before or after the commit", () => {
 		for (const failsBeforeCommit of [true, false]) {
 			const documents = documentNavigations<FakeRequest>();
@@ -367,11 +371,43 @@ describe("background fetches a navigation cancels", () => {
 		);
 	});
 
-	it("tracks every page's release check as a background fetch", () => {
-		assert.ok(
-			productionScenario(PRODUCTION_ORIGIN)
-				.backgroundFetches(RELEASE_SHA)
-				.includes("/release.json"),
+	it("blames a reload for every request its document still had in flight, and nothing the reloaded document sends", () => {
+		const documents = documentNavigations<FakeRequest>();
+		const recipes = `${PRODUCTION_ORIGIN}/recipes/`;
+		const reload = fakeRequest(recipes);
+		const leftBehind = [MODULE_URL, SUMMARIES_URL, IMAGE_URL, RELEASE_URL].map(
+			(url) => fakeRequest(url),
+		);
+		const reloaded = fakeRequest(MODULE_URL);
+		documents.navigating(fakeRequest(recipes));
+		documents.committed();
+		for (const request of leftBehind) documents.sent(request);
+		documents.navigating(reload);
+		documents.committed();
+		documents.sent(reloaded);
+		assert.deepEqual(
+			leftBehind.map((request) => documents.leaving(request)),
+			leftBehind.map(() => reload),
+		);
+		assert.equal(documents.leaving(reloaded), undefined);
+	});
+
+	it("records any aborted request whose document an answered navigation left, naming the request's method", async () => {
+		const head = { ...fakeRequest(SUMMARIES_URL), method: () => "HEAD" };
+		assert.deepEqual(
+			await navigationCancellation(
+				head,
+				ABORTED,
+				fakeRequest(`${PRODUCTION_ORIGIN}/recipes/salmon/`),
+			),
+			{
+				source: "navigation-cancellation",
+				url: SUMMARIES_URL,
+				method: "HEAD",
+				failure: ABORTED,
+				navigation: `${PRODUCTION_ORIGIN}/recipes/salmon/`,
+				navigationStatus: 200,
+			},
 		);
 	});
 });

@@ -570,7 +570,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle is a
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. It binds the deployment's files, `MAINTENANCE_MODE`, a random shuffle seed and the function log to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which reads nothing else, keeps its parsed downloads per handler and retries a failed one on the next request; tests bind their own files, switch, seeds and log. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards and offer Retry.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. It binds the deployment's files, `MAINTENANCE_MODE`, a random shuffle seed and the function log to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which reads nothing else, keeps its parsed downloads per handler and retries a failed one on the next request; tests bind their own files, switch, seeds and log. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates
@@ -692,15 +692,14 @@ exercise installation, atomic saves, release mismatches, browser restart,
 negotiated representations, update confirmation and maintenance behavior.
 Production smoke separately verifies worker activation at `/recipes/` and
 control after reload, then saves one opened recipe and reopens it offline. The
-smoke records cancellations of background GET requests (the release check and
-the library's summaries and search index) already in flight at its explicit
-reload, card navigation or offline step as verification observations, and an
-aborted background GET whose document an answered navigation was leaving as a
-navigation cancellation naming that navigation. It waits for rendered card
-images before following a card link. HTTP errors, unexpected network failures,
-a background GET aborted while its document is current and offline
-cooking-resource failures still fail smoke. That check does not substitute for
-the broader saved-recipe tests.
+smoke records any same-origin request aborted after an answered main-frame
+navigation (its own reload included) began replacing the document that sent
+it as a navigation cancellation naming that navigation and its status. It
+waits for rendered card images before following a card link. HTTP errors,
+other network failures, an abort while the sending document is current or
+whose navigation got no answer, console errors and offline cooking-resource
+failures still fail smoke. That check does not substitute for the broader
+saved-recipe tests.
 
 When saved recipes exist, an app update also verifies its own deferred saved-view
 search, filter and print code in a separate cache. Empty installations

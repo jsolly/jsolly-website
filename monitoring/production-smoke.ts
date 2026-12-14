@@ -62,15 +62,6 @@ export interface SmokeContext {
 	readonly verifyHttp: VerifyHttp;
 }
 
-/** Moments when a worker check is about to cancel in-flight background fetches. */
-type CancellationPhase = "reload" | "open" | "offline";
-
-/** Lets a worker check mark the background fetches its next step cancels. */
-export interface CancellationHooks {
-	readonly beforeOpen: () => void;
-	readonly beforeOffline: () => void;
-}
-
 /** Facts a worker check adds to its service-worker observation. */
 export type WorkerEvidence = Readonly<
 	Record<string, string | number | boolean>
@@ -84,10 +75,7 @@ interface ServiceWorkerCheck {
 	/** The worker's script path. */
 	readonly script: string;
 	/** Behavior under the worker's control, run on the reloaded, controlled page. */
-	readonly verify: (
-		page: Page,
-		hooks: CancellationHooks,
-	) => Promise<WorkerEvidence>;
+	readonly verify: (page: Page) => Promise<WorkerEvidence>;
 }
 
 export interface SmokeScenario {
@@ -96,12 +84,6 @@ export interface SmokeScenario {
 	/** The worker-blocked browser steps, run from the origin's home page. */
 	readonly smoke: (context: SmokeContext) => Promise<void>;
 	readonly serviceWorker: ServiceWorkerCheck;
-	/**
-	 * Paths the pages fetch in the background for `releaseSha`. A navigation
-	 * the hooks announce, or one that leaves the document that sent the fetch,
-	 * may cancel it without failing the run.
-	 */
-	readonly backgroundFetches: (releaseSha: string) => readonly string[];
 }
 
 /** One fact the run established, in the order it did. */
@@ -116,13 +98,6 @@ type SmokeObservation =
 			readonly url: string;
 			readonly status: number;
 			readonly method: "HEAD";
-	  }
-	| {
-			readonly source: "verification-cancellation";
-			readonly url: string;
-			readonly method: string;
-			readonly phase: CancellationPhase;
-			readonly failure: string;
 	  }
 	| {
 			readonly source: "navigation-cancellation";
@@ -237,13 +212,14 @@ function verifyAnswer(url: string, status: number, origin: string): void {
 const ABORTED = "net::ERR_ABORTED";
 
 /**
- * Which navigation began leaving the document that sent each tracked request,
- * fed one page's main-frame events in the order the browser reports them.
- * Chromium cancels a document's requests when a navigation away from it
- * commits, and may report each as an `ERR_ABORTED` failure; that report can
- * arrive before or after the commit, but always after the navigation's
- * request. A request that fails while no navigation has started since its
- * document committed had no navigation to cancel it.
+ * Which navigation began leaving the document that sent each request, fed one
+ * page's requests and main-frame events in the order the browser reports
+ * them. Chromium cancels everything a document still has in flight (its
+ * fetches, module imports, images, …) when a navigation away from it, a
+ * reload included, commits, and may report each as an `ERR_ABORTED` failure;
+ * that report can arrive before or after the commit, but always after the
+ * navigation's request. A request that fails while no navigation has started
+ * since its document committed had no navigation to cancel it.
  */
 export interface DocumentNavigations<R> {
 	/** The page's current document sent `request`. */
@@ -306,8 +282,8 @@ interface NavigationRequest {
 }
 
 /**
- * The observation that `failed`, a background request that failed with
- * `failure`, was cancelled by `navigation` leaving the document that sent it;
+ * The observation that `failed`, a request that failed with `failure`, was
+ * cancelled by `navigation` leaving the document that sent it;
  * null unless the browser aborted it and that navigation was answered, so the
  * frame was replacing the document. A request that errored, timed out (the
  * page then logs its own failure) or was aborted with no answered navigation
@@ -395,33 +371,20 @@ export async function runSmoke({
 	};
 
 	// Watches one page: every console error, page error, same-origin HTTP
-	// error and failed request becomes a receipt error, except background
-	// fetches aborted while in flight when the returned function marks a
-	// phase, or after an answered navigation began leaving their document.
+	// error and failed request becomes a receipt error, except a request
+	// aborted after an answered navigation (a reload included) began leaving
+	// the document that sent it.
 	const watchPage = (target: Page) => {
-		const background = new Set(
-			scenario
-				.backgroundFetches(request.releaseSha)
-				.map((path) => new URL(path, origin).href),
-		);
-		const pending = new Set<BrowserRequest>();
-		const expected = new Map<BrowserRequest, CancellationPhase>();
 		const documents = documentNavigations<BrowserRequest>();
 		target.setDefaultTimeout(PAGE_TIMEOUT_MS);
 		target.on("request", (sent) => {
-			if (isMainFrameNavigation(sent, target)) {
-				documents.navigating(sent);
-			} else if (sent.method() === "GET" && background.has(sent.url())) {
-				pending.add(sent);
-				documents.sent(sent);
-			}
+			if (isMainFrameNavigation(sent, target)) documents.navigating(sent);
+			else documents.sent(sent);
 		});
 		target.on("framenavigated", (frame) => {
 			if (frame === target.mainFrame()) documents.committed();
 		});
 		target.on("requestfinished", (finished) => {
-			pending.delete(finished);
-			expected.delete(finished);
 			documents.finished(finished);
 		});
 		target.on("console", (message) => {
@@ -429,22 +392,9 @@ export async function runSmoke({
 		});
 		target.on("pageerror", (error) => recordError(`pageerror: ${error}`));
 		target.on("requestfailed", (failed) => {
-			const phase = expected.get(failed);
 			const navigation = documents.leaving(failed);
-			pending.delete(failed);
-			expected.delete(failed);
 			if (new URL(failed.url()).origin !== origin) return;
 			const failure = failed.failure()?.errorText ?? "unknown failure";
-			if (phase !== undefined && failure === ABORTED) {
-				observations.push({
-					source: "verification-cancellation",
-					url: failed.url(),
-					method: failed.method(),
-					phase,
-					failure,
-				});
-				return;
-			}
 			diagnostics.push(
 				(async () => {
 					const cancelled = await navigationCancellation(
@@ -489,11 +439,6 @@ export async function runSmoke({
 				});
 			}
 		});
-		// Only requests already in flight at this explicit verification step
-		// can qualify; later requests and every other failure stay diagnostic.
-		return (phase: CancellationPhase) => {
-			for (const inFlight of pending) expected.set(inFlight, phase);
-		};
 	};
 
 	let browser: Browser | undefined;
@@ -551,12 +496,12 @@ export async function runSmoke({
 			await allowed.tracing.start(TRACING);
 			const controlledPage = await allowed.newPage();
 			workerPage = controlledPage;
+			watchPage(controlledPage);
 			observations.push(
 				await verifyServiceWorker(
 					controlledPage,
 					urls,
 					scenario.serviceWorker,
-					watchPage(controlledPage),
 					deadlines.behaviorMs,
 				),
 			);
@@ -622,7 +567,6 @@ async function verifyServiceWorker(
 	page: Page,
 	urls: WorkerUrls,
 	check: ServiceWorkerCheck,
-	prepareCancellation: (phase: CancellationPhase) => void,
 	behaviorMs: number,
 ): Promise<SmokeObservation> {
 	const response = await page.goto(urls.page, {
@@ -650,7 +594,6 @@ async function verifyServiceWorker(
 	);
 	// Background pagination may keep a healthy page continuously busy.
 	await page.waitForLoadState("load");
-	prepareCancellation("reload");
 	await page.reload({ waitUntil: "domcontentloaded" });
 	await page.waitForFunction(
 		({ script }) => navigator.serviceWorker.controller?.scriptURL === script,
@@ -658,10 +601,7 @@ async function verifyServiceWorker(
 		{ timeout: behaviorMs },
 	);
 	if (page.url() !== urls.page) throw new Error("Worker page redirected");
-	const evidence = await check.verify(page, {
-		beforeOpen: () => prepareCancellation("open"),
-		beforeOffline: () => prepareCancellation("offline"),
-	});
+	const evidence = await check.verify(page);
 	return {
 		...evidence,
 		source: "service-worker",

@@ -149,7 +149,8 @@ function libraryPage(collection: RecipeType, saved = false): LibraryPage {
  * A fake browser around the library: downloads answer at once with the
  * release's real artifacts unless a test holds or fails them, browses share
  * Web Locks with any recipe worker activation a test starts, network
- * conditions change on demand, and every request, seed and report is kept.
+ * conditions change and the reader leaves or returns on demand, and every
+ * request, seed and report is kept.
  */
 function fakeBrowser(conditions: Partial<NetworkConditions> = {}) {
 	const time = createFakeTime();
@@ -159,6 +160,7 @@ function fakeBrowser(conditions: Partial<NetworkConditions> = {}) {
 	const failures: { category: RecipeFailureCategory; cause: unknown }[] = [];
 	const faults: unknown[] = [];
 	const watchers = new Set<() => void>();
+	const pageWatchers = new Set<{ left: () => void; shown: () => void }>();
 	let network: NetworkConditions = { ...ONLINE, ...conditions };
 	let library = (): Promise<BrowseLibrary> => Promise.resolve(LIBRARY);
 	let saved = (): Promise<SavedRecipes> => Promise.resolve(NOTHING_SAVED);
@@ -187,6 +189,15 @@ function fakeBrowser(conditions: Partial<NetworkConditions> = {}) {
 				watchers.add(changed);
 				return () => {
 					watchers.delete(changed);
+				};
+			},
+		},
+		page: {
+			watch(left, shown) {
+				const watcher = { left, shown };
+				pageWatchers.add(watcher);
+				return () => {
+					pageWatchers.delete(watcher);
 				};
 			},
 		},
@@ -241,8 +252,19 @@ function fakeBrowser(conditions: Partial<NetworkConditions> = {}) {
 			network = { ...network, ...change };
 			for (const changed of watchers) changed();
 		},
+		/** The reader leaves the page: pagehide. */
+		leave() {
+			for (const { left } of pageWatchers) left();
+		},
+		/** The page shows: pageshow, on load or from the back/forward cache. */
+		show() {
+			for (const { shown } of pageWatchers) shown();
+		},
 		get watching() {
 			return watchers.size;
+		},
+		get watchingPage() {
+			return pageWatchers.size;
 		},
 	};
 }
@@ -569,6 +591,27 @@ describe("failures, as the reader is offered a way past them", () => {
 		assert.deepEqual(ids(view), idsOf(MEALS.slice(0, PAGE)));
 	});
 
+	it("logs and reports a failure once, while the reader stays on the page", async () => {
+		const browser = fakeBrowser();
+		const download = browser.holdLibrary();
+		const { library, settled } = open(libraryPage("meal"), browser);
+		await library.start(start({ settings: VEGETARIAN_ONLY }));
+		const failure = new BrowseDownloadError("RECIPE_DOWNLOAD_UNAVAILABLE", {
+			cause: new TypeError("Failed to fetch"),
+		});
+		(await download(0)).reject(failure);
+		assert.deepEqual((await settled()).failure, {
+			message: UNAVAILABLE,
+			remedy: "retry",
+		});
+		browser.leave();
+		library.dispose();
+		assert.deepEqual(browser.failures, [
+			{ category: "recipe-browse", cause: failure },
+		]);
+		assert.deepEqual(browser.faults, []);
+	});
+
 	it("refuses a retry when nothing failed", async () => {
 		const { library } = open(libraryPage("meal"), fakeBrowser());
 		await library.start(start());
@@ -873,6 +916,121 @@ describe("old blogthedata.com links", () => {
 	});
 });
 
+describe("leaving the page", () => {
+	/** The failure a download rejects with when the browser cancels its request. */
+	const cancelled = () =>
+		new BrowseDownloadError("RECIPE_DOWNLOAD_UNAVAILABLE", {
+			cause: new TypeError("Failed to fetch"),
+		});
+
+	it("reports nothing when the browser cancels the download the reader left during", async () => {
+		const browser = fakeBrowser();
+		const download = browser.holdLibrary();
+		const { library, seen } = open(libraryPage("meal"), browser);
+		await library.start(start({ settings: VEGETARIAN_ONLY }));
+		const shown = seen.length;
+		browser.leave();
+		(await download(0)).reject(cancelled());
+		await browser.locks.idle();
+		await browser.time.advance(10_000);
+		assert.deepEqual(browser.failures, []);
+		assert.deepEqual(browser.faults, []);
+		assert.equal(seen.length, shown, "a page being left shows nothing new");
+		assert.equal(browser.asked.library, 1, "nothing downloads once it is left");
+		assert.equal(browser.time.pending, 0);
+	});
+
+	it("reports nothing when the saved list the reader left during fails", async () => {
+		const browser = fakeBrowser();
+		const listing = Promise.withResolvers<SavedRecipes>();
+		browser.answerSaved(() => listing.promise);
+		const { library } = open(libraryPage("meal", true), browser);
+		await library.start(start());
+		browser.leave();
+		listing.reject(new DOMException("The page is unloading.", "AbortError"));
+		await settle();
+		assert.deepEqual(browser.failures, []);
+		assert.deepEqual(browser.faults, []);
+	});
+
+	it("reports nothing for the download under way when the island unmounts", async () => {
+		const browser = fakeBrowser();
+		const download = browser.holdLibrary();
+		const { library } = open(libraryPage("meal"), browser);
+		await library.start(start({ settings: VEGETARIAN_ONLY }));
+		library.dispose();
+		assert.equal(browser.watchingPage, 0);
+		(await download(0)).reject(cancelled());
+		await browser.locks.idle();
+		assert.deepEqual(browser.failures, []);
+		assert.deepEqual(browser.faults, []);
+	});
+
+	it("starts the work it dropped again when the page shows from the back/forward cache", async () => {
+		const browser = fakeBrowser();
+		const download = browser.holdLibrary();
+		const { library, settled } = open(libraryPage("meal"), browser);
+		await library.start(start({ settings: VEGETARIAN_ONLY }));
+		const more = library.loadMore();
+		browser.leave();
+		assert.equal(await more, false, "the batch asked for waits for the page");
+		(await download(0)).reject(cancelled());
+		browser.show();
+		assert.equal(library.view.busy, true);
+		(await download(1)).resolve(LIBRARY);
+		const view = await settled();
+		assert.deepEqual(ids(view), idsOf(VEGETARIAN.slice(0, 2 * PAGE)));
+		assert.equal(view.failure, null);
+		assert.deepEqual(browser.failures, []);
+	});
+
+	it("goes back to background downloads when the page shows again with nothing under way", async () => {
+		const browser = fakeBrowser();
+		const { library, settled } = open(libraryPage("meal"), browser);
+		await library.start(start());
+		browser.leave();
+		await browser.time.advance(10_000);
+		assert.equal(browser.asked.library, 0);
+		browser.show();
+		await browser.time.advance(400);
+		await settled();
+		assert.equal(browser.asked.library, 1);
+		assert.equal(library.view.total, MEALS.length);
+	});
+
+	it("opens the saved collection when the page shows again offline", async () => {
+		const browser = fakeBrowser();
+		const download = browser.holdLibrary();
+		const savedVegetarian = VEGETARIAN.slice(0, 2);
+		browser.answerSaved(() => Promise.resolve(savedCopies(savedVegetarian)));
+		const { library, settled } = open(libraryPage("meal"), browser);
+		await library.start(start({ settings: VEGETARIAN_ONLY }));
+		browser.leave();
+		browser.setNetwork({ online: false });
+		browser.show();
+		assert.equal(library.view.saved, true);
+		assert.deepEqual(ids(await settled()), idsOf(savedVegetarian));
+		assert.equal(browser.asked.library, 1, "the left download is not repeated");
+		(await download(0)).reject(cancelled());
+		await browser.locks.idle();
+		assert.deepEqual(browser.failures, []);
+	});
+
+	it("ignores a page showing that it never left, as on first load", async () => {
+		const browser = fakeBrowser();
+		const download = browser.holdLibrary();
+		const { library, seen } = open(libraryPage("meal"), browser);
+		await library.start(start({ settings: VEGETARIAN_ONLY }));
+		const shown = seen.length;
+		browser.show();
+		assert.equal(seen.length, shown);
+		assert.equal(browser.asked.library, 1);
+		(await download(0)).resolve(LIBRARY);
+		await browser.locks.idle();
+		assert.deepEqual(ids(library.view), idsOf(VEGETARIAN.slice(0, PAGE)));
+	});
+});
+
 describe("its lifetime", () => {
 	it("starts once, and stops watching, timing and answering when disposed", async () => {
 		const browser = fakeBrowser();
@@ -881,10 +1039,12 @@ describe("its lifetime", () => {
 		await library.start(start());
 		assert.throws(() => library.start(start()), /already started/u);
 		assert.equal(browser.watching, 1);
+		assert.equal(browser.watchingPage, 1);
 		assert.equal(browser.time.pending, 1);
 		library.update({ query: "salmon" });
 		library.dispose();
 		assert.equal(browser.watching, 0);
+		assert.equal(browser.watchingPage, 0);
 		assert.equal(browser.time.pending, 0);
 		const shown = seen.length;
 		(await download(0)).resolve(LIBRARY);
@@ -1010,6 +1170,45 @@ describe("the browsing rules, step by step", () => {
 			},
 		]);
 		assert.equal(libraryView(shuffle.state).shuffling, true);
+	});
+
+	it("drops the work under way when the reader leaves, ignores its answer, and starts it again if the page shows", () => {
+		const vegetarian = started(VEGETARIAN_ONLY);
+		const left = transition(page, vegetarian.state, { type: "leave" });
+		assert.deepEqual(left.effects, [
+			{ type: "abort", ticket: vegetarian.ticket },
+			{ type: "finish", ticket: vegetarian.ticket, outcome: "dropped" },
+		]);
+		const failure = transition(page, left.state, {
+			type: "failed",
+			ticket: vegetarian.ticket,
+			error: new BrowseDownloadError("RECIPE_DOWNLOAD_UNAVAILABLE"),
+		});
+		assert.equal(failure.state, left.state, "the cancellation is no failure");
+		assert.deepEqual(failure.effects, []);
+		assert.deepEqual(
+			transition(page, left.state, { type: "leave" }).effects,
+			[],
+		);
+		const shown = transition(page, left.state, {
+			type: "show",
+			network: ONLINE,
+		});
+		const [ticket] = startTickets(shown.effects);
+		assert.deepEqual(shown.effects, [
+			{
+				type: "start",
+				work: {
+					ticket,
+					source: "library",
+					purpose: "replace",
+					inputs: vegetarian.state.inputs,
+					seed: vegetarian.state.result.seed,
+					thenShowMore: false,
+				},
+			},
+		]);
+		assert.notEqual(ticket, vegetarian.ticket);
 	});
 
 	it("refuses a shuffle while another is under way", () => {

@@ -8,7 +8,6 @@ import { FORWARDING_PROBE } from "../src/lib/error-categories.ts";
 import type { Deadline } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
 import type {
-	CancellationHooks,
 	SmokeContext,
 	SmokeScenario,
 	VerifyHttp,
@@ -78,11 +77,11 @@ async function attributeOf(locator: Locator, name: string): Promise<string> {
 }
 
 // Card links navigate to the recipe page, which cancels anything still
-// loading. Scrolling first and waiting two frames lets any batch the scroll
-// asks for start before the runner marks in-flight summaries; the rendered
-// card images must finish, since image loads are never marked. The results
-// region's aria-busy is no idle signal: background pagination can keep a
-// healthy library busy throughout (the built smoke fixture holds every batch).
+// loading, and a cancelled request's answer goes unchecked. Scrolling first
+// and waiting two frames lets any batch the scroll asks for render, so the
+// card images load, and are checked, before the click. The results region's
+// aria-busy is no idle signal: background pagination can keep a healthy
+// library busy throughout (the built smoke fixture holds every batch).
 async function settleBeforeCardClick(page: Page, card: Locator) {
 	await card.scrollIntoViewIfNeeded();
 	await page.evaluate(
@@ -130,14 +129,9 @@ async function savedIds(page: Page): Promise<string[]> {
 
 /**
  * Fresh worker context: summaries do not save cooking documents; opening one
- * does, and it reopens offline from the saved list. `beforeOpen` and
- * `beforeOffline` let the runner mark summary requests that the card
- * navigation or the offline switch cancels.
+ * does, and it reopens offline from the saved list.
  */
-async function verifyRecipeWorker(
-	page: Page,
-	{ beforeOpen, beforeOffline }: CancellationHooks,
-): Promise<WorkerEvidence> {
+async function verifyRecipeWorker(page: Page): Promise<WorkerEvidence> {
 	await page.locator('.meal-library[data-hydrated="true"]').waitFor();
 	assert.deepEqual(
 		await savedIds(page),
@@ -148,7 +142,6 @@ async function verifyRecipeWorker(
 	const id = await attributeOf(card, "data-recipe-id");
 	const recipePage = (url: URL) => url.pathname === `/recipes/${id}/`;
 	await settleBeforeCardClick(page, card);
-	beforeOpen();
 	await card.click();
 	await page.waitForURL(recipePage);
 	await page.locator(".recipe-detail").waitFor();
@@ -160,7 +153,6 @@ async function verifyRecipeWorker(
 		[id],
 		"only the opened recipe is saved",
 	);
-	beforeOffline();
 	await page.context().setOffline(true);
 	try {
 		await page.goto(new URL("/recipes/saved/", page.url()).href, {
@@ -180,10 +172,9 @@ async function verifyRecipeWorker(
 
 /** The production scenario against `origin`: the canonical site, or a local deployment of the same build. */
 export function productionScenario(origin: string): SmokeScenario {
-	// Leaves the current page with `action` (a click or a goto). The runner
-	// fails on any same-origin request the browser aborts, other than a
-	// background fetch the navigation cancels, and images or the blog search
-	// index can still be loading after the load event, so the page settles
+	// Leaves the current page with `action` (a click or a goto). Images or
+	// the blog search index can still be loading after the load event, and a
+	// request the navigation cancels goes unchecked, so the page settles
 	// first.
 	async function leave(page: Page, action: () => Promise<unknown>) {
 		await page.waitForLoadState("networkidle");
@@ -408,13 +399,6 @@ export function productionScenario(origin: string): SmokeScenario {
 			await openRecipes(page, verifyHttp);
 		},
 		serviceWorker: { ...SERVICE_WORKER, verify: verifyRecipeWorker },
-		// Every page's release check, and the library's summaries and search
-		// index, load in the background.
-		backgroundFetches: (releaseSha) => [
-			"/release.json",
-			`/recipes/data/summaries/library-${releaseSha}.json`,
-			`/recipes/data/search/index-${releaseSha}.json`,
-		],
 	};
 }
 

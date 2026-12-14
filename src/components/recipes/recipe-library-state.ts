@@ -1,10 +1,11 @@
 // The recipe library's browsing rules, as a pure state machine: which cards
 // show for the reader's collection, search and settings, when more download,
 // how shuffling orders them, when the saved collection takes over and which
-// failures a reader can retry or must update past. `transition` takes the
-// library's state and one event and returns the next state with the effects
-// the caller must run: downloads, aborts, reports and answers to waiting
-// callers. It performs none of them, and reads no clock, network or storage.
+// failures a reader can retry or must update past, and what stops while the
+// reader is away from the page. `transition` takes the library's state and
+// one event and returns the next state with the effects the caller must run:
+// downloads, aborts, reports and answers to waiting callers. It performs none
+// of them, and reads no clock, network or storage.
 import {
 	BASE_SERVINGS,
 	DEFAULT_FILTERS,
@@ -108,6 +109,9 @@ export interface LibraryWork {
 	readonly thenShowMore: boolean;
 }
 
+/** What work does, whatever inputs it fetches for. */
+type WorkPlan = Omit<LibraryWork, "ticket" | "inputs">;
+
 /** Why the last work failed, and the work that retrying repeats. */
 interface Failure {
 	readonly reason: BrowseDownloadFailure | "SAVED_UNREADABLE";
@@ -115,8 +119,12 @@ interface Failure {
 }
 
 export interface LibraryState {
-	/** "waiting" until the library starts in a browser, "stopped" once it is disposed. */
-	readonly phase: "waiting" | "running" | "stopped";
+	/**
+	 * "waiting" until the library starts in a browser, "left" from when the
+	 * reader leaves the page until it shows again from the back/forward cache,
+	 * and "stopped" once it is disposed.
+	 */
+	readonly phase: "waiting" | "running" | "left" | "stopped";
 	readonly inputs: LibraryInputs;
 	readonly network: NetworkConditions;
 	/** The key of the inputs the results show, or that the work under way fetches. */
@@ -135,6 +143,8 @@ export interface LibraryState {
 	readonly filtersChecked: boolean;
 	/** A returning reader's saved-collection visit, restored once the saved list answers. */
 	readonly pendingVisit: LibraryVisit | null;
+	/** The work the reader left the page during, which starts again if the page shows again. */
+	readonly interrupted: WorkPlan | null;
 	readonly nextTicket: number;
 }
 
@@ -173,6 +183,13 @@ export type LibraryEvent =
 	  }
 	| { readonly type: "change"; readonly change: LibraryChange }
 	| { readonly type: "network"; readonly network: NetworkConditions }
+	/**
+	 * The reader leaves the page (pagehide): the browser cancels whatever the
+	 * page still has in flight, which is no failure of the library's.
+	 */
+	| { readonly type: "leave" }
+	/** The page shows again, as one does on return from the back/forward cache. */
+	| { readonly type: "show"; readonly network: NetworkConditions }
 	/** The reader asks for the next batch. */
 	| { readonly type: "more" }
 	| { readonly type: "retry" }
@@ -327,6 +344,7 @@ export function initialLibraryState(page: LibraryPage): LibraryState {
 		outdated: false,
 		filtersChecked: false,
 		pendingVisit: null,
+		interrupted: null,
 		nextTicket: 1,
 	};
 }
@@ -469,10 +487,7 @@ const showMore = (step: Transition): Transition => {
 };
 
 /** Starts work fetching cards for the current inputs. */
-function beginWork(
-	step: Transition,
-	plan: Omit<LibraryWork, "ticket" | "inputs">,
-): Transition {
+function beginWork(step: Transition, plan: WorkPlan): Transition {
 	const { inputs, nextTicket } = step.state;
 	const work: LibraryWork = { ...plan, ticket: nextTicket, inputs };
 	return emit(patch(step, { work, nextTicket: nextTicket + 1 }), {
@@ -812,6 +827,50 @@ function classify(
 	};
 }
 
+/**
+ * Drops the work under way, keeping its plan to start again should the page
+ * show again: its download's answer, or the failure the browser's
+ * cancellation brings, then changes nothing and reports nothing.
+ */
+function leave(state: LibraryState): Transition {
+	if (state.phase !== "running") return unchanged(state);
+	const { work } = state;
+	return endWork(
+		patch(unchanged(state), {
+			phase: "left",
+			interrupted: work && {
+				source: work.source,
+				purpose: work.purpose,
+				seed: work.seed,
+				thenShowMore: work.thenShowMore,
+			},
+		}),
+		"dropped",
+	);
+}
+
+/**
+ * Resumes a page the reader returns to: the network as it is now decides what
+ * shows, and the work the reader left during starts again unless that
+ * already fetches the results afresh.
+ */
+function show(
+	page: LibraryPage,
+	state: LibraryState,
+	network: NetworkConditions,
+): Transition {
+	if (state.phase !== "left") return unchanged(state);
+	const { interrupted } = state;
+	const shown = networkChanged(
+		page,
+		{ ...state, phase: "running", interrupted: null },
+		network,
+	);
+	return shown.state.work || !interrupted
+		? shown
+		: beginWork(shown, interrupted);
+}
+
 const stop = (state: LibraryState): Transition =>
 	state.phase === "stopped"
 		? unchanged(state)
@@ -834,6 +893,10 @@ export function transition(
 			return setInputs(unchanged(state), { ...state.inputs, ...event.change });
 		case "network":
 			return networkChanged(page, state, event.network);
+		case "leave":
+			return leave(state);
+		case "show":
+			return show(page, state, event.network);
 		case "more":
 			return more(state);
 		case "retry":
