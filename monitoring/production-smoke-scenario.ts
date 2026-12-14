@@ -181,9 +181,10 @@ async function verifyRecipeWorker(
 /** The production scenario against `origin`: the canonical site, or a local deployment of the same build. */
 export function productionScenario(origin: string): SmokeScenario {
 	// Leaves the current page with `action` (a click or a goto). The runner
-	// fails on any same-origin request the browser aborts, and images or the
-	// search index can still be loading after the load event, so the page
-	// settles first.
+	// fails on any same-origin request the browser aborts, other than a
+	// background fetch the navigation cancels, and images or the blog search
+	// index can still be loading after the load event, so the page settles
+	// first.
 	async function leave(page: Page, action: () => Promise<unknown>) {
 		await page.waitForLoadState("networkidle");
 		await action();
@@ -407,8 +408,10 @@ export function productionScenario(origin: string): SmokeScenario {
 			await openRecipes(page, verifyHttp);
 		},
 		serviceWorker: { ...SERVICE_WORKER, verify: verifyRecipeWorker },
-		// The library's summaries and search index load in the background.
+		// Every page's release check, and the library's summaries and search
+		// index, load in the background.
 		backgroundFetches: (releaseSha) => [
+			"/release.json",
 			`/recipes/data/summaries/library-${releaseSha}.json`,
 			`/recipes/data/search/index-${releaseSha}.json`,
 		],

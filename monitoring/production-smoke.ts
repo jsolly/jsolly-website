@@ -97,8 +97,9 @@ export interface SmokeScenario {
 	readonly smoke: (context: SmokeContext) => Promise<void>;
 	readonly serviceWorker: ServiceWorkerCheck;
 	/**
-	 * Paths the pages fetch in the background for `releaseSha`, which a
-	 * navigation the hooks announce may cancel without failing the run.
+	 * Paths the pages fetch in the background for `releaseSha`. A navigation
+	 * the hooks announce, or one that leaves the document that sent the fetch,
+	 * may cancel it without failing the run.
 	 */
 	readonly backgroundFetches: (releaseSha: string) => readonly string[];
 }
@@ -122,6 +123,15 @@ type SmokeObservation =
 			readonly method: string;
 			readonly phase: CancellationPhase;
 			readonly failure: string;
+	  }
+	| {
+			readonly source: "navigation-cancellation";
+			readonly url: string;
+			readonly method: string;
+			readonly failure: string;
+			/** The main-frame navigation that replaced the document that sent it. */
+			readonly navigation: string;
+			readonly navigationStatus: number;
 	  }
 	| (WorkerEvidence & {
 			readonly source: "service-worker";
@@ -223,6 +233,119 @@ function verifyAnswer(url: string, status: number, origin: string): void {
 	}
 }
 
+/** The failure Chromium reports for a request its page cancelled. */
+const ABORTED = "net::ERR_ABORTED";
+
+/**
+ * Which navigation began leaving the document that sent each tracked request,
+ * fed one page's main-frame events in the order the browser reports them.
+ * Chromium cancels a document's requests when a navigation away from it
+ * commits, and may report each as an `ERR_ABORTED` failure; that report can
+ * arrive before or after the commit, but always after the navigation's
+ * request. A request that fails while no navigation has started since its
+ * document committed had no navigation to cancel it.
+ */
+export interface DocumentNavigations<R> {
+	/** The page's current document sent `request`. */
+	sent(request: R): void;
+	/** The main frame requested `navigation`, a new document. */
+	navigating(navigation: R): void;
+	/**
+	 * The main frame committed a document, or navigated within one: either way
+	 * a request sent from now on belongs to a document no navigation has left.
+	 */
+	committed(): void;
+	/**
+	 * Forgets `request`, which failed, and returns the latest navigation started
+	 * since the document that sent it committed, if any.
+	 */
+	leaving(request: R): R | undefined;
+	/** Forgets `request`, which finished. */
+	finished(request: R): void;
+}
+
+export function documentNavigations<R>(): DocumentNavigations<R> {
+	const navigations: R[] = [];
+	// How many navigations had started when the current document committed.
+	let committedAfter = 0;
+	// Each tracked request's `committedAfter` when its document sent it.
+	const sentAfter = new Map<R, number>();
+	return {
+		sent(request) {
+			sentAfter.set(request, committedAfter);
+		},
+		navigating(navigation) {
+			navigations.push(navigation);
+		},
+		committed() {
+			committedAfter = navigations.length;
+		},
+		leaving(request) {
+			const after = sentAfter.get(request);
+			sentAfter.delete(request);
+			return after === undefined || after === navigations.length
+				? undefined
+				: navigations.at(-1);
+		},
+		finished(request) {
+			sentAfter.delete(request);
+		},
+	};
+}
+
+/** A failed request as the runner reads it. */
+interface FailedRequest {
+	url(): string;
+	method(): string;
+}
+
+/** A navigation as the runner reads it: its URL and whether it was answered. */
+interface NavigationRequest {
+	url(): string;
+	response(): Promise<{ status(): number } | null>;
+}
+
+/**
+ * The observation that `failed`, a background request that failed with
+ * `failure`, was cancelled by `navigation` leaving the document that sent it;
+ * null unless the browser aborted it and that navigation was answered, so the
+ * frame was replacing the document. A request that errored, timed out (the
+ * page then logs its own failure) or was aborted with no answered navigation
+ * leaving its document stays unexplained, and the caller records it as an
+ * error.
+ */
+export async function navigationCancellation(
+	failed: FailedRequest,
+	failure: string,
+	navigation: NavigationRequest | undefined,
+): Promise<SmokeObservation | null> {
+	if (navigation === undefined || failure !== ABORTED) return null;
+	const answer = await navigation.response();
+	if (answer === null) return null;
+	return {
+		source: "navigation-cancellation",
+		url: failed.url(),
+		method: failed.method(),
+		failure,
+		navigation: navigation.url(),
+		navigationStatus: answer.status(),
+	};
+}
+
+/**
+ * Whether `request` asks for a new document in `page`'s main frame. A
+ * navigation request for a frame not created yet has no frame to return, and
+ * so is never the main frame's.
+ */
+function isMainFrameNavigation(request: BrowserRequest, page: Page): boolean {
+	if (!request.isNavigationRequest()) return false;
+	try {
+		return request.frame() === page.mainFrame();
+	} catch {
+		return false;
+	}
+}
+
 const sleep = (timers: Timers, ms: number) =>
 	new Promise<void>((resolve) => {
 		timers.after(ms, resolve);
@@ -273,7 +396,8 @@ export async function runSmoke({
 
 	// Watches one page: every console error, page error, same-origin HTTP
 	// error and failed request becomes a receipt error, except background
-	// fetches already in flight when the returned function marks a phase.
+	// fetches aborted while in flight when the returned function marks a
+	// phase, or after an answered navigation began leaving their document.
 	const watchPage = (target: Page) => {
 		const background = new Set(
 			scenario
@@ -282,15 +406,23 @@ export async function runSmoke({
 		);
 		const pending = new Set<BrowserRequest>();
 		const expected = new Map<BrowserRequest, CancellationPhase>();
+		const documents = documentNavigations<BrowserRequest>();
 		target.setDefaultTimeout(PAGE_TIMEOUT_MS);
 		target.on("request", (sent) => {
-			if (sent.method() === "GET" && background.has(sent.url())) {
+			if (isMainFrameNavigation(sent, target)) {
+				documents.navigating(sent);
+			} else if (sent.method() === "GET" && background.has(sent.url())) {
 				pending.add(sent);
+				documents.sent(sent);
 			}
+		});
+		target.on("framenavigated", (frame) => {
+			if (frame === target.mainFrame()) documents.committed();
 		});
 		target.on("requestfinished", (finished) => {
 			pending.delete(finished);
 			expected.delete(finished);
+			documents.finished(finished);
 		});
 		target.on("console", (message) => {
 			if (message.type() === "error") recordError(`console: ${message.text()}`);
@@ -298,11 +430,12 @@ export async function runSmoke({
 		target.on("pageerror", (error) => recordError(`pageerror: ${error}`));
 		target.on("requestfailed", (failed) => {
 			const phase = expected.get(failed);
+			const navigation = documents.leaving(failed);
 			pending.delete(failed);
 			expected.delete(failed);
 			if (new URL(failed.url()).origin !== origin) return;
 			const failure = failed.failure()?.errorText ?? "unknown failure";
-			if (phase !== undefined && failure === "net::ERR_ABORTED") {
+			if (phase !== undefined && failure === ABORTED) {
 				observations.push({
 					source: "verification-cancellation",
 					url: failed.url(),
@@ -314,7 +447,16 @@ export async function runSmoke({
 			}
 			diagnostics.push(
 				(async () => {
-					if (failed.method() === "HEAD" && failure === "net::ERR_ABORTED") {
+					const cancelled = await navigationCancellation(
+						failed,
+						failure,
+						navigation,
+					);
+					if (cancelled !== null) {
+						observations.push(cancelled);
+						return;
+					}
+					if (failed.method() === "HEAD" && failure === ABORTED) {
 						// Chromium can abort a HEAD body after receiving its successful headers.
 						const answer = await failed.response();
 						if (answer && answer.status() >= 200 && answer.status() < 300) {

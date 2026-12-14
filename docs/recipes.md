@@ -692,11 +692,15 @@ exercise installation, atomic saves, release mismatches, browser restart,
 negotiated representations, update confirmation and maintenance behavior.
 Production smoke separately verifies worker activation at `/recipes/` and
 control after reload, then saves one opened recipe and reopens it offline. The
-smoke records cancellations of summary GET requests already in flight at its
-explicit reload, card navigation or offline step as verification observations,
-and waits for rendered card images before following a card link. HTTP errors,
-unexpected network failures and offline cooking-resource failures still fail
-smoke. That check does not substitute for the broader saved-recipe tests.
+smoke records cancellations of background GET requests (the release check and
+the library's summaries and search index) already in flight at its explicit
+reload, card navigation or offline step as verification observations, and an
+aborted background GET whose document an answered navigation was leaving as a
+navigation cancellation naming that navigation. It waits for rendered card
+images before following a card link. HTTP errors, unexpected network failures,
+a background GET aborted while its document is current and offline
+cooking-resource failures still fail smoke. That check does not substitute for
+the broader saved-recipe tests.
 
 When saved recipes exist, an app update also verifies its own deferred saved-view
 search, filter and print code in a separate cache. Empty installations

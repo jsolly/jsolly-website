@@ -1,13 +1,17 @@
 // The production smoke runner's contract up to the browser: the request it
 // accepts, the origins and worker paths it refuses, and the readiness wait
 // it bounds, each driven through its real seams with fake time and no
-// network. tests/built/production-smoke.test.ts runs the browser half.
+// network; and how it tells a background fetch that a navigation cancelled
+// from one that failed, fed fake requests in the browser's event order.
+// tests/built/production-smoke.test.ts runs the browser half.
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "vitest";
 import {
+	documentNavigations,
+	navigationCancellation,
 	parseSmokeRequest,
 	runSmoke,
 	type SmokeDeadlines,
@@ -227,5 +231,147 @@ describe("smoke runner before the browser", () => {
 		assert.deepEqual(receipt.errors, [
 			"Error: Readiness deadline: TypeError: fetch failed",
 		]);
+	});
+});
+
+/** A fake browser request: its URL, and the answer a navigation receives. */
+function fakeRequest(url: string, answer: number | null = 200) {
+	return {
+		url: () => url,
+		method: () => "GET",
+		response: () =>
+			Promise.resolve(answer === null ? null : { status: () => answer }),
+	};
+}
+
+type FakeRequest = ReturnType<typeof fakeRequest>;
+
+const RELEASE_URL = `${PRODUCTION_ORIGIN}/release.json`;
+const ABORTED = "net::ERR_ABORTED";
+
+describe("background fetches a navigation cancels", () => {
+	it("blames the navigation started after the document that sent the fetch, whether its failure arrives before or after the commit", () => {
+		for (const failsBeforeCommit of [true, false]) {
+			const documents = documentNavigations<FakeRequest>();
+			const home = fakeRequest(`${PRODUCTION_ORIGIN}/`);
+			const about = fakeRequest(`${PRODUCTION_ORIGIN}/about/`);
+			const release = fakeRequest(RELEASE_URL);
+			documents.navigating(home);
+			documents.committed();
+			documents.sent(release);
+			documents.navigating(about);
+			if (!failsBeforeCommit) documents.committed();
+			assert.equal(documents.leaving(release), about);
+		}
+	});
+
+	it("blames a navigation that was already under way when the leaving document sent the fetch", () => {
+		const documents = documentNavigations<FakeRequest>();
+		const about = fakeRequest(`${PRODUCTION_ORIGIN}/about/`);
+		const release = fakeRequest(RELEASE_URL);
+		documents.navigating(fakeRequest(`${PRODUCTION_ORIGIN}/`));
+		documents.committed();
+		documents.navigating(about);
+		documents.sent(release);
+		documents.committed();
+		assert.equal(documents.leaving(release), about);
+	});
+
+	it("blames nothing for a fetch that fails while its document is current, however many navigations came before", () => {
+		const documents = documentNavigations<FakeRequest>();
+		const release = fakeRequest(RELEASE_URL);
+		for (const path of ["/", "/about/", "/contact/"]) {
+			documents.navigating(fakeRequest(`${PRODUCTION_ORIGIN}${path}`));
+			documents.committed();
+		}
+		documents.sent(release);
+		assert.equal(documents.leaving(release), undefined);
+	});
+
+	it("blames nothing for a fetch sent after a same-document navigation while a new document was pending", () => {
+		const documents = documentNavigations<FakeRequest>();
+		const release = fakeRequest(RELEASE_URL);
+		documents.navigating(fakeRequest(`${PRODUCTION_ORIGIN}/`));
+		documents.committed();
+		documents.navigating(fakeRequest(`${PRODUCTION_ORIGIN}/about/`));
+		documents.committed();
+		documents.sent(release);
+		assert.equal(documents.leaving(release), undefined);
+	});
+
+	it("forgets a fetch once it finishes or is blamed, and never tracked one it was not told about", () => {
+		const documents = documentNavigations<FakeRequest>();
+		const finished = fakeRequest(RELEASE_URL);
+		const failed = fakeRequest(RELEASE_URL);
+		documents.navigating(fakeRequest(`${PRODUCTION_ORIGIN}/`));
+		documents.committed();
+		documents.sent(finished);
+		documents.sent(failed);
+		documents.finished(finished);
+		documents.navigating(fakeRequest(`${PRODUCTION_ORIGIN}/about/`));
+		assert.equal(documents.leaving(finished), undefined);
+		assert.ok(documents.leaving(failed));
+		assert.equal(documents.leaving(failed), undefined);
+		assert.equal(
+			documents.leaving(fakeRequest(`${PRODUCTION_ORIGIN}/blog/`)),
+			undefined,
+		);
+	});
+
+	it("records an aborted fetch whose document an answered navigation left, with that navigation as evidence", async () => {
+		assert.deepEqual(
+			await navigationCancellation(
+				fakeRequest(RELEASE_URL),
+				ABORTED,
+				fakeRequest(`${PRODUCTION_ORIGIN}/about/`),
+			),
+			{
+				source: "navigation-cancellation",
+				url: RELEASE_URL,
+				method: "GET",
+				failure: ABORTED,
+				navigation: `${PRODUCTION_ORIGIN}/about/`,
+				navigationStatus: 200,
+			},
+		);
+	});
+
+	it("explains no fetch aborted with no navigation leaving its document, no fetch whose navigation went unanswered, and no fetch that failed any other way", async () => {
+		const failed = fakeRequest(RELEASE_URL);
+		const navigation = fakeRequest(`${PRODUCTION_ORIGIN}/about/`);
+		assert.equal(
+			await navigationCancellation(failed, ABORTED, undefined),
+			null,
+		);
+		assert.equal(
+			await navigationCancellation(
+				failed,
+				ABORTED,
+				fakeRequest(`${PRODUCTION_ORIGIN}/about/`, null),
+			),
+			null,
+		);
+		const others = [
+			"net::ERR_CONNECTION_REFUSED",
+			"net::ERR_TIMED_OUT",
+			"net::ERR_INTERNET_DISCONNECTED",
+			"unknown failure",
+		];
+		assert.deepEqual(
+			await Promise.all(
+				others.map((failure) =>
+					navigationCancellation(failed, failure, navigation),
+				),
+			),
+			others.map(() => null),
+		);
+	});
+
+	it("tracks every page's release check as a background fetch", () => {
+		assert.ok(
+			productionScenario(PRODUCTION_ORIGIN)
+				.backgroundFetches(RELEASE_SHA)
+				.includes("/release.json"),
+		);
 	});
 });
