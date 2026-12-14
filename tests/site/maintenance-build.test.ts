@@ -11,10 +11,10 @@ import {
 } from "../browser.ts";
 import {
 	buildMaintenanceSite,
+	ownResponse,
 	RECIPE_WORKER,
-} from "./build-maintenance-site.ts";
-import { SITE_VERIFICATION } from "./context7-meta.ts";
-import { ownResponse } from "./router-own-response.ts";
+	SITE_VERIFICATION,
+} from "./maintenance-site.ts";
 import { suiteFacts } from "./suite-facts.ts";
 
 // A MAINTENANCE_MODE=true build takes the whole site offline — portfolio,

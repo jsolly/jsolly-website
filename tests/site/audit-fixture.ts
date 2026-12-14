@@ -1,4 +1,37 @@
 import { createServer } from "node:http";
+import type {
+	Logger,
+	PageAudit,
+} from "../../monitoring/check-accessibility.ts";
+
+/** One call a recording log received: its level and message, then any details. */
+type LoggedLine = readonly [
+	level: "info" | "error",
+	message: string,
+	...details: unknown[],
+];
+
+interface RecordingLog {
+	readonly log: Logger;
+	/** Every call, in order. */
+	readonly lines: LoggedLine[];
+}
+
+/** A Logger that keeps every call it receives, in order. */
+export function recordingLog(): RecordingLog {
+	const lines: LoggedLine[] = [];
+	return {
+		lines,
+		log: {
+			info: (line) => {
+				lines.push(["info", line]);
+			},
+			error: (message, ...details) => {
+				lines.push(["error", message, ...details]);
+			},
+		},
+	};
+}
 
 // Two documents whose axe outcome is known from the WCAG rules themselves: a
 // complete landmark page, and the same page with an <img> that has no text
@@ -41,3 +74,12 @@ export async function serveAuditDocuments(): Promise<ServedDocuments> {
 			}),
 	};
 }
+
+/** Each page-viewport as `<width> <path>: <violated rule ids>`, in a stable order. */
+export const findings = (results: readonly PageAudit[]) =>
+	results
+		.map(
+			({ width, path, violations }) =>
+				`${width} ${path}: ${violations.map(({ id }) => id).join(",")}`,
+		)
+		.sort((a, b) => a.localeCompare(b));

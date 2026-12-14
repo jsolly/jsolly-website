@@ -10,7 +10,7 @@ import {
 	parentElement,
 	parseHtml,
 	textOf,
-} from "./html-tree.ts";
+} from "../html-tree.ts";
 
 const SPACE = /[\t\n\f\r ]+/u;
 const RUNS_OF_SPACE = /\s+/gu;

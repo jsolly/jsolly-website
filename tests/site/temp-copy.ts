@@ -23,7 +23,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import { isMissingFile } from "../../src/lib/missing-file.ts";
-import { settleAll } from "./settle-all.ts";
+import { settleAll } from "./suite-facts.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const REAL_MODULES = join(ROOT, "node_modules");

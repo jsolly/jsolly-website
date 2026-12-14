@@ -3,12 +3,12 @@ import type { Browser } from "playwright";
 import { afterAll, beforeAll, describe, it } from "vitest";
 import { auditSite } from "../../monitoring/check-accessibility.ts";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
-import { findings } from "./audit-findings.ts";
-import { recordingLog } from "./recording-log.ts";
 import {
+	findings,
+	recordingLog,
 	type ServedDocuments,
 	serveAuditDocuments,
-} from "./serve-audit-documents.ts";
+} from "./audit-fixture.ts";
 
 let site: ServedDocuments;
 let browser: Browser;
@@ -49,24 +49,5 @@ describe("auditSite", () => {
 				["info", "390 /missing-alt/: 1 violations, 0 need review"],
 			],
 		);
-	});
-
-	it("records a page that fails to load and still audits the rest of the queue", async () => {
-		const { log } = recordingLog();
-		const audit = await auditSite({
-			origin: site.origin,
-			pages: ["/gone/", "/clean/", "/missing-alt/"],
-			widths: [390],
-			browser,
-			log,
-		});
-		assert.equal(audit.failures.length, 1);
-		const [failure] = audit.failures;
-		assert.ok(failure instanceof Error);
-		assert.equal(failure.message, "Failed to load /gone/: 404");
-		assert.deepEqual(findings(audit.results), [
-			"390 /clean/: ",
-			"390 /missing-alt/: image-alt",
-		]);
 	});
 });

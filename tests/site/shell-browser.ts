@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Browser } from "playwright";
+import type { Browser, Page } from "playwright";
+import { z } from "zod";
 import { collectErrors, stubOffOrigin } from "../browser.ts";
 import { DIST } from "../built-site.ts";
 
@@ -96,4 +97,38 @@ export async function nodeReuse(
 		release?.();
 		await context.close();
 	}
+}
+
+/** The text, href, target and rel of each link in the page's navigation landmark labelled `name`. */
+export function landmarkLinks(page: Page, name: string) {
+	return page.locator(`nav[aria-label="${name}"] a`).evaluateAll((links) =>
+		links.map((link) => ({
+			text: link.textContent.trim(),
+			href: link.getAttribute("href"),
+			target: link.getAttribute("target"),
+			rel: link.getAttribute("rel"),
+		})),
+	);
+}
+
+/** Whether `a` and `b` hold exactly the same items. */
+export function sameSet(a: Set<string>, b: Set<string>): boolean {
+	return a.size === b.size && [...a].every((item) => b.has(item));
+}
+
+/**
+ * The built home page of `dist` with the release sha its `release.json`
+ * records replaced by `sha`: the page a deployment of the next release serves.
+ */
+export async function nextReleaseIndexHtml(
+	dist: string,
+	sha: string,
+): Promise<string> {
+	const originalSha = z
+		.object({ sha: z.string() })
+		.parse(JSON.parse(await readFile(`${dist}/release.json`, "utf8"))).sha;
+	return (await readFile(`${dist}/index.html`, "utf8")).replaceAll(
+		originalSha,
+		sha,
+	);
 }

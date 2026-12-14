@@ -15,7 +15,7 @@ import {
 	elementsUnder,
 	isHtmlElement,
 	parseHtml,
-} from "./site/html-tree.ts";
+} from "./html-tree.ts";
 
 /** The repository checkout these suites run in. */
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -66,17 +66,6 @@ export async function routeManifest(root = ROOT): Promise<RouteManifest> {
 		});
 	}
 	return parsed.data;
-}
-
-/**
- * The root-relative file a static host serves for a URL `pathname`: a path
- * ending in / is its index.html, anything else the file itself. Each segment
- * is percent-decoded, as the host decodes the request path, so a malformed
- * escape throws a URIError.
- */
-export function distFileFor(pathname: string): string {
-	const path = pathname.split("/").map(decodeURIComponent).join("/").slice(1);
-	return path === "" || path.endsWith("/") ? `${path}index.html` : path;
 }
 
 /**

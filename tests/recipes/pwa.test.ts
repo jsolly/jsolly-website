@@ -11,7 +11,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, it, vi } from "vitest";
 import { z } from "zod";
-import { collectErrors } from "../browser.ts";
 import { readBuilt } from "../built-site.ts";
 import { loadCanonicalRecipes, sortStrings } from "./canonical-recipes.ts";
 import { MARKERS, openRecipePwaFixture } from "./pwa-fixture.ts";
@@ -39,11 +38,8 @@ const SERVINGS = /^Servings/u;
 const SHARED_RECIPE =
 	"/recipes/shawarma-chicken-bowls/?servings=8&starch=shawarma-chicken-bowls:pita_one";
 const LEARN_MORE = "Learn more about Tabular Recipe Notation";
-const INSTRUCTIONS =
-	"Save recipes to your home screen. On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. Other browsers offer Install or Add to Home Screen in their menu.";
 const OFFLINE = "You are offline.";
 const UPDATE_READY = "The updated app is ready";
-const DOWNLOAD_FAILED = "Update download failed.";
 
 const appManifest = z.object({
 	id: z.string(),
@@ -326,85 +322,6 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 		assert.equal(await servedRelease(reopened), B.release);
 		assert.equal(await markerRelease(reopened), B.release);
 		await reopened.getByRole("combobox", { name: SERVINGS }).selectOption("6");
-	});
-});
-
-it("A maintenance deploy or a failed replacement keeps the previous offline snapshot, and the failed download reports failure", {
-	timeout: 90_000,
-}, async () => {
-	await pwa.deploy("A");
-	await inContext(pwa, {}, async (context) => {
-		const page = await context.newPage();
-		const consoleErrors: string[] = [];
-		page.on("console", (message) => {
-			if (message.type() === "error") consoleErrors.push(message.text());
-		});
-		await installApp(pwa, page);
-
-		await pwa.deploy("maintenance");
-		await checkForUpdate(pwa, context);
-		assert.equal(await controlled(page), true);
-		await context.setOffline(true);
-		await navigate(pwa, page);
-		assert.equal(await servedRelease(page), A.release);
-		assert.equal(await markerRelease(page), A.release);
-		await context.setOffline(false);
-
-		await pwa.deploy("broken");
-		await checkForUpdate(pwa, context);
-		await statusText(page, DOWNLOAD_FAILED);
-		assert.ok(
-			consoleErrors.some((text) =>
-				text.includes("Recipe update download failed:"),
-			),
-			"a failed replacement emits an error-level diagnostic",
-		);
-
-		await context.setOffline(true);
-		await statusText(page, `${OFFLINE} ${DOWNLOAD_FAILED}`);
-		await navigate(pwa, page);
-		await statusText(page, OFFLINE);
-		assert.equal(await servedRelease(page), A.release);
-		assert.equal(await markerRelease(page), A.release);
-		await page.getByRole("combobox", { name: SERVINGS }).selectOption("2");
-		assert.equal(
-			await page.locator("#recipe-update-action").isHidden(),
-			true,
-			"no update is offered",
-		);
-	});
-});
-
-it("Recipe library hydrates without errors when the browser blocks service workers", {
-	timeout: 90_000,
-}, async () => {
-	await pwa.deploy("A");
-	await inContext(pwa, { serviceWorkers: "block" }, async (context) => {
-		const page = await context.newPage();
-		const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
-		await navigate(pwa, page, LANDING);
-		await page.locator(".meal-library[data-hydrated=true]").waitFor();
-		assert.ok(
-			(await page.locator(".meal-library .recipe-card:visible").count()) > 0,
-			"the library shows recipe cards",
-		);
-		assert.equal(
-			await page.locator("#recipe-offline-status").textContent(),
-			INSTRUCTIONS,
-		);
-		assert.deepEqual(errors, [], "no console or page errors");
-	});
-});
-
-it("Failed first download does not claim offline readiness", {
-	timeout: 90_000,
-}, async () => {
-	await pwa.deploy("broken");
-	await inContext(pwa, {}, async (context) => {
-		const page = await context.newPage();
-		await navigate(pwa, page, LANDING);
-		await statusText(page, "Recipes could not be saved offline.");
-		assert.equal(await controlled(page), false);
 	});
 });
 

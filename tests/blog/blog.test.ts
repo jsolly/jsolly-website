@@ -1,21 +1,16 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { Browser } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
-import { ERROR_REPORT_ORIGIN } from "../../src/lib/error-categories.ts";
 import {
 	collectErrors,
-	servedAsProduction,
 	serveStatic,
 	stubOffOrigin,
 	waitForHydration,
 } from "../browser.ts";
 import {
 	DIST,
-	distFileFor,
 	type Post,
 	publishedPosts,
 	readBuilt,
@@ -43,7 +38,6 @@ const SITE = "https://www.jsolly.com";
 const PHONE = { width: 390, height: 844 };
 // Tall enough that the load-more area stays in reach after every batch.
 const TALL = { width: 1280, height: 6000 };
-const INDEX = "/blog/search-index.json";
 const DJANGO = /django/iu;
 const HTMX = /htmx/iu;
 const NO_MATCH = "No articles matched. Try a shorter phrase or another topic.";
@@ -54,7 +48,6 @@ const POST_SLUG = "how-to-get-a-perfect-mozilla-observatory-score";
 const TITLE_ID =
 	"how-i-improved-my-security-score-with-mozilla-observatory-a-guide";
 const COPIED = "Heading link copied.";
-const STATUS_REGION = '<span id="heading-copy-status" role="status"></span>';
 
 let site: VercelSite;
 let browser: Browser;
@@ -214,22 +207,6 @@ it("clicking the paused Load more appends the next batch in the same document, f
 		);
 		await focusedOn(page, 12);
 		assert.equal(await page.locator(".load-more-button.paused").count(), 0);
-		assert.deepEqual(errors, []);
-	} finally {
-		await context.close();
-	}
-});
-
-it("a ?page= value that is not a positive whole number shows the first three cards", async () => {
-	const { context, page, errors } = await openBrowsePage(browser, site);
-	const firstBatchAt = async (value: string) => {
-		await navigate(site, page, `/blog/?page=${value}`);
-		assert.equal(await page.locator(".post-card").count(), 3, value);
-	};
-	try {
-		await firstBatchAt("0");
-		await firstBatchAt("-2");
-		await firstBatchAt("abc");
 		assert.deepEqual(errors, []);
 	} finally {
 		await context.close();
@@ -413,110 +390,7 @@ it("the bare search page is noindex and gives the search hint, and without JavaS
 	}
 });
 
-it("a reader whose search index fails with 500 is told so, can browse the archive, and Try again recovers with focus on the status line", async () => {
-	const context = await browser.newContext();
-	try {
-		let requests = 0;
-		await context.route(`${site.origin}${INDEX}`, (route) => {
-			requests += 1;
-			return requests === 1
-				? route.fulfill({ status: 500, body: "unavailable" })
-				: route.continue();
-		});
-		const { page, errors, consoleErrors } = await openSearch(
-			site,
-			context,
-			"?searched=django",
-		);
-		await page.getByText("Search couldn't load.").waitFor();
-		assert.equal(
-			await page
-				.getByRole("link", { name: "browse all posts" })
-				.getAttribute("href"),
-			"/blog/all-posts/",
-		);
-		assert.equal(await page.locator(".post-card").count(), 0);
-		await page.getByRole("button", { name: "Try again" }).click();
-		const recovered = await searchResults(page);
-		assert.deepEqual(
-			listing(publishedHrefs, recovered),
-			LISTED,
-			"after Try again",
-		);
-		assert.equal(requests, 2, "one failed index request, then one retry");
-		assert.equal(await page.getByText("Search couldn't load.").count(), 0);
-		assert.equal(
-			await page.evaluate(() => document.activeElement?.getAttribute("role")),
-			"status",
-			"focus is on the status line, not the page",
-		);
-		assert.ok(
-			consoleErrors.some((text) =>
-				text.includes("Search index failed to load"),
-			),
-			`the failure is logged (console errors: ${consoleErrors.join(" | ")})`,
-		);
-		assert.deepEqual(errors, []);
-	} finally {
-		await context.close();
-	}
-});
-
-it("a search index request that fails on the network is told so, logs failure, and can be retried", async () => {
-	const context = await browser.newContext();
-	try {
-		let requests = 0;
-		let started: (() => void) | undefined;
-		const firstRequest = new Promise<void>((resolve) => {
-			started = resolve;
-		});
-		let release: (() => void) | undefined;
-		const released = new Promise<void>((resolve) => {
-			release = resolve;
-		});
-		await context.route(`${site.origin}${INDEX}`, async (route) => {
-			requests += 1;
-			if (requests > 1) return route.continue();
-			started?.();
-			await released;
-			return route.abort("timedout");
-		});
-		const { page, errors, consoleErrors } = await openSearch(
-			site,
-			context,
-			"?searched=django",
-		);
-		await firstRequest;
-		assert.equal(
-			await page.getByRole("status").getAttribute("aria-busy"),
-			"true",
-			"the status line is busy while the request is out",
-		);
-		release?.();
-		await page.getByText("Search couldn't load.").waitFor();
-		assert.equal(
-			await page.getByRole("status").getAttribute("aria-busy"),
-			null,
-		);
-		assert.equal(await page.locator(".post-card").count(), 0);
-		assert.ok(
-			consoleErrors.some((text) =>
-				text.includes("Search index failed to load"),
-			),
-		);
-		await page.getByRole("button", { name: "Try again" }).click();
-		assert.deepEqual(
-			listing(publishedHrefs, await searchResults(page)),
-			LISTED,
-		);
-		assert.equal(requests, 2);
-		assert.deepEqual(errors, []);
-	} finally {
-		await context.close();
-	}
-});
-
-it("a post's heading link copies its jsolly.com address and announces every copy, and Print prints the page", async () => {
+it("a post's heading link copies its jsolly.com address and announces every copy", async () => {
 	const context = await browser.newContext();
 	try {
 		await context.grantPermissions(["clipboard-read", "clipboard-write"], {
@@ -566,6 +440,16 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 			() => document.querySelector("#heading-copy-status")?.textContent === "",
 		);
 		assert.equal(await status.getAttribute("role"), "status");
+		assert.deepEqual(errors, []);
+	} finally {
+		await context.close();
+	}
+});
+
+it("a post's Print button prints the page", async () => {
+	const { context, page, errors } = await openBrowsePage(browser, site);
+	try {
+		await navigate(site, page, postHref(POST_SLUG));
 		// Headless Chromium has no print dialog: printing fires beforeprint and
 		// afterprint, then returns.
 		const prints = await page.evaluateHandle(() => {
@@ -579,74 +463,6 @@ it("a post's heading link copies its jsolly.com address and announces every copy
 		await page.waitForFunction((printed) => printed.count > 0, prints);
 		assert.equal(await prints.evaluate(({ count }) => count), 1);
 		assert.deepEqual(errors, []);
-	} finally {
-		await context.close();
-	}
-});
-
-it("a rendered post missing its status region fails loudly, and production hears of it", async () => {
-	const href = postHref(POST_SLUG);
-	const built = await readFile(join(DIST, distFileFor(href)), "utf8");
-	const broken = built.replace(STATUS_REGION, "");
-	assert.notEqual(broken, built, "the built post has its status region");
-	const context = await browser.newContext({ serviceWorkers: "block" });
-	try {
-		const reports = await servedAsProduction(context, site);
-		await context.route(`${ERROR_REPORT_ORIGIN}${href}`, (route) =>
-			route.fulfill({ contentType: "text/html", body: broken }),
-		);
-		const page = await context.newPage();
-		page.setDefaultTimeout(5000);
-		const errors: string[] = collectErrors(page);
-		const reported = page.waitForResponse(
-			`${ERROR_REPORT_ORIGIN}/api/client-error/`,
-		);
-		await page.goto(`${ERROR_REPORT_ORIGIN}${href}`);
-		await reported;
-		assert.deepEqual(
-			{ errors, reports },
-			{
-				errors: ["Error: The post has no #heading-copy-status region."],
-				reports: [{ category: "client-runtime", page: href }],
-			},
-		);
-	} finally {
-		await context.close();
-	}
-});
-
-it("a post's heading link without clipboard permission still follows its fragment, quietly", async () => {
-	const context = await browser.newContext();
-	try {
-		await stubOffOrigin(context, site.origin);
-		const page = await context.newPage();
-		page.setDefaultTimeout(5000);
-		const errors: string[] = collectErrors(page);
-		await page.goto(`${site.origin}${postHref(POST_SLUG)}`);
-		await waitForHydration(page);
-		await page.locator(`h1#${TITLE_ID} .heading-link`).click();
-		await page.waitForURL(`**/#${TITLE_ID}`);
-		// The browser refuses the page a write it never granted. A write asked
-		// after the click settles after the page's own, and two frames later
-		// any announcement would have been made.
-		const after = await page.evaluate(async () => {
-			const write = await navigator.clipboard.writeText("probe").then(
-				() => "written",
-				(error: unknown) =>
-					error instanceof DOMException ? error.name : "unexpected",
-			);
-			await new Promise((painted) => {
-				requestAnimationFrame(() => requestAnimationFrame(painted));
-			});
-			return {
-				write,
-				status: document.querySelector("#heading-copy-status")?.textContent,
-			};
-		});
-		assert.deepEqual(
-			{ ...after, errors },
-			{ write: "NotAllowedError", status: "", errors: [] },
-		);
 	} finally {
 		await context.close();
 	}

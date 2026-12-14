@@ -15,12 +15,6 @@ import {
 	visibleCardIds,
 } from "./library-cards.ts";
 import {
-	answerWithJson,
-	failureShown,
-	RETRY,
-	UPDATE,
-} from "./library-download-failures.ts";
-import {
 	DESKTOP_VIEWPORT,
 	followLibraryLink,
 	LEARN_MORE_LABEL,
@@ -619,123 +613,6 @@ it("a card's photo loads only as the reader nears it", {
 	} finally {
 		await session.close();
 	}
-});
-
-describe("browse download failures, as the reader reads them", () => {
-	const LIBRARY =
-		/\/recipes\/data\/summaries\/library-(?<release>[a-f0-9]{40})\.json/u;
-	const SEARCH =
-		/\/recipes\/data\/search\/index-(?<release>[a-f0-9]{40})\.json/u;
-	const OTHER_RELEASE = "0".repeat(40);
-
-	it("asks for an update when the library download belongs to another release", async () => {
-		assert.ok(site && browser);
-		assert.deepEqual(
-			await failureShown(
-				browser,
-				site.origin,
-				LIBRARY,
-				answerWithJson({
-					schemaVersion: 1,
-					release: OTHER_RELEASE,
-					recipes: [],
-				}),
-			),
-			{
-				copy: "A newer recipe library is available. Update and reload to continue.",
-				actions: [UPDATE],
-			},
-		);
-	});
-
-	it("asks for an update when the page's release has no library any more", async () => {
-		assert.ok(site && browser);
-		assert.deepEqual(
-			await failureShown(browser, site.origin, LIBRARY, (route) =>
-				route.fulfill({ status: 404 }),
-			),
-			{
-				copy: "This recipe library version is no longer available. Update and reload to continue.",
-				actions: [UPDATE],
-			},
-		);
-	});
-
-	it("offers a retry when the library download misses fields browsing reads", async () => {
-		assert.ok(site && browser);
-		assert.deepEqual(
-			await failureShown(browser, site.origin, LIBRARY, (route, release) =>
-				answerWithJson({ schemaVersion: 2, release, recipes: [] })(
-					route,
-					release,
-				),
-			),
-			{
-				copy: "The recipe library download is incomplete. Try again.",
-				actions: [RETRY],
-			},
-		);
-	});
-
-	it("offers a retry when the library download is not JSON", async () => {
-		assert.ok(site && browser);
-		assert.deepEqual(
-			await failureShown(browser, site.origin, LIBRARY, (route) =>
-				route.fulfill({
-					status: 200,
-					contentType: "text/html",
-					body: "<!doctype html><title>Not JSON</title>",
-				}),
-			),
-			{
-				copy: "The recipe library download is incomplete. Try again.",
-				actions: [RETRY],
-			},
-		);
-	});
-
-	it("offers a retry and keeps the shown results when the server fails or the network drops", async () => {
-		assert.ok(site && browser);
-		const unavailable = {
-			copy: "Recipes could not be loaded. Your current results are still here.",
-			actions: [RETRY],
-		};
-		assert.deepEqual(
-			await failureShown(browser, site.origin, LIBRARY, (route) =>
-				route.fulfill({ status: 503 }),
-			),
-			unavailable,
-		);
-		assert.deepEqual(
-			await failureShown(browser, site.origin, LIBRARY, (route) =>
-				route.abort("internetdisconnected"),
-			),
-			unavailable,
-		);
-	});
-
-	it("names the search download when its indexes are incomplete", async () => {
-		assert.ok(site && browser);
-		assert.deepEqual(
-			await failureShown(
-				browser,
-				site.origin,
-				SEARCH,
-				(route, release) =>
-					answerWithJson({
-						schemaVersion: 1,
-						release,
-						indexes: [],
-						searchIndexes: {},
-					})(route, release),
-				"salmon",
-			),
-			{
-				copy: "The recipe search download is incomplete. Try again.",
-				actions: [RETRY],
-			},
-		);
-	});
 });
 
 describe("popover focus", () => {

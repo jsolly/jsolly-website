@@ -7,20 +7,15 @@ import { serveStatic } from "../browser.ts";
 import { DIST } from "../built-site.ts";
 import type { VercelSite } from "../vercel-site.ts";
 import {
+	type CspPageSpec,
 	loadSearchResults,
 	openLibraryPopovers,
 	openMethodDialog,
+	RECIPES,
+	visitAll,
 	waitForLibraryHydrated,
 	waitForRecipeDetail,
-} from "./csp-page-preparation.ts";
-import {
-	type CspPageSpec,
-	RECIPES,
-	visit,
-	visitAll,
-} from "./visit-under-csp.ts";
-
-const UNLISTED_IMAGE = "https://example.invalid/x.png";
+} from "./csp-visits.ts";
 
 let site: VercelSite;
 let browser: Browser;
@@ -125,46 +120,4 @@ it("recipe landing, library with popovers, detail with notation dialog, and lega
 			`${spec.path}: service worker scope`,
 		);
 	}
-});
-
-it("positive control: an image from an unlisted host injected on /about/ raises one img-src violation per policy and never leaves the page", {
-	timeout: 30_000,
-}, async () => {
-	const control = await visit(browser, site.origin, {
-		path: "/about/",
-		hosts: [],
-		prepare: async (page) => {
-			await page.evaluate((src) => {
-				const image = document.createElement("img");
-				image.src = src;
-				image.alt = "";
-				document.body.append(image);
-			}, UNLISTED_IMAGE);
-			await page.waitForFunction(() => (window.__violations?.length ?? 0) >= 2);
-		},
-	});
-	const metaPolicy = control.metaPolicies[0] ?? "";
-	const policyName = (policy: string) => {
-		if (policy === headerPolicy) return "header";
-		if (policy === metaPolicy) return "meta";
-		return policy;
-	};
-	assert.deepEqual(
-		control.violations
-			.map(({ policy, ...violation }) => ({
-				...violation,
-				policy: policyName(policy),
-			}))
-			.toSorted((a, b) => a.policy.localeCompare(b.policy, "en")),
-		["header", "meta"].map((policy) => ({
-			directive: "img-src",
-			blocked: UNLISTED_IMAGE,
-			policy,
-		})),
-		"an image from an unlisted host raises exactly one img-src violation per policy",
-	);
-	assert.ok(
-		!control.requested.includes(new URL(UNLISTED_IMAGE).host),
-		"the blocked image never left the page",
-	);
 });

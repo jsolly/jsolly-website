@@ -10,10 +10,12 @@ import {
 } from "../browser.ts";
 import { DIST } from "../built-site.ts";
 import type { VercelSite } from "../vercel-site.ts";
-import { nodeReuse } from "./hydration-node-reuse.ts";
-import { landmarkLinks } from "./landmark-links.ts";
-import { nextReleaseIndexHtml } from "./next-release-index.ts";
-import { sameSet } from "./same-set.ts";
+import {
+	landmarkLinks,
+	nextReleaseIndexHtml,
+	nodeReuse,
+	sameSet,
+} from "./shell-browser.ts";
 
 const GEO_DEV_LINK = /Geo Dev/u;
 const NEXT_SHA = "b".repeat(40);

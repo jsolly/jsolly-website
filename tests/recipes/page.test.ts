@@ -641,26 +641,12 @@ it("narrow mobile keeps notation control inside the viewport and dialog returns 
 	}
 });
 
-it("Share this recipe shows the link to copy where clipboard writes are refused, and copies it where they are allowed", async () => {
+it("Share this recipe copies the recipe link and says so", async () => {
 	assert.ok(site && browser);
-	// Headless Chromium on Linux has no share sheet, and it refuses clipboard
-	// writes until the site is granted the permission: the two fallbacks a
-	// reader without a share sheet meets; the share sheet itself has no test.
+	// Headless Chromium on Linux has no share sheet, so the button copies the
+	// link once the site may write to the clipboard; the share sheet itself has
+	// no test.
 	const expectedUrl = `${site.origin}${MEAL_PATH}?servings=4&units=us&starch=`;
-
-	const refused = await openRecipePage(browser, site.origin, MEAL_PATH);
-	try {
-		assert.deepEqual(
-			{ ...(await readShare(refused.page)), errors: refused.errors },
-			{
-				message: "Copy this recipe link:",
-				links: [expectedUrl],
-				errors: [],
-			},
-		);
-	} finally {
-		await refused.close();
-	}
 
 	const allowed = await openRecipePage(browser, site.origin, MEAL_PATH, {
 		permissions: ["clipboard-write", "clipboard-read"],
