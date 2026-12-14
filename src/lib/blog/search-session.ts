@@ -23,7 +23,7 @@ interface ReadySearch {
 	/**
 	 * Announces `count` results, or the hint for a null count: the first
 	 * count at once, each later one once typing pauses, replacing any count
-	 * still waiting.
+	 * still waiting. A stopped session announces nothing.
 	 */
 	readonly announce: (count: number | null) => void;
 }
@@ -31,7 +31,11 @@ interface ReadySearch {
 /** What the search page shows; each state carries the actions it offers. */
 export type SearchState =
 	| { readonly kind: "loading" }
-	| { readonly kind: "error"; readonly retry: () => Promise<void> }
+	| {
+			readonly kind: "error";
+			/** Loads the index again; a second call while that load is out shares it. */
+			readonly retry: () => Promise<void>;
+	  }
 	| ReadySearch;
 
 export interface SearchPorts {
@@ -57,31 +61,53 @@ export interface SearchView {
 	announced(count: number | null): void;
 }
 
-async function loadSearch({
-	fetch,
-	deadline,
-}: Pick<SearchPorts, "fetch" | "deadline">): Promise<ArticleSearch> {
-	const response = await fetch(INDEX_PATH, {
-		signal: deadline(INDEX_TIMEOUT_MS),
-	});
-	if (!response.ok) throw new Error(`Search index HTTP ${response.status}`);
-	const body: unknown = await response.json();
-	return createArticleSearch(parseSearchIndex(body));
+/**
+ * Fetches and parses the index. The request and its body end early, rejecting
+ * with the reason, once the deadline passes or `stopped` aborts.
+ */
+async function loadSearch(
+	{ fetch, deadline }: Pick<SearchPorts, "fetch" | "deadline">,
+	stopped: AbortSignal,
+): Promise<ArticleSearch> {
+	const request = new AbortController();
+	const timeout = deadline(INDEX_TIMEOUT_MS);
+	const expire = () => request.abort(timeout.reason);
+	const stop = () => request.abort(stopped.reason);
+	timeout.addEventListener("abort", expire, { once: true });
+	stopped.addEventListener("abort", stop, { once: true });
+	try {
+		const response = await fetch(INDEX_PATH, { signal: request.signal });
+		if (!response.ok) {
+			throw new Error(
+				`Search index ${INDEX_PATH} answered HTTP ${response.status}`,
+			);
+		}
+		const body: unknown = await response.json();
+		return createArticleSearch(parseSearchIndex(body));
+	} finally {
+		timeout.removeEventListener("abort", expire);
+		stopped.removeEventListener("abort", stop);
+	}
 }
 
 /**
  * Starts a session: it loads the index at once, and a failed load logs its
- * cause, reports it and offers a retry. Returns the function that ends the
- * session, cancelling any announcement still waiting.
+ * cause, reports it and offers a retry. Returns the function that stops the
+ * session: it abandons a load still out and any announcement still waiting,
+ * and the view hears nothing more from it.
  */
 export function startSearchSession(
 	ports: SearchPorts,
 	view: SearchView,
 ): () => void {
+	const session = new AbortController();
+	const stopped = session.signal;
 	let announcedOnce = false;
 	let cancelPending: (() => void) | null = null;
+	let loading: Promise<void> | null = null;
 
 	function announce(count: number | null): void {
+		if (stopped.aborted) return;
 		cancelPending?.();
 		cancelPending = null;
 		if (!announcedOnce) {
@@ -95,22 +121,34 @@ export function startSearchSession(
 		});
 	}
 
-	async function load(): Promise<void> {
+	async function attempt(): Promise<void> {
 		view.state({ kind: "loading" });
-		let search: ArticleSearch;
-		try {
-			search = await loadSearch(ports);
-		} catch (error) {
-			ports.log.error("Search index failed to load", error);
-			void ports.report("blog-search");
-			view.state({ kind: "error", retry: load });
+		const loaded = await loadSearch(ports, stopped).then(
+			(search) => ({ search }),
+			(error: unknown) => ({ error }),
+		);
+		loading = null;
+		if (stopped.aborted) return;
+		if ("search" in loaded) {
+			view.state({ kind: "ready", search: loaded.search, announce });
 			return;
 		}
-		view.state({ kind: "ready", search, announce });
+		ports.log.error("Search index failed to load", loaded.error);
+		// A report never rejects, so nothing waits on it.
+		void ports.report("blog-search");
+		view.state({ kind: "error", retry: load });
+	}
+
+	// One load at a time: Try again while a load is out joins that load.
+	function load(): Promise<void> {
+		if (stopped.aborted) return Promise.resolve();
+		loading ??= attempt();
+		return loading;
 	}
 
 	void load();
 	return () => {
+		session.abort();
 		cancelPending?.();
 		cancelPending = null;
 	};

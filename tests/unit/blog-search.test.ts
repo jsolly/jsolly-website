@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
+import { ZodError } from "zod";
 import { buildSearchIndex } from "../../src/lib/blog/search-index.server.ts";
 import {
 	type SearchPorts,
@@ -15,10 +16,10 @@ import {
 	recordingLog,
 } from "../support/fake-ports.ts";
 
-// The search page's contract (src/components/blog/Search.svelte): it fetches
-// the build's index from /blog/search-index.json within 15 seconds, and the
-// status line announces the first count at once and each later one after
-// 400 ms without typing.
+// These mirror the search page's documented contract (AGENTS.md, Blog): it
+// fetches the build's index from /blog/search-index.json within 15 seconds,
+// and the status line announces the first count at once and each later one
+// after 400 ms without typing. They are the spec, not the module's constants.
 const INDEX_URL = "/blog/search-index.json";
 const DEADLINE_MS = 15_000;
 const PAUSE_MS = 400;
@@ -44,8 +45,16 @@ const POSTS = [
 		text: "An older version of this site ran on Django.",
 	},
 ];
-const ENVELOPE = buildSearchIndex(POSTS);
-const INDEX = JSON.stringify(ENVELOPE);
+// The index the build serves for POSTS.
+const INDEX = JSON.stringify(buildSearchIndex(POSTS));
+
+// One post's summary as the envelope (version 1) carries it, written out by
+// hand so the malformed envelopes below do not depend on the builder.
+const SUMMARY = {
+	slug: "astro-islands",
+	title: "Astro islands",
+	description: "Hydrating only what needs it.",
+};
 
 /** How the fake network answers one index request, given its signal. */
 type Answer = (signal: AbortSignal) => Promise<Response>;
@@ -63,10 +72,21 @@ const stalled: Answer = (signal) =>
 		});
 	});
 
+/** A server that ignores the request's signal and answers when `send` runs. */
+function late(): { readonly answer: Answer; send(response: Response): void } {
+	const { promise, resolve } = Promise.withResolvers<Response>();
+	return { answer: () => promise, send: resolve };
+}
+
+interface IndexRequest {
+	readonly url: string;
+	readonly signal: AbortSignal;
+}
+
 interface Session {
 	readonly time: FakeTime;
 	readonly logged: RecordingLog;
-	readonly requests: string[];
+	readonly requests: IndexRequest[];
 	readonly reports: ErrorCategory[];
 	readonly states: SearchState[];
 	readonly announced: (number | null)[];
@@ -77,13 +97,13 @@ interface Session {
 function start(...answers: Answer[]): Session {
 	const time = createFakeTime();
 	const logged = recordingLog();
-	const requests: string[] = [];
+	const requests: IndexRequest[] = [];
 	const reports: ErrorCategory[] = [];
 	const states: SearchState[] = [];
 	const announced: (number | null)[] = [];
 	const ports: SearchPorts = {
 		fetch(url, { signal }) {
-			requests.push(url);
+			requests.push({ url, signal });
 			const answer = answers.shift();
 			if (!answer) throw new Error(`Unexpected index request ${url}`);
 			return answer(signal);
@@ -103,52 +123,46 @@ function start(...answers: Answer[]): Session {
 	return { time, logged, requests, reports, states, announced, stop };
 }
 
+const kinds = ({ states }: Session) => states.map(({ kind }) => kind);
+const urls = ({ requests }: Session) => requests.map(({ url }) => url);
+
 function current({ states }: Session): SearchState {
 	const state = states.at(-1);
 	if (!state) throw new Error("The session showed no state");
 	return state;
 }
 
-function ready(session: Session) {
+function ready(session: Session): Extract<SearchState, { kind: "ready" }> {
 	const state = current(session);
 	if (state.kind !== "ready")
 		throw new Error(`Expected ready, not ${state.kind}`);
 	return state;
 }
 
-function failed(session: Session) {
+function failed(session: Session): Extract<SearchState, { kind: "error" }> {
 	const state = current(session);
 	if (state.kind !== "error")
 		throw new Error(`Expected error, not ${state.kind}`);
 	return state;
 }
 
-/** The errors a session logged: each message and the cause that followed it. */
-function loggedErrors({ logged }: Session): [string, unknown][] {
-	return logged.lines.flatMap(([level, message, cause]) =>
-		level === "error" ? [[message, cause]] : [],
-	);
-}
-
 /** The cause of the one failure a session logged. */
-function loggedCause(session: Session): unknown {
-	const errors = loggedErrors(session);
-	const [failure] = errors;
-	if (errors.length !== 1 || !failure || failure[0] !== FAILED) {
-		throw new Error(`Expected one "${FAILED}" line, not ${errors.length}`);
+function loggedCause({ logged }: Session): unknown {
+	const [line, ...more] = logged.lines;
+	if (!line || more.length > 0 || line[0] !== "error" || line[1] !== FAILED) {
+		throw new Error(
+			`Expected one "${FAILED}" line, not ${logged.lines.length}`,
+		);
 	}
-	return failure[1];
+	return line[2];
 }
 
 describe("blog search session", () => {
 	it("loads the index from the build's path and searches titles before article text", async () => {
 		const session = start(served(INDEX));
-		assert.deepEqual(
-			session.states.map(({ kind }) => kind),
-			["loading"],
-		);
+		assert.deepEqual(kinds(session), ["loading"]);
 		await session.time.advance(0);
-		assert.deepEqual(session.requests, [INDEX_URL]);
+		assert.deepEqual(urls(session), [INDEX_URL]);
 		const { search } = ready(session);
 		assert.deepEqual(
 			search("django").map(({ slug }) => slug),
@@ -195,15 +209,50 @@ describe("blog search session", () => {
 		assert.deepEqual(session.announced, [3, 1], "2 was never announced");
 	});
 
-	it("announces nothing still waiting once the page stops the session", async () => {
+	it("leaves no announcement waiting once the page stops the session, and announces nothing after", async () => {
 		const session = start(served(INDEX));
-		await session.time.advance(0);
+		// Past the index deadline, so the only timers left are announcements.
+		await session.time.advance(DEADLINE_MS);
 		const { announce } = ready(session);
 		announce(3);
 		announce(2);
+		assert.equal(session.time.pending, 1, "2 waits for typing to pause");
 		session.stop();
-		await session.time.advance(DEADLINE_MS);
+		assert.equal(session.time.pending, 0);
+		announce(1);
+		assert.equal(session.time.pending, 0, "a stopped session sets no timer");
+		await session.time.advance(PAUSE_MS * 2);
 		assert.deepEqual(session.announced, [3]);
+	});
+
+	it("abandons a stalled index when the page stops the session, and shows, logs and reports nothing more", async () => {
+		const session = start(stalled);
+		await session.time.advance(DEADLINE_MS / 2);
+		const [request] = session.requests;
+		assert.equal(request?.signal.aborted, false);
+		session.stop();
+		assert.equal(request.signal.aborted, true, "the request is aborted");
+		await session.time.advance(DEADLINE_MS);
+		assert.deepEqual(kinds(session), ["loading"]);
+		assert.deepEqual(session.logged.lines, []);
+		assert.deepEqual(session.reports, []);
+	});
+
+	it("ignores an answer that arrives after the page stops the session", async () => {
+		for (const response of [
+			new Response(bodyOf(INDEX)),
+			new Response(bodyOf("unavailable"), { status: 503 }),
+		]) {
+			const server = late();
+			const session = start(server.answer);
+			session.stop();
+			server.send(response);
+			// biome-ignore lint/performance/noAwaitInLoops: each answer runs its own session to the end.
+			await session.time.advance(DEADLINE_MS);
+			assert.deepEqual(kinds(session), ["loading"], String(response.status));
+			assert.deepEqual(session.logged.lines, [], String(response.status));
+			assert.deepEqual(session.reports, [], String(response.status));
+		}
 	});
 
 	it("fails a stalled index at its 15-second deadline with one logged error and one report", async () => {
@@ -219,37 +268,52 @@ describe("blog search session", () => {
 		assert.deepEqual(session.reports, ["blog-search"]);
 	});
 
-	it("fails an index the server answers with an HTTP error", async () => {
+	it("fails an index the server answers with an HTTP error, naming the path and status", async () => {
 		const session = start(served("unavailable", 500));
 		await session.time.advance(0);
 		failed(session);
 		const cause = loggedCause(session);
 		assert.ok(cause instanceof Error);
-		assert.equal(cause.message, "Search index HTTP 500");
+		assert.match(cause.message, /\/blog\/search-index\.json/u);
+		assert.match(cause.message, /\b500\b/u);
 		assert.deepEqual(session.reports, ["blog-search"]);
 	});
 
-	it("fails an index that is not JSON, is another version, or repeats a post", async () => {
-		const { documents } = ENVELOPE;
-		for (const body of [
-			"<!doctype html><title>Not found</title>",
-			JSON.stringify({ ...ENVELOPE, version: 2 }),
-			JSON.stringify({ ...ENVELOPE, documents: [...documents, ...documents] }),
-		]) {
-			const session = start(served(body));
+	it("fails an index that is not JSON", async () => {
+		const session = start(served("<!doctype html><title>Not found</title>"));
+		await session.time.advance(0);
+		failed(session);
+		assert.ok(loggedCause(session) instanceof SyntaxError);
+		assert.deepEqual(session.reports, ["blog-search"]);
+	});
+
+	it("fails an envelope of another version, with a repeated post, or without an index object", async () => {
+		for (const [envelope, problem] of [
+			[{ version: 2, documents: [SUMMARY], index: {} }, "version"],
+			[
+				{ version: 1, documents: [SUMMARY, SUMMARY], index: {} },
+				"documents.1.slug",
+			],
+			[{ version: 1, documents: [SUMMARY], index: [] }, "index"],
+		] as const) {
+			const session = start(served(JSON.stringify(envelope)));
 			// biome-ignore lint/performance/noAwaitInLoops: each malformed index runs its own session to the end.
 			await session.time.advance(0);
 			failed(session);
-			assert.ok(loggedCause(session) instanceof Error, body);
-			assert.deepEqual(session.reports, ["blog-search"], body);
+			const cause = loggedCause(session);
+			assert.ok(cause instanceof ZodError, problem);
+			assert.deepEqual(
+				cause.issues.map(({ path }) => path.join(".")),
+				[problem],
+			);
+			assert.deepEqual(session.reports, ["blog-search"], problem);
 		}
 	});
 
 	it("fails an index whose summaries and term index name different posts", async () => {
+		const built = buildSearchIndex(POSTS);
 		const session = start(
-			served(
-				JSON.stringify({ ...ENVELOPE, documents: ENVELOPE.documents.slice(1) }),
-			),
+			served(JSON.stringify({ ...built, documents: built.documents.slice(1) })),
 		);
 		await session.time.advance(0);
 		failed(session);
@@ -268,7 +332,7 @@ describe("blog search session", () => {
 		const retried = retry();
 		assert.equal(current(session).kind, "loading");
 		await retried;
-		assert.deepEqual(session.requests, [INDEX_URL, INDEX_URL]);
+		assert.deepEqual(urls(session), [INDEX_URL, INDEX_URL]);
 		assert.deepEqual(
 			ready(session)
 				.search("htmx")
@@ -287,5 +351,19 @@ describe("blog search session", () => {
 			[1],
 			"the first count after a retry shows at once",
 		);
+	});
+
+	it("sends one request when Try again is pressed twice while the retry is out", async () => {
+		const server = late();
+		const session = start(served("unavailable", 500), server.answer);
+		await session.time.advance(0);
+		const { retry } = failed(session);
+		const first = retry();
+		const second = retry();
+		server.send(new Response(bodyOf(INDEX)));
+		await Promise.all([first, second]);
+		assert.deepEqual(urls(session), [INDEX_URL, INDEX_URL]);
+		assert.deepEqual(kinds(session), ["loading", "error", "loading", "ready"]);
+		assert.deepEqual(session.reports, ["blog-search"]);
 	});
 });

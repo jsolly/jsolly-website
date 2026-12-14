@@ -236,6 +236,13 @@ it("scrolling pauses after the automatic budget, keyboard loading resumes, and r
 		await appendByScrolling(page, 18);
 		await appendByScrolling(page, 21);
 		await appendByScrolling(page, 24);
+		// The renewed budget is spent: reaching Load more again loads nothing.
+		await page.locator(".load-more-button.paused").waitFor();
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await loadMoreVisibility(page, false);
+		await page.locator(".load-more").scrollIntoViewIfNeeded();
+		await loadMoreVisibility(page, true);
+		assert.equal(await page.locator(".post-card").count(), 24);
 		const links = await cardHrefs(page);
 		assert.equal(new Set(links).size, 24);
 		assert.deepEqual(links.slice(0, 3), expected);
@@ -283,6 +290,7 @@ it("a keyboard user who reaches Load more on a phone gets no automatic batch unt
 		assert.equal(new URL(page.url()).searchParams.get("page"), null);
 		await page.keyboard.press("Enter");
 		await countIs(page, 6);
+		assert.equal(new URL(page.url()).searchParams.get("page"), "2");
 		await focusedOn(page, 3);
 		assert.deepEqual(errors, []);
 	} finally {
