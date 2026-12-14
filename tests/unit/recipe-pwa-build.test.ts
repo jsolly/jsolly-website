@@ -1,19 +1,25 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import {
+	mkdir,
+	mkdtemp,
+	readFile,
+	rm,
+	stat,
+	writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, it } from "vitest";
+import { z } from "zod";
+import { main, nodeSnapshotPorts } from "../../build/recipes/pwa-build.ts";
 import {
 	buildRecipePwa,
-	main,
 	type SiteFiles,
-	siteDirectory,
-} from "../../build/recipes/pwa-build.ts";
-import {
-	parseRecipeManifest,
-	parseSavedViewManifest,
-	type RecipeManifest,
-} from "../../build/recipes/worker/config.ts";
+	type SnapshotPorts,
+	type WorkerCompiler,
+} from "../../build/recipes/pwa-snapshot.ts";
+import { subtleSha256 } from "../../build/recipes/worker/verify.ts";
 import { messagesAt, recordingLog } from "../support/fake-ports.ts";
 
 const RELEASE = "a".repeat(40);
@@ -30,6 +36,35 @@ const APP_FILES: Readonly<Record<string, string>> = {
 	[OFFLINE_API]: "export const saveRecipe = () => {};",
 };
 
+/** The digest a manifest must record for a file holding `text`, computed apart from the build. */
+const digestOf = (text: string) => ({
+	sha256: createHash("sha256").update(text).digest("hex"),
+	size: Buffer.byteLength(text),
+});
+
+// The manifest shapes the worker downloads, as the recipe app's offline
+// contract states them, checked here without the worker's own parser.
+const DIGEST = z.strictObject({
+	sha256: z.string().regex(/^[0-9a-f]{64}$/u),
+	size: z.int().nonnegative(),
+});
+const ASSETS = z
+	.array(z.tuple([z.string().startsWith("/"), DIGEST]))
+	.transform((entries) => new Map(entries));
+const RECIPE_MANIFEST = z.strictObject({
+	schemaVersion: z.literal(1),
+	id: z.string(),
+	release: z.string(),
+	image: z.string().optional(),
+	imagePaths: z.array(z.string()),
+	assets: ASSETS,
+});
+const SAVED_VIEW_MANIFEST = z.strictObject({
+	schemaVersion: z.literal(1),
+	release: z.string(),
+	assets: ASSETS,
+});
+
 interface MemorySite {
 	readonly site: SiteFiles;
 	/** Replaces a file's text, or removes the file for `undefined`. */
@@ -43,7 +78,7 @@ interface MemorySite {
  * A directory exists while some file lies under it, as on disk.
  */
 function memorySite(seed: Readonly<Record<string, string>>): MemorySite {
-	const files = new Map<string, Uint8Array>();
+	const files = new Map<string, Uint8Array<ArrayBuffer>>();
 	const set = (path: string, text: string | undefined) => {
 		if (text === undefined) files.delete(path);
 		else files.set(path, new TextEncoder().encode(text));
@@ -76,12 +111,31 @@ function memorySite(seed: Readonly<Record<string, string>>): MemorySite {
 }
 
 /**
- * Recipe `id`'s offline manifest, read with the worker's own parser so a
- * manifest the worker would refuse fails here too. Expected values come from
- * each test's seed.
+ * A compiler whose worker script is its policy and then the configuration as
+ * JSON, so a test can read the configuration a build gave the worker.
  */
-const offlineManifest = (site: MemorySite, id: string): RecipeManifest =>
-	parseRecipeManifest(JSON.parse(site.text(`recipes/data/offline/${id}.json`)));
+const plainCompiler = (policy = "worker policy 1"): WorkerCompiler => ({
+	policy: () => Promise.resolve(policy),
+	script: (config) => Promise.resolve(`${policy}\n${JSON.stringify(config)}`),
+});
+
+/** The ports a build of `built` runs on, with the Web Crypto digest the worker verifies by. */
+const portsOf = (
+	built: MemorySite,
+	compiler: WorkerCompiler = plainCompiler(),
+): SnapshotPorts => ({
+	site: built.site,
+	compiler,
+	sha256: subtleSha256(crypto.subtle),
+});
+
+const build = (built: MemorySite, compiler?: WorkerCompiler) =>
+	buildRecipePwa(portsOf(built, compiler), UNPINNED);
+
+const offlineManifest = (built: MemorySite, id: string) =>
+	RECIPE_MANIFEST.parse(
+		JSON.parse(built.text(`recipes/data/offline/${id}.json`)),
+	);
 
 /**
  * Two recipes that share a stylesheet and each load their own script, beside
@@ -147,7 +201,7 @@ describe("recipe PWA build", () => {
 			),
 		});
 
-		const { cache, shell } = await buildRecipePwa(built.site, UNPINNED);
+		const { cache, shell } = await build(built);
 
 		assert.match(cache, /^recipe-pages-pwa-[0-9a-f]{20}$/u);
 		assert.deepEqual(shell, [
@@ -190,7 +244,7 @@ describe("recipe PWA build", () => {
 			"_astro/print.js": "export {};",
 		});
 
-		await buildRecipePwa(built.site, UNPINNED);
+		await build(built);
 
 		for (const page of ["all", "saved", "carrot-cake"]) {
 			assert.equal(built.has(`recipes/data/offline/${page}.json`), false, page);
@@ -217,7 +271,11 @@ describe("recipe PWA build", () => {
 				"/recipes/test-recipe/",
 			],
 		);
-		const savedView = parseSavedViewManifest(
+		assert.deepEqual(
+			manifest.assets.get("/recipes/media/photo.svg"),
+			digestOf(SVG),
+		);
+		const savedView = SAVED_VIEW_MANIFEST.parse(
 			JSON.parse(built.text("recipes/data/offline/_saved-view.json")),
 		);
 		assert.equal(savedView.release, RELEASE);
@@ -227,36 +285,69 @@ describe("recipe PWA build", () => {
 		);
 	});
 
-	it("rebuilds identical bytes, and a changed shared file changes the shell cache and every manifest that holds it", async () => {
+	it("rebuilds an unchanged site to the same worker and manifests, byte for byte", async () => {
 		const built = twoRecipeSite();
-		const first = await buildRecipePwa(built.site, UNPINNED);
+		const outputs = () =>
+			[
+				WORKER,
+				"recipes/data/offline/one.json",
+				"recipes/data/offline/two.json",
+			].map((path) => built.text(path));
+		const first = await build(built);
+		const firstOutputs = outputs();
+
+		assert.deepEqual(await build(built), first);
+		assert.deepEqual(outputs(), firstOutputs);
+	});
+
+	it("records a changed shared file's new digest in every recipe manifest that holds it, under a new shell cache", async () => {
+		const built = twoRecipeSite();
+		const first = await build(built);
 		const firstWorker = built.text(WORKER);
-		const sharedDigest = (id: string) =>
-			offlineManifest(built, id).assets.get("/shared.css");
-		const originalDigest = sharedDigest("one");
 
-		assert.deepEqual(await buildRecipePwa(built.site, UNPINNED), first);
-		assert.equal(built.text(WORKER), firstWorker);
+		const changed = "body { color: rebeccapurple; }";
+		built.set("shared.css", changed);
+		const second = await build(built);
 
-		built.set("shared.css", "body { color: rebeccapurple; }");
-		const second = await buildRecipePwa(built.site, UNPINNED);
+		for (const id of ["one", "two"]) {
+			assert.deepEqual(
+				offlineManifest(built, id).assets.get("/shared.css"),
+				digestOf(changed),
+				id,
+			);
+		}
 		assert.notEqual(
 			second.cache,
 			first.cache,
 			"the shell cache names each recipe manifest by its digest",
 		);
+		assert.notEqual(built.text(WORKER), firstWorker);
+	});
+
+	it("saves each recipe's own script with it, and not its sibling's", async () => {
+		const built = twoRecipeSite();
+		await build(built);
+
 		for (const [id, other] of [
 			["one", "two"],
 			["two", "one"],
 		] as const) {
 			const { assets } = offlineManifest(built, id);
-			assert.notDeepEqual(assets.get("/shared.css"), originalDigest);
-			assert.ok(assets.has(`/${id}.js`));
+			assert.deepEqual(
+				assets.get(`/${id}.js`),
+				digestOf(`export const recipe = "${id}";`),
+			);
 			assert.equal(assets.has(`/${other}.js`), false);
 		}
-		assert.deepEqual(sharedDigest("one"), sharedDigest("two"));
+	});
 
-		assert.notEqual(built.text(WORKER), firstWorker);
+	it("names a new shell cache for a changed worker policy, though no file changed", async () => {
+		const built = twoRecipeSite();
+		const before = await build(built, plainCompiler("worker policy 1"));
+		const after = await build(built, plainCompiler("worker policy 2"));
+
+		assert.deepEqual(after.shell, before.shell);
+		assert.notEqual(after.cache, before.cache);
 	});
 
 	it("installs ?dpl= pinned assets and their static imports by path, and saves lazy chunks with each recipe", async () => {
@@ -272,8 +363,9 @@ describe("recipe PWA build", () => {
 			"_astro/styles.css": `:root{--tw-content:""}@font-face{font-family:Fixture;src:url(/_astro/font.abc.woff2?dpl=${pin})format("woff2"),url(/_astro/font.abc.woff?dpl=${pin})format("woff")}`,
 			"_astro/font.abc.woff2": "fixture-font-bytes",
 		});
+		const pinned = () => buildRecipePwa(portsOf(built), { assetPin: pin });
 
-		const { shell } = await buildRecipePwa(built.site, { assetPin: pin });
+		const { shell } = await pinned();
 
 		assert.deepEqual(
 			shell.filter((path) => path.startsWith("/_astro/")),
@@ -285,15 +377,18 @@ describe("recipe PWA build", () => {
 				"/_astro/styles.css",
 			],
 		);
-		const pinned = offlineManifest(built, "test-recipe");
-		assert.ok(pinned.assets.has("/_astro/lazy.js"));
-		assert.ok([...pinned.assets.keys()].every((path) => !path.includes("?")));
+		const { assets } = offlineManifest(built, "test-recipe");
+		assert.deepEqual(
+			assets.get("/_astro/lazy.js"),
+			digestOf("export const later = 2;"),
+		);
+		assert.ok([...assets.keys()].every((path) => !path.includes("?")));
 
 		built.set("_astro/shared.js", "export const value = 3;");
-		await buildRecipePwa(built.site, { assetPin: pin });
-		assert.notDeepEqual(
+		await pinned();
+		assert.deepEqual(
 			offlineManifest(built, "test-recipe").assets.get("/_astro/shared.js"),
-			pinned.assets.get("/_astro/shared.js"),
+			digestOf("export const value = 3;"),
 		);
 	});
 
@@ -305,26 +400,67 @@ describe("recipe PWA build", () => {
 		});
 		for (const assetPin of ["dpl_fixture_A", undefined]) {
 			// biome-ignore lint/performance/noAwaitInLoops: one build at a time over the same site.
-			await assert.rejects(buildRecipePwa(built.site, { assetPin }), {
+			await assert.rejects(buildRecipePwa(portsOf(built), { assetPin }), {
 				message:
 					"pwa-build: generated asset has an unexpected deployment pin: /_astro/entry.js?dpl=other",
 			});
 		}
+		assert.equal(built.has(WORKER), false);
 	});
 
 	it("names the page and the file when a page names a file the build does not contain", async () => {
 		const built = twoRecipeSite();
 		built.set("shared.css", undefined);
-		await assert.rejects(buildRecipePwa(built.site, UNPINNED), {
+		await assert.rejects(build(built), {
 			message:
 				"pwa-build: /recipes/one/ names /shared.css, which the build does not contain",
 		});
 	});
 
+	it("refuses a page that names a path climbing by a '..' segment, naming the page", async () => {
+		for (const href of [
+			"/../outside.css",
+			"../../outside.css",
+			"/recipes/%2E%2E/outside.css",
+		]) {
+			const built = twoRecipeSite();
+			built.set(
+				"recipes/one/index.html",
+				`<link rel="stylesheet" href="${href}"><script src="/one.js"></script>`,
+			);
+			// biome-ignore lint/performance/noAwaitInLoops: one build per page.
+			await assert.rejects(build(built), {
+				message: `pwa-build: /recipes/one/ names ${href}, which climbs by a ".." segment`,
+			});
+			assert.equal(built.has(WORKER), false, href);
+		}
+	});
+
+	it("refuses a path that would not name its file byte for byte, naming who needs it", async () => {
+		const escaped = twoRecipeSite();
+		escaped.set(
+			"recipes/one/index.html",
+			'<link rel="stylesheet" href="/shared%20copy.css">',
+		);
+		escaped.set("shared copy.css", "body { color: black; }");
+		await assert.rejects(build(escaped), {
+			message:
+				'pwa-build: /recipes/one/ names "/shared%20copy.css", which is not a plain path inside the site',
+		});
+
+		const spaced = twoRecipeSite();
+		spaced.set("recipes/odd page/index.html", "<h1>Odd page</h1>");
+		await assert.rejects(build(spaced), {
+			message:
+				'pwa-build: the recipe app needs "/recipes/odd page/", which is not a plain path inside the site',
+		});
+		assert.equal(spaced.has(WORKER), false);
+	});
+
 	it("refuses a landing page that links no recipe app manifest", async () => {
 		const unlinked = twoRecipeSite();
 		unlinked.set("recipes/index.html", "<h1>Recipes</h1>");
-		await assert.rejects(buildRecipePwa(unlinked.site, UNPINNED), {
+		await assert.rejects(build(unlinked), {
 			message:
 				"pwa-build: /recipes/ links no /recipes/pwa/manifest.webmanifest; RecipeLayout should add it.",
 		});
@@ -333,21 +469,34 @@ describe("recipe PWA build", () => {
 	it("refuses a build without the offline API module, whose shell could not save a recipe", async () => {
 		const built = twoRecipeSite();
 		built.set(OFFLINE_API, undefined);
-		await assert.rejects(buildRecipePwa(built.site, UNPINNED), {
+		await assert.rejects(build(built), {
 			message:
 				"pwa-build: /_astro/ holds no recipe offline API module (recipe-offline.*.js), which the app shell needs to save recipes",
 		});
 		assert.equal(built.has(WORKER), false);
 	});
 
-	it("refuses a release.json that names no full release, or a build without one", async () => {
-		const unreleased = twoRecipeSite();
-		unreleased.set("release.json", JSON.stringify({ sha: "main" }));
-		await assert.rejects(buildRecipePwa(unreleased.site, UNPINNED), {
+	it("refuses a release.json that names no full release", async () => {
+		const built = twoRecipeSite();
+		built.set("release.json", JSON.stringify({ sha: "main" }));
+		await assert.rejects(build(built), {
 			message: 'pwa-build: release.json names no full release SHA: "main"',
 		});
-		unreleased.set("release.json", undefined);
-		await assert.rejects(buildRecipePwa(unreleased.site, UNPINNED), {
+	});
+
+	it("refuses a release.json that is not JSON, saying which file", async () => {
+		const built = twoRecipeSite();
+		built.set("release.json", `{"sha": "${RELEASE}"`);
+		await assert.rejects(build(built), {
+			message: /^pwa-build: release\.json is not valid JSON: \S/u,
+		});
+		assert.equal(built.has(WORKER), false);
+	});
+
+	it("refuses a build without a release.json", async () => {
+		const built = twoRecipeSite();
+		built.set("release.json", undefined);
+		await assert.rejects(build(built), {
 			message:
 				"pwa-build: the recipe app needs /release.json, which the build does not contain",
 		});
@@ -364,43 +513,54 @@ describe("node build/recipes/pwa-build.ts", () => {
 		);
 	});
 
-	/** `twoRecipeSite` written to a fresh directory on disk. */
+	/** `twoRecipeFiles` written to a fresh directory on disk. */
 	async function siteOnDisk(): Promise<string> {
 		const root = await mkdtemp(join(tmpdir(), "recipe-pwa-build-"));
 		directories.push(root);
-		const site = siteDirectory(root);
 		await Promise.all(
-			Object.entries(twoRecipeFiles()).map(([path, text]) =>
-				site.write(path, new TextEncoder().encode(text)),
-			),
+			Object.entries(twoRecipeFiles()).map(async ([path, text]) => {
+				await mkdir(dirname(join(root, path)), { recursive: true });
+				await writeFile(join(root, path), text);
+			}),
 		);
 		return root;
 	}
+
+	const workerExists = (root: string) =>
+		stat(join(root, WORKER)).then(
+			() => true,
+			() => false,
+		);
 
 	it("writes the worker and offline manifests into the built site on disk and reports the shell", async () => {
 		const root = await siteOnDisk();
 		const { log, lines } = recordingLog();
 
 		assert.equal(
-			await main([], { site: siteDirectory(root), env: {}, log }),
+			await main([], { ports: nodeSnapshotPorts(root), env: {}, log }),
 			0,
 		);
 
 		const [line, ...more] = messagesAt(lines, "info");
 		assert.deepEqual(more, []);
-		assert.ok(line);
-		assert.match(
-			line,
-			/^Wrote \/recipes\/service-worker\.js: recipe-pages-pwa-[0-9a-f]{20}, 3 files\.$/u,
+		const { cache } =
+			/^Wrote \/recipes\/service-worker\.js: (?<cache>recipe-pages-pwa-[0-9a-f]{20}), 3 files\.$/u.exec(
+				line ?? "",
+			)?.groups ?? {};
+		assert.ok(cache !== undefined, `unexpected report: ${line}`);
+		assert.ok(
+			(await readFile(join(root, WORKER), "utf8")).includes(`"${cache}"`),
+			"the worker carries the cache it reported",
 		);
-		assert.ok((await stat(join(root, WORKER))).size > 0);
-		assert.equal(
-			parseRecipeManifest(
-				JSON.parse(
-					await readFile(join(root, "recipes/data/offline/one.json"), "utf8"),
-				),
-			).release,
-			RELEASE,
+		const one = RECIPE_MANIFEST.parse(
+			JSON.parse(
+				await readFile(join(root, "recipes/data/offline/one.json"), "utf8"),
+			),
+		);
+		assert.equal(one.release, RELEASE);
+		assert.deepEqual(
+			one.assets.get("/shared.css"),
+			digestOf("body { color: black; }"),
 		);
 	});
 
@@ -408,7 +568,11 @@ describe("node build/recipes/pwa-build.ts", () => {
 		const root = await siteOnDisk();
 		await rm(join(root, "one.js"));
 		await assert.rejects(
-			main([], { site: siteDirectory(root), env: {}, log: recordingLog().log }),
+			main([], {
+				ports: nodeSnapshotPorts(root),
+				env: {},
+				log: recordingLog().log,
+			}),
 			{
 				message:
 					"pwa-build: /recipes/one/ names /one.js, which the build does not contain",
@@ -420,19 +584,23 @@ describe("node build/recipes/pwa-build.ts", () => {
 		const root = await siteOnDisk();
 		await rm(join(root, "_astro"), { recursive: true });
 		await assert.rejects(
-			main([], { site: siteDirectory(root), env: {}, log: recordingLog().log }),
+			main([], {
+				ports: nodeSnapshotPorts(root),
+				env: {},
+				log: recordingLog().log,
+			}),
 			{ code: "ENOENT" },
 		);
-		await assert.rejects(stat(join(root, WORKER)), { code: "ENOENT" });
+		assert.equal(await workerExists(root), false);
 	});
 
-	it("writes no worker for a maintenance build", async () => {
+	it("writes no worker for a maintenance build, and says so", async () => {
 		const root = await siteOnDisk();
 		const { log, lines } = recordingLog();
 
 		assert.equal(
 			await main([], {
-				site: siteDirectory(root),
+				ports: nodeSnapshotPorts(root),
 				env: { MAINTENANCE_MODE: "true" },
 				log,
 			}),
@@ -442,7 +610,7 @@ describe("node build/recipes/pwa-build.ts", () => {
 		assert.deepEqual(messagesAt(lines, "info"), [
 			"Maintenance build: no recipe service worker written.",
 		]);
-		await assert.rejects(stat(join(root, WORKER)), { code: "ENOENT" });
+		assert.equal(await workerExists(root), false);
 	});
 
 	it("pins to the Vercel deployment it builds, as Astro does", async () => {
@@ -451,14 +619,18 @@ describe("node build/recipes/pwa-build.ts", () => {
 			join(root, "recipes/index.html"),
 			`${APP_MANIFEST_LINK}<script src="/_astro/entry.js?dpl=dpl_built"></script>`,
 		);
-		await siteDirectory(root).write("_astro/entry.js", new Uint8Array());
+		await writeFile(join(root, "_astro/entry.js"), "");
 		const vercel = (deployment: string) => ({
 			VERCEL: "1",
 			VERCEL_SKEW_PROTECTION_ENABLED: "1",
 			VERCEL_DEPLOYMENT_ID: deployment,
 		});
 		const run = (env: Record<string, string>) =>
-			main([], { site: siteDirectory(root), env, log: recordingLog().log });
+			main([], {
+				ports: nodeSnapshotPorts(root),
+				env,
+				log: recordingLog().log,
+			});
 
 		assert.equal(await run(vercel("dpl_built")), 0);
 		await assert.rejects(run(vercel("dpl_other")), {
@@ -466,18 +638,33 @@ describe("node build/recipes/pwa-build.ts", () => {
 		});
 	});
 
-	it("refuses arguments and a misspelled maintenance switch before building", async () => {
+	it("refuses arguments with its usage, before building or reporting anything", async () => {
 		const root = await siteOnDisk();
-		const site = siteDirectory(root);
-		const { log } = recordingLog();
+		const { log, lines } = recordingLog();
 
-		await assert.rejects(main(["dist"], { site, env: {}, log }), {
-			message: /^usage: node build\/recipes\/pwa-build\.ts/u,
-		});
 		await assert.rejects(
-			main([], { site, env: { MAINTENANCE_MODE: "yes" }, log }),
+			main(["dist"], { ports: nodeSnapshotPorts(root), env: {}, log }),
+			{ message: /^usage: node build\/recipes\/pwa-build\.ts/u },
+		);
+
+		assert.deepEqual(lines, []);
+		assert.equal(await workerExists(root), false);
+	});
+
+	it("refuses a misspelled maintenance switch, before building or reporting anything", async () => {
+		const root = await siteOnDisk();
+		const { log, lines } = recordingLog();
+
+		await assert.rejects(
+			main([], {
+				ports: nodeSnapshotPorts(root),
+				env: { MAINTENANCE_MODE: "yes" },
+				log,
+			}),
 			{ message: /MAINTENANCE_MODE/u },
 		);
-		await assert.rejects(stat(join(root, WORKER)), { code: "ENOENT" });
+
+		assert.deepEqual(lines, []);
+		assert.equal(await workerExists(root), false);
 	});
 });

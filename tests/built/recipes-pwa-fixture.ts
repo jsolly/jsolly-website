@@ -22,11 +22,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { globby } from "globby";
 import type { Browser } from "playwright";
+import { nodeSnapshotPorts } from "../../build/recipes/pwa-build.ts";
 import {
 	buildRecipePwa,
 	type RecipePwa,
-	siteDirectory,
-} from "../../build/recipes/pwa-build.ts";
+} from "../../build/recipes/pwa-snapshot.ts";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { fieldsOf } from "../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
@@ -133,7 +133,7 @@ async function copyAtRelease(
 		writeFile(join(directory, MARKERS.json), JSON.stringify({ release })),
 		writeFile(join(directory, MARKERS.markdown), `# Release ${release}\n`),
 	]);
-	const pwa = await buildRecipePwa(siteDirectory(directory), {
+	const pwa = await buildRecipePwa(nodeSnapshotPorts(directory), {
 		assetPin: undefined,
 	});
 	return { ...pwa, release, directory };
