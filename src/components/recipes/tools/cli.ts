@@ -10,7 +10,6 @@ import {
 } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { Clock, Deadline, Timers } from "../../../lib/ports.ts";
 
 /** Files by URL. Tools resolve every path from their own module, never the cwd. */
 export interface Files {
@@ -91,22 +90,6 @@ export const nodeCliIO: CliIO = {
 	},
 	stderr: (line) => {
 		process.stderr.write(`${line}\n`);
-	},
-};
-
-/** Wall-clock time from the system clock. */
-export const nodeClock: Clock = Date;
-
-/** Deadlines on Node's own timeout queue; a pending one never holds the process open. */
-export const nodeDeadline: Deadline = (delayMs) => AbortSignal.timeout(delayMs);
-
-/** Timers on Node's own timeout queue. */
-export const nodeTimers: Timers = {
-	after(delayMs, callback) {
-		const timer = setTimeout(callback, delayMs);
-		return () => {
-			clearTimeout(timer);
-		};
 	},
 };
 

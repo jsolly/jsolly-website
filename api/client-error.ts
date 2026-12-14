@@ -8,6 +8,7 @@ import {
 	createCloudWatchRecorder,
 	productionClientConfig,
 } from "../src/lib/client-error-sink.js";
+import { nodeClock, nodeDeadline } from "../src/lib/node-ports.js";
 
 // The Vercel production function: the one place the receiver meets the
 // platform, its Secret, the firewall counters, CloudWatch and the clock.
@@ -25,8 +26,8 @@ export default {
 		}),
 		record: createCloudWatchRecorder({
 			send: (command, options) => logs.send(command, options),
-			clock: { now: () => Date.now() },
-			deadline: (ms) => AbortSignal.timeout(ms),
+			clock: nodeClock,
+			deadline: nodeDeadline,
 		}),
 		log: console,
 	}),

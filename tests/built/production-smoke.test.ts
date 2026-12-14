@@ -19,6 +19,11 @@ import {
 	runSmoke,
 } from "../../monitoring/production-smoke.ts";
 import { productionScenario } from "../../monitoring/production-smoke-scenario.ts";
+import {
+	nodeClock,
+	nodeDeadline,
+	nodeTimers,
+} from "../../src/lib/node-ports.ts";
 import { rootVercelRoutes } from "../support/vercel-routes.ts";
 import { serveVercelSite, type VercelSite } from "../support/vercel-site.ts";
 
@@ -88,14 +93,9 @@ it("the production smoke passes on the built site in its worker-blocked and work
 					});
 					return browser;
 				},
-				clock: { now: () => Date.now() },
-				timers: {
-					after: (delayMs, callback) => {
-						const timer = setTimeout(callback, delayMs);
-						return () => clearTimeout(timer);
-					},
-				},
-				deadline: (ms) => AbortSignal.timeout(ms),
+				clock: nodeClock,
+				timers: nodeTimers,
+				deadline: nodeDeadline,
 			},
 		});
 		assert.deepEqual(receipt.errors, []);

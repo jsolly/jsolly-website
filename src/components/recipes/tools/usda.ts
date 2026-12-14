@@ -5,8 +5,9 @@
 //   npm run recipes:usda -- search "raw spinach"
 //   npm run recipes:usda -- food 168462
 import { z } from "zod";
+import { nodeDeadline } from "../../../lib/node-ports.ts";
 import type { Deadline } from "../../../lib/ports.ts";
-import { type CliIO, nodeCliIO, nodeDeadline, runCli } from "./cli.ts";
+import { type CliIO, nodeCliIO, runCli } from "./cli.ts";
 
 const FINAL_NEWLINE = /\r?\n$/u;
 const API_KEY = /^[A-Za-z0-9_-]{16,256}$/u;

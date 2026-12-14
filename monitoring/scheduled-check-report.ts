@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { nodeClock } from "../src/lib/node-ports.ts";
 import type { Clock, Env, Logger } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
 
@@ -300,7 +301,7 @@ const spawnCommand: CommandRunner = (command, args, env) => {
 export function nodeReportDeps(): ReportDeps {
 	return {
 		writer: awsCliWriter(spawnCommand),
-		clock: { now: () => Date.now() },
+		clock: nodeClock,
 		log: console,
 	};
 }

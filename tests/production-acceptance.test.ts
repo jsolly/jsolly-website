@@ -11,12 +11,12 @@ import {
 	productionScenario,
 	verifyClientErrorForwarding,
 } from "../monitoring/production-smoke-scenario.ts";
+import { nodeClock, nodeDeadline, nodeTimers } from "../src/lib/node-ports.ts";
 
 // The workflow uploads this directory whether or not the run passes.
 const ARTIFACTS = fileURLToPath(
 	new URL("../production-smoke-artifacts/", import.meta.url),
 );
-const deadline = (ms: number) => AbortSignal.timeout(ms);
 
 it("the intended production release passes public navigation, content and recipe worker acceptance", async () => {
 	const receipt = await runSmoke({
@@ -26,14 +26,9 @@ it("the intended production release passes public navigation, content and recipe
 		deps: {
 			fetch,
 			launch: () => chromium.launch(),
-			clock: { now: () => Date.now() },
-			timers: {
-				after: (delayMs, callback) => {
-					const timer = setTimeout(callback, delayMs);
-					return () => clearTimeout(timer);
-				},
-			},
-			deadline,
+			clock: nodeClock,
+			timers: nodeTimers,
+			deadline: nodeDeadline,
 		},
 	});
 	process.stdout.write(`${JSON.stringify(receipt, null, 2)}\n`);
@@ -42,5 +37,8 @@ it("the intended production release passes public navigation, content and recipe
 
 // biome-ignore lint/suspicious/useExpect: verifyClientErrorForwarding makes the Node assertion itself.
 it("production client-error reports still reach CloudWatch", async () => {
-	await verifyClientErrorForwarding(PRODUCTION_ORIGIN, { fetch, deadline });
+	await verifyClientErrorForwarding(PRODUCTION_ORIGIN, {
+		fetch,
+		deadline: nodeDeadline,
+	});
 });

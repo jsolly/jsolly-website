@@ -5,6 +5,11 @@
 //   node src/components/recipes/tools/refresh-nutrition.ts --cache /absolute/public-response-cache [--delay-ms 4000]
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
+import {
+	nodeClock,
+	nodeDeadline,
+	nodeTimers,
+} from "../../../lib/node-ports.ts";
 import type { Clock, Timers } from "../../../lib/ports.ts";
 import {
 	parseCanonicalLibrary,
@@ -13,9 +18,6 @@ import {
 import {
 	type CliIO,
 	nodeCliIO,
-	nodeClock,
-	nodeDeadline,
-	nodeTimers,
 	parseJson,
 	readRequired,
 	runCli,

@@ -18,6 +18,7 @@ import {
 	parseUrlMap,
 	parseUrlUnion,
 } from "../build/blogthedata-redirects.ts";
+import { nodeClock, nodeDeadline } from "../src/lib/node-ports.ts";
 import type { Clock, Logger } from "../src/lib/ports.ts";
 import {
 	fullPlan,
@@ -219,10 +220,10 @@ if (import.meta.main) {
 		await main(process.argv.slice(2), {
 			request: cutoverFetch({
 				fetch,
-				deadline: () => AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+				deadline: () => nodeDeadline(REQUEST_TIMEOUT_MS),
 				maxBodyBytes: MAX_BODY_BYTES,
 			}),
-			clock: { now: () => Date.now() },
+			clock: nodeClock,
 			// Only committed paths reach readFile: the two data files, jsolly.com's
 			// security.txt, and the served rows' files, which url-map.json's
 			// contract keeps under legacy/blogthedata/public.
