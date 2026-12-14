@@ -21,7 +21,6 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { isRecord } from "../src/lib/guards.ts";
-import type { Logger } from "../src/lib/ports.ts";
 
 /** The legacy project's directory, from the repository root. */
 export const LEGACY_PROJECT = "legacy/blogthedata";
@@ -229,7 +228,7 @@ export type UrlRow = z.infer<typeof urlRow>;
 export type UrlUnion = z.infer<typeof urlUnionSchema>;
 
 /** The legacy project's Vercel config, as vercel.json carries it. */
-export interface LegacyVercelConfig {
+interface LegacyVercelConfig {
 	readonly $schema: string;
 	readonly framework: null;
 	readonly installCommand: string;
@@ -253,13 +252,6 @@ export interface LegacyVercelConfig {
 /** A committed data file (url-map.json, url-union.json) breaks its contract; the commands report it and exit 1. */
 export class ContractError extends Error {
 	override readonly name = "ContractError";
-}
-
-/** The commands' file access, by path from the repository root, and where they report. */
-export interface RedirectsDeps {
-	readonly readText: (file: string) => string;
-	readonly writeText: (file: string, text: string) => void;
-	readonly log: Logger;
 }
 
 function parsedJson<Schema extends z.ZodType>(
@@ -343,7 +335,7 @@ export function destinationPaths(rows: readonly UrlRow[]): string[] {
 	];
 }
 
-export function vercelConfig(map: UrlMap): LegacyVercelConfig {
+function vercelConfig(map: UrlMap): LegacyVercelConfig {
 	return {
 		$schema: "https://openapi.vercel.sh/vercel.json",
 		framework: null,
@@ -415,45 +407,43 @@ function driftOf(expected: string, committed: string): string {
 		: "differs from what url-map.json generates only in formatting";
 }
 
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const readText = (file: string) => readFileSync(join(ROOT, file), "utf8");
+
 /** `--write` regenerates vercel.json from url-map.json; `--check` fails when the committed file is not what the map generates. */
-export function main(argv: readonly string[], deps: RedirectsDeps): 0 | 1 | 2 {
+function run(argv: readonly string[]): 0 | 1 | 2 {
 	const [mode, ...extra] = argv;
 	if ((mode !== "--write" && mode !== "--check") || extra.length > 0) {
-		deps.log.error(USAGE);
+		console.error(USAGE);
 		return 2;
 	}
 	try {
-		const config = vercelConfig(parseUrlMap(deps.readText(URL_MAP)));
+		const config = vercelConfig(parseUrlMap(readText(URL_MAP)));
 		// Tab-indented JSON.stringify output is already Biome's JSON format.
 		const expected = `${JSON.stringify(config, null, "\t")}\n`;
 		if (mode === "--write") {
-			deps.writeText(VERCEL_JSON, expected);
-			deps.log.info(
+			writeFileSync(join(ROOT, VERCEL_JSON), expected);
+			console.info(
 				`✓ wrote ${VERCEL_JSON} (${config.redirects.length} redirects).`,
 			);
 			return 0;
 		}
-		const committed = deps.readText(VERCEL_JSON);
+		const committed = readText(VERCEL_JSON);
 		if (committed !== expected) {
-			deps.log.error(
+			console.error(
 				`✗ ${VERCEL_JSON} ${driftOf(expected, committed)}. Run \`npm run redirects:write\` and commit the result.`,
 			);
 			return 1;
 		}
-		deps.log.info(`✓ ${VERCEL_JSON} matches ${URL_MAP}.`);
+		console.info(`✓ ${VERCEL_JSON} matches ${URL_MAP}.`);
 		return 0;
 	} catch (error) {
 		if (!(error instanceof ContractError)) throw error;
-		deps.log.error(`✗ ${error.message}`);
+		console.error(`✗ ${error.message}`);
 		return 1;
 	}
 }
 
-if (import.meta.main) {
-	const root = fileURLToPath(new URL("..", import.meta.url));
-	process.exitCode = main(process.argv.slice(2), {
-		readText: (file) => readFileSync(join(root, file), "utf8"),
-		writeText: (file, text) => writeFileSync(join(root, file), text),
-		log: console,
-	});
-}
+// The cutover verifier and the kill-switch test import this module; only a
+// direct run is the command.
+if (import.meta.main) process.exitCode = run(process.argv.slice(2));

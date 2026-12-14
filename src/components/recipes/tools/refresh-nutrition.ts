@@ -3,20 +3,16 @@
 // with the protected key on stdin (docs/recipes.md#usda-api-lookups).
 //
 //   node --import ./build/ts-sources.ts src/components/recipes/tools/refresh-nutrition.ts --cache /absolute/public-response-cache [--delay-ms 4000]
+import { mkdir, realpath } from "node:fs/promises";
+import { setTimeout as pause } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { isRecord } from "../../../lib/guards.js";
 import {
-	nodeClock,
-	nodeDeadline,
-	nodeTimers,
-} from "../../../lib/node-ports.js";
-import type { Clock, Timers } from "../../../lib/ports.js";
-import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
 } from "../recipe-schema.server.js";
-import { type CliDeps, nodeCliDeps, readRequired, runCli } from "./cli.js";
+import { readOptional, readRequired, runCli, writeText } from "./cli.js";
 import {
 	type CacheRecord,
 	fdcIdOf,
@@ -30,12 +26,7 @@ import {
 	sideMacros,
 } from "./nutrition-model.js";
 import { reconcileMacros } from "./reconcile-nutrition.js";
-import {
-	fetchFood,
-	loadUsdaKey,
-	type UsdaClient,
-	type UsdaFood,
-} from "./usda.js";
+import { fetchFood, type UsdaFood } from "./usda.js";
 import { type ObservedFood, observation } from "./usda-observation.js";
 
 const ROOT = new URL("../../../../", import.meta.url);
@@ -54,9 +45,9 @@ const POLICY =
 	"Existing reviewed SR Legacy/FNDDS and explicitly reviewed Branded matches and observation sets only; no rematching, new zeros, cooking-retention factors or changes to edible weights. Brand/composite profiles, fortified yeast, assumed macro fields, omega-3 observations and supported publisher macros retained.";
 
 /** The parts of a FoodData Central record a refresh reads. */
-export type RefreshFood = ObservedFood & Pick<UsdaFood, "dataType">;
+type RefreshFood = ObservedFood & Pick<UsdaFood, "dataType">;
 
-export interface Refreshed {
+interface Refreshed {
 	readonly nutrition: NutritionModel;
 	readonly recipes: ModelLibrary;
 	readonly receipt: RefreshReceipt;
@@ -96,7 +87,7 @@ function refreshRow(row: ModelRow, food: RefreshFood, model: NutritionModel) {
  * Brand, composite and hybrid rows are skipped and listed. The inputs are
  * cloned, never changed.
  */
-export function refreshModels(
+function refreshModels(
 	nutrition: NutritionModel,
 	recipes: ModelLibrary,
 	foods: ReadonlyMap<number, RefreshFood>,
@@ -224,11 +215,6 @@ function serializePreservingNumbers(
 	return `${JSON.stringify(preserveNumbers(value, original), null, "\t")}\n`;
 }
 
-export interface RefreshDeps extends CliDeps, UsdaClient {
-	readonly clock: Clock;
-	readonly timers: Timers;
-}
-
 interface RefreshOptions {
 	readonly cache: string;
 	readonly delayMs: number;
@@ -252,11 +238,6 @@ function refreshOptions(argv: readonly string[]): RefreshOptions {
 	return { cache, delayMs };
 }
 
-const pause = (timers: Timers, delayMs: number) =>
-	new Promise<void>((resolve) => {
-		timers.after(delayMs, resolve);
-	});
-
 /** The reviewed USDA record ids of every row, in ascending order. */
 const reviewedIds = (nutrition: NutritionModel) =>
 	[
@@ -274,49 +255,43 @@ const reviewedIds = (nutrition: NutritionModel) =>
 		),
 	].sort((a, b) => a - b);
 
+/** Creates the cache directory when needed and returns where it really is, with symlinks resolved. */
+async function realDirectory(path: string): Promise<URL> {
+	await mkdir(path, { recursive: true });
+	return pathToFileURL(`${await realpath(path)}/`);
+}
+
 /**
  * `--cache <dir> [--delay-ms <ms>]`: refreshes nutrition-data.json and
  * recipes.json from the reviewed records, fetching only those the cache lacks
  * and reading the key at most once.
  */
-export async function main(
-	argv: readonly string[],
-	deps: RefreshDeps,
-): Promise<0> {
+await runCli(async (argv): Promise<0> => {
 	const { cache, delayMs } = refreshOptions(argv);
-	const cacheDirectory = await deps.files.realDirectory(pathToFileURL(cache));
+	const cacheDirectory = await realDirectory(cache);
 	if (cacheDirectory.href.startsWith(ROOT.href))
 		throw new Error("Public response cache must be outside the repository.");
-	const nutritionText = await readRequired(deps.files, NUTRITION);
-	const recipeText = await readRequired(deps.files, RECIPES);
+	const nutritionText = await readRequired(NUTRITION);
+	const recipeText = await readRequired(RECIPES);
 	const nutrition = parseNutritionRegistry(JSON.parse(nutritionText));
 	const recipes = parseCanonicalLibrary(JSON.parse(recipeText));
 	const ids = reviewedIds(nutrition);
-	let key: Promise<string> | undefined;
-	const client: UsdaClient = {
-		readKey: () => {
-			key ??= deps.readKey();
-			return key;
-		},
-		fetch: deps.fetch,
-		deadline: deps.deadline,
-	};
 	const records = new Map<number, CacheRecord>();
 	for (const id of ids) {
 		const file = new URL(`${id}.json`, cacheDirectory);
 		// biome-ignore lint/performance/noAwaitInLoops: sequential reads and fetches keep within the hourly quota.
-		const cached = await deps.files.read(file);
+		const cached = await readOptional(file);
 		let record: CacheRecord;
 		if (cached === null) {
 			record = {
-				retrievedAt: new Date(deps.clock.now()).toISOString(),
-				food: await fetchFood(id, client),
+				retrievedAt: new Date().toISOString(),
+				food: await fetchFood(id),
 			};
-			await deps.files.write(file, `${JSON.stringify(record)}\n`);
-			await pause(deps.timers, delayMs);
+			await writeText(file, `${JSON.stringify(record)}\n`);
+			await pause(delayMs);
 		} else record = parseCacheRecord(JSON.parse(cached));
 		records.set(id, record);
-		deps.log.info(`Reviewed FDC ${id} (${records.size}/${ids.length})`);
+		console.info(`Reviewed FDC ${id} (${records.size}/${ids.length})`);
 	}
 	const [retrievedAt] = [...records.values()]
 		.map((record) => record.retrievedAt)
@@ -325,16 +300,16 @@ export async function main(
 		throw new Error("nutrition-data.json names no reviewed FDC record.");
 	const foods = new Map([...records].map(([id, { food }]) => [id, food]));
 	const refreshed = refreshModels(nutrition, recipes, foods, retrievedAt);
-	await deps.files.write(
+	await writeText(
 		NUTRITION,
 		serializePreservingNumbers(refreshed.nutrition, nutritionText),
 	);
 	if (JSON.stringify(recipes) !== JSON.stringify(refreshed.recipes))
-		await deps.files.write(
+		await writeText(
 			RECIPES,
 			serializePreservingNumbers(refreshed.recipes, recipeText),
 		);
-	deps.log.info(
+	console.info(
 		JSON.stringify({
 			foods: foods.size,
 			refreshedRows: refreshed.receipt.refreshedRows,
@@ -342,15 +317,4 @@ export async function main(
 		}),
 	);
 	return 0;
-}
-
-if (import.meta.main) {
-	await runCli(main, {
-		...nodeCliDeps,
-		readKey: () => loadUsdaKey(process.stdin),
-		fetch,
-		deadline: nodeDeadline,
-		clock: nodeClock,
-		timers: nodeTimers,
-	});
-}
+});

@@ -5,9 +5,7 @@
 //   npm run recipes:usda -- search "raw spinach"
 //   npm run recipes:usda -- food 168462
 import { z } from "zod";
-import { nodeDeadline } from "../../../lib/node-ports.js";
-import type { Deadline } from "../../../lib/ports.js";
-import { type CliDeps, nodeCliDeps, runCli } from "./cli.js";
+import { runCli } from "./cli.js";
 
 const FINAL_NEWLINE = /\r?\n$/u;
 const API_KEY = /^[A-Za-z0-9_-]{16,256}$/u;
@@ -23,24 +21,20 @@ const USAGE =
 const INPUT_ERROR =
 	"USDA maintenance requires one protected API key on stdin. John supplies it directly from the named human AWS procedure in docs/recipes.md. No AWS credential provider or agent fallback is available.";
 
-/** The stream a key is read from: the process's stdin in production. */
-export interface KeyInput extends AsyncIterable<Uint8Array | string> {
-	readonly isTTY?: boolean | undefined;
-}
-
 /**
- * Reads one protected API key: a 16–256 character token with an optional
- * final LF or CRLF. A terminal, an oversized or malformed input and a failing
- * stream all raise the same message, which never carries the input.
+ * Reads one protected API key from stdin: a 16–256 character token with an
+ * optional final LF or CRLF. A terminal, an oversized or malformed input and a
+ * failing stream all raise the same message, which never carries the input.
  */
-export async function loadUsdaKey(input: KeyInput): Promise<string> {
-	if (input.isTTY) throw new Error(INPUT_ERROR);
+async function readStdinKey(): Promise<string> {
+	if (process.stdin.isTTY) throw new Error(INPUT_ERROR);
 	const encoder = new TextEncoder();
 	const chunks: Uint8Array[] = [];
 	let bytes = 0;
 	try {
-		for await (const chunk of input) {
-			const encoded = typeof chunk === "string" ? encoder.encode(chunk) : chunk;
+		for await (const chunk of process.stdin) {
+			const encoded: Uint8Array =
+				typeof chunk === "string" ? encoder.encode(chunk) : chunk;
 			bytes += encoded.byteLength;
 			if (bytes > MAX_KEY_INPUT_BYTES) throw new Error(INPUT_ERROR);
 			chunks.push(encoded);
@@ -58,6 +52,17 @@ export async function loadUsdaKey(input: KeyInput): Promise<string> {
 	const key = new TextDecoder().decode(joined).replace(FINAL_NEWLINE, "");
 	if (!API_KEY.test(key)) throw new Error(INPUT_ERROR);
 	return key;
+}
+
+let stdinKey: Promise<string> | undefined;
+/**
+ * The protected key, read from stdin on the first request that needs it, so a
+ * usage error or a run served from cache never reads it, and a run that makes
+ * many requests reads it once.
+ */
+function usdaKey(): Promise<string> {
+	stdinKey ??= readStdinKey();
+	return stdinKey;
 }
 
 // USDA records keep their own units, missing values and unknown nutrient
@@ -95,26 +100,10 @@ export const usdaFood = foodRecord.extend({ sourceUrl: z.string() });
 type FoodSummaryRecord = z.output<typeof foodSummary>;
 export type UsdaFoodNutrient = z.output<typeof foodNutrient>;
 export type UsdaFood = z.output<typeof usdaFood>;
-export type UsdaFoodSummary = FoodSummaryRecord & { sourceUrl: string };
-export interface UsdaSearch {
+type UsdaFoodSummary = FoodSummaryRecord & { sourceUrl: string };
+interface UsdaSearch {
 	readonly totalHits: number;
 	readonly foods: readonly UsdaFoodSummary[];
-}
-
-/** The response fields a lookup reads; a fetch `Response` satisfies it. */
-export interface UsdaResponse {
-	readonly ok: boolean;
-	readonly status: number;
-	json(): Promise<unknown>;
-}
-/** The HTTP transport; the global `fetch` in production. */
-export type UsdaFetch = (url: URL, init: RequestInit) => Promise<UsdaResponse>;
-export interface UsdaClient {
-	/** Supplies the protected key; read only after the request is valid. */
-	readKey(): Promise<string>;
-	readonly fetch: UsdaFetch;
-	/** Bounds each request; `AbortSignal.timeout` in production. */
-	readonly deadline: Deadline;
 }
 
 /** The public page of a FoodData Central record. */
@@ -155,16 +144,15 @@ async function request<Result>(
 	path: string,
 	init: RequestInit,
 	publish: (body: unknown) => Result,
-	client: UsdaClient,
 ): Promise<Result> {
-	const key = await client.readKey();
+	const key = await usdaKey();
 	const response = await redacted(
 		() =>
-			client.fetch(new URL(path, API), {
+			fetch(new URL(path, API), {
 				...init,
 				headers: { "X-Api-Key": key, "Content-Type": "application/json" },
 				redirect: "error",
-				signal: client.deadline(TIMEOUT_MS),
+				signal: AbortSignal.timeout(TIMEOUT_MS),
 			}),
 		`The request did not complete (network failure, refused redirect or ${TIMEOUT_MS / 1000}-second deadline): check network connectivity and API availability.`,
 	);
@@ -188,41 +176,30 @@ async function request<Result>(
 }
 
 /** Fetches one FoodData Central record by its FDC id: a whole number of at most ten digits. */
-export async function fetchFood(
-	fdcId: number,
-	client: UsdaClient,
-): Promise<UsdaFood> {
+export async function fetchFood(fdcId: number): Promise<UsdaFood> {
 	if (!FOOD_ID.test(String(fdcId))) throw new Error(USAGE);
-	return await request(
-		`food/${fdcId}`,
-		{ method: "GET" },
-		(body) => {
-			const food = foodRecord.parse(body);
-			return {
-				...summary(food),
-				publicationDate: food.publicationDate,
-				servingSize: food.servingSize,
-				servingSizeUnit: food.servingSizeUnit,
-				foodNutrients: food.foodNutrients.map(
-					({ nutrient: observed, amount, dataPoints, derivationCode }) => ({
-						nutrient: observed,
-						amount,
-						dataPoints,
-						derivationCode,
-					}),
-				),
-				foodPortions: food.foodPortions,
-			};
-		},
-		client,
-	);
+	return await request(`food/${fdcId}`, { method: "GET" }, (body) => {
+		const food = foodRecord.parse(body);
+		return {
+			...summary(food),
+			publicationDate: food.publicationDate,
+			servingSize: food.servingSize,
+			servingSizeUnit: food.servingSizeUnit,
+			foodNutrients: food.foodNutrients.map(
+				({ nutrient: observed, amount, dataPoints, derivationCode }) => ({
+					nutrient: observed,
+					amount,
+					dataPoints,
+					derivationCode,
+				}),
+			),
+			foodPortions: food.foodPortions,
+		};
+	});
 }
 
 /** Searches FoodData Central for up to 25 candidate records. */
-export async function searchFoods(
-	query: string,
-	client: UsdaClient,
-): Promise<UsdaSearch> {
+async function searchFoods(query: string): Promise<UsdaSearch> {
 	const trimmed = query.trim();
 	if (trimmed.length === 0 || trimmed.length > MAX_QUERY_LENGTH)
 		throw new Error(USAGE);
@@ -233,11 +210,8 @@ export async function searchFoods(
 			const result = searchRecord.parse(body);
 			return { totalHits: result.totalHits, foods: result.foods.map(summary) };
 		},
-		client,
 	);
 }
-
-export interface UsdaDeps extends CliDeps, UsdaClient {}
 
 /** The number `text` spells in canonical decimal form, or NaN when it spells none. */
 function decimal(text: string): number {
@@ -245,28 +219,19 @@ function decimal(text: string): number {
 	return String(value) === text ? value : Number.NaN;
 }
 
-/** `food <fdcId>` or `search <words…>`; prints the public record as JSON. */
-export async function main(
-	argv: readonly string[],
-	deps: UsdaDeps,
-): Promise<0> {
-	const [command, ...rest] = argv;
-	const [id, ...extra] = rest;
-	let result: UsdaFood | UsdaSearch;
-	if (command === "food" && id !== undefined && extra.length === 0) {
-		result = await fetchFood(decimal(id), deps);
-	} else if (command === "search" && rest.length > 0) {
-		result = await searchFoods(rest.join(" "), deps);
-	} else throw new Error(USAGE);
-	deps.log.info(JSON.stringify(result, null, 2));
-	return 0;
-}
-
+// The refresh imports this module for its lookups; only a direct run is the
+// command: `food <fdcId>` or `search <words…>`, printing the public record as JSON.
 if (import.meta.main) {
-	await runCli(main, {
-		...nodeCliDeps,
-		readKey: () => loadUsdaKey(process.stdin),
-		fetch,
-		deadline: nodeDeadline,
+	await runCli(async (argv): Promise<0> => {
+		const [command, ...rest] = argv;
+		const [id, ...extra] = rest;
+		let result: UsdaFood | UsdaSearch;
+		if (command === "food" && id !== undefined && extra.length === 0) {
+			result = await fetchFood(decimal(id));
+		} else if (command === "search" && rest.length > 0) {
+			result = await searchFoods(rest.join(" "));
+		} else throw new Error(USAGE);
+		console.info(JSON.stringify(result, null, 2));
+		return 0;
 	});
 }

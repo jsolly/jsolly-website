@@ -10,7 +10,7 @@ import {
 	nutritionPortionLabel,
 } from "../recipe-logic.js";
 import type { Recipe, RecipeLibrary } from "../types.js";
-import { type CliDeps, nodeCliDeps, runCli } from "./cli.js";
+import { runCli } from "./cli.js";
 
 const SMOOTHIE_GLASS_ML = 8 * FLUID_OUNCE_ML;
 const USAGE =
@@ -21,7 +21,7 @@ type EnergyInput = Pick<
 	"kcal" | "protein_g" | "carbs_g" | "fat_g" | "fiber_g" | "erythritol_g"
 >;
 /** A missing observation, or how far energy sits from general 4/4/9 factors. */
-export type EnergyAudit =
+type EnergyAudit =
 	| { readonly issue: string }
 	| {
 			readonly generalAtwaterKcal: number;
@@ -29,26 +29,26 @@ export type EnergyAudit =
 			readonly reviewThresholdKcal: number;
 			readonly issue: string | null;
 	  };
-export interface FatAudit {
+interface FatAudit {
 	readonly ingredientFatGrams: number;
 	readonly largestIngredientFatGrams: number;
 	readonly issue: string | null;
 }
-export interface PortionAudit {
+interface PortionAudit {
 	readonly servings: number;
 	readonly portion: string;
 	readonly nutrition: ServingNutrition;
 	readonly energy: EnergyAudit;
 	readonly fat: FatAudit;
 }
-export interface RecipeNutritionAudit {
+interface RecipeNutritionAudit {
 	readonly recipeId: string;
 	readonly ingredientCount: number;
 	readonly fatBasis: string;
 	readonly sourceUrls: readonly string[];
 	readonly servings: readonly PortionAudit[];
 }
-export interface NutritionAudit {
+interface NutritionAudit {
 	readonly recipeCount: number;
 	readonly ingredientCount: number;
 	readonly policy: string;
@@ -59,7 +59,7 @@ const observed = (value: number | null | undefined): value is number =>
 	value !== null && value !== undefined && Number.isFinite(value) && value >= 0;
 
 /** USDA food-specific energy, fiber, alcohol and label rounding do not equal universal 4/4/9. */
-export function energyAudit(nutrition: EnergyInput): EnergyAudit {
+function energyAudit(nutrition: EnergyInput): EnergyAudit {
 	const { kcal, protein_g, carbs_g, fat_g, fiber_g } = nutrition;
 	if (
 		!observed(kcal) ||
@@ -94,7 +94,7 @@ function portionsPerBatch(recipe: Recipe, servings: number): number {
 }
 
 /** An independent ingredient sum and largest-contribution bound reject mixed publisher fat. */
-export function ingredientFatAudit(
+function ingredientFatAudit(
 	recipe: Recipe,
 	servings: number,
 	displayedFat: number | null,
@@ -136,7 +136,7 @@ export function ingredientFatAudit(
 	};
 }
 
-export function auditNutrition(library: RecipeLibrary): NutritionAudit {
+function auditNutrition(library: RecipeLibrary): NutritionAudit {
 	const entries = library.recipes.map((recipe) => ({
 		recipeId: recipe.id,
 		ingredientCount: recipe.ingredients.length,
@@ -172,12 +172,8 @@ export function auditNutrition(library: RecipeLibrary): NutritionAudit {
 	};
 }
 
-export function main(argv: readonly string[], deps: CliDeps): 0 {
+await runCli((argv) => {
 	if (argv.length > 0) throw new Error(USAGE);
-	deps.log.info(
-		JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"),
-	);
+	console.info(JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"));
 	return 0;
-}
-
-if (import.meta.main) await runCli(main, nodeCliDeps);
+});
