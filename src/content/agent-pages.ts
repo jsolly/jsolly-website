@@ -1,4 +1,3 @@
-import type { AgentPages } from "../lib/agent-response.js";
 import {
 	BLOG_DESCRIPTION,
 	RECIPE_PRIVACY_PARAGRAPHS,
@@ -6,7 +5,6 @@ import {
 	ROLE,
 	ROLE_STRATEGY,
 	SHORT_ROLE,
-	SITE_SEARCH_LINK,
 	SITE_SEARCH_MARKDOWN,
 } from "./constants.js";
 
@@ -21,7 +19,11 @@ const PAGES: ReadonlyMap<string, (origin: string) => string> = new Map([
 export const MARKDOWN_GUIDANCE =
 	"Every published portfolio, blog and recipe page supports Markdown. Browser controls remain on the HTML page.";
 
-function markdownForPath(pageKey: string, origin: string): string | null {
+/** The Markdown body of a portfolio page key, or `null` for a page with none here. */
+export function markdownForPath(
+	pageKey: string,
+	origin: string,
+): string | null {
 	return PAGES.get(pageKey)?.(origin) ?? null;
 }
 
@@ -30,6 +32,7 @@ export function withSiteSearch(body: string): string {
 	return `${body}\n${SITE_SEARCH_MARKDOWN}`;
 }
 
+/** The body of every Markdown answer while the site is offline. */
 export function maintenanceMarkdown(origin: string): string {
 	return `# Maintenance
 
@@ -37,7 +40,8 @@ jsolly.com is temporarily offline for maintenance. There is no product API. Try 
 `;
 }
 
-function notFoundMarkdown(origin: string): string {
+/** The body of every Markdown 404. */
+export function notFoundMarkdown(origin: string): string {
 	return `# Not found
 
 This path does not exist on jsolly.com.
@@ -218,12 +222,3 @@ The site is provided as-is, with no warranty. I am not liable for how you use it
 John Solly — [jsolly.com](${origin}/). Questions? [Get in touch](${origin}/contact/).
 `;
 }
-
-/** The published agent-facing Markdown, as the edge middleware asks for it. */
-export const AGENT_PAGES: AgentPages = {
-	page: markdownForPath,
-	notFound: notFoundMarkdown,
-	maintenance: maintenanceMarkdown,
-	withSearch: withSiteSearch,
-	searchLink: SITE_SEARCH_LINK,
-};

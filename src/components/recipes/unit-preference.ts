@@ -3,12 +3,9 @@
 
 import { fieldsOf, isRecord } from "../../lib/guards.js";
 import { BASE_SERVINGS, STORAGE_KEY } from "./constants.js";
+import { reportFailure } from "./recipe-failures.js";
 import { validateSettings } from "./recipe-settings.js";
-import {
-	readStoredRecord,
-	type StoragePorts,
-	StoredRecordError,
-} from "./recipe-storage.js";
+import { readStoredRecord, StoredRecordError } from "./recipe-storage.js";
 import type {
 	RecipeIndexEntry,
 	RecipeSettings,
@@ -58,11 +55,10 @@ const offersSide = (recipe: RecipeIndexEntry, side: unknown): side is string =>
  */
 export function readRecipePreferences(
 	recipe: RecipeIndexEntry,
-	{ storage, reportFailure }: StoragePorts,
 ): RecipePreferences {
 	let saved: Readonly<Record<string, unknown>>;
 	try {
-		saved = readStoredRecord(storage, STORAGE_KEY);
+		saved = readStoredRecord(STORAGE_KEY);
 	} catch (error) {
 		reportFailure(
 			"recipe-storage-read",
@@ -96,11 +92,10 @@ export function readRecipePreferences(
 export function writeRecipePreferences(
 	recipe: RecipeIndexEntry,
 	settings: SettingsInput,
-	{ storage, reportFailure }: StoragePorts,
 ): boolean {
 	let saved: Readonly<Record<string, unknown>>;
 	try {
-		saved = readStoredRecord(storage, STORAGE_KEY);
+		saved = readStoredRecord(STORAGE_KEY);
 	} catch (error) {
 		if (!(error instanceof StoredRecordError)) {
 			reportFailure(
@@ -124,7 +119,7 @@ export function writeRecipePreferences(
 	if (offersSide(recipe, side)) sides.set(recipe.id, side);
 	else sides.delete(recipe.id);
 	try {
-		storage.setItem(
+		localStorage.setItem(
 			STORAGE_KEY,
 			JSON.stringify({
 				...prior,

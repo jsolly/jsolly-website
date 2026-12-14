@@ -1,9 +1,7 @@
 // The blog search page's session: loading the index the build prepares
 // within a deadline, the states the island renders, and when the status line
-// announces a new result count. Every outside effect enters through
-// `SearchPorts`; the island binds the page's own when it mounts.
-import type { Deadline, Logger, Timers } from "../ports.js";
-import type { ReportError } from "../report-error-client.js";
+// announces a new result count.
+import { reportError } from "../report-error.js";
 import { createArticleSearch, parseSearchIndex } from "./search.js";
 
 /** Where the build writes the index (src/pages/blog/search-index.json.ts). */
@@ -38,22 +36,6 @@ export type SearchState =
 	  }
 	| ReadySearch;
 
-export interface SearchPorts {
-	/** Requests the index; the page's own `fetch` in the browser. */
-	readonly fetch: (
-		url: string,
-		init: { readonly signal: AbortSignal },
-	) => Promise<Response>;
-	/** Bounds the index request and its body. */
-	readonly deadline: Deadline;
-	/** Delays a count's announcement until typing pauses. */
-	readonly timers: Timers;
-	/** Names the cause of an index that failed to load. */
-	readonly log: Pick<Logger, "error">;
-	/** Tells client-error monitoring an index failed to load; never rejects. */
-	readonly report: ReportError;
-}
-
 /** Where a session shows its state and announced count. */
 export interface SearchView {
 	state(next: SearchState): void;
@@ -65,12 +47,9 @@ export interface SearchView {
  * Fetches and parses the index. The request and its body end early, rejecting
  * with the reason, once the deadline passes or `stopped` aborts.
  */
-async function loadSearch(
-	{ fetch, deadline }: Pick<SearchPorts, "fetch" | "deadline">,
-	stopped: AbortSignal,
-): Promise<ArticleSearch> {
+async function loadSearch(stopped: AbortSignal): Promise<ArticleSearch> {
 	const request = new AbortController();
-	const timeout = deadline(INDEX_TIMEOUT_MS);
+	const timeout = AbortSignal.timeout(INDEX_TIMEOUT_MS);
 	const expire = () => request.abort(timeout.reason);
 	const stop = () => request.abort(stopped.reason);
 	timeout.addEventListener("abort", expire, { once: true });
@@ -92,14 +71,11 @@ async function loadSearch(
 
 /**
  * Starts a session: it loads the index at once, and a failed load logs its
- * cause, reports it and offers a retry. Returns the function that stops the
- * session: it abandons a load still out and any announcement still waiting,
- * and the view hears nothing more from it.
+ * cause, reports it as `blog-search` and offers a retry. Returns the function
+ * that stops the session: it abandons a load still out and any announcement
+ * still waiting, and the view hears nothing more from it.
  */
-export function startSearchSession(
-	ports: SearchPorts,
-	view: SearchView,
-): () => void {
+export function startSearchSession(view: SearchView): () => void {
 	const session = new AbortController();
 	const stopped = session.signal;
 	let announcedOnce = false;
@@ -115,15 +91,16 @@ export function startSearchSession(
 			view.announced(count);
 			return;
 		}
-		cancelPending = ports.timers.after(ANNOUNCE_DELAY_MS, () => {
+		const timer = setTimeout(() => {
 			cancelPending = null;
 			view.announced(count);
-		});
+		}, ANNOUNCE_DELAY_MS);
+		cancelPending = () => clearTimeout(timer);
 	}
 
 	async function attempt(): Promise<void> {
 		view.state({ kind: "loading" });
-		const loaded = await loadSearch(ports, stopped).then(
+		const loaded = await loadSearch(stopped).then(
 			(search) => ({ search }),
 			(error: unknown) => ({ error }),
 		);
@@ -133,9 +110,9 @@ export function startSearchSession(
 			view.state({ kind: "ready", search: loaded.search, announce });
 			return;
 		}
-		ports.log.error("Search index failed to load", loaded.error);
+		console.error("Search index failed to load", loaded.error);
 		// A report never rejects, so nothing waits on it.
-		void ports.report("blog-search");
+		void reportError("blog-search");
 		view.state({ kind: "error", retry: load });
 	}
 

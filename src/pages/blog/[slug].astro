@@ -110,43 +110,13 @@ script stays after the layout, behind SiteShell's error reporting, so a
 rendered post missing its status region still throws and is reported. */}
 {!maintenance && (
 	<script>
-		import {
-			browserClipboard,
-			createHeadingLinkCopier,
-		} from "../../lib/blog/heading-link-copy.js";
-		import { browserTimers } from "../../lib/browser-ports.js";
-		import { reportError } from "../../lib/report-error.js";
+		import { copyHeadingLinks } from "../../lib/blog/heading-link-copy.js";
 
 		const status = document.querySelector("#heading-copy-status");
 		if (status === null) throw new Error("The post has no #heading-copy-status region.");
-		const copyHeadingLink = createHeadingLinkCopier(
-			(message) => {
-				status.textContent = message;
-			},
-			{
-				writeText: browserClipboard(navigator),
-				nextFrame: (callback) => requestAnimationFrame(callback),
-				timers: browserTimers(window),
-				log: console,
-				report: reportError,
-			},
-		);
-
 		document
 			.querySelector("#print-article")
 			?.addEventListener("click", () => window.print());
-		for (const link of document.querySelectorAll(".heading-link")) {
-			link.addEventListener("click", () => {
-				const href = link.getAttribute("href");
-				if (href === null) throw new Error("A heading link has no href.");
-				void copyHeadingLink(href, {
-					canonical:
-						document
-							.querySelector("link[rel=canonical]")
-							?.getAttribute("href") ?? null,
-					location: window.location.href,
-				});
-			});
-		}
+		copyHeadingLinks(status);
 	</script>
 )}

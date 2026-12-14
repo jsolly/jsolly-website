@@ -3,21 +3,12 @@
 // reader who dismisses the share sheet has chosen not to share, so nothing
 // falls back; a refused permission falls back without a report, since it is
 // the reader's or the browser's choice rather than a failure.
-import type { Logger } from "../../lib/ports.js";
-import { browserFailureReport, type ReportFailure } from "./recipe-failures.js";
+import { reportFailure } from "./recipe-failures.js";
 
 /** The link a share sheet receives, as `navigator.share` takes it. */
-export interface SharedLink {
+interface SharedLink {
 	readonly title: string;
 	readonly url: string;
-}
-
-export interface SharePorts {
-	/** Opens the platform share sheet, or null where the browser has none. */
-	readonly share: ((link: SharedLink) => Promise<void>) | null;
-	/** Writes text to the clipboard, or null where the browser has no clipboard. */
-	readonly writeText: ((text: string) => Promise<void>) | null;
-	readonly reportFailure: ReportFailure;
 }
 
 /** How a share ended: the reader shared, dismissed the sheet, has the link copied, or must copy `url` by hand. */
@@ -30,14 +21,16 @@ export type ShareOutcome =
 const isDOMException = (error: unknown, name: string): boolean =>
 	error instanceof DOMException && error.name === name;
 
-/** Shares `link`: the share sheet, then the clipboard, then the link itself. */
-export async function shareRecipeLink(
-	link: SharedLink,
-	{ share, writeText, reportFailure }: SharePorts,
-): Promise<ShareOutcome> {
-	if (share) {
+/**
+ * Shares `link`: the share sheet, then the clipboard, then the link itself.
+ * `navigator.share` and `navigator.clipboard` are absent where the browser
+ * has none: both exist only in secure contexts, and not every browser has a
+ * share sheet.
+ */
+export async function shareRecipeLink(link: SharedLink): Promise<ShareOutcome> {
+	if (typeof navigator.share === "function") {
 		try {
-			await share(link);
+			await navigator.share(link);
 			return { kind: "shared" };
 		} catch (error) {
 			if (isDOMException(error, "AbortError")) return { kind: "cancelled" };
@@ -45,9 +38,11 @@ export async function shareRecipeLink(
 				reportFailure("recipe-share", "Sharing a recipe link failed.", error);
 		}
 	}
-	if (writeText) {
+	// Typed as always present, but undefined outside a secure context.
+	const clipboard: Clipboard | undefined = navigator.clipboard;
+	if (clipboard) {
 		try {
-			await writeText(link.url);
+			await clipboard.writeText(link.url);
 			return { kind: "copied" };
 		} catch (error) {
 			if (!isDOMException(error, "NotAllowedError"))
@@ -55,28 +50,4 @@ export async function shareRecipeLink(
 		}
 	}
 	return { kind: "manual", url: link.url };
-}
-
-/**
- * The parts of a browser window sharing reaches. `share` and `clipboard` are
- * absent where the browser has none: both exist only in secure contexts, and
- * not every browser has a share sheet.
- */
-export interface ShareWindow {
-	readonly navigator: {
-		readonly share?: (data: ShareData) => Promise<void>;
-		readonly clipboard?: Pick<Clipboard, "writeText">;
-	};
-	readonly console: Pick<Logger, "error">;
-}
-
-/** Binds the share ports to a browser window, null where it has no share sheet or clipboard. */
-export function browserSharePorts(window: ShareWindow): SharePorts {
-	const { navigator } = window;
-	const { clipboard } = navigator;
-	return {
-		share: navigator.share?.bind(navigator) ?? null,
-		writeText: clipboard ? (text) => clipboard.writeText(text) : null,
-		reportFailure: browserFailureReport(window.console),
-	};
 }

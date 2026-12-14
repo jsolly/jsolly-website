@@ -1,21 +1,6 @@
 // JSON downloads for the recipe islands: one request per URL for the
 // downloader that owns it, a time limit, and the failures each kind of
 // download names for what kept a body from arriving.
-import { browserTimers } from "../../lib/browser-ports.js";
-import type { Timers } from "../../lib/ports.js";
-
-/** The slice of a fetch `Response` a download reads. */
-interface DownloadResponse {
-	readonly ok: boolean;
-	readonly status: number;
-	json(): Promise<unknown>;
-}
-
-export interface DownloadPorts {
-	readonly fetch: (url: string, init: RequestInit) => Promise<DownloadResponse>;
-	readonly timers: Timers;
-}
-
 /** The error a download rejects with for each thing that can keep it from producing a JSON body. */
 export interface DownloadFailures {
 	/** The request failed, or its headers or body were still pending at the time limit. */
@@ -53,7 +38,6 @@ const TIMEOUT_MS = 15_000;
  * problem, or with the error `admit` throws as it is.
  */
 export function createJsonDownloader<Artifact>(
-	ports: DownloadPorts,
 	failures: DownloadFailures,
 ): JsonDownloader<Artifact> {
 	const requests = new Map<string, Promise<Artifact>>();
@@ -63,9 +47,9 @@ export function createJsonDownloader<Artifact>(
 		headers: Readonly<Record<string, string>>,
 		signal: AbortSignal,
 	): Promise<unknown> {
-		let response: DownloadResponse;
+		let response: Response;
 		try {
-			response = await ports.fetch(url, {
+			response = await fetch(url, {
 				headers: { ...headers, Accept: "application/json" },
 				signal,
 			});
@@ -88,15 +72,17 @@ export function createJsonDownloader<Artifact>(
 		admit,
 	}: JsonRequest<Artifact>): Promise<Artifact> {
 		const controller = new AbortController();
-		const cancelTimeout = ports.timers.after(TIMEOUT_MS, () =>
-			controller.abort(
-				new DOMException("Recipe download timed out", "TimeoutError"),
-			),
+		const timeout = setTimeout(
+			() =>
+				controller.abort(
+					new DOMException("Recipe download timed out", "TimeoutError"),
+				),
+			TIMEOUT_MS,
 		);
 		try {
 			return admit(await receive(url, headers, controller.signal));
 		} finally {
-			cancelTimeout();
+			clearTimeout(timeout);
 		}
 	}
 
@@ -109,15 +95,5 @@ export function createJsonDownloader<Artifact>(
 			if (requests.get(request.url) === pending) requests.delete(request.url);
 		});
 		return pending;
-	};
-}
-
-/** Binds the download ports to a browser window. */
-export function browserDownloadPorts(
-	window: Window & typeof globalThis,
-): DownloadPorts {
-	return {
-		fetch: (url, init) => window.fetch(url, init),
-		timers: browserTimers(window),
 	};
 }

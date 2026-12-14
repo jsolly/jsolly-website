@@ -11,19 +11,12 @@
 	import RecipePrintButton from "./RecipePrintButton.svelte";
 	import { madeDate, madeDateFor, madeDateLabel, readMadeRecipes, watchMadeRecipes, writeMadeRecipe } from "./recipe-made.js";
 	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.js";
-	import { browserPrintPorts, createRecipePrintSession, type RecipePrintSession } from "./recipe-print-session.js";
+	import { createRecipePrintSession } from "./recipe-print-session.js";
 	import { parseCount, validateSettings, withServings } from "./recipe-settings.js";
-	import { browserStoragePorts, type StoragePorts } from "./recipe-storage.js";
 	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.js";
 	import ShareRecipe from "./ShareRecipe.svelte";
 	import type { CookingSettings, Recipe } from "./types.js";
 	import { readRecipePreferences, writeRecipePreferences } from "./unit-preference.js";
-
-	/** The page's browser bindings, made once the island mounts in a browser. */
-	interface PageBindings {
-		readonly printSession: RecipePrintSession;
-		readonly local: StoragePorts;
-	}
 
 	// Keep preference-dependent content hidden until URL and saved settings
 	// are resolved. The no-JavaScript stylesheet reveals the static fallback.
@@ -51,16 +44,12 @@
 	const collection = $derived(
 		recipe.type === "smoothie" ? "smoothies" : "meals",
 	);
-	let bindings: PageBindings | null = null;
-
-	// The controls that use these stay disabled until the island mounts.
-	function mounted(): PageBindings {
-		if (!bindings) throw new Error("The recipe page used its browser bindings before mounting.");
-		return bindings;
-	}
+	// Touches the document only once the island has mounted: the controls that
+	// print stay disabled until then.
+	const printSession = createRecipePrintSession();
 
 	async function print() {
-		message = await mounted().printSession.print();
+		message = await printSession.print();
 	}
 
 	// An explicit choice replaces the link's old overrides before a reload.
@@ -69,7 +58,7 @@
 	}
 
 	function persistPreferences() {
-		if (!writeRecipePreferences(recipe, settings, mounted().local)) message = "Preferences apply to this visit but could not be saved.";
+		if (!writeRecipePreferences(recipe, settings)) message = "Preferences apply to this visit but could not be saved.";
 	}
 
 	function setServings(value: string) {
@@ -97,7 +86,7 @@
 	function setMade(made: boolean, confirm = false) {
 		today = madeDate(new Date());
 		madeOn = made ? today : "";
-		madeUnsaved = !writeMadeRecipe(recipe.id, madeOn, mounted().local);
+		madeUnsaved = !writeMadeRecipe(recipe.id, madeOn);
 		if (madeUnsaved) madeStatus = MADE_SAVE_FAILED;
 		else madeStatus = confirm ? `Marked made today, ${madeDateLabel(today)}.` : "";
 	}
@@ -113,28 +102,26 @@
 	function refreshMade() {
 		today = madeDate(new Date());
 		if (madeUnsaved) return;
-		madeOn = madeDateFor(readMadeRecipes(mounted().local), recipe.id);
+		madeOn = madeDateFor(readMadeRecipes(), recipe.id);
 		// A confirmation no longer describes a mark another tab cleared or moved.
 		if (madeOn !== today) madeStatus = "";
 	}
 
 
 	onMount(() => {
-		const printSession = createRecipePrintSession(browserPrintPorts(window));
-		bindings = { printSession, local: browserStoragePorts(window, "localStorage") };
 		// A legacy /recipes/#<id> redirect replaced the collection entry, so Back
 		// follows its collection link rather than history, which would leave the site.
 		const state: unknown = history.state;
 		const entry = isRecord(state) ? state : {};
 		const { recipeLegacyRedirect } = entry;
-		const legacy = recipeLegacyRedirect === true || takeLegacyRedirect(recipe.id, browserStoragePorts(window, "sessionStorage"));
+		const legacy = recipeLegacyRedirect === true || takeLegacyRedirect(recipe.id);
 		if (legacy) history.replaceState({ ...entry, recipeLegacyRedirect: true }, "");
 		else {
 			returnUrl = collectionReturn(state, document.referrer, new URL(location.href), recipe.type);
 			if (returnUrl) history.replaceState({ ...entry, recipeReturn: returnUrl }, "");
 		}
 		const url = new URL(window.location.href);
-		const saved = readRecipePreferences(recipe, bindings.local);
+		const saved = readRecipePreferences(recipe);
 		const parsed = readRecipeURL(url, [recipe], {
 			servings: saved.servings,
 			units: saved.units,
@@ -150,7 +137,7 @@
 		};
 		refreshMade();
 		interactive = true;
-		const stopWatchingMade = watchMadeRecipes(refreshMade, { window, document });
+		const stopWatchingMade = watchMadeRecipes(refreshMade);
 		const stopPrint = printSession.listen();
 		return () => { stopPrint(); stopWatchingMade(); };
 	});

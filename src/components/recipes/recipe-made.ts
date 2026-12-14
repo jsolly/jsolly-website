@@ -1,10 +1,7 @@
 import { isString } from "../../lib/guards.js";
 import { MADE_STORAGE_KEY } from "./constants.js";
-import {
-	readStoredRecord,
-	type StoragePorts,
-	StoredRecordError,
-} from "./recipe-storage.js";
+import { reportFailure } from "./recipe-failures.js";
+import { readStoredRecord, StoredRecordError } from "./recipe-storage.js";
 
 /**
  * Recipe id → the local calendar date (YYYY-MM-DD) the reader last made it,
@@ -43,7 +40,6 @@ const isMadeDate = (value: unknown): value is string =>
 /** The stored record's real dates; any other entry is reported and dropped. */
 function madeEntries(
 	record: Readonly<Record<string, unknown>>,
-	{ reportFailure }: StoragePorts,
 ): [string, string][] {
 	const entries = Object.entries(record);
 	const made = entries.filter((entry): entry is [string, string] =>
@@ -75,13 +71,11 @@ export function madeDateFor(made: MadeRecipes, id: string): string {
  * The saved record. A record that cannot be read is reported and read as no
  * marks; entries that are not real dates are reported and dropped.
  */
-export function readMadeRecipes(ports: StoragePorts): MadeRecipes {
+export function readMadeRecipes(): MadeRecipes {
 	try {
-		return Object.fromEntries(
-			madeEntries(readStoredRecord(ports.storage, MADE_STORAGE_KEY), ports),
-		);
+		return Object.fromEntries(madeEntries(readStoredRecord(MADE_STORAGE_KEY)));
 	} catch (error) {
-		ports.reportFailure(
+		reportFailure(
 			"recipe-storage-read",
 			"Made recipes could not be restored; showing none as made.",
 			error,
@@ -98,18 +92,11 @@ export function readMadeRecipes(ports: StoragePorts): MadeRecipes {
  * overwritten) or to save it. A malformed record is reported and replaced.
  * Any id is kept as its own entry, even one named like an Object property.
  */
-export function writeMadeRecipe(
-	id: string,
-	date: string,
-	ports: StoragePorts,
-): boolean {
+export function writeMadeRecipe(id: string, date: string): boolean {
 	if (date !== "" && !isMadeDate(date)) return false;
-	const { storage, reportFailure } = ports;
 	let made: Map<string, string>;
 	try {
-		made = new Map(
-			madeEntries(readStoredRecord(storage, MADE_STORAGE_KEY), ports),
-		);
+		made = new Map(madeEntries(readStoredRecord(MADE_STORAGE_KEY)));
 	} catch (error) {
 		if (!(error instanceof StoredRecordError)) {
 			reportFailure(
@@ -129,7 +116,10 @@ export function writeMadeRecipe(
 	if (date) made.set(id, date);
 	else made.delete(id);
 	try {
-		storage.setItem(MADE_STORAGE_KEY, JSON.stringify(Object.fromEntries(made)));
+		localStorage.setItem(
+			MADE_STORAGE_KEY,
+			JSON.stringify(Object.fromEntries(made)),
+		);
 		return true;
 	} catch (error) {
 		reportFailure(
@@ -141,42 +131,12 @@ export function writeMadeRecipe(
 	}
 }
 
-/** The page events after which the record may have changed in another tab. */
-export interface MadeRecipesPage {
-	readonly window: {
-		addEventListener(
-			type: "storage",
-			listener: (event: StorageEvent) => void,
-		): void;
-		addEventListener(
-			type: "pageshow",
-			listener: (event: PageTransitionEvent) => void,
-		): void;
-		removeEventListener(
-			type: "storage",
-			listener: (event: StorageEvent) => void,
-		): void;
-		removeEventListener(
-			type: "pageshow",
-			listener: (event: PageTransitionEvent) => void,
-		): void;
-	};
-	readonly document: {
-		readonly visibilityState: DocumentVisibilityState;
-		addEventListener(type: "visibilitychange", listener: () => void): void;
-		removeEventListener(type: "visibilitychange", listener: () => void): void;
-	};
-}
-
 /**
  * Calls `onChange` when the record may have changed outside this page: another
  * tab saved it, Back restored this page, or the tab became visible again
  * (possibly on a later day). Returns the cleanup that removes the listeners.
  */
-export function watchMadeRecipes(
-	onChange: () => void,
-	{ window, document }: MadeRecipesPage,
-): () => void {
+export function watchMadeRecipes(onChange: () => void): () => void {
 	const onStorage = (event: StorageEvent) => {
 		if (event.key === null || event.key === MADE_STORAGE_KEY) onChange();
 	};

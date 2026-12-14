@@ -1,10 +1,7 @@
 // Saving one recipe for offline use, kept apart from listing so a recipe
 // page loads only what saving needs.
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
-import {
-	type RecipeStoragePorts,
-	requestRecipeStorage,
-} from "./recipe-offline.js";
+import { requestRecipeStorage } from "./recipe-offline.js";
 import { parseSaveReply, type SaveReceipt } from "./recipe-offline-protocol.js";
 
 /**
@@ -12,11 +9,10 @@ import { parseSaveReply, type SaveReceipt } from "./recipe-offline-protocol.js";
  * it; rejects with its refusal or any failure to reach it.
  */
 export async function saveRecipeOffline(
-	ports: RecipeStoragePorts,
 	release: ReleaseId,
 	id: string,
 ): Promise<SaveReceipt> {
-	const reply = await requestRecipeStorage(ports, {
+	const reply = await requestRecipeStorage({
 		type: "SAVE_RECIPE",
 		id,
 		release,
@@ -29,7 +25,7 @@ export async function saveRecipeOffline(
  * in `data-release`. Throws on a page without one (development and Preview
  * builds render no notice), where no saved copy can match the worker's.
  */
-export function pageRelease(document: ParentNode): ReleaseId {
+export function pageRelease(): ReleaseId {
 	const release = document
 		.querySelector("#site-update-notice")
 		?.getAttribute("data-release");

@@ -1,8 +1,6 @@
 // Requests to the recipe worker's offline storage. They run only on explicit
 // recipe opens, individual print requests and the saved view; nothing is
 // saved while a card renders, scrolls or is hovered.
-import { browserTimers } from "../../lib/browser-ports.js";
-import type { Timers } from "../../lib/ports.js";
 import {
 	parseListReply,
 	type RecipeStorageRequest,
@@ -10,39 +8,24 @@ import {
 	sortSavedRecipes,
 } from "./recipe-offline-protocol.js";
 
-/** A service worker, as far as storage requests reach it. */
-export interface RecipeWorker {
-	postMessage(message: RecipeStorageRequest, transfer: Transferable[]): void;
-}
-
-export interface RecipeStoragePorts {
-	/** The page's service worker container; null where the browser has none. */
-	readonly container: {
-		readonly ready: Promise<{ readonly active: RecipeWorker | null }>;
-		readonly controller: RecipeWorker | null;
-	} | null;
-	readonly timers: Timers;
-}
-
 const READY_MS = 20_000;
 const REPLY_MS = 60_000;
 
 /** `promise`, unless `ms` pass first: then `timedOut()`. */
 function within<Value>(
-	timers: Timers,
 	ms: number,
 	promise: Promise<Value>,
 	timedOut: () => Error,
 ): Promise<Value> {
 	return new Promise((resolve, reject) => {
-		const cancel = timers.after(ms, () => reject(timedOut()));
+		const timer = setTimeout(() => reject(timedOut()), ms);
 		promise.then(
 			(value) => {
-				cancel();
+				clearTimeout(timer);
 				resolve(value);
 			},
 			(error: unknown) => {
-				cancel();
+				clearTimeout(timer);
 				reject(error);
 			},
 		);
@@ -55,13 +38,14 @@ function within<Value>(
  * service workers, none is ready within 20 seconds, or none replies within 60.
  */
 export async function requestRecipeStorage(
-	{ container, timers }: RecipeStoragePorts,
 	message: RecipeStorageRequest,
 ): Promise<unknown> {
-	if (!container)
+	// Browsers without service workers, or pages outside a secure context,
+	// have no `navigator.serviceWorker`.
+	if (!("serviceWorker" in navigator))
 		throw new Error("Offline storage is unavailable in this browser.");
+	const container = navigator.serviceWorker;
 	const registration = await within(
-		timers,
 		READY_MS,
 		container.ready,
 		() =>
@@ -79,7 +63,6 @@ export async function requestRecipeStorage(
 	try {
 		worker.postMessage(message, [channel.port2]);
 		return await within(
-			timers,
 			REPLY_MS,
 			reply,
 			() =>
@@ -94,25 +77,12 @@ export async function requestRecipeStorage(
 }
 
 /** The recipes saved on this device that the keto library may show. */
-export async function listSavedRecipes(
-	ports: RecipeStoragePorts,
-): Promise<SavedRecipes> {
+export async function listSavedRecipes(): Promise<SavedRecipes> {
 	const records = parseListReply(
-		await requestRecipeStorage(ports, { type: "LIST_SAVED_RECIPES" }),
+		await requestRecipeStorage({ type: "LIST_SAVED_RECIPES" }),
 	);
 	if (!records.length) return { current: [], older: [] };
 	// The keto check loads only once there are records to check.
 	const { isKetoSavedRecipe } = await import("./recipe-publication.js");
 	return sortSavedRecipes(records.filter(isKetoSavedRecipe));
-}
-
-/** Binds the storage ports to a browser window. */
-export function browserRecipeStoragePorts(window: Window): RecipeStoragePorts {
-	const { navigator } = window;
-	return {
-		// Browsers without service workers, or pages outside a secure context,
-		// have no `navigator.serviceWorker`.
-		container: "serviceWorker" in navigator ? navigator.serviceWorker : null,
-		timers: browserTimers(window),
-	};
 }

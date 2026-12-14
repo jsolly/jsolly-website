@@ -1,11 +1,12 @@
 // The native browse function: answers a no-JavaScript browse submission with
 // the deployment's own library page, its cards filtered, searched and paged
-// on the server. It reads the deployment, the maintenance switch, shuffle
-// seeds and the log only through the options the entry module binds.
+// on the server.
 
+import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { preferredType } from "../../lib/accept-negotiate.js";
 import { fieldsOf, isString } from "../../lib/guards.js";
-import type { Logger } from "../../lib/ports.js";
 import {
 	type BrowsePagePath,
 	browsePageCollection,
@@ -14,39 +15,29 @@ import {
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
 import { parseBrowseParams } from "./recipe-browse.js";
 import type { ReleaseDownload } from "./recipe-browse-download.js";
-import { parseBrowseFragments } from "./recipe-browse-fragments.js";
+import {
+	browseFragmentsFile,
+	parseBrowseFragments,
+} from "./recipe-browse-fragments.js";
 import { renderBrowseHTML } from "./recipe-browse-html.js";
 import { browseLibraryDownload } from "./recipe-browse-library.js";
 import {
 	browseLibraryState,
 	browseSearchDownload,
 } from "./recipe-browse-search.js";
-import type { RecipeType } from "./types.js";
 
 /**
- * The deployment files the function reads. The deployment names each one; a
- * request only chooses among the fixed library pages, and a release download
- * path comes from the deployment's own validated release.
+ * Where a deployment keeps the files the function reads. The function names
+ * each file; a request only chooses among the fixed library pages, and a
+ * release download path comes from the deployment's own validated release.
  */
-export interface BrowseDeployment {
-	/** The build's release.json. */
-	readRelease(): Promise<string>;
-	/** A library page's built HTML. */
-	readPage(path: BrowsePagePath): Promise<string>;
-	/** A release download, by its site path under /recipes/data/. */
-	readDownload(path: string): Promise<string>;
-	/** A collection's private card fragments. */
-	readFragments(collection: RecipeType): Promise<string>;
-}
-
 export interface BrowseHandlerOptions {
-	readonly deployment: BrowseDeployment;
+	/** The built site. */
+	readonly dist: string;
+	/** The build's private card fragments. */
+	readonly fragments: string;
 	/** `MAINTENANCE_MODE=true`: every valid request answers 503 with its page's maintenance HTML. */
 	readonly maintenance: boolean;
-	/** A fresh seed for a `shuffle=1` submission. */
-	readonly newSeed: () => string;
-	/** Receives one JSON `recipe-browse-error` line for each failed render. */
-	readonly log: Pick<Logger, "error">;
 }
 
 const HEADERS = Object.freeze({
@@ -123,23 +114,26 @@ function failureEvent(error: unknown): string {
 
 /**
  * The browse function for one deployment. Each handler keeps its own parsed
- * downloads, so two handlers never share state.
+ * downloads, so two handlers never share state. A failed render logs one JSON
+ * `recipe-browse-error` line.
  */
 export function createBrowseHandler({
-	deployment,
+	dist,
+	fragments,
 	maintenance,
-	newSeed,
-	log,
 }: BrowseHandlerOptions): (request: Request) => Promise<Response> {
-	const readDownload = (path: string) => deployment.readDownload(path);
+	const read = (path: string) => readFile(path, "utf8");
+	const readPage = (path: BrowsePagePath) =>
+		read(join(dist, path, "index.html"));
+	const readDownload = (path: string) => read(join(dist, path));
 	const library = releaseCache(readDownload, browseLibraryDownload);
 	const search = releaseCache(readDownload, browseSearchDownload);
 
 	async function renderPage(path: BrowsePagePath, url: URL): Promise<string> {
-		const release = parseRelease(await deployment.readRelease());
+		const release = parseRelease(await read(join(dist, "release.json")));
 		const params = new URLSearchParams(url.searchParams);
 		if (params.get("shuffle") === "1") {
-			params.set("seed", newSeed());
+			params.set("seed", randomBytes(8).toString("hex"));
 			params.set("page", "1");
 		}
 		const { recipes } = await library(release);
@@ -149,18 +143,18 @@ export function createBrowseHandler({
 			parsed,
 		);
 		const collection = browsePageCollection(path);
-		const [html, fragments] = await Promise.all([
-			deployment.readPage(path),
-			deployment
-				.readFragments(collection)
-				.then((text) => parseBrowseFragments(JSON.parse(text), release)),
+		const [html, cards] = await Promise.all([
+			readPage(path),
+			read(join(fragments, browseFragmentsFile(collection))).then((text) =>
+				parseBrowseFragments(JSON.parse(text), release),
+			),
 		]);
 		return renderBrowseHTML(
 			html,
 			recipes,
 			collection,
 			state,
-			fragments.cards[state.settings.servings],
+			cards.cards[state.settings.servings],
 		);
 	}
 
@@ -188,10 +182,10 @@ export function createBrowseHandler({
 		if (preferredType(request.headers.get("accept")) !== "text/html")
 			return respond("This view requires HTML.", 406);
 		try {
-			if (maintenance) return respond(await deployment.readPage(path), 503);
+			if (maintenance) return respond(await readPage(path), 503);
 			return respond(await renderPage(path, url));
 		} catch (error) {
-			log.error(failureEvent(error));
+			console.error(failureEvent(error));
 			return respond(UNAVAILABLE, 503);
 		}
 	};

@@ -11,17 +11,16 @@
 	import RecipeCard from "./RecipeCard.svelte";
 	import type RecipePrintComponent from "./RecipePrint.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
-	import { browserDownloadPorts } from "./recipe-download.js";
-	import type { ReportFailure } from "./recipe-failures.js";
-	import { browserLibraryPorts, createLibraryController, type LibraryController, legacyRedirect } from "./recipe-library-controller.js";
+	import { reportFailure } from "./recipe-failures.js";
+	import { createLibraryController, type LibraryController, legacyRedirect } from "./recipe-library-controller.js";
 	import { type InitialBrowse, initialLibraryState, type LibraryChange, type LibraryPage, libraryView } from "./recipe-library-state.js";
 	import { readLibraryVisit, type VisitPosition, withLibraryVisit } from "./recipe-library-visit.js";
 	import { type MadeRecipes, madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.js";
 	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.js";
 	import { createRecipePackLoader, type RecipePackLoader } from "./recipe-pack.js";
-	import { browserPrintPorts, createRecipePrintSession, type RecipePrintSession } from "./recipe-print-session.js";
+	import { createRecipePrintSession, type RecipePrintSession } from "./recipe-print-session.js";
 	import { parseCount, parseSavedSettings, withServings } from "./recipe-settings.js";
-	import { browserStoragePorts, readStoredRecord, type StoragePorts } from "./recipe-storage.js";
+	import { readStoredRecord } from "./recipe-storage.js";
 	import { collectionHref, readRecipeURL, recipeBrowseHref } from "./recipe-url.js";
 	import type { Recipe, RecipeIndexEntry, RecipeType, SavedSettings } from "./types.js";
 
@@ -40,8 +39,6 @@
 		readonly controller: LibraryController;
 		readonly printSession: RecipePrintSession;
 		readonly loadPack: RecipePackLoader;
-		readonly local: StoragePorts;
-		readonly reportFailure: ReportFailure;
 	}
 
 	let { initialCollection = "meal", pathname, initial, recipeIndex, saved = false }: Props = $props();
@@ -129,7 +126,7 @@
 			if (registration.waiting && button instanceof HTMLElement) button.click();
 			else message = "Checking for an update. Use Update and reload when the update notice appears.";
 		} catch (error) {
-			mounted().reportFailure("recipe-update-library", "Recipe update check failed.", error);
+			reportFailure("recipe-update-library", "Recipe update check failed.", error);
 			message = "The update could not be checked. Reconnect and choose Check for update to retry.";
 		}
 	}
@@ -162,10 +159,10 @@
 		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
 		try {
 			if (!(await navigator.serviceWorker.getRegistration("/recipes/"))) return;
-			const [{ saveRecipeOffline }, { browserRecipeStoragePorts }] = await Promise.all([import("./recipe-offline-save.js"), import("./recipe-offline.js")]);
-			await saveRecipeOffline(browserRecipeStoragePorts(window), initial.release, recipe.id);
+			const { saveRecipeOffline } = await import("./recipe-offline-save.js");
+			await saveRecipeOffline(initial.release, recipe.id);
 		} catch (error) {
-			mounted().reportFailure("recipe-offline", "Recipe offline save failed.", error);
+			reportFailure("recipe-offline", "Recipe offline save failed.", error);
 			message = "This recipe was prepared for printing, but could not be saved offline. Retry by printing or opening it again.";
 		}
 	}
@@ -200,7 +197,7 @@
 			await showPrint(module.default, [recipe]);
 			if (saving) await saving;
 		} catch (error) {
-			mounted().reportFailure("recipe-print", "Recipe print failed.", error);
+			reportFailure("recipe-print", "Recipe print failed.", error);
 			message = failedMessage(error);
 		}
 	}
@@ -223,7 +220,7 @@
 			await showPrint(module.default, recipes);
 		} catch (error) {
 			downloads.abort();
-			mounted().reportFailure("recipe-print", "Recipe collection print failed.", error);
+			reportFailure("recipe-print", "Recipe collection print failed.", error);
 			message = failedMessage(error);
 		} finally {
 			printingCollection = false;
@@ -255,23 +252,22 @@
 		focusElement([...links].find((link) => link.getAttribute("data-recipe-id") === position.openedId) ?? listHeading, { preventScroll: true });
 	}
 
-	function readSettings(local: StoragePorts): SavedSettings {
+	function readSettings(): SavedSettings {
 		let stored: unknown = {};
 		try {
-			stored = readStoredRecord(local.storage, STORAGE_KEY);
+			stored = readStoredRecord(STORAGE_KEY);
 		} catch (error) {
-			local.reportFailure("recipe-storage-read", "Recipe settings could not be restored; using defaults.", error);
+			reportFailure("recipe-storage-read", "Recipe settings could not be restored; using defaults.", error);
 			message = "Saved preferences could not be read; using defaults.";
 		}
 		return parseSavedSettings(stored, { recipes: recipeIndex, ingredients: initial.filterChoices.smoothieIngredients });
 	}
 
 	function persistSettings(value: SavedSettings) {
-		const { local } = mounted();
 		try {
-			local.storage.setItem(STORAGE_KEY, JSON.stringify(value));
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
 		} catch (error) {
-			local.reportFailure("recipe-storage-write", "Recipe settings could not be saved; changes apply only to this visit.", error);
+			reportFailure("recipe-storage-write", "Recipe settings could not be saved; changes apply only to this visit.", error);
 			message = "Preferences apply to this visit but could not be saved.";
 		}
 	}
@@ -279,9 +275,7 @@
 	onMount(() => {
 		const element = libraryElement;
 		if (!element) throw new Error("The recipe library mounted without its section.");
-		const local = browserStoragePorts(window, "localStorage");
-		const session = browserStoragePorts(window, "sessionStorage");
-		const stored = readSettings(local);
+		const stored = readSettings();
 		const url = new URL(window.location.href);
 		const link = readRecipeURL(url, recipeIndex, stored);
 		// Old blogthedata.com posts link to /recipes/#<recipe-id>, which the
@@ -290,20 +284,20 @@
 		// replaced before any browsing request, listener or settings write starts.
 		const redirect = legacyRedirect(url, recipeIndex, link);
 		if (redirect) {
-			if (redirect.recipeId) markLegacyRedirect(redirect.recipeId, session);
+			if (redirect.recipeId) markLegacyRedirect(redirect.recipeId);
 			window.location.replace(redirect.href);
 			return;
 		}
-		clearLegacyRedirect(session);
-		const controller = createLibraryController(page, browserLibraryPorts(window, initial), (next) => { view = next; });
-		const printSession = createRecipePrintSession(browserPrintPorts(window), {
+		clearLegacyRedirect();
+		const controller = createLibraryController(page, (next) => { view = next; });
+		const printSession = createRecipePrintSession({
 			prepared: () => { if (printRecipes.length) flushSync(() => { printPrepared = true; }); },
 			restored: () => { printPrepared = false; printRecipes = []; },
 		});
-		bindings = { controller, printSession, loadPack: createRecipePackLoader(browserDownloadPorts(window), initial.release), local, reportFailure: local.reportFailure };
-		const refreshMade = () => { made = readMadeRecipes(local); };
+		bindings = { controller, printSession, loadPack: createRecipePackLoader(initial.release) };
+		const refreshMade = () => { made = readMadeRecipes(); };
 		refreshMade();
-		const stopWatchingMade = watchMadeRecipes(refreshMade, { window, document });
+		const stopWatchingMade = watchMadeRecipes(refreshMade);
 		const { servings, units, familyDiners, familyChoice } = link;
 		const savedCollection = url.searchParams.get("collection");
 		void controller
