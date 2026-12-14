@@ -2,16 +2,20 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { DefaultTreeAdapterTypes } from "parse5";
-import { parse } from "parse5";
 import { afterAll, beforeAll, it } from "vitest";
 import { z } from "zod";
 import type { Routing } from "../../src/lib/edge-routing.ts";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { ownResponse } from "../support/routing.ts";
-import { markdownHtmlFacts } from "./markdown-html.mjs";
-import { exists, readBuiltPages } from "./pages.mjs";
-import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
+import {
+	attribute,
+	elementsUnder,
+	isHtmlElement,
+	parseHtml,
+} from "./html-tree.ts";
+import { type MarkdownHtmlFacts, markdownHtmlFacts } from "./markdown-html.ts";
+import { type BuiltPage, exists, readBuiltPages } from "./pages.ts";
+import { createTempCopy, requireSuccess, type TempCopy } from "./temp-copy.ts";
 
 // `npm run build:maintenance` (MAINTENANCE_MODE=true) takes the whole site
 // offline — portfolio, blog, and recipes — while shipping no recipe service
@@ -20,7 +24,6 @@ const MAINTENANCE_HEADING = "Under Maintenance";
 const POST_TEXT = "I freaking love MDN";
 const BLOG_PAGE = "blog/works-cited/index.html";
 const RECIPE_WORKER = "recipes/service-worker.js";
-const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 // The setup runs a whole production build (Astro, Markdown siblings, the
 // recipe worker and the CSP suite) in a copy: about 45 seconds alone, and
 // often past the suite's one-minute hook default beside three other workers.
@@ -35,24 +38,19 @@ const ROUTE_MANIFEST = z.object({
 	markdownRoutes: z.array(z.tuple([z.string(), z.string()])),
 });
 
-type TempCopy = Awaited<ReturnType<typeof createTempCopy>>;
-
-interface MaintenancePageFacts {
-	file: string;
-	html: string;
-	main: string | null;
-	manifest: string | undefined;
-	blogPostings: number;
-	firstHeading: string | null;
-	noteHeading: string | null;
-	note: {
-		hidden: string | null;
-		screenReaderOnly: boolean;
-		firstInBody: boolean;
+type MaintenancePageFacts = BuiltPage &
+	Pick<
+		MarkdownHtmlFacts,
+		| "main"
+		| "manifest"
+		| "blogPostings"
+		| "firstHeading"
+		| "noteHeading"
+		| "note"
+	> & {
+		readonly hasVerificationMeta: boolean;
+		readonly hasContext7Note: boolean;
 	};
-	hasVerificationMeta: boolean;
-	hasContext7Note: boolean;
-}
 
 interface MaintenanceMarkdown {
 	key: string;
@@ -60,38 +58,20 @@ interface MaintenanceMarkdown {
 	body: string;
 }
 
-function getAttr(
-	node: DefaultTreeAdapterTypes.Node,
-	name: string,
-): string | null {
-	if (!("attrs" in node)) return null;
-	return (
-		node.attrs.find((attr) => !attr.prefix && attr.name === name)?.value ?? null
-	);
-}
-
 function inspectContext7Meta(html: string) {
-	let hasVerificationMeta = false;
-	let hasContext7Note = false;
-	function visit(node: DefaultTreeAdapterTypes.Node): void {
-		if (
-			"tagName" in node &&
-			node.tagName === "meta" &&
-			node.namespaceURI === HTML_NAMESPACE &&
-			getAttr(node, "name") === "context7-site-verification" &&
-			getAttr(node, "content") === SITE_VERIFICATION
-		) {
-			hasVerificationMeta = true;
-		}
-		if (getAttr(node, "data-context7-ask") !== null) {
-			hasContext7Note = true;
-		}
-		if ("childNodes" in node) {
-			for (const child of node.childNodes) visit(child);
-		}
-	}
-	visit(parse(html, { scriptingEnabled: false }));
-	return { hasVerificationMeta, hasContext7Note };
+	const elements = [...elementsUnder(parseHtml(html))];
+	return {
+		hasVerificationMeta: elements.some(
+			(element) =>
+				element.tagName === "meta" &&
+				isHtmlElement(element) &&
+				attribute(element, "name") === "context7-site-verification" &&
+				attribute(element, "content") === SITE_VERIFICATION,
+		),
+		hasContext7Note: elements.some(
+			(element) => attribute(element, "data-context7-ask") !== null,
+		),
+	};
 }
 
 let copy: TempCopy | undefined;
@@ -125,9 +105,7 @@ beforeAll(async () => {
 		})),
 	);
 	workerBuilt = await exists(join(dist, RECIPE_WORKER));
-	const builtPages: { file: string; html: string }[] =
-		await readBuiltPages(dist);
-	pages = builtPages.map(({ file, html }) => {
+	pages = (await readBuiltPages(dist)).map(({ file, html }) => {
 		const { main, manifest, blogPostings, firstHeading, noteHeading, note } =
 			markdownHtmlFacts(html);
 		const { hasVerificationMeta, hasContext7Note } = inspectContext7Meta(html);

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import type { Browser, Locator, Page } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { collectErrors } from "./pages.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import type { VercelSite } from "../support/vercel-site.ts";
+import { collectErrors, serveStatic } from "./pages.ts";
 import {
 	collectFlowLeaves,
 	DESKTOP_VIEWPORT,
@@ -16,9 +18,6 @@ import {
 	normalizeText,
 	openRecipePage,
 	SERVINGS_LABEL,
-	type StaticSite,
-	startBrowser,
-	startStaticSite,
 	VITAMINS_LABEL,
 	waitForRecipeReady,
 } from "./recipes-helpers.ts";
@@ -35,12 +34,12 @@ const KNOWN_TOTAL = /80 min ready in/u;
 const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
 const QUANTITY_TEMPLATE = /\{\{[^}]+\}\}/u;
 
-let site: StaticSite | undefined;
+let site: VercelSite | undefined;
 let browser: Browser | undefined;
 
 before(async () => {
-	site = await startStaticSite();
-	browser = await startBrowser();
+	site = await serveStatic();
+	browser = await launchLoopbackBrowser();
 });
 
 after(async () => {

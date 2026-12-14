@@ -3,11 +3,6 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { globby } from "globby";
-import {
-	type DefaultTreeAdapterTypes,
-	defaultTreeAdapter,
-	parse,
-} from "parse5";
 import { beforeAll, it } from "vitest";
 import { parseVercelEnv } from "../src/lib/build-env.ts";
 import {
@@ -17,17 +12,20 @@ import {
 	VERCEL_TOOLBAR_SOURCES,
 } from "../src/lib/csp-policy.ts";
 import { config as vercelConfig } from "../vercel.ts";
-import { DIST, NOTEBOOK_RENDERS, readBuiltPages } from "./built/pages.mjs";
-
-type Element = DefaultTreeAdapterTypes.Element;
-type Node = DefaultTreeAdapterTypes.Node;
+import {
+	attribute,
+	elementsUnder,
+	isHtmlElement,
+	parseHtml,
+	textOf,
+} from "./built/html-tree.ts";
+import { DIST, NOTEBOOK_RENDERS, readBuiltPages } from "./built/pages.ts";
 
 const WHITESPACE = /\s+/u;
 const SCHEME_SOURCE = /^[a-z][a-z\d+.-]*:$/iu;
 // The origin 'self' resolves to in production, and the base for relative URLs.
 const SITE_ORIGIN = "https://www.jsolly.com";
 const SCRIPT_TYPES = ["module", "text/javascript", "application/javascript"];
-const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 // BlogLayout's per-page directives (plan §1.13, J6): legacy post images and
 // the YouTube, diagrams.net embeds and same-origin notebook frames, on dist/blog/** only.
 // Page paths relative to dist/.
@@ -71,27 +69,6 @@ function expectedSources(
 	return sources.length ? [...new Set(sources)].toSorted(byCodeUnit) : null;
 }
 
-// Walk the parsed document tree, not template.content, just as document-level
-// DOM selectors do. parse5 has already repaired malformed HTML and head order.
-function* elements(node: Node): Generator<Element> {
-	if (!("childNodes" in node)) return;
-	for (const child of node.childNodes) {
-		if (defaultTreeAdapter.isElementNode(child)) yield child;
-		yield* elements(child);
-	}
-}
-
-function attribute(node: Element, name: string): string | null {
-	return (
-		node.attrs.find((attr) => attr.name === name && !attr.prefix)?.value ?? null
-	);
-}
-
-function textContent(node: Node): string {
-	if (defaultTreeAdapter.isTextNode(node)) return node.value;
-	return "childNodes" in node ? node.childNodes.map(textContent).join("") : "";
-}
-
 /** The page's policy, which must sit in its head: a page without one fails here. */
 function requirePolicy({ file, policy }: PageFacts): Directives {
 	if (policy === undefined) throw new Error(`${file}: no policy in the head`);
@@ -122,11 +99,11 @@ function allowsUrl(sources: readonly string[] | undefined, url: URL): boolean {
 function pageFacts({ file, html }: { file: string; html: string }): PageFacts {
 	// JSDOM uses this same pinned HTML parser with scripting disabled. Reading
 	// its tree directly avoids building windows, CSSOM and live DOM wrappers.
-	const document = parse(html, { scriptingEnabled: false });
-	const nodes = [...elements(document)];
+	// parse5 has already repaired malformed HTML and head order.
+	const nodes = [...elementsUnder(parseHtml(html))];
 	const head = nodes.find(({ tagName }) => tagName === "head");
 	const meta = head
-		? [...elements(head)].find(
+		? [...elementsUnder(head)].find(
 				(node) =>
 					node.tagName === "meta" &&
 					attribute(node, "http-equiv")?.toLowerCase() ===
@@ -142,11 +119,10 @@ function pageFacts({ file, html }: { file: string; html: string }): PageFacts {
 			scriptCount++;
 			if (attribute(node, "src") === null) {
 				scripts.push({
-					type:
-						node.namespaceURI === HTML_NAMESPACE
-							? (attribute(node, "type") ?? "")
-							: undefined,
-					text: textContent(node),
+					type: isHtmlElement(node)
+						? (attribute(node, "type") ?? "")
+						: undefined,
+					text: textOf(node),
 					followsPolicy: policyIndex !== -1 && index > policyIndex,
 				});
 			}

@@ -4,14 +4,11 @@ import { join } from "node:path";
 import { JSDOM } from "jsdom";
 import { it } from "vitest";
 import { z } from "zod";
-import { markdownHtmlFacts } from "./markdown-html.mjs";
+import { markdownHtmlFacts } from "./markdown-html.ts";
+import { DIST, exists, readBuilt, robotsMeta } from "./pages.ts";
 import {
 	type CanonicalRecipe,
-	DIST,
-	fileExists,
 	loadCanonicalRecipes,
-	readBuiltDocument,
-	readRobotsMeta,
 } from "./recipes-helpers.ts";
 
 const COLLECTIONS = [
@@ -119,7 +116,7 @@ function recipeMarkdownGaps(
 
 it("/recipes/all/ links every published recipe in canonical order with ItemList JSON-LD, sitemap entry, and zero islands", async () => {
 	const { recipes } = await loadCanonicalRecipes();
-	const actual = await readBuiltDocument("recipes/all", (document) => {
+	const actual = await readBuilt("recipes/all", (document) => {
 		const scripts = [
 			...document.querySelectorAll('script[type="application/ld+json"]'),
 		].map(({ textContent }) =>
@@ -178,7 +175,7 @@ it("/recipes/ landing and collection pages keep overview links, legacy anchors, 
 		"the recipe landing HTML fits the 200 KB initial HTML budget",
 	);
 
-	const landing = await readBuiltDocument("recipes", (document) => ({
+	const landing = await readBuilt("recipes", (document) => ({
 		headings: document.querySelectorAll("h1:not(.print-title)").length,
 		hero: document.querySelectorAll(".article-hero, #print-article").length,
 		openRecipes: document.querySelectorAll(".recipe-detail").length,
@@ -223,7 +220,7 @@ it("/recipes/ landing and collection pages keep overview links, legacy anchors, 
 				new Set(expected.map((recipe) => `/recipes/${recipe.id}/`)),
 				`${slug} links its first six recipes directly to canonical URLs`,
 			);
-			const page = await readBuiltDocument(`recipes/${slug}`, (document) => ({
+			const page = await readBuilt(`recipes/${slug}`, (document) => ({
 				hasCatalogLink: Boolean(
 					document.querySelector('main a[href="/recipes/all/"]'),
 				),
@@ -264,25 +261,21 @@ it("representative meal and smoothie pages render complete SSR bodies and every 
 
 	const details = await Promise.all(
 		representatives.map(async (recipe) => {
-			const page = await readBuiltDocument(
-				`recipes/${recipe.id}`,
-				(document) => {
-					const body =
-						document.querySelector(".recipe-body")?.textContent ?? "";
-					return {
-						detail: document.querySelectorAll(".recipe-detail").length,
-						flow: document.querySelectorAll(".recipe-body .trn-table").length,
-						disclosure: document.querySelectorAll("details.nutrient-disclosure")
-							.length,
-						photo: document
-							.querySelector(".recipe-photo img")
-							?.getAttribute("src"),
-						missingIngredients: recipe.ingredients
-							.filter((ingredient) => !body.includes(ingredient.name))
-							.map((ingredient) => ingredient.name),
-					};
-				},
-			);
+			const page = await readBuilt(`recipes/${recipe.id}`, (document) => {
+				const body = document.querySelector(".recipe-body")?.textContent ?? "";
+				return {
+					detail: document.querySelectorAll(".recipe-detail").length,
+					flow: document.querySelectorAll(".recipe-body .trn-table").length,
+					disclosure: document.querySelectorAll("details.nutrient-disclosure")
+						.length,
+					photo: document
+						.querySelector(".recipe-photo img")
+						?.getAttribute("src"),
+					missingIngredients: recipe.ingredients
+						.filter((ingredient) => !body.includes(ingredient.name))
+						.map((ingredient) => ingredient.name),
+				};
+			});
 			return { id: recipe.id, ...page };
 		}),
 	);
@@ -306,7 +299,7 @@ it("representative meal and smoothie pages render complete SSR bodies and every 
 				.map((candidate) => candidate.trim().split(WHITESPACE)[0] ?? "")
 				.filter((candidate) => candidate.length > 0);
 			const present = await Promise.all(
-				candidates.map((candidate) => fileExists(join(DIST, candidate))),
+				candidates.map((candidate) => exists(join(DIST, candidate))),
 			);
 			return {
 				id: recipe.id,
@@ -351,7 +344,7 @@ it("assistant downloads match canonical recipes, exclude retired IDs, and /recip
 	);
 
 	const markdownLibraryPath = join(DIST, "recipes/data/recipe-library.md");
-	assert.ok(await fileExists(markdownLibraryPath), "recipe-library.md ships");
+	assert.ok(await exists(markdownLibraryPath), "recipe-library.md ships");
 	const markdownLibrary = await readFile(markdownLibraryPath, "utf8");
 	for (const recipe of recipes.slice(0, 5)) {
 		assert.ok(
@@ -368,10 +361,10 @@ it("assistant downloads match canonical recipes, exclude retired IDs, and /recip
 	}
 
 	assert.ok(
-		await fileExists(join(DIST, "recipes/saved/index.html")),
+		await exists(join(DIST, "recipes/saved/index.html")),
 		"/recipes/saved/ exists in dist/",
 	);
-	const savedRobots = await readRobotsMeta("recipes/saved");
+	const savedRobots = await robotsMeta("recipes/saved");
 	assert.ok(
 		savedRobots?.includes("noindex"),
 		`/recipes/saved/ carries noindex robots meta (got ${String(savedRobots)})`,

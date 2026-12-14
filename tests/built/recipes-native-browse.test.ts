@@ -3,15 +3,13 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import type { Browser, Page } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { collectErrors } from "./pages.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import type { VercelSite } from "../support/vercel-site.ts";
+import { collectErrors, serveStatic, waitForHydration } from "./pages.ts";
 import {
 	DESKTOP_VIEWPORT,
 	loadCanonicalRecipes,
-	type StaticSite,
 	sortStrings,
-	startBrowser,
-	startStaticSite,
-	waitForPageHydration,
 } from "./recipes-helpers.ts";
 
 // biome-ignore lint/security/noSecrets: hostile public search fixture
@@ -22,12 +20,12 @@ const CANONICAL = 'link[rel="canonical"]';
 const SHUFFLE_SEED_FIELD = 'input[name="seed"]';
 const NO_MATCHES = /No recipes match/u;
 
-let site: StaticSite | undefined;
+let site: VercelSite | undefined;
 let browser: Browser | undefined;
 
 before(async () => {
-	site = await startStaticSite();
-	browser = await startBrowser();
+	site = await serveStatic();
+	browser = await launchLoopbackBrowser();
 });
 
 after(async () => {
@@ -277,7 +275,7 @@ it("native browse HTTP response sets no-store/noindex headers, preserves canonic
 					q: "salmon",
 				})}`,
 			);
-			await waitForPageHydration(page);
+			await waitForHydration(page);
 			assert.equal(
 				await page
 					.getByRole("searchbox", { name: "Search recipes" })

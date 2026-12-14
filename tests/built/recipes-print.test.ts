@@ -2,16 +2,15 @@ import assert from "node:assert/strict";
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { z } from "zod";
-import { collectErrors } from "./pages.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import type { VercelSite } from "../support/vercel-site.ts";
+import { collectErrors, serveStatic } from "./pages.ts";
 import {
 	DESKTOP_VIEWPORT,
 	findRecipe,
 	loadCanonicalRecipes,
 	MOBILE_VIEWPORT,
 	normalizeText,
-	type StaticSite,
-	startBrowser,
-	startStaticSite,
 	VITAMINS_LABEL,
 	waitForLibraryReady,
 	waitForRecipeReady,
@@ -25,12 +24,12 @@ const SIX_SERVINGS = /6\s+servings/u;
 
 const byText = (a: string, b: string) => a.localeCompare(b);
 
-let site: StaticSite | undefined;
+let site: VercelSite | undefined;
 let browser: Browser | undefined;
 
 before(async () => {
-	site = await startStaticSite();
-	browser = await startBrowser();
+	site = await serveStatic();
+	browser = await launchLoopbackBrowser();
 });
 
 after(async () => {

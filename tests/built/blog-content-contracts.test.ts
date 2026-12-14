@@ -11,8 +11,8 @@ import {
 	POSTS_DIR,
 } from "../../src/lib/blog/constants.ts";
 import { isRecord } from "../../src/lib/guards.ts";
-import { exists, readBuilt, routeManifest } from "./pages.mjs";
-import { createTempCopy, requireSuccess } from "./temp-copy.mjs";
+import { exists, readBuilt, routeManifest } from "./pages.ts";
+import { createTempCopy, requireSuccess, type TempCopy } from "./temp-copy.ts";
 
 // Blog content contracts over an isolated temp copy of the working tree:
 // verifies PagesCMS frontmatter compatibility, CMS media uploads under
@@ -24,8 +24,6 @@ interface PostDraftInput {
 	body: string;
 	[key: string]: unknown;
 }
-
-type TempCopy = Awaited<ReturnType<typeof createTempCopy>>;
 
 function serializePost(post: PostDraftInput): string {
 	const { body, ...metadata } = post;
@@ -221,7 +219,7 @@ beforeAll(async () => {
 			};
 		}),
 		(async () => {
-			const routes: string[] = await routeManifest(activeCopy.dir);
+			const routes = await routeManifest(activeCopy.dir);
 			const manifestModule: { markdownRoutes: [string, string][] } =
 				await import(
 					pathToFileURL(join(activeCopy.dir, "src/generated/route-manifest.js"))

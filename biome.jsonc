@@ -316,14 +316,12 @@
 			// .js specifiers for the Vercel Edge, Node function and esbuild compilers.
 			"includes": [
 				"build/**/*.ts",
-				"build/**/*.mjs",
 				"monitoring/**",
 				"scripts/**",
 				"tests/**",
 				"vitest.config.ts",
 				// The recipe modules: Node-run tools and builds import them directly.
-				"src/components/recipes/**/*.ts",
-				"src/components/recipes/**/*.mjs"
+				"src/components/recipes/**/*.ts"
 			],
 			"linter": {
 				"rules": {

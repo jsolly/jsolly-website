@@ -1,6 +1,5 @@
 // Shared canonical data loaders and black-box browser helpers for built recipe suites.
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
-import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { parseCanonicalLibrary } from "../../src/components/recipes/recipe-schema.server.ts";
 import recipesFile from "../../src/components/recipes/recipes.json" with {
 	type: "json",
@@ -13,16 +12,8 @@ import type {
 	FlowNode,
 	FlowOperation,
 } from "../../src/components/recipes/types.ts";
-import {
-	collectErrors,
-	exists,
-	readBuilt,
-	robotsMeta,
-	serveStatic,
-	waitForHydration,
-} from "./pages.mjs";
+import { collectErrors, waitForHydration } from "./pages.ts";
 
-export const DIST = "dist";
 export const DESKTOP_VIEWPORT = { width: 1280, height: 900 } as const;
 export const MOBILE_VIEWPORT = { width: 390, height: 844 } as const;
 export const SERVINGS_LABEL = /^Servings/u;
@@ -37,11 +28,6 @@ export type { CanonicalRecipe, FlowNode };
 export interface CanonicalRecipeCatalog {
 	readonly recipes: readonly CanonicalRecipe[];
 	readonly retired: typeof retired;
-}
-
-export interface StaticSite {
-	origin: string;
-	close: () => Promise<void>;
 }
 
 export interface OpenPageOptions {
@@ -106,41 +92,8 @@ export function sortStrings(values: readonly string[]): string[] {
 	);
 }
 
-export async function startStaticSite(root = DIST): Promise<StaticSite> {
-	const site: StaticSite = await serveStatic(root);
-	return site;
-}
-
-export async function startBrowser(): Promise<Browser> {
-	const browser: Browser = await launchLoopbackBrowser();
-	return browser;
-}
-
-export function readBuiltDocument<T>(
-	path: string,
-	read: (document: Document) => T,
-	root = DIST,
-): Promise<T> {
-	return readBuilt(path, read, root);
-}
-
-export function fileExists(path: string): Promise<boolean> {
-	return exists(path);
-}
-
-export function readRobotsMeta(
-	path: string,
-	root = DIST,
-): Promise<string | null> {
-	return robotsMeta(path, root);
-}
-
-export async function waitForPageHydration(page: Page): Promise<void> {
-	await waitForHydration(page);
-}
-
 export async function waitForLibraryReady(page: Page): Promise<void> {
-	await waitForPageHydration(page);
+	await waitForHydration(page);
 	await page.locator("[data-hydrated=true]").waitFor();
 	await page.waitForFunction(
 		() =>
@@ -150,7 +103,7 @@ export async function waitForLibraryReady(page: Page): Promise<void> {
 }
 
 export async function waitForRecipeReady(page: Page): Promise<void> {
-	await waitForPageHydration(page);
+	await waitForHydration(page);
 	await page.locator("[data-preferences-ready=true]").waitFor();
 	await page.getByRole("button", { name: "Print recipe" }).waitFor();
 }

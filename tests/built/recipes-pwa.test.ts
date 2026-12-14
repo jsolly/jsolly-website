@@ -13,13 +13,8 @@ import type { BrowserContext, BrowserContextOptions, Page } from "playwright";
 import { afterAll, it, vi } from "vitest";
 import { z } from "zod";
 import { fieldsOf } from "../../src/lib/guards.ts";
-import { collectErrors } from "./pages.mjs";
-import {
-	loadCanonicalRecipes,
-	readBuiltDocument,
-	sortStrings,
-	waitForPageHydration,
-} from "./recipes-helpers.ts";
+import { collectErrors, readBuilt, waitForHydration } from "./pages.ts";
+import { loadCanonicalRecipes, sortStrings } from "./recipes-helpers.ts";
 import { MARKERS, openRecipePwaFixture } from "./recipes-pwa-fixture.ts";
 
 const LANDING = "/recipes/";
@@ -55,7 +50,7 @@ const url = (path: string) => `${pwa.origin}${path}`;
 async function navigate(page: Page, path?: string): Promise<void> {
 	if (path === undefined) await page.reload();
 	else await page.goto(url(path));
-	await waitForPageHydration(page);
+	await waitForHydration(page);
 }
 
 const statusText = (page: Page, text: string) =>
@@ -185,7 +180,7 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 	}
 	assert.equal(shell.includes(WORKER), false);
 
-	const fallbackStyles = await readBuiltDocument(LANDING, (document) =>
+	const fallbackStyles = await readBuilt(LANDING, (document) =>
 		[...document.querySelectorAll("noscript link[rel=stylesheet]")].map(
 			(link) => link.getAttribute("href") ?? "",
 		),

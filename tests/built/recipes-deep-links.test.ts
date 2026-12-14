@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import type { Browser } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { collectErrors } from "./pages.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import type { VercelSite } from "../support/vercel-site.ts";
+import { collectErrors, serveStatic } from "./pages.ts";
 import {
 	type CanonicalRecipe,
 	DESKTOP_VIEWPORT,
@@ -10,9 +12,6 @@ import {
 	MOBILE_VIEWPORT,
 	openLibraryPage,
 	SERVINGS_LABEL,
-	type StaticSite,
-	startBrowser,
-	startStaticSite,
 	waitForLibraryReady,
 	waitForRecipeReady,
 } from "./recipes-helpers.ts";
@@ -20,12 +19,12 @@ import {
 const LANDING = "/recipes/";
 const COLLECTIONS = { meal: "meals", smoothie: "smoothies" } as const;
 
-let site: StaticSite | undefined;
+let site: VercelSite | undefined;
 let browser: Browser | undefined;
 
 before(async () => {
-	site = await startStaticSite();
-	browser = await startBrowser();
+	site = await serveStatic();
+	browser = await launchLoopbackBrowser();
 });
 
 after(async () => {

@@ -93,8 +93,8 @@ npm run check:a11y:sample   # the PR CI axe sample: one page per template (monit
 
 Vitest runs directly via root `vitest.config.ts`, selected by `TEST_SUITE` (an unknown name fails): `unit` (`npm test`: `tests/unit/*.test.{ts,mjs}`), `built` (`npm run test:built`: `tests/built/*.test.{ts,mjs}`), `csp` (at the end of `npm run build`: `tests/built-csp.test.ts`) and `production` (`npm run smoke:production`: `tests/production-acceptance.test.ts`).
 
-- Built tests read `dist/` through `tests/built/pages.mjs` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Its static server and the built-site smoke both serve through `tests/support/vercel-site.ts`, a local Vercel deployment of a built directory: compiled `vercel.ts` routes, then a Routing Middleware behind its matcher, then functions and static files. Local browser launches use `monitoring/loopback-browser.ts`, which blocks external DNS via Chromium `--host-resolver-rules`.
-- A built test that needs its own build uses a `tests/built/temp-copy.mjs` copy of the working tree, never the real tree.
+- Built tests read `dist/` through `tests/built/pages.ts` (shared readers, a static server, and stand-ins for every off-origin request, embed frames included). Its static server and the built-site smoke both serve through `tests/support/vercel-site.ts`, a local Vercel deployment of a built directory: compiled `vercel.ts` routes, then a Routing Middleware behind its matcher, then functions and static files. Local browser launches use `monitoring/loopback-browser.ts`, which blocks external DNS via Chromium `--host-resolver-rules`.
+- A built test that needs its own build uses a `tests/built/temp-copy.ts` copy of the working tree, never the real tree.
 - Browser tests wait for `!document.querySelector("astro-island[ssr]")` before interacting.
 - Expectations come from the post frontmatter, `recipes.json` and `legacy/blogthedata/url-map.json`, never from the code under test.
 

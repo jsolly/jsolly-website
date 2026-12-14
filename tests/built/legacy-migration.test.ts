@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { DefaultTreeAdapterTypes } from "parse5";
-import { parse } from "parse5";
 import { beforeAll, it } from "vitest";
 import { z } from "zod";
 import {
@@ -10,7 +8,8 @@ import {
 	parseUrlMap,
 	type UrlRow,
 } from "../../build/blogthedata-redirects.ts";
-import { DIST, distFileFor, distFiles } from "./pages.mjs";
+import { attribute, elementsUnder, parseHtml } from "./html-tree.ts";
+import { DIST, distFileFor, distFiles } from "./pages.ts";
 
 const SITE = "https://www.jsolly.com";
 
@@ -47,20 +46,13 @@ function destination(rows: readonly UrlRow[], old: string): DestinationLookup {
 		: { old, problem: `redirects off ${SITE} (${target.href})` };
 }
 
-function collectElementIds(root: DefaultTreeAdapterTypes.Node): Set<string> {
-	const present = new Set<string>();
-	function visit(node: DefaultTreeAdapterTypes.Node): void {
-		if ("attrs" in node) {
-			const id = node.attrs.find((attr) => !attr.prefix && attr.name === "id");
-			if (id) present.add(id.value);
-		}
-		// Template content is outside document selectors; noscript is parsed.
-		if ("childNodes" in node) {
-			for (const child of node.childNodes) visit(child);
-		}
-	}
-	visit(root);
-	return present;
+// Template content is outside document selectors; noscript is parsed.
+function collectElementIds(html: string): ReadonlySet<string> {
+	return new Set(
+		[...elementsUnder(parseHtml(html))].flatMap(
+			(element) => attribute(element, "id") ?? [],
+		),
+	);
 }
 
 let files: Set<string>;
@@ -123,9 +115,7 @@ it("every old blogthedata.com fragment id still exists on the page its URL now r
 		await Promise.all(
 			resolved.map(async ({ old, path, file }) => {
 				const html = await readFile(join(DIST, file), "utf8");
-				const present = collectElementIds(
-					parse(html, { scriptingEnabled: false }),
-				);
+				const present = collectElementIds(html);
 				return (fragmentPages[old] ?? [])
 					.filter((id) => !present.has(id))
 					.map((id) => `${old}#${id} -> ${path}#${id}`);

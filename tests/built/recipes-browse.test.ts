@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import type { Browser, Locator, Page, Route } from "playwright";
 import { afterAll as after, beforeAll as before, describe, it } from "vitest";
-import { collectErrors } from "./pages.mjs";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import type { VercelSite } from "../support/vercel-site.ts";
+import { collectErrors, serveStatic, waitForHydration } from "./pages.ts";
 import {
 	type CanonicalRecipe,
 	DESKTOP_VIEWPORT,
@@ -9,12 +11,8 @@ import {
 	loadCanonicalRecipes,
 	openLibraryPage,
 	SERVINGS_LABEL,
-	type StaticSite,
 	sortStrings,
-	startBrowser,
-	startStaticSite,
 	waitForLibraryReady,
-	waitForPageHydration,
 	waitForRecipeReady,
 } from "./recipes-helpers.ts";
 
@@ -29,12 +27,12 @@ const HELP_CLOSE_DELAY_MS = 400;
 // biome-ignore lint/security/noSecrets: CSS selector, not credential material.
 const NATIVE_CHECKBOX = "input[type=checkbox]:visible";
 
-let site: StaticSite | undefined;
+let site: VercelSite | undefined;
 let browser: Browser | undefined;
 
 before(async () => {
-	site = await startStaticSite();
-	browser = await startBrowser();
+	site = await serveStatic();
+	browser = await launchLoopbackBrowser();
 });
 
 after(async () => {
@@ -636,7 +634,7 @@ describe("browse download failures, as the reader reads them", () => {
 			});
 			const page = await context.newPage();
 			await page.goto(`${site.origin}/recipes/meals/`);
-			await waitForPageHydration(page);
+			await waitForHydration(page);
 			await page.locator("[data-hydrated=true]").waitFor();
 			if (query === undefined)
 				await page.getByRole("button", { name: "Load more recipes" }).click();

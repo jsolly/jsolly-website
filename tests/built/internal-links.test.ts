@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import { extname } from "node:path";
 import { beforeAll, it } from "vitest";
-import { categorySlugs, DIST, publishedPosts } from "./pages.mjs";
+import { categorySlugs, DIST, publishedPosts } from "./pages.ts";
 import {
 	brokenReferences,
 	legacyHostLinks,
+	legacyHosts,
 	legacyRoots,
 	miscasedLinks,
 	mixedCaseRoutes,
 	readSite,
+	type Site,
 	sourceValues,
-} from "./site-links.mjs";
-
-type BuiltSite = Awaited<ReturnType<typeof readSite>>;
+} from "./site-links.ts";
 
 // Link checks over the whole build. dist/ is read and parsed once into a site
-// model (site-links.mjs readSite) that all four tests share.
-let site: BuiltSite;
+// model (site-links.ts readSite) that all four tests share.
+let site: Site;
 
 beforeAll(async () => {
 	site = await readSite(DIST);
@@ -29,16 +29,20 @@ it("(a) every same-origin link, image, script, manifest and icon in the build re
 	assert.deepEqual(brokenReferences(site), [], "broken same-origin references");
 });
 
-it("(b) the build links nothing on the old blog host; prose may name it and the feeds keep their legacy ids", () => {
-	assert.deepEqual(legacyHostLinks(site), [], "links to the old blog host");
+it("(b) the build links nothing on the old blog host; prose may name it and the feeds keep their legacy ids", async () => {
+	assert.deepEqual(
+		legacyHostLinks(site, await legacyHosts()),
+		[],
+		"links to the old blog host",
+	);
 });
 
 it("(c) every link to a mixed-case post or category uses the slug's exact case", async () => {
-	const posts: string[] = (await publishedPosts())
-		.map((post: { slug: string }) => post.slug)
-		.filter((slug: string) => slug !== slug.toLowerCase());
-	const categories: string[] = (await categorySlugs()).filter(
-		(slug: string) => slug !== slug.toLowerCase(),
+	const posts = (await publishedPosts())
+		.map((post) => post.slug)
+		.filter((slug) => slug !== slug.toLowerCase());
+	const categories = (await categorySlugs()).filter(
+		(slug) => slug !== slug.toLowerCase(),
 	);
 	const routes = mixedCaseRoutes(posts, categories);
 	assert.equal(
@@ -51,15 +55,12 @@ it("(c) every link to a mixed-case post or category uses the slug's exact case",
 
 it("(d) no legacy root path is built in src/ code or in the build's JS, JSON, XML and manifests", async () => {
 	const built = [...site.values]
-		.filter(([file]: [string, string[]]) =>
+		.filter(([file]) =>
 			[".js", ".json", ".xml", ".webmanifest"].includes(extname(file)),
 		)
-		.flatMap(([file, values]: [string, string[]]) => legacyRoots(file, values));
-	const sourceEntries = await sourceValues();
-	const source = sourceEntries.flatMap((entry) => {
-		const [file, values] = entry;
-		if (typeof file !== "string" || !Array.isArray(values)) return [];
-		return legacyRoots(file, values);
-	});
+		.flatMap(([file, values]) => legacyRoots(file, values));
+	const source = (await sourceValues()).flatMap(([file, values]) =>
+		legacyRoots(file, values),
+	);
 	assert.deepEqual([...source, ...built], [], "legacy root paths");
 });

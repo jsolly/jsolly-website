@@ -31,7 +31,7 @@ import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { fieldsOf } from "../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import type { VercelSite } from "../support/vercel-site.ts";
-import { serveStatic } from "./pages.mjs";
+import { serveStatic } from "./pages.ts";
 
 type Deployment = "A" | "B" | "broken" | "maintenance";
 

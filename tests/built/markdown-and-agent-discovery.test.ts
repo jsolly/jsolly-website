@@ -2,24 +2,28 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseFrontmatter } from "astro/markdown";
-import type { DefaultTreeAdapterTypes } from "parse5";
-import { parse } from "parse5";
 import { it } from "vitest";
 import { markdownRoutes, routes } from "../../src/generated/route-manifest.js";
 import { isRecord } from "../../src/lib/guards.ts";
 import { siteRouter } from "../../src/lib/site-router.ts";
 import { ownResponse, PRODUCTION, sentHeaders } from "../support/routing.ts";
-import { markdownHtmlFacts } from "./markdown-html.mjs";
+import {
+	attribute,
+	elementsUnder,
+	isHtmlElement,
+	parseHtml,
+	textOf,
+} from "./html-tree.ts";
+import { markdownHtmlFacts } from "./markdown-html.ts";
 import {
 	allPosts,
 	DIST,
 	distFiles,
 	readBuilt,
 	readBuiltPages,
-} from "./pages.mjs";
+} from "./pages.ts";
 
 const SITE = "https://www.jsolly.com";
-const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 // Copied from the Context7 Ask install instructions, not from constants.ts.
 // biome-ignore lint/security/noSecrets: public Context7 site verification key, not a credential.
 const SITE_VERIFICATION = "ask_43369889032b1355b89bc7f4";
@@ -35,59 +39,33 @@ const router = siteRouter(new Map(markdownRoutes), PRODUCTION);
 // biome-ignore lint/security/noSecrets: a recipe search URL, not a credential.
 const NATIVE_RECIPE_SEARCH = "/recipes/meals/?browse=1&q=salmon";
 
-interface PostSource {
-	slug: string;
-	published: boolean;
-}
-
 function prop(record: Record<string, unknown>, key: string): unknown {
 	return record[key];
 }
 
-function getAttr(
-	node: DefaultTreeAdapterTypes.Node,
-	name: string,
-): string | null {
-	if (!("attrs" in node)) return null;
-	return (
-		node.attrs.find((attr) => !attr.prefix && attr.name === name)?.value ?? null
-	);
-}
-
-function nodeText(node: DefaultTreeAdapterTypes.Node): string {
-	if ("value" in node && node.nodeName === "#text") return node.value;
-	if (!("childNodes" in node)) return "";
-	return node.childNodes.map(nodeText).join("");
-}
-
 function context7DomFacts(html: string) {
-	const verificationContents: string[] = [];
-	const noteParagraphs: string[][] = [];
-	function visit(node: DefaultTreeAdapterTypes.Node): void {
-		if (
-			"tagName" in node &&
-			node.tagName === "meta" &&
-			node.namespaceURI === HTML_NAMESPACE &&
-			getAttr(node, "name") === "context7-site-verification"
-		) {
-			verificationContents.push(getAttr(node, "content") ?? "");
-		}
-		if (getAttr(node, "data-context7-ask") !== null && "childNodes" in node) {
-			const paragraphs = node.childNodes
-				.filter((child) => "tagName" in child && child.tagName === "p")
-				.map((child) => nodeText(child).trim());
-			noteParagraphs.push(paragraphs);
-		}
-		if ("childNodes" in node) {
-			for (const child of node.childNodes) visit(child);
-		}
-	}
-	visit(parse(html, { scriptingEnabled: false }));
-	return { verificationContents, noteParagraphs };
+	const elements = [...elementsUnder(parseHtml(html))];
+	return {
+		verificationContents: elements
+			.filter(
+				(element) =>
+					element.tagName === "meta" &&
+					isHtmlElement(element) &&
+					attribute(element, "name") === "context7-site-verification",
+			)
+			.map((element) => attribute(element, "content") ?? ""),
+		noteParagraphs: elements
+			.filter((element) => attribute(element, "data-context7-ask") !== null)
+			.map((note) =>
+				note.childNodes
+					.filter((child) => "tagName" in child && child.tagName === "p")
+					.map((paragraph) => textOf(paragraph).trim()),
+			),
+	};
 }
 
 it("every published blog and recipe page has one static Markdown sibling and every draft stays absent", async () => {
-	const files: Set<string> = await distFiles(DIST);
+	const files = await distFiles(DIST);
 	const codePointOrder = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 	assert.deepEqual(
 		markdownRoutes.map(([key]) => `${key}/`).toSorted(codePointOrder),
@@ -104,7 +82,7 @@ it("every published blog and recipe page has one static Markdown sibling and eve
 	for (const [key, file] of markdownRoutes) {
 		assert.ok(files.has(file.slice(1)), `${key} has a generated sibling`);
 	}
-	const posts: PostSource[] = await allPosts();
+	const posts = await allPosts();
 	const drafts = posts.filter((candidate) => !candidate.published);
 	for (const post of drafts) {
 		assert.ok(
@@ -115,7 +93,7 @@ it("every published blog and recipe page has one static Markdown sibling and eve
 });
 
 it("published article Markdown preserves rendered author, timestamps, heading IDs and image destinations", async () => {
-	const posts: PostSource[] = await allPosts();
+	const posts = await allPosts();
 	await Promise.all(
 		posts
 			.filter((post) => post.published)
@@ -181,7 +159,7 @@ it("published article Markdown preserves rendered author, timestamps, heading ID
 });
 
 it("Context7 finds its verification meta tag and hidden search note on every built page, each page opens its headings with its own h1, and every Markdown sibling ends with Search", async () => {
-	const pages: { file: string; html: string }[] = await readBuiltPages(DIST);
+	const pages = await readBuiltPages(DIST);
 	assert.ok(pages.length > 0);
 	for (const { file, html } of pages) {
 		const domFacts = context7DomFacts(html);

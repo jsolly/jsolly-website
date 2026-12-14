@@ -18,11 +18,12 @@ import {
 	categorySlugs,
 	DIST,
 	exists,
+	type Post,
 	publishedPosts,
 	readBuilt,
 	robotsMeta,
 	routeManifest,
-} from "./pages.mjs";
+} from "./pages.ts";
 
 const SITE = "https://www.jsolly.com";
 const RESUME = `${SITE}/John-Solly-Resume.pdf`;
@@ -86,11 +87,6 @@ const INLINE = "a, code, strong, em, cite, span:not([aria-hidden])";
 const ENDS_WORD = /[\p{L}\p{N}.?!,:;—]$/u;
 const STARTS_AFTER = /^[\p{L}\p{N}(—]/u;
 const ENDS_ELEMENT = /[\p{L}\p{N})]$/u;
-
-interface BuiltPost {
-	slug: string;
-	updatedAt: Date;
-}
 
 interface SitemapData {
 	chunks: string[];
@@ -223,10 +219,10 @@ async function readHeadMetadata(file: string) {
 	}
 }
 
-let manifestRoutes: string[];
+let manifestRoutes: readonly string[];
 let builtPages: BuiltIndexPages;
 let sitemap: SitemapData;
-let published: BuiltPost[];
+let published: readonly Post[];
 
 beforeAll(async () => {
 	[manifestRoutes, builtPages, sitemap, published] = await Promise.all([
@@ -404,7 +400,7 @@ it("every indexable site page carries one connected WebSite, Organization and Pe
 });
 
 it("post, category and published recipe breadcrumb JSON-LD matches the visible navigation", async () => {
-	const slugs: string[] = await categorySlugs();
+	const slugs = await categorySlugs();
 	const paths = [
 		...published.map((post) => `/blog/${post.slug}/`),
 		...slugs.map((slug) => `/blog/category/${slug}/`),

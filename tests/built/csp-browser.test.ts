@@ -4,17 +4,13 @@ import { afterAll, beforeAll, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { siteHeaderPolicy } from "../../src/lib/csp-policy.ts";
 import { config as vercelConfig } from "../../vercel.ts";
-import { collectErrors, DIST, serveStatic, stubOffOrigin } from "./pages.mjs";
+import type { VercelSite } from "../support/vercel-site.ts";
+import { collectErrors, DIST, serveStatic, stubOffOrigin } from "./pages.ts";
 
 const RECIPES = "/recipes/";
 const UNLISTED_IMAGE = "https://example.invalid/x.png";
 const PROTEINS = /^Proteins:/u;
 const WAIT_MS = 15_000;
-
-interface ServedSite {
-	origin: string;
-	close: () => Promise<void>;
-}
 
 interface CspViolation {
 	directive: string;
@@ -35,7 +31,7 @@ declare global {
 	}
 }
 
-let site: ServedSite;
+let site: VercelSite;
 let browser: Browser;
 let headerPolicy: string;
 
@@ -143,7 +139,7 @@ async function visit({
 	const context = await browser.newContext({
 		viewport: { width: 1280, height: 800 },
 	});
-	const hosts: Set<string> = await stubOffOrigin(context, site.origin);
+	const hosts = await stubOffOrigin(context, site.origin);
 	await context.addInitScript(() => {
 		window.__violations = [];
 		document.addEventListener("securitypolicyviolation", (event) => {

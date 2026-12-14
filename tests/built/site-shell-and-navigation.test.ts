@@ -11,7 +11,7 @@ import {
 	serveStatic,
 	stubOffOrigin,
 	waitForHydration,
-} from "./pages.mjs";
+} from "./pages.ts";
 
 const ISLAND_MODULE = /\s(?:component|renderer)-url="(?<url>[^"]+)"/gu;
 const GEO_DEV_LINK = /Geo Dev/u;

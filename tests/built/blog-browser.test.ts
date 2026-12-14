@@ -3,16 +3,18 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
+import type { VercelSite } from "../support/vercel-site.ts";
 import {
 	collectErrors,
 	DIST,
+	type Post,
 	publishedPosts,
 	readBuilt,
 	robotsMeta,
 	serveStatic,
 	stubOffOrigin,
 	waitForHydration,
-} from "./pages.mjs";
+} from "./pages.ts";
 
 const SITE = "https://www.jsolly.com";
 const DESKTOP = { width: 1280, height: 900 };
@@ -32,16 +34,6 @@ const TITLE_ID =
 	"how-i-improved-my-security-score-with-mozilla-observatory-a-guide";
 const COPIED = "Heading link copied.";
 
-interface ServedSite {
-	origin: string;
-	close: () => Promise<void>;
-}
-
-interface PublishedPost {
-	slug: string;
-	category: string;
-}
-
 declare global {
 	interface Window {
 		deliverBlogIntersection?: (() => void) | undefined;
@@ -52,9 +44,9 @@ declare global {
 	}
 }
 
-let site: ServedSite;
+let site: VercelSite;
 let browser: Browser;
-let published: PublishedPost[];
+let published: readonly Post[];
 let publishedHrefs: Set<string>;
 
 beforeAll(async () => {

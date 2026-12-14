@@ -8,8 +8,8 @@ interface SuiteConfig {
 
 /** Each `TEST_SUITE` the scripts in package.json select. */
 const SUITES = {
-	unit: { include: ["tests/unit/*.test.{ts,mjs}"], maxWorkers: 2 },
-	built: { include: ["tests/built/*.test.{ts,mjs}"], maxWorkers: 4 },
+	unit: { include: ["tests/unit/*.test.ts"], maxWorkers: 2 },
+	built: { include: ["tests/built/*.test.ts"], maxWorkers: 4 },
 	csp: { include: ["tests/built-csp.test.ts"], maxWorkers: 1 },
 	production: {
 		include: ["tests/production-acceptance.test.ts"],
@@ -40,7 +40,6 @@ export default defineConfig({
 		pool: "forks",
 		maxWorkers,
 		sequence: { hooks: "list" },
-		restoreMocks: true,
 		testTimeout: 60_000,
 		hookTimeout: 60_000,
 	},

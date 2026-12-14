@@ -21,9 +21,10 @@ import {
 	categorySlugs,
 	DIST,
 	exists,
+	type Post,
 	readBuilt,
 	routeManifest,
-} from "./pages.mjs";
+} from "./pages.ts";
 
 const SITE = "https://www.jsolly.com";
 // The production deployment of this build, independent of the test runner's
@@ -47,18 +48,6 @@ const SHARE_TARGETS = [
 	{ host: "www.reddit.com", pathname: "/submit" },
 	{ host: "www.linkedin.com", pathname: "/sharing/share-offsite/" },
 ] as const;
-
-interface PostSource {
-	slug: string;
-	category: string;
-	published: boolean;
-	related: string[];
-	title: string;
-	description: string;
-	feedAuthor: string;
-	publishedAt: Date;
-	updatedAt: Date;
-}
 
 const urlMapRow = z.object({
 	id: z.string(),
@@ -137,8 +126,8 @@ function redirectRows(rows: UrlMapRow[], kind: "post" | "category") {
 		});
 }
 
-let posts: PostSource[];
-let published: PostSource[];
+let posts: readonly Post[];
+let published: readonly Post[];
 let postPages: BuiltPostPage[];
 let urlMapRows: UrlMapRow[];
 
@@ -445,7 +434,7 @@ it("retired categories keep noindex HTML and Markdown notices outside navigation
 	);
 });
 
-function expectedFeedEntries(feedList: PostSource[]) {
+function expectedFeedEntries(feedList: readonly Post[]) {
 	const legacy = new Map(
 		redirectRows(urlMapRows, "post").map((row) => [
 			row.path,
@@ -459,7 +448,7 @@ function expectedFeedEntries(feedList: PostSource[]) {
 	});
 }
 
-function topFeedPosts(): PostSource[] {
+function topFeedPosts(): readonly Post[] {
 	return published
 		.toSorted(
 			(a, b) =>
