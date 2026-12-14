@@ -256,7 +256,8 @@ it("native browse HTTP response sets no-store/noindex headers, preserves canonic
 		);
 		const queryInput = afterDocument.querySelector('[name="q"]');
 		assert.ok(queryInput instanceof rendered.window.HTMLInputElement);
-		assert.equal(queryInput.value, HOSTILE_QUERY);
+		// The field holds the hostile query the request sent, as text.
+		assert.equal(queryInput.value, query.get("q"));
 		assert.equal(
 			afterDocument.querySelector("#recipe-browse-form")?.closest("noscript"),
 			null,

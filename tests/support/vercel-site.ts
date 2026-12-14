@@ -121,17 +121,21 @@ function decodedPath(pathname: string): string | null {
 	}
 }
 
-// Vercel's getRegExpFromMatchers: each pattern's pathToRegexp source, joined.
-function compileMatcher(patterns: readonly string[]): RegExp {
+// Vercel's getRegExpFromMatchers joins each pattern's pathToRegexp source
+// into one RegExp without flags: path-to-regexp's defaults, made case-sensitive.
+const MATCHER_OPTIONS = { strict: false, sensitive: true, delimiter: "/#?" };
+
+/** Whether a path invokes middleware: it matches any of `patterns`. */
+function compileMatcher(
+	patterns: readonly string[],
+): (pathname: string) => boolean {
 	if (patterns.length === 0) {
 		throw new Error("A middleware matcher needs at least one pattern.");
 	}
-	// biome-ignore lint/style/useUnicodeRegex: Vercel joins the sources without flags; reproduce it exactly.
-	return new RegExp(
-		patterns
-			.map((pattern) => pathToRegexp("vercel-site", pattern).source)
-			.join("|"),
+	const compiled = patterns.map((pattern) =>
+		pathToRegexp("vercel-site", pattern, undefined, MATCHER_OPTIONS),
 	);
+	return (pathname) => compiled.some((pattern) => pattern.test(pathname));
 }
 
 /** `answer` with `layers` of header fields set over its own, later layers winning. */
@@ -179,7 +183,7 @@ function vercelSite({
 		}
 		if (
 			middleware === undefined ||
-			(matcher !== null && !matcher.test(url.pathname))
+			(matcher !== null && !matcher(url.pathname))
 		) {
 			return layered(await dispatch(request), configured);
 		}
