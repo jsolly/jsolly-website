@@ -4,8 +4,8 @@
 // it reports, through a binding exposed only to that world, the state the
 // site's update watch reads (visibility, focus, connectivity) when the
 // document starts, at DOMContentLoaded and load, and on every page lifecycle
-// event. Sans-I/O: the runner feeds `lifecycleDocuments` the DevTools facts
-// it receives and journals what it returns.
+// event. The runner feeds `lifecycleDocuments` the DevTools facts it receives
+// and journals what it returns.
 import { z } from "zod";
 
 /** The isolated world the script runs in, as DevTools names its execution contexts. */
@@ -136,7 +136,7 @@ type Received =
  * execution contexts, so a lifecycle world is the document of the loader its
  * frame last committed when the world was created.
  */
-export interface LifecycleDocuments {
+interface LifecycleDocuments {
 	/** DevTools reported `frameId` committing (or, at attach, holding) `loaderId`'s document. */
 	committed(frameId: string, loaderId: string): void;
 	/** DevTools created an execution context. */

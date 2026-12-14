@@ -5,7 +5,6 @@ import type { BrowserContext, Locator, Page } from "playwright";
 import { z } from "zod";
 import { FEEDS as BLOG_FEEDS } from "../src/lib/blog/constants.ts";
 import { FORWARDING_PROBE } from "../src/lib/error-categories.ts";
-import type { Deadline } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
 import type {
 	SmokeContext,
@@ -404,29 +403,20 @@ export function productionScenario(origin: string): SmokeScenario {
 	};
 }
 
-/** What the forwarding probe reaches. */
-interface ForwardingDeps {
-	readonly fetch: (url: string, init: RequestInit) => Promise<Response>;
-	readonly deadline: Deadline;
-}
-
 /**
- * Posts one info-level probe to `origin`'s client-error function. A POST, so
+ * Posts one info-level probe to production's client-error function. A POST, so
  * it stays outside the read-only browser scenario. 204 means the production
  * function wrote the probe to CloudWatch through Vercel OIDC; the receiver
  * records it at info level, so it never counts toward the error alarm.
  */
-export async function verifyClientErrorForwarding(
-	origin: string,
-	{ fetch, deadline }: ForwardingDeps,
-): Promise<void> {
-	const response = await fetch(`${origin}/api/client-error/`, {
+export async function verifyClientErrorForwarding(): Promise<void> {
+	const response = await fetch(`${PRODUCTION_ORIGIN}/api/client-error/`, {
 		method: "POST",
-		headers: { Origin: origin, "Content-Type": "application/json" },
+		headers: { Origin: PRODUCTION_ORIGIN, "Content-Type": "application/json" },
 		body: JSON.stringify({ category: FORWARDING_PROBE.category, page: "/" }),
 		redirect: "error",
 		cache: "no-store",
-		signal: deadline(PROBE_MS),
+		signal: AbortSignal.timeout(PROBE_MS),
 	});
 	assert.equal(
 		response.status,
