@@ -51,6 +51,16 @@ export async function waitForRecipeReady(page: Page): Promise<void> {
 	await page.getByRole("button", { name: "Print recipe" }).waitFor();
 }
 
+/** Follows `link` to the library page at `urlPattern` and waits for it to settle. */
+export async function followLibraryLink(
+	page: Page,
+	link: Locator,
+	urlPattern: string,
+): Promise<void> {
+	await Promise.all([page.waitForURL(urlPattern), link.click()]);
+	await waitForLibraryReady(page);
+}
+
 /**
  * Opens `url` in a fresh context with service workers blocked, collecting
  * its errors, and waits with `ready` when JavaScript runs.

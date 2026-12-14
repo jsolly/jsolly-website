@@ -9,18 +9,30 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { BrowserContext, BrowserContextOptions, Page } from "playwright";
 import { afterAll, it, vi } from "vitest";
 import { z } from "zod";
-import { fieldsOf } from "../../src/lib/guards.ts";
-import { collectErrors, waitForHydration } from "../browser.ts";
+import { collectErrors } from "../browser.ts";
 import { readBuilt } from "../built-site.ts";
 import { loadCanonicalRecipes, sortStrings } from "./canonical-recipes.ts";
 import { MARKERS, openRecipePwaFixture } from "./pwa-fixture.ts";
+import {
+	checkForUpdate,
+	controlled,
+	inContext,
+	installApp,
+	LANDING,
+	markerRelease,
+	navigate,
+	pwaUrl,
+	reopenedReleases,
+	saveOffline,
+	servedRelease,
+	statuses,
+	statusText,
+	WORKER,
+} from "./pwa-pages.ts";
 
-const LANDING = "/recipes/";
 const SAVED_PAGE = "/recipes/saved/";
-const WORKER = "/recipes/service-worker.js";
 // biome-ignore lint/security/noSecrets: a CSS selector, not credential material.
 const MANIFEST_LINK = "link[rel=manifest]";
 const SERVINGS = /^Servings/u;
@@ -29,7 +41,6 @@ const SHARED_RECIPE =
 const LEARN_MORE = "Learn more about Tabular Recipe Notation";
 const INSTRUCTIONS =
 	"Save recipes to your home screen. On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. Other browsers offer Install or Add to Home Screen in their menu.";
-const SAVED = "Opened recipes can be saved for offline use.";
 const OFFLINE = "You are offline.";
 const UPDATE_READY = "The updated app is ready";
 const DOWNLOAD_FAILED = "Update download failed.";
@@ -45,111 +56,6 @@ const appManifest = z.object({
 const pwa = await openRecipePwaFixture();
 afterAll(() => pwa.close());
 const { A, B } = pwa.releases;
-const url = (path: string) => `${pwa.origin}${path}`;
-
-/** Loads `path`, or reloads the page without one, and waits for its islands to hydrate. */
-async function navigate(page: Page, path?: string): Promise<void> {
-	if (path === undefined) await page.reload();
-	else await page.goto(url(path));
-	await waitForHydration(page);
-}
-
-const statusText = (page: Page, text: string) =>
-	page.getByText(text, { exact: false }).waitFor({ state: "attached" });
-
-/** The release the page's document was built at. */
-const servedRelease = (page: Page) =>
-	page.locator("#site-update-notice").getAttribute("data-release");
-
-/** The release named by the marker a fetch from the page receives. */
-async function markerRelease(page: Page): Promise<unknown> {
-	const marker = await page.evaluate(
-		async (path): Promise<unknown> => (await fetch(path)).json(),
-		MARKERS.json,
-	);
-	const { release } = fieldsOf(marker);
-	return release;
-}
-
-const statuses = (page: Page, paths: readonly string[]) =>
-	page.evaluate(
-		(urls) => Promise.all(urls.map(async (path) => (await fetch(path)).status)),
-		paths,
-	);
-
-const controlled = (page: Page) =>
-	page.evaluate(() => navigator.serviceWorker.controller !== null);
-
-/** Opens the landing page and waits until the installed worker controls it. */
-async function installApp(page: Page): Promise<void> {
-	await navigate(page, LANDING);
-	await statusText(page, SAVED);
-	await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-}
-
-/** Opens recipe `id` and waits until its status confirms the offline save. */
-async function saveOffline(page: Page, id: string): Promise<void> {
-	await navigate(page, `/recipes/${id}/`);
-	await page
-		.getByRole("status")
-		.filter({ hasText: "Available offline" })
-		.waitFor({ state: "visible", timeout: 30_000 });
-}
-
-/**
- * Opens a page inside the app's scope in another tab, which makes the browser
- * check the deployed worker script for an update, and waits until the origin
- * has answered that check.
- */
-async function checkForUpdate(context: BrowserContext): Promise<void> {
-	const seen = pwa.requests.length;
-	const probe = await context.newPage();
-	try {
-		await navigate(probe, LANDING);
-		await vi.waitFor(
-			() => {
-				if (
-					!pwa.requests
-						.slice(seen)
-						.some(({ url: served }) => served === url(WORKER))
-				)
-					throw new Error("The browser has not checked the worker script yet");
-			},
-			{ timeout: 30_000, interval: 100 },
-		);
-	} finally {
-		await probe.close();
-	}
-}
-
-/**
- * Opens the app in a new tab and closes it again; resolves the releases that
- * tab saw: its document's, then its marker's.
- */
-async function reopenedReleases(
-	context: BrowserContext,
-): Promise<readonly [unknown, unknown]> {
-	const tab = await context.newPage();
-	try {
-		await navigate(tab, LANDING);
-		return [await servedRelease(tab), await markerRelease(tab)];
-	} finally {
-		await tab.close();
-	}
-}
-
-/** Runs `scenario` in a fresh browser context, which it then closes. */
-async function inContext(
-	options: BrowserContextOptions,
-	scenario: (context: BrowserContext) => Promise<void>,
-): Promise<void> {
-	const context = await pwa.browser.newContext(options);
-	try {
-		await scenario(context);
-	} finally {
-		await context.close();
-	}
-}
 
 it("Recipe PWA installs and visited cooking tools work offline", {
 	timeout: 90_000,
@@ -190,6 +96,7 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 	for (const href of fallbackStyles) assert.ok(shell.includes(href), href);
 
 	await inContext(
+		pwa,
 		{ viewport: { width: 1280, height: 900 } },
 		async (context) => {
 			const page = await context.newPage();
@@ -197,7 +104,7 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 			page.on("load", () => {
 				loads += 1;
 			});
-			await installApp(page);
+			await installApp(pwa, page);
 			assert.equal(loads, 1, "a first install does not reload");
 
 			const manifestHref = await page
@@ -218,8 +125,8 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 			assert.equal(manifest.scope, LANDING);
 			assert.equal(manifest.start_url, LANDING);
 			assert.equal(manifest.display, "standalone");
-			assert.equal(metadata.scope, url(LANDING));
-			assert.equal(metadata.script, url(WORKER));
+			assert.equal(metadata.scope, pwaUrl(pwa, LANDING));
+			assert.equal(metadata.script, pwaUrl(pwa, WORKER));
 			assert.deepEqual(
 				await statuses(
 					page,
@@ -231,11 +138,11 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 			const savedIds = ["lemon-salmon-and-asparagus", "shawarma-chicken-bowls"];
 			for (const id of savedIds) {
 				// biome-ignore lint/performance/noAwaitInLoops: each visit completes its own atomic offline save.
-				await saveOffline(page, id);
+				await saveOffline(pwa, page, id);
 			}
 
 			await context.setOffline(true);
-			await navigate(page, SAVED_PAGE);
+			await navigate(pwa, page, SAVED_PAGE);
 			await page.locator(".meal-library[data-hydrated=true]").waitFor();
 			await page.locator('#meal-results[aria-busy="false"]').waitFor();
 			assert.deepEqual(
@@ -251,7 +158,7 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 			);
 			await statusText(page, OFFLINE);
 
-			await navigate(page, SHARED_RECIPE);
+			await navigate(pwa, page, SHARED_RECIPE);
 			await page.locator(".recipe-detail .reset-checks:visible").waitFor();
 			assert.equal(
 				await page.getByRole("combobox", { name: SERVINGS }).inputValue(),
@@ -291,7 +198,7 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 				"external pages and native form submissions need a connection",
 			);
 
-			await navigate(page, "/recipes/smoothies/");
+			await navigate(pwa, page, "/recipes/smoothies/");
 			assert.equal(
 				new URL(page.url()).pathname,
 				SAVED_PAGE,
@@ -301,7 +208,7 @@ it("Recipe PWA installs and visited cooking tools work offline", {
 			await context.setOffline(false);
 			for (const path of ["/blog/", "/about/"]) {
 				// biome-ignore lint/performance/noAwaitInLoops: verify each navigation's scope independently.
-				await navigate(page, path);
+				await navigate(pwa, page, path);
 				assert.equal(await controlled(page), false);
 			}
 		},
@@ -313,13 +220,14 @@ it("An installed worker serves the cached page offline to a navigation whose Acc
 }, async () => {
 	await pwa.deploy("A");
 	await inContext(
+		pwa,
 		{ viewport: { width: 390, height: 844 } },
 		async (context) => {
 			const page = await context.newPage();
 			await context.addCookies([
 				{ name: "toolbar", value: "enabled", url: pwa.origin },
 			]);
-			const landing = url(LANDING);
+			const landing = pwaUrl(pwa, LANDING);
 			const [installRequest, navigation] = await Promise.all([
 				context.waitForEvent(
 					"request",
@@ -330,7 +238,7 @@ it("An installed worker serves the cached page offline to a navigation whose Acc
 					(request) =>
 						request.isNavigationRequest() && request.url() === landing,
 				),
-				installApp(page),
+				installApp(pwa, page),
 			]);
 			assert.equal(await navigation.headerValue("cookie"), "toolbar=enabled");
 			assert.equal(await installRequest.headerValue("cookie"), null);
@@ -343,7 +251,7 @@ it("An installed worker serves the cached page offline to a navigation whose Acc
 			);
 
 			await context.setOffline(true);
-			await navigate(page);
+			await navigate(pwa, page);
 			await statusText(page, OFFLINE);
 			assert.equal(await servedRelease(page), A.release);
 			await page.locator(".meal-library[data-hydrated=true]").waitFor();
@@ -365,20 +273,20 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 }, async () => {
 	assert.notEqual(A.cache, B.cache);
 	await pwa.deploy("A");
-	await inContext({}, async (context) => {
+	await inContext(pwa, {}, async (context) => {
 		const tabs = [await context.newPage(), await context.newPage()] as const;
 		for (const page of tabs) {
 			// biome-ignore lint/performance/noAwaitInLoops: open tabs sequentially.
-			await installApp(page);
+			await installApp(pwa, page);
 			assert.equal(await servedRelease(page), A.release);
 		}
 		// Outside the app's scope, so it holds no update back.
 		const reopened = await context.newPage();
-		await navigate(reopened, "/about/");
+		await navigate(pwa, reopened, "/about/");
 		assert.equal(await controlled(reopened), false);
 
 		await pwa.deploy("B");
-		await checkForUpdate(context);
+		await checkForUpdate(pwa, context);
 		for (const page of tabs) {
 			// biome-ignore lint/performance/noAwaitInLoops: each tab announces the same download.
 			await page
@@ -390,7 +298,7 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 		await context.setOffline(true);
 		for (const page of tabs) {
 			// biome-ignore lint/performance/noAwaitInLoops: reload tabs sequentially.
-			await navigate(page);
+			await navigate(pwa, page);
 			assert.equal(await servedRelease(page), A.release);
 			assert.equal(await markerRelease(page), A.release);
 		}
@@ -407,14 +315,14 @@ it("Distinct snapshot update waits for both tabs, then serves new recipes offlin
 		// back until it closes, so the reader reopens the app until B serves it.
 		await vi.waitFor(
 			async () => {
-				assert.deepEqual(await reopenedReleases(context), [
+				assert.deepEqual(await reopenedReleases(pwa, context), [
 					B.release,
 					B.release,
 				]);
 			},
 			{ timeout: 30_000, interval: 100 },
 		);
-		await navigate(reopened, LANDING);
+		await navigate(pwa, reopened, LANDING);
 		assert.equal(await servedRelease(reopened), B.release);
 		assert.equal(await markerRelease(reopened), B.release);
 		await reopened.getByRole("combobox", { name: SERVINGS }).selectOption("6");
@@ -425,25 +333,25 @@ it("A maintenance deploy or a failed replacement keeps the previous offline snap
 	timeout: 90_000,
 }, async () => {
 	await pwa.deploy("A");
-	await inContext({}, async (context) => {
+	await inContext(pwa, {}, async (context) => {
 		const page = await context.newPage();
 		const consoleErrors: string[] = [];
 		page.on("console", (message) => {
 			if (message.type() === "error") consoleErrors.push(message.text());
 		});
-		await installApp(page);
+		await installApp(pwa, page);
 
 		await pwa.deploy("maintenance");
-		await checkForUpdate(context);
+		await checkForUpdate(pwa, context);
 		assert.equal(await controlled(page), true);
 		await context.setOffline(true);
-		await navigate(page);
+		await navigate(pwa, page);
 		assert.equal(await servedRelease(page), A.release);
 		assert.equal(await markerRelease(page), A.release);
 		await context.setOffline(false);
 
 		await pwa.deploy("broken");
-		await checkForUpdate(context);
+		await checkForUpdate(pwa, context);
 		await statusText(page, DOWNLOAD_FAILED);
 		assert.ok(
 			consoleErrors.some((text) =>
@@ -454,7 +362,7 @@ it("A maintenance deploy or a failed replacement keeps the previous offline snap
 
 		await context.setOffline(true);
 		await statusText(page, `${OFFLINE} ${DOWNLOAD_FAILED}`);
-		await navigate(page);
+		await navigate(pwa, page);
 		await statusText(page, OFFLINE);
 		assert.equal(await servedRelease(page), A.release);
 		assert.equal(await markerRelease(page), A.release);
@@ -471,10 +379,10 @@ it("Recipe library hydrates without errors when the browser blocks service worke
 	timeout: 90_000,
 }, async () => {
 	await pwa.deploy("A");
-	await inContext({ serviceWorkers: "block" }, async (context) => {
+	await inContext(pwa, { serviceWorkers: "block" }, async (context) => {
 		const page = await context.newPage();
 		const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
-		await navigate(page, LANDING);
+		await navigate(pwa, page, LANDING);
 		await page.locator(".meal-library[data-hydrated=true]").waitFor();
 		assert.ok(
 			(await page.locator(".meal-library .recipe-card:visible").count()) > 0,
@@ -492,9 +400,9 @@ it("Failed first download does not claim offline readiness", {
 	timeout: 90_000,
 }, async () => {
 	await pwa.deploy("broken");
-	await inContext({}, async (context) => {
+	await inContext(pwa, {}, async (context) => {
 		const page = await context.newPage();
-		await navigate(page, LANDING);
+		await navigate(pwa, page, LANDING);
 		await statusText(page, "Recipes could not be saved offline.");
 		assert.equal(await controlled(page), false);
 	});
@@ -504,10 +412,10 @@ it("Offline page requests select separate HTML and Markdown representations and 
 	timeout: 90_000,
 }, async () => {
 	await pwa.deploy("A");
-	await inContext({}, async (context) => {
+	await inContext(pwa, {}, async (context) => {
 		const page = await context.newPage();
-		await installApp(page);
-		await saveOffline(page, "lemon-salmon-and-asparagus");
+		await installApp(pwa, page);
+		await saveOffline(pwa, page, "lemon-salmon-and-asparagus");
 
 		await context.setOffline(true);
 		const results = await page.evaluate((markerPath) => {

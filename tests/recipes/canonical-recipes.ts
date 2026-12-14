@@ -41,7 +41,7 @@ export function findRecipe(
 	return found;
 }
 
-export function isFlowBranch(node: FlowNode): node is FlowOperation {
+function isFlowBranch(node: FlowNode): node is FlowOperation {
 	return "children" in node;
 }
 
@@ -50,6 +50,14 @@ export function collectFlowLeaves(node: FlowNode): string[] {
 		return node.children.flatMap(collectFlowLeaves);
 	}
 	return [node.ingredientId];
+}
+
+export function countFlowBranches(node: FlowNode): number {
+	if (!isFlowBranch(node)) return 0;
+	return (
+		1 +
+		node.children.reduce((total, child) => total + countFlowBranches(child), 0)
+	);
 }
 
 export function normalizeText(value: string | null | undefined): string {
@@ -61,3 +69,6 @@ export function sortStrings(values: readonly string[]): string[] {
 		left < right ? -1 : left > right ? 1 : 0,
 	);
 }
+
+/** Orders strings by the locale's collation, where `sortStrings` orders by code unit. */
+export const byText = (a: string, b: string) => a.localeCompare(b);

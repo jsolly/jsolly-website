@@ -4,10 +4,11 @@ import { afterAll as after, beforeAll as before, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { collectErrors, serveStatic } from "../browser.ts";
 import type { VercelSite } from "../vercel-site.ts";
+import { loadCanonicalRecipes } from "./canonical-recipes.ts";
 import {
-	type CanonicalRecipe,
-	loadCanonicalRecipes,
-} from "./canonical-recipes.ts";
+	COLLECTIONS,
+	collectLegacyRedirectResult,
+} from "./legacy-fragment-redirect.ts";
 import {
 	DESKTOP_VIEWPORT,
 	FAMILY_SIDE_LABEL,
@@ -19,7 +20,6 @@ import {
 } from "./recipes-browser.ts";
 
 const LANDING = "/recipes/";
-const COLLECTIONS = { meal: "meals", smoothie: "smoothies" } as const;
 
 let site: VercelSite | undefined;
 let browser: Browser | undefined;
@@ -34,107 +34,60 @@ after(async () => {
 	await site?.close();
 });
 
-async function collectLegacyRedirectResult(
-	recipe: CanonicalRecipe,
-	landing: string,
-) {
-	if (!site || !browser) {
-		throw new Error("Test site and browser must be initialized");
-	}
-	const context = await browser.newContext({
-		serviceWorkers: "block",
-		viewport: DESKTOP_VIEWPORT,
-	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
-	const collectionSlug = COLLECTIONS[recipe.type];
-	const recipePage = `${site.origin}/recipes/${recipe.id}/`;
-	const collectionPage = `${site.origin}/recipes/${collectionSlug}/`;
-
-	try {
-		// An earlier off-library entry: Back through history would leave recipes.
-		await page.goto(`${site.origin}/about/`);
-		const entriesBefore = await page.evaluate(() => history.length);
-
-		await page.goto(`${site.origin}${landing}#${recipe.id}`, {
-			waitUntil: "commit",
-		});
-		await page.waitForURL(recipePage);
-		await waitForRecipeReady(page);
-
-		const section = page.locator(`.recipe-page section#${recipe.id}`);
-		await section.waitFor();
-		const heading = await section
-			.getByRole("heading", { level: 1 })
-			.textContent();
-		const historyLengthAfterRedirect = await page.evaluate(
-			() => history.length,
-		);
-
-		const back = page.getByRole("link", {
-			name: `← Back to ${collectionSlug}`,
-			exact: true,
-		});
-		const backHref = await back.getAttribute("href");
-
-		// A reload preserves the collection-returning Back link instead of going to /about/.
-		await page.reload();
-		await waitForRecipeReady(page);
-		await back.click();
-		await page.waitForURL(collectionPage);
-		await waitForLibraryReady(page);
-		return {
-			heading,
-			historyDelta: historyLengthAfterRedirect - entriesBefore,
-			backHref,
-			returnedPathname: new URL(page.url()).pathname,
-			errors,
-		};
-	} finally {
-		await context.close();
-	}
-}
-
 it("legacy /recipes/#<meal-id> replaces history and returns to meals after reload", {
 	timeout: 30_000,
 }, async () => {
+	assert.ok(site && browser);
 	const { recipes } = await loadCanonicalRecipes();
 	const meal = recipes.find(
 		(recipe) => recipe.type === "meal" && recipe.familyOptions.length > 0,
 	);
 	assert.ok(meal, "a meal with optional sides exists");
-	assert.deepEqual(await collectLegacyRedirectResult(meal, LANDING), {
-		heading: meal.title,
-		historyDelta: 1,
-		backHref: "/recipes/meals/",
-		returnedPathname: "/recipes/meals/",
-		errors: [],
-	});
+	assert.deepEqual(
+		await collectLegacyRedirectResult(browser, site.origin, meal, LANDING),
+		{
+			heading: meal.title,
+			historyDelta: 1,
+			backHref: "/recipes/meals/",
+			returnedPathname: "/recipes/meals/",
+			errors: [],
+		},
+	);
 });
 
 it("legacy /recipes/#<smoothie-id> replaces history and returns to smoothies after reload", {
 	timeout: 30_000,
 }, async () => {
+	assert.ok(site && browser);
 	const { recipes } = await loadCanonicalRecipes();
 	const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
 	assert.ok(smoothie, "a smoothie exists");
-	assert.deepEqual(await collectLegacyRedirectResult(smoothie, LANDING), {
-		heading: smoothie.title,
-		historyDelta: 1,
-		backHref: "/recipes/smoothies/",
-		returnedPathname: "/recipes/smoothies/",
-		errors: [],
-	});
+	assert.deepEqual(
+		await collectLegacyRedirectResult(browser, site.origin, smoothie, LANDING),
+		{
+			heading: smoothie.title,
+			historyDelta: 1,
+			backHref: "/recipes/smoothies/",
+			returnedPathname: "/recipes/smoothies/",
+			errors: [],
+		},
+	);
 });
 
 it("cross-collection /recipes/meals/#<smoothie-id> redirects to the smoothie and returns to smoothies", {
 	timeout: 30_000,
 }, async () => {
+	assert.ok(site && browser);
 	const { recipes } = await loadCanonicalRecipes();
 	const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
 	assert.ok(smoothie, "a smoothie exists");
 	assert.deepEqual(
-		await collectLegacyRedirectResult(smoothie, "/recipes/meals/"),
+		await collectLegacyRedirectResult(
+			browser,
+			site.origin,
+			smoothie,
+			"/recipes/meals/",
+		),
 		{
 			heading: smoothie.title,
 			historyDelta: 1,

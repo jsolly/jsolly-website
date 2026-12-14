@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import type { Browser, Locator, Page, Route } from "playwright";
+import type { Browser, Locator } from "playwright";
 import { afterAll as after, beforeAll as before, describe, it } from "vitest";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
-import { collectErrors, serveStatic, waitForHydration } from "../browser.ts";
+import { collectErrors, serveStatic } from "../browser.ts";
 import type { VercelSite } from "../vercel-site.ts";
 import {
 	type CanonicalRecipe,
@@ -10,7 +10,19 @@ import {
 	sortStrings,
 } from "./canonical-recipes.ts";
 import {
+	matchCount,
+	matchingCardIds,
+	visibleCardIds,
+} from "./library-cards.ts";
+import {
+	answerWithJson,
+	failureShown,
+	RETRY,
+	UPDATE,
+} from "./library-download-failures.ts";
+import {
 	DESKTOP_VIEWPORT,
+	followLibraryLink,
 	LEARN_MORE_LABEL,
 	MOBILE_VIEWPORT,
 	openLibraryPage,
@@ -42,56 +54,6 @@ after(async () => {
 	await browser?.close();
 	await site?.close();
 });
-
-const NO_MATCHES = /^No (?:saved )?recipes match/u;
-const SHOWN_OF_TOTAL = /^\d+ of (?<total>\d+) recipes shown$/u;
-
-/**
- * How many recipes match, as the reader reads it once the library settles:
- * none when it says so, the total under "Load more recipes" while more
- * remain, and otherwise the cards on the page.
- */
-async function matchCount(page: Page): Promise<number> {
-	await waitForLibraryReady(page);
-	const results = page.locator("#meal-results");
-	const status = (await results.locator(".no-results").textContent()) ?? "";
-	if (NO_MATCHES.test(status.trim())) return 0;
-	const progress = await results.locator(".load-more p").allTextContents();
-	if (progress.length === 0) return (await visibleCardIds(page)).length;
-	const { total } = SHOWN_OF_TOTAL.exec(progress.join("").trim())?.groups ?? {
-		total: undefined,
-	};
-	if (total === undefined)
-		throw new Error(`Unexpected load-more progress: ${progress.join(" ")}`);
-	return Number(total);
-}
-
-function visibleCardIds(page: Page): Promise<string[]> {
-	return page
-		.locator(".recipe-card a.title-button")
-		.evaluateAll((links) =>
-			links.map((link) => link.getAttribute("data-recipe-id") ?? ""),
-		);
-}
-
-async function matchingCardIds(
-	page: Page,
-	expectedTotal: number,
-): Promise<string[]> {
-	const total = await matchCount(page);
-	if (total !== expectedTotal)
-		throw new Error(`${total} recipes match, not ${expectedTotal}.`);
-	return sortStrings(await visibleCardIds(page));
-}
-
-async function followLibraryLink(
-	page: Page,
-	link: Locator,
-	urlPattern: string,
-): Promise<void> {
-	await Promise.all([page.waitForURL(urlPattern), link.click()]);
-	await waitForLibraryReady(page);
-}
 
 it("card macros stay per-serving across serving changes and collection pages navigate without JavaScript", {
 	timeout: 60_000,
@@ -665,71 +627,19 @@ describe("browse download failures, as the reader reads them", () => {
 	const SEARCH =
 		/\/recipes\/data\/search\/index-(?<release>[a-f0-9]{40})\.json/u;
 	const OTHER_RELEASE = "0".repeat(40);
-	const RETRY = "Retry";
-	const UPDATE = "Check for update";
-
-	/** How a download request is answered, given the release its URL names. */
-	type Answer = (route: Route, release: string) => Promise<void>;
-
-	const json =
-		(body: unknown): Answer =>
-		(route) =>
-			route.fulfill({ status: 200, json: body });
-
-	/**
-	 * Opens the meal library with every request for `download` answered by
-	 * `answer`, asks for more recipes (or searches for `query`), and returns
-	 * the failure the library shows and the actions it offers.
-	 */
-	async function failureShown(
-		download: RegExp,
-		answer: Answer,
-		query?: string,
-	): Promise<{ readonly copy: string; readonly actions: readonly string[] }> {
-		if (!(site && browser)) throw new Error("The site and browser start first");
-		const context = await browser.newContext({
-			serviceWorkers: "block",
-			viewport: DESKTOP_VIEWPORT,
-			reducedMotion: "reduce",
-		});
-		try {
-			await context.route(download, (route) => {
-				const { release = "" } =
-					download.exec(route.request().url())?.groups ?? {};
-				return answer(route, release);
-			});
-			const page = await context.newPage();
-			await page.goto(`${site.origin}/recipes/meals/`);
-			await waitForHydration(page);
-			await page.locator("[data-hydrated=true]").waitFor();
-			if (query === undefined)
-				await page.getByRole("button", { name: "Load more recipes" }).click();
-			else
-				await page
-					.getByRole("searchbox", { name: "Search recipes" })
-					.fill(query);
-			const results = page.locator("#meal-results");
-			const alert = results.getByRole("alert");
-			await alert.waitFor();
-			const actions = await results
-				.getByRole("button", {
-					name: new RegExp(`^(?:${RETRY}|${UPDATE})$`, "u"),
-				})
-				.allTextContents();
-			return {
-				copy: (await alert.textContent()) ?? "",
-				actions,
-			};
-		} finally {
-			await context.close();
-		}
-	}
 
 	it("asks for an update when the library download belongs to another release", async () => {
+		assert.ok(site && browser);
 		assert.deepEqual(
 			await failureShown(
+				browser,
+				site.origin,
 				LIBRARY,
-				json({ schemaVersion: 1, release: OTHER_RELEASE, recipes: [] }),
+				answerWithJson({
+					schemaVersion: 1,
+					release: OTHER_RELEASE,
+					recipes: [],
+				}),
 			),
 			{
 				copy: "A newer recipe library is available. Update and reload to continue.",
@@ -739,8 +649,11 @@ describe("browse download failures, as the reader reads them", () => {
 	});
 
 	it("asks for an update when the page's release has no library any more", async () => {
+		assert.ok(site && browser);
 		assert.deepEqual(
-			await failureShown(LIBRARY, (route) => route.fulfill({ status: 404 })),
+			await failureShown(browser, site.origin, LIBRARY, (route) =>
+				route.fulfill({ status: 404 }),
+			),
 			{
 				copy: "This recipe library version is no longer available. Update and reload to continue.",
 				actions: [UPDATE],
@@ -749,9 +662,13 @@ describe("browse download failures, as the reader reads them", () => {
 	});
 
 	it("offers a retry when the library download misses fields browsing reads", async () => {
+		assert.ok(site && browser);
 		assert.deepEqual(
-			await failureShown(LIBRARY, (route, release) =>
-				json({ schemaVersion: 2, release, recipes: [] })(route, release),
+			await failureShown(browser, site.origin, LIBRARY, (route, release) =>
+				answerWithJson({ schemaVersion: 2, release, recipes: [] })(
+					route,
+					release,
+				),
 			),
 			{
 				copy: "The recipe library download is incomplete. Try again.",
@@ -761,8 +678,9 @@ describe("browse download failures, as the reader reads them", () => {
 	});
 
 	it("offers a retry when the library download is not JSON", async () => {
+		assert.ok(site && browser);
 		assert.deepEqual(
-			await failureShown(LIBRARY, (route) =>
+			await failureShown(browser, site.origin, LIBRARY, (route) =>
 				route.fulfill({
 					status: 200,
 					contentType: "text/html",
@@ -777,16 +695,19 @@ describe("browse download failures, as the reader reads them", () => {
 	});
 
 	it("offers a retry and keeps the shown results when the server fails or the network drops", async () => {
+		assert.ok(site && browser);
 		const unavailable = {
 			copy: "Recipes could not be loaded. Your current results are still here.",
 			actions: [RETRY],
 		};
 		assert.deepEqual(
-			await failureShown(LIBRARY, (route) => route.fulfill({ status: 503 })),
+			await failureShown(browser, site.origin, LIBRARY, (route) =>
+				route.fulfill({ status: 503 }),
+			),
 			unavailable,
 		);
 		assert.deepEqual(
-			await failureShown(LIBRARY, (route) =>
+			await failureShown(browser, site.origin, LIBRARY, (route) =>
 				route.abort("internetdisconnected"),
 			),
 			unavailable,
@@ -794,14 +715,19 @@ describe("browse download failures, as the reader reads them", () => {
 	});
 
 	it("names the search download when its indexes are incomplete", async () => {
+		assert.ok(site && browser);
 		assert.deepEqual(
 			await failureShown(
+				browser,
+				site.origin,
 				SEARCH,
 				(route, release) =>
-					json({ schemaVersion: 1, release, indexes: [], searchIndexes: {} })(
-						route,
+					answerWithJson({
+						schemaVersion: 1,
 						release,
-					),
+						indexes: [],
+						searchIndexes: {},
+					})(route, release),
 				"salmon",
 			),
 			{

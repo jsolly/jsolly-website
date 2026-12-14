@@ -1,30 +1,43 @@
 import assert from "node:assert/strict";
-import type { Browser, BrowserContext, Locator, Page } from "playwright";
+import type { Browser } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
 import { z } from "zod";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { collectErrors, serveStatic } from "../browser.ts";
 import type { VercelSite } from "../vercel-site.ts";
 import {
+	byText,
 	findRecipe,
 	loadCanonicalRecipes,
-	normalizeText,
 } from "./canonical-recipes.ts";
+import {
+	anyShown,
+	clickWhilePrinting,
+	matches,
+	shown,
+	textContents,
+	watchPrints,
+} from "./print-probes.ts";
+import {
+	cookingCopy,
+	MEAL_ID,
+	openRecipeForPrint,
+	packets,
+	RECIPE_PAGE_PRINTED,
+	readRestoredRecipePage,
+	recipePageLayout,
+} from "./printed-recipes.ts";
 import {
 	DESKTOP_VIEWPORT,
 	MOBILE_VIEWPORT,
-	VITAMINS_LABEL,
 	waitForLibraryReady,
 	waitForRecipeReady,
 } from "./recipes-browser.ts";
 
-const MEAL_ID = "greek-turkey-patties";
 const SMOOTHIE_ID = "strawberry-avocado-smoothie";
 const PRINT_ONLY_BOILERPLATE =
 	/Before you start|Where your attention goes|First-cook checks|These recipes include household adaptations/u;
 const SIX_SERVINGS = /6\s+servings/u;
-
-const byText = (a: string, b: string) => a.localeCompare(b);
 
 let site: VercelSite | undefined;
 let browser: Browser | undefined;
@@ -38,137 +51,6 @@ after(async () => {
 	await browser?.close();
 	await site?.close();
 });
-
-// Headless Chromium has no print dialog: window.print() fires beforeprint and
-// afterprint, then returns. A page therefore holds its print state only while
-// the browser prints, so these tests read it then, under print media, from an
-// afterprint listener added before the page's own, which restores the page.
-// The page's window.print() stays the browser's.
-
-/** One element a print probe matched, as the printed page showed it. */
-const printedElement = z.object({
-	visible: z.boolean(),
-	/** The element's rendered text (innerText) under print media. */
-	text: z.string(),
-	textContent: z.string(),
-	label: z.string().nullable(),
-});
-type PrintedElement = z.infer<typeof printedElement>;
-/** The page as the browser printed it: the document's print mark and each probe's matches. */
-const printedPage = z.object({
-	mark: z.string().nullable(),
-	probes: z.record(z.string(), z.array(printedElement)),
-});
-type PrintedPage = z.infer<typeof printedPage>;
-
-/** The CSS selectors a print probe reads, by name. */
-type Probes = Readonly<Record<string, string>>;
-
-/**
- * Runs in the page before its scripts, so this afterprint listener precedes
- * the page's: it reads every probe while the page is still prepared to print.
- */
-function recordPrints(probes: Probes): void {
-	const isRecorder = (value: unknown): value is (page: unknown) => void =>
-		typeof value === "function";
-	const renderedText = (element: Element) => {
-		if (!(element instanceof HTMLElement)) return element.textContent ?? "";
-		// biome-ignore lint/performance/useDomNodeTextContent: printed text depends on the print layout, which only innerText reads.
-		return element.innerText;
-	};
-	const read = (element: Element) => {
-		const { width, height } = element.getBoundingClientRect();
-		return {
-			// Playwright's visibility: a non-empty box that is not visibility: hidden.
-			visible:
-				width > 0 &&
-				height > 0 &&
-				getComputedStyle(element).visibility !== "hidden",
-			text: renderedText(element),
-			textContent: element.textContent ?? "",
-			label: element.getAttribute("aria-label"),
-		};
-	};
-	addEventListener("afterprint", () => {
-		const page = {
-			mark: document.documentElement.getAttribute("data-recipe-print"),
-			probes: Object.fromEntries(
-				Object.entries(probes).map(([name, selector]) => [
-					name,
-					Array.from(document.querySelectorAll(selector), read),
-				]),
-			),
-		};
-		if ("recordPrintedPage" in window && isRecorder(window.recordPrintedPage))
-			window.recordPrintedPage(page);
-	});
-}
-
-/** The pages a context prints, in order; `next` resolves to the next one printed. */
-async function watchPrints(context: BrowserContext, probes: Probes) {
-	const printed: PrintedPage[] = [];
-	const waiting: ((page: PrintedPage) => void)[] = [];
-	let taken = 0;
-	await context.exposeFunction("recordPrintedPage", (page: unknown) => {
-		const parsed = printedPage.parse(page);
-		printed.push(parsed);
-		waiting.shift()?.(parsed);
-	});
-	await context.addInitScript(recordPrints, probes);
-	return {
-		/** How many pages printed so far. */
-		get count() {
-			return printed.length;
-		},
-		next(): Promise<PrintedPage> {
-			const ready = printed[taken];
-			taken += 1;
-			if (ready) return Promise.resolve(ready);
-			return new Promise((resolve) => {
-				waiting.push(resolve);
-			});
-		},
-	};
-}
-
-/** A probe's matches; a probe the test never set up fails loudly. */
-function matches(page: PrintedPage, probe: string): readonly PrintedElement[] {
-	const found = page.probes[probe];
-	if (!found) throw new Error(`No print probe named ${probe}`);
-	return found;
-}
-
-/** How a probe's matches printed: all "shown", none ("hidden"), "mixed", or "absent". */
-function shown(page: PrintedPage, probe: string) {
-	const found = matches(page, probe);
-	if (found.length === 0) return "absent";
-	if (found.every((element) => element.visible)) return "shown";
-	return found.some((element) => element.visible) ? "mixed" : "hidden";
-}
-
-/** Whether any of a probe's matches printed. */
-const anyShown = (page: PrintedPage, probe: string) =>
-	matches(page, probe).some((element) => element.visible);
-
-const texts = (page: PrintedPage, probe: string) =>
-	matches(page, probe).map((element) => normalizeText(element.text));
-const textContents = (page: PrintedPage, probe: string) =>
-	matches(page, probe).map((element) => normalizeText(element.textContent));
-
-/**
- * Clicks `control`, found as the reader sees it, with print media on so the
- * page prints under it. Print media hides the control itself, so the click
- * is dispatched rather than aimed.
- */
-async function clickWhilePrinting(page: Page, control: Locator) {
-	const element = await control.elementHandle();
-	try {
-		await page.emulateMedia({ media: "print" });
-		await element.dispatchEvent("click");
-	} finally {
-		await element.dispose();
-	}
-}
 
 const RECIPE_PAGE_PROBES = {
 	document: ".print-document",
@@ -187,63 +69,6 @@ const RECIPE_PAGE_PROBES = {
 	photo: ".recipe-content .recipe-photo",
 	summary: ".recipe-content .detail-summary",
 } as const;
-
-/** How a recipe page prints: its cooking copy alone, chrome and nutrition hidden. */
-const RECIPE_PAGE_PRINTED = {
-	document: "shown",
-	flowTitle: "shown",
-	table: "shown",
-	paperChecks: "shown",
-	buttons: "hidden",
-	header: "hidden",
-	mobileMenu: "hidden",
-	breadcrumbs: "hidden",
-	footer: "hidden",
-	nutrition: "hidden",
-	nutrientContent: "hidden",
-	pills: "hidden",
-	photo: "hidden",
-	summary: "hidden",
-};
-
-/** How each probe of RECIPE_PAGE_PRINTED printed. */
-const recipePageLayout = (page: PrintedPage) =>
-	Object.fromEntries(
-		Object.keys(RECIPE_PAGE_PRINTED).map((probe) => [
-			probe,
-			shown(page, probe),
-		]),
-	);
-
-/**
- * Opens the meal's page at a phone's width with the mobile menu and the
- * vitamins disclosure open, so that restoring both after printing shows.
- */
-async function openRecipeForPrint(context: BrowserContext, origin: string) {
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
-	await page.goto(`${origin}/recipes/${MEAL_ID}/`);
-	await waitForRecipeReady(page);
-	await page.getByRole("button", { name: "Toggle mobile menu" }).click();
-	await page.locator("#mobile-menu").waitFor({ state: "visible" });
-	const content = page.locator(".recipe-content");
-	await content.getByRole("button", { name: VITAMINS_LABEL }).click();
-	await content.locator(".nutrient-content").waitFor({ state: "visible" });
-	return { page, errors };
-}
-
-/** The recipe page as the reader sees it again once printing ends. */
-async function readRestoredRecipePage(page: Page) {
-	return {
-		mark: await page.locator("html").getAttribute("data-recipe-print"),
-		header: await page.locator("#site-header").isVisible(),
-		mobileMenu: await page.locator("#mobile-menu").isVisible(),
-		detail: await page.locator(".recipe-detail").isVisible(),
-		nutrientContent: await page
-			.locator(".recipe-content .nutrient-content")
-			.isVisible(),
-	};
-}
 
 const RESTORED_RECIPE_PAGE = {
 	mark: null,
@@ -362,21 +187,6 @@ const COOKING_COPY_PROBES = {
 	tables: ".print-output .print-document table",
 	controls: ".library-controls",
 } as const;
-
-/** What a printed cooking copy shows, to compare a recipe page's with a card's. */
-function cookingCopy(printed: PrintedPage) {
-	return {
-		title: textContents(printed, "title"),
-		facts: textContents(printed, "facts"),
-		rows: texts(printed, "rows"),
-		nutritionShown: anyShown(printed, "nutrition"),
-		pillsShown: anyShown(printed, "pills"),
-	};
-}
-
-/** The packets a print showed, with their accessible names. */
-const packets = (printed: PrintedPage) =>
-	matches(printed, "packet").map(({ visible, label }) => ({ visible, label }));
 
 it("library card Print recipe matches the recipe page cooking copy for meals and smoothies", {
 	timeout: 90_000,
