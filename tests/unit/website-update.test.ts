@@ -26,7 +26,6 @@ import {
 } from "../../src/lib/website-update.ts";
 import {
 	blockedStore,
-	bodyOf,
 	createFakeTime,
 	type FakeTime,
 	memoryStore,
@@ -606,6 +605,12 @@ describe("release metadata", () => {
 	});
 });
 
+/** A body the browser reads whole, as `Response.text()` does. */
+const textOf =
+	(text: string): ReleaseResponse["text"] =>
+	() =>
+		Promise.resolve(text);
+
 function jsonResponse(
 	body: unknown,
 	overrides: Partial<ReleaseResponse> = {},
@@ -616,7 +621,7 @@ function jsonResponse(
 		redirected: false,
 		url: RELEASE_URL,
 		headers: new Headers({ "content-type": "application/json; charset=utf-8" }),
-		body: bodyOf(JSON.stringify(body)),
+		text: textOf(JSON.stringify(body)),
 		...overrides,
 	};
 }
@@ -653,18 +658,17 @@ const silentServer: ReleaseFetch = (_url, init) => {
 
 /**
  * A server that sends JSON headers at once, then stalls the body until the
- * request aborts, when the body errors with the abort reason as fetch's does.
+ * request aborts, when reading it rejects with the abort reason as fetch's does.
  */
 const stalledBody: ReleaseFetch = (_url, init) => {
 	const signal = requestSignal(init);
-	const body = new ReadableStream<Uint8Array>({
-		start(controller) {
-			signal.addEventListener("abort", () => controller.error(signal.reason), {
+	const text = () =>
+		new Promise<string>((_resolve, reject) => {
+			signal.addEventListener("abort", () => reject(signal.reason), {
 				once: true,
 			});
-		},
-	});
-	return Promise.resolve(jsonResponse(null, { body }));
+		});
+	return Promise.resolve(jsonResponse(null, { text }));
 };
 
 function track<T>(promise: Promise<T>) {
@@ -734,9 +738,8 @@ describe("release reads", () => {
 				{ headers: new Headers() },
 				"must be application/json, got no content type",
 			],
-			[{ body: null }, "response has no body"],
-			[{ body: bodyOf("<!doctype html>") }, "is not valid JSON"],
-			[{ body: bodyOf("") }, "is not valid JSON"],
+			[{ text: textOf("<!doctype html>") }, "is not valid JSON"],
+			[{ text: textOf("") }, "is not valid JSON"],
 		];
 		await Promise.all(
 			unavailable.map(([overrides, problem]) =>
@@ -776,40 +779,51 @@ describe("release reads", () => {
 		);
 	});
 
-	it("accepts a body of up to 4 KiB", async () => {
+	it("accepts a body of up to 4 KiB, declared or not", async () => {
 		const json = JSON.stringify({ sha: B });
 		const padded = json + " ".repeat(BODY_LIMIT - json.length);
-		assert.equal(
-			await readRelease(
-				{
-					fetch: serve(() => jsonResponse(null, { body: bodyOf(padded) }))
-						.fetch,
-					origin: ORIGIN,
-					timers: createFakeTime(),
-				},
-				unaborted,
+		const declarations = [
+			new Headers({ "content-type": "application/json" }),
+			new Headers({
+				"content-type": "application/json",
+				"content-length": String(BODY_LIMIT),
+			}),
+		];
+		const releases = await Promise.all(
+			declarations.map((headers) =>
+				readRelease(
+					{
+						fetch: serve(() =>
+							jsonResponse(null, { headers, text: textOf(padded) }),
+						).fetch,
+						origin: ORIGIN,
+						timers: createFakeTime(),
+					},
+					unaborted,
+				),
 			),
-			B,
 		);
+		assert.deepEqual(releases, [B, B]);
 	});
 
-	it("rejects a body over 4 KiB as soon as it runs over, cancelling the download", async () => {
+	it("rejects a declared length over 4 KiB without reading the body", async () => {
 		const time = createFakeTime();
-		const download = { sent: 0, cancelled: false };
-		// An endless body, one kilobyte at a time.
-		const body = new ReadableStream<Uint8Array>({
-			pull(controller) {
-				download.sent += 1_024;
-				controller.enqueue(new Uint8Array(1_024).fill(0x20));
-			},
-			cancel() {
-				download.cancelled = true;
-			},
-		});
+		const reads = { body: 0 };
 		await assert.rejects(
 			readRelease(
 				{
-					fetch: serve(() => jsonResponse(null, { body })).fetch,
+					fetch: serve(() =>
+						jsonResponse(null, {
+							headers: new Headers({
+								"content-type": "application/json",
+								"content-length": String(BODY_LIMIT + 1),
+							}),
+							text: () => {
+								reads.body += 1;
+								return Promise.resolve(JSON.stringify({ sha: B }));
+							},
+						}),
+					).fetch,
 					origin: ORIGIN,
 					timers: time,
 				},
@@ -820,9 +834,43 @@ describe("release reads", () => {
 				message: `Release metadata must be at most ${BODY_LIMIT} bytes`,
 			},
 		);
-		assert.equal(download.cancelled, true);
-		assert.ok(download.sent <= BODY_LIMIT + 2 * 1_024, `${download.sent}`);
+		assert.equal(reads.body, 0);
 		assert.equal(time.pending, 0);
+	});
+
+	it("rejects a body over 4 KiB of UTF-8, whatever length it declared", async () => {
+		const json = JSON.stringify({ sha: B });
+		const bodies: [text: string, declared: string | null][] = [
+			// One byte over, undeclared.
+			[json + " ".repeat(BODY_LIMIT + 1 - json.length), null],
+			// Under the limit in characters, over it in UTF-8 bytes.
+			[JSON.stringify({ sha: B, note: "é".repeat(BODY_LIMIT / 2) }), null],
+			// Declared within the limit, sent over it.
+			[json + " ".repeat(2 * BODY_LIMIT), String(json.length)],
+		];
+		await Promise.all(
+			bodies.map(([text, declared]) => {
+				const headers = new Headers({ "content-type": "application/json" });
+				if (declared !== null) headers.set("content-length", declared);
+				return assert.rejects(
+					readRelease(
+						{
+							fetch: serve(() =>
+								jsonResponse(null, { headers, text: textOf(text) }),
+							).fetch,
+							origin: ORIGIN,
+							timers: createFakeTime(),
+						},
+						unaborted,
+					),
+					{
+						name: "ReleaseMetadataError",
+						message: `Release metadata must be at most ${BODY_LIMIT} bytes`,
+					},
+					`${text.length} characters, declared ${declared}`,
+				);
+			}),
+		);
 	});
 
 	it("gives up after eight seconds without response headers, aborting the request", async () => {

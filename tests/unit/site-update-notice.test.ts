@@ -15,7 +15,6 @@ import {
 } from "../../src/lib/website-update.ts";
 import {
 	blockedStore,
-	bodyOf,
 	createFakeTime,
 	memoryStore,
 	recordingLog,
@@ -130,7 +129,7 @@ function mountNotice({
 			redirected: false,
 			url: `${ORIGIN}/release.json`,
 			headers: new Headers({ "content-type": "application/json" }),
-			body: bodyOf(JSON.stringify(body)),
+			text: () => Promise.resolve(JSON.stringify(body)),
 		});
 	};
 	const network = { online: true };

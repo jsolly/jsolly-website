@@ -42,8 +42,8 @@ export interface PageLifecycle {
 }
 
 /**
- * The slice of a fetch `Response` a release read inspects. As with fetch, the
- * body stream errors with the abort reason once the request's signal aborts.
+ * The slice of a fetch `Response` a release read inspects. As with fetch,
+ * `text()` rejects with the abort reason once the request's signal aborts.
  */
 export interface ReleaseResponse {
 	readonly ok: boolean;
@@ -51,7 +51,7 @@ export interface ReleaseResponse {
 	readonly redirected: boolean;
 	readonly url: string;
 	readonly headers: Pick<Headers, "get">;
-	readonly body: ReadableStream<Uint8Array> | null;
+	text(): Promise<string>;
 }
 
 export type ReleaseFetch = (
@@ -133,10 +133,16 @@ export function parseRelease(json: unknown): ReleaseId {
 	return json.sha;
 }
 
+/** The body, declared or read, runs over `RELEASE_MAX_BYTES`. */
+const tooLarge = (): ReleaseMetadataError =>
+	new ReleaseMetadataError(
+		`Release metadata must be at most ${RELEASE_MAX_BYTES} bytes`,
+	);
+
 /**
  * Throws a `ReleaseMetadataError` naming the first check `response` fails: it
  * must be a successful, unredirected answer from `origin` with a JSON content
- * type.
+ * type, and must not declare a body over `RELEASE_MAX_BYTES`.
  */
 function assertReleaseResponse(
 	response: ReleaseResponse,
@@ -158,6 +164,8 @@ function assertReleaseResponse(
 		throw new ReleaseMetadataError(
 			`Release metadata must be application/json, got ${type === null ? "no content type" : JSON.stringify(type)}`,
 		);
+	if (Number(response.headers.get("content-length")) > RELEASE_MAX_BYTES)
+		throw tooLarge();
 }
 
 /**
@@ -173,32 +181,12 @@ function responseOrigin(url: string): string | null {
 }
 
 /**
- * Reads a response body of at most `RELEASE_MAX_BYTES`, cancelling the
- * download as soon as it runs over, and decodes it as JSON.
+ * Decodes a release body read whole by the browser: at most
+ * `RELEASE_MAX_BYTES` of UTF-8, holding JSON.
  */
-async function readReleaseBody(
-	body: ReadableStream<Uint8Array> | null,
-): Promise<unknown> {
-	if (body === null)
-		throw new ReleaseMetadataError("Release metadata response has no body");
-	const reader = body.getReader();
-	const decoder = new TextDecoder();
-	let text = "";
-	let bytes = 0;
-	for (;;) {
-		// biome-ignore lint/performance/noAwaitInLoops: a stream yields its chunks one read at a time.
-		const chunk = await reader.read();
-		if (chunk.done) break;
-		bytes += chunk.value.byteLength;
-		if (bytes > RELEASE_MAX_BYTES) {
-			await reader.cancel();
-			throw new ReleaseMetadataError(
-				`Release metadata must be at most ${RELEASE_MAX_BYTES} bytes`,
-			);
-		}
-		text += decoder.decode(chunk.value, { stream: true });
-	}
-	text += decoder.decode();
+function decodeReleaseBody(text: string): unknown {
+	if (new TextEncoder().encode(text).byteLength > RELEASE_MAX_BYTES)
+		throw tooLarge();
 	try {
 		return JSON.parse(text);
 	} catch (error) {
@@ -210,8 +198,9 @@ async function readReleaseBody(
 
 /**
  * Reads the deployed release from same-origin `/release.json`. A response or
- * body that fails validation, including a body over `RELEASE_MAX_BYTES`,
- * rejects with a `ReleaseMetadataError` naming the failed check; a read
+ * body that fails validation, including a declared length over
+ * `RELEASE_MAX_BYTES` (before the body is read) or a body over it, rejects
+ * with a `ReleaseMetadataError` naming the failed check; a read
  * (headers or body) still pending after eight seconds rejects with a
  * `TimeoutError`. Aborting `signal` rejects with its reason; a signal that has
  * already aborted sends no request.
@@ -236,7 +225,7 @@ export async function readRelease(
 			signal: controller.signal,
 		});
 		assertReleaseResponse(response, ports.origin);
-		return parseRelease(await readReleaseBody(response.body));
+		return parseRelease(decodeReleaseBody(await response.text()));
 	} finally {
 		cancelTimeout();
 		signal.removeEventListener("abort", abort);
