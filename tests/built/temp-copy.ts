@@ -12,7 +12,7 @@
 //   changed while the copy existed (its bytes or its mtime). Astro writes that
 //   file only for content collections, so until the site has some it checks
 //   the file stays absent.
-// - Commands: astroBuild() and npmRun() run in the copy without colour
+// - Commands: astroBuild() and pwaBuild() run in the copy without colour
 //   (CI=true makes Astro colour its error text) and return a CommandResult,
 //   the output being stdout then stderr with any escape codes stripped, so
 //   tests can match error messages the same way locally and on CI.
@@ -52,8 +52,8 @@ export interface TempCopy {
 	readonly dir: string;
 	/** Astro build and its integration hooks (Markdown siblings and route manifest included), without the PWA stage. */
 	readonly astroBuild: () => CommandResult;
-	/** `npm run <script>` in the copy. */
-	readonly npmRun: (script: string) => CommandResult;
+	/** The build's PWA stage (build/recipes/pwa-build.ts), over the copy's dist/. */
+	readonly pwaBuild: () => CommandResult;
 	/**
 	 * Deletes the copy (symlinks are unlinked, never followed), then fails
 	 * if the real tree's data store changed while the copy existed.
@@ -133,13 +133,15 @@ async function linkModules(dir: string): Promise<void> {
 
 /**
  * The environment commands in a copy run with: `inherited` less Vite's
- * test-mode flags, as a production build of source `commit`. Copies
+ * test-mode flags, as a production build of source `commit`, plus the build
+ * `switches` the copy was made with (MAINTENANCE_MODE, say). Copies
  * deliberately omit .git, so the commit arrives as GITHUB_SHA, as CI and
  * Vercel supply it.
  */
 function copyEnv(
 	inherited: NodeJS.ProcessEnv,
 	commit: string,
+	switches: Readonly<Record<string, string>>,
 ): NodeJS.ProcessEnv {
 	return {
 		...Object.fromEntries(
@@ -151,6 +153,7 @@ function copyEnv(
 		GITHUB_SHA: commit,
 		NO_COLOR: "1",
 		FORCE_COLOR: "0",
+		...switches,
 	};
 }
 
@@ -188,13 +191,20 @@ export function requireSuccess({
 	throw new Error(`${command} failed (${ending}):\n${output}`);
 }
 
-/** A fresh copy of the working tree in a new temporary directory named for `label`. */
-export async function createTempCopy(label: string): Promise<TempCopy> {
+/**
+ * A fresh copy of the working tree in a new temporary directory named for
+ * `label`, whose commands build with the environment `switches` set.
+ */
+export async function createTempCopy(
+	label: string,
+	switches: Readonly<Record<string, string>> = {},
+): Promise<TempCopy> {
 	// CI names the commit it checked out; a local run builds this checkout's HEAD.
 	const { GITHUB_SHA: ciCommit } = process.env;
 	const env = copyEnv(
 		process.env,
 		ciCommit ?? git(["rev-parse", "HEAD"]).trim(),
+		switches,
 	);
 	const before = await dataStoreFingerprint();
 	const dir = await fs.mkdtemp(join(tmpdir(), `jsolly-${label}-`));
@@ -212,8 +222,13 @@ export async function createTempCopy(label: string): Promise<TempCopy> {
 		dir,
 		astroBuild: () =>
 			run(dir, env, "astro build", [process.execPath, ASTRO_BIN, "build"]),
-		npmRun: (script) =>
-			run(dir, env, `npm run ${script}`, ["npm", "run", script]),
+		pwaBuild: () =>
+			run(dir, env, "pwa-build", [
+				process.execPath,
+				"--import",
+				"./build/ts-sources.ts",
+				"build/recipes/pwa-build.ts",
+			]),
 		async remove() {
 			await fs.rm(dir, { recursive: true, force: true });
 			const after = await dataStoreFingerprint();

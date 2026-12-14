@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { it } from "vitest";
 import { stringify } from "yaml";
@@ -18,7 +18,12 @@ import { createTempCopy, requireSuccess } from "./temp-copy.ts";
 // verifies PagesCMS frontmatter compatibility, CMS media uploads under
 // /blog/media/, empty active category rendering, and zero-byte draft exclusion
 // from `astro build`'s pages, Markdown siblings and route manifest.
+//
+// The copy builds without the recipe pages: none of them reads a blog post, and
+// leaving their 150-odd routes out halves the build, which keeps this suite
+// under 30 seconds on CI.
 const SITE = "https://www.jsolly.com";
+const RECIPE_PAGES = "src/pages/recipes";
 
 interface PostDraftInput {
 	body: string;
@@ -141,6 +146,7 @@ const built = suiteFacts(async (defer) => {
 			flag: "wx",
 		});
 
+	await rm(join(activeCopy.dir, RECIPE_PAGES), { recursive: true });
 	await writeFile(
 		join(activeCopy.dir, CATEGORIES_DIR, `${EMPTY_CATEGORY}.json`),
 		JSON.stringify({
