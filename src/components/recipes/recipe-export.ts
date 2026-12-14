@@ -79,7 +79,7 @@ export interface RecipeDocument {
 	};
 	readonly summary: string;
 	readonly sharedTable: string;
-	readonly activeMinutes: number | null;
+	readonly activeMinutes: number;
 	readonly portionLabel: "portions" | "adult servings";
 	readonly timeBasis: "publisher preparation" | "active per base batch";
 	readonly sourceRecipe: SourceRecipe | null;
@@ -360,7 +360,7 @@ export function documentMarkdown(
 	const source = document.sourceRecipe;
 	const lines = [
 		`# ${document.title}`,
-		`${document.servings} ${document.portionLabel} · ${UNIT_LABELS[document.units]} measures · ${document.dietaryClassification} · ${document.activeMinutes === null ? "Preparation time not provided" : `${document.activeMinutes} min ${document.timeBasis}`} · ${document.totalTime}`,
+		`${document.servings} ${document.portionLabel} · ${UNIT_LABELS[document.units]} measures · ${document.dietaryClassification} · ${document.activeMinutes} min ${document.timeBasis} · ${document.totalTime}`,
 		document.summary,
 		document.attentionSummary,
 		document.capacity,

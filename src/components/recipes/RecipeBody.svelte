@@ -60,7 +60,7 @@
 		<div class="appliance-icons">{#each recipe.appliancesNeeded as name (name)}<ApplianceIcon {name} />{/each}</div>
 	</div>
 	<div class="detail-facts">
-		<span><strong>{recipe.activeMinutes === null ? "Not provided" : `${recipe.activeMinutes} min`}</strong> {recipe.sourceRecipe ? "prep time" : "active time"}{settings.servings > BASE_SERVINGS ? " / base batch" : ""}</span>
+		<span><strong>{recipe.activeMinutes} min</strong> {recipe.sourceRecipe ? "prep time" : "active time"}{settings.servings > BASE_SERVINGS ? " / base batch" : ""}</span>
 		<span><strong>{settings.servings}</strong> servings</span>
 		<span><strong>{totalTimeLabel(recipe, settings.servings)}</strong> ready in</span>
 	</div>

@@ -114,7 +114,7 @@ export function isRecipeCardSummary(
 		isRecipeType(type) &&
 		isString(title) &&
 		isCardImage(image) &&
-		isNullableNumber(activeMinutes) &&
+		isFiniteNumber(activeMinutes) &&
 		isBoolean(sourceRecipe) &&
 		isArrayOf(appliancesNeeded, isString) &&
 		isArrayOf(familyOptions, isIdentified) &&

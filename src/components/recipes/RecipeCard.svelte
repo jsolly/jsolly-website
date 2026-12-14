@@ -57,7 +57,7 @@
 		<dl class="card-numbers">
 			<div class="card-metric">
 				<dt>{recipe.sourceRecipe ? "Prep time" : "Active time"}</dt>
-				<dd class="active-time"><span class="time-number" class:unknown={recipe.activeMinutes === null}>{recipe.activeMinutes === null ? "Not provided" : recipe.activeMinutes}</span>{#if recipe.activeMinutes !== null}<span class="time-unit">min</span>{/if}</dd>
+				<dd class="active-time"><span class="time-number">{recipe.activeMinutes}</span><span class="time-unit">min</span></dd>
 			</div>
 			<div class="card-metric">
 				<dt>{recipe.type === "smoothie" ? "Net Carbs (8 oz)" : "Net carbs per serving"}</dt>
@@ -215,7 +215,6 @@
 			font-weight: 700;
 			letter-spacing: -0.04em;
 		}
-		.time-number.unknown { font-size: 1rem; letter-spacing: normal; }
 		.time-unit {
 			font-size: 1rem;
 			font-weight: 600;

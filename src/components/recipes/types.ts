@@ -298,9 +298,9 @@ export interface CanonicalRecipe {
 	readonly equipment: readonly string[];
 	readonly allergens: readonly string[];
 	readonly boosters: readonly string[];
-	readonly activeMinutes: number | null;
-	readonly totalMin: number | null;
-	readonly totalMax: number | null;
+	readonly activeMinutes: number;
+	readonly totalMin: number;
+	readonly totalMax: number;
 	readonly timeVariable: boolean;
 	readonly midCookActions: number;
 	readonly attentionSummary: string;
@@ -568,7 +568,7 @@ export interface RecipeCardSummary {
 		readonly height: number;
 		readonly alt: string;
 	} | null;
-	readonly activeMinutes: number | null;
+	readonly activeMinutes: number;
 	readonly sourceRecipe: boolean;
 	readonly appliancesNeeded: readonly string[];
 	readonly familyOptions: readonly { readonly id: string }[];

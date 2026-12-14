@@ -23,7 +23,6 @@ const MEAL_PATH = `/recipes/${MEAL_ID}/`;
 const MEAL_SIDE = "bun_one";
 const SMOOTHIE_ID = "strawberry-avocado-smoothie";
 
-const MISSING_TOTAL = /Not provided ready in/u;
 const KNOWN_TOTAL = /80 min ready in/u;
 const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
 const QUANTITY_TEMPLATE = /\{\{[^}]+\}\}/u;
@@ -262,6 +261,14 @@ it("A visitor sees a publisher recipe's equipment, times, source link and net ca
 		recipes,
 		"source-keto-slow-cooker-zesty-ranch-chicken",
 	);
+	const honeyMustard = findRecipe(
+		recipes,
+		"source-honey-mustard-chicken-sheet-pan-dinner-keto-low-carb",
+	);
+	const honeyMustardTotal = new RegExp(
+		`${honeyMustard.totalMax} min ready in`,
+		"u",
+	);
 
 	const session = await openRecipePage(
 		browser,
@@ -289,11 +296,11 @@ it("A visitor sees a publisher recipe's equipment, times, source link and net ca
 		);
 		assert.match(
 			(await page.locator(".detail-facts").textContent()) ?? "",
-			MISSING_TOTAL,
+			honeyMustardTotal,
 		);
 		assert.match(
 			(await page.locator(".print-document .detail-facts").textContent()) ?? "",
-			MISSING_TOTAL,
+			honeyMustardTotal,
 		);
 		assert.equal(
 			await page.locator(".source-credit a").getAttribute("href"),

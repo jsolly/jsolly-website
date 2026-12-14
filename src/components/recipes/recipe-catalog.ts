@@ -8,7 +8,7 @@ import type { RecipeType } from "./types.js";
 /** What the catalog reads of a recipe. */
 export interface CatalogRecipe extends NutritionSubject {
 	readonly title: string;
-	readonly activeMinutes: number | null;
+	readonly activeMinutes: number;
 	readonly sourceRecipe?: unknown;
 }
 interface CatalogEntry {
@@ -49,10 +49,7 @@ export function recipeCatalog(
 				title: recipe.title,
 				href: `/recipes/${recipe.id}/`,
 				timeLabel: recipe.sourceRecipe ? "Prep time" : "Active time",
-				time:
-					recipe.activeMinutes === null
-						? "Not provided"
-						: `${recipe.activeMinutes} min`,
+				time: `${recipe.activeMinutes} min`,
 				netCarbs: formatNutrition(
 					(recipe.type === "smoothie"
 						? smoothiePortionNutrition(recipe)
