@@ -2,14 +2,18 @@ const SAVED_VERSION_NOTICE =
 	"This is a saved recipe from an earlier version. Its ingredients and nutrition may differ from the current keto collection. Reconnect and reopen the recipe to check the current version.";
 const MAIN_OPEN = /<main\b[^>]*>/iu;
 
-/** Add a notice to the served copy, keeping the stored recipe and runtime intact. */
+/**
+ * The copy of saved `response` (at snapshot `path`, saved from `release`) a
+ * reader on `currentRelease` sees: an older saved page or Markdown document
+ * gains a notice, while the stored bytes and every other response pass through.
+ */
 export async function savedVersionResponse(
-	response,
-	release,
-	currentRelease,
-	path,
-) {
-	if (!response || release === currentRelease || !response.ok) return response;
+	response: Response,
+	release: string,
+	currentRelease: string,
+	path: string,
+): Promise<Response> {
+	if (release === currentRelease || !response.ok) return response;
 	const markdown = path.endsWith(".md");
 	const html = path.endsWith("/");
 	if (!markdown && !html) return response;

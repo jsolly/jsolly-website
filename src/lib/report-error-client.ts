@@ -1,7 +1,7 @@
 import {
 	classifyRegistrationFailure,
 	registrationCauseMessage,
-} from "../components/recipes/recipe-registration-report.mjs";
+} from "../components/recipes/recipe-registration-report.js";
 import {
 	ERROR_REPORT_ORIGIN,
 	type ErrorCategory,

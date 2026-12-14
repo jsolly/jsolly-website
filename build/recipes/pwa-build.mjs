@@ -16,7 +16,7 @@
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { globby } from "globby";
@@ -27,10 +27,10 @@ import {
 	RECIPES_PATH,
 } from "../../src/components/recipes/constants.ts";
 import { retiredRecipePath } from "../../src/components/recipes/recipe-url.ts";
+import { SHELL_PREFIX } from "./worker/snapshots.ts";
 
-const WORKER_SOURCE = new URL("service-worker.js", import.meta.url);
-// Release shell names share a prefix; complete historical shells remain read-only.
-const CACHE_PREFIX = "recipe-pages-pwa-";
+const WORKER_FILE = "service-worker.ts";
+const WORKER_SOURCE = fileURLToPath(new URL(WORKER_FILE, import.meta.url));
 const SHELL_PAGES = new Set(["/recipes/", "/recipes/saved/"]);
 const MANIFEST = `${PWA_FILES_PATH}manifest.webmanifest`;
 // Any origin works: it only resolves relative URLs to same-site paths.
@@ -190,6 +190,18 @@ async function collect(
 		dynamic,
 		deploymentId,
 	);
+}
+
+// The minified browser bundle esbuild `options` describe.
+async function bundleWorker(options) {
+	const { outputFiles } = await build({
+		...options,
+		bundle: true,
+		minify: true,
+		write: false,
+		platform: "browser",
+	});
+	return outputFiles[0].text;
 }
 
 function digest(contents) {
@@ -367,31 +379,35 @@ export async function buildRecipePwa(root, { deploymentId } = {}) {
 	const assets = [...shell.keys()].sort((firstValue, secondValue) =>
 		firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0,
 	);
-	const bundled = await build({
-		entryPoints: [fileURLToPath(WORKER_SOURCE)],
-		bundle: true,
-		minify: true,
-		write: false,
-		platform: "browser",
-		format: "iife",
-	});
-	const workerCode = bundled.outputFiles[0].text;
 	const hash = createHash("sha256");
 	// A changed negotiation/cache policy is a new snapshot too.
-	hash.update(workerCode);
+	hash.update(
+		await bundleWorker({ entryPoints: [WORKER_SOURCE], format: "esm" }),
+	);
 	hash.update(JSON.stringify({ assets, recipeManifests, savedViewManifest }));
 	for (const path of assets) hash.update(path).update(shell.get(path));
-	const cache = `${CACHE_PREFIX}${hash.digest("hex").slice(0, 20)}`;
-	const shellDigests = assets.map((path) => [path, describe(shell.get(path))]);
-	const constants = [
-		`const CACHE = ${JSON.stringify(cache)};`,
-		`const RELEASE = ${JSON.stringify(release)};`,
-		`const PREFIX = ${JSON.stringify(CACHE_PREFIX)};`,
-		`const ASSET_DIGESTS = new Map(${JSON.stringify(shellDigests)});`,
-		`const RECIPE_MANIFESTS = ${JSON.stringify(recipeManifests)};`,
-		`const SAVED_VIEW_MANIFEST = ${JSON.stringify(savedViewManifest)};`,
-	].join("\n");
-	await writeFile(join(root, PWA_WORKER_PATH), `${constants}\n${workerCode}`);
+	const cache = `${SHELL_PREFIX}${hash.digest("hex").slice(0, 20)}`;
+	// The worker's configuration (RecipeWorkerConfig) is the argument of the
+	// one call its bundled entry makes; startRecipeWorker validates it.
+	const config = {
+		cache,
+		release,
+		assets: assets.map((path) => [path, describe(shell.get(path))]),
+		recipeManifests,
+		savedView: savedViewManifest,
+	};
+	const worker = await bundleWorker({
+		stdin: {
+			contents: [
+				`import { startRecipeWorker } from "./${WORKER_FILE}";`,
+				`startRecipeWorker(self, ${JSON.stringify(config)});`,
+			].join("\n"),
+			resolveDir: dirname(WORKER_SOURCE),
+			sourcefile: "recipe-worker-entry.js",
+		},
+		format: "iife",
+	});
+	await writeFile(join(root, PWA_WORKER_PATH), worker);
 	return { cache, urls: assets };
 }
 

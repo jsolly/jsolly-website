@@ -24,8 +24,8 @@ import {
 	classifyRegistrationFailure,
 	readRegistrationCause,
 	registrationCauseMessage,
-} from "../../src/components/recipes/recipe-registration-report.mjs";
-import { savedVersionResponse } from "../../src/components/recipes/saved-version-notice.mjs";
+} from "../../src/components/recipes/recipe-registration-report.ts";
+import { savedVersionResponse } from "../../src/components/recipes/saved-version-notice.ts";
 import {
 	drift,
 	generate,
@@ -44,10 +44,6 @@ function namedError(name: string, message: string): Error {
 	error.name = name;
 	return error;
 }
-
-/** A telemetry body as the endpoint receives it: any JSON object. */
-const readBodyCause = (body: Readonly<Record<string, unknown>>) =>
-	readRegistrationCause(body);
 
 function writeTree(root: string, files: Record<string, string>) {
 	for (const [relativePath, contents] of Object.entries(files)) {
@@ -368,12 +364,13 @@ describe("recipe PWA build, saved-version notices, and assistant downloads", () 
 		assert.match(await servedMarkdown.text(), /^> This is a saved recipe/u);
 		assert.equal(await cachedMarkdown.text(), "# Saved recipe\n\nIngredients.");
 
+		const passThrough = [
+			["current", "/recipes/test/"],
+			["old", "/recipes/data/packs/test.json"],
+			["old", "/old-runtime.js"],
+		] as const;
 		await Promise.all(
-			[
-				["current", "/recipes/test/"],
-				["old", "/recipes/data/packs/test.json"],
-				["old", "/old-runtime.js"],
-			].map(async ([version, assetPath]) => {
+			passThrough.map(async ([version, assetPath]) => {
 				const response = new Response("unchanged");
 				assert.equal(
 					await savedVersionResponse(response, version, "current", assetPath),
@@ -624,7 +621,7 @@ describe("service worker registration error classification and telemetry contrac
 		const reportedCases: [
 			string,
 			Error,
-			{ online: boolean; userAgent?: string },
+			{ online: boolean; userAgent: string },
 			string,
 			string,
 			string,
@@ -635,7 +632,7 @@ describe("service worker registration error classification and telemetry contrac
 					"TypeError",
 					`${CHROME_PREFIX}A bad HTTP response code (404) was received when fetching the script.`,
 				),
-				{ online: false },
+				{ online: false, userAgent: "Mozilla/5.0" },
 				"TypeError",
 				"http:404",
 				"Service worker script returned HTTP 404.",
@@ -796,14 +793,14 @@ describe("service worker registration error classification and telemetry contrac
 
 		const page = "/recipes/meals/";
 		assert.equal(
-			readBodyCause({
+			readRegistrationCause({
 				category: "recipe-update-registration",
 				page,
 			}),
 			"legacy",
 		);
 		assert.deepEqual(
-			readBodyCause({
+			readRegistrationCause({
 				category: "recipe-update-registration",
 				page,
 				causeName: "TypeError",
@@ -849,7 +846,10 @@ describe("service worker registration error classification and telemetry contrac
 		]) {
 			assert.equal(readRegistrationCause(invalidPayload), "invalid");
 		}
-		assert.equal(readBodyCause({ category: "recipe-print", page }), null);
+		assert.equal(
+			readRegistrationCause({ category: "recipe-print", page }),
+			null,
+		);
 		assert.equal(registrationCauseMessage("TypeError", "private text"), null);
 	});
 });

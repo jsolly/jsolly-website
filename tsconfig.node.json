@@ -17,5 +17,10 @@
 		"tests/**/*.ts",
 		"vitest.config.ts"
 	],
-	"exclude": ["**/node_modules/**", "dist/**", ".astro"]
+	"exclude": [
+		"**/node_modules/**",
+		"dist/**",
+		".astro",
+		"build/recipes/service-worker.ts"
+	]
 }
