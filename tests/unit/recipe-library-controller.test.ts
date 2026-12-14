@@ -60,14 +60,9 @@ import type {
 	RecipeType,
 	SavedSettings,
 } from "../../src/components/recipes/types.ts";
-import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import { createFakeLocks } from "../support/fake-locks.ts";
 import { createFakeTime, settle } from "../support/fake-ports.ts";
-
-function releaseId(id: string): ReleaseId {
-	if (!isReleaseId(id)) throw new Error(`${id} is not a release id`);
-	return id;
-}
+import { releaseId } from "../support/release-id.ts";
 
 /** docs/recipe-performance.md: collection pages start with six card summaries, and each batch adds as many. */
 const PAGE = 6;

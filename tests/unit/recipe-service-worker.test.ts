@@ -26,13 +26,14 @@ import {
 	parseListReply,
 	parseSaveReply,
 } from "../../src/components/recipes/recipe-offline-protocol.ts";
-import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
+import type { ReleaseId } from "../../src/lib/release-id.ts";
 import {
 	createFakeTime,
 	type FakeTime,
 	type LoggedLine,
 	recordingLog,
 } from "../support/fake-ports.ts";
+import { releaseId } from "../support/release-id.ts";
 
 const ORIGIN = "https://www.jsolly.com";
 const SAVED_AT = Date.UTC(2026, 11, 13, 9, 30);
@@ -45,11 +46,6 @@ const OLDER_VERSION_NOTICE =
 
 const sha256 = (bytes: Uint8Array) =>
 	createHash("sha256").update(bytes).digest("hex");
-
-function releaseId(text: string): ReleaseId {
-	if (!isReleaseId(text)) throw new Error(`Not a release id: ${text}`);
-	return text;
-}
 
 // One deployment's files and the worker configuration its build writes.
 

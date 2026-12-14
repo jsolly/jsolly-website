@@ -98,9 +98,8 @@ import type {
 	ServingChoice,
 } from "../../src/components/recipes/types.ts";
 import { isArrayOf, isRecord, isString } from "../../src/lib/guards.ts";
-import type { Timers } from "../../src/lib/ports.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
-import { recordingLog } from "../support/fake-ports.ts";
+import { createFakeTime, recordingLog } from "../support/fake-ports.ts";
 
 const { recipes } = loadRecipeLibrary();
 const MEALS = recipes.filter((recipe) => recipe.type === "meal");
@@ -224,31 +223,6 @@ const failsWith =
 	(code: BrowseDownloadFailure) =>
 	(error: unknown): boolean =>
 		error instanceof BrowseDownloadError && error.code === code;
-
-interface ManualTimer {
-	readonly delayMs: number;
-	readonly callback: () => void;
-}
-
-/** Timers that never fire on their own: a test runs an armed callback itself. */
-function manualTimers(): {
-	readonly timers: Timers;
-	readonly armed: Set<ManualTimer>;
-} {
-	const armed = new Set<ManualTimer>();
-	return {
-		armed,
-		timers: {
-			after(delayMs, callback) {
-				const timer = { delayMs, callback };
-				armed.add(timer);
-				return () => {
-					armed.delete(timer);
-				};
-			},
-		},
-	};
-}
 
 describe("recipe filters, settings, search, catalog, and browse logic", () => {
 	it("computes nutrition, omega-3 (0.5 g boundary), protein, starch, vegetarian, dump-and-go, and appliance filters from recipe invariants", () => {
@@ -1349,10 +1323,10 @@ describe("summary library, search artifact, bundle budget, and native browse API
 	});
 
 	it("shares one request per URL within a downloader, and none across downloaders", async () => {
-		const { timers, armed } = manualTimers();
+		const time = createFakeTime();
 		const requested: string[] = [];
 		const ports: DownloadPorts = {
-			timers,
+			timers: time,
 			fetch: (url) => {
 				requested.push(url);
 				return Promise.resolve(
@@ -1389,18 +1363,17 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		const other = createBrowseDownloader(ports, browseLibraryDownload);
 		assert.notEqual(await other(release, pinned), first);
 		assert.deepEqual(requested, [pinned, SEARCHES, pinned]);
-		assert.equal(armed.size, 0);
+		assert.equal(time.pending, 0);
 	});
 
 	it("forgets a failed request so the next load retries it", async () => {
-		const { timers } = manualTimers();
 		const responses = [
 			new Response("unavailable", { status: 503 }),
 			Response.json(library),
 		];
 		const download = createBrowseDownloader(
 			{
-				timers,
+				timers: createFakeTime(),
 				fetch: () => {
 					const response = responses.shift();
 					if (!response) throw new Error("Unexpected download request");
@@ -1426,9 +1399,8 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			() => parseBrowseSearch(searchArtifact, OTHER_RELEASE),
 			failsWith("RECIPE_RELEASE_MISMATCH"),
 		);
-		const { timers } = manualTimers();
 		const served = (response: () => Response): DownloadPorts => ({
-			timers,
+			timers: createFakeTime(),
 			fetch: () => Promise.resolve(response()),
 		});
 		await assert.rejects(
@@ -1453,7 +1425,7 @@ describe("summary library, search artifact, bundle budget, and native browse API
 	const servingHtml = <Artifact>(download: ReleaseDownload<Artifact>) =>
 		createBrowseDownloader(
 			{
-				timers: manualTimers().timers,
+				timers: createFakeTime(),
 				fetch: () =>
 					Promise.resolve(
 						new Response("<!doctype html><title>Not JSON</title>", {
@@ -1519,20 +1491,13 @@ describe("summary library, search artifact, bundle budget, and native browse API
 			return fetch;
 		};
 		const timesOut = async (stage: "headers" | "body") => {
-			const { timers, armed } = manualTimers();
+			const time = createFakeTime();
 			const stalled = Promise.withResolvers<void>();
 			const loading = createBrowseDownloader(
-				{ timers, fetch: stalling(stage, stalled.resolve) },
+				{ timers: time, fetch: stalling(stage, stalled.resolve) },
 				browseLibraryDownload,
 			)(release);
-			await stalled.promise;
-			assert.deepEqual(
-				[...armed].map(({ delayMs }) => delayMs),
-				[15_000],
-				stage,
-			);
-			for (const timer of armed) timer.callback();
-			await assert.rejects(
+			const timedOut = assert.rejects(
 				loading,
 				(error: unknown) =>
 					failsWith("RECIPE_DOWNLOAD_UNAVAILABLE")(error) &&
@@ -1541,7 +1506,12 @@ describe("summary library, search artifact, bundle budget, and native browse API
 					error.cause.name === "TimeoutError",
 				stage,
 			);
-			assert.equal(armed.size, 0, stage);
+			await stalled.promise;
+			await time.advance(14_999);
+			assert.equal(time.pending, 1, stage);
+			await time.advance(1);
+			await timedOut;
+			assert.equal(time.pending, 0, stage);
 		};
 		await Promise.all([timesOut("headers"), timesOut("body")]);
 	});
@@ -1550,7 +1520,7 @@ describe("summary library, search artifact, bundle budget, and native browse API
 		const requested: string[] = [];
 		const download = createBrowseDownloader(
 			{
-				timers: manualTimers().timers,
+				timers: createFakeTime(),
 				fetch: (url) => {
 					requested.push(url);
 					return Promise.resolve(Response.json(library));

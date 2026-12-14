@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { describe, it } from "vitest";
 import type { KeyValueStore } from "../../src/lib/ports.ts";
-import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import {
 	openWatch,
 	reduceWatch,
@@ -33,6 +32,7 @@ import {
 	memoryStore,
 	recordingLog,
 } from "../support/fake-ports.ts";
+import { releaseId } from "../support/release-id.ts";
 
 // docs/development.md "Website updates": checks at startup, on foreground and
 // reconnect events coalesced to one minute, and every five minutes with
@@ -47,14 +47,9 @@ const ON_TIME = 0.5;
 const ORIGIN = "https://www.jsolly.com";
 const RELEASE_URL = `${ORIGIN}/release.json`;
 
-function release(hex: string): ReleaseId {
-	const id = hex.repeat(40);
-	if (!isReleaseId(id)) throw new Error(`${id} is not a release id`);
-	return id;
-}
-const A = release("a");
-const B = release("b");
-const C = release("c");
+const A = releaseId("a".repeat(40));
+const B = releaseId("b".repeat(40));
+const C = releaseId("c".repeat(40));
 
 /** A page whose visibility and connectivity a test sets, and can break. */
 interface FakePage {

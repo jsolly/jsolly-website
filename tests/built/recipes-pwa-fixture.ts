@@ -30,6 +30,7 @@ import {
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { fieldsOf } from "../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
+import { releaseId } from "../support/release-id.ts";
 import type { VercelSite } from "../support/vercel-site.ts";
 import { serveStatic } from "./pages.ts";
 
@@ -72,13 +73,6 @@ async function builtRelease(dist: string): Promise<ReleaseId> {
 			`${dist}/release.json names no release: ${JSON.stringify(sha)}`,
 		);
 	return sha;
-}
-
-/** The release whose SHA repeats one hex digit. */
-function repeatedRelease(digit: string): ReleaseId {
-	const release = digit.repeat(40);
-	if (!isReleaseId(release)) throw new Error(`${digit} is not a hex digit`);
-	return release;
 }
 
 /**
@@ -187,8 +181,8 @@ export async function openRecipePwaFixture(
 	};
 	try {
 		const [A, B] = await Promise.all([
-			copyAtRelease(dist, join(root, "A"), repeatedRelease("a")),
-			copyAtRelease(dist, join(root, "B"), repeatedRelease("b")),
+			copyAtRelease(dist, join(root, "A"), releaseId("a".repeat(40))),
+			copyAtRelease(dist, join(root, "B"), releaseId("b".repeat(40))),
 		]);
 		const directories: Readonly<Record<Deployment, string>> = {
 			A: A.directory,

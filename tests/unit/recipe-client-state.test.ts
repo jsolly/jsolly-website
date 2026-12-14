@@ -64,13 +64,14 @@ import {
 	writeRecipePreferences,
 } from "../../src/components/recipes/unit-preference.ts";
 import type { KeyValueStore } from "../../src/lib/ports.ts";
-import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
+import type { ReleaseId } from "../../src/lib/release-id.ts";
 import {
 	blockedStore,
 	createFakeTime,
 	memoryStore,
 	settle,
 } from "../support/fake-ports.ts";
+import { releaseId } from "../support/release-id.ts";
 
 const data = loadRecipeLibrary();
 const SITE = "https://www.jsolly.com";
@@ -100,11 +101,6 @@ const SIDE_RECIPE: RecipeIndexEntry = {
 	type: "meal",
 	familyOptions: [{ id: "rice" }, { id: "pita" }],
 };
-
-function releaseId(id: string): ReleaseId {
-	if (!isReleaseId(id)) throw new Error(`${id} is not a release id`);
-	return id;
-}
 
 const RELEASE = releaseId("1".repeat(40));
 const OTHER_RELEASE = releaseId("2".repeat(40));
