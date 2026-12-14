@@ -22,7 +22,7 @@ import retiredCategories from "./src/lib/blog/retired-categories.json" with {
 import { readBuildEnv } from "./src/lib/build-env.js";
 import { astroCsp } from "./src/lib/csp-policy.js";
 
-const buildEnv = readBuildEnv(process.env);
+const buildEnv = readBuildEnv();
 
 // Astro builds these as dist/404.html and dist/500.html; they are not routes.
 const ERROR_ROUTES = new Set(["/404/", "/500/"]);

@@ -4,7 +4,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isMissingFile } from "../../../lib/node-ports.js";
+import { isMissingFile } from "../../../lib/missing-file.js";
 
 /** 0 when the tool succeeded or found nothing to report; 1 when it found a problem. */
 export type ExitCode = 0 | 1;

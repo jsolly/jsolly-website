@@ -1,5 +1,5 @@
 // Runs the production scenario through the production smoke runner against
-// dist/ deployed the way Vercel deploys it (tests/support/vercel-site.ts:
+// dist/ deployed the way Vercel deploys it (tests/vercel-site.ts:
 // vercel.ts's routes, the real middleware.ts default export behind its
 // matcher, then the static files), in a Chromium that resolves nothing but
 // this machine. Both of the runner's contexts run: the scenario with service
@@ -12,18 +12,21 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, it } from "vitest";
 import { z } from "zod";
-import middleware, { config } from "../middleware.ts";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { parseSmokeRequest, runSmoke } from "../monitoring/production-smoke.ts";
-import { productionScenario } from "../monitoring/production-smoke-scenario.ts";
-import { JOURNAL_FILE } from "../monitoring/smoke-journal.ts";
-import { rootVercelRoutes } from "./support/vercel-routes.ts";
-import { serveVercelSite, type VercelSite } from "./support/vercel-site.ts";
+import middleware, { config } from "../../middleware.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import {
+	parseSmokeRequest,
+	runSmoke,
+} from "../../monitoring/production-smoke.ts";
+import { productionScenario } from "../../monitoring/production-smoke-scenario.ts";
+import { JOURNAL_FILE } from "../../monitoring/smoke-journal.ts";
+import { rootVercelRoutes } from "../vercel-routes.ts";
+import { serveVercelSite, type VercelSite } from "../vercel-site.ts";
 
-const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
+const DIST = fileURLToPath(new URL("../../dist/", import.meta.url));
 // Gitignored; .github/workflows/ci.yml uploads it when CI fails.
 const KEPT = fileURLToPath(
-	new URL("../test-results/production-smoke-built/", import.meta.url),
+	new URL("../../test-results/production-smoke-built/", import.meta.url),
 );
 const POST_PATH = /^\/blog\/[^/]+\/$/u;
 // Every page and file the scenario checks over HTTP, besides one blog post.

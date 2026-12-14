@@ -121,6 +121,6 @@ jobs:
       # Fails this job when it reports a smoke failure.
       - name: Report to shared-infra scheduled checks
         env:
-          SMOKE_JOB_RESULT: ${{ needs.smoke.result }}
-          SMOKE_RELEASE_SHA: ${{ needs.smoke.outputs.release-sha }}
-        run: node monitoring/production-smoke-report.ts
+          JOB_RESULT: ${{ needs.smoke.result }}
+          RELEASE_SHA: ${{ needs.smoke.outputs.release-sha }}
+        run: node monitoring/job-report.ts production-smoke

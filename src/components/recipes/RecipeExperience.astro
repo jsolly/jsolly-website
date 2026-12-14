@@ -17,7 +17,7 @@ import type { RecipeIndexEntry, RecipeType } from "./types.js";
 interface Props { collection?: RecipeType; saved?: boolean; writesFragments?: boolean; }
 const { collection = "meal", saved = false, writesFragments = false } = Astro.props;
 const release = releaseSha();
-const { maintenance, assetPin: deployment } = readBuildEnv(process.env);
+const { maintenance, assetPin: deployment } = readBuildEnv();
 const { recipes } = loadRecipeLibrary();
 const state = parseBrowseParams(new URLSearchParams(), recipes);
 const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchParams({ dpl: deployment })}` : "");

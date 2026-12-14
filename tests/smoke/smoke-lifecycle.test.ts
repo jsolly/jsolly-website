@@ -12,17 +12,17 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { journalDevtools } from "../monitoring/production-smoke.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { journalDevtools } from "../../monitoring/production-smoke.ts";
 import {
 	createEventJournal,
 	type EventJournalDocument,
 	type PageJournal,
-} from "../monitoring/smoke-journal.ts";
+} from "../../monitoring/smoke-journal.ts";
 import {
 	LIFECYCLE_BINDING,
 	type LifecycleEvent,
-} from "../monitoring/smoke-lifecycle.ts";
+} from "../../monitoring/smoke-lifecycle.ts";
 
 type Entry = EventJournalDocument["entries"][number];
 

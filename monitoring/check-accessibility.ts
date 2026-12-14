@@ -11,9 +11,14 @@ import { fileURLToPath } from "node:url";
 import type { AxeResults } from "axe-core";
 import axeCore from "axe-core";
 import type { Browser } from "playwright";
-import type { Logger } from "../src/lib/ports.ts";
 import { SAMPLE, WIDTHS, type Width } from "./constants.ts";
 import { launchLoopbackBrowser } from "./loopback-browser.ts";
+
+/** Where the audit reports progress (`info`) and handled failures (`error`); `console` satisfies it. */
+export interface Logger {
+	info(line: string): void;
+	error(message: string, ...details: readonly unknown[]): void;
+}
 
 declare global {
 	interface Window {

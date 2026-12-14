@@ -1,7 +1,7 @@
 // Black-box browser helpers for the recipe integration suites.
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
-import { collectErrors, waitForHydration } from "./browser.ts";
-import { normalizeText } from "./support/canonical-recipes.ts";
+import { collectErrors, waitForHydration } from "../browser.ts";
+import { normalizeText } from "./canonical-recipes.ts";
 
 export const DESKTOP_VIEWPORT = { width: 1280, height: 900 } as const;
 export const MOBILE_VIEWPORT = { width: 390, height: 844 } as const;

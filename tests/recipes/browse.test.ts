@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import type { Browser, Locator, Page, Route } from "playwright";
 import { afterAll as after, beforeAll as before, describe, it } from "vitest";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { collectErrors, serveStatic, waitForHydration } from "./browser.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { collectErrors, serveStatic, waitForHydration } from "../browser.ts";
+import type { VercelSite } from "../vercel-site.ts";
+import {
+	type CanonicalRecipe,
+	loadCanonicalRecipes,
+	sortStrings,
+} from "./canonical-recipes.ts";
 import {
 	DESKTOP_VIEWPORT,
 	LEARN_MORE_LABEL,
@@ -12,12 +18,6 @@ import {
 	waitForLibraryReady,
 	waitForRecipeReady,
 } from "./recipes-browser.ts";
-import {
-	type CanonicalRecipe,
-	loadCanonicalRecipes,
-	sortStrings,
-} from "./support/canonical-recipes.ts";
-import type { VercelSite } from "./support/vercel-site.ts";
 
 const LANDING = "/recipes/";
 const PROTEINS = /^Proteins:/u;

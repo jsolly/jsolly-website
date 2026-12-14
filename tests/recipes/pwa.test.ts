@@ -12,14 +12,11 @@ import { join } from "node:path";
 import type { BrowserContext, BrowserContextOptions, Page } from "playwright";
 import { afterAll, it, vi } from "vitest";
 import { z } from "zod";
-import { fieldsOf } from "../src/lib/guards.ts";
-import { collectErrors, waitForHydration } from "./browser.ts";
-import { MARKERS, openRecipePwaFixture } from "./recipes-pwa-fixture.ts";
-import { readBuilt } from "./support/built-site.ts";
-import {
-	loadCanonicalRecipes,
-	sortStrings,
-} from "./support/canonical-recipes.ts";
+import { fieldsOf } from "../../src/lib/guards.ts";
+import { collectErrors, waitForHydration } from "../browser.ts";
+import { readBuilt } from "../built-site.ts";
+import { loadCanonicalRecipes, sortStrings } from "./canonical-recipes.ts";
+import { MARKERS, openRecipePwaFixture } from "./pwa-fixture.ts";
 
 const LANDING = "/recipes/";
 const SAVED_PAGE = "/recipes/saved/";

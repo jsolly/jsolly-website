@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import type { Browser } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { collectErrors, serveStatic } from "./browser.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { collectErrors, serveStatic } from "../browser.ts";
+import type { VercelSite } from "../vercel-site.ts";
+import {
+	type CanonicalRecipe,
+	loadCanonicalRecipes,
+} from "./canonical-recipes.ts";
 import {
 	DESKTOP_VIEWPORT,
 	FAMILY_SIDE_LABEL,
@@ -12,11 +17,6 @@ import {
 	waitForLibraryReady,
 	waitForRecipeReady,
 } from "./recipes-browser.ts";
-import {
-	type CanonicalRecipe,
-	loadCanonicalRecipes,
-} from "./support/canonical-recipes.ts";
-import type { VercelSite } from "./support/vercel-site.ts";
 
 const LANDING = "/recipes/";
 const COLLECTIONS = { meal: "meals", smoothie: "smoothies" } as const;

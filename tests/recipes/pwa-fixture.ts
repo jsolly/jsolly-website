@@ -22,13 +22,21 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { globby } from "globby";
 import type { Browser } from "playwright";
-import { buildRecipePwa, type RecipePwa } from "../build/recipes/pwa-build.ts";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { fieldsOf } from "../src/lib/guards.ts";
-import { isReleaseId, type ReleaseId } from "../src/lib/release-id.ts";
-import { serveStatic } from "./browser.ts";
-import { releaseId } from "./support/release-id.ts";
-import type { VercelSite } from "./support/vercel-site.ts";
+import {
+	buildRecipePwa,
+	type RecipePwa,
+} from "../../build/recipes/pwa-build.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { fieldsOf } from "../../src/lib/guards.ts";
+import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
+import { serveStatic } from "../browser.ts";
+import type { VercelSite } from "../vercel-site.ts";
+
+/** `text` as a release id; throws when it is not a full lowercase SHA. */
+function releaseId(text: string): ReleaseId {
+	if (!isReleaseId(text)) throw new Error(`${text} is not a release id`);
+	return text;
+}
 
 type Deployment = "A" | "B" | "broken" | "maintenance";
 

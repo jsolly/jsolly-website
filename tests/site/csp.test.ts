@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { siteHeaderPolicy } from "../src/lib/csp-policy.ts";
-import { collectErrors, serveStatic, stubOffOrigin } from "./browser.ts";
-import { DIST } from "./support/built-site.ts";
-import type { VercelSite } from "./support/vercel-site.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { siteHeaderPolicy } from "../../src/lib/csp-policy.ts";
+import { collectErrors, serveStatic, stubOffOrigin } from "../browser.ts";
+import { DIST } from "../built-site.ts";
+import type { VercelSite } from "../vercel-site.ts";
 
 const RECIPES = "/recipes/";
 const UNLISTED_IMAGE = "https://example.invalid/x.png";

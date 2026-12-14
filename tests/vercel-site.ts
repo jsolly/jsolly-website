@@ -25,7 +25,7 @@ interface VercelMiddleware {
 export interface VercelSiteOptions {
 	/** The directory Vercel serves as static files (a build's dist/). */
 	readonly root: string;
-	/** The project's redirect and header routes, compiled by tests/support/vercel-routes.ts. */
+	/** The project's redirect and header routes, compiled by tests/vercel-routes.ts. */
 	readonly routes?: readonly CompiledRoute[];
 	readonly middleware?: VercelMiddleware;
 	/** Each function by the exact path it answers. */

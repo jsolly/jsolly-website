@@ -23,7 +23,7 @@ import {
 import { retiredRecipePath } from "../../src/components/recipes/recipe-url.ts";
 import { type BuildEnv, readBuildEnv } from "../../src/lib/build-env.ts";
 import { fieldsOf } from "../../src/lib/guards.ts";
-import { isMissingFile } from "../../src/lib/node-ports.ts";
+import { isMissingFile } from "../../src/lib/missing-file.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import {
 	APP_MANIFEST,
@@ -528,7 +528,7 @@ export async function buildRecipePwa(
 
 if (import.meta.main) {
 	if (process.argv.length > 2) throw new Error(USAGE);
-	const { maintenance, assetPin } = readBuildEnv(process.env);
+	const { maintenance, assetPin } = readBuildEnv();
 	if (maintenance)
 		console.info("Maintenance build: no recipe service worker written.");
 	else {

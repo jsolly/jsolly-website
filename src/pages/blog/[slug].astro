@@ -76,7 +76,7 @@ const crumbs = [
 ];
 const structured = jsonLd(blogPosting(data, categoryName, site));
 const breadcrumb = jsonLd(breadcrumbList(crumbs, site));
-const { maintenance } = readBuildEnv(process.env);
+const { maintenance } = readBuildEnv();
 ---
 <BlogLayout title={data.title} description={data.description} image={image} imageAlt={data.imageAlt} section="blog" article>
 	<Fragment slot="head">

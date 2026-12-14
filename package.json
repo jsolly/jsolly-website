@@ -29,6 +29,7 @@
 		"check:semgrep": "node scripts/check-semgrep.ts",
 		"check:osv": "bash scripts/check-osv.sh",
 		"smoke:production": "TEST_SUITE=production npx --no-install vitest run",
+		"test:contracts": "TEST_SUITE=contract npx --no-install vitest run",
 		"recipes:usda": "node --import ./build/ts-sources.ts src/components/recipes/tools/usda.ts",
 		"check:a11y": "node monitoring/check-accessibility.ts",
 		"check:a11y:sample": "node monitoring/check-accessibility.ts --sample"

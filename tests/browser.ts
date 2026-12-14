@@ -7,8 +7,8 @@ import { BROWSE_FRAGMENTS_DIR } from "../src/components/recipes/recipe-browse-fr
 import { createBrowseHandler } from "../src/components/recipes/recipe-browse-handler.ts";
 import { ERROR_REPORT_ORIGIN } from "../src/lib/error-categories.ts";
 import { recipeBrowseDestination } from "../src/lib/recipe-browse-route.ts";
-import { DIST, ROOT } from "./support/built-site.ts";
-import { serveVercelSite, type VercelSite } from "./support/vercel-site.ts";
+import { DIST, ROOT } from "./built-site.ts";
+import { serveVercelSite, type VercelSite } from "./vercel-site.ts";
 
 const EVERY_PATH = /^/u;
 // Blog posts can embed third-party frames; browser tests answer every
@@ -30,7 +30,7 @@ function browseRewrite(request: Request): Response {
 
 /**
  * Serves `root` on a free local port the way a static host does, through the
- * shared Vercel site (tests/support/vercel-site.ts) with only the native
+ * shared Vercel site (tests/vercel-site.ts) with only the native
  * browse rewrite and function: a path ending in / answers with its
  * index.html, anything missing with a plain 404. `headers` go on every
  * response, as vercel.ts's do. The browse function reads `root` and the

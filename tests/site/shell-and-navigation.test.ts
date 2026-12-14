@@ -4,14 +4,14 @@ import { join } from "node:path";
 import type { Browser, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
 import { z } from "zod";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
 	collectErrors,
 	serveStatic,
 	stubOffOrigin,
 	waitForHydration,
-} from "./browser.ts";
-import { DIST } from "./support/built-site.ts";
+} from "../browser.ts";
+import { DIST } from "../built-site.ts";
 
 const ISLAND_MODULE = /\s(?:component|renderer)-url="(?<url>[^"]+)"/gu;
 const GEO_DEV_LINK = /Geo Dev/u;

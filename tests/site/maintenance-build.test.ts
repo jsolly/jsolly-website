@@ -1,36 +1,80 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { it } from "vitest";
-import { SAMPLE } from "../monitoring/constants.ts";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { ERROR_REPORT_ORIGIN } from "../src/lib/error-categories.ts";
-import { siteRouter } from "../src/lib/site-router.ts";
+import { afterAll, beforeAll, it } from "vitest";
+import { SAMPLE } from "../../monitoring/constants.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import type { Routing } from "../../src/lib/edge-routing.ts";
+import { ERROR_REPORT_ORIGIN } from "../../src/lib/error-categories.ts";
+import { siteRouter } from "../../src/lib/site-router.ts";
 import {
 	collectErrors,
 	servedAsProduction,
 	serveStatic,
 	waitForHydration,
-} from "./browser.ts";
+} from "../browser.ts";
 import {
 	type BuiltPage,
 	exists,
 	readBuiltPages,
 	routeManifest,
-} from "./support/built-site.ts";
+} from "../built-site.ts";
 import {
 	attribute,
 	elementsUnder,
 	isHtmlElement,
 	parseHtml,
-} from "./support/html-tree.ts";
-import {
-	type MarkdownHtmlFacts,
-	markdownHtmlFacts,
-} from "./support/markdown-html.ts";
-import { ownResponse } from "./support/routing.ts";
-import { suiteFacts } from "./support/suite-facts.ts";
-import { createTempCopy, requireSuccess } from "./support/temp-copy.ts";
+} from "./html-tree.ts";
+import { type MarkdownHtmlFacts, markdownHtmlFacts } from "./markdown-html.ts";
+import { createTempCopy, requireSuccess, settleAll } from "./temp-copy.ts";
+
+/** The router's own response; a continuation or rewrite fails, naming what the router decided. */
+function ownResponse(routing: Routing): Response {
+	if (routing.kind !== "respond") {
+		throw new Error(
+			`The router decided to ${routing.kind} instead of answering itself.`,
+		);
+	}
+	return routing.response;
+}
+
+/** Registers a cleanup that runs after the suite. */
+type Defer = (cleanup: () => Promise<void>) => void;
+
+/**
+ * Gathers a suite's facts in a beforeAll hook and returns their reader. The
+ * facts are frozen, and reading them before the hook finished throws rather
+ * than yielding undefined. `gather` hands every resource it opens to `defer`
+ * as soon as it opens it, so the resource closes after the suite even when a
+ * later step of `gather` fails. Every cleanup runs, even when another
+ * fails.
+ */
+function suiteFacts<T extends object>(
+	gather: (defer: Defer) => Promise<T>,
+	timeoutMs?: number,
+): () => Readonly<T> {
+	let facts: Readonly<T> | undefined;
+	const cleanups: (() => Promise<void>)[] = [];
+	beforeAll(async () => {
+		facts = Object.freeze(
+			await gather((cleanup) => {
+				cleanups.push(cleanup);
+			}),
+		);
+	}, timeoutMs);
+	afterAll(() =>
+		settleAll(
+			cleanups.map((cleanup) => cleanup()),
+			"suite cleanups",
+		),
+	);
+	return () => {
+		if (facts === undefined) {
+			throw new Error("suite facts read before their beforeAll hook finished");
+		}
+		return facts;
+	};
+}
 
 // A MAINTENANCE_MODE=true build takes the whole site offline — portfolio,
 // blog, and recipes — while shipping no recipe service worker or manifest so

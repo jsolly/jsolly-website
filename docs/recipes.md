@@ -347,8 +347,8 @@ its response body included, is abandoned after 30 seconds. Errors omit input
 contents and credential-bearing diagnostics; a failed lookup names only its
 category: a request that did not complete, the HTTP status, a body that was not
 complete JSON, a record of an unexpected shape, or a response that repeated the
-key. The command does not modify recipe data or run during builds, tests or
-browser requests.
+key. The command does not modify recipe data or run during builds, browser tests
+or browser requests. The Contracts workflow runs it daily as described below.
 
 John runs the following steps in his own terminal. Agents do not run the human
 secret-read command or borrow human credentials. AgentMcp intentionally cannot
@@ -442,7 +442,22 @@ never save the credential response or enable credential-bearing SDK diagnostics.
 Ownership: shared-infra owns `/shared/nutrition/usda-api-key` in account
 `730335616323`, `us-east-1`, and its human provisioning/rotation procedure. John
 enters the SecureString value outside CloudFormation. Neither repository stores
-the key or a placeholder. This source migration removes the website's agent
+the key or a placeholder in its files. One copy lives outside the files: the
+`USDA_API_KEY` GitHub Actions secret, which John sets from the parameter and
+sets again after each rotation:
+
+```bash
+set -o pipefail
+env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_SECURITY_TOKEN aws ssm get-parameter --profile prod-admin --name arn:aws:ssm:us-east-1:730335616323:parameter/shared/nutrition/usda-api-key --with-decryption --region us-east-1 --query Parameter.Value --output text | gh secret set USDA_API_KEY --repo jsolly/jsolly-website
+```
+
+`.github/workflows/contracts.yml` passes it to one step on `main`, which runs
+`npm run test:contracts`: `tests/contracts/usda.test.ts` pipes it to the real
+`recipes:usda` command, checks that FDC 168389's printed record still matches
+the reviewed values in `nutrition-data.json`, that a search answers, and that
+neither prints the key. Scheduled and manual runs report as `usda-contract`
+([shared-infra fields](shared-infra.md)). A failed run after a rotation usually
+means the secret still holds the old key. This source migration removes the website's agent
 credential consumer; it does not remove the historical IAM exception, installed
 helpers, cached sessions or saved cloud environments. Shared-trust retirement
 requires the separate dependency and native-acceptance evidence. No AgentMcp
@@ -462,10 +477,7 @@ without printing headers, key bytes, provider payloads or credential diagnostics
 Do not change recipe data until public records and nutritional assumptions are
 reviewed. Source merge does not prove a live key read, human recovery or refresh.
 
-Offline tests exercise real bounded stdin streams, partial-stream errors,
-credential redaction, fixed-origin HTTP behavior and in-process `refreshModels`
-reconciliation. These fixtures never read real AWS configuration/caches,
-retrieve a key, call USDA or rewrite canonical nutrition.
+No offline tests cover the tools; the live contract above is their test.
 
 ### Evidence
 
@@ -570,7 +582,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle is a
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file; `tests/unit/vercel-functions.test.ts` ships the function that way, loads it in plain Node and answers a `/recipes/?browse=1&q=salmon` search from a fixture deployment, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It binds the deployment's files, `MAINTENANCE_MODE`, a random shuffle seed and the function log to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which reads nothing else, keeps its parsed downloads per handler and retries a failed one on the next request; tests bind their own files, switch, seeds and log. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/native-browse.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates
@@ -722,7 +734,7 @@ which adds `Content-Type: application/javascript` and `Cache-Control: no-cache`.
 
 The kill-switch files are never removed while the old host is served: a browser
 that has not yet made its update check would otherwise keep serving the old
-cached recipe pages. `tests/blogthedata-killswitch.test.ts` proves both
+cached recipe pages. `tests/legacy/blogthedata-killswitch.test.ts` proves both
 retirements in Chromium across two origins. Visitors who had the old app
 installed install the new one from `/recipes/`.
 

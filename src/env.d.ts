@@ -17,5 +17,6 @@ declare namespace NodeJS {
 		readonly A11Y_RESULTS?: string;
 		readonly PRODUCTION_SMOKE_REQUEST_ID?: string;
 		readonly PRODUCTION_SMOKE_RELEASE_SHA?: string;
+		readonly USDA_API_KEY?: string;
 	}
 }

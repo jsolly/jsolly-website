@@ -74,7 +74,7 @@ killed invocation.
 
 Healthy visits send nothing, so silence cannot show that forwarding broke. The
 Production smoke workflow therefore posts one `forwarding-probe` report after each
-production deployment and daily, from `tests/production-acceptance.test.ts`,
+production deployment and daily, from `tests/smoke/production-acceptance.test.ts`,
 and fails unless it answers `204`. The receiver writes the probe as an `info`
 line (`{"level":"info","message":"Production smoke verified client-error
 forwarding.",...}`), so the `{ $.level = "error" }` metric filter and the alarm
@@ -143,7 +143,7 @@ and server-side diagnostics to investigate an alert.
 IDs and timeouts used by `src/lib/client-error-admission.ts`. The corresponding
 Vercel Firewall rules return `429` once limits are exceeded while the existing
 per-IP rule keeps its 60/minute budget. Do not flood the production receiver to
-test limits: run the local API tests for denial and duplicate cases.
+test limits; no automated test covers denial or duplicate cases.
 
 ## Threshold
 

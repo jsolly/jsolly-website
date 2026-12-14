@@ -9,9 +9,9 @@ import { afterAll, beforeAll, it } from "vitest";
 import {
 	JSOLLY_ORIGIN,
 	LEGACY_PROJECT,
-} from "../build/blogthedata-redirects.ts";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { legacyVercelRoutes, routePath } from "./support/vercel-routes.ts";
+} from "../../build/blogthedata-redirects.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { legacyVercelRoutes, routePath } from "../vercel-routes.ts";
 
 // Two origins stand in for the cutover. Origin A first plays the old
 // blogthedata.com: a cache-first recipe worker, like the retired ones (same
@@ -22,7 +22,7 @@ import { legacyVercelRoutes, routePath } from "./support/vercel-routes.ts";
 // update check must install the kill-switch, which empties the caches,
 // unregisters and reloads the tab onto origin B's mapped page.
 const PUBLIC_DIR = fileURLToPath(
-	new URL(`../${LEGACY_PROJECT}/public/`, import.meta.url),
+	new URL(`../../${LEGACY_PROJECT}/public/`, import.meta.url),
 );
 const RECIPE_POST = "/post/15-minute-dump-and-go-instant-pot-recipes/";
 const LANDING_TIMEOUT_MS = 15_000;

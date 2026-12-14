@@ -5,10 +5,10 @@ import { fileURLToPath } from "node:url";
 import type { Header, Redirect } from "@vercel/routing-utils";
 import { getTransformedRoutes, isHandler } from "@vercel/routing-utils";
 import { z } from "zod";
-import { config as rootConfig } from "../../vercel.ts";
+import { config as rootConfig } from "../vercel.ts";
 
 const LEGACY_VERCEL_JSON = fileURLToPath(
-	new URL("../../legacy/blogthedata/vercel.json", import.meta.url),
+	new URL("../legacy/blogthedata/vercel.json", import.meta.url),
 );
 
 // The parts of a vercel.json that routing reads.

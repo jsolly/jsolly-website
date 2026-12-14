@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
 import type { Browser, Locator, Page } from "playwright";
 import { afterAll as after, beforeAll as before, it } from "vitest";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { collectErrors, serveStatic } from "./browser.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { collectErrors, serveStatic } from "../browser.ts";
+import type { VercelSite } from "../vercel-site.ts";
+import {
+	collectFlowLeaves,
+	type FlowNode,
+	findRecipe,
+	isFlowBranch,
+	loadCanonicalRecipes,
+	normalizeText,
+} from "./canonical-recipes.ts";
 import {
 	DESKTOP_VIEWPORT,
 	FAMILY_SIDE_LABEL,
@@ -14,15 +23,6 @@ import {
 	VITAMINS_LABEL,
 	waitForRecipeReady,
 } from "./recipes-browser.ts";
-import {
-	collectFlowLeaves,
-	type FlowNode,
-	findRecipe,
-	isFlowBranch,
-	loadCanonicalRecipes,
-	normalizeText,
-} from "./support/canonical-recipes.ts";
-import type { VercelSite } from "./support/vercel-site.ts";
 
 const MEAL_ID = "greek-turkey-patties";
 const MEAL_PATH = `/recipes/${MEAL_ID}/`;
@@ -795,8 +795,7 @@ it("Share this recipe shows the link to copy where clipboard writes are refused,
 	assert.ok(site && browser);
 	// Headless Chromium on Linux has no share sheet, and it refuses clipboard
 	// writes until the site is granted the permission: the two fallbacks a
-	// reader without a share sheet meets. The share sheet's own outcomes are
-	// covered against the share seam in tests/unit/recipe-share.test.ts.
+	// reader without a share sheet meets; the share sheet itself has no test.
 	const expectedUrl = `${site.origin}${MEAL_PATH}?servings=4&units=us&starch=`;
 	const readShare = async (page: Page) => {
 		const share = page.locator(".recipe-share");

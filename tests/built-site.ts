@@ -9,19 +9,19 @@ import { globby } from "globby";
 import { JSDOM } from "jsdom";
 import { parseDocument } from "yaml";
 import { z } from "zod";
-import { isMissingFile } from "../../src/lib/node-ports.ts";
+import { isMissingFile } from "../src/lib/missing-file.ts";
 import {
 	attribute,
 	elementsUnder,
 	isHtmlElement,
 	parseHtml,
-} from "./html-tree.ts";
+} from "./site/html-tree.ts";
 
 /** The repository checkout these suites run in. */
-export const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /** The repository's built site, as `npm run build` writes it. */
 export const DIST = join(ROOT, "dist");
-const POSTS = new URL("../../src/content/blog/posts/", import.meta.url);
+const POSTS = new URL("../src/content/blog/posts/", import.meta.url);
 
 /** One built HTML page: its path relative to the site root, and its markup. */
 export interface BuiltPage {

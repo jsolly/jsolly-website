@@ -3,7 +3,7 @@ import { readBuildEnv } from "../lib/build-env.js";
 import { releaseSha } from "../lib/build-release.js";
 import Button from "../lib/components/ui/button.svelte";
 
-const enabled = !import.meta.env.DEV && readBuildEnv(process.env).vercelEnv !== "preview";
+const enabled = !import.meta.env.DEV && readBuildEnv().vercelEnv !== "preview";
 ---
 {enabled && <aside id="site-update-notice" class="update-notice" data-release={releaseSha()} aria-label="Website update" hidden>
 	<p role="status">Update available. A new version of this website is ready.</p>

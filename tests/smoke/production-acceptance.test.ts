@@ -4,16 +4,19 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { it } from "vitest";
-import { parseSmokeRequest, runSmoke } from "../monitoring/production-smoke.ts";
+import {
+	parseSmokeRequest,
+	runSmoke,
+} from "../../monitoring/production-smoke.ts";
 import {
 	PRODUCTION_ORIGIN,
 	productionScenario,
 	verifyClientErrorForwarding,
-} from "../monitoring/production-smoke-scenario.ts";
+} from "../../monitoring/production-smoke-scenario.ts";
 
 // The workflow uploads this directory whether or not the run passes.
 const ARTIFACTS = fileURLToPath(
-	new URL("../production-smoke-artifacts/", import.meta.url),
+	new URL("../../production-smoke-artifacts/", import.meta.url),
 );
 
 it("the intended production release passes public navigation, content and recipe worker acceptance", async () => {

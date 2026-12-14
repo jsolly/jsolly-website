@@ -3,16 +3,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { afterAll, beforeAll, it } from "vitest";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.ts";
-import { postHref } from "../src/lib/blog/urls.ts";
-import { ERROR_REPORT_ORIGIN } from "../src/lib/error-categories.ts";
+import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { postHref } from "../../src/lib/blog/urls.ts";
+import { ERROR_REPORT_ORIGIN } from "../../src/lib/error-categories.ts";
 import {
 	collectErrors,
 	servedAsProduction,
 	serveStatic,
 	stubOffOrigin,
 	waitForHydration,
-} from "./browser.ts";
+} from "../browser.ts";
 import {
 	DIST,
 	distFileFor,
@@ -20,8 +20,8 @@ import {
 	publishedPosts,
 	readBuilt,
 	robotsMeta,
-} from "./support/built-site.ts";
-import type { VercelSite } from "./support/vercel-site.ts";
+} from "../built-site.ts";
+import type { VercelSite } from "../vercel-site.ts";
 
 const SITE = "https://www.jsolly.com";
 const DESKTOP = { width: 1280, height: 900 };
