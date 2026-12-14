@@ -15,7 +15,7 @@
 	} from "./constants.js";
 	import FilterMultiSelect from "./FilterMultiSelect.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
-	import { canCheck, canChoose } from "./recipe-library-controller.js";
+	import { canCheck, canChoose } from "./recipe-library-state.js";
 	import { APPLIANCE_KEYS, choiceUnavailable } from "./recipe-settings.js";
 	import type { FilterChoices } from "./recipe-summary.js";
 	import type { ApplianceInventory, ApplianceKey, CheckFilter, ChoiceFilter, RecipeFilters, RecipeType, ServingChoice } from "./types.js";

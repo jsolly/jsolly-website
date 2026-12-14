@@ -1,7 +1,7 @@
 // What the recipe library leaves in its history entry so Back restores the
-// collection as the reader left it: the cards in their order, the search and
-// shuffle seed, how far the reader had loaded and scrolled, and the recipe
-// they opened. The library writes it on leaving and reads it on return.
+// collection as the reader left it: the results with every card loaded, in
+// their order and with their shuffle seed, the search, how far the reader had
+// loaded and scrolled, and the recipe they opened. The library writes it on leaving and reads it on return.
 import type { ReleaseId } from "../../lib/release-id.ts";
 import {
 	fieldsOf,
@@ -17,7 +17,7 @@ import {
 import { isRecipeCardSummary } from "./recipe-browse-library.ts";
 import { isApplianceKey } from "./recipe-settings.ts";
 import type { BrowseResult, FilterChoices } from "./recipe-summary.ts";
-import type { CheckFilter, RecipeCardSummary, RecipeType } from "./types.ts";
+import type { CheckFilter, RecipeType } from "./types.ts";
 
 /** The history entry field a visit is kept in. */
 const VISIT_KEY = "recipeList";
@@ -34,11 +34,9 @@ export interface LibraryVisit extends VisitPosition {
 	readonly saved: boolean;
 	readonly collection: RecipeType;
 	readonly query: string;
-	readonly seed: string;
-	/** Every card loaded, in the order shown. */
-	readonly cards: readonly RecipeCardSummary[];
-	/** How many of `cards` were showing. */
+	/** How many of the result's cards were showing. */
 	readonly limit: number;
+	/** The results, with every card loaded in the order shown. */
 	readonly result: BrowseResult;
 }
 
@@ -116,42 +114,21 @@ export function readLibraryVisit(
 ): LibraryVisit | null {
 	const visit = fieldsOf(state)[VISIT_KEY];
 	if (visit === undefined) return null;
-	const {
-		saved,
-		collection,
-		query,
-		seed,
-		cards,
-		limit,
-		result,
-		scrollY,
-		openedId,
-	} = fieldsOf(visit);
+	const { saved, collection, query, limit, result, scrollY, openedId } =
+		fieldsOf(visit);
 	const { release: written } = fieldsOf(result);
 	if (written !== release) return null;
 	if (
 		isBoolean(saved) &&
 		isRecipeType(collection) &&
 		isString(query) &&
-		isString(seed) &&
-		isArrayOf(cards, isRecipeCardSummary) &&
 		isInteger(limit) &&
 		limit > 0 &&
 		isBrowseResult(result, release) &&
 		isFiniteNumber(scrollY) &&
 		isString(openedId)
 	)
-		return {
-			saved,
-			collection,
-			query,
-			seed,
-			cards,
-			limit,
-			result,
-			scrollY,
-			openedId,
-		};
+		return { saved, collection, query, limit, result, scrollY, openedId };
 	throw new Error(
 		`The recipe library's history entry for release ${release} is unreadable.`,
 	);

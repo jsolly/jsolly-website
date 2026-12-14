@@ -7,6 +7,8 @@ import {
 	DESKTOP_VIEWPORT,
 	FAMILY_SIDE_LABEL,
 	loadCanonicalRecipes,
+	MOBILE_VIEWPORT,
+	openLibraryPage,
 	SERVINGS_LABEL,
 	type StaticSite,
 	startBrowser,
@@ -284,5 +286,57 @@ it("/recipes/#meal-results stays on the landing page and scrolls the results int
 		assert.deepEqual(errors, []);
 	} finally {
 		await context.close();
+	}
+});
+
+it("Back to a library left before any browsing restores its first page, place and focus", {
+	timeout: 30_000,
+}, async () => {
+	assert.ok(site && browser);
+	const { recipes } = await loadCanonicalRecipes();
+	const firstPage = recipes
+		.filter((recipe) => recipe.type === "meal")
+		.slice(0, 6)
+		.map(({ id }) => id);
+	// Holding the page's timers holds the background download, and on a phone
+	// the next batch's trigger stays far below the second card, so the reader
+	// leaves the very cards the server rendered.
+	const session = await openLibraryPage(
+		browser,
+		site.origin,
+		`${LANDING}${COLLECTIONS.meal}/`,
+		{ installClock: true, viewport: MOBILE_VIEWPORT },
+	);
+	const { page, errors } = session;
+	const titles = page.locator(".recipe-card a.title-button");
+	const shownIds = () =>
+		titles.evaluateAll((links) =>
+			links.map((link) => link.getAttribute("data-recipe-id")),
+		);
+	try {
+		assert.deepEqual(await shownIds(), firstPage);
+		const opened = titles.nth(1);
+		await opened.scrollIntoViewIfNeeded();
+		const left = await page.evaluate(() => Math.round(window.scrollY));
+		assert.ok(left > 0, "the reader scrolled down to the card");
+		await opened.click();
+		await page.waitForURL(`${site.origin}/recipes/${firstPage[1]}/`);
+		await page.goBack();
+		await page.waitForURL(`${site.origin}/recipes/${COLLECTIONS.meal}/`);
+		// The library restores the reader's place as it finishes starting.
+		await waitForLibraryReady(page);
+		assert.deepEqual(
+			{
+				shown: await shownIds(),
+				focused: await page.evaluate(() =>
+					document.activeElement?.getAttribute("data-recipe-id"),
+				),
+				scrollY: await page.evaluate(() => Math.round(window.scrollY)),
+				errors,
+			},
+			{ shown: firstPage, focused: firstPage[1], scrollY: left, errors: [] },
+		);
+	} finally {
+		await session.close();
 	}
 });

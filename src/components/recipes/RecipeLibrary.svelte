@@ -13,16 +13,8 @@
 	import RecipePrintButton from "./RecipePrintButton.svelte";
 	import { browserDownloadPorts } from "./recipe-download.js";
 	import type { ReportFailure } from "./recipe-failures.js";
-	import {
-		browserLibraryPorts,
-		createLibraryController,
-		type InitialBrowse,
-		initialLibraryView,
-		type LibraryChange,
-		type LibraryController,
-		type LibraryPage,
-		legacyRedirect,
-	} from "./recipe-library-controller.js";
+	import { browserLibraryPorts, createLibraryController, type LibraryController, legacyRedirect } from "./recipe-library-controller.js";
+	import { type InitialBrowse, initialLibraryState, type LibraryChange, type LibraryPage, libraryView } from "./recipe-library-state.js";
 	import { readLibraryVisit, type VisitPosition, withLibraryVisit } from "./recipe-library-visit.js";
 	import { type MadeRecipes, madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.js";
 	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.js";
@@ -53,10 +45,12 @@
 	}
 
 	let { initialCollection = "meal", pathname, initial, recipeIndex, saved = false }: Props = $props();
-	const page: LibraryPage = untrack(() => ({ collection: initialCollection, saved, initial, recipeIndex }));
+	// Astro hands an island its props as deep state proxies, which history
+	// entries cannot clone; the library keeps plain copies of them.
+	const page: LibraryPage = untrack(() => ({ collection: initialCollection, saved, initial: $state.snapshot(initial), recipeIndex: $state.snapshot(recipeIndex) }));
 	// The controller owns browsing; this island renders its view and owns the
 	// page around it: focus, scrolling, history, printing and stored settings.
-	let view = $state.raw(initialLibraryView(page));
+	let view = $state.raw(libraryView(initialLibraryState(page)));
 	const started = $derived(view.started);
 	const settings = $derived(view.settings);
 	// Recipe id → the local date the reader last made it (recipe-made.ts).
