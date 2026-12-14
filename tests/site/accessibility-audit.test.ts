@@ -1,33 +1,32 @@
 import assert from "node:assert/strict";
-import type { Browser } from "playwright";
-import { afterAll, beforeAll, describe, it } from "vitest";
+import { describe } from "vitest";
 import { auditSite } from "../../monitoring/check-accessibility.ts";
-import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
+import { it as suiteIt } from "../suite.helpers.ts";
 import {
 	findings,
 	recordingLog,
-	type ServedDocuments,
 	serveAuditDocuments,
-} from "./audit-fixture.ts";
+} from "./audit-fixture.helpers.ts";
 
-let site: ServedDocuments;
-let browser: Browser;
-
-beforeAll(async () => {
-	site = await serveAuditDocuments();
-	browser = await launchLoopbackBrowser();
-});
-
-afterAll(async () => {
-	await browser.close();
-	await site.close();
-});
+const it = suiteIt.extend(
+	"documents",
+	{ scope: "file" },
+	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the documents have none.
+	async ({}, { onCleanup }) => {
+		const documents = await serveAuditDocuments();
+		onCleanup(() => documents.close());
+		return documents;
+	},
+);
 
 describe("auditSite", () => {
-	it("audits every page at every width in its own context and reports axe's violations", async () => {
+	it("audits every page at every width in its own context and reports axe's violations", async ({
+		documents,
+		browser,
+	}) => {
 		const { log, lines } = recordingLog();
 		const audit = await auditSite({
-			origin: site.origin,
+			origin: documents.origin,
 			pages: ["/clean/", "/missing-alt/"],
 			widths: [1280, 390],
 			browser,

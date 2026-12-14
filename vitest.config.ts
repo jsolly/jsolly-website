@@ -8,7 +8,7 @@ interface SuiteConfig {
 	readonly maxWorkers: number;
 }
 
-const PRODUCTION_ACCEPTANCE = "tests/smoke/production-acceptance.test.ts";
+const PRODUCTION_ACCEPTANCE = "tests/smoke/smoke-on-live-site.test.ts";
 const CONTRACTS = "tests/contracts/**/*.test.ts";
 
 /**

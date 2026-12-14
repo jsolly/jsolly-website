@@ -74,7 +74,7 @@ killed invocation.
 
 Healthy visits send nothing, so silence cannot show that forwarding broke. The
 Production smoke workflow therefore posts one `forwarding-probe` report after each
-production deployment and daily, from `tests/smoke/production-acceptance.test.ts`,
+production deployment and daily, from `tests/smoke/smoke-on-live-site.test.ts`,
 and fails unless it answers `204`. The receiver writes the probe as an `info`
 line (`{"level":"info","message":"Production smoke verified client-error
 forwarding.",...}`), so the `{ $.level = "error" }` metric filter and the alarm
