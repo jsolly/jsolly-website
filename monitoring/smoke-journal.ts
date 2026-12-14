@@ -23,7 +23,7 @@ export const JOURNAL_FILE = "event-journal.json";
 export type FrameRole = "main" | "child" | "none";
 
 /** A request as the page events report it. */
-export interface RequestFacts {
+interface RequestFacts {
 	readonly url: string;
 	readonly method: string;
 	readonly resourceType: string;

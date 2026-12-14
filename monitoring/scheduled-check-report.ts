@@ -57,7 +57,7 @@ export type RunVariable =
 	| "GITHUB_RUN_ATTEMPT"
 	| "GITHUB_SHA";
 
-export interface LogEvent {
+interface LogEvent {
 	readonly timestamp: number;
 	readonly message: string;
 }
@@ -68,12 +68,12 @@ interface PutLogEventsResult {
 }
 
 /** The two CloudWatch Logs calls a report makes, both against the scheduled-checks group. */
-export interface LogStreamWriter {
+interface LogStreamWriter {
 	createStream(stream: string): void;
 	putEvents(stream: string, events: readonly LogEvent[]): PutLogEventsResult;
 }
 
-export interface CommandResult {
+interface CommandResult {
 	readonly status: number | null;
 	readonly signal: string | null;
 	readonly stdout: string;
@@ -81,7 +81,7 @@ export interface CommandResult {
 }
 
 /** Runs a command to completion, with `env` added to the inherited environment. */
-export type CommandRunner = (
+type CommandRunner = (
 	command: "aws",
 	args: readonly string[],
 	env: Readonly<Record<string, string>>,
@@ -233,7 +233,7 @@ export function sendEvents(
  * The scheduled-checks group through the AWS CLI. PutLogEvents reads its events
  * from a private temporary file, removed before the call returns.
  */
-export function awsCliWriter(run: CommandRunner): LogStreamWriter {
+function awsCliWriter(run: CommandRunner): LogStreamWriter {
 	const aws = (args: readonly string[]): unknown => {
 		const call = `aws ${args.slice(0, 2).join(" ")}`;
 		const result = run(

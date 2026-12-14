@@ -55,14 +55,14 @@ type LifecycleMessage =
 	| { readonly type: "RECIPE_CLIENT_READY"; readonly release: ReleaseId };
 
 /** A service worker as the recipe app reaches it; `ServiceWorker` satisfies it. */
-export interface RecipeWorker extends Listenable<"statechange"> {
+interface RecipeWorker extends Listenable<"statechange"> {
 	readonly scriptURL: string;
 	readonly state: ServiceWorkerState;
 	postMessage(message: LifecycleMessage, transfer: Transferable[]): void;
 }
 
 /** A service worker registration; `ServiceWorkerRegistration` satisfies it. */
-export interface RecipeRegistration extends Listenable<"updatefound"> {
+interface RecipeRegistration extends Listenable<"updatefound"> {
 	readonly scope: string;
 	readonly installing: RecipeWorker | null;
 	readonly waiting: RecipeWorker | null;
@@ -80,7 +80,7 @@ export interface RecipeRegistration extends Listenable<"updatefound"> {
  * it. `register` resolves without a registration where the browser blocks
  * service workers, as Playwright's `serviceWorkers: "block"` does.
  */
-export interface RecipeWorkerContainer extends Listenable<"controllerchange"> {
+interface RecipeWorkerContainer extends Listenable<"controllerchange"> {
 	readonly controller: RecipeWorker | null;
 	register(
 		scriptURL: string,

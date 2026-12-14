@@ -26,13 +26,13 @@ import {
 export type UpdateLane = "site" | "recipes";
 
 /** The page events the scheduler reacts to. */
-export type PageSignal =
+type PageSignal =
 	| { readonly type: "resume" }
 	| { readonly type: "hide"; readonly persisted: boolean }
 	| { readonly type: "show" };
 
 /** The tab's connectivity and lifecycle events. */
-export interface PageLifecycle {
+interface PageLifecycle {
 	/** The tab is visible and online, so update checks may run. */
 	connected(): boolean;
 	/** The browser reports a network connection, whether or not the tab is visible. */
@@ -45,7 +45,7 @@ export interface PageLifecycle {
  * The slice of a fetch `Response` a release read inspects. As with fetch,
  * `text()` rejects with the abort reason once the request's signal aborts.
  */
-export interface ReleaseResponse {
+interface ReleaseResponse {
 	readonly ok: boolean;
 	readonly status: number;
 	readonly redirected: boolean;
@@ -54,10 +54,7 @@ export interface ReleaseResponse {
 	text(): Promise<string>;
 }
 
-export type ReleaseFetch = (
-	url: URL,
-	init: RequestInit,
-) => Promise<ReleaseResponse>;
+type ReleaseFetch = (url: URL, init: RequestInit) => Promise<ReleaseResponse>;
 
 export interface UpdatePorts {
 	readonly clock: Clock;
@@ -105,7 +102,7 @@ const DISCARD_PROMPT =
  * message names the check that failed and carries only what the server sent
  * (a status, an origin, a content type, a SHA field), never visitor data.
  */
-export class ReleaseMetadataError extends Error {
+class ReleaseMetadataError extends Error {
 	override readonly name = "ReleaseMetadataError";
 }
 
@@ -119,7 +116,7 @@ export function errorDetails(error: unknown): readonly string[] {
 }
 
 /** Decodes a `/release.json` body: an object whose `sha` is a full release SHA. */
-export function parseRelease(json: unknown): ReleaseId {
+function parseRelease(json: unknown): ReleaseId {
 	if (typeof json !== "object" || json === null || Array.isArray(json))
 		throw new ReleaseMetadataError(
 			`Release metadata must be a JSON object, got ${JSON.stringify(json)}`,
@@ -508,7 +505,7 @@ export function reloadForUpdate(
 }
 
 /** The page lifecycle of a browser window. */
-export function browserPageLifecycle(
+function browserPageLifecycle(
 	window: Pick<
 		Window,
 		"addEventListener" | "removeEventListener" | "document" | "navigator"

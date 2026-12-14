@@ -94,7 +94,7 @@ export function siblingContext(maintenance: boolean): SiblingContext {
  * maintenance notice, a recipe its canonical four-serving document, a retired
  * recipe its retirement notice and any other page its converted content.
  */
-export function siblingMarkdown(
+function siblingMarkdown(
 	route: string,
 	html: string,
 	{ maintenance, recipes, retired }: SiblingContext,
@@ -127,7 +127,7 @@ function recipeMarkdown(route: string, recipe: Recipe): string {
  * canonical URL, main content or description, or a BlogPosting whose author
  * or dates do not resolve.
  */
-export function pageMarkdown(html: string): string {
+function pageMarkdown(html: string): string {
 	const dom = new JSDOM(html);
 	try {
 		return publishedMarkdown(dom.window.document);

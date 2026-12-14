@@ -10,7 +10,7 @@ const LOAD_FAILED =
  * healthy visit never downloads it. A failed load is retried by the next
  * report and writes one fixed line to `log.error` per lazy reporter.
  */
-export function createLazyReporter({
+function createLazyReporter({
 	load,
 	log,
 }: {
@@ -50,7 +50,7 @@ type UncaughtFailures = Pick<
  * `target` by category alone; the event's details never reach `report`.
  * Returns the function that stops listening.
  */
-export function reportUncaughtFailures(
+function reportUncaughtFailures(
 	target: UncaughtFailures,
 	report: (category: ErrorCategory) => Promise<void>,
 ): () => void {

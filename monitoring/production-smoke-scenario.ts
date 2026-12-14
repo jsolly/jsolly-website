@@ -200,7 +200,9 @@ export function productionScenario(origin: string): SmokeScenario {
 			headers: { accept: "text/markdown" },
 		});
 		const headers = new Headers(
-			response.headersArray().map(({ name, value }) => [name, value]),
+			response
+				.headersArray()
+				.map(({ name, value }): [string, string] => [name, value]),
 		);
 		return {
 			status: response.status(),

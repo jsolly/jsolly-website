@@ -255,7 +255,7 @@ export interface LibraryView {
 }
 
 /** The settings a reader starts with before any are saved. */
-export const DEFAULT_SETTINGS: SavedSettings = {
+const DEFAULT_SETTINGS: SavedSettings = {
 	servings: BASE_SERVINGS,
 	familyDiners: 0,
 	units: "us",

@@ -18,9 +18,6 @@ const PAGES: ReadonlyMap<string, (origin: string) => string> = new Map([
 	["/terms", termsMarkdown],
 ]);
 
-// These portfolio variants are rendered inline; blog and recipe variants are
-// generated from the published build and served from static siblings.
-export const MARKDOWN_PATHS: readonly string[] = [...PAGES.keys()];
 export const MARKDOWN_GUIDANCE =
 	"Every published portfolio, blog and recipe page supports Markdown. Browser controls remain on the HTML page.";
 

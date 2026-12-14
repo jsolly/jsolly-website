@@ -13,7 +13,7 @@ import {
 import type { Recipe } from "./types.js";
 
 /** Why a pack could not be used. */
-export type RecipePackFailure =
+type RecipePackFailure =
 	/** The pack belongs to another release than the page. */
 	| "RECIPE_RELEASE_MISMATCH"
 	/** The body is not JSON, or not this recipe's pack. */
@@ -30,7 +30,7 @@ const FAILURE_COPY: Readonly<Record<RecipePackFailure, string>> = {
 };
 
 /** A pack failure. Its message is the copy the reader sees. */
-export class RecipePackError extends Error {
+class RecipePackError extends Error {
 	override readonly name = "RecipePackError";
 	readonly code: RecipePackFailure;
 

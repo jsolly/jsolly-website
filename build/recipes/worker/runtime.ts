@@ -65,14 +65,14 @@ const DOWNLOAD_TIMEOUT_MS = 15_000;
 const DOWNLOAD_LANES = 8;
 
 /** The cache operations the worker uses; `Cache` satisfies it. */
-export interface SnapshotStore {
+interface SnapshotStore {
 	match(request: RequestInfo | URL): Promise<Response | undefined>;
 	put(request: RequestInfo | URL, response: Response): Promise<void>;
 	delete(request: RequestInfo | URL): Promise<boolean>;
 }
 
 /** Named stores; a worker's `caches` (`CacheStorage`) satisfies it. */
-export interface SnapshotStorage {
+interface SnapshotStorage {
 	open(name: string): Promise<SnapshotStore>;
 	has(name: string): Promise<boolean>;
 	delete(name: string): Promise<boolean>;
@@ -80,7 +80,7 @@ export interface SnapshotStorage {
 }
 
 /** Exclusive Web Locks by name, as `navigator.locks` grants them. */
-export interface Locks {
+interface Locks {
 	request<Result>(
 		name: string,
 		run: () => Promise<Result>,

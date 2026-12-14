@@ -9,7 +9,7 @@ type AstroCsp = Exclude<
 
 // The Vercel Toolbar (Preview comments) loads from these hosts.
 // https://vercel.com/docs/vercel-toolbar/managing-toolbar
-export const VERCEL_TOOLBAR_SOURCES = {
+const VERCEL_TOOLBAR_SOURCES = {
 	"script-src": ["https://vercel.live"],
 	"connect-src": ["https://vercel.live", "wss://ws-us3.pusher.com"],
 	"frame-src": ["https://vercel.live"],
@@ -73,13 +73,13 @@ export function siteHeaderPolicy(config: VercelConfig): string {
 }
 
 /** Directive name (lowercased, as browsers match it) to its source list. */
-export type Directives = ReadonlyMap<string, readonly string[]>;
+type Directives = ReadonlyMap<string, readonly string[]>;
 
 /**
  * Parses a serialized policy. Browsers ignore a repeated directive, so a
  * duplicate throws instead of being silently dropped.
  */
-export function parseDirectives(policy: string): Directives {
+function parseDirectives(policy: string): Directives {
 	const directives = new Map<string, readonly string[]>();
 	for (const entry of policy.split(";")) {
 		const [rawName, ...sources] = entry.trim().split(WHITESPACE);

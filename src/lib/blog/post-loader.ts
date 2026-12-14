@@ -9,13 +9,13 @@ import { postSchema } from "./schemas.js";
 import { postHref } from "./urls.js";
 
 /** A post file as read from disk: its path and its text. */
-export interface PostSource {
+interface PostSource {
 	readonly file: string;
 	readonly source: string;
 }
 
 /** A post file split into its frontmatter mapping and its Markdown body. */
-export interface ParsedPost {
+interface ParsedPost {
 	readonly data: Readonly<Record<string, unknown>>;
 	readonly body: string;
 }
@@ -26,7 +26,7 @@ const lastmodSchema = postSchema.pick({ slug: true, updated: true });
 // core schema keeps them strings, so the collection schema sees the exact
 // source text and rejects a timestamp without an offset. The body is trimmed,
 // as Astro stores the body of its own Markdown entries.
-export function parsePost(source: string): ParsedPost {
+function parsePost(source: string): ParsedPost {
 	const { rawFrontmatter, content } = parseFrontmatter(source);
 	const document = parseDocument(rawFrontmatter, { schema: "core" });
 	const [error] = document.errors;
@@ -136,7 +136,7 @@ async function readPostSources(dir: string): Promise<PostSource[]> {
  * ("Invalid post <file>: <field>: <problem>") and on two files with one slug,
  * naming both.
  */
-export function postLastmodsFrom(
+function postLastmodsFrom(
 	posts: readonly PostSource[],
 ): ReadonlyMap<string, string> {
 	const files = new Map<string, string>();

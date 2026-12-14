@@ -113,7 +113,7 @@ const selectedMatches = (selection: readonly string[], value: string) =>
 	!selection.length || selection.includes(value);
 
 /** Whether the reader has enough of every appliance the recipe needs. */
-export function hasAppliances(
+function hasAppliances(
 	recipe: { readonly appliancesNeeded: readonly string[] },
 	inventory: ApplianceInventory,
 ): boolean {

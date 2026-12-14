@@ -436,7 +436,7 @@ type SearchModule = Pick<
  * `downloads` with the summary library's deployment `pin`. A module that
  * fails to load fails the search as a download the reader can retry.
  */
-export function lazySearchPort(
+function lazySearchPort(
 	load: () => Promise<SearchModule>,
 	downloads: DownloadPorts,
 	release: ReleaseId,

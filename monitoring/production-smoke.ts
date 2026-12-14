@@ -143,7 +143,7 @@ export interface SmokeReceipt extends SmokeRequest {
 type SmokeFetch = (url: string, init: RequestInit) => Promise<Response>;
 
 /** Everything outside the runner that a run reaches. */
-export interface SmokeDeps {
+interface SmokeDeps {
 	readonly fetch: SmokeFetch;
 	readonly launch: () => Promise<Browser>;
 	readonly clock: Clock;
@@ -152,7 +152,7 @@ export interface SmokeDeps {
 }
 
 /** How long a run waits for readiness, between readiness polls, for the browser steps and for one HTTP check. */
-export interface SmokeDeadlines {
+interface SmokeDeadlines {
 	readonly readinessMs: number;
 	readonly pollMs: number;
 	readonly behaviorMs: number;
@@ -237,7 +237,7 @@ const ABORTED = "net::ERR_ABORTED";
  * navigation's request. A request that fails while no navigation has started
  * since its document committed had no navigation to cancel it.
  */
-export interface DocumentNavigations<R> {
+interface DocumentNavigations<R> {
 	/** The page's current document sent `request`. */
 	sent(request: R): void;
 	/** The main frame requested `navigation`, a new document. */
@@ -256,7 +256,7 @@ export interface DocumentNavigations<R> {
 	finished(request: R): void;
 }
 
-export function documentNavigations<R>(): DocumentNavigations<R> {
+function documentNavigations<R>(): DocumentNavigations<R> {
 	const navigations: R[] = [];
 	// How many navigations had started when the current document committed.
 	let committedAfter = 0;
@@ -306,7 +306,7 @@ interface NavigationRequest {
  * leaving its document stays unexplained, and the caller records it as an
  * error.
  */
-export async function navigationCancellation(
+async function navigationCancellation(
 	failed: FailedRequest,
 	failure: string,
 	navigation: NavigationRequest | undefined,

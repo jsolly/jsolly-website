@@ -104,12 +104,10 @@ jobs:
           npm run recipes:check
           npm run check:md
           npm run check:ts
-      - name: Unit tests
-        run: npm test
-      - name: Build and CSP check
+      - name: Build
         run: npm run build
-      - name: Built-output tests
-        run: npm run test:built
+      - name: Browser end-to-end tests
+        run: npm test
       - name: Sampled accessibility audit
         run: npm run check:a11y:sample
       - name: Upload accessibility findings on failure
