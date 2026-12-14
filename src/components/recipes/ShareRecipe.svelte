@@ -1,51 +1,61 @@
-<script>
+<script lang="ts">
 	import Share2 from "@lucide/svelte/icons/share-2";
 	import Button from "../../lib/components/ui/button.svelte";
-	import { reportError } from "../../lib/report-error.mjs";
-	import { recipeHref } from "./recipe-url.mjs";
+	import { browserSharePorts, type ShareOutcome, shareRecipeLink } from "./recipe-share.js";
+	import { recipeHref } from "./recipe-url.js";
+	import type { RecipeIndexEntry, SettingsInput } from "./types.js";
+
+	interface Props {
+		recipe: RecipeIndexEntry & { readonly title: string };
+		settings: SettingsInput;
+		disabled?: boolean;
+	}
 
 	// Shares the recipe link with the reader's servings and optional side: the
 	// share sheet where there is one, else the clipboard, else the link itself.
-	let { recipe, settings, disabled = false } = $props();
+	let { recipe, settings, disabled = false }: Props = $props();
 	let message = $state("");
 	let fallbackUrl = $state("");
+	// A share in progress, marked without disabling so focus stays put; a
+	// second click while the sheet is open waits on the first.
+	let sharing = $state(false);
 
 	async function share() {
-		const url = new URL(recipeHref(recipe, settings), window.location.origin);
+		if (sharing) return;
+		sharing = true;
 		fallbackUrl = "";
 		message = "";
-		if (navigator.share) {
-			try {
-				await navigator.share({ title: recipe.title, url: url.href });
-				return;
-			} catch (error) {
-				if (error instanceof DOMException && error.name === "AbortError")
-					return;
-				if (!(error instanceof DOMException && error.name === "NotAllowedError")) {
-					void reportError("recipe-share");
-					console.error(`Sharing recipe ${recipe.id} failed.`, error);
-				}
-			}
+		try {
+			const url = new URL(recipeHref(recipe, settings), window.location.origin).href;
+			announce(await shareRecipeLink({ title: recipe.title, url }, browserSharePorts(window)));
+		} finally {
+			sharing = false;
 		}
-		if (navigator.clipboard) {
-			try {
-				await navigator.clipboard.writeText(url.href);
+	}
+
+	// A shared or dismissed link needs no words: the reader saw the sheet.
+	function announce(outcome: ShareOutcome): void {
+		switch (outcome.kind) {
+			case "shared":
+			case "cancelled":
+				return;
+			case "copied":
 				message = "Recipe link copied.";
 				return;
-			} catch (error) {
-				if (!(error instanceof DOMException && error.name === "NotAllowedError")) {
-					void reportError("recipe-copy");
-					console.error(`Copying recipe ${recipe.id} link failed.`, error);
-				}
+			case "manual":
+				fallbackUrl = outcome.url;
+				message = "Copy this recipe link:";
+				return;
+			default: {
+				const unknown: never = outcome;
+				throw new Error(`Unknown share outcome: ${JSON.stringify(unknown)}`);
 			}
 		}
-		fallbackUrl = url.href;
-		message = "Copy this recipe link:";
 	}
 </script>
 
 <div class="recipe-share">
-	<Button variant="outline" {disabled} onclick={share}><Share2 aria-hidden="true" size={18} />Share this recipe</Button>
+	<Button variant="outline" {disabled} aria-busy={sharing || undefined} onclick={share}><Share2 aria-hidden="true" size={18} />Share this recipe</Button>
 	<p role="status">{message}{#if fallbackUrl} <a href={fallbackUrl}>{fallbackUrl}</a>{/if}</p>
 </div>
 

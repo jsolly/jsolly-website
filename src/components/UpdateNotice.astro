@@ -1,10 +1,11 @@
 ---
-import { buildReleaseSha } from "../lib/build-release.js";
+import { readBuildEnv } from "../lib/build-env.js";
+import { gitHead, releaseSha } from "../lib/build-release.js";
 import Button from "../lib/components/ui/button.svelte";
 
-const enabled = !import.meta.env.DEV && import.meta.env.VERCEL_ENV !== "preview";
+const enabled = !import.meta.env.DEV && readBuildEnv(process.env).vercelEnv !== "preview";
 ---
-{enabled && <aside id="site-update-notice" class="update-notice" data-release={buildReleaseSha()} aria-label="Website update" hidden>
+{enabled && <aside id="site-update-notice" class="update-notice" data-release={releaseSha(process.env, gitHead(process.cwd()))} aria-label="Website update" hidden>
 	<p role="status">Update available. A new version of this website is ready.</p>
 	<div id="site-update-details">
 		<p>Reload when you are ready. Unsaved changes in this tab will reset.</p>
@@ -16,5 +17,5 @@ const enabled = !import.meta.env.DEV && import.meta.env.VERCEL_ENV !== "preview"
 	<div id="site-update-reopen" hidden><Button id="site-update-show" variant="outline">Show update</Button></div>
 </aside>}
 <script>
-	import "../lib/site-update-client.mjs";
+	import "../lib/site-update-client.js";
 </script>

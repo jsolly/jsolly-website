@@ -99,4 +99,4 @@ jobs:
           A11Y_ARTIFACT_ID: ${{ needs.audit.outputs.artifact-id }}
           A11Y_RESULTS: ${{ runner.temp }}/a11y/accessibility-results.json
           A11Y_SYNTHETIC: ${{ github.event_name == 'workflow_dispatch' && inputs.synthetic_violation && 'true' || 'false' }}
-        run: node monitoring/accessibility-report.mjs
+        run: node monitoring/accessibility-report.ts

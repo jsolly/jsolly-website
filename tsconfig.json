@@ -6,6 +6,8 @@
 			"$lib": ["./src/lib"],
 			"$lib/*": ["./src/lib/*"]
 		},
+		// Checked code is TypeScript only; route-manifest.js is typed by its .d.ts.
+		"allowJs": false,
 		"noUncheckedIndexedAccess": true,
 		"noUnusedParameters": true,
 		"noUnusedLocals": true,
@@ -17,6 +19,7 @@
 		"exactOptionalPropertyTypes": true,
 		"noPropertyAccessFromIndexSignature": true,
 		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
 		"plugins": [
 			{
 				"name": "@astrojs/ts-plugin"

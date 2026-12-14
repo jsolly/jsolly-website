@@ -310,17 +310,20 @@
 	},
 	"overrides": [
 		{
-			// Node 26 executes these modules directly, including their typed dependencies.
-			// Keep real .ts specifiers at this boundary; no JS output is generated.
+			// Node 26 runs these modules directly by type stripping, and Vitest loads
+			// its config and suites the same way: keep real .ts specifiers. Everything
+			// else (src/**, middleware.ts, api/**, the bundled service worker) keeps
+			// .js specifiers for the Vercel Edge, Node function and esbuild compilers:
+			// Vercel's Node builder compiles each file alone and rewrites no
+			// specifier (tests/unit/vercel-functions.test.ts). A plain Node command
+			// that reaches src/** preloads build/ts-sources.ts, which resolves those
+			// .js names to their .ts sources.
 			"includes": [
-				"build/blogthedata-redirects.mjs",
-				"build/csp.mjs",
-				"build/markdown-build.mjs",
+				"build/**/*.ts",
 				"monitoring/**",
-				"tests/built/**",
-				"src/components/recipes/flow-equipment.test.mjs",
-				"src/components/recipes/recipe-data.server.mjs",
-				"src/components/recipes/recipe-browse.mjs"
+				"scripts/**",
+				"tests/**",
+				"vitest.config.ts"
 			],
 			"linter": {
 				"rules": {

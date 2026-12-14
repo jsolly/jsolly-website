@@ -1,19 +1,32 @@
-<script>
-	import { dietaryLabels } from "./constants.mjs";
- import NutritionPills from "./NutritionPills.svelte";
-	import { nutrientFilters } from "./nutrient-filters.mjs";
+<script lang="ts">
+	import type { Snippet } from "svelte";
+	import { dietaryLabels } from "./constants.js";
+	import NutritionPills from "./NutritionPills.svelte";
+	import { nutrientFilters, nutritionPills } from "./nutrient-filters.js";
 	import RecipeAttribution from "./RecipeAttribution.svelte";
 	import RecipeBody from "./RecipeBody.svelte";
-	import { dietaryClass } from "./recipe-logic.mjs";
+	import { dietaryClass } from "./recipe-logic.js";
+	import type { CookingSettings, Recipe } from "./types.js";
+
+	interface Props {
+		recipe: Recipe;
+		settings: CookingSettings;
+		interactive?: boolean;
+		printOnly?: boolean;
+		onSideChange?: (side: string) => void;
+		onSideDinersChange?: (diners: string) => void;
+		/** The page's own controls, between the attribution and the recipe body. */
+		controls?: Snippet;
+	}
 
 	// One cooking document for recipe pages and printed card packets.
-	let { recipe, settings, interactive = true, printOnly = false, onSideChange, onSideDinersChange, controls } = $props();
+	let { recipe, settings, interactive = true, printOnly = false, onSideChange, onSideDinersChange, controls }: Props = $props();
 </script>
 
 <div class="recipe-content">
 	<span class="badge">{dietaryLabels[dietaryClass(recipe)]}</span>
 	<h1 class="print-title">{recipe.title}</h1>
-	<NutritionPills flags={nutrientFilters(recipe, settings.servings)} />
+	<NutritionPills pills={nutritionPills(nutrientFilters(recipe, settings.servings))} />
 	<p class="detail-summary">{recipe.summary}</p>
 	<RecipeAttribution {recipe} />
 	{#if controls}{@render controls()}{/if}

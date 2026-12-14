@@ -2,6 +2,7 @@
 import { SITE_SEARCH_NOTE } from "../content/constants.js";
 import "../styles/main.css";
 import "../styles/update-notice.css";
+import { readBuildEnv } from "../lib/build-env.js";
 import noScriptStyles from "../styles/no-script.css?url";
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
@@ -13,13 +14,13 @@ interface Props {
   homeLink?: boolean;
 }
 const { section = "portfolio", homeLink = false } = Astro.props;
-const maintenance = process.env.MAINTENANCE_MODE === "true";
+const { maintenance } = readBuildEnv(process.env);
 ---
 {/* Context7 Ask verification: the search note for agents that read pages as
 text, hidden from people and screen readers. Keep data-context7-ask, and keep
 this element and everything inside it non-headings: the note opens the body,
 so any heading in or as it would precede the page's own h1 (enforced per page
-by tests/built/markdown-pages.test.mjs and blog-maintenance.test.mjs, which
+by tests/built/markdown-and-agent-discovery.test.ts and maintenance-build.test.ts, which
 pin the opening level, not which h1 it is). It stays during maintenance, like
 the Markdown Search section. Layout.astro and BlogLayout.astro each carry the
 verification meta tag in their own head. */}
@@ -38,7 +39,7 @@ verification meta tag in their own head. */}
 
 <script>
   import { injectSpeedInsights } from "@vercel/speed-insights";
-  import { installErrorReporting } from "../lib/report-error.mjs";
+  import { installErrorReporting } from "../lib/report-error.js";
 
   installErrorReporting();
   if (import.meta.env.PROD && window.location.hostname === "www.jsolly.com" && navigator.onLine) {

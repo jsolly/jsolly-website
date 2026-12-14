@@ -18,7 +18,8 @@
 
 /* Explicit sources: automatic detection would scan every non-gitignored file,
    so docs and data would add utilities to this bundle.
-   tests/unit/tailwind-sources.test.mjs checks the scanned file set. */
+   tests/unit/legacy-redirects-and-build-contracts.test.ts checks the scanned
+   file set. */
 @source "../components";
 @source "../layouts";
 @source "../pages";
@@ -27,4 +28,3 @@
 @source not "../lib/blog";
 @source not "../components/recipes";
 @source not "../pages/recipes";
-@source "../lib/components/ui";

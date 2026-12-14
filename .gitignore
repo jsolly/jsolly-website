@@ -42,3 +42,6 @@ production-smoke-artifacts/
 
 # Local axe scan reports
 /accessibility-results.json
+
+# Built-site smoke artifacts a failing run keeps (CI uploads them)
+/test-results/

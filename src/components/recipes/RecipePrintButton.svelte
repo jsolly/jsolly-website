@@ -1,13 +1,24 @@
-<script>
+<script lang="ts">
 	import Printer from "@lucide/svelte/icons/printer";
-	import Button from "../../lib/components/ui/button.svelte";
+	import Button, { type ButtonVariant } from "../../lib/components/ui/button.svelte";
 	import Input from "../../lib/components/ui/input.svelte";
-	import { needsSafariPrint, safariPrintLinks } from "./safari-print.mjs";
+	import { needsSafariPrint, safariPrintLinks } from "./safari-print.js";
 
-	// `href` is the page Safari opens to print from: the recipe, or the
-	// collection for a whole-collection print; `subject` names it in the help.
-	// `busy` marks a print in progress without disabling, so focus stays put.
-	let { href, label = "Print recipe", subject = "recipe", onPrint, disabled = false, busy = false, variant = "default", class: className = "" } = $props();
+	interface Props {
+		/** The page Safari opens to print from: the recipe, or the collection for a whole-collection print. */
+		href: string;
+		label?: string;
+		/** What `href` is, as the help names it. */
+		subject?: "recipe" | "collection";
+		onPrint: () => void;
+		disabled?: boolean;
+		/** A print in progress, marked without disabling so focus stays put. */
+		busy?: boolean;
+		variant?: ButtonVariant;
+		class?: string;
+	}
+
+	let { href, label = "Print recipe", subject = "recipe", onPrint, disabled = false, busy = false, variant = "default", class: className = "" }: Props = $props();
 	let origin = $state("");
 	const links = $derived(origin ? safariPrintLinks(href, origin) : null);
 	const linkId = $props.id();

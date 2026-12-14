@@ -1,5 +1,7 @@
-<script>
-	let { recipe } = $props();
+<script lang="ts">
+	import type { SourceRecipe } from "./types.js";
+
+	let { recipe }: { recipe: { readonly sourceRecipe?: Pick<SourceRecipe, "url" | "resolvedUrl" | "author"> } } = $props();
 </script>
 
 {#if recipe.sourceRecipe}<p class="source-credit">Adapted from <a href={recipe.sourceRecipe.resolvedUrl || recipe.sourceRecipe.url}>{recipe.sourceRecipe.author || "the original publisher"}</a>.</p>{/if}

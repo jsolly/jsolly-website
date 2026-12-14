@@ -2,15 +2,14 @@
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
 		"middleware.ts",
-		"src/**/*.test.ts",
-		"src/**/*.test.mjs",
-		"tests/**/*.test.mjs",
-		"src/components/recipes/tools/audit-nutrition.mjs",
-		"src/components/recipes/tools/audit-units.mjs",
-		"src/components/recipes/tools/order-ingredients.mjs",
-		"src/components/recipes/tools/reconcile-nutrition.mjs",
-		"src/components/recipes/tools/refresh-nutrition.mjs",
-		"api/**/*.mjs"
+		"build/recipes/service-worker.ts",
+		"tests/**/*.test.ts",
+		"src/components/recipes/tools/audit-nutrition.ts",
+		"src/components/recipes/tools/audit-units.ts",
+		"src/components/recipes/tools/order-ingredients.ts",
+		"src/components/recipes/tools/reconcile-nutrition.ts",
+		"src/components/recipes/tools/refresh-nutrition.ts",
+		"api/**/*.ts"
 	],
 	"ignore": ["legacy/blogthedata/public/**"],
 	"ignoreBinaries": ["uvx"],
