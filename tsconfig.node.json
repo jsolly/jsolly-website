@@ -12,6 +12,7 @@
 		"src/types/*.d.ts",
 		"api/**/*.ts",
 		"build/**/*.ts",
+		"build-checks/**/*.ts",
 		"monitoring/**/*.ts",
 		"scripts/**/*.ts",
 		"tests/**/*.ts",

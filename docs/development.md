@@ -35,14 +35,14 @@ Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-a
 
 - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on PRs, `HEAD` on `main` pushes and manual dispatches).
 - Path-scoped security checks: Semgrep `p/default` (`scripts/check-semgrep.ts`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
-- Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, Markdown lint, and `check:ts`.
-- The production build (`npm run build`), the browser end-to-end scenarios (`npm test`), and the sampled accessibility audit (`npm run check:a11y`).
+- Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, and `check:ts`.
+- The production build (`npm run build`, which ends with the `build-checks/` link, feed, draft and sitemap checks), the browser end-to-end scenarios (`npm test`), and the sampled accessibility audit (`npm run check:a11y`).
 
 Browser scenarios launch Chromium via `monitoring/loopback-browser.ts` with `--host-resolver-rules` blocking external DNS.
 
-The recipe browser suites separate control behavior from content enumeration. Filter/navigation cases check independently expected totals, the initial batch, and a later filtered batch. Complete recipe partitions and pagination stay in the module/API suites; dedicated browser cases retain scrolling, button pagination, and focus/recovery. The filter/navigation suite blocks service workers; offline/install/update suites exercise real workers separately.
+The recipe browser suites check what a visitor sees: filtered totals against expectations from `recipes.json`, the first batch, scrolling and button pagination, and focus. The offline, install and update suites exercise the real recipe worker.
 
-The shared built-test server loads DOM and frontmatter parsers only when a caller requests those readers. CI installs the pinned Chromium headless shell used by every browser test and its OS dependencies, omitting the unused headed Chromium download.
+CI installs the pinned Chromium headless shell used by every browser test and its OS dependencies, omitting the unused headed Chromium download.
 
 The CSP suite parses each built page once into immutable facts, retaining its separate policy, script-byte/order, and image checks. Maintenance and CMS fixture builds each run the same suite against their own output. The PWA suite builds isolated release snapshots with `openRecipePwaFixture`.
 

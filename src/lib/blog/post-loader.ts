@@ -161,6 +161,20 @@ function postLastmodsFrom(
 }
 
 /**
+ * Each post file under `root` with its frontmatter, not yet validated: the
+ * source the build checks compare the built site against. Throws when there
+ * is no post file.
+ */
+export async function postFrontmatter(
+	root: string,
+): Promise<readonly { readonly file: string; readonly data: unknown }[]> {
+	const dir = join(root, POSTS_DIR);
+	const posts = await readPostSources(dir);
+	if (posts.length === 0) throw new Error(`No posts in ${dir}`);
+	return posts.map((post) => ({ file: post.file, data: readPost(post).data }));
+}
+
+/**
  * postLastmodsFrom over the post files under `root`, the files the collection
  * loader reads. astro.config.ts calls it at config load, before the content
  * layer would name a bad file. Throws when there is no post file, so a wrong
