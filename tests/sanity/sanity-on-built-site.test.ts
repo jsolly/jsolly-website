@@ -7,11 +7,8 @@ import {
 	parseSanityRequest,
 	runSanity,
 } from "../../monitoring/production-sanity.ts";
-import {
-	productionScenario,
-	releaseFile,
-} from "../../monitoring/production-sanity-scenario.ts";
-import { DIST } from "../helpers/built-site.ts";
+import { productionScenario } from "../../monitoring/production-sanity-scenario.ts";
+import { builtRelease } from "../helpers/built-site.ts";
 import { it } from "../helpers/fixtures.ts";
 
 // Where a failed run keeps its receipt, screenshots and traces.
@@ -47,9 +44,7 @@ it("A visitor can browse the built site's pages, blog and recipes, and install t
 	// The service worker scripts each browser context started, by context.
 	const workersByContext: string[][] = [];
 	try {
-		const { sha } = releaseFile.parse(
-			JSON.parse(await readFile(join(DIST, "release.json"), "utf8")),
-		);
+		const sha = await builtRelease();
 		const receipt = await runSanity({
 			scenario: productionScenario(site.origin),
 			request: parseSanityRequest({

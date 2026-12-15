@@ -23,11 +23,10 @@ import {
 	buildRecipePwa,
 	type RecipePwa,
 } from "../../build/recipes/pwa-build.ts";
-import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import { fieldsOf } from "../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import { waitForHydration } from "../helpers/browser.ts";
-import { DIST } from "../helpers/built-site.ts";
+import { builtRelease, DIST } from "../helpers/built-site.ts";
 import { serveSite, type VercelSite } from "../helpers/deployment.ts";
 import { it as suiteIt } from "../helpers/fixtures.ts";
 
@@ -73,18 +72,6 @@ export const MARKERS = {
 const RECIPES = "recipes";
 /** What a copy rewrites: the recipe pages, their Markdown and their data. */
 const RELEASED_TEXT = /\.(?:html|md|json)$/u;
-
-async function builtRelease(dist: string): Promise<ReleaseId> {
-	const value: unknown = JSON.parse(
-		await readFile(join(dist, "release.json"), "utf8"),
-	);
-	const { sha } = fieldsOf(value);
-	if (!isReleaseId(sha))
-		throw new Error(
-			`${dist}/release.json names no release: ${JSON.stringify(sha)}`,
-		);
-	return sha;
-}
 
 /**
  * Copies the recipe app in `dist` to `directory` as if built at `release`:
@@ -143,10 +130,12 @@ async function copyAtRelease(
 }
 
 /**
- * Builds every deployment from the built dist/, serves A, and launches the
- * browser. A setup that fails part-way removes what it made.
+ * Builds every deployment from the built dist/ and serves A, for the test
+ * file's shared browser. A setup that fails part-way removes what it made.
  */
-async function openRecipePwaFixture(): Promise<RecipePwaFixture> {
+async function openRecipePwaFixture(
+	browser: Browser,
+): Promise<RecipePwaFixture> {
 	const dist = DIST;
 	const root = await mkdtemp(join(tmpdir(), "recipe-pwa-test-"));
 	const closers: (() => Promise<void>)[] = [
@@ -183,8 +172,6 @@ async function openRecipePwaFixture(): Promise<RecipePwaFixture> {
 		await deploy("A");
 		const site = await serveSite(served);
 		closers.push(site.close);
-		const browser = await launchLoopbackBrowser();
-		closers.push(() => browser.close());
 		return {
 			browser,
 			origin: site.origin,
@@ -203,9 +190,8 @@ async function openRecipePwaFixture(): Promise<RecipePwaFixture> {
 export const it = suiteIt.extend(
 	"pwa",
 	{ scope: "file" },
-	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the app has none.
-	async ({}, { onCleanup }): Promise<RecipePwaFixture> => {
-		const pwa = await openRecipePwaFixture();
+	async ({ browser }, { onCleanup }): Promise<RecipePwaFixture> => {
+		const pwa = await openRecipePwaFixture(browser);
 		onCleanup(() => pwa.close());
 		return pwa;
 	},

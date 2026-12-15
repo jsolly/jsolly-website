@@ -15,9 +15,7 @@ import type {
 	Page,
 } from "playwright";
 import { isReleaseId } from "../src/lib/release-id.ts";
-import { LOOPBACK_HOSTS } from "./constants.ts";
 
-const REQUEST_ID = /^[\w-]{1,100}$/u;
 const PAGE_TIMEOUT_MS = 15_000;
 const TRACING = { screenshots: true, snapshots: true, sources: true } as const;
 // How long a run waits for readiness, between readiness polls, for the browser
@@ -35,7 +33,8 @@ interface SanityRequest {
 
 /**
  * The sanity request a workflow passes in `env`; throws when either value is
- * missing or malformed, so no run starts without a release to hold the site to.
+ * missing or the release is not a full SHA, so no run starts without a release
+ * to hold the site to.
  */
 export function parseSanityRequest(env: {
 	readonly PRODUCTION_SANITY_REQUEST_ID?: string | undefined;
@@ -45,11 +44,7 @@ export function parseSanityRequest(env: {
 		PRODUCTION_SANITY_REQUEST_ID: requestId,
 		PRODUCTION_SANITY_RELEASE_SHA: releaseSha,
 	} = env;
-	if (requestId === undefined || !REQUEST_ID.test(requestId)) {
-		throw new Error(
-			`PRODUCTION_SANITY_REQUEST_ID must be 1-100 letters, digits, "_" or "-"; got ${JSON.stringify(requestId)}.`,
-		);
-	}
+	if (!requestId) throw new Error("PRODUCTION_SANITY_REQUEST_ID is required.");
 	if (!isReleaseId(releaseSha)) {
 		throw new Error(
 			`PRODUCTION_SANITY_RELEASE_SHA must be a full lowercase commit SHA; got ${JSON.stringify(releaseSha)}.`,
@@ -86,7 +81,7 @@ interface ServiceWorkerCheck {
 }
 
 export interface SanityScenario {
-	/** The https origin it verifies (http only on a loopback host). */
+	/** The origin it verifies, with no trailing slash. */
 	readonly origin: string;
 	/** The worker-blocked browser steps, run from the origin's home page. */
 	readonly sanity: (context: SanityContext) => Promise<void>;
@@ -145,38 +140,12 @@ interface WorkerUrls {
 	readonly script: string;
 }
 
-/** The scenario's origin, if the runner may verify it: https, or http on a loopback host. */
-function verifiableOrigin(text: string): string {
-	const url = URL.parse(text);
-	if (url === null || url.href !== `${url.origin}/`) {
-		throw new Error(`Sanity origin ${text} must be a bare origin.`);
-	}
-	const loopback = url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname);
-	if (url.protocol !== "https:" && !loopback) {
-		throw new Error(`Sanity origin ${text} must use HTTPS.`);
-	}
-	return url.origin;
-}
-
-/** The check's paths as absolute URLs on `origin`; throws when one cannot be. */
-function workerUrls(check: ServiceWorkerCheck, origin: string): WorkerUrls {
-	const resolve = (name: keyof WorkerUrls) => {
-		const url = new URL(check[name], origin);
-		if (url.origin !== origin || url.search !== "" || url.hash !== "") {
-			throw new Error(`Noncanonical service worker ${name}: ${check[name]}`);
-		}
-		return url.href;
-	};
-	const urls = {
-		page: resolve("page"),
-		scope: resolve("scope"),
-		script: resolve("script"),
-	};
-	if (!urls.scope.endsWith("/") || !urls.page.startsWith(urls.scope)) {
-		throw new Error("Service worker page must be inside its directory scope");
-	}
-	return urls;
-}
+/** The check's paths as absolute URLs on `origin`. */
+const workerUrls = (check: ServiceWorkerCheck, origin: string): WorkerUrls => ({
+	page: new URL(check.page, origin).href,
+	scope: new URL(check.scope, origin).href,
+	script: new URL(check.script, origin).href,
+});
 
 /** Throws unless `url` answered 2xx on `origin`. */
 function verifyAnswer(url: string, status: number, origin: string): void {
@@ -410,7 +379,7 @@ export async function runSanity({
 	let behaviorDeadline: NodeJS.Timeout | undefined;
 	let success = false;
 	try {
-		origin = verifiableOrigin(scenario.origin);
+		origin = scenario.origin;
 		const urls = workerUrls(scenario.serviceWorker, origin);
 		const home = `${origin}/`;
 		const ready = Date.now() + READINESS_MS;

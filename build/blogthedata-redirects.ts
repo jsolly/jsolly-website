@@ -1,8 +1,8 @@
 // Generates and checks legacy/blogthedata/vercel.json, the config of the
 // redirect-only Vercel project `blogthedata`. legacy/blogthedata/url-map.json
-// is the source of truth: edit it, run `npm run redirects:write`, and
-// `npm run redirects:check` fails whenever vercel.json is not, byte for byte,
-// what the map generates.
+// is the source of truth: edit it, run `npm run redirects:write`, and the
+// CI's `npm run redirects:check` fails whenever vercel.json is not, byte for
+// byte, what the map generates.
 //
 // Redirect rows are host-agnostic exact paths that 301 straight to
 // https://www.jsolly.com. A page row (source ending in "/") is emitted as
@@ -179,7 +179,20 @@ const urlMapSchema = z
 	.superRefine(({ rows }, context) => {
 		const ids = new Set<string>();
 		const sources = new Set<string>();
-		for (const [index, { id, source }] of rows.entries()) {
+		// A ported post keeps one old feed id, its post row's (J8).
+		const posts = new Set<string>();
+		for (const [index, row] of rows.entries()) {
+			const { id, source } = row;
+			if (row.class === "post" && row.action === "redirect-301") {
+				if (posts.has(row.destination)) {
+					context.addIssue({
+						code: "custom",
+						path: ["rows", index, "destination"],
+						message: `two post rows redirect to ${row.destination}`,
+					});
+				}
+				posts.add(row.destination);
+			}
 			if (ids.has(id)) {
 				context.addIssue({
 					code: "custom",
@@ -268,6 +281,14 @@ function parsedJson<Schema extends z.ZodType>(
 		if (!(error instanceof SyntaxError)) throw error;
 		throw new ContractError(`${file} is not JSON`, { cause: error });
 	}
+	return checked(schema, file, json);
+}
+
+function checked<Schema extends z.ZodType>(
+	schema: Schema,
+	file: string,
+	json: unknown,
+): z.infer<Schema> {
 	const result = schema.safeParse(json);
 	if (!result.success) {
 		throw new ContractError(
@@ -280,6 +301,11 @@ function parsedJson<Schema extends z.ZodType>(
 /** The text of url-map.json as a map; throws a `ContractError`, naming every problem, when it breaks the map's contract. */
 export function parseUrlMap(text: string): UrlMap {
 	return parsedJson(urlMapSchema, URL_MAP, text);
+}
+
+/** url-map.json already decoded (the feeds import it as a JSON module), checked as `parseUrlMap` checks its text. */
+export function urlMapOf(json: unknown): UrlMap {
+	return checked(urlMapSchema, URL_MAP, json);
 }
 
 /** The text of url-union.json as the union of known paths; throws a `ContractError` when it breaks its contract. */

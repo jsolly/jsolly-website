@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright";
+import { PRODUCTION_ORIGIN } from "../../monitoring/production-sanity-scenario.ts";
 import { collectErrors, stubOffOrigin } from "../helpers/browser.ts";
 import { DIST } from "../helpers/built-site.ts";
 
@@ -115,8 +116,7 @@ export function sameSet(a: Set<string>, b: Set<string>): boolean {
 	return a.size === b.size && [...a].every((item) => b.has(item));
 }
 
-/** The origin pages report errors from; every other origin sends nothing. */
-const PRODUCTION_ORIGIN = "https://www.jsolly.com";
+// Pages report errors only from PRODUCTION_ORIGIN; every other origin sends nothing.
 const CLIENT_ERROR_PATH = "/api/client-error/";
 const REPORT_DEADLINE_MS = 10_000;
 

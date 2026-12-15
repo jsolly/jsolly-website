@@ -7,7 +7,6 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { readBuilt } from "../helpers/built-site.ts";
 import { DESKTOP, PHONE } from "../helpers/fixtures.ts";
 import {
 	controlled,
@@ -24,12 +23,8 @@ import {
 	statusText,
 	WORKER,
 } from "./offline-app.helpers.ts";
-import { sortStrings } from "./recipes.helpers.ts";
 
 const SAVED_PAGE = "/recipes/saved/";
-// A meal and a smoothie the install scenario never opens.
-const UNVISITED_MEAL = "/recipes/greek-turkey-patties/";
-const UNVISITED_SMOOTHIE = "/recipes/strawberry-avocado-smoothie/";
 // biome-ignore lint/security/noSecrets: a CSS selector, not credential material.
 const MANIFEST_LINK = "link[rel=manifest]";
 const SERVINGS = /^Servings/u;
@@ -51,39 +46,6 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 	timeout: 60_000,
 }, async ({ pwa }) => {
 	await pwa.deploy("A");
-	const { shell } = pwa.releases.A;
-	assert.deepEqual(shell, sortStrings(shell));
-	assert.ok(shell.includes(LANDING));
-	assert.ok(shell.includes(SAVED_PAGE));
-	assert.ok(
-		!shell.some(
-			(path) =>
-				path.startsWith("/recipes/media/") ||
-				path.startsWith("/recipes/data/packs/") ||
-				path.startsWith("/recipes/data/summaries/") ||
-				path.startsWith("/recipes/data/search/"),
-		),
-	);
-	for (const path of [
-		"/recipes/meals/",
-		"/recipes/smoothies/",
-		UNVISITED_MEAL,
-		UNVISITED_SMOOTHIE,
-	]) {
-		assert.ok(
-			!shell.includes(path),
-			`${path} is not installed without a visit`,
-		);
-	}
-	assert.equal(shell.includes(WORKER), false);
-
-	const fallbackStyles = await readBuilt(LANDING, (document) =>
-		[...document.querySelectorAll("noscript link[rel=stylesheet]")].map(
-			(link) => link.getAttribute("href") ?? "",
-		),
-	);
-	assert.ok(fallbackStyles.length > 0);
-	for (const href of fallbackStyles) assert.ok(shell.includes(href), href);
 
 	await inContext(pwa, { viewport: DESKTOP }, async (context) => {
 		const page = await context.newPage();

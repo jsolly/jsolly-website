@@ -34,7 +34,7 @@ npm test
 Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-arm` (`timeout-minutes: 30`) covering:
 
 - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on PRs, `HEAD` on `main` pushes and manual dispatches).
-- Path-scoped security checks: Semgrep `p/default` (`scripts/check-semgrep.ts`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
+- Path-scoped security checks: Semgrep `p/default` (`npm run check:semgrep`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
 - Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, and `check:ts`.
 - The production build (`npm run build`, whose `astro build` ends with the `build/checks/` link, feed, draft, sitemap, agent-discovery and structured-data checks), the browser end-to-end scenarios (`npm test`), and the sampled accessibility audit (`npm run check:a11y`).
 
@@ -93,7 +93,7 @@ Controlled recipe pages use the downloaded-snapshot workflow in [recipe operatio
 
 Vercel builds pin generated JavaScript entrypoints, inter-chunk imports, stylesheets, and CSS font/image references to their deployment with `?dpl=`. The repository's static-only Astro integration supplies the native client asset pin and Vite resource URLs. Its `astro:build:done` hook pins the static stylesheet links Astro currently omits, preserving inline script bytes and hydration comments. Astro owns HTML compression through `compressHTML: true`; portfolio heading ids are explicit source attributes rather than a second HTML rewrite. The ordinary static builder, root routing middleware, browse function, and local `dist/` output retain their existing ownership.
 
-Hosted builds (`VERCEL=1`) fail when Skew Protection or the deployment ID is missing, and any other `VERCEL` value fails too. Local and ordinary CI builds remain unpinned. The recipe worker builder recognizes only the current build's generated deployment pin; its digest-bound snapshots keep pathname keys and include pinned transitive modules and CSS font resources. Other query URLs remain outside that snapshot contract. A mixed deployment ID in generated assets fails the worker build.
+Hosted builds (`VERCEL` set) fail when Skew Protection or the deployment ID is missing. Local and ordinary CI builds remain unpinned. The recipe worker builder recognizes only the current build's generated deployment pin; its digest-bound snapshots keep pathname keys and include pinned transitive modules and CSS font resources. Other query URLs remain outside that snapshot contract. A mixed deployment ID in generated assets fails the worker build.
 
 On October 26, 2026 the live website project had Skew Protection enabled with Maximum Age = 12 hours and no cross-site allowed domains. That window starts at deployment creation, not when a tab opens. Full document navigation and `release.json` remain current, so explicit updates still reach the latest release. Recipe clients additionally retain their verified downloaded snapshots.
 

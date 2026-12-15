@@ -27,77 +27,42 @@ const KNOWN_TOTAL = /80 min ready in/u;
 const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
 const QUANTITY_TEMPLATE = /\{\{[^}]+\}\}/u;
 
-it("A visitor sees the same meal page with or without JavaScript and can use its cooking controls", async ({
-	site,
-	browser,
-}) => {
-	const result = await collectDetailParityAndControls(
+for (const { kind, id, familySelects } of [
+	{ kind: "meal", id: MEAL_ID, familySelects: [{ value: "", first: "None" }] },
+	{ kind: "smoothie", id: SMOOTHIE_ID, familySelects: [] },
+]) {
+	it(`A visitor sees the same ${kind} page with or without JavaScript and can use its cooking controls`, async ({
+		site,
 		browser,
-		site.origin,
-		MEAL_ID,
-	);
-	assert.deepEqual(result.staticFamilySelects, [{ value: "", first: "None" }]);
-	assert.equal(result.staticSideCopyCount, 0);
-	assert.deepEqual(result.staticControls, {
-		nativeChecks: true,
-		labelTicksBox: true,
-		shadcnChecks: 0,
-		detailsOpen: true,
-		shareLink: `/recipes/${MEAL_ID}/`,
-		shareIcon: true,
-		shareButton: 0,
-		methodLink: "https://www.cookingforengineers.com/",
+	}) => {
+		const result = await collectDetailParityAndControls(
+			browser,
+			site.origin,
+			id,
+		);
+		assert.deepEqual(result.staticFamilySelects, familySelects);
+		assert.equal(result.staticSideCopyCount, 0);
+		assert.deepEqual(result.staticControls, {
+			labelTicksBox: true,
+			detailsOpen: true,
+			shareLink: `/recipes/${id}/`,
+			shareIcon: true,
+			shareButton: 0,
+			methodLink: "https://www.cookingforengineers.com/",
+		});
+		assert.deepEqual(result.liveBody, result.staticBody);
+		assert.deepEqual(result.liveControls, {
+			disclosureExpanded: "true",
+			vitaminsVisible: true,
+			sharedTable: result.expectedSharedTable,
+			firstChecked: true,
+			secondChecked: true,
+			tickedLooksDifferent: true,
+		});
+		assert.deepEqual(result.checkedAfterReset, [false, false]);
+		assert.deepEqual(result.errors, []);
 	});
-	assert.deepEqual(result.liveBody, result.staticBody);
-	assert.deepEqual(result.liveControls, {
-		disclosureExpanded: "true",
-		vitaminsVisible: true,
-		sharedTable: result.expectedSharedTable,
-		firstChecked: "true",
-		secondChecked: "true",
-		struckRows: 2,
-		nativeChecks: 0,
-		tickedLooksDifferent: true,
-	});
-	assert.equal(result.struckAfterReset, 0);
-	assert.deepEqual(result.errors, []);
-});
-
-it("A visitor sees the same smoothie page with or without JavaScript and can use its cooking controls", async ({
-	site,
-	browser,
-}) => {
-	const result = await collectDetailParityAndControls(
-		browser,
-		site.origin,
-		SMOOTHIE_ID,
-	);
-	assert.deepEqual(result.staticFamilySelects, []);
-	assert.equal(result.staticSideCopyCount, 0);
-	assert.deepEqual(result.staticControls, {
-		nativeChecks: true,
-		labelTicksBox: true,
-		shadcnChecks: 0,
-		detailsOpen: true,
-		shareLink: `/recipes/${SMOOTHIE_ID}/`,
-		shareIcon: true,
-		shareButton: 0,
-		methodLink: "https://www.cookingforengineers.com/",
-	});
-	assert.deepEqual(result.liveBody, result.staticBody);
-	assert.deepEqual(result.liveControls, {
-		disclosureExpanded: "true",
-		vitaminsVisible: true,
-		sharedTable: result.expectedSharedTable,
-		firstChecked: "true",
-		secondChecked: "true",
-		struckRows: 2,
-		nativeChecks: 0,
-		tickedLooksDifferent: true,
-	});
-	assert.equal(result.struckAfterReset, 0);
-	assert.deepEqual(result.errors, []);
-});
+}
 
 it("A visitor can change servings and add an optional side without changing base nutrition, and the choice stays in the link and after reload", async ({
 	site,

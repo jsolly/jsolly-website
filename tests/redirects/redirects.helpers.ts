@@ -139,8 +139,15 @@ async function readPublic(pathname: string) {
 	const file = join(PUBLIC_DIR, normalize(decodeURIComponent(pathname)));
 	try {
 		return { file, body: await fs.readFile(file) };
-	} catch {
-		return null;
+	} catch (error) {
+		// A missing file, or a directory, is the legacy host's 404.
+		if (
+			error instanceof Error &&
+			"code" in error &&
+			(error.code === "ENOENT" || error.code === "EISDIR")
+		)
+			return null;
+		throw error;
 	}
 }
 

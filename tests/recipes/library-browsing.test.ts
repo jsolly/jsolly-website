@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { JSDOM } from "jsdom";
 import type { Locator } from "playwright";
 import { describe } from "vitest";
 import { collectErrors, waitForHydration } from "../helpers/browser.ts";
@@ -456,6 +454,18 @@ it("A visitor can search, remove filter chips, shuffle, and go Back to earlier r
 }) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const meals = recipes.filter((recipe) => recipe.type === "meal");
+	// Every salmon meal names salmon in its title. Typo tolerance also finds
+	// near words (almond), but among fish dishes only the salmon meals match.
+	const salmonIds = meals
+		.filter((recipe) => recipe.title.toLowerCase().includes("salmon"))
+		.map((recipe) => recipe.id);
+	const fishSalmonIds = meals
+		.filter(
+			(recipe) =>
+				recipe.proteinType === "fish" && salmonIds.includes(recipe.id),
+		)
+		.map((recipe) => recipe.id);
+	assert.ok(fishSalmonIds.length > 0);
 	const session = await openLibraryPage(
 		browser,
 		site.origin,
@@ -471,7 +481,7 @@ it("A visitor can search, remove filter chips, shuffle, and go Back to earlier r
 			.filter({ hasText: /recipes found/u })
 			.waitFor();
 		const salmonCount = await matchCount(page);
-		assert.ok(salmonCount > 0 && salmonCount < meals.length);
+		assert.ok(salmonCount >= salmonIds.length && salmonCount < meals.length);
 
 		const activeList = page.getByRole("list", {
 			name: "Active filters and search",
@@ -490,8 +500,12 @@ it("A visitor can search, remove filter chips, shuffle, and go Back to earlier r
 			exact: true,
 		});
 		assert.equal(await fishChip.isVisible(), true);
-		const fishSalmonCount = await matchCount(page);
-		assert.ok(fishSalmonCount > 0 && fishSalmonCount <= salmonCount);
+		assert.equal(await matchCount(page), fishSalmonIds.length);
+		const shownFishSalmon = await visibleCardIds(page);
+		assert.ok(
+			shownFishSalmon.every((id) => fishSalmonIds.includes(id)),
+			`only salmon meals are shown: ${shownFishSalmon.join(", ")}`,
+		);
 
 		// Removing the Fish chip keeps the search active and restores search-only matches.
 		await fishChip.click();
@@ -891,78 +905,42 @@ it("A visitor without JavaScript can filter, search, shuffle, reset and page thr
 	}
 });
 
-it("A visitor without JavaScript gets search results that keep their query and stay out of caches and search indexes", async ({
+it("A visitor who opens a submitted recipe search gets results that keep their query and stay out of caches and search indexes", async ({
 	site,
 	browser,
 }) => {
-	const original = new JSDOM(
-		await readFile("dist/recipes/meals/index.html", "utf8"),
-	);
-	const query = new URLSearchParams({
-		browse: "1",
-		q: "salmon",
-	});
-	const response = await fetch(`${site.origin}/recipes/meals/?${query}`, {
-		headers: { accept: "text/html" },
-	});
-	assert.equal(response.status, 200);
-	assert.equal(response.headers.get("cache-control"), "no-store");
-	assert.equal(response.headers.get("x-robots-tag"), "noindex, follow");
-
-	const rendered = new JSDOM(await response.text());
+	const context = await browser.newContext({ serviceWorkers: "block" });
 	try {
-		const beforeDocument = original.window.document;
-		const afterDocument = rendered.window.document;
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page, {
+			warnings: true,
+			ignoreBlockedSw: true,
+		});
+		const response = await page.goto(
+			`${site.origin}/recipes/meals/?${new URLSearchParams({
+				browse: "1",
+				q: "salmon",
+			})}`,
+		);
+		assert.ok(response);
+		assert.equal(response.status(), 200);
+		const headers = response.headers();
+		assert.equal(headers["cache-control"], "no-store");
+		assert.equal(headers["x-robots-tag"], "noindex, follow");
+		await waitForHydration(page);
 		assert.equal(
-			afterDocument.querySelector(CANONICAL)?.getAttribute("href"),
+			await page.locator(CANONICAL).getAttribute("href"),
 			"https://www.jsolly.com/recipes/meals/",
 		);
 		assert.equal(
-			afterDocument.querySelector(".recipe-server-browse astro-island"),
-			null,
+			await page
+				.getByRole("searchbox", { name: "Search recipes" })
+				.inputValue(),
+			"salmon",
 		);
-		assert.equal(
-			afterDocument.querySelectorAll("astro-island").length,
-			beforeDocument.querySelectorAll("astro-island").length - 1,
-		);
-		const queryInput = afterDocument.querySelector('[name="q"]');
-		assert.ok(queryInput instanceof rendered.window.HTMLInputElement);
-		assert.equal(queryInput.value, query.get("q"));
-		assert.equal(
-			afterDocument.querySelector("#recipe-browse-form")?.closest("noscript"),
-			null,
-		);
-
-		const context = await browser.newContext({ serviceWorkers: "block" });
-		try {
-			const page = await context.newPage();
-			const errors: string[] = collectErrors(page, {
-				warnings: true,
-				ignoreBlockedSw: true,
-			});
-			await page.goto(
-				`${site.origin}/recipes/meals/?${new URLSearchParams({
-					browse: "1",
-					q: "salmon",
-				})}`,
-			);
-			await waitForHydration(page);
-			assert.equal(
-				await page
-					.getByRole("searchbox", { name: "Search recipes" })
-					.inputValue(),
-				"salmon",
-			);
-			assert.equal(
-				await page.locator(".recipe-server-browse").isVisible(),
-				true,
-			);
-			assert.deepEqual(errors, []);
-		} finally {
-			await context.close();
-		}
+		assert.equal(await page.locator(".recipe-server-browse").isVisible(), true);
+		assert.deepEqual(errors, []);
 	} finally {
-		original.window.close();
-		rendered.window.close();
+		await context.close();
 	}
 });

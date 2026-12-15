@@ -11,18 +11,12 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isReleaseId } from "../src/lib/release-id.ts";
 
 const LOG_GROUP = "/shared-infra/scheduled-checks";
 // Named on every call, so a run never depends on an environment or profile default.
 const AWS_REGION = "us-east-1";
 const AWS_TIMEOUT_MS = 30_000;
 const MAX_FIELD = 500;
-// Control (Cc: C0, C1, DEL, CR, LF) and format (Cf: bidi overrides, zero-width)
-// characters, and the Unicode line and paragraph separators.
-const UNSAFE = /[\p{Cc}\p{Cf}\u2028\u2029]+/gu;
-const HIGH_SURROGATE = /[\uD800-\uDBFF]$/u;
-const RUN_NUMBER = /^[1-9]\d*$/u;
 
 /** How a GitHub Actions job ended, as `needs.<job>.result` reports it. */
 export type JobResult = "success" | "failure" | "cancelled" | "skipped";
@@ -40,7 +34,8 @@ export type ScheduledEvent = Readonly<Record<string, string | number>>;
 /** The workflow run a report belongs to. */
 interface RunIdentity {
 	readonly serverUrl: string;
-	readonly owner: string;
+	/** owner/repo */
+	readonly repository: string;
 	readonly repo: string;
 	readonly runId: string;
 	readonly runAttempt: string;
@@ -62,62 +57,30 @@ export function requireVariable(name: string): string {
 	return value;
 }
 
-function requireMatch(
-	name: string,
-	pattern: Pick<RegExp, "test">,
-	shape: string,
-): string {
-	const value = requireVariable(name);
-	if (!pattern.test(value))
-		throw new Error(`${name} must be ${shape}, got ${JSON.stringify(value)}`);
-	return value;
-}
-
-/** The run's identity from GitHub's environment; a missing or malformed value throws, naming its variable. */
+/** The run's identity from GitHub's environment; a missing value throws, naming its variable. */
 export function runFromEnv(): RunIdentity {
-	const serverUrl = requireVariable("GITHUB_SERVER_URL");
-	if (!URL.canParse(serverUrl) || new URL(serverUrl).origin !== serverUrl)
-		throw new Error(
-			`GITHUB_SERVER_URL must be an origin, got ${JSON.stringify(serverUrl)}`,
-		);
 	const repository = requireVariable("GITHUB_REPOSITORY");
-	const [owner, repo, ...rest] = repository.split("/");
-	if (!owner || !repo || rest.length)
-		throw new Error(
-			`GITHUB_REPOSITORY must be owner/repo, got ${JSON.stringify(repository)}`,
-		);
 	return {
-		serverUrl,
-		owner,
-		repo,
-		runId: requireMatch("GITHUB_RUN_ID", RUN_NUMBER, "a run number"),
-		runAttempt: requireMatch(
-			"GITHUB_RUN_ATTEMPT",
-			RUN_NUMBER,
-			"an attempt number",
-		),
-		sha: requireMatch("GITHUB_SHA", { test: isReleaseId }, "a full commit SHA"),
+		serverUrl: requireVariable("GITHUB_SERVER_URL"),
+		repository,
+		repo: repository.slice(repository.indexOf("/") + 1),
+		runId: requireVariable("GITHUB_RUN_ID"),
+		runAttempt: requireVariable("GITHUB_RUN_ATTEMPT"),
+		sha: requireVariable("GITHUB_SHA"),
 	};
 }
 
-// Every string the payload carries: one line, at most MAX_FIELD characters.
-// The lines are quoted into alert email and retained, and GitHub's secret
-// masking does not apply to them. Lone surrogates become U+FFFD, and the cut
-// never splits a surrogate pair, so every value stays well-formed UTF-16 for
-// downstream serializers.
-function bounded(value: string): string {
-	const text = value.toWellFormed().replace(UNSAFE, " ").trim();
-	if (text.length <= MAX_FIELD) return text;
-	const cut = text.slice(0, MAX_FIELD - 1);
-	return `${HIGH_SURROGATE.test(cut) ? cut.slice(0, -1) : cut}…`;
-}
+// Every string the payload carries is at most MAX_FIELD characters: the lines
+// are quoted into alert email and retained.
+const bounded = (value: string): string =>
+	value.length <= MAX_FIELD ? value : `${value.slice(0, MAX_FIELD - 1)}…`;
 
 /** The fields every event of one run carries; the heartbeat filter matches repo and check. */
 export function commonFields(run: RunIdentity, check: string) {
 	return {
 		repo: run.repo,
 		check,
-		run_url: `${run.serverUrl}/${run.owner}/${run.repo}/actions/runs/${run.runId}/attempts/${run.runAttempt}`,
+		run_url: `${run.serverUrl}/${run.repository}/actions/runs/${run.runId}/attempts/${run.runAttempt}`,
 		sha: run.sha,
 	};
 }
@@ -150,8 +113,8 @@ function aws(args: readonly string[]): unknown {
 }
 
 /**
- * Writes the run's events to its own stream, all with one timestamp, bounding
- * every value so no caller can send raw text. PutLogEvents reads its events
+ * Writes the run's events to its own stream, all with one timestamp, cutting
+ * every string to MAX_FIELD characters. PutLogEvents reads its events
  * from a private temporary file, removed before this returns. Throws when a
  * call fails or CloudWatch rejects an event; returns how many error lines it
  * wrote.
