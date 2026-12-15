@@ -166,3 +166,33 @@ export async function openAsProduction(
 		).postDataJSON();
 	return { page, nextReport, close: () => context.close() };
 }
+
+interface Answer {
+	readonly status: number;
+	readonly contentType: string;
+	readonly vary: string;
+	readonly body: string;
+}
+
+async function answer(url: string, accept: string): Promise<Answer> {
+	const response = await fetch(url, { headers: { Accept: accept } });
+	return {
+		status: response.status,
+		contentType: response.headers.get("content-type") ?? "",
+		vary: response.headers.get("vary") ?? "",
+		body: await response.text(),
+	};
+}
+
+/** What `path` on `origin` answers an agent that asks for Markdown. */
+export function markdownAnswer(origin: string, path: string): Promise<Answer> {
+	return answer(`${origin}${path}`, "text/markdown");
+}
+
+/** What `path` on `origin` answers a browser's navigation. */
+export function htmlAnswer(origin: string, path: string): Promise<Answer> {
+	return answer(
+		`${origin}${path}`,
+		"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+	);
+}

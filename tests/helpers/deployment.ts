@@ -120,11 +120,27 @@ async function staticFile(root: string, request: Request): Promise<Response> {
 		});
 	} catch (error) {
 		if (!isMissing(error)) throw error;
+		return notFound(root, request);
+	}
+}
+
+/**
+ * Vercel's answer for a path no file matches: the build's root 404.html with a
+ * 404 status, except under /api, which has no page.
+ * https://vercel.com/docs/routing/custom-404-pages
+ */
+async function notFound(root: string, request: Request): Promise<Response> {
+	if (new URL(request.url).pathname.startsWith("/api/")) {
 		return new Response("not found", {
 			status: 404,
 			headers: { "Content-Type": "text/plain" },
 		});
 	}
+	const page = await readFile(join(root, "404.html"));
+	return new Response(request.method === "HEAD" ? null : page, {
+		status: 404,
+		headers: { "Content-Type": "text/html; charset=utf-8" },
+	});
 }
 
 /** `pathname` percent-decoded, or null when its escapes are malformed. */
