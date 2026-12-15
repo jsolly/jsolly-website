@@ -3,22 +3,10 @@
 // their order and with their shuffle seed, the search, how far the reader had
 // loaded and scrolled, and the recipe they opened. The library writes it on leaving and reads it on return.
 
-import {
-	fieldsOf,
-	isArrayOf,
-	isBoolean,
-	isFiniteNumber,
-	isInteger,
-	isRecord,
-	isRecordOf,
-	isString,
-} from "../../lib/guards.js";
+import { fieldsOf, isRecord } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
-import { isRecipeType } from "./guards.js";
-import { isRecipeCardSummary } from "./recipe-browse-library.js";
-import { isApplianceKey } from "./recipe-settings.js";
-import type { BrowseResult, FilterChoices } from "./recipe-summary.js";
-import type { CheckFilter, RecipeType } from "./types.js";
+import type { BrowseResult } from "./recipe-summary.js";
+import type { RecipeType } from "./types.js";
 
 /** The history entry field a visit is kept in. */
 const VISIT_KEY = "recipeList";
@@ -41,98 +29,27 @@ export interface LibraryVisit extends VisitPosition {
 	readonly result: BrowseResult;
 }
 
-const CHECK_FILTERS: readonly CheckFilter[] = [
-	"vegetarianOnly",
-	"immuneSupport",
-	"ironRich",
-	"omega3",
-	"dumpAndGo",
-];
-
-const isAvailability = (
-	value: unknown,
-): value is Readonly<Record<string, boolean>> => isRecordOf(value, isBoolean);
-
-const isAppliance = (value: unknown) =>
-	isString(value) && isApplianceKey(value);
-
-function isFilterChoices(value: unknown): value is FilterChoices {
-	const {
-		matchesDefaultInventory,
-		proteinChoice,
-		starchChoice,
-		ingredientChoice,
-		flags,
-		shownAppliances,
-		smoothieIngredients,
-		collectionHasIron,
-	} = fieldsOf(value);
-	const checks = fieldsOf(flags);
-	return (
-		isBoolean(matchesDefaultInventory) &&
-		isAvailability(proteinChoice) &&
-		isAvailability(starchChoice) &&
-		isAvailability(ingredientChoice) &&
-		CHECK_FILTERS.every((filter) => isBoolean(checks[filter])) &&
-		isArrayOf(shownAppliances, isAppliance) &&
-		isRecordOf(smoothieIngredients, isString) &&
-		isBoolean(collectionHasIron)
-	);
-}
-
-function isBrowseResult(
-	value: unknown,
-	release: ReleaseId,
-): value is BrowseResult {
-	const {
-		release: resultRelease,
-		cards,
-		total,
-		page,
-		nextPage,
-		seed,
-		filterChoices,
-	} = fieldsOf(value);
-	return (
-		resultRelease === release &&
-		isArrayOf(cards, isRecipeCardSummary) &&
-		isInteger(total) &&
-		isInteger(page) &&
-		(nextPage === null || isInteger(nextPage)) &&
-		isString(seed) &&
-		isFilterChoices(filterChoices)
-	);
+/**
+ * A visit some release of the library wrote with `withLibraryVisit`. The
+ * reader's browser keeps it across releases, so one written by another
+ * release may have another shape; this release's has its own.
+ */
+function isVisitOf(value: unknown, release: ReleaseId): value is LibraryVisit {
+	const { result } = fieldsOf(value);
+	const { release: written } = fieldsOf(result);
+	return written === release;
 }
 
 /**
  * The visit kept in a history entry's `state` for this release. An entry
- * without one, or with one an earlier release wrote, has none to restore;
- * one this release wrote in another shape is a fault and throws.
+ * without one, or with one another release wrote, has none to restore.
  */
 export function readLibraryVisit(
 	state: unknown,
 	release: ReleaseId,
 ): LibraryVisit | null {
 	const visit = fieldsOf(state)[VISIT_KEY];
-	if (visit === undefined) return null;
-	const { saved, collection, query, limit, result, scrollY, openedId } =
-		fieldsOf(visit);
-	const { release: written } = fieldsOf(result);
-	if (written !== release) return null;
-	if (
-		isBoolean(saved) &&
-		isRecipeType(collection) &&
-		isString(query) &&
-		isInteger(limit) &&
-		limit > 0 &&
-		isBrowseResult(result, release) &&
-		isFiniteNumber(scrollY) &&
-		isString(openedId)
-	)
-		return { saved, collection, query, limit, result, scrollY, openedId };
-	throw new Error(
-		`The recipe library's history entry for release ${release} is unreadable.`,
-	);
+	return isVisitOf(visit, release) ? visit : null;
 }
 
 /** History `state` with `visit` kept in it, beside whatever else the entry holds. */

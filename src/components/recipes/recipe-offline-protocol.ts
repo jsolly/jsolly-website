@@ -4,6 +4,7 @@
 
 import { fieldsOf, isInteger, isString } from "../../lib/guards.js";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import { reportFailure } from "./recipe-failures.js";
 import { isPackedRecipe } from "./recipe-pack.js";
 import type { Recipe } from "./types.js";
 
@@ -73,7 +74,7 @@ export interface SavedRecipe {
 	readonly recipe: Recipe;
 }
 
-/** A recipe saved in another pack format: only its saved page opens. */
+/** A recipe saved in another pack format, or one this release cannot read: only its saved page opens. */
 export interface OlderSavedRecipe {
 	readonly id: string;
 	/** The saved recipe's title, or its id when the record names none. */
@@ -85,19 +86,34 @@ export interface SavedRecipes {
 	readonly older: readonly OlderSavedRecipe[];
 }
 
-/** Sorts records by pack format; throws for a current-format record that does not hold its recipe. */
+/**
+ * Sorts records by pack format. Saved records outlive the release that wrote
+ * them, so a current-format record that does not hold its recipe is reported
+ * and listed with the older ones, whose saved pages still open, rather than
+ * failing the whole list.
+ */
 export function sortSavedRecipes(
 	records: readonly SavedRecord[],
 ): SavedRecipes {
 	const current: SavedRecipe[] = [];
 	const older: OlderSavedRecipe[] = [];
 	for (const { schemaVersion, id, release, recipe } of records) {
-		if (schemaVersion !== 1) {
+		if (
+			schemaVersion === 1 &&
+			isReleaseId(release) &&
+			isPackedRecipe(recipe, id)
+		)
+			current.push({ id, release, recipe });
+		else {
+			if (schemaVersion === 1)
+				reportFailure(
+					"recipe-offline",
+					"A saved recipe could not be read; only its saved page opens.",
+					unreadable("LIST_SAVED_RECIPES"),
+				);
 			const { title } = fieldsOf(recipe);
 			older.push({ id, title: isString(title) && title ? title : id });
-		} else if (isReleaseId(release) && isPackedRecipe(recipe, id))
-			current.push({ id, release, recipe });
-		else throw unreadable("LIST_SAVED_RECIPES");
+		}
 	}
 	return { current, older };
 }
