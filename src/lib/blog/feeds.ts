@@ -2,6 +2,7 @@
 // (src/pages/blog/{rss,atom}.xml.ts) pass the posts, the Astro site and the
 // legacy ids from legacy/blogthedata/url-map.json.
 import { escapeText, escapeUTF8 as xml } from "entities";
+import type { UrlRow } from "../../../build/blogthedata-redirects.js";
 import {
 	ATOM_FEED_ID,
 	FEED_DESCRIPTION,
@@ -10,7 +11,7 @@ import {
 	FEEDS,
 	LEGACY_SITE,
 } from "./constants.js";
-import type { FeedPost, LegacyRow } from "./types.js";
+import type { FeedPost } from "./types.js";
 import { postHref } from "./urls.js";
 
 // The old feed ids of the posts that predate the merge, keyed by each post's
@@ -18,23 +19,21 @@ import { postHref } from "./urls.js";
 // redirect map 301s an old page to it (a url-map.json "post" row): those rows
 // are exactly the ported posts. Such a post keeps its old feed id, the row's
 // own blogthedata.com URL, so readers do not see it again as new (J8). Posts
-// written on jsolly.com have no row.
-export function legacyFeedIds(rows: LegacyRow[]) {
-	const ids = new Map<string, string>();
-	for (const row of rows) {
-		if (row.class !== "post" || row.action !== "redirect-301") {
-			continue;
-		}
-		if (row.destination === null) {
-			throw new Error(`url-map.json post row ${row.id} has no destination`);
-		}
-		const path = new URL(row.destination).pathname;
-		if (ids.has(path)) {
-			throw new Error(`url-map.json has two post rows for ${path}`);
-		}
-		ids.set(path, new URL(row.source, LEGACY_SITE).href);
-	}
-	return ids;
+// written on jsolly.com have no row. The map's contract (urlMapOf) gives each
+// post one row.
+export function legacyFeedIds(rows: readonly UrlRow[]) {
+	return new Map(
+		rows.flatMap((row) =>
+			row.class === "post" && row.action === "redirect-301"
+				? [
+						[
+							new URL(row.destination).pathname,
+							new URL(row.source, LEGACY_SITE).href,
+						] as const,
+					]
+				: [],
+		),
+	);
 }
 
 // The most recently updated posts, then the newest published.

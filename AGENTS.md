@@ -133,7 +133,7 @@ Every scenario test is a browser end-to-end scenario: it serves the built site a
   - `content.ts`: only the `getCollection` wiring (`blogContent`, `blogNavigation`).
   - `cards.ts`: `cards`, the pure post card data (UTC date labels, the same-day updated rule, reading time), and `dateLabel`.
   - `urls.ts`: `postHref` and `categoryHref`, slug case kept; dependency-free, so client islands can import them without the sanitizer.
-  - `types.ts`: `Card`, `CardPost`, `FeedPost`, `LegacyRow`.
+  - `types.ts`: `Card`, `CardPost`, `FeedPost`.
   - `html.ts`: the article sanitizer and heading ids. `images.ts` owns local responsive image lookup and validates authored image paths.
   - `feeds.ts`: the pure `rssFeed` and `atomFeed` builders, links on the Astro `site`, and `legacyFeedIds`, whose compatibility rule is in Invariants.
   - `search.ts`: the search index parse and MiniSearch.
@@ -156,7 +156,7 @@ Read [docs/recipes.md](docs/recipes.md) before changing recipe data, assistant d
 ### Legacy host (`legacy/blogthedata/`)
 
 - **The project:** the redirect-only static project for the old blog hosts (blogthedata.com, `www.blogthedata.com`, `blogthedata.vercel.app`), owned by this repo. It is the Root Directory of the separate Vercel project `blogthedata` and is live from protected `jsolly/jsolly-website` main. Auto-assign Custom Production Domains stays off unless John turns it back on; staged builds do not replace the proven domain deployment. See `docs/legacy-redirects.md` before changing or promoting it.
-- **`url-map.json`** is the source of truth, checked against its contract wherever it is read (`parseUrlMap` in `build/blogthedata-redirects.ts`): each row of known old paths 301s to `https://www.jsolly.com/...`, serves a file from `public/`, or stays 404 (the static `public/404.html`; no catch-all). Rows of class `service-worker` also get the no-cache JavaScript headers. `meta.freeze_sha` records the awesome-blog source freeze SHA pinned at C0.
+- **`url-map.json`** is the source of truth, checked against its contract wherever it is read (`parseUrlMap`, or `urlMapOf` for the feeds' JSON import, in `build/blogthedata-redirects.ts`): each row of known old paths 301s to `https://www.jsolly.com/...`, serves a file from `public/`, or stays 404 (the static `public/404.html`; no catch-all). Rows of class `service-worker` also get the no-cache JavaScript headers. `meta.freeze_sha` records the awesome-blog source freeze SHA pinned at C0.
 - **`url-union.json`** records every known old path, its evidence and whether it was served 200 in the frozen source. See Invariants for the redirect edit flow.
 - **`public/`** holds only `404.html`, `robots.txt`, `.well-known/security.txt` (the site files policy above) and the two kill-switch service workers.
 - **`fragment-ids.json`:** the fragment ids each old page offered, generated from the frozen awesome-blog build at C0. The manifest records its source SHA; temporary generation tools are retired.
