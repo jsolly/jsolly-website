@@ -532,34 +532,11 @@ const issueFields = (issue: z.core.$ZodIssue): readonly string[] =>
 		? issue.keys.map((key) => fieldPath([...issue.path, key]))
 		: [fieldPath(issue.path)];
 
-/** The canonical registry files, as a RegistryShapeError names them. */
+/** The canonical registry files, as a shape failure names them. */
 type RegistryFile =
 	| "recipes.json"
 	| "ingredient-weights.json"
 	| "nutrition-data.json";
-
-/**
- * A registry that breaks its schema. Distinct from a RecipeLibraryError, which
- * a well-formed registry raises when its records do not link up.
- */
-class RegistryShapeError extends Error {
-	override readonly name = "RegistryShapeError";
-	/** The registry file that failed. */
-	readonly registry: RegistryFile;
-	/** Every offending field, in issue order, such as `recipes[0].unit`. */
-	readonly fields: readonly string[];
-
-	/**
-	 * The message's first line names the registry and every offending field;
-	 * zod's own account of each issue follows it.
-	 */
-	constructor(registry: RegistryFile, error: z.ZodError) {
-		const fields = error.issues.flatMap(issueFields);
-		super(`${registry}: ${fields.join(", ")}\n${z.prettifyError(error)}`);
-		this.registry = registry;
-		this.fields = fields;
-	}
-}
 
 /**
  * Narrows a registry value to its schema's input type, which is exactly what a
@@ -573,7 +550,14 @@ function assertShape<Shape>(
 	registry: RegistryFile,
 ): asserts value is Shape {
 	const result = schema.safeParse(value);
-	if (!result.success) throw new RegistryShapeError(registry, result.error);
+	if (!result.success) {
+		// The first line names the registry and every offending field; zod's
+		// own account of each issue follows it.
+		const fields = result.error.issues.flatMap(issueFields);
+		throw new Error(
+			`${registry}: ${fields.join(", ")}\n${z.prettifyError(result.error)}`,
+		);
+	}
 }
 
 export function parseCanonicalLibrary(value: unknown): CanonicalLibrary {
