@@ -62,7 +62,7 @@ jobs:
           deps=false
           workflows=false
           aws=false
-          if grep -Eq '(^\.git-hooks/(pre-commit|pre-push)$|^\.github/workflows/|^\.semgrepignore$|\.(ts|mts|tsx|js|mjs|jsx|cjs|cts|svelte|astro|html|py|sh|ya?ml)$)' <<<"$changed"; then code=true; fi
+          if grep -Eq '(^\.git-hooks/(pre-commit|pre-push)$|^\.github/workflows/|^\.semgrepignore$|^package\.json$|\.(ts|mts|tsx|js|mjs|jsx|cjs|cts|svelte|astro|html|py|sh|ya?ml)$)' <<<"$changed"; then code=true; fi
           if grep -Eq '((^|/)package(-lock)?\.json$|^scripts/check-osv\.sh$|^\.github/workflows/ci\.yml$)' <<<"$changed"; then deps=true; fi
           if grep -Eq '(^\.github/(workflows/|dependabot\.yml$)|^scripts/check-actions\.sh$)' <<<"$changed"; then workflows=true; fi
           if grep -Eq '(^config/aws/|^\.github/workflows/ci\.yml$)' <<<"$changed"; then aws=true; fi
