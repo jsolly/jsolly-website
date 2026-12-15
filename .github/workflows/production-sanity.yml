@@ -123,4 +123,4 @@ jobs:
         env:
           JOB_RESULT: ${{ needs.sanity.result }}
           RELEASE_SHA: ${{ needs.sanity.outputs.release-sha }}
-        run: node monitoring/job-report.ts production-sanity
+        run: node monitoring/production-sanity-report.ts

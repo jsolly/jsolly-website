@@ -10,7 +10,7 @@ instead ([client errors](client-errors.md)).
 | Check | Reporter | Runs that report | Stream |
 | --- | --- | --- | --- |
 | `a11y` | `monitoring/accessibility-report.ts` ([accessibility](accessibility.md)) | push to `main`, daily, dispatch | `jsolly-website/a11y/<run id>-<attempt>` |
-| `production-sanity` | `monitoring/job-report.ts production-sanity` | daily (`47 10 * * *`) and dispatch on `main` | `jsolly-website/production-sanity/<run id>-<attempt>` |
+| `production-sanity` | `monitoring/production-sanity-report.ts` | daily (`47 10 * * *`) and dispatch on `main` | `jsolly-website/production-sanity/<run id>-<attempt>` |
 
 Every event carries:
 
