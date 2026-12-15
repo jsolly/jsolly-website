@@ -62,7 +62,7 @@ export function parseCount(text: string | null): number | undefined {
 }
 
 /** A unit system from a link, storage or control; anything unknown is US units. */
-export function unitPreference(value: unknown): UnitPreference {
+function unitPreference(value: unknown): UnitPreference {
 	return isUnitPreference(value) ? value : "us";
 }
 
@@ -133,7 +133,7 @@ export function formatNutrition(
 }
 
 /** The offered ids of a saved selection, once each, in the order chosen. */
-export function normalizeSelection(
+function normalizeSelection(
 	value: unknown,
 	options: Readonly<Record<string, string>>,
 ): string[] {
@@ -164,7 +164,7 @@ const APPLIANCE_LIMITS: Readonly<Partial<Record<ApplianceKey, number>>> =
 	applianceLimits;
 
 /** The saved inventory, each appliance clamped to what a kitchen can hold. */
-export function availableAppliances(value: unknown): ApplianceInventory {
+function availableAppliances(value: unknown): ApplianceInventory {
 	const saved = fieldsOf(value);
 	const inventory: Record<ApplianceKey, number> = { ...defaultAppliances };
 	for (const key of APPLIANCE_KEYS) {

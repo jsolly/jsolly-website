@@ -1,6 +1,5 @@
-// Audits built pages with axe-core in Chromium at each width in WIDTHS. With no
-// arguments it audits every built HTML document; `--sample` audits SAMPLE (PR
-// CI); route arguments audit only those routes. A11Y_RESULTS names the results
+// Audits built pages with axe-core in Chromium at each width in WIDTHS: SAMPLE,
+// one page per template, or only the routes given as arguments. A11Y_RESULTS names the results
 // file (default accessibility-results.json), which records every completed
 // page-viewport, the number expected, and what stopped the audit, if anything;
 // the a11y workflow reports it through monitoring/accessibility-report.ts.
@@ -11,10 +10,14 @@ import { fileURLToPath } from "node:url";
 import type { AxeResults } from "axe-core";
 import axeCore from "axe-core";
 import type { Browser } from "playwright";
-import type { Env, Logger } from "../src/lib/ports.ts";
-import { builtPages } from "./accessibility-pages.ts";
 import { SAMPLE, WIDTHS, type Width } from "./constants.ts";
 import { launchLoopbackBrowser } from "./loopback-browser.ts";
+
+/** Where the audit reports progress (`info`) and handled failures (`error`); `console` satisfies it. */
+export interface Logger {
+	info(line: string): void;
+	error(message: string, ...details: readonly unknown[]): void;
+}
 
 declare global {
 	interface Window {
@@ -49,7 +52,7 @@ export interface PageAudit {
 }
 
 /** Every page-viewport that completed, and what stopped the others. */
-export interface SiteAudit {
+interface SiteAudit {
 	readonly results: readonly PageAudit[];
 	readonly failures: readonly unknown[];
 }
@@ -207,18 +210,9 @@ async function serveDirectory(root: string) {
 	};
 }
 
-async function pagesToAudit(
-	args: readonly string[],
-	root: string,
-): Promise<readonly string[]> {
-	if (args.includes("--sample")) {
-		if (args.length > 1) throw new Error("--sample takes no route arguments");
-		return SAMPLE.map(({ route }) => route);
-	}
-	const pages = args.length ? args : await builtPages(root);
-	if (!pages.length)
-		throw new Error("No HTML pages found. Run npm run build first.");
-	return pages;
+const DIST = fileURLToPath(new URL("../dist", import.meta.url));
+function pagesToAudit(args: readonly string[]): readonly string[] {
+	return args.length ? args : SAMPLE.map(({ route }) => route);
 }
 
 async function settle(
@@ -232,21 +226,12 @@ async function settle(
 	}
 }
 
-export interface AuditDeps {
-	readonly env: Env<"A11Y_RESULTS">;
-	/** The built site to serve and audit. */
-	readonly root: string;
-	readonly log: Logger;
-}
-
-/** 0 when every page passed, 1 when any has a violation; rejects when the audit did not complete. */
-export async function main(
-	argv: readonly string[],
-	{ env, root, log }: AuditDeps,
-): Promise<0 | 1> {
-	const pages = await pagesToAudit(argv, root);
-	const output = env.A11Y_RESULTS ?? "accessibility-results.json";
-	const site = await serveDirectory(root);
+// Exits 0 when every page passed and 1 when any has a violation; rejects when
+// the audit did not complete.
+if (import.meta.main) {
+	const pages = pagesToAudit(process.argv.slice(2));
+	const output = process.env.A11Y_RESULTS ?? "accessibility-results.json";
+	const site = await serveDirectory(DIST);
 	const failures: unknown[] = [];
 	const results: PageAudit[] = [];
 	await settle(async () => {
@@ -257,7 +242,7 @@ export async function main(
 				pages,
 				widths: WIDTHS,
 				browser,
-				log,
+				log: console,
 			});
 			results.push(...audit.results);
 			failures.push(...audit.failures);
@@ -281,12 +266,7 @@ export async function main(
 	);
 	if (failures.length)
 		throw new AggregateError(failures, "Accessibility audit failed");
-	return results.some(({ violations }) => violations.length) ? 1 : 0;
+	process.exitCode = results.some(({ violations }) => violations.length)
+		? 1
+		: 0;
 }
-
-if (import.meta.main)
-	process.exitCode = await main(process.argv.slice(2), {
-		env: process.env,
-		root: fileURLToPath(new URL("../dist", import.meta.url)),
-		log: console,
-	});

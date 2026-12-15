@@ -1,5 +1,3 @@
-import type { Env } from "./ports.js";
-
 /** Vercel's deployment target. */
 export type VercelEnv = "production" | "preview" | "development";
 
@@ -23,15 +21,8 @@ export interface BuildEnv {
  * during maintenance, ship a Preview build as Production or ship a Vercel
  * build with unpinned assets.
  */
-export function readBuildEnv(
-	env: Env<
-		| "MAINTENANCE_MODE"
-		| "VERCEL_ENV"
-		| "VERCEL"
-		| "VERCEL_SKEW_PROTECTION_ENABLED"
-		| "VERCEL_DEPLOYMENT_ID"
-	>,
-): BuildEnv {
+export function readBuildEnv(): BuildEnv {
+	const env = process.env;
 	return {
 		maintenance: parseMaintenanceMode(env.MAINTENANCE_MODE),
 		vercelEnv: parseVercelEnv(env.VERCEL_ENV),
@@ -75,11 +66,7 @@ export function parseVercelEnv(
 	}
 }
 
-function parseAssetPin(
-	env: Env<
-		"VERCEL" | "VERCEL_SKEW_PROTECTION_ENABLED" | "VERCEL_DEPLOYMENT_ID"
-	>,
-): string | undefined {
+function parseAssetPin(env: NodeJS.ProcessEnv): string | undefined {
 	if (env.VERCEL === undefined) return;
 	if (env.VERCEL !== "1") {
 		throw new Error(

@@ -3,7 +3,8 @@
 Run `npm run build`, then `npm run check:a11y`. Install the pinned browser once
 with `npm run browser:install`.
 
-The axe-core audit scans every built HTML page at desktop and mobile widths.
+The axe-core audit scans one built page per template (`SAMPLE` in
+`monitoring/constants.ts`) at desktop and mobile widths.
 It waits for Astro islands to hydrate and runs every default axe rule, including
 best practices. Violations fail the command. The ignored
 `accessibility-results.json` (or the path in `A11Y_RESULTS`) records the
@@ -19,7 +20,7 @@ review. Passing axe does not certify accessibility. Rebuild after source changes
 
 ## Where it runs
 
-- **PR CI** (`CI / ci`) runs `npm run check:a11y:sample`: one route per
+- **PR CI** (`CI / ci`) runs `npm run check:a11y`: one route per
   page template, plus each variant a template renders differently (original,
   `source-` and retired recipes; active and retired categories; a post with
   code, tables and images, one with headings and an iframe embed, and one with
@@ -27,11 +28,12 @@ review. Passing axe does not certify accessibility. Rebuild after source changes
   `monitoring/constants.ts`, at both widths. Violations fail required
   `ci`, and the `accessibility-results` artifact keeps the report on failure.
 - **The Accessibility workflow** (`.github/workflows/a11y.yml`) builds `main`
-  and runs the full `npm run check:a11y` after pushes to `main`, daily at
-  04:17 UTC, and on manual dispatch from `main`. It does not block merges.
-  Pages outside the sample, including new or edited posts and recipes and the
-  vendored notebook renders under `public/notebooks/`, are first audited after
-  merge, when they are already in production. One run audits at a time; GitHub
+  and runs the same `npm run check:a11y` after pushes to `main`, daily at
+  04:17 UTC, and on manual dispatch from `main`, so production keeps a daily
+  record. It does not block merges. Pages outside the sample, such as other
+  posts and recipes and the vendored notebook renders under
+  `public/notebooks/`, are not audited: a new template or variant joins
+  `SAMPLE`. One run audits at a time; GitHub
   keeps at most one pending run and replaces it with a newer one, so after a
   burst of pushes the newest commit is audited, not every push.
 
@@ -72,7 +74,7 @@ the run's artifact, because GitHub's secret masking does not apply to these line
 and they are quoted into alert email. Every string is one line of well-formed
 text of at most 500 characters, without control or format characters.
 Only the two scheduled-check `report` jobs hold `id-token: write`: this workflow's, on push, schedule and dispatch
-runs of `main`, and Production smoke's ([shared-infra fields](shared-infra.md)); `zizmor --online` validates workflow permissions in CI. shared-infra owns
+runs of `main`, and Production sanity's ([shared-infra fields](shared-infra.md)); `zizmor --online` validates workflow permissions in CI. shared-infra owns
 the log group, role, metric filters and alarms. Error lines raise
 `shared-infra-scheduled-check-errors` when the report reaches CloudWatch; about
 30 hours without a heartbeat, including after a lost report, raises

@@ -19,7 +19,7 @@ Standard tool configuration files live at the repository root where each tool, e
 | `tsconfig.json`, `tsconfig.node.json` | Strict, erasable-syntax-only TypeScript: `tsconfig.json` for the Astro/Svelte app, Edge middleware and Vercel config; `tsconfig.node.json` extends it with Node types for `api/`, `build/`, `monitoring/`, `scripts/`, `tests/` and `vitest.config.ts`. |
 | `biome.jsonc` | Biome lint/format rules, globs, and PagesCMS category formatting exception. |
 | `knip.json` | Dead-code analysis entry points and ignores. |
-| `vitest.config.ts` | Vitest suite selection (`unit`, `built`, `csp`, `production`) and timeouts. |
+| `vitest.config.ts` | Vitest suite selection (`e2e`, `production`) and timeouts. |
 | `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`, `.gitleaks.toml` | Markdown, YAML, Semgrep, and Gitleaks scan policies. |
 | `components.json` | shadcn-svelte project configuration. |
 | `.pages.yml` | PagesCMS content formats and media paths. |

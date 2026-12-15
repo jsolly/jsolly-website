@@ -22,7 +22,7 @@ missing from Vercel's shallow clone (`ignoreCommand`, written by
 are staged. Verify a redirect edit on its staged URL before any separately
 authorized promotion; a website release is not proof of legacy redirect promotion.
 The intended website project is `jsolly-website`
-(`prj_9irfTPLYZwwuC7YK0oB3bkc1QXtW`). Its Production smoke selects the Vercel bot,
+(`prj_9irfTPLYZwwuC7YK0oB3bkc1QXtW`). Its Production sanity check selects the Vercel bot,
 Production environment and `https://jsolly-website-` deployment URL prefix.
 
 `.github/workflows/legacy-redirects.yml` runs daily and on manual dispatch. It

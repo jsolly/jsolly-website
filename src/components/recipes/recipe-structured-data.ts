@@ -45,11 +45,9 @@ export function recipeStructuredData(recipe: Recipe, site: URL) {
 		recipeYield: smoothie
 			? `${yieldCount.toFixed(1)} estimated 8 fl oz (237 mL) glasses`
 			: `${document.servings} servings`,
-		// A range or absent time is not an exact duration. Active time includes
-		// cooking for household recipes, so it must not be relabeled prepTime.
-		...(recipe.totalMin !== null &&
-		recipe.totalMin > 0 &&
-		recipe.totalMin === recipe.totalMax
+		// A range is not an exact duration. Active time includes cooking for
+		// household recipes, so it must not be relabeled prepTime.
+		...(recipe.totalMin === recipe.totalMax
 			? { totalTime: `PT${recipe.totalMin}M` }
 			: {}),
 		recipeIngredient: document.ingredients.map(

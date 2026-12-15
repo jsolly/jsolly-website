@@ -4,15 +4,12 @@
 // and never buffered past the size it must have.
 import type { AssetDigest } from "./config.ts";
 
-/** Lowercase hex SHA-256 of `bytes`. */
-export type Sha256 = (bytes: Uint8Array<ArrayBuffer>) => Promise<string>;
-
-/** `Sha256` over a Web Crypto `SubtleCrypto`, as a worker's `crypto.subtle` provides it. */
-export function subtleSha256(subtle: Pick<SubtleCrypto, "digest">): Sha256 {
-	return async (bytes) =>
-		Array.from(new Uint8Array(await subtle.digest("SHA-256", bytes)), (byte) =>
-			byte.toString(16).padStart(2, "0"),
-		).join("");
+/** Lowercase hex SHA-256 of `bytes`, by Web Crypto in the worker and in the build alike. */
+export async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+	return Array.from(
+		new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+		(byte) => byte.toString(16).padStart(2, "0"),
+	).join("");
 }
 
 const ignoreClosed = () => {
@@ -29,7 +26,6 @@ export async function verifyResponse(
 	path: string,
 	expected: AssetDigest,
 	signal: AbortSignal,
-	sha256: Sha256,
 ): Promise<Response> {
 	const body =
 		response?.ok && !response.redirected ? response.clone().body : null;

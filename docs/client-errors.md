@@ -22,7 +22,7 @@ version, network check, activation and library-update categories. The first
 failure keeps its specific category; later failures in that family do not add
 reports. Older installed documents can still send the generic `recipe-update`
 category. The receiver accepts a category only from that vocabulary, plus the
-production smoke's fixed `forwarding-probe` (see Forwarding liveness), and a page
+production sanity check's fixed `forwarding-probe` (see Forwarding liveness), and a page
 only from the build's route manifest, so error messages, stacks, query strings,
 user input, IP addresses and identifiers never reach CloudWatch. Never widen this
 boundary to carry an `Error`, its message or anything a visitor typed.
@@ -73,12 +73,17 @@ killed invocation.
 ## Forwarding liveness
 
 Healthy visits send nothing, so silence cannot show that forwarding broke. The
-Production smoke workflow therefore posts one `forwarding-probe` report after each
-production deployment and daily, from `tests/production-acceptance.test.ts`,
+Production sanity workflow therefore posts one `forwarding-probe` report after each
+production deployment and daily, from `tests/sanity/sanity-on-live-site.test.ts`,
 and fails unless it answers `204`. The receiver writes the probe as an `info`
-line (`{"level":"info","message":"Production smoke verified client-error
+line (`{"level":"info","message":"Production sanity check verified client-error
 forwarding.",...}`), so the `{ $.level = "error" }` metric filter and the alarm
 never count it, and the browser reporter cannot send it.
+
+The probe starts at the receiver, so the browser half has its own check:
+`tests/site/error-reporting.test.ts` serves the built site under
+`https://www.jsolly.com`, raises an uncaught error on a page and requires the
+browser to post exactly its category and pathname to `/api/client-error/`.
 
 A broken path (Vercel OIDC disabled or switched to the Global issuer, role trust
 drift, a deleted stream, an SDK regression) therefore fails that run and shows as
@@ -134,7 +139,7 @@ Counters are distributed by Vercel, not kept in function memory. They are
 per-region fixed windows, so they are not a strict worldwide billing cap and a
 boundary between windows permits a burst. Public reports remain unauthenticated:
 Origin validation is not proof that a failure occurred. A sustained attacker can
-still consume the budget or submit false errors within it. Use the browser smoke
+still consume the budget or submit false errors within it. Use the browser sanity check
 and server-side diagnostics to investigate an alert.
 
 ## Firewall configuration
@@ -143,7 +148,7 @@ and server-side diagnostics to investigate an alert.
 IDs and timeouts used by `src/lib/client-error-admission.ts`. The corresponding
 Vercel Firewall rules return `429` once limits are exceeded while the existing
 per-IP rule keeps its 60/minute budget. Do not flood the production receiver to
-test limits: run the local API tests for denial and duplicate cases.
+test limits; no automated test covers denial or duplicate cases.
 
 ## Threshold
 

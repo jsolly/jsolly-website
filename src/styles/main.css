@@ -17,9 +17,7 @@
 @import "./utilities.css";
 
 /* Explicit sources: automatic detection would scan every non-gitignored file,
-   so docs and data would add utilities to this bundle.
-   tests/unit/legacy-redirects-and-build-contracts.test.ts checks the scanned
-   file set. */
+   so docs and data would add utilities to this bundle. */
 @source "../components";
 @source "../layouts";
 @source "../pages";

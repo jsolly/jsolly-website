@@ -12,7 +12,7 @@ On a fresh checkout or worktree, run:
 npm run worktree:init
 ```
 
-`worktree:init` runs `npm ci` and points `core.hooksPath` at `.git-hooks`. Run `npm run browser:install` once when you need Playwright's Chromium headless shell for `npm run test:built` or `npm run check:a11y`. No setup command deploys the application or infrastructure.
+`worktree:init` runs `npm ci` and points `core.hooksPath` at `.git-hooks`. Run `npm run browser:install` once when you need Playwright's Chromium headless shell for `npm test` or `npm run check:a11y`. No setup command deploys the application or infrastructure.
 
 `package.json` keeps `engines.node` (`26.x`), which Vercel reads to choose its build and runtime Node. GitHub Actions uses `actions/setup-node` with `node-version-file: .nvmrc` and `cache: npm`.
 
@@ -25,47 +25,48 @@ npx --no-install biome ci . --error-on-warnings
 npm run check:knip
 npm run check:md
 npm run check:ts
-npm test
 npm run build
-npm run test:built
+npm test
 ```
+
+`npm test` runs the browser end-to-end scenarios in `tests/` (one folder per site area) against the `dist/` the build just wrote.
 
 Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-arm` (`timeout-minutes: 30`) covering:
 
 - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on PRs, `HEAD` on `main` pushes and manual dispatches).
 - Path-scoped security checks: Semgrep `p/default` (`scripts/check-semgrep.ts`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
-- Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, Markdown lint, and `check:ts`.
-- Unit tests (`npm test`), production build + CSP verification (`npm run build`), built-output browser tests (`npm run test:built`), and sampled accessibility audit (`npm run check:a11y:sample`).
+- Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, and `check:ts`.
+- The production build (`npm run build`, whose `astro build` ends with the `build/checks/` link, feed, draft, sitemap, agent-discovery and structured-data checks), the browser end-to-end scenarios (`npm test`), and the sampled accessibility audit (`npm run check:a11y`).
 
-Static link and Markdown checks read HTML through parse5 instead of allocating browser-like DOM windows. XML feeds use an XML parser. Browser scenarios launch Chromium via `monitoring/loopback-browser.ts` with `--host-resolver-rules` blocking external DNS.
+Browser scenarios launch Chromium via `monitoring/loopback-browser.ts` with `--host-resolver-rules` blocking external DNS.
 
-The recipe browser suites separate control behavior from content enumeration. Filter/navigation cases check independently expected totals, the initial batch, and a later filtered batch. Complete recipe partitions and pagination stay in the module/API suites; dedicated browser cases retain scrolling, button pagination, and focus/recovery. The filter/navigation suite blocks service workers; offline/install/update suites exercise real workers separately.
+The recipe browser suites check what a visitor sees: filtered totals against expectations from `recipes.json`, the first batch, scrolling and button pagination, and focus. The offline, install and update suites exercise the real recipe worker.
 
-The shared built-test server loads DOM and frontmatter parsers only when a caller requests those readers. CI installs the pinned Chromium headless shell used by every browser test and its OS dependencies, omitting the unused headed Chromium download.
+CI installs the pinned Chromium headless shell used by every browser test and its OS dependencies, omitting the unused headed Chromium download.
 
 The CSP suite parses each built page once into immutable facts, retaining its separate policy, script-byte/order, and image checks. Maintenance and CMS fixture builds each run the same suite against their own output. The PWA suite builds isolated release snapshots with `openRecipePwaFixture`.
 
-## Production smoke artifacts
+## Production sanity artifacts
 
-`runSmoke` (`monitoring/production-smoke.ts`) writes every run's diagnostics to the directory it is given, whether the run passes or fails:
+`runSanity` (`monitoring/production-sanity.ts`) writes every run's diagnostics to the directory it is given, whether the run passes or fails:
 
 - `receipt.json`: the request, the observations, the errors and the verdict.
 - `page.png` and `trace.zip`: the worker-blocked context's last screenshot and Playwright trace.
 - `service-worker.png` and `service-worker-trace.zip`: the same for the worker-enabled context.
-- `event-journal.json`: every page event the runner's classifier reads, each page's Chromium DevTools record, and each document's page-lifecycle reports, in the order the runner received them. `contexts` lists each browser context by index (`0` worker-blocked, `1` worker-enabled) with its page count. Each line of `entries` is one event with `seq` (its place in the whole run), `at` (the injected clock's time), `context`, `page` and `source`:
+- `event-journal.json`: every page event the runner's classifier reads, each page's Chromium DevTools record, and each document's page-lifecycle reports, in the order the runner received them. `contexts` lists each browser context by index (`0` worker-blocked, `1` worker-enabled) with its page count. Each line of `entries` is one event with `seq` (its place in the whole run), `at` (`Date.now()` when the runner received it), `context`, `page` and `source`:
   - `page` entries are the Playwright events `request`, `response`, `requestfinished`, `requestfailed`, `framenavigated`, `console` and `pageerror`, with the frame (`main`, `child` or `none`), URL, method, resource type and failure text; a `requestfailed` entry also names the navigation the runner charged with leaving the request's document (`leaving`, null when none).
   - `devtools` entries come from a DevTools session of the page's own: `Network.requestWillBeSent`, `responseReceived`, `loadingFinished` and `loadingFailed` (with `requestId`, `loaderId`, `frameId`, `documentURL`, `errorText`, `canceled` and Chromium's monotonic `timestamp`), and `Page.frameRequestedNavigation`, `frameStartedNavigating`, `frameNavigated`, `navigatedWithinDocument` and `lifecycleEvent`. `Page.getFrameTree` records the main frame's id when the session attached; a `capture-gap` entry records a DevTools step that failed (the rest of its group is skipped: the network and navigation steps and the lifecycle steps install separately) or a lifecycle report it could not read; events the session already subscribed to keep arriving after it.
-  - `lifecycle` entries come from a script (`monitoring/smoke-lifecycle.ts`) that the same DevTools session adds to every document with `Page.addScriptToEvaluateOnNewDocument` in an isolated world, reporting through a `Runtime.addBinding` binding exposed only to that world, so the page's own scripts see no new globals. Each document reports `initial` when the script first runs in it (at its start, or at attach for the document already open), then `DOMContentLoaded`, `load`, and every `visibilitychange`, `focus`, `blur`, `online`, `offline`, `pageshow`, `pagehide`, `freeze` and `resume` that reaches `window` in the capture phase. Each entry has the event's `target` (`window`, `document`, or `element` for a focused element), `trusted` (its `isTrusted`), `persisted` for `pageshow` and `pagehide`, the state the site's update watch reads (`visibilityState`, `hidden`, `onLine`, `hasFocus`), `timeOrigin`, `time` (`performance.timeOrigin + performance.now()`), `dateNow` and the document's `url`, plus `executionContextId` (one per document), `frameId` and `loaderId`: the loader DevTools last reported committing in that frame when the document's world was created, the `loaderId` its requests carry. Chromium drops reports a document sends while it unloads, so a `pagehide` or `visibilitychange` caused by leaving the page is usually missing; one recorded while the page stays is real. `time` and `dateNow` are wall-clock milliseconds; to place one among DevTools' monotonic `timestamp`s, take any `Network.requestWillBeSent` of the page, whose `wallTime` (seconds) and `timestamp` (seconds) were read together: `timestamp ≈ entry.time / 1000 − wallTime + timestamp(request)`.
+  - `lifecycle` entries come from a script (`monitoring/sanity-lifecycle.ts`) that the same DevTools session adds to every document with `Page.addScriptToEvaluateOnNewDocument` in an isolated world, reporting through a `Runtime.addBinding` binding exposed only to that world, so the page's own scripts see no new globals. Each document reports `initial` when the script first runs in it (at its start, or at attach for the document already open), then `DOMContentLoaded`, `load`, and every `visibilitychange`, `focus`, `blur`, `online`, `offline`, `pageshow`, `pagehide`, `freeze` and `resume` that reaches `window` in the capture phase. Each entry has the event's `target` (`window`, `document`, or `element` for a focused element), `trusted` (its `isTrusted`), `persisted` for `pageshow` and `pagehide`, the state the site's update watch reads (`visibilityState`, `hidden`, `onLine`, `hasFocus`), `timeOrigin`, `time` (`performance.timeOrigin + performance.now()`), `dateNow` and the document's `url`, plus `executionContextId` (one per document), `frameId` and `loaderId`: the loader DevTools last reported committing in that frame when the document's world was created, the `loaderId` its requests carry. Chromium drops reports a document sends while it unloads, so a `pagehide` or `visibilitychange` caused by leaving the page is usually missing; one recorded while the page stays is real. `time` and `dateNow` are wall-clock milliseconds; to place one among DevTools' monotonic `timestamp`s, take any `Network.requestWillBeSent` of the page, whose `wallTime` (seconds) and `timestamp` (seconds) were read together: `timestamp ≈ entry.time / 1000 − wallTime + timestamp(request)`.
 
   To explain a failed request, find its `Network.loadingFailed` (a request cancelled by a navigation can have none: look for a `Network.requestWillBeSent` with no `loadingFinished` or `loadingFailed` after it), follow its `requestId` to `Network.requestWillBeSent` for the `loaderId` of the document that sent it, and compare that with the main frame's `Page.frameNavigated` loader ids; the `seq` of the `page` entries gives the order Playwright reported. To see what the page saw when it gave up a request, read the `lifecycle` entries with the same `loaderId` around that time. The site's update watch (`src/lib/website-update.ts`) aborts a running check on a `pagehide`, or on a `focus` at `window`, an `online`, `offline`, `visibilitychange` or `pageshow` that it reads with `hidden` true or `onLine` false. The journal decides nothing and keeps every event (a full built-site run is about 3,000 entries); a journal that cannot be written rejects the run, after `receipt.json` is written.
 
-The Production smoke workflow uploads `production-smoke-artifacts/` after every run. `tests/built/production-smoke.test.ts` writes to the gitignored `test-results/production-smoke-built/`, keeps it only when the test fails, names it in the failure, and in CI the `ci` job uploads it as the `production-smoke-built` artifact for seven days. It holds the built site's content and the loopback test server's URLs, and no credentials.
+The Production sanity workflow uploads `production-sanity-artifacts/` after every run. `tests/sanity/sanity-on-built-site.test.ts` writes to the gitignored `test-results/production-sanity-built/`, keeps it only when the test fails, names it in the failure, and in CI the `ci` job uploads it as the `production-sanity-built` artifact for seven days. It holds the built site's content and the loopback test server's URLs, and no credentials.
 
 ## Git hooks
 
 `npm run worktree:init` sets `core.hooksPath` to the relative `.git-hooks`, so Git runs each checkout's tracked `pre-commit` and `pre-push` straight from its working tree, and every linked worktree runs its own copy.
 
-- **Pre-commit (`.git-hooks/pre-commit`)** runs staged `gitleaks`, Markdown lint when Markdown is staged, Biome, `check:ts`, and `npm test`. Docs-only commits stop after the staged checks. Slow network scanners stay off pre-commit.
+- **Pre-commit (`.git-hooks/pre-commit`)** runs staged `gitleaks`, Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after the staged checks. Slow network scanners and the browser suite, which needs a build, stay off pre-commit.
 - **Pre-push (`.git-hooks/pre-push`)** runs only `gitleaks` over each pushed ref's outgoing commit range.
 
 Never check out or execute third-party/fork PR code in a trusted clone; review its diff through GitHub.
@@ -76,7 +77,7 @@ Work from fresh `main` on an isolated branch. Review the actual final diff for b
 
 The agent that opens a pull request owns it. It opens ready work as non-draft and arms native squash auto-merge on the reviewed head with its own session (`gh pr merge <n> --auto --squash --match-head-commit <sha>`), or squash-merges once required checks pass on that head. The merge is attributed to the agent's account, so push workflows, including CI and the accessibility audit, start normally. Hold a pull request by converting it to a draft or running `gh pr merge --disable-auto`. Dependabot pull requests are never armed unless John asks. Repository auto-merge stays enabled. Rulesets are unchanged.
 
-Preserve existing code-only Deploy, production-main-only Vercel, and `preview/`-branch-only Preview rules. Verify the intended deployment and exact-release smoke when the repository requires them.
+Preserve existing code-only Deploy, production-main-only Vercel, and `preview/`-branch-only Preview rules. Verify the intended deployment and exact-release sanity check when the repository requires them.
 
 The repository does not install the Vercel CLI. Builds and releases use Astro and Vercel's Git integration.
 

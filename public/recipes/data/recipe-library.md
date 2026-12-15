@@ -1722,7 +1722,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## One-pan keto green chili chicken
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · 25 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 25 min
 
 Shredded chicken in a creamy green-chili cheese sauce with garlic and jalapeno, cooked in one pan.
 
@@ -1862,7 +1862,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Honey Mustard Chicken Sheet Pan Dinner (keto + low carb)
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 5 min publisher preparation · 33 min
 
 Honey Mustard Chicken Sheet Pan Dinner (keto + low carb). Original recipe adapted with source quantities and workflow.
 
@@ -1968,7 +1968,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Adapted from Farmlife DIY. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 27–33 minutes, is the publisher’s 5-minute preparation plus the method’s 20–25 minutes of roasting and 2–3 minutes of broiling.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -2280,7 +2280,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Keto Broccoli Cheddar Chicken
 
-4 portions · US imperial measures · keto · 15 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 15 min publisher preparation · 56 min
 
 Keto Broccoli Cheddar Chicken. Original recipe adapted with source quantities and workflow.
 
@@ -2400,7 +2400,7 @@ Known allergens for these plates: milk, tree nuts. Check product labels and cros
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 50–56 minutes, is the publisher’s 15-minute preparation plus the method’s 5–6 minutes of browning, 20–25 minutes of baking and 10 minutes of cooling.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -2422,7 +2422,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Sesame Chicken Keto Stir Fry
 
-4 portions · US imperial measures · keto · Preparation time not provided · 25 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 25 min
 
 Sesame Chicken Keto Stir Fry. Original recipe adapted with source quantities and workflow.
 
@@ -2531,6 +2531,8 @@ Known allergens for these plates: sesame, soy, tree nuts. Check product labels a
 - The publisher lists cashews and green onions without saying when to add them; this adaptation uses them as serving garnishes.
 
 - Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- The publisher lists no preparation time; the 5-minute prep time here is an estimate for slicing and mixing the sauce.
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
@@ -2904,7 +2906,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Creamy Buffalo Chicken Cauliflower Casserole
 
-4 portions · US imperial measures · keto · 20 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 20 min publisher preparation · 55 min
 
 Creamy Buffalo Chicken Cauliflower Casserole. Original recipe adapted with source quantities and workflow.
 
@@ -2990,7 +2992,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Adapted from deliciouslittlebites.com. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 55 minutes, is the publisher’s 20-minute preparation plus the method’s 25 minutes of covered and about 10 minutes of uncovered baking.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -3286,7 +3288,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Easy Creamy Chicken Marsala Recipe
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 5 min publisher preparation · 32 min
 
 Easy Creamy Chicken Marsala Recipe. Original recipe adapted with source quantities and workflow.
 
@@ -3392,7 +3394,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Adapted from Ioana Diaconu from LowCarbSpark.com. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 27–32 minutes, is the publisher’s 5-minute preparation plus the method’s 6–8 minutes of frying, 2–3 of sautéing, 3–4 of reducing, about 10 of simmering and 1–2 of warming.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -3672,7 +3674,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Asparagus Stuffed Chicken (low carb + keto)
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 41 min
 
 Asparagus Stuffed Chicken (low carb + keto). Original recipe adapted with source quantities and workflow.
 
@@ -3778,7 +3780,7 @@ Known allergens for these plates: egg, milk. Check product labels and cross-cont
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 39–41 minutes, is the publisher’s 10-minute preparation plus the method’s 4–6 minutes of searing, about 20 minutes in the oven and a 5-minute rest.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -4050,7 +4052,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Bacon Wrapped Chicken with Avocado Salsa
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 5 min publisher preparation · 36 min
 
 Bacon Wrapped Chicken with Avocado Salsa. Original recipe adapted with source quantities and workflow.
 
@@ -4158,7 +4160,7 @@ Known allergens for these plates: none listed; check every product label. Check 
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 34–36 minutes, is the publisher’s 5-minute preparation plus the method’s 4–6 minutes of searing, about 20 minutes of baking and a 5-minute rest, during which the salsa is mixed.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -5206,7 +5208,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Cabbage Casserole with Ground Beef
 
-4 portions · US imperial measures · keto · Preparation time not provided · 20 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 20 min
 
 Cabbage Casserole with Ground Beef. Original recipe adapted with source quantities and workflow.
 
@@ -5305,6 +5307,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - The publisher lists 20 minutes of cooking, which may be shorter than meat browning plus 3–5 minutes for onions and 15–18 minutes of covered cooking.
 
 - Ingredient quantities are scaled from 6 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- The publisher lists no preparation time; the 5-minute prep time here is an estimate for chopping the onion and cabbage.
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
@@ -5460,7 +5464,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Steak and Eggs (keto + low carb)
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 5 min publisher preparation · 75 min
 
 Steak and Eggs (keto + low carb). Original recipe adapted with source quantities and workflow.
 
@@ -5546,7 +5550,7 @@ Known allergens for these plates: egg, milk. Check product labels and cross-cont
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 25–75 minutes, adds that 10–60-minute marination to the publisher’s 15-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -5568,7 +5572,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Steak Rolls
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 60 min
 
 Steak Rolls. Original recipe adapted with source quantities and workflow.
 
@@ -5656,7 +5660,7 @@ Known allergens for these plates: none listed; check every product label. Check 
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 60 minutes, adds the 30-minute minimum marination to the publisher’s 30-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -5678,7 +5682,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Keto Beef Stroganoff
 
-4 portions · US imperial measures · keto · 20 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 20 min publisher preparation · 161 min
 
 Keto Beef Stroganoff. Original recipe adapted with source quantities and workflow.
 
@@ -5794,7 +5798,7 @@ Known allergens for these plates: egg, milk. Check product labels and cross-cont
 
 - Adapted from Sara Nelson. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 161 minutes, is the publisher’s 20-minute preparation plus the method’s 3 minutes of sautéing, 8 of browning, 30 and then 90 of simmering and 10 of standing.
 
 ### Leftovers
 
@@ -6060,7 +6064,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Low Carb Taco Casserole
 
-4 portions · US imperial measures · keto · Preparation time not provided · 20 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 20 min
 
 Low Carb Taco Casserole. Original recipe adapted with source quantities and workflow.
 
@@ -6151,6 +6155,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Ingredient browned/drained wording conflicts with browning method; this adaptation follows method from raw ground meat.
 
 - Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- The publisher lists no preparation time; the 5-minute prep time here is an estimate for chopping the jalapeño and cabbage.
 
 - Adapted from Annie. This adaptation has not been kitchen-tested.
 
@@ -6658,7 +6664,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Pan Seared Pork Chops with Creamy Pan Gravy and Garlicky Green Beans
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 34 min
 
 Pan Seared Pork Chops with Creamy Pan Gravy and Garlicky Green Beans. Original recipe adapted with source quantities and workflow.
 
@@ -6770,13 +6776,11 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Source chop count is not given; total is 32 oz bone-in, 2-inch-thick chops.
 
-- The publisher lists 20 minutes of cooking but does not say whether the sides cook simultaneously or separately. No complete total time is provided.
+- The publisher lists 20 minutes of cooking but does not say whether the sides cook simultaneously or separately. The total here, 28–34 minutes, is the publisher’s 10-minute preparation plus 8–10 minutes of searing, 8–10 in the oven and 2–4 for the gravy, with the green beans cooking in their own skillet meanwhile.
 
 - Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
 
 - Adapted from theketoqueens.com. This adaptation has not been kitchen-tested.
-
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -7118,7 +7122,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Fried Cabbage with Bacon (keto + low carb)
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
 
 Fried Cabbage with Bacon (keto + low carb). Original recipe adapted with source quantities and workflow.
 
@@ -7208,7 +7212,7 @@ Known allergens for these plates: none listed; check every product label. Check 
 
 - Adapted from Annie. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 22–30 minutes, is the publisher’s 5-minute preparation plus the method’s 7–10 minutes for the onion and 10–15 for the cabbage; crisping the bacon first adds time.
 
 ### Leftovers
 
@@ -7226,7 +7230,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Keto Lasagna Recipe (low carb + one pan)
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 46 min
 
 Keto Lasagna Recipe (low carb + one pan). Original recipe adapted with source quantities and workflow.
 
@@ -7340,7 +7344,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Adapted from Annie. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 43–46 minutes, is the publisher’s 10-minute preparation plus the method’s 2–3 minutes of wilting, 6–8 of simmering, 20 of baking and a 5-minute rest; browning the sausage first adds time.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -7362,7 +7366,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Sausage Sheet Pan Dinner
 
-4 portions · US imperial measures · keto · Preparation time not provided · 30 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 30 min
 
 Sausage Sheet Pan Dinner. Original recipe adapted with source quantities and workflow.
 
@@ -7446,7 +7450,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Italian sausage is one package with no weight/link count. Source yield 5 servings; keep this as an unresolved package measure.
 
-- The publisher does not provide a preparation time.
+- The publisher does not provide a preparation time; the 5-minute prep time here is an estimate for seasoning and arranging the pan.
 
 - Ingredient quantities are scaled from 5 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
 
@@ -7848,7 +7852,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Grilled Salmon Kabobs with Greek Marinade
 
-4 portions · US imperial measures · keto · 15 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 15 min publisher preparation · 55 min
 
 Grilled Salmon Kabobs with Greek Marinade. Original recipe adapted with source quantities and workflow.
 
@@ -7982,7 +7986,7 @@ Known allergens for these plates: fish, milk. Check product labels and cross-con
 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 55 minutes, adds that marination to the publisher’s 25-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -8004,7 +8008,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Sheet Pan Butter Dill Salmon with Asparagus
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 27 min
 
 Sheet Pan Butter Dill Salmon with Asparagus. Original recipe adapted with source quantities and workflow.
 
@@ -8100,7 +8104,7 @@ Known allergens for these plates: fish, milk. Check product labels and cross-con
 
 - The original baking and butter-finishing directions are split across incomplete sentences; this adaptation combines them into complete cooking steps.
 
-- The publisher does not provide a total time, despite the 30-minute title.
+- The publisher does not provide a total time, despite the 30-minute title. The total here, 22–27 minutes, is the publisher’s 10-minute preparation plus the method’s 12–15 minutes of baking.
 
 - Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
 
@@ -8686,7 +8690,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Keto Parmesan Tilapia and Asparagus for One
 
-4 portions · US imperial measures · keto · Preparation time not provided · 20 min
+4 portions · US imperial measures · keto · 5 min estimated preparation · 20 min
 
 Keto Parmesan Tilapia and Asparagus for One. Original recipe adapted with source quantities and workflow.
 
@@ -8789,6 +8793,8 @@ Known allergens for these plates: egg, fish, milk. Check product labels and cros
 - Season both the fish and asparagus with pepper, then bake together. The publisher does not specify separate seasoning amounts for each.
 
 - Ingredient quantities are scaled from 1 original portion to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- The publisher lists no preparation time; the 5-minute prep time here is an estimate for seasoning the fish and asparagus and mixing the topping.
 
 - Adapted from Annie. This adaptation has not been kitchen-tested.
 
@@ -9786,7 +9792,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Lemon Garlic Steak and Broccoli Skillet
 
-4 portions · US imperial measures · keto · 5 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 5 min publisher preparation · 75 min
 
 Lemon Garlic Steak and Broccoli Skillet, adapted from Christina Cherrier.
 
@@ -9914,7 +9920,7 @@ Known allergens for these plates: milk, soy, wheat. Check product labels and cro
 
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 45–75 minutes, adds that marination to the publisher’s 15-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -9936,7 +9942,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Garlic Butter Steak Bites with Lemon Zucchini Noodles
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 45 min
 
 Garlic Butter Steak Bites with Lemon Zucchini Noodles, adapted from Christina Cherrier.
 
@@ -10066,7 +10072,7 @@ Known allergens for these plates: milk, soy, wheat. Check product labels and cro
 
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 40–45 minutes, adds the method’s 15–20-minute marination to the publisher’s 25-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -10088,7 +10094,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## 15-Minute Lemon Garlic Butter Steak with Zucchini Noodles
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 85 min
 
 15-Minute Lemon Garlic Butter Steak with Zucchini Noodles, adapted from Christina Cherrier.
 
@@ -10212,7 +10218,7 @@ Known allergens for these plates: milk, soy, wheat. Check product labels and cro
 
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 55–85 minutes, adds that marination to the publisher’s 25-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -10656,7 +10662,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Asado Chicken Breast with Sauteed Lemon Zucchini
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 60 min
 
 Asado Chicken Breast with Sauteed Lemon Zucchini, adapted from Christina Cherrier.
 
@@ -10784,7 +10790,7 @@ Known allergens for these plates: none listed; check every product label. Check 
 
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 60 minutes, adds the 30-minute minimum marination to the publisher’s 30-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -10806,7 +10812,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Garlic Butter Chicken Bites with Zucchini Noodles
 
-4 portions · US imperial measures · keto · 15 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 15 min publisher preparation · 90 min
 
 Garlic Butter Chicken Bites with Zucchini Noodles, adapted from Christina Cherrier.
 
@@ -10944,7 +10950,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 60–90 minutes, adds the method’s 30–60-minute marination to the publisher’s 30-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -12368,7 +12374,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Lemon Garlic Butter Steak with Spinach
 
-4 portions · US imperial measures · keto · 10 min publisher preparation · Not provided
+4 portions · US imperial measures · keto · 10 min publisher preparation · 85 min
 
 Lemon Garlic Butter Steak with Spinach, adapted from Christina Cherrier.
 
@@ -12498,7 +12504,7 @@ Known allergens for these plates: milk, soy, wheat. Check product labels and cro
 
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
-- The publisher’s headline time does not cover every step in the method; no complete elapsed-time estimate is reported.
+- The total here, 55–85 minutes, adds that marination to the publisher’s 25-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
@@ -13096,7 +13102,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 ## Easy Cajun Pork Chops with Lemon Garlic Zucchini
 
-4 portions · US imperial measures · keto · Preparation time not provided · Not provided
+4 portions · US imperial measures · keto · 10 min estimated preparation · 25 min
 
 Easy Cajun Pork Chops with Lemon Garlic Zucchini, adapted from Christina Cherrier.
 
@@ -13204,7 +13210,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Oil range 1–2 tablespoons uses one tablespoon: two-thirds gives source initial two teaspoons, one-third reserved for zucchini.
 
-- The publisher’s preparation-time entry appears to mean ten minutes but is incomplete. Preparation and total time are therefore unreported.
+- The publisher’s preparation-time entry is incomplete and appears to mean ten minutes, which is the prep time here. The total here, 21–25 minutes, adds the method’s 6–8 minutes of searing, about 30 seconds for the garlic and 4–6 minutes for the zucchini.
 
 - Source lacks numerical pork doneness temperature and assumes chops at room temperature.
 

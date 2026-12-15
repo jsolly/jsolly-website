@@ -1,19 +1,7 @@
 // Release checks shared by the site update notice and the recipe app: read the
 // deployed release, schedule checks while the tab is connected and visible,
 // and carry an update attempt across the reload that applies it.
-//
-// Every browser capability enters through `UpdatePorts`; the two page entries
-// bind the real ones with `browserUpdatePorts(window)`.
 
-import { browserTimers } from "./browser-ports.js";
-import type {
-	Clock,
-	KeyValueStore,
-	Logger,
-	Random,
-	ReportFault,
-	Timers,
-} from "./ports.js";
 import { isReleaseId, type ReleaseId } from "./release-id.js";
 import {
 	openWatch,
@@ -26,55 +14,40 @@ import {
 export type UpdateLane = "site" | "recipes";
 
 /** The page events the scheduler reacts to. */
-export type PageSignal =
+type PageSignal =
 	| { readonly type: "resume" }
 	| { readonly type: "hide"; readonly persisted: boolean }
 	| { readonly type: "show" };
 
-/** The tab's connectivity and lifecycle events. */
-export interface PageLifecycle {
-	/** The tab is visible and online, so update checks may run. */
-	connected(): boolean;
-	/** The browser reports a network connection, whether or not the tab is visible. */
-	online(): boolean;
-	/** Delivers page signals to `listener` until `signal` aborts. */
-	subscribe(listener: (signal: PageSignal) => void, signal: AbortSignal): void;
-}
+/** The tab is visible and online, so update checks may run. */
+const connected = (): boolean => !document.hidden && navigator.onLine;
 
 /**
- * The slice of a fetch `Response` a release read inspects. As with fetch,
- * `text()` rejects with the abort reason once the request's signal aborts.
+ * Delivers the tab's connectivity and lifecycle events to `listener`, until
+ * `signal` aborts when one is given: focus, connectivity and visibility
+ * changes resume, and the back/forward cache hides and shows the page.
  */
-export interface ReleaseResponse {
-	readonly ok: boolean;
-	readonly status: number;
-	readonly redirected: boolean;
-	readonly url: string;
-	readonly headers: Pick<Headers, "get">;
-	text(): Promise<string>;
-}
-
-export type ReleaseFetch = (
-	url: URL,
-	init: RequestInit,
-) => Promise<ReleaseResponse>;
-
-export interface UpdatePorts {
-	readonly clock: Clock;
-	readonly timers: Timers;
-	readonly random: Random;
-	readonly log: Pick<Logger, "error">;
-	readonly reportFault: ReportFault;
-	readonly page: PageLifecycle;
-	readonly fetch: ReleaseFetch;
-	/** The page's origin; release metadata must come from it. */
-	readonly origin: string;
-	/** Tab-scoped storage that survives a reload. */
-	readonly session: KeyValueStore;
-	readonly reload: () => void;
-	/** The document whose unsaved work a reload would discard. */
-	readonly document: ParentNode;
-	readonly confirm: (message: string) => boolean;
+export function subscribePage(
+	listener: (signal: PageSignal) => void,
+	signal?: AbortSignal,
+): void {
+	if (signal?.aborted) return;
+	const resume = () => listener({ type: "resume" });
+	const options: AddEventListenerOptions = signal ? { signal } : {};
+	window.addEventListener("focus", resume, options);
+	window.addEventListener("online", resume, options);
+	window.addEventListener("offline", resume, options);
+	document.addEventListener("visibilitychange", resume, options);
+	window.addEventListener(
+		"pagehide",
+		(event) => listener({ type: "hide", persisted: event.persisted }),
+		options,
+	);
+	window.addEventListener(
+		"pageshow",
+		() => listener({ type: "show" }),
+		options,
+	);
 }
 
 /**
@@ -105,7 +78,7 @@ const DISCARD_PROMPT =
  * message names the check that failed and carries only what the server sent
  * (a status, an origin, a content type, a SHA field), never visitor data.
  */
-export class ReleaseMetadataError extends Error {
+class ReleaseMetadataError extends Error {
 	override readonly name = "ReleaseMetadataError";
 }
 
@@ -119,7 +92,7 @@ export function errorDetails(error: unknown): readonly string[] {
 }
 
 /** Decodes a `/release.json` body: an object whose `sha` is a full release SHA. */
-export function parseRelease(json: unknown): ReleaseId {
+function parseRelease(json: unknown): ReleaseId {
 	if (typeof json !== "object" || json === null || Array.isArray(json))
 		throw new ReleaseMetadataError(
 			`Release metadata must be a JSON object, got ${JSON.stringify(json)}`,
@@ -144,10 +117,7 @@ const tooLarge = (): ReleaseMetadataError =>
  * must be a successful, unredirected answer from `origin` with a JSON content
  * type, and must not declare a body over `RELEASE_MAX_BYTES`.
  */
-function assertReleaseResponse(
-	response: ReleaseResponse,
-	origin: string,
-): void {
+function assertReleaseResponse(response: Response, origin: string): void {
 	if (!response.ok)
 		throw new ReleaseMetadataError(
 			`Release metadata request failed with HTTP ${response.status}`,
@@ -202,33 +172,33 @@ function decodeReleaseBody(text: string): unknown {
  * `RELEASE_MAX_BYTES` (before the body is read) or a body over it, rejects
  * with a `ReleaseMetadataError` naming the failed check; a read
  * (headers or body) still pending after eight seconds rejects with a
- * `TimeoutError`. Aborting `signal` rejects with its reason; a signal that has
- * already aborted sends no request.
+ * `TimeoutError`. Aborting `signal`, when given, rejects with its reason; a
+ * signal that has already aborted sends no request.
  */
-export async function readRelease(
-	ports: Pick<UpdatePorts, "fetch" | "origin" | "timers">,
-	signal: AbortSignal,
-): Promise<ReleaseId> {
-	signal.throwIfAborted();
+export async function readRelease(signal?: AbortSignal): Promise<ReleaseId> {
+	signal?.throwIfAborted();
+	const { origin } = location;
 	const controller = new AbortController();
-	const abort = () => controller.abort(signal.reason);
-	signal.addEventListener("abort", abort, { once: true });
-	const cancelTimeout = ports.timers.after(RELEASE_TIMEOUT_MS, () =>
-		controller.abort(
-			new DOMException("Release metadata timed out", "TimeoutError"),
-		),
+	const abort = () => controller.abort(signal?.reason);
+	signal?.addEventListener("abort", abort, { once: true });
+	const timeout = setTimeout(
+		() =>
+			controller.abort(
+				new DOMException("Release metadata timed out", "TimeoutError"),
+			),
+		RELEASE_TIMEOUT_MS,
 	);
 	try {
-		const response = await ports.fetch(new URL(RELEASE_PATH, ports.origin), {
+		const response = await fetch(new URL(RELEASE_PATH, origin), {
 			cache: "no-store",
 			credentials: "same-origin",
 			signal: controller.signal,
 		});
-		assertReleaseResponse(response, ports.origin);
+		assertReleaseResponse(response, origin);
 		return parseRelease(decodeReleaseBody(await response.text()));
 	} finally {
-		cancelTimeout();
-		signal.removeEventListener("abort", abort);
+		clearTimeout(timeout);
+		signal?.removeEventListener("abort", abort);
 	}
 }
 
@@ -249,15 +219,12 @@ type PageWatchEvent = Extract<
 	{ readonly type: PageSignal["type"] }
 >;
 
-function toWatchEvent(
-	signal: PageSignal,
-	page: Pick<PageLifecycle, "connected">,
-): PageWatchEvent {
+function toWatchEvent(signal: PageSignal): PageWatchEvent {
 	switch (signal.type) {
 		case "resume":
-			return { type: "resume", connected: page.connected() };
+			return { type: "resume", connected: connected() };
 		case "show":
-			return { type: "show", connected: page.connected() };
+			return { type: "show", connected: connected() };
 		case "hide":
 			return { type: "hide", persisted: signal.persisted };
 		default:
@@ -275,32 +242,25 @@ const abortedBy = (signal: AbortSignal, error: unknown): boolean =>
  * Runs `check` at startup, after foreground and reconnect events (at most once
  * a minute), and every five minutes with jitter; failures back off to thirty
  * minutes. A hidden or offline tab keeps no timer and aborts its check. The
- * back/forward cache suspends the watch; an actual unload, or the returned
- * function, stops it and removes every listener.
+ * back/forward cache suspends the watch; an actual unload stops it and removes
+ * every listener.
  *
  * The schedule and its rules live in `reduceWatch`; this shell feeds it
  * events and carries out the effects it returns. It logs nothing when a check
  * resolves `false`, because the check reported that failure itself, and a
  * check that rejects with the reason the watch aborted it with ended as an
- * aborted check. Any other fault (a check that rejects, or a port that throws
- * or breaks the reducer's invariants) stops the watch for good, so a check
- * that never finished cannot outlive it, and goes to `reportFault` (which must
- * not throw), never into the failure backoff.
+ * aborted check. Any other fault (a check that rejects, or a listener that
+ * throws or breaks the reducer's invariants) stops the watch for good, so a
+ * check that never finished cannot outlive it, and goes to the window's
+ * `reportError`, never into the failure backoff.
  */
-export function watchConnectedUpdates(
-	check: UpdateCheck,
-	ports: Pick<
-		UpdatePorts,
-		"clock" | "timers" | "random" | "reportFault" | "page"
-	>,
-): () => void {
-	const { clock, timers, random, reportFault, page } = ports;
+export function watchConnectedUpdates(check: UpdateCheck): void {
 	const subscription = new AbortController();
-	const opened = openWatch(page.connected(), clock.now());
+	const opened = openWatch(connected(), Date.now());
 	let watch = opened.watch;
 	let pending: PendingTask | null = null;
 
-	/** Every way in: the page, the timer, a settled check and the owner. */
+	/** Every way in: the page, the timer and a settled check. */
 	function guarded(handle: () => void): void {
 		try {
 			handle();
@@ -312,7 +272,7 @@ export function watchConnectedUpdates(
 		try {
 			dispatch({ type: "stop" });
 		} finally {
-			reportFault(error);
+			window.reportError(error);
 		}
 	}
 	/**
@@ -324,7 +284,7 @@ export function watchConnectedUpdates(
 		event: WatchEvent,
 		settled: PendingTask | null = null,
 	): void {
-		const step = reduceWatch(watch, event, clock.now());
+		const step = reduceWatch(watch, event, Date.now());
 		if (settled !== null) settle(settled);
 		watch = step.watch;
 		for (const effect of step.effects) perform(effect);
@@ -333,11 +293,13 @@ export function watchConnectedUpdates(
 		switch (effect.type) {
 			case "arm-timer": {
 				expectNothingPending("timer");
+				const id = setTimeout(
+					() => guarded(() => dispatch({ type: "due" }, timer)),
+					effect.delay,
+				);
 				const timer: PendingTask = {
 					kind: "timer",
-					cancel: timers.after(effect.delay, () =>
-						guarded(() => dispatch({ type: "due" }, timer)),
-					),
+					cancel: () => clearTimeout(id),
 				};
 				pending = timer;
 				return;
@@ -380,7 +342,10 @@ export function watchConnectedUpdates(
 			reached = false;
 		}
 		guarded(() =>
-			dispatch({ type: "check-finished", reached, jitter: random() }, task),
+			dispatch(
+				{ type: "check-finished", reached, jitter: Math.random() },
+				task,
+			),
 		);
 	}
 	function expectNothingPending(kind: PendingTask["kind"]): void {
@@ -403,32 +368,29 @@ export function watchConnectedUpdates(
 	}
 
 	guarded(() => {
-		page.subscribe(
-			(signal) => guarded(() => dispatch(toWatchEvent(signal, page))),
+		subscribePage(
+			(signal) => guarded(() => dispatch(toWatchEvent(signal))),
 			subscription.signal,
 		);
 		for (const effect of opened.effects) perform(effect);
 	});
-	return () => guarded(() => dispatch({ type: "stop" }));
 }
 
 /**
  * Asks before a reload would discard an edited form field or checked cooking
  * ingredient; returns whether the reload may proceed.
  */
-export function confirmUpdateReload(
-	ports: Pick<UpdatePorts, "document" | "confirm">,
-): boolean {
-	const forms = [...ports.document.querySelectorAll("form")];
+export function confirmUpdateReload(): boolean {
+	const forms = [...document.querySelectorAll("form")];
 	const dirtyForm = forms.some(
 		(form) =>
 			[...form.querySelectorAll("input")].some(
 				(input) => !UNEDITABLE_INPUT_TYPES.has(input.type) && edited(input),
 			) || [...form.querySelectorAll("textarea")].some(edited),
 	);
-	const dirty =
-		dirtyForm || ports.document.querySelector(DIRTY_COOKING) !== null;
-	return !dirty || ports.confirm(DISCARD_PROMPT);
+	const dirty = dirtyForm || document.querySelector(DIRTY_COOKING) !== null;
+	// biome-ignore lint/suspicious/noAlert: the browser's own dialog asks before a reload discards the reader's unsaved work.
+	return !dirty || window.confirm(DISCARD_PROMPT);
 }
 
 const edited = (field: HTMLInputElement | HTMLTextAreaElement) =>
@@ -444,20 +406,20 @@ const attemptKey = (lane: UpdateLane) => `website-update-${lane}`;
 export function staleUpdateAttempt(
 	lane: UpdateLane,
 	loaded: ReleaseId,
-	ports: Pick<UpdatePorts, "session" | "log">,
 ): ReleaseId | null {
 	const key = attemptKey(lane);
 	try {
-		const stored = ports.session.getItem(key);
+		// Reading `sessionStorage` throws where storage is blocked.
+		const stored = sessionStorage.getItem(key);
 		if (stored === null) return null;
 		const attempt = parseAttempt(stored);
 		if (attempt === null)
-			ports.log.error("Discarded an invalid update attempt record.");
+			console.error("Discarded an invalid update attempt record.");
 		else if (attempt.from === loaded && attempt.target !== loaded)
 			return attempt.target;
-		ports.session.removeItem(key);
+		sessionStorage.removeItem(key);
 	} catch (error) {
-		ports.log.error(
+		console.error(
 			"Could not read update attempt state from sessionStorage.",
 			...errorDetails(error),
 		);
@@ -494,83 +456,14 @@ export function reloadForUpdate(
 	lane: UpdateLane,
 	from: ReleaseId,
 	target: ReleaseId,
-	ports: Pick<UpdatePorts, "session" | "reload" | "log">,
 ): void {
 	try {
-		ports.session.setItem(attemptKey(lane), JSON.stringify({ from, target }));
+		sessionStorage.setItem(attemptKey(lane), JSON.stringify({ from, target }));
 	} catch (error) {
-		ports.log.error(
+		console.error(
 			"Could not persist update attempt state to sessionStorage.",
 			...errorDetails(error),
 		);
 	}
-	ports.reload();
-}
-
-/** The page lifecycle of a browser window. */
-export function browserPageLifecycle(
-	window: Pick<
-		Window,
-		"addEventListener" | "removeEventListener" | "document" | "navigator"
-	>,
-): PageLifecycle {
-	const { document, navigator } = window;
-	return {
-		connected: () => !document.hidden && navigator.onLine,
-		online: () => navigator.onLine,
-		subscribe(listener, signal) {
-			if (signal.aborted) return;
-			const resume = () => listener({ type: "resume" });
-			const hide = (event: PageTransitionEvent) =>
-				listener({ type: "hide", persisted: event.persisted });
-			const show = () => listener({ type: "show" });
-			window.addEventListener("focus", resume);
-			window.addEventListener("online", resume);
-			window.addEventListener("offline", resume);
-			document.addEventListener("visibilitychange", resume);
-			window.addEventListener("pagehide", hide);
-			window.addEventListener("pageshow", show);
-			// Removed on abort rather than through the `signal` listener option,
-			// which rejects an AbortSignal created in another realm.
-			signal.addEventListener(
-				"abort",
-				() => {
-					window.removeEventListener("focus", resume);
-					window.removeEventListener("online", resume);
-					window.removeEventListener("offline", resume);
-					document.removeEventListener("visibilitychange", resume);
-					window.removeEventListener("pagehide", hide);
-					window.removeEventListener("pageshow", show);
-				},
-				{ once: true },
-			);
-		},
-	};
-}
-
-/** Binds every update port to a browser window. */
-export function browserUpdatePorts(
-	window: Window & typeof globalThis,
-): UpdatePorts {
-	const { location, console } = window;
-	return {
-		clock: { now: () => window.Date.now() },
-		timers: browserTimers(window),
-		random: () => window.Math.random(),
-		log: console,
-		reportFault: (error) => window.reportError(error),
-		page: browserPageLifecycle(window),
-		fetch: (url, init) => window.fetch(url, init),
-		origin: location.origin,
-		// Reading `sessionStorage` throws where storage is blocked, so each call
-		// resolves it and the attempt functions report the failure.
-		session: {
-			getItem: (key) => window.sessionStorage.getItem(key),
-			setItem: (key, value) => window.sessionStorage.setItem(key, value),
-			removeItem: (key) => window.sessionStorage.removeItem(key),
-		},
-		reload: () => location.reload(),
-		document: window.document,
-		confirm: (message) => window.confirm(message),
-	};
+	location.reload();
 }

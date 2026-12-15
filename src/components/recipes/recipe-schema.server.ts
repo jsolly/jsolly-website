@@ -187,7 +187,7 @@ const measurementProvenance: Check<MeasurementProvenance> = z.strictObject({
 });
 const alternative: Check<CanonicalAlternative> = z.strictObject({
 	name: z.string(),
-	amount: z.number(),
+	amount: z.number().positive(),
 	unit: measureUnit,
 	weightRef: z.string().exactOptional(),
 	allergens: z.array(z.string()).exactOptional(),
@@ -196,7 +196,7 @@ const alternative: Check<CanonicalAlternative> = z.strictObject({
 const ingredient: Check<CanonicalIngredient> = z.strictObject({
 	id: z.string(),
 	name: z.string(),
-	amount: z.number(),
+	amount: z.number().positive(),
 	unit: measureUnit,
 	scale: z.enum(["linear", "fixed", "minimum", "whole-batch"]),
 	state: z.string(),
@@ -229,7 +229,7 @@ const familyOption: Check<CanonicalFamilyOption> = z.strictObject({
 	ingredientId: z.string(),
 	ingredientName: z.string(),
 	sourceIngredientId: z.string(),
-	amount: z.number(),
+	amount: z.number().positive(),
 	unit: measureUnit,
 	category: z.string(),
 	state: z.string(),
@@ -311,9 +311,9 @@ const recipe: Check<CanonicalRecipe> = z.strictObject({
 	equipment: z.array(z.string()),
 	allergens: z.array(z.string()),
 	boosters: z.array(z.string()),
-	activeMinutes: z.number().nullable(),
-	totalMin: z.number().nullable(),
-	totalMax: z.number().nullable(),
+	activeMinutes: z.number().positive(),
+	totalMin: z.number().positive(),
+	totalMax: z.number().positive(),
 	timeVariable: z.boolean(),
 	midCookActions: z.number(),
 	attentionSummary: z.string(),
@@ -321,10 +321,12 @@ const recipe: Check<CanonicalRecipe> = z.strictObject({
 	timingNote: z.string().exactOptional(),
 	estimatedYieldMl: z.number().exactOptional(),
 	yieldEstimateNote: z.string().exactOptional(),
-	ingredients: z.array(ingredient),
+	ingredients: z.array(ingredient).min(1),
 	familyOptions: z.array(familyOption),
 	flow: z.strictObject({ prep: z.array(z.string()), root: flowOperation }),
-	steps: z.array(z.strictObject({ title: z.string(), text: z.string() })),
+	steps: z
+		.array(z.strictObject({ title: z.string(), text: z.string() }))
+		.min(1),
 	timeline: z.array(
 		z.strictObject({
 			phase: z.string(),
@@ -338,14 +340,16 @@ const recipe: Check<CanonicalRecipe> = z.strictObject({
 	flavorRationale: z.string(),
 	sharedTable: z.string(),
 	safety: z.string().exactOptional(),
-	sources: z.array(z.strictObject({ title: z.string(), url: z.string() })),
+	sources: z
+		.array(z.strictObject({ title: z.string(), url: z.string() }))
+		.min(1),
 	nutrition: z.strictObject({
-		kcal: z.number(),
-		protein_g: z.number(),
-		carbs_g: z.number(),
-		fiber_g: z.number(),
-		net_carbs_g: z.number(),
-		erythritol_g: z.number().exactOptional(),
+		kcal: z.number().positive(),
+		protein_g: z.number().nonnegative(),
+		carbs_g: z.number().nonnegative(),
+		fiber_g: z.number().nonnegative(),
+		net_carbs_g: z.number().nonnegative(),
+		erythritol_g: z.number().nonnegative().exactOptional(),
 	}),
 	measurementNutritionBaseline: macroProfile.exactOptional(),
 	nutritionEstimate: nutritionEstimate.exactOptional(),
@@ -383,8 +387,8 @@ const rowMacros: Check<RowMacros> = z.strictObject({
 const nutrientProfile = z.partialRecord(nutrientKey, z.number().nullable());
 const nutritionRow: Check<NutritionRow> = z.strictObject({
 	ingredientId: z.string(),
-	grams: z.number(),
-	source: z.string(),
+	grams: z.number().positive(),
+	source: z.string().startsWith("https://"),
 	macros: rowMacros,
 	nutrients: nutrientProfile,
 	omega3RecordedGramsPer100g: z.number().exactOptional(),

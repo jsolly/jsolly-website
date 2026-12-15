@@ -4,7 +4,7 @@ Secrets, workflows, infrastructure templates, source code, and dependencies are 
 
 ## Coverage
 
-- **Pre-commit (`.git-hooks/pre-commit`)** runs offline `gitleaks` on the staged index (`gitleaks git --pre-commit --staged --ignore-gitleaks-allow`) alongside fast local checks (`biome ci`, `check:md`, `check:ts`, `npm test`). Slow network scanners stay off pre-commit.
+- **Pre-commit (`.git-hooks/pre-commit`)** runs offline `gitleaks` on the staged index (`gitleaks git --pre-commit --staged --ignore-gitleaks-allow`) alongside fast local checks (`biome ci`, `check:md`, `check:ts`). Slow network scanners stay off pre-commit.
 - **Pre-push (`.git-hooks/pre-push`)** runs `gitleaks` over each pushed ref's outgoing commits, excluding the destination's advertised old commit when available locally. New refs scan their whole history. Removed secrets and non-HEAD refs are still checked.
 - **CI (`.github/workflows/ci.yml`)** runs every security check inside the required `ci` job:
   - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on pull requests, `HEAD` on `main` pushes and manual dispatches), refusing 3+-parent merges that `--diff-merges=remerge` cannot read.

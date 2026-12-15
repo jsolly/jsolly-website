@@ -114,7 +114,7 @@ export function isRecipeCardSummary(
 		isRecipeType(type) &&
 		isString(title) &&
 		isCardImage(image) &&
-		isNullableNumber(activeMinutes) &&
+		isFiniteNumber(activeMinutes) &&
 		isBoolean(sourceRecipe) &&
 		isArrayOf(appliancesNeeded, isString) &&
 		isArrayOf(familyOptions, isIdentified) &&
@@ -164,10 +164,7 @@ function isSummaryRecipe(value: unknown): value is SummaryRecipe {
 }
 
 /** Validate the static download once, before filters or card rendering consume it. */
-export function parseBrowseLibrary(
-	value: unknown,
-	release: ReleaseId,
-): BrowseLibrary {
+function parseBrowseLibrary(value: unknown, release: ReleaseId): BrowseLibrary {
 	requireRelease(value, release);
 	const { schemaVersion, recipes } = fieldsOf(value);
 	if (

@@ -251,16 +251,10 @@ export function purchaseNote(
 		: `Buy ${count} × ${pack.label}; measure out the required weight.`;
 }
 
-/** Use the upper end of the documented elapsed-time estimate; absent times stay absent. */
+/** Use the upper end of the documented elapsed-time estimate. */
 export function totalTimeLabel(
-	recipe: {
-		readonly totalMin: number | null;
-		readonly totalMax: number | null;
-	},
+	recipe: { readonly totalMax: number },
 	servings: number = BASE_SERVINGS,
 ): string {
-	if (!finite(recipe.totalMin) || !finite(recipe.totalMax)) {
-		return "Not provided";
-	}
 	return `${recipe.totalMax} min${servings > BASE_SERVINGS ? " / base batch" : ""}`;
 }

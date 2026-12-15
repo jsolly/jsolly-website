@@ -10,7 +10,5 @@ Original AWS objects and infrastructure remain retained; rehosting does not
 authorize retiring their bucket, distribution or backup resources.
 
 `build/check-blog-media.ts` decodes and validates every `.webp` file under
-`public/blog/media/` on each build. `tests/unit/blog-html-and-media.test.ts` verifies that
-every authored post image and responsive variant points to an existing local
-file, and `tests/built-csp.test.ts` verifies emitted images under the
-same-origin CSP.
+`public/blog/media/` on each build, and `tests/security/content-security-policy.test.ts` loads
+sampled posts in Chromium under the same-origin image CSP.

@@ -1,4 +1,11 @@
 import {
+	maintenanceMarkdown,
+	markdownForPath,
+	notFoundMarkdown,
+	withSiteSearch,
+} from "../content/agent-pages.js";
+import { SITE_SEARCH_LINK } from "../content/constants.js";
+import {
 	isMarkdownSiblingPath,
 	normalizePagePath,
 	preferredType,
@@ -10,29 +17,10 @@ import {
 	type Routing,
 } from "./edge-routing.js";
 
-/**
- * The site's agent-facing Markdown, which the core asks for and never imports:
- * the deployment binds the published content, tests bind their own.
- */
-export interface AgentPages {
-	/** The Markdown body this module answers a page key with, or `null` when it has none. */
-	readonly page: (pageKey: string, origin: string) => string | null;
-	/** The body of every Markdown 404. */
-	readonly notFound: (origin: string) => string;
-	/** The body of every Markdown answer while the site is offline. */
-	readonly maintenance: (origin: string) => string;
-	/** Ends a body with the Search section every emitted Markdown body carries. */
-	readonly withSearch: (body: string) => string;
-	/** The `Link: rel="search"` value every negotiated answer carries. */
-	readonly searchLink: string;
-}
-
 /** What the deployment and the router decide about every negotiated answer. */
-export interface AgentRouterOptions {
+interface AgentRouterOptions {
 	/** Published page key to its generated static `.md` sibling: route/file pairs, never bodies. */
 	readonly markdownRoutes: ReadonlyMap<string, string>;
-	/** The page bodies, notices and search discovery the answers carry. */
-	readonly pages: AgentPages;
 	/** `MAINTENANCE_MODE`: every Markdown answer is the 503 maintenance notice. */
 	readonly maintenance: boolean;
 	/** Fields every answer carries besides its own, such as a retired page's `X-Robots-Tag`. */
@@ -46,14 +34,14 @@ const NOT_ACCEPTABLE =
 
 /**
  * The negotiated answers: a request's Markdown or 406 answer, or `null` to
- * fall through to the HTML page or the static file. An unacceptable `Accept`
+ * fall through to the HTML page or the static file. Every Markdown body ends
+ * with the site's Search section, and every Markdown answer links the search. An unacceptable `Accept`
  * is refused before maintenance is considered, so the 406 holds offline too.
  * Every answer's header fields are joined once, here, so `headers` naming a
  * field an answer sets itself throws a RoutingConfigError before any request.
  */
 export function agentRouter({
 	markdownRoutes,
-	pages,
 	maintenance,
 	headers,
 }: AgentRouterOptions): (request: Request) => Routing | null {
@@ -62,7 +50,7 @@ export function agentRouter({
 			"content-type": "text/markdown; charset=utf-8",
 			"cache-control": "public, max-age=0, must-revalidate",
 			vary: "Accept",
-			link: pages.searchLink,
+			link: SITE_SEARCH_LINK,
 		},
 		headers,
 	);
@@ -78,7 +66,7 @@ export function agentRouter({
 	): Extract<Routing, { kind: "respond" }> => ({
 		kind: "respond",
 		response: new Response(
-			request.method === "HEAD" ? null : pages.withSearch(body),
+			request.method === "HEAD" ? null : withSiteSearch(body),
 			{ status, headers: markdownHeaders },
 		),
 	});
@@ -100,9 +88,9 @@ export function agentRouter({
 				? { kind: "continue", headers: markdownHeaders }
 				: { kind: "rewrite", destination, headers: markdownHeaders };
 		}
-		const pageBody = pages.page(pageKey, url.origin);
+		const pageBody = markdownForPath(pageKey, url.origin);
 		return pageBody === null
-			? markdown(request, pages.notFound(url.origin), 404)
+			? markdown(request, notFoundMarkdown(url.origin), 404)
 			: markdown(request, pageBody, 200);
 	};
 
@@ -126,7 +114,7 @@ export function agentRouter({
 				return null;
 			case "text/markdown":
 				return maintenance
-					? markdown(request, pages.maintenance(url.origin), 503)
+					? markdown(request, maintenanceMarkdown(url.origin), 503)
 					: markdownRouting(request, url);
 			default:
 				return unproduced(chosen);

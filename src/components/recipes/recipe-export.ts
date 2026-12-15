@@ -79,9 +79,12 @@ export interface RecipeDocument {
 	};
 	readonly summary: string;
 	readonly sharedTable: string;
-	readonly activeMinutes: number | null;
+	readonly activeMinutes: number;
 	readonly portionLabel: "portions" | "adult servings";
-	readonly timeBasis: "publisher preparation" | "active per base batch";
+	readonly timeBasis:
+		| "publisher preparation"
+		| "estimated preparation"
+		| "active per base batch";
 	readonly sourceRecipe: SourceRecipe | null;
 	readonly totalTime: string;
 	readonly attentionSummary: string;
@@ -276,9 +279,12 @@ export function recipeDocument(
 		sharedTable: text(recipe.sharedTable),
 		activeMinutes: recipe.activeMinutes,
 		portionLabel: recipe.sourceRecipe ? "portions" : "adult servings",
-		timeBasis: recipe.sourceRecipe
-			? "publisher preparation"
-			: "active per base batch",
+		// An adaptation whose publisher gave no prep time carries a reviewed estimate.
+		timeBasis: !recipe.sourceRecipe
+			? "active per base batch"
+			: recipe.sourceRecipe.prepMinutes === recipe.activeMinutes
+				? "publisher preparation"
+				: "estimated preparation",
 		sourceRecipe: recipe.sourceRecipe
 			? copySourceRecipe(recipe.sourceRecipe)
 			: null,
@@ -360,7 +366,7 @@ export function documentMarkdown(
 	const source = document.sourceRecipe;
 	const lines = [
 		`# ${document.title}`,
-		`${document.servings} ${document.portionLabel} · ${UNIT_LABELS[document.units]} measures · ${document.dietaryClassification} · ${document.activeMinutes === null ? "Preparation time not provided" : `${document.activeMinutes} min ${document.timeBasis}`} · ${document.totalTime}`,
+		`${document.servings} ${document.portionLabel} · ${UNIT_LABELS[document.units]} measures · ${document.dietaryClassification} · ${document.activeMinutes} min ${document.timeBasis} · ${document.totalTime}`,
 		document.summary,
 		document.attentionSummary,
 		document.capacity,

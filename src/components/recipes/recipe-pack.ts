@@ -8,12 +8,11 @@ import { isRecipeType } from "./guards.js";
 import {
 	createJsonDownloader,
 	type DownloadFailures,
-	type DownloadPorts,
 } from "./recipe-download.js";
 import type { Recipe } from "./types.js";
 
 /** Why a pack could not be used. */
-export type RecipePackFailure =
+type RecipePackFailure =
 	/** The pack belongs to another release than the page. */
 	| "RECIPE_RELEASE_MISMATCH"
 	/** The body is not JSON, or not this recipe's pack. */
@@ -30,7 +29,7 @@ const FAILURE_COPY: Readonly<Record<RecipePackFailure, string>> = {
 };
 
 /** A pack failure. Its message is the copy the reader sees. */
-export class RecipePackError extends Error {
+class RecipePackError extends Error {
 	override readonly name = "RecipePackError";
 	readonly code: RecipePackFailure;
 
@@ -112,11 +111,8 @@ const PACK_FAILURES: DownloadFailures = {
  * request is forgotten, so the next load retries it. A request still pending
  * after fifteen seconds is aborted and fails as RECIPE_PACK_UNAVAILABLE.
  */
-export function createRecipePackLoader(
-	ports: DownloadPorts,
-	release: ReleaseId,
-): RecipePackLoader {
-	const fetchJson = createJsonDownloader<Recipe>(ports, PACK_FAILURES);
+export function createRecipePackLoader(release: ReleaseId): RecipePackLoader {
+	const fetchJson = createJsonDownloader<Recipe>(PACK_FAILURES);
 	return (id) =>
 		ID.test(id)
 			? fetchJson({

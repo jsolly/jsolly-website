@@ -55,7 +55,7 @@ if (section === "blog") {
 	);
 }
 
-const { maintenance } = readBuildEnv(process.env);
+const { maintenance } = readBuildEnv();
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const socialImage = new URL(image, Astro.site).href;
 const navigation = section === "blog" ? await blogNavigation() : [];

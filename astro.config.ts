@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import type { AstroConfig, AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import { globby } from "globby";
+import { checkBuiltSite } from "./build/checks/index.js";
 import {
 	siblingContext,
 	writeMarkdownSiblings,
@@ -22,7 +23,7 @@ import retiredCategories from "./src/lib/blog/retired-categories.json" with {
 import { readBuildEnv } from "./src/lib/build-env.js";
 import { astroCsp } from "./src/lib/csp-policy.js";
 
-const buildEnv = readBuildEnv(process.env);
+const buildEnv = readBuildEnv();
 
 // Astro builds these as dist/404.html and dist/500.html; they are not routes.
 const ERROR_ROUTES = new Set(["/404/", "/500/"]);
@@ -60,8 +61,8 @@ function builtRoutes(pathnames: readonly string[]): string[] {
  * the gitignored src/generated/route-manifest.js: `routes`, one per page the
  * build emitted, and `markdownRoutes`, the page-to-sibling pairs.
  * middleware.ts imports both, and Vercel bundles the middleware after
- * `npm run build`, so it ships this build's lists. Registered last, so the
- * siblings convert the pages every other integration has finished.
+ * `npm run build`, so it ships this build's lists. Registered after the
+ * other output integrations, so the siblings convert the pages they finished.
  */
 function routeManifest(maintenance: boolean): AstroIntegration {
 	let output: URL | undefined;
@@ -85,6 +86,27 @@ function routeManifest(maintenance: boolean): AstroIntegration {
 					`// Written by astro build (routeManifest in astro.config.ts). Do not edit.\nexport const routes = ${JSON.stringify(routes, null, "\t")};\nexport const markdownRoutes = ${JSON.stringify(markdownRoutes, null, "\t")};\n`,
 				);
 				logger.info(`Wrote ${markdownRoutes.length} Markdown page siblings.`);
+			},
+		},
+	};
+}
+
+/**
+ * Fails astro build when the finished output breaks a promise the site has
+ * made: old links, internal links, feed ids, drafts or the sitemap
+ * (build/checks/). Registered last, so it reads every file the other
+ * integrations write. A maintenance build has no links or feeds to check.
+ */
+function builtSiteChecks(maintenance: boolean): AstroIntegration {
+	return {
+		name: "built-site-checks",
+		hooks: {
+			"astro:build:done": async ({ dir, logger }) => {
+				if (maintenance) {
+					logger.info("Maintenance build: build checks skipped.");
+					return;
+				}
+				await checkBuiltSite(fileURLToPath(dir), logger);
 			},
 		},
 	};
@@ -178,6 +200,7 @@ export default defineConfig({
 		}),
 		vercelStaticAssets(buildEnv.assetPin),
 		routeManifest(buildEnv.maintenance),
+		builtSiteChecks(buildEnv.maintenance),
 	],
 
 	// Prism highlights with classes; Shiki would emit inline style attributes under CSP.
@@ -190,7 +213,6 @@ export default defineConfig({
 
 	// Astro 7's default "jsx" mode drops line-break whitespace next to elements,
 	// gluing prose to inline links and code spans; `true` compresses losslessly.
-	// tests/built/site-metadata-and-seo.test.ts guards the rendered text.
 	compressHTML: true,
 
 	// Astro hashes its generated island bootstrap in each built page.

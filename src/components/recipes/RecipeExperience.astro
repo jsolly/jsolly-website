@@ -1,11 +1,11 @@
 ---
 import { readBuildEnv } from "../../lib/build-env.js";
-import { gitHead, releaseSha } from "../../lib/build-release.js";
+import { releaseSha } from "../../lib/build-release.js";
 import noScriptStyles from "../../styles/recipes/recipes-no-script.css?url";
 import RecipeCard from "./RecipeCard.svelte";
 import RecipeLibrary from "./RecipeLibrary.svelte";
 import { parseBrowseParams } from "./recipe-browse.js";
-import { renderBrowseFragments, renderSvelteCard, writeBrowseFragments } from "./recipe-browse-fragments.server.js";
+import { writeBrowseFragments } from "./recipe-browse-fragments.server.js";
 import { browseLibraryPath } from "./recipe-browse-library.js";
 import { loadRecipeLibrary } from "./recipe-data.server.js";
 import type { InitialBrowse } from "./recipe-library-state.js";
@@ -16,9 +16,8 @@ import type { RecipeIndexEntry, RecipeType } from "./types.js";
 // collection's card fragments, so each build renders them once.
 interface Props { collection?: RecipeType; saved?: boolean; writesFragments?: boolean; }
 const { collection = "meal", saved = false, writesFragments = false } = Astro.props;
-const projectRoot = process.cwd();
-const release = releaseSha(process.env, gitHead(projectRoot));
-const { maintenance, assetPin: deployment } = readBuildEnv(process.env);
+const release = releaseSha();
+const { maintenance, assetPin: deployment } = readBuildEnv();
 const { recipes } = loadRecipeLibrary();
 const state = parseBrowseParams(new URLSearchParams(), recipes);
 const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchParams({ dpl: deployment })}` : "");
@@ -27,7 +26,7 @@ const firstPage = createBrowsePage(saved ? [] : recipes, collection, state, rele
 const filterChoices = saved ? createBrowsePage(recipes, collection, state, release).filterChoices : firstPage.filterChoices;
 const initial: InitialBrowse = { ...firstPage, filterChoices, summaryURL };
 const recipeIndex: readonly RecipeIndexEntry[] = recipes.map(({ id, type, familyOptions }) => ({ id, type, familyOptions: familyOptions.map((side) => ({ id: side.id })) }));
-if (import.meta.env.PROD && !maintenance && writesFragments) await writeBrowseFragments(projectRoot, collection, renderBrowseFragments(renderSvelteCard(RecipeCard), recipes, collection, release));
+if (import.meta.env.PROD && !maintenance && writesFragments) await writeBrowseFragments(RecipeCard, recipes, collection, release);
 ---
 <noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>
 <div class="recipe-experience"><RecipeLibrary initialCollection={collection} pathname={Astro.url.pathname} {initial} {recipeIndex} {saved} client:load /></div>

@@ -1,6 +1,7 @@
 // Deterministic audit of every recipe and supported serving count. No network calls.
 //
-//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts   print the audit as JSON
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts            fail on any review trigger
+//   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts --report   print the audit as JSON
 import { FLUID_OUNCE_ML, SERVING_CHOICES } from "../constants.js";
 import type { ServingNutrition } from "../nutrition.js";
 import { loadRecipeLibrary } from "../recipe-data.server.js";
@@ -10,18 +11,18 @@ import {
 	nutritionPortionLabel,
 } from "../recipe-logic.js";
 import type { Recipe, RecipeLibrary } from "../types.js";
-import { type CliDeps, nodeCliDeps, runCli } from "./cli.js";
+import { runCli } from "./cli.js";
 
 const SMOOTHIE_GLASS_ML = 8 * FLUID_OUNCE_ML;
 const USAGE =
-	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts";
+	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts [--report]";
 
 type EnergyInput = Pick<
 	ServingNutrition,
 	"kcal" | "protein_g" | "carbs_g" | "fat_g" | "fiber_g" | "erythritol_g"
 >;
 /** A missing observation, or how far energy sits from general 4/4/9 factors. */
-export type EnergyAudit =
+type EnergyAudit =
 	| { readonly issue: string }
 	| {
 			readonly generalAtwaterKcal: number;
@@ -29,26 +30,26 @@ export type EnergyAudit =
 			readonly reviewThresholdKcal: number;
 			readonly issue: string | null;
 	  };
-export interface FatAudit {
+interface FatAudit {
 	readonly ingredientFatGrams: number;
 	readonly largestIngredientFatGrams: number;
 	readonly issue: string | null;
 }
-export interface PortionAudit {
+interface PortionAudit {
 	readonly servings: number;
 	readonly portion: string;
 	readonly nutrition: ServingNutrition;
 	readonly energy: EnergyAudit;
 	readonly fat: FatAudit;
 }
-export interface RecipeNutritionAudit {
+interface RecipeNutritionAudit {
 	readonly recipeId: string;
 	readonly ingredientCount: number;
 	readonly fatBasis: string;
 	readonly sourceUrls: readonly string[];
 	readonly servings: readonly PortionAudit[];
 }
-export interface NutritionAudit {
+interface NutritionAudit {
 	readonly recipeCount: number;
 	readonly ingredientCount: number;
 	readonly policy: string;
@@ -59,7 +60,7 @@ const observed = (value: number | null | undefined): value is number =>
 	value !== null && value !== undefined && Number.isFinite(value) && value >= 0;
 
 /** USDA food-specific energy, fiber, alcohol and label rounding do not equal universal 4/4/9. */
-export function energyAudit(nutrition: EnergyInput): EnergyAudit {
+function energyAudit(nutrition: EnergyInput): EnergyAudit {
 	const { kcal, protein_g, carbs_g, fat_g, fiber_g } = nutrition;
 	if (
 		!observed(kcal) ||
@@ -94,7 +95,7 @@ function portionsPerBatch(recipe: Recipe, servings: number): number {
 }
 
 /** An independent ingredient sum and largest-contribution bound reject mixed publisher fat. */
-export function ingredientFatAudit(
+function ingredientFatAudit(
 	recipe: Recipe,
 	servings: number,
 	displayedFat: number | null,
@@ -136,7 +137,7 @@ export function ingredientFatAudit(
 	};
 }
 
-export function auditNutrition(library: RecipeLibrary): NutritionAudit {
+function auditNutrition(library: RecipeLibrary): NutritionAudit {
 	const entries = library.recipes.map((recipe) => ({
 		recipeId: recipe.id,
 		ingredientCount: recipe.ingredients.length,
@@ -172,12 +173,34 @@ export function auditNutrition(library: RecipeLibrary): NutritionAudit {
 	};
 }
 
-export function main(argv: readonly string[], deps: CliDeps): 0 {
-	if (argv.length > 0) throw new Error(USAGE);
-	deps.log.info(
-		JSON.stringify(auditNutrition(loadRecipeLibrary()), null, "\t"),
-	);
-	return 0;
+/** One line per recipe portion that fails the fat or energy screen, or cites no source. */
+function auditIssues(audit: NutritionAudit): string[] {
+	return audit.entries.flatMap((entry) => [
+		...(entry.sourceUrls.length === 0
+			? [`${entry.recipeId}: no nutrition source`]
+			: []),
+		...entry.servings.flatMap((portion) =>
+			[portion.fat.issue, portion.energy.issue]
+				.filter((issue): issue is string => issue !== null)
+				.map((issue) => `${entry.recipeId} at ${portion.servings}: ${issue}`),
+		),
+	]);
 }
 
-if (import.meta.main) await runCli(main, nodeCliDeps);
+await runCli((argv) => {
+	const [mode, ...extra] = argv;
+	if ((mode !== undefined && mode !== "--report") || extra.length > 0)
+		throw new Error(USAGE);
+	const audit = auditNutrition(loadRecipeLibrary());
+	if (mode === "--report") {
+		console.info(JSON.stringify(audit, null, "\t"));
+		return 0;
+	}
+	const issues = auditIssues(audit);
+	for (const issue of issues) console.error(issue);
+	if (issues.length > 0) return 1;
+	console.info(
+		`✓ ${audit.recipeCount} recipes pass the fat and 4/4/9 energy screens at every serving count.`,
+	);
+	return 0;
+});

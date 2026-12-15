@@ -12,7 +12,7 @@ npm run worktree:init
 npm run dev
 ```
 
-Node 26 (`.nvmrc`) is required. `npm run worktree:init` installs locked dependencies (`npm ci`) and points `core.hooksPath` at `.git-hooks`. Run `npm run browser:install` once if you want to run local browser tests (`npm run test:built`).
+Node 26 (`.nvmrc`) is required. `npm run worktree:init` installs locked dependencies (`npm ci`) and points `core.hooksPath` at `.git-hooks`. Run `npm run browser:install` once if you want to run the browser tests (`npm run build`, then `npm test`).
 
 ## Blog and recipes
 

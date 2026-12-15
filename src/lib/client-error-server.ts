@@ -2,6 +2,9 @@ import {
 	type RegistrationCause,
 	readRegistrationCause,
 } from "../components/recipes/recipe-registration-report.js";
+import { routes } from "../generated/route-manifest.js";
+import { admitClientError } from "./client-error-admission.js";
+import { recordClientError } from "./client-error-sink.js";
 import {
 	ERROR_CATEGORIES,
 	ERROR_REPORT_ORIGIN,
@@ -9,11 +12,10 @@ import {
 	FORWARDING_PROBE,
 	isErrorCategory,
 } from "./error-categories.js";
-import type { Logger } from "./ports.js";
 
 /**
  * A validated report: a fixed category with its fixed text and a published
- * page. Browser failures are errors; the production smoke's forwarding probe
+ * page. Browser failures are errors; the production sanity check's forwarding probe
  * is the one info report.
  */
 export type ClientErrorReport =
@@ -31,7 +33,7 @@ export type ClientErrorReport =
 			readonly message: string;
 	  };
 
-/** What `admit` decides for a validated report. */
+/** What admission decides for a validated report. */
 export type Admission = "allow" | "limited" | "duplicate" | "unavailable";
 
 const MAX_BYTES = 512;
@@ -42,6 +44,8 @@ const HEADERS = Object.freeze({
 	"X-Robots-Tag": "noindex",
 });
 const RETRY_LATER = Object.freeze({ "Retry-After": "60" });
+// The deployment's own page routes, the only pages a report may name.
+const PAGES: ReadonlySet<string> = new Set(routes);
 
 function respond(
 	status: number,
@@ -140,84 +144,72 @@ function failureFields(error: unknown): Readonly<Record<string, unknown>> {
 }
 
 /**
- * The receiver. Only deployment-owned page routes in `paths` and fixed
- * categories may enter logs; `admit` meters a validated report and `record`
- * writes it. A failed write answers 502 and one `log.error` line, so a broken
- * forwarding path stays visible in the function's logs.
+ * The receiver. Only the deployment's own page routes and fixed categories
+ * may enter logs; Firewall admission meters a validated report and CloudWatch
+ * records it. A failed write answers 502 and one `console.error` line, so a
+ * broken forwarding path stays visible in the function's logs.
  */
-export function createClientErrorHandler({
-	paths,
-	admit,
-	record,
-	log,
-}: {
-	readonly paths: ReadonlySet<string>;
-	readonly admit: (report: ClientErrorReport) => Promise<Admission>;
-	readonly record: (report: ClientErrorReport) => Promise<void>;
-	readonly log: Logger;
-}): (request: Request) => Promise<Response> {
-	return async (request) => {
-		if (request.method !== "POST") return respond(405, { Allow: "POST" });
-		if (
-			new URL(request.url).origin !== ERROR_REPORT_ORIGIN ||
-			request.headers.get("origin") !== ERROR_REPORT_ORIGIN
-		) {
-			return respond(403);
-		}
-		if (!JSON_TYPE.test(request.headers.get("content-type") ?? "")) {
-			return respond(415);
-		}
-		const length = request.headers.get("content-length");
-		if (
-			length !== null &&
-			(!BYTE_LENGTH.test(length) || Number(length) > MAX_BYTES)
-		) {
-			return respond(413);
-		}
-		if (request.body === null) return respond(400);
-		let bytes: Uint8Array | null;
-		try {
-			bytes = await readBounded(request.body);
-		} catch {
-			// The client broke its own upload; there is no report to read.
-			return respond(400);
-		}
-		if (bytes === null) return respond(413);
-		const fields = reportFields(parseJSON(bytes));
-		if (fields === null || !paths.has(fields.page)) return respond(400);
-		// Older registration reports carry no browser cause. Acknowledge them
-		// without a log so an older page cannot keep the error alarm flapping.
-		const cause = readRegistrationCause(fields.body);
-		if (cause === "invalid") return respond(400);
-		if (cause === "legacy") return respond(204);
-		const report = acceptedReport(fields.category, fields.page, cause);
-		if (report === null) return respond(400);
+export async function handleClientError(request: Request): Promise<Response> {
+	if (request.method !== "POST") return respond(405, { Allow: "POST" });
+	if (
+		new URL(request.url).origin !== ERROR_REPORT_ORIGIN ||
+		request.headers.get("origin") !== ERROR_REPORT_ORIGIN
+	) {
+		return respond(403);
+	}
+	if (!JSON_TYPE.test(request.headers.get("content-type") ?? "")) {
+		return respond(415);
+	}
+	const length = request.headers.get("content-length");
+	if (
+		length !== null &&
+		(!BYTE_LENGTH.test(length) || Number(length) > MAX_BYTES)
+	) {
+		return respond(413);
+	}
+	if (request.body === null) return respond(400);
+	let bytes: Uint8Array | null;
+	try {
+		bytes = await readBounded(request.body);
+	} catch {
+		// The client broke its own upload; there is no report to read.
+		return respond(400);
+	}
+	if (bytes === null) return respond(413);
+	const fields = reportFields(parseJSON(bytes));
+	if (fields === null || !PAGES.has(fields.page)) return respond(400);
+	// Older registration reports carry no browser cause. Acknowledge them
+	// without a log so an older page cannot keep the error alarm flapping.
+	const cause = readRegistrationCause(fields.body);
+	if (cause === "invalid") return respond(400);
+	if (cause === "legacy") return respond(204);
+	const report = acceptedReport(fields.category, fields.page, cause);
+	if (report === null) return respond(400);
 
-		const admission = await admit(report);
-		if (admission === "limited") return respond(429, RETRY_LATER);
-		if (admission === "duplicate") return respond(204);
-		if (admission === "unavailable") return respond(503, RETRY_LATER);
-		try {
-			await record(report);
-		} catch (error) {
-			log.error(
-				JSON.stringify({
-					// A failed forward is an error whatever the report's own level.
-					event: "client-error-forward-failed",
-					category: report.category,
-					page: report.page,
-					message: report.message,
-					...(report.level === "error" && report.cause
-						? {
-								causeName: report.cause.name,
-								causeMessage: report.cause.message,
-							}
-						: {}),
-					...failureFields(error),
-				}),
-			);
-			return respond(502);
-		}
-		return respond(204);
-	};
+	const admission = await admitClientError(report);
+	if (admission === "limited") return respond(429, RETRY_LATER);
+	if (admission === "duplicate") return respond(204);
+	if (admission === "unavailable") return respond(503, RETRY_LATER);
+	try {
+		await recordClientError(report);
+	} catch (error) {
+		console.error(
+			JSON.stringify({
+				// A failed forward is an error whatever the report's own level.
+				event: "client-error-forward-failed",
+				category: report.category,
+				page: report.page,
+				message: report.message,
+				...(report.level === "error" && report.cause
+					? {
+							causeName: report.cause.name,
+							causeMessage: report.cause.message,
+						}
+					: {}),
+				...failureFields(error),
+			}),
+		);
+		return respond(502);
+	}
+	return respond(204);
 }

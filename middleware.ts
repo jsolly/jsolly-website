@@ -1,6 +1,6 @@
+import { next, rewrite } from "@vercel/edge";
 import { markdownRoutes } from "./src/generated/route-manifest.js";
 import { siteRouter } from "./src/lib/site-router.js";
-import { vercelMiddleware } from "./src/lib/vercel-middleware.js";
 
 // Vercel statically extracts these literals before bundling. Keep both patterns
 // aligned with shouldNegotiate: extensionless misses still need Markdown 404s,
@@ -19,9 +19,28 @@ export const config = {
 // VERCEL_ENV or MAINTENANCE_MODE, or a malformed route, throws here, so every
 // request fails loudly, as the build does, instead of serving the wrong policy
 // or live content during maintenance.
-export default vercelMiddleware(
-	siteRouter(new Map(markdownRoutes), {
-		VERCEL_ENV: process.env.VERCEL_ENV,
-		MAINTENANCE_MODE: process.env.MAINTENANCE_MODE,
-	}),
-);
+const route = siteRouter(new Map(markdownRoutes), {
+	VERCEL_ENV: process.env.VERCEL_ENV,
+	MAINTENANCE_MODE: process.env.MAINTENANCE_MODE,
+});
+
+/**
+ * The router's decision as a Vercel Routing Middleware answer: `next()`
+ * continues and `rewrite()` serves the destination, each sending the
+ * decision's header fields; the router's own response is sent as it is.
+ */
+export default function middleware(request: Request): Response {
+	const routing = route(request);
+	switch (routing.kind) {
+		case "continue":
+			return next({ headers: routing.headers });
+		case "rewrite":
+			return rewrite(routing.destination, { headers: routing.headers });
+		case "respond":
+			return routing.response;
+		default:
+			throw new Error(
+				`No answer for the routing decision ${JSON.stringify(routing satisfies never)}.`,
+			);
+	}
+}

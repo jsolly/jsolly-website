@@ -102,16 +102,15 @@ jobs:
           npm run check:knip
           npm run redirects:check
           npm run recipes:check
+          npm run recipes:audit
           npm run check:md
           npm run check:ts
-      - name: Unit tests
-        run: npm test
-      - name: Build and CSP check
+      - name: Build
         run: npm run build
-      - name: Built-output tests
-        run: npm run test:built
+      - name: Browser end-to-end tests
+        run: npm test
       - name: Sampled accessibility audit
-        run: npm run check:a11y:sample
+        run: npm run check:a11y
       - name: Upload accessibility findings on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -119,11 +118,11 @@ jobs:
           name: accessibility-results
           path: accessibility-results.json
           if-no-files-found: ignore
-      - name: Upload built-site smoke diagnostics on failure
+      - name: Upload built-site sanity diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: production-smoke-built
-          path: test-results/production-smoke-built/
+          name: production-sanity-built
+          path: test-results/production-sanity-built/
           if-no-files-found: ignore
           retention-days: 7

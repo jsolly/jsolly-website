@@ -1,5 +1,5 @@
-import type { VercelConfig } from "@vercel/config/v1";
 import type { AstroUserConfig } from "astro";
+import { config as vercelConfig } from "../../vercel.js";
 import type { VercelEnv } from "./build-env.js";
 
 type AstroCsp = Exclude<
@@ -9,7 +9,7 @@ type AstroCsp = Exclude<
 
 // The Vercel Toolbar (Preview comments) loads from these hosts.
 // https://vercel.com/docs/vercel-toolbar/managing-toolbar
-export const VERCEL_TOOLBAR_SOURCES = {
+const VERCEL_TOOLBAR_SOURCES = {
 	"script-src": ["https://vercel.live"],
 	"connect-src": ["https://vercel.live", "wss://ws-us3.pusher.com"],
 	"frame-src": ["https://vercel.live"],
@@ -57,8 +57,8 @@ export function astroCsp(vercelEnv: VercelEnv | undefined): AstroCsp {
 }
 
 /** The one Content-Security-Policy vercel.ts sends on every route. */
-export function siteHeaderPolicy(config: VercelConfig): string {
-	const policies = (config.headers ?? []).flatMap(({ source, headers }) =>
+export function siteHeaderPolicy(): string {
+	const policies = (vercelConfig.headers ?? []).flatMap(({ source, headers }) =>
 		headers
 			.filter(({ key }) => key.toLowerCase() === "content-security-policy")
 			.map(({ value }) => ({ source, value })),
@@ -73,13 +73,13 @@ export function siteHeaderPolicy(config: VercelConfig): string {
 }
 
 /** Directive name (lowercased, as browsers match it) to its source list. */
-export type Directives = ReadonlyMap<string, readonly string[]>;
+type Directives = ReadonlyMap<string, readonly string[]>;
 
 /**
  * Parses a serialized policy. Browsers ignore a repeated directive, so a
  * duplicate throws instead of being silently dropped.
  */
-export function parseDirectives(policy: string): Directives {
+function parseDirectives(policy: string): Directives {
 	const directives = new Map<string, readonly string[]>();
 	for (const entry of policy.split(";")) {
 		const [rawName, ...sources] = entry.trim().split(WHITESPACE);
@@ -114,13 +114,8 @@ function previewHeaderPolicy(policy: string): string {
  */
 export function previewResponseHeaders(
 	vercelEnv: VercelEnv | undefined,
-	config: VercelConfig,
 ): Readonly<Record<string, string>> {
 	return vercelEnv === "preview"
-		? {
-				"Content-Security-Policy": previewHeaderPolicy(
-					siteHeaderPolicy(config),
-				),
-			}
+		? { "Content-Security-Policy": previewHeaderPolicy(siteHeaderPolicy()) }
 		: {};
 }

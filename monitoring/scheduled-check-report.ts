@@ -11,8 +11,6 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { nodeClock } from "../src/lib/node-ports.ts";
-import type { Clock, Env, Logger } from "../src/lib/ports.ts";
 import { isReleaseId } from "../src/lib/release-id.ts";
 
 const LOG_GROUP = "/shared-infra/scheduled-checks";
@@ -40,58 +38,13 @@ const JOB_RESULTS: readonly JobResult[] = [
 export type ScheduledEvent = Readonly<Record<string, string | number>>;
 
 /** The workflow run a report belongs to. */
-export interface RunIdentity {
+interface RunIdentity {
 	readonly serverUrl: string;
 	readonly owner: string;
 	readonly repo: string;
 	readonly runId: string;
 	readonly runAttempt: string;
 	readonly sha: string;
-}
-
-/** The GitHub Actions variables that identify a run. */
-export type RunVariable =
-	| "GITHUB_SERVER_URL"
-	| "GITHUB_REPOSITORY"
-	| "GITHUB_RUN_ID"
-	| "GITHUB_RUN_ATTEMPT"
-	| "GITHUB_SHA";
-
-export interface LogEvent {
-	readonly timestamp: number;
-	readonly message: string;
-}
-
-/** CloudWatch Logs' PutLogEvents answer: `rejectedLogEventsInfo` is present when it dropped events. */
-interface PutLogEventsResult {
-	readonly rejectedLogEventsInfo?: unknown;
-}
-
-/** The two CloudWatch Logs calls a report makes, both against the scheduled-checks group. */
-export interface LogStreamWriter {
-	createStream(stream: string): void;
-	putEvents(stream: string, events: readonly LogEvent[]): PutLogEventsResult;
-}
-
-export interface CommandResult {
-	readonly status: number | null;
-	readonly signal: string | null;
-	readonly stdout: string;
-	readonly error?: Error;
-}
-
-/** Runs a command to completion, with `env` added to the inherited environment. */
-export type CommandRunner = (
-	command: "aws",
-	args: readonly string[],
-	env: Readonly<Record<string, string>>,
-) => CommandResult;
-
-/** What every reporter reaches outside itself. */
-export interface ReportDeps {
-	readonly writer: LogStreamWriter;
-	readonly clock: Clock;
-	readonly log: Logger;
 }
 
 /** Narrows a `needs.<job>.result` value; any other value is a workflow bug, never reported text. */
@@ -102,36 +55,32 @@ export function parseJobResult(value: string, job: string): JobResult {
 	return result;
 }
 
-/** The named variable, which must be set and non-empty. */
-export function requireVariable<Name extends string>(
-	env: Env<Name>,
-	name: Name,
-): string {
-	const value = env[name];
+/** The named environment variable, which must be set and non-empty. */
+export function requireVariable(name: string): string {
+	const value = process.env[name];
 	if (!value) throw new Error(`${name} is required`);
 	return value;
 }
 
 function requireMatch(
-	env: Env<RunVariable>,
-	name: RunVariable,
+	name: string,
 	pattern: Pick<RegExp, "test">,
 	shape: string,
 ): string {
-	const value = requireVariable(env, name);
+	const value = requireVariable(name);
 	if (!pattern.test(value))
 		throw new Error(`${name} must be ${shape}, got ${JSON.stringify(value)}`);
 	return value;
 }
 
 /** The run's identity from GitHub's environment; a missing or malformed value throws, naming its variable. */
-export function runFromEnv(env: Env<RunVariable>): RunIdentity {
-	const serverUrl = requireVariable(env, "GITHUB_SERVER_URL");
+export function runFromEnv(): RunIdentity {
+	const serverUrl = requireVariable("GITHUB_SERVER_URL");
 	if (!URL.canParse(serverUrl) || new URL(serverUrl).origin !== serverUrl)
 		throw new Error(
 			`GITHUB_SERVER_URL must be an origin, got ${JSON.stringify(serverUrl)}`,
 		);
-	const repository = requireVariable(env, "GITHUB_REPOSITORY");
+	const repository = requireVariable("GITHUB_REPOSITORY");
 	const [owner, repo, ...rest] = repository.split("/");
 	if (!owner || !repo || rest.length)
 		throw new Error(
@@ -141,19 +90,13 @@ export function runFromEnv(env: Env<RunVariable>): RunIdentity {
 		serverUrl,
 		owner,
 		repo,
-		runId: requireMatch(env, "GITHUB_RUN_ID", RUN_NUMBER, "a run number"),
+		runId: requireMatch("GITHUB_RUN_ID", RUN_NUMBER, "a run number"),
 		runAttempt: requireMatch(
-			env,
 			"GITHUB_RUN_ATTEMPT",
 			RUN_NUMBER,
 			"an attempt number",
 		),
-		sha: requireMatch(
-			env,
-			"GITHUB_SHA",
-			{ test: isReleaseId },
-			"a full commit SHA",
-		),
+		sha: requireMatch("GITHUB_SHA", { test: isReleaseId }, "a full commit SHA"),
 	};
 }
 
@@ -179,11 +122,50 @@ export function commonFields(run: RunIdentity, check: string) {
 	};
 }
 
-/** Numbers pass through; every string becomes one bounded line. */
-export function boundedEvents(
-	events: readonly ScheduledEvent[],
-): ScheduledEvent[] {
-	return events.map((event) =>
+/**
+ * One AWS CLI call against the scheduled-checks group's region, its JSON
+ * answer parsed. The CLI's own error output goes straight to the job log.
+ */
+function aws(args: readonly string[]): unknown {
+	const call = `aws ${args.slice(0, 2).join(" ")}`;
+	const { status, signal, stdout, error } = spawnSync(
+		"aws",
+		[...args, "--region", AWS_REGION, "--output", "json"],
+		{
+			encoding: "utf8",
+			env: { ...process.env, AWS_PAGER: "" },
+			stdio: ["ignore", "pipe", "inherit"],
+			timeout: AWS_TIMEOUT_MS,
+		},
+	);
+	if (error) throw error;
+	if (status !== 0) throw new Error(`${call} exited ${status ?? signal}`);
+	const output = stdout.trim();
+	if (!output) return {};
+	try {
+		return JSON.parse(output);
+	} catch (cause) {
+		throw new Error(`${call} printed invalid JSON`, { cause });
+	}
+}
+
+/**
+ * Writes the run's events to its own stream, all with one timestamp, bounding
+ * every value so no caller can send raw text. PutLogEvents reads its events
+ * from a private temporary file, removed before this returns. Throws when a
+ * call fails or CloudWatch rejects an event; returns how many error lines it
+ * wrote.
+ */
+export function sendEvents({
+	run,
+	check,
+	events: unbounded,
+}: {
+	readonly run: RunIdentity;
+	readonly check: string;
+	readonly events: readonly ScheduledEvent[];
+}): number {
+	const events: ScheduledEvent[] = unbounded.map((event) =>
 		Object.fromEntries(
 			Object.entries(event).map(([key, value]) => [
 				key,
@@ -191,117 +173,42 @@ export function boundedEvents(
 			]),
 		),
 	);
-}
-
-/**
- * Writes the run's events to its own stream, all with one timestamp, bounding
- * every value again so no caller can send raw text. Throws when a call fails or
- * CloudWatch rejects an event; returns how many error lines it wrote.
- */
-export function sendEvents(
-	{
-		run,
-		check,
-		events: unbounded,
-	}: {
-		readonly run: RunIdentity;
-		readonly check: string;
-		readonly events: readonly ScheduledEvent[];
-	},
-	{ writer, clock, log }: ReportDeps,
-): number {
-	const events = boundedEvents(unbounded);
 	const stream = `${run.repo}/${check}/${run.runId}-${run.runAttempt}`;
-	const timestamp = clock.now();
-	writer.createStream(stream);
-	const { rejectedLogEventsInfo } = writer.putEvents(
-		stream,
-		events.map((event) => ({ timestamp, message: JSON.stringify(event) })),
-	);
-	if (rejectedLogEventsInfo !== undefined)
+	const target = ["--log-group-name", LOG_GROUP, "--log-stream-name", stream];
+	const timestamp = Date.now();
+	aws(["logs", "create-log-stream", ...target]);
+	const dir = mkdtempSync(join(tmpdir(), "scheduled-check-"));
+	let answer: unknown;
+	try {
+		const file = join(dir, "events.json");
+		writeFileSync(
+			file,
+			JSON.stringify(
+				events.map((event) => ({ timestamp, message: JSON.stringify(event) })),
+			),
+		);
+		answer = aws([
+			"logs",
+			"put-log-events",
+			...target,
+			"--log-events",
+			`file://${file}`,
+		]);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+	if (typeof answer !== "object" || answer === null)
+		throw new Error("aws logs put-log-events printed a non-object");
+	if (
+		"rejectedLogEventsInfo" in answer &&
+		answer.rejectedLogEventsInfo !== undefined
+	)
 		throw new Error(
-			`CloudWatch Logs rejected events: ${JSON.stringify(rejectedLogEventsInfo)}`,
+			`CloudWatch Logs rejected events: ${JSON.stringify(answer.rejectedLogEventsInfo)}`,
 		);
 	const errors = events.filter(({ level }) => level === "error").length;
-	log.info(
+	console.info(
 		`Reported ${events.length} events to ${LOG_GROUP}:${stream}; ${errors} error lines.`,
 	);
 	return errors;
-}
-
-/**
- * The scheduled-checks group through the AWS CLI. PutLogEvents reads its events
- * from a private temporary file, removed before the call returns.
- */
-export function awsCliWriter(run: CommandRunner): LogStreamWriter {
-	const aws = (args: readonly string[]): unknown => {
-		const call = `aws ${args.slice(0, 2).join(" ")}`;
-		const result = run(
-			"aws",
-			[...args, "--region", AWS_REGION, "--output", "json"],
-			{ AWS_PAGER: "" },
-		);
-		if (result.error) throw result.error;
-		if (result.status !== 0)
-			throw new Error(`${call} exited ${result.status ?? result.signal}`);
-		const output = result.stdout.trim();
-		if (!output) return {};
-		try {
-			return JSON.parse(output);
-		} catch (error) {
-			throw new Error(`${call} printed invalid JSON`, { cause: error });
-		}
-	};
-	const target = (stream: string) => [
-		"--log-group-name",
-		LOG_GROUP,
-		"--log-stream-name",
-		stream,
-	];
-	return {
-		createStream(stream) {
-			aws(["logs", "create-log-stream", ...target(stream)]);
-		},
-		putEvents(stream, events) {
-			const dir = mkdtempSync(join(tmpdir(), "scheduled-check-"));
-			try {
-				const file = join(dir, "events.json");
-				writeFileSync(file, JSON.stringify(events));
-				const answer = aws([
-					"logs",
-					"put-log-events",
-					...target(stream),
-					"--log-events",
-					`file://${file}`,
-				]);
-				if (typeof answer !== "object" || answer === null)
-					throw new Error("aws logs put-log-events printed a non-object");
-				return "rejectedLogEventsInfo" in answer
-					? { rejectedLogEventsInfo: answer.rejectedLogEventsInfo }
-					: {};
-			} finally {
-				rmSync(dir, { recursive: true, force: true });
-			}
-		},
-	};
-}
-
-// The production runner: the CLI's own error output goes straight to the job log.
-const spawnCommand: CommandRunner = (command, args, env) => {
-	const { status, signal, stdout, error } = spawnSync(command, args, {
-		encoding: "utf8",
-		env: { ...process.env, ...env },
-		stdio: ["ignore", "pipe", "inherit"],
-		timeout: AWS_TIMEOUT_MS,
-	});
-	return error ? { status, signal, stdout, error } : { status, signal, stdout };
-};
-
-/** The production dependencies, bound only by a reporter's command-line entry. */
-export function nodeReportDeps(): ReportDeps {
-	return {
-		writer: awsCliWriter(spawnCommand),
-		clock: nodeClock,
-		log: console,
-	};
 }

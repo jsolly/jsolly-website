@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Direct repository pre-commit hook: staged secrets scan + fast local checks.
+# The browser end-to-end suite needs a build, so it runs in CI.
 # Slow security scanners (Semgrep, OSV, zizmor, cfn-lint) run in CI.
 ((BASH_VERSINFO[0] >= 5)) || {
   echo "Requires Bash >= 5. Install Bash 5 or newer and run with that shell." >&2
@@ -42,4 +43,3 @@ fi
 
 npx --no-install biome ci . --error-on-warnings
 npm run --silent check:ts
-npm test

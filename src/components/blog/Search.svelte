@@ -2,10 +2,8 @@
 	import { onMount } from "svelte";
 	import { type SearchState, startSearchSession } from "../../lib/blog/search-session.js";
 	import type { Card } from "../../lib/blog/types.js";
-	import { browserTimers } from "../../lib/browser-ports.js";
 	import Button from "../../lib/components/ui/button.svelte";
 	import Input from "../../lib/components/ui/input.svelte";
-	import { reportError } from "../../lib/report-error.js";
 	import PostCards from "./PostCards.svelte";
 
 	// The published post cards; a search hit shows its post's card.
@@ -45,23 +43,14 @@
 
 	onMount(() => {
 		query = new URLSearchParams(window.location.search).get("searched") ?? "";
-		return startSearchSession(
-			{
-				fetch: (url, init) => window.fetch(url, init),
-				deadline: (ms) => window.AbortSignal.timeout(ms),
-				timers: browserTimers(window),
-				log: window.console,
-				report: reportError,
+		return startSearchSession({
+			state: (next) => {
+				searchState = next;
 			},
-			{
-				state: (next) => {
-					searchState = next;
-				},
-				announced: (count) => {
-					announced = count;
-				},
+			announced: (count) => {
+				announced = count;
 			},
-		);
+		});
 	});
 </script>
 

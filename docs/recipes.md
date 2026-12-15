@@ -18,7 +18,7 @@ commit. Preview builds do not register the offline worker, so its
 cache cannot hide changes. Production keeps the offline app's normal update
 behavior and changes only after the change merges to `main`.
 
-Before marking ready or merging, run the local checks (`npm run check:ts`, `npm test`, `npm run build`, `npm run test:built`) and
+Before marking ready or merging, run the local checks (`npm run check:ts`, `npm run build`, `npm test`) and
 wait for required `ci` on the current head; every PR push runs full CI.
 
 ## Data contract
@@ -37,7 +37,7 @@ Published recipe pages include `Recipe` JSON-LD built from the same default
 four-portion cooking document as their initial render. Ingredients, preparation,
 instructions, illustration metadata and base nutrition exclude optional sides.
 Smoothie yield and nutrition use the displayed estimated eight-fluid-ounce glass.
-Missing times and time ranges stay unreported as exact ISO durations, and active
+Time ranges stay unreported as exact ISO durations, and active
 cooking time is not relabeled preparation time. Publisher source URLs remain in
 `isBasedOn` and citations; source author strings that mix people and brands do not
 become invented author identities. The keyword `keto` does not assert a nonexistent
@@ -55,7 +55,7 @@ no-store browse function, which reads the same build artifact and pre-rendered
 card fragments without loading the canonical nutrient tables. Saved browsing
 continues to use individually saved recipe records offline.
 
-The 124 publisher adaptations retain their source URLs, attribution, nutrition basis and limitations in `sourceRecipe`, including in JSON downloads. Unmeasured cooking spray used only to prepare cookware belongs in flow preparation directions, including any optional use or device-manual conditions, rather than ingredient rows. Measured oil-or-spray alternatives remain ingredients. Every food ingredient has a positive measured quantity. Missing and to-taste source amounts have reviewed measured defaults, with the original source retained in measurement provenance. Missing nutrition and times display as "Not provided". The 71 retained recipes that previously lacked complete macros now carry labeled nutrition estimates used by the same base-recipe dietary classification. Every publisher adaptation has an ingredient nutrient model. Missing nutrient observations do not qualify for nutrient filters. Prep time is distinguished from household active time. The browser keeps concise source attribution and cooking instructions; provenance and nutrition assumptions remain in canonical data and assistant downloads. Cooking guidance from source limitations belongs in the flow. Mobile renders the same ingredient allocation tree vertically, preserving branch joins and shared cooking checks; desktop and print retain the table.
+The 124 publisher adaptations retain their source URLs, attribution, nutrition basis and limitations in `sourceRecipe`, including in JSON downloads. Unmeasured cooking spray used only to prepare cookware belongs in flow preparation directions, including any optional use or device-manual conditions, rather than ingredient rows. Measured oil-or-spray alternatives remain ingredients. Every food ingredient has a positive measured quantity. Missing and to-taste source amounts have reviewed measured defaults, with the original source retained in measurement provenance. Missing nutrition displays as "Not provided". Every recipe has an active or prep time and a total time. Where the publisher listed no time, or a headline time that leaves out marinating or other timed steps, the total adds the stated step durations to the publisher's preparation time (lower bounds for the minimum, upper bounds for the maximum; oven heating overlaps preparation), and a missing prep time follows the publisher's similar recipes. The recipe's limitations say how its time was derived, while `sourceRecipe.prepMinutes` keeps what the publisher listed. The 71 retained recipes that previously lacked complete macros now carry labeled nutrition estimates used by the same base-recipe dietary classification. Every publisher adaptation has an ingredient nutrient model. Missing nutrient observations do not qualify for nutrient filters. Prep time is distinguished from household active time. The browser keeps concise source attribution and cooking instructions; provenance and nutrition assumptions remain in canonical data and assistant downloads. Cooking guidance from source limitations belongs in the flow. Mobile renders the same ingredient allocation tree vertically, preserving branch joins and shared cooking checks; desktop and print retain the table.
 
 Plain added salt is omitted from current ingredient lists and cooking directions.
 Garlic salt and seasoning salt remain measured blends. Nutrition models exclude
@@ -190,9 +190,8 @@ from this repository root after editing recipes or conversion references:
 node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write
 ```
 
-The unit suite rejects stale audit bytes and checks all recipes at every supported
-serving count, including legacy unit-preference compatibility. `node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts` also checks
-the audit without writing it.
+`npm run recipes:audit`, part of the CI gate, runs `audit-units.ts` without
+`--write`, which fails when the committed audit differs from what the recipes generate.
 
 `flow` stores the Tabular Recipe Notation operation tree: ingredient leaves with
 fractional allocations that sum to 1 (or a paired salt pinch and remainder),
@@ -248,8 +247,9 @@ retrieved 2026-10-10, with archive SHA-256
 Coconut flour and xanthan gum use Bob's Red Mill label observations instead;
 label rounding and unlisted micronutrients remain limitations. Their source URLs
 are stored with the rows. No build or test calls a nutrition API. Each ingredient row and publisher model
-stores a snapshot of its canonical ingredient inputs; the unit suite rejects stale
-snapshots after a recipe edit. To revise a model, review its food record and edible
+stores a snapshot of its canonical ingredient inputs; the build fails on a stale
+snapshot after a recipe edit, and on a recorded macro or net-carb value that no longer
+follows from the rows (`recipe-nutrition-integrity.ts`). To revise a model, review its food record and edible
 gram assumptions, update the recorded per-100-g observations/grams and snapshots,
 then run `src/components/recipes/tools/reconcile-nutrition.ts` with the reviewed public FDC
 response cache and an output path for the reconciled recipe metadata. Its output
@@ -289,13 +289,13 @@ Recipes with missing observations do not gain a pill from those observations.
 ### Fat and calorie audit
 
 `node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts` reads all 140 published recipes and every supported
-serving count. Its JSON report includes ingredient coverage, fat sources, serving
+serving count and fails on any review trigger; `--report` prints the JSON report instead. The report includes ingredient coverage, fat sources, serving
 units, displayed macros and the difference from general Atwater energy,
 4 kcal/g protein + 4 kcal/g total carbohydrate + 9 kcal/g fat. A difference over
 both 10% and 25 kcal requires review. This is a discrepancy screen, not a claim
 that every food has the same energy factors. USDA specific Atwater factors,
 fiber, alcohol, sugar alcohols, organic acids and rounded labels can differ.
-The unit suite requires every recipe and supported portion to pass this screen.
+`npm run recipes:audit` requires every recipe and supported portion to pass this screen.
 Fat is never calculated as the remaining calories divided by nine.
 
 The 2026-10-15 review added 21 missing ingredient fat observations across nine
@@ -347,8 +347,8 @@ its response body included, is abandoned after 30 seconds. Errors omit input
 contents and credential-bearing diagnostics; a failed lookup names only its
 category: a request that did not complete, the HTTP status, a body that was not
 complete JSON, a record of an unexpected shape, or a response that repeated the
-key. The command does not modify recipe data or run during builds, tests or
-browser requests.
+key. The command does not modify recipe data or run during builds, browser tests
+or browser requests.
 
 John runs the following steps in his own terminal. Agents do not run the human
 secret-read command or borrow human credentials. AgentMcp intentionally cannot
@@ -442,7 +442,7 @@ never save the credential response or enable credential-bearing SDK diagnostics.
 Ownership: shared-infra owns `/shared/nutrition/usda-api-key` in account
 `730335616323`, `us-east-1`, and its human provisioning/rotation procedure. John
 enters the SecureString value outside CloudFormation. Neither repository stores
-the key or a placeholder. This source migration removes the website's agent
+the key or a placeholder in its files. This source migration removes the website's agent
 credential consumer; it does not remove the historical IAM exception, installed
 helpers, cached sessions or saved cloud environments. Shared-trust retirement
 requires the separate dependency and native-acceptance evidence. No AgentMcp
@@ -462,10 +462,7 @@ without printing headers, key bytes, provider payloads or credential diagnostics
 Do not change recipe data until public records and nutritional assumptions are
 reviewed. Source merge does not prove a live key read, human recovery or refresh.
 
-Offline tests exercise real bounded stdin streams, partial-stream errors,
-credential redaction, fixed-origin HTTP behavior and in-process `refreshModels`
-reconciliation. These fixtures never read real AWS configuration/caches,
-retrieve a key, call USDA or rewrite canonical nutrition.
+No tests cover the tools; a maintainer runs them by hand while authoring recipes, and the site never calls USDA at build or run time.
 
 ### Evidence
 
@@ -484,7 +481,7 @@ modelled limits are also in `recipes.json` itself.
 ```bash
 npm run recipes:sync    # rewrite public/recipes/data/recipe-library.{json,md}
 npm run recipes:check   # fail when they differ from what recipes.json generates
-npm test && npm run build && npm run test:built
+npm run build && npm test
 ```
 
 `src/components/recipes/tools/sync-assistant-data.ts` regenerates the two assistant
@@ -570,7 +567,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle is a
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file; `tests/unit/vercel-functions.test.ts` ships the function that way, loads it in plain Node and answers a `/recipes/?browse=1&q=salmon` search from a fixture deployment, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It binds the deployment's files, `MAINTENANCE_MODE`, a random shuffle seed and the function log to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which reads nothing else, keeps its parsed downloads per handler and retries a failed one on the next request; tests bind their own files, switch, seeds and log. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/library-browsing.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates
@@ -690,15 +687,15 @@ The worker does not register in development or preview deployments. Verify
 production output with `npm run build && npm run preview`. The built PWA suites
 exercise installation, atomic saves, release mismatches, browser restart,
 negotiated representations, update confirmation and maintenance behavior.
-Production smoke separately verifies worker activation at `/recipes/` and
+Production sanity separately verifies worker activation at `/recipes/` and
 control after reload, then saves one opened recipe and reopens it offline. The
-smoke records any same-origin request aborted after an answered main-frame
+sanity check records any same-origin request aborted after an answered main-frame
 navigation (its own reload included) began replacing the document that sent
 it as a navigation cancellation naming that navigation and its status. It
 waits for rendered card images before following a card link. HTTP errors,
 other network failures, an abort while the sending document is current or
 whose navigation got no answer, console errors and offline cooking-resource
-failures still fail smoke. That check does not substitute for the broader
+failures still fail the sanity check. That check does not substitute for the broader
 saved-recipe tests.
 
 When saved recipes exist, an app update also verifies its own deferred saved-view
@@ -722,7 +719,7 @@ which adds `Content-Type: application/javascript` and `Cache-Control: no-cache`.
 
 The kill-switch files are never removed while the old host is served: a browser
 that has not yet made its update check would otherwise keep serving the old
-cached recipe pages. `tests/built/blogthedata-killswitch.test.ts` proves both
+cached recipe pages. `tests/redirects/old-site-service-workers.test.ts` proves both
 retirements in Chromium across two origins. Visitors who had the old app
 installed install the new one from `/recipes/`.
 

@@ -1,8 +1,10 @@
 // What the cutover verifier asks the legacy hosts and jsolly.com, and what each
-// answer must be, derived from url-map.json and url-union.json. Pure: the repo
-// files a served path must match arrive through `readFile`. A map that lacks a
-// row the plan needs throws a `ContractError`.
-import { extname } from "node:path";
+// answer must be, derived from url-map.json and url-union.json. A served path
+// must match its committed repository file. A map that lacks a row the plan
+// needs throws a `ContractError`.
+import { readFileSync } from "node:fs";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
 	ContractError,
 	destinationPaths,
@@ -21,8 +23,8 @@ import {
 	securityTxtExpires,
 } from "../../build/site-files.ts";
 import { FEEDS } from "../../src/lib/blog/constants.ts";
-import type { CutoverResponse } from "./transport.ts";
 
+const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const JSOLLY_SECURITY_TXT = "/.well-known/security.txt";
 const EXPIRY_MARGIN_DAYS = 30;
 const FEED_TYPES: ReadonlyMap<string, string> = new Map(
@@ -44,6 +46,18 @@ const QUERY_PROBES = [
 	{ source: "/search/", query: "searched=django" },
 ] as const;
 const POST_QUERY = "utm_source=x";
+
+/** The parts of one HTTP response the cutover checks read. */
+export interface CutoverResponse {
+	readonly status: number;
+	readonly location: string | null;
+	readonly contentType: string | null;
+	readonly cacheControl: string | null;
+	/** Vercel's `x-vercel-mitigated` verdict: `deny` when its firewall refused the request. */
+	readonly mitigated: string | null;
+	/** The body, when the request asked for it; null otherwise. */
+	readonly body: Uint8Array | null;
+}
 
 /** The report groups, in report order. */
 export const GROUP = {
@@ -85,8 +99,14 @@ export interface Plan {
 	readonly destinations: readonly Probe[];
 }
 
-/** A repository file's bytes, by path from the repository root. */
-export type ReadFile = (path: string) => Uint8Array;
+/**
+ * A committed file's bytes, by path from the repository root. Only committed
+ * paths reach it: the two data files, jsolly.com's security.txt, and the
+ * served rows' files, which url-map.json's contract keeps under
+ * legacy/blogthedata/public.
+ */
+export const repoFile = (path: string): Uint8Array =>
+	readFileSync(join(REPO_ROOT, path));
 
 function headerName(key: string): HeaderName {
 	const name = key.toLowerCase();
@@ -230,12 +250,7 @@ function servedHeaders(row: UrlRow): ReadonlyMap<HeaderName, string> {
 	return new Map([["content-type", type]]);
 }
 
-function rowProbe(
-	row: UrlRow,
-	path: string,
-	readFile: ReadFile,
-	query = "",
-): Probe {
+function rowProbe(row: UrlRow, path: string, query = ""): Probe {
 	switch (row.action) {
 		case "redirect-301":
 			return {
@@ -250,7 +265,7 @@ function rowProbe(
 				group: GROUP.served,
 				path,
 				expectation: servedExpectation(
-					readFile(row.destination),
+					repoFile(row.destination),
 					servedHeaders(row),
 					{ securityTxt: row.class === "security" },
 				),
@@ -270,9 +285,9 @@ function unknownAction({ action }: { readonly action: never }): never {
 	throw new Error(`No probe for the url-map action ${String(action)}.`);
 }
 
-function rowProbes(rows: readonly UrlRow[], readFile: ReadFile): Probe[] {
+function rowProbes(rows: readonly UrlRow[]): Probe[] {
 	return rows.flatMap((row) =>
-		probePaths(row).map((path) => rowProbe(row, path, readFile)),
+		probePaths(row).map((path) => rowProbe(row, path)),
 	);
 }
 
@@ -309,11 +324,7 @@ function redirectRow(map: UrlMap, source: string): UrlRow {
  * served, the lowercase variants of mixed-case redirects, and queries that
  * must survive their redirect; plus every redirect destination on jsolly.com.
  */
-export function fullPlan(
-	map: UrlMap,
-	union: UrlUnion,
-	readFile: ReadFile,
-): Plan {
+export function fullPlan(map: UrlMap, union: UrlUnion): Plan {
 	const rowsById = new Map(map.rows.map((row) => [row.id, row]));
 	const post = map.rows.find(
 		(row) => row.class === "post" && row.action === "redirect-301",
@@ -334,12 +345,12 @@ export function fullPlan(
 				`url-union path ${element.path} names unknown row ${element.row_id}`,
 			);
 		}
-		return [rowProbe(row, element.probe, readFile)];
+		return [rowProbe(row, element.probe)];
 	});
 	const queries = [...QUERY_PROBES, { source: post.source, query: POST_QUERY }];
 	return {
 		legacy: uniqueByPath([
-			...rowProbes(map.rows, readFile),
+			...rowProbes(map.rows),
 			...indexForms,
 			...lowercaseNegatives(map.rows).map((path) => ({
 				group: GROUP.lowercase404,
@@ -347,7 +358,7 @@ export function fullPlan(
 				expectation: statusExpectation(404),
 			})),
 			...queries.map(({ source, query }) =>
-				rowProbe(redirectRow(map, source), source, readFile, query),
+				rowProbe(redirectRow(map, source), source, query),
 			),
 		]),
 		destinations: destinationProbes(map.rows),
@@ -409,17 +420,17 @@ function sampleRows(map: UrlMap): UrlRow[] {
 }
 
 /** The daily sample's probes, plus jsolly.com's own security.txt and its expiry. */
-export function samplePlan(map: UrlMap, readFile: ReadFile): Plan {
+export function samplePlan(map: UrlMap): Plan {
 	const rows = sampleRows(map);
 	return {
-		legacy: uniqueByPath(rowProbes(rows, readFile)),
+		legacy: uniqueByPath(rowProbes(rows)),
 		destinations: [
 			...destinationProbes(rows),
 			{
 				group: GROUP.securityTxt,
 				path: JSOLLY_SECURITY_TXT,
 				expectation: servedExpectation(
-					readFile(`public${JSOLLY_SECURITY_TXT}`),
+					repoFile(`public${JSOLLY_SECURITY_TXT}`),
 					new Map([["content-type", "text/plain"]]),
 					{ securityTxt: true },
 				),

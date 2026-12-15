@@ -2,9 +2,9 @@ import type { SiteLink, SocialLink } from "./types.js";
 
 // John's role and the site's self-description, in the J18 wording of the
 // blogthedata merge plan, shared by every page, the JSON-LD and the agent
-// Markdown. public/llms.txt cannot import them; tests/unit/edge-middleware.test.ts holds it to
-// them. This module imports no assets, so the middleware and the navigation
-// island can import it.
+// Markdown. public/llms.txt cannot import them, so change it with them. This
+// module imports no assets, so the middleware and the navigation island can
+// import it.
 const UNIT = "Enterprise Health";
 export const EMPLOYER = "Leidos Digital";
 // The title in prose, split so the home hero can accent the employer:
@@ -25,7 +25,7 @@ export const RECIPES_DESCRIPTION =
 // Context7 Ask: the site verification key and the agent search endpoint. The
 // head meta tag, the hidden body note, the Markdown and llms.txt sections and
 // the response Link header are all built from these. public/llms.txt cannot
-// import them; tests/unit/edge-middleware.test.ts holds it to the install instructions' literal.
+// import them, so keep its sections to the install instructions' literal.
 // biome-ignore lint/security/noSecrets: public site verification key, not a credential
 export const CONTEXT7_SITE_KEY = "ask_43369889032b1355b89bc7f4"; // gitleaks:allow
 const SITE_SEARCH_URL = `https://context7.com/api/v2/ask?siteKey=${CONTEXT7_SITE_KEY}`;

@@ -29,11 +29,11 @@ import type {
 	WeightRegistry,
 } from "../types.js";
 import {
-	type CliDeps,
 	type ExitCode,
 	jsonText,
-	nodeCliDeps,
+	readOptional,
 	runCli,
+	writeText,
 } from "./cli.js";
 
 const AUDIT = new URL(
@@ -81,7 +81,7 @@ interface UnitAuditRow {
 		>
 	>;
 }
-export interface UnitAudit {
+interface UnitAudit {
 	readonly recipeCount: number;
 	readonly ingredientCount: number;
 	readonly alternativeCount: number;
@@ -288,10 +288,7 @@ function recipeRows(recipe: Recipe): UnitAuditRow[] {
 }
 
 /** Complete canonical rows, alternatives, serving scaling and every family-diner count. */
-export function unitAudit(
-	library: RecipeLibrary,
-	weights: WeightRegistry,
-): UnitAudit {
+function unitAudit(library: RecipeLibrary, weights: WeightRegistry): UnitAudit {
 	referenceAudit(weights);
 	const rows = library.recipes.flatMap(recipeRows);
 	const sourceIdentities = [
@@ -317,10 +314,7 @@ export function unitAudit(
 	};
 }
 
-export async function main(
-	argv: readonly string[],
-	deps: CliDeps,
-): Promise<ExitCode> {
+await runCli(async (argv): Promise<ExitCode> => {
 	const [mode, ...extra] = argv;
 	if ((mode !== undefined && mode !== "--write") || extra.length > 0)
 		throw new Error(USAGE);
@@ -328,13 +322,11 @@ export async function main(
 		unitAudit(loadRecipeLibrary(), parseWeightRegistry(weightsData)),
 	);
 	if (mode === "--write") {
-		await deps.files.write(AUDIT, expected);
-		deps.log.info("✓ Wrote docs/recipe-units-audit.json.");
+		await writeText(AUDIT, expected);
+		console.info("✓ Wrote docs/recipe-units-audit.json.");
 		return 0;
 	}
-	if ((await deps.files.read(AUDIT)) === expected) return 0;
-	deps.log.error(STALE);
+	if ((await readOptional(AUDIT)) === expected) return 0;
+	console.error(STALE);
 	return 1;
-}
-
-if (import.meta.main) await runCli(main, nodeCliDeps);
+});

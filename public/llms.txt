@@ -2,7 +2,7 @@
 
 > Personal website of John Solly — CTO of Enterprise Health at Leidos Digital, software engineer, and builder of spatial + AI systems. Static site; no product API.
 
-This file is the index for agents. Prefer it over scraping HTML. Every published portfolio, blog and recipe page supports Markdown. Browser controls remain on the HTML page. Send `Accept: text/markdown` (acceptmarkdown.com), or fetch a `.md` sibling: `/index.md`, `/about.md`, `/contact.md`, `/privacy.md`, `/terms.md`, `/blog.md`, `/blog/all-posts.md`, `/recipes.md` and `/recipes/works-cited.md`. A post or recipe at `/blog/slug/` or `/recipes/slug/` has a sibling at `/blog/slug.md` or `/recipes/slug.md`.
+This file is the index for agents. Prefer it over scraping HTML. Every published portfolio, blog and recipe page supports Markdown. Browser controls remain on the HTML page. Send `Accept: text/markdown` (acceptmarkdown.com), or fetch a `.md` sibling: `/index.md`, `/about.md`, `/contact.md`, `/privacy.md`, `/terms.md`, `/blog.md`, `/blog/all-posts.md`, `/blog/works-cited.md` and `/recipes.md`. A post or recipe at `/blog/slug/` or `/recipes/slug/` has a sibling at `/blog/slug.md` or `/recipes/slug.md`.
 
 ## Search
 
