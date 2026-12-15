@@ -1,8 +1,8 @@
 // Generates and checks legacy/blogthedata/vercel.json, the config of the
 // redirect-only Vercel project `blogthedata`. legacy/blogthedata/url-map.json
-// is the source of truth: edit it, run `npm run redirects:write`, and the
-// gate's `npm run redirects:check` fails whenever vercel.json is not, byte for
-// byte, what the map generates.
+// is the source of truth: edit it, run `npm run redirects:write`, and
+// `npm run redirects:check` fails whenever vercel.json is not, byte for byte,
+// what the map generates.
 //
 // Redirect rows are host-agnostic exact paths that 301 straight to
 // https://www.jsolly.com. A page row (source ending in "/") is emitted as

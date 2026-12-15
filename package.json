@@ -12,8 +12,6 @@
 		"build": "node build/check-blog-media.ts && astro build && node --import ./build/ts-sources.ts build/recipes/pwa-build.ts",
 		"build:maintenance": "MAINTENANCE_MODE=true npm run build",
 		"preview": "astro preview",
-		"lint": "biome lint .",
-		"format": "biome format --write .",
 		"check:ts": "astro check --minimumSeverity error --minimumFailingSeverity error && svelte-check --tsconfig ./tsconfig.json --threshold error && npx --no-install tsc --project tsconfig.node.json && npx --no-install tsc --project tsconfig.worker.json",
 		"check:knip": "knip --no-progress",
 		"test": "TEST_SUITE=e2e npx --no-install vitest run",

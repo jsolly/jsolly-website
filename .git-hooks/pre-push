@@ -3,30 +3,16 @@
 ((BASH_VERSINFO[0] >= 5)) || { echo "Requires Bash >= 5. Install Bash 5 or newer and run with that shell." >&2; exit 1; }
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
-own="$ROOT/.git-hooks/pre-push"
-[[ -x $own ]] || { echo "$own is missing; the pushing checkout has no pre-push hook to run" >&2; exit 1; }
-[[ $own -ef ${BASH_SOURCE[0]} ]] || exec "$own" "$@"
-cd "$ROOT"
+cd "$(git rev-parse --show-toplevel)"
+command -v gitleaks >/dev/null || { echo 'Install gitleaks on PATH before pushing' >&2; exit 1; }
 
-scanner=""
-while true; do
-  if ! read -r local_ref sha remote_ref remote_sha extra; then
-    [[ -z ${local_ref:-}${sha:-}${remote_ref:-}${remote_sha:-}${extra:-} ]] ||
-      { echo 'Malformed pre-push input: unterminated record' >&2; exit 1; }
-    break
-  fi
-  [[ -n $local_ref && -n $remote_ref && -z ${extra:-} && $sha =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && $remote_sha =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] ||
-    { echo 'Malformed pre-push input' >&2; exit 1; }
+# Scans each pushed ref's outgoing commits: everything not already on the
+# remote ref when the remote has it, else the ref's whole history.
+while read -r _local_ref sha _remote_ref remote_sha; do
   [[ $sha =~ ^0+$ ]] && continue
-  git rev-parse --verify --quiet "$sha^{commit}" >/dev/null ||
-    { echo 'Pre-push requires a readable commit' >&2; exit 1; }
-  held=()
-  if git rev-parse --verify --quiet "$remote_sha^{commit}" >/dev/null; then held=(--not "$remote_sha"); fi
-  if [[ -z $scanner ]]; then
-    scanner="$(command -v gitleaks)" || { echo 'Install gitleaks on PATH before pushing' >&2; exit 1; }
-  fi
   options="--root --text --diff-merges=remerge --no-color --no-textconv $sha"
-  ((${#held[@]} == 0)) || options+=" --not $remote_sha"
-  "$scanner" git --ignore-gitleaks-allow --no-banner --no-color --redact --log-opts="$options"
+  if git rev-parse --verify --quiet "$remote_sha^{commit}" >/dev/null; then
+    options+=" --not $remote_sha"
+  fi
+  gitleaks git --ignore-gitleaks-allow --no-banner --no-color --redact --log-opts="$options"
 done
