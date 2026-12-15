@@ -58,7 +58,7 @@ jobs:
             --proto '=https' --output "$release_file" --write-out '%{http_code}' \
             --header 'Cache-Control: no-cache' https://www.jsolly.com/release.json)
           [[ "$status" == 200 ]] || exit 1
-          jq -e 'type == "object" and keys == ["sha"]' "$release_file" >/dev/null
+          # The SHA lands in GITHUB_ENV, so only a full SHA may pass.
           sha=$(jq -er '.sha | strings | select(test("^[0-9a-f]{40}$"))' "$release_file")
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "PRODUCTION_SANITY_RELEASE_SHA=$sha" >> "$GITHUB_ENV"

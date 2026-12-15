@@ -33,8 +33,8 @@ run verified, when the run resolved one.
 | `violations-truncated` | `error` | `omitted` (violation lines beyond the first 50) |
 | `check-failed` | `error` | `message`, from the fixed set in the check's reporter |
 
-Each completed run writes exactly one `heartbeat`, last. String values are one
-line of at most 500 characters and never contain page markup or raw error text;
+Each completed run writes exactly one `heartbeat`, last. String values are at
+most 500 characters and never contain page markup or raw error text;
 the run's `accessibility-results-<attempt>` or `production-sanity-<request id>`
 artifact holds the full report.
 
