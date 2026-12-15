@@ -33,7 +33,12 @@ import {
 	type ScriptGraph,
 	sitePath,
 } from "./pwa-references.ts";
-import type { AssetDigest } from "./worker/config.ts";
+import type {
+	AssetDigest,
+	DigestEntry,
+	ManifestDescriptor,
+	SerializedWorkerConfig,
+} from "./worker/config.ts";
 import { SHELL_PREFIX } from "./worker/snapshots.ts";
 import { sha256 } from "./worker/verify.ts";
 
@@ -41,23 +46,6 @@ const USAGE =
 	"usage: node --import ./build/ts-sources.ts build/recipes/pwa-build.ts (it takes no arguments; it reads dist/)";
 const WORKER_FILE = "service-worker.ts";
 const WORKER_SOURCE = fileURLToPath(new URL(WORKER_FILE, import.meta.url));
-
-/** One file of a snapshot, as its manifest lists it. */
-type DigestEntry = readonly [path: string, digest: AssetDigest];
-
-/** A manifest file the worker downloads, and the digest it must match. */
-interface ManifestFile extends AssetDigest {
-	readonly path: string;
-}
-
-/** A `RecipeWorkerConfig` as the build serializes it; the worker revives it with `parseWorkerConfig`. */
-interface SerializedWorkerConfig {
-	readonly cache: string;
-	readonly release: ReleaseId;
-	readonly assets: readonly DigestEntry[];
-	readonly recipeManifests: Readonly<Record<string, ManifestFile>>;
-	readonly savedView: ManifestFile;
-}
 
 /** The minified browser bundle esbuild `options` describe. */
 async function bundle(options: BuildOptions): Promise<string> {
@@ -352,7 +340,7 @@ async function writeManifest(
 	{ root, reader }: Build,
 	path: string,
 	manifest: Readonly<Record<string, unknown>>,
-): Promise<ManifestFile> {
+): Promise<ManifestDescriptor> {
 	const contents = encoder.encode(JSON.stringify(manifest));
 	await writeSiteFile(root, fileOf(path, APP), contents);
 	return { path, ...(await reader.describe(contents)) };
@@ -365,8 +353,8 @@ async function writeManifest(
 async function writeWorker(
 	{ root, reader, release }: Build,
 	shell: SnapshotFiles,
-	recipeManifests: Readonly<Record<string, ManifestFile>>,
-	savedView: ManifestFile,
+	recipeManifests: Readonly<Record<string, ManifestDescriptor>>,
+	savedView: ManifestDescriptor,
 ): Promise<RecipePwa> {
 	const assets = await digestList(shell, reader);
 	const snapshot = JSON.stringify({ assets, recipeManifests, savedView });

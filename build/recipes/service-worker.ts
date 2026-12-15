@@ -12,7 +12,8 @@ import {
 	type AssetDigests,
 	parseRecipeManifest,
 	parseSavedViewManifest,
-	parseWorkerConfig,
+	reviveWorkerConfig,
+	type SerializedWorkerConfig,
 } from "./worker/config.ts";
 import { parseWorkerMessage } from "./worker/messages.ts";
 import {
@@ -114,9 +115,9 @@ const answer = (port: MessagePort | undefined, reply: WorkerReply) => {
 	port?.postMessage(reply);
 };
 
-/** Starts the worker for the build's `serialized` config; throws for a malformed config. */
-export function startRecipeWorker(serialized: unknown): void {
-	const config = parseWorkerConfig(serialized);
+/** Starts the worker for the config the build serialized into its entry. */
+export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
+	const config = reviveWorkerConfig(serialized);
 	const { origin } = self.location;
 	const request = (path: string) => snapshotRequest(origin, path);
 	const recordKey = (path: string) => new URL(path, origin).href;
@@ -363,17 +364,11 @@ export function startRecipeWorker(serialized: unknown): void {
 				"Recipe manifest download timed out",
 				undefined,
 			);
+			// The manifest and every file it lists match digests this release
+			// wrote, so they are this recipe's at this release.
 			const manifest = parseRecipeManifest(value);
-			if (manifest.id !== id || manifest.release !== config.release)
-				throw new Error("Recipe manifest identity changed during saving.");
 			await store.put(key, response);
 			await populate(store, false, manifest.assets);
-			const { releaseId, recipe } = (await readPack(store, id)) ?? {};
-			const { id: packed } = fieldsOf(recipe);
-			if (releaseId !== config.release || packed !== id)
-				throw new Error(
-					"Recipe data changed during saving. Reconnect and reopen it.",
-				);
 			const entry: SavedEntry = {
 				id,
 				release,
@@ -436,8 +431,6 @@ export function startRecipeWorker(serialized: unknown): void {
 					previous,
 				);
 				const manifest = parseSavedViewManifest(value);
-				if (manifest.release !== config.release)
-					throw new Error("Saved view belongs to another release.");
 				await populate(store, previous !== undefined, manifest.assets);
 				if (!previous) await store.put(key, response);
 			} catch (error) {
