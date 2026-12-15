@@ -1,47 +1,10 @@
-// The messages recipe pages post the worker, and the replies it sends back on
-// the MessagePort a request carries. The storage requests and their replies
-// are the wire format src/components/recipes/recipe-offline-protocol.ts
-// speaks from the page; this side stays free of that module's browser-window
-// bindings so it compiles for a service worker.
+// Admits the messages recipe pages post the worker. Their types, and the
+// replies the worker sends back, are the wire format in
+// src/components/recipes/recipe-worker-messages.ts, which the page side
+// shares.
+import type { WorkerMessage } from "../../../src/components/recipes/recipe-worker-messages.ts";
 import { fieldsOf, isString } from "../../../src/lib/guards.ts";
-import { isReleaseId, type ReleaseId } from "../../../src/lib/release-id.ts";
-
-export type WorkerMessage =
-	/** Save the release's copy of a recipe for offline use. */
-	| {
-			readonly type: "SAVE_RECIPE";
-			readonly id: string;
-			readonly release: ReleaseId;
-	  }
-	/** List every recipe saved on this device. */
-	| { readonly type: "LIST_SAVED_RECIPES" }
-	/** Ask which release this worker serves; the reply carries it. */
-	| { readonly type: "RECIPE_VERSION" }
-	/** Activate this waiting worker now, if it serves `release`. */
-	| { readonly type: "ACTIVATE_RECIPE_UPDATE"; readonly release: string }
-	/** The sending document finished loading `release`'s shell. */
-	| { readonly type: "RECIPE_CLIENT_READY"; readonly release: ReleaseId };
-
-/** One saved recipe as a list reply carries it; `recipe` is in the pack format `schemaVersion` names. */
-export interface SavedListing {
-	readonly schemaVersion: number;
-	readonly id: string;
-	readonly release: string;
-	readonly savedAt: number;
-	readonly recipe: unknown;
-}
-
-/** A reply the worker posts on the `MessagePort` a request transferred. */
-export type WorkerReply =
-	| {
-			readonly saved: true;
-			readonly id: string;
-			readonly release: string;
-	  }
-	| { readonly saved: false; readonly error: string }
-	| { readonly recipes: readonly SavedListing[] }
-	| { readonly error: string }
-	| { readonly release: ReleaseId };
+import { isReleaseId } from "../../../src/lib/release-id.ts";
 
 /** The message `data` carries, or null for anything no current page sends. */
 export function parseWorkerMessage(data: unknown): WorkerMessage | null {

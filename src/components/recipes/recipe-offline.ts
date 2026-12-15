@@ -7,30 +7,10 @@ import {
 	type SavedRecipes,
 	sortSavedRecipes,
 } from "./recipe-offline-protocol.js";
+import { within } from "./recipe-worker-client.js";
 
 const READY_MS = 20_000;
 const REPLY_MS = 60_000;
-
-/** `promise`, unless `ms` pass first: then `timedOut()`. */
-function within<Value>(
-	ms: number,
-	promise: Promise<Value>,
-	timedOut: () => Error,
-): Promise<Value> {
-	return new Promise((resolve, reject) => {
-		const timer = setTimeout(() => reject(timedOut()), ms);
-		promise.then(
-			(value) => {
-				clearTimeout(timer);
-				resolve(value);
-			},
-			(error: unknown) => {
-				clearTimeout(timer);
-				reject(error);
-			},
-		);
-	});
-}
 
 /**
  * Sends `message` to the worker that controls the page, or else the active
@@ -48,10 +28,7 @@ export async function requestRecipeStorage(
 	const registration = await within(
 		READY_MS,
 		container.ready,
-		() =>
-			new Error(
-				"Offline storage is not ready. Reconnect and reopen the recipe.",
-			),
+		"Offline storage is not ready. Reconnect and reopen the recipe.",
 	);
 	const worker = container.controller ?? registration.active;
 	if (!worker) throw new Error("Offline storage is not ready.");
@@ -65,10 +42,7 @@ export async function requestRecipeStorage(
 		return await within(
 			REPLY_MS,
 			reply,
-			() =>
-				new Error(
-					`The recipe worker did not answer ${message.type} within a minute.`,
-				),
+			`The recipe worker did not answer ${message.type} within a minute.`,
 		);
 	} finally {
 		channel.port1.close();

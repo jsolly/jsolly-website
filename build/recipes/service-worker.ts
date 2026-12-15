@@ -1,6 +1,10 @@
 // The recipe service worker. The build bundles a generated module whose one
 // call, `startRecipeWorker(<config>)`, starts it for that build's snapshot;
 // the decisions it acts on live in the pure modules under worker/.
+import type {
+	SavedListing,
+	WorkerReply,
+} from "../../src/components/recipes/recipe-worker-messages.ts";
 import { savedVersionResponse } from "../../src/components/recipes/saved-version-notice.ts";
 import { fieldsOf, isInteger } from "../../src/lib/guards.ts";
 import {
@@ -10,11 +14,7 @@ import {
 	parseSavedViewManifest,
 	parseWorkerConfig,
 } from "./worker/config.ts";
-import {
-	parseWorkerMessage,
-	type SavedListing,
-	type WorkerReply,
-} from "./worker/messages.ts";
+import { parseWorkerMessage } from "./worker/messages.ts";
 import {
 	NETWORK_ONLY_PREFIXES,
 	offlineFallback,

@@ -2,7 +2,8 @@
 	import { onMount, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
 	import { reportFailure } from "./recipe-failures.js";
-	import { pageRelease, saveRecipeOffline } from "./recipe-offline-save.js";
+	import { saveRecipeOffline } from "./recipe-offline-save.js";
+	import { pageRelease } from "./recipe-worker-client.js";
 
 	let { recipe }: { recipe: { readonly id: string } } = $props();
 	let enabled = $state(false);

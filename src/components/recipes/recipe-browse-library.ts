@@ -16,7 +16,7 @@ import {
 	nutritionHighlights,
 	SERVING_CHOICES,
 } from "./constants.js";
-import { isRecipeType } from "./guards.js";
+import { isIdentified, isRecipeId, isRecipeType } from "./guards.js";
 import {
 	BrowseDownloadError,
 	type ReleaseDownload,
@@ -37,16 +37,9 @@ export interface BrowseLibrary {
 	readonly recipes: readonly SummaryRecipe[];
 }
 
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-
 export function browseLibraryPath(release: ReleaseId): string {
 	return `/recipes/data/summaries/library-${release}.json`;
 }
-
-const isIdentified = (value: unknown): value is { readonly id: string } => {
-	const { id } = fieldsOf(value);
-	return isString(id);
-};
 
 const isNamed = (
 	value: unknown,
@@ -148,7 +141,7 @@ function isSummaryRecipe(value: unknown): value is SummaryRecipe {
 	const { card, flags } = fieldsOf(browse);
 	return (
 		isString(id) &&
-		ID.test(id) &&
+		isRecipeId(id) &&
 		isRecipeType(type) &&
 		isString(proteinType) &&
 		isBoolean(vegetarian) &&
