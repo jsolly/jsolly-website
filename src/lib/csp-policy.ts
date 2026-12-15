@@ -1,5 +1,5 @@
 import type { AstroUserConfig } from "astro";
-import { CONTENT_SECURITY_POLICY } from "../../vercel.js";
+import { config as vercelConfig } from "../../vercel.js";
 import type { VercelEnv } from "./build-env.js";
 
 type AstroCsp = Exclude<
@@ -54,6 +54,24 @@ export function astroCsp(vercelEnv: VercelEnv | undefined): AstroCsp {
 		scriptDirective: { resources: withToolbar("script-src") },
 		styleDirective: { resources: withToolbar("style-src") },
 	};
+}
+
+/** The Content-Security-Policy vercel.ts sends on every route. */
+export const CONTENT_SECURITY_POLICY = siteHeaderPolicy();
+
+function siteHeaderPolicy(): string {
+	const policies = (vercelConfig.headers ?? []).flatMap(({ source, headers }) =>
+		headers
+			.filter(({ key }) => key === "Content-Security-Policy")
+			.map(({ value }) => ({ source, value })),
+	);
+	const [policy] = policies;
+	if (policies.length !== 1 || policy?.source !== "/(.*)") {
+		throw new Error(
+			'vercel.ts must send exactly one Content-Security-Policy, on "/(.*)"',
+		);
+	}
+	return policy.value;
 }
 
 // The header policy with the Vercel Toolbar hosts added to each directive it

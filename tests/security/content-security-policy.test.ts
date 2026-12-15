@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { CONTENT_SECURITY_POLICY } from "../../vercel.ts";
+import { CONTENT_SECURITY_POLICY } from "../../src/lib/csp-policy.ts";
 import { it } from "../helpers/fixtures.ts";
 import {
 	waitForLibraryReady,
