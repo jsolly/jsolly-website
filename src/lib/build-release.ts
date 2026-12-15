@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { join } from "node:path";
 import { isReleaseId, type ReleaseId } from "./release-id.js";
 
 /** Where a build's release SHA came from, as its error names it. */
@@ -32,16 +31,10 @@ function firstReleaseSource(): readonly [source: ReleaseSource, sha: string] {
 	return ["git HEAD", gitHead()];
 }
 
-/**
- * `git rev-parse HEAD` in the repository rooted at the working directory. The
- * explicit `--git-dir` outranks any `GIT_DIR` the process inherited (Git
- * exports one to its hooks), and outside a repository Git's own error, its
- * stderr included, fails the build.
- */
+/** The checkout's `git rev-parse HEAD`; outside a repository Git's own error fails the build. */
 function gitHead(): string {
-	return execFileSync(
-		"git",
-		["--git-dir", join(process.cwd(), ".git"), "rev-parse", "HEAD"],
-		{ encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-	).trim();
+	return execFileSync("git", ["rev-parse", "HEAD"], {
+		encoding: "utf8",
+		stdio: ["ignore", "pipe", "pipe"],
+	}).trim();
 }

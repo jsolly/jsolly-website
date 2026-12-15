@@ -68,11 +68,6 @@ export function parseVercelEnv(
 
 function parseAssetPin(env: NodeJS.ProcessEnv): string | undefined {
 	if (env.VERCEL === undefined) return;
-	if (env.VERCEL !== "1") {
-		throw new Error(
-			`VERCEL must be "1" on Vercel builds, but is ${JSON.stringify(env.VERCEL)}.`,
-		);
-	}
 	if (
 		env.VERCEL_SKEW_PROTECTION_ENABLED !== "1" ||
 		env.VERCEL_DEPLOYMENT_ID === undefined ||
