@@ -89,13 +89,6 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 			await saveOffline(pwa, page, id);
 		}
 
-		await navigate(pwa, page, SAVED_PAGE);
-		assert.deepEqual(
-			await savedRecipeIds(page),
-			savedIds,
-			"online view includes only the two opened recipes",
-		);
-
 		await context.setOffline(true);
 		await navigate(pwa, page, SAVED_PAGE);
 		assert.deepEqual(
@@ -153,6 +146,12 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 		);
 
 		await context.setOffline(false);
+		await navigate(pwa, page, SAVED_PAGE);
+		assert.deepEqual(
+			await savedRecipeIds(page),
+			savedIds,
+			"back online, the saved page still lists only the two opened recipes",
+		);
 		for (const path of ["/blog/", "/about/"]) {
 			// biome-ignore lint/performance/noAwaitInLoops: verify each navigation's scope independently.
 			await navigate(pwa, page, path);
