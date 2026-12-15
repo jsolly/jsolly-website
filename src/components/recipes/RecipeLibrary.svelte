@@ -12,13 +12,11 @@
 	import type RecipePrintComponent from "./RecipePrint.svelte";
 	import RecipePrintButton from "./RecipePrintButton.svelte";
 	import { reportFailure } from "./recipe-failures.js";
-	import { createLibraryController, type LibraryController, legacyRedirect } from "./recipe-library-controller.js";
-	import { type InitialBrowse, initialLibraryState, type LibraryChange, type LibraryPage, libraryView } from "./recipe-library-state.js";
-	import { readLibraryVisit, type VisitPosition, withLibraryVisit } from "./recipe-library-visit.js";
+	import { createRecipeLibrary, type InitialBrowse, type LibraryPage, legacyRedirect, type VisitPosition } from "./recipe-library.js";
 	import { type MadeRecipes, madeDateFor, readMadeRecipes, watchMadeRecipes } from "./recipe-made.js";
 	import { clearLegacyRedirect, markLegacyRedirect } from "./recipe-navigation.js";
-	import { createRecipePackLoader, type RecipePackLoader } from "./recipe-pack.js";
-	import { createRecipePrintSession, type RecipePrintSession } from "./recipe-print-session.js";
+	import { createRecipePackLoader } from "./recipe-pack.js";
+	import { createRecipePrintSession } from "./recipe-print-session.js";
 	import { parseCount, parseSavedSettings, withServings } from "./recipe-settings.js";
 	import { readStoredRecord } from "./recipe-storage.js";
 	import { collectionHref, readRecipeURL, recipeBrowseHref } from "./recipe-url.js";
@@ -34,20 +32,14 @@
 		saved?: boolean;
 	}
 
-	/** The island's browser bindings, made once it mounts in a browser. */
-	interface LibraryBindings {
-		readonly controller: LibraryController;
-		readonly printSession: RecipePrintSession;
-		readonly loadPack: RecipePackLoader;
-	}
-
 	let { initialCollection = "meal", pathname, initial, recipeIndex, saved = false }: Props = $props();
 	// Astro hands an island its props as deep state proxies, which history
 	// entries cannot clone; the library keeps plain copies of them.
 	const page: LibraryPage = untrack(() => ({ collection: initialCollection, saved, initial: $state.snapshot(initial), recipeIndex: $state.snapshot(recipeIndex) }));
-	// The controller owns browsing; this island renders its view and owns the
+	// The library owns browsing; this island renders its view and owns the
 	// page around it: focus, scrolling, history, printing and stored settings.
-	let view = $state.raw(libraryView(initialLibraryState(page)));
+	const library = createRecipeLibrary(page, () => { view = library.view; });
+	let view = $state.raw(library.view);
 	const started = $derived(view.started);
 	const settings = $derived(view.settings);
 	// Recipe id → the local date the reader last made it (recipe-made.ts).
@@ -61,20 +53,15 @@
 	let listHeading = $state<HTMLElement | null>(null);
 	// The recipe the reader opened from this page, kept in its history entry.
 	let openedId = "";
-	let bindings: LibraryBindings | null = null;
 	const RECIPE_PATH = /^\/recipes\/(?<id>[^/]+)\/$/u;
 	// The filters and search narrowing these results, shown as removable chips.
 	const chips = $derived(activeFilters(settings.filters, view.query, { collection: view.collection, hasIron: view.filterChoices.collectionHasIron, ingredientLabels: view.filterChoices.smoothieIngredients }));
 
-	// The controls that use these stay disabled until the island mounts.
-	function mounted(): LibraryBindings {
-		if (!bindings) throw new Error("The recipe library used its browser bindings before mounting.");
-		return bindings;
-	}
-
-	function update(change: LibraryChange) {
-		mounted().controller.update(change);
-	}
+	const printSession = createRecipePrintSession({
+		prepared: () => { if (printRecipes.length) flushSync(() => { printPrepared = true; }); },
+		restored: () => { printPrepared = false; printRecipes = []; },
+	});
+	const loadPack = createRecipePackLoader(page.initial.release);
 
 	function focusElement(element: Element | null | undefined, options?: FocusOptions) {
 		if (element instanceof HTMLElement) element.focus(options);
@@ -87,7 +74,7 @@
 	// Load more moves keyboard focus to the first card it adds.
 	async function showMore(focus: boolean) {
 		const first = view.shown.length;
-		if ((await mounted().controller.loadMore()) && focus) {
+		if ((await library.loadMore()) && focus) {
 			await tick();
 			focusCard(first);
 		}
@@ -95,14 +82,14 @@
 
 	async function retry() {
 		const first = view.shown.length;
-		if (await mounted().controller.retry()) {
+		if (await library.retry()) {
 			await tick();
 			focusCard(first);
 		}
 	}
 
 	async function shuffle() {
-		if (!(await mounted().controller.shuffle())) return;
+		if (!(await library.shuffle())) return;
 		await tick();
 		focusElement(listHeading, { preventScroll: true });
 		listHeading?.scrollIntoView({ block: "start" });
@@ -134,21 +121,21 @@
 	// Removing a chip moves focus to the chip now in its place, or to the
 	// results heading when none remain, so keyboard focus is never lost.
 	async function removeChip(chip: FilterChip, index: number) {
-		if (chip.key === "query") update({ query: "" });
-		else update({ settings: { ...settings, filters: withoutFilter(settings.filters, chip) } });
+		if (chip.key === "query") library.update({ query: "" });
+		else library.update({ settings: { ...settings, filters: withoutFilter(settings.filters, chip) } });
 		await tick();
 		const remaining = libraryElement?.querySelectorAll(".active-filters li button") ?? [];
 		focusElement(remaining[Math.min(index, remaining.length - 1)] ?? listHeading);
 	}
 
 	async function clearChips() {
-		update({ query: "", settings: { ...settings, filters: withoutFilters(settings.filters, chips) } });
+		library.update({ query: "", settings: { ...settings, filters: withoutFilters(settings.filters, chips) } });
 		await tick();
 		listHeading?.focus();
 	}
 
 	function setServings(value: string) {
-		update({ settings: withServings(settings, parseCount(value)) });
+		library.update({ settings: withServings(settings, parseCount(value)) });
 	}
 
 	const failedMessage = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong. Try again.");
@@ -170,9 +157,8 @@
 	// The full recipe behind a card: its saved copy in the saved collection,
 	// else the release's recipe pack.
 	function detailOf(id: string): Promise<Recipe> {
-		const { controller, loadPack } = mounted();
 		if (!view.saved) return loadPack(id);
-		const record = controller.savedRecipe(id);
+		const record = library.savedRecipe(id);
 		return record ? Promise.resolve(record.recipe) : Promise.reject(new Error("This recipe has not been saved offline."));
 	}
 
@@ -180,12 +166,12 @@
 		RecipePrint = component;
 		printRecipes = recipes;
 		await tick();
-		message = await mounted().printSession.print(tick);
+		message = await printSession.print(tick);
 	}
 
 	async function print(id: string) {
 		// A copy saved by another release prints from its own saved page.
-		const record = mounted().controller.savedRecipe(id);
+		const record = library.savedRecipe(id);
 		if (record && record.release !== initial.release) {
 			window.location.assign(recipeBrowseHref(record.recipe, settings));
 			return;
@@ -214,7 +200,7 @@
 		const chosen = view.collection;
 		try {
 			const [recipes, module] = await Promise.all([
-				import("./recipe-collection-print.js").then(({ loadCollection }) => loadCollection(recipeIndex, chosen, mounted().loadPack, { signal: downloads.signal, onMessage: (text) => { message = text; } })),
+				import("./recipe-collection-print.js").then(({ loadCollection }) => loadCollection(recipeIndex, chosen, loadPack, { signal: downloads.signal, onMessage: (text) => { message = text; } })),
 				import("./RecipePrint.svelte"),
 			]);
 			await showPrint(module.default, recipes);
@@ -240,8 +226,7 @@
 	}
 
 	function saveVisit() {
-		if (!bindings) return;
-		history.replaceState(withLibraryVisit(history.state, bindings.controller.visit({ scrollY: window.scrollY, openedId })), "");
+		history.replaceState(library.withVisit(history.state, { scrollY: window.scrollY, openedId }), "");
 	}
 
 	// Back returns to the saved scroll position with focus on the recipe left from.
@@ -289,23 +274,13 @@
 			return;
 		}
 		clearLegacyRedirect();
-		const controller = createLibraryController(page, (next) => { view = next; });
-		const printSession = createRecipePrintSession({
-			prepared: () => { if (printRecipes.length) flushSync(() => { printPrepared = true; }); },
-			restored: () => { printPrepared = false; printRecipes = []; },
-		});
-		bindings = { controller, printSession, loadPack: createRecipePackLoader(initial.release) };
 		const refreshMade = () => { made = readMadeRecipes(); };
 		refreshMade();
 		const stopWatchingMade = watchMadeRecipes(refreshMade);
 		const { servings, units, familyDiners, familyChoice } = link;
 		const savedCollection = url.searchParams.get("collection");
-		void controller
-			.start({
-				settings: { ...stored, servings, units, familyDiners, familyChoice },
-				savedCollection: isRecipeType(savedCollection) ? savedCollection : null,
-				visit: readLibraryVisit(history.state, initial.release),
-			})
+		void library
+			.start({ ...stored, servings, units, familyDiners, familyChoice }, isRecipeType(savedCollection) ? savedCollection : null, history.state)
 			.then(async (position) => {
 				if (!position) return;
 				await tick();
@@ -315,7 +290,7 @@
 		element.addEventListener("click", rememberVisit);
 		window.addEventListener("pagehide", saveVisit);
 		return () => {
-			controller.dispose();
+			library.dispose();
 			stopPrint();
 			element.removeEventListener("click", rememberVisit);
 			window.removeEventListener("pagehide", saveVisit);
@@ -330,7 +305,7 @@
 
 <section class="meal-library" data-hydrated={started} data-preferences-ready={started} aria-busy={!started} data-print-prepared={printPrepared} bind:this={libraryElement} aria-label={view.saved ? "Saved recipes" : "Keto meals & smoothies recipe library"}>
 	{#if saved}<p>Saved recipes are available offline. Search, filters and shuffle use this saved collection.</p>{:else}<p><a href="/recipes/saved/">Saved recipes</a></p>{/if}
-	<LibraryControls collection={view.collection} saved={view.saved} onCollectionChange={(collection) => update({ collection })} query={view.query} onQueryChange={(query) => update({ query })} {pathname} hydrated={started} servings={settings.servings} onServingsChange={setServings} choices={view.filterChoices} filters={settings.filters} onFiltersChange={(filters) => update({ settings: { ...settings, filters } })} appliancesOnHand={settings.appliancesOnHand} onAppliancesChange={(appliancesOnHand) => update({ settings: { ...settings, appliancesOnHand } })} />
+	<LibraryControls collection={view.collection} saved={view.saved} onCollectionChange={(collection) => library.update({ collection })} query={view.query} onQueryChange={(query) => library.update({ query })} {pathname} hydrated={started} servings={settings.servings} onServingsChange={setServings} choices={view.filterChoices} filters={settings.filters} onFiltersChange={(filters) => library.update({ settings: { ...settings, filters } })} appliancesOnHand={settings.appliancesOnHand} onAppliancesChange={(appliancesOnHand) => library.update({ settings: { ...settings, appliancesOnHand } })} />
 	{#if !saved}<noscript><NativeRecipeControls collection={view.collection} {pathname} metadata={view.filterChoices} /></noscript>{/if}
 	<div class="browse" id="meal-results" aria-busy={view.busy}>
 		<div class="results-heading"><h2 bind:this={listHeading} tabindex="-1">{view.saved ? "Saved recipes" : view.collection === "smoothie" ? "Find your smoothie" : "Find your meal"}</h2><div class="results-actions"><Button class="enhanced-shuffle" variant="outline" type="button" disabled={!started || view.shuffling || view.total < 2} onclick={shuffle}><Shuffle aria-hidden="true" />{view.collection === "smoothie" ? "Shuffle smoothies" : "Shuffle meals"}</Button>{#if !saved}<noscript><Button variant="outline" type="submit" form="recipe-browse-form" name="shuffle" value="1"><Shuffle aria-hidden="true" />{view.collection === "smoothie" ? "Shuffle smoothies" : "Shuffle meals"}</Button></noscript>{/if}{#if !view.saved}<RecipePrintButton class="enhanced-print-all" variant="outline" label={view.collection === "smoothie" ? "Print all smoothies" : "Print all meals"} subject="collection" href={collectionHref(view.collection, settings, recipeIndex)} disabled={!started} busy={printingCollection} onPrint={printCollection} />{/if}</div></div>

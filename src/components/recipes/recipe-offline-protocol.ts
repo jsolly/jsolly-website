@@ -75,7 +75,7 @@ export interface SavedRecipe {
 }
 
 /** A recipe saved in another pack format, or one this release cannot read: only its saved page opens. */
-export interface OlderSavedRecipe {
+interface OlderSavedRecipe {
 	readonly id: string;
 	/** The saved recipe's title, or its id when the record names none. */
 	readonly title: string;
