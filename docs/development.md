@@ -4,7 +4,7 @@ This repository owns its hooks, scanner scripts, CI workflows, and deployment co
 
 ## Prerequisites and setup
 
-Prerequisites: Node 26 (`.nvmrc`), Git, Bash >= 5, `curl`, and `uv` (for local `check:yaml` or `check:semgrep`).
+Prerequisites: Node 26 (`.nvmrc`), Git, Bash >= 5, `curl`, `tar`, `sha256sum` or `shasum`, and `uv` (for local `check:yaml` or `check:semgrep`).
 
 On a fresh checkout or worktree, run:
 
@@ -69,7 +69,7 @@ The Production sanity workflow uploads `production-sanity-artifacts/` after ever
 - **Pre-commit (`.git-hooks/pre-commit`)** runs staged `gitleaks`, Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after the staged checks. Slow network scanners and the browser suite, which needs a build, stay off pre-commit.
 - **Pre-push (`.git-hooks/pre-push`)** runs only `gitleaks` over each pushed ref's outgoing commit range. It stops a shallow clone whose push reaches its cut-off history and names `git fetch --unshallow`.
 
-Both hooks and CI get Gitleaks from `scripts/gitleaks.sh`, which downloads the pinned release once, checks its SHA-256 and caches it under `~/.cache/pinned-gitleaks/`, so nothing needs installing on `PATH`.
+Both hooks and CI get Gitleaks from `scripts/gitleaks.sh`, which downloads the pinned release once, checks its SHA-256 and caches it under `pinned-gitleaks/` in the user cache (`$XDG_CACHE_HOME`, or `~/.cache`), so nothing needs installing on `PATH`.
 
 Never check out or execute third-party/fork PR code in a trusted clone; review its diff through GitHub.
 

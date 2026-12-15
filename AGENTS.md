@@ -265,7 +265,7 @@ and [release instructions](docs/development.md).
 
 ## Git hooks
 
-This repo owns thin direct hooks in `.git-hooks/` (`pre-commit` and `pre-push`) and pinned CI scanner helpers in `scripts/`. `npm run worktree:init` sets `core.hooksPath` to `.git-hooks`, so Git runs each checkout's hooks straight from its working tree. Pre-commit runs staged `gitleaks` and fast local checks; pre-push runs `gitleaks` on outgoing commits; required CI runs `gitleaks`, path-scoped Semgrep `p/default`, OSV-Scanner, `zizmor --online`, `check:actions`, and `cfn-lint` ([security scanning](docs/security-scanning.md), [development and release](docs/development.md#git-hooks)).
+This repo owns thin direct hooks in `.git-hooks/` (`pre-commit` and `pre-push`) and pinned scanner helpers in `scripts/`. `npm run worktree:init` sets `core.hooksPath` to `.git-hooks`, so Git runs each checkout's hooks straight from its working tree. Pre-commit runs staged `gitleaks` and fast local checks; pre-push runs `gitleaks` on outgoing commits; required CI runs `gitleaks`, path-scoped Semgrep `p/default`, OSV-Scanner, `zizmor --online`, `check:actions`, and `cfn-lint` ([security scanning](docs/security-scanning.md), [development and release](docs/development.md#git-hooks)).
 
 ## Configuration
 
