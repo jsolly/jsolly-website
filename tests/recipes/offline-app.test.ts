@@ -17,6 +17,7 @@ import {
 	MARKERS,
 	navigate,
 	pwaUrl,
+	savedRecipeIds,
 	saveOffline,
 	servedRelease,
 	statuses,
@@ -88,18 +89,17 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 			await saveOffline(pwa, page, id);
 		}
 
+		await navigate(pwa, page, SAVED_PAGE);
+		assert.deepEqual(
+			await savedRecipeIds(page),
+			savedIds,
+			"online view includes only the two opened recipes",
+		);
+
 		await context.setOffline(true);
 		await navigate(pwa, page, SAVED_PAGE);
-		await page.locator(".meal-library[data-hydrated=true]").waitFor();
-		await page.locator('#meal-results[aria-busy="false"]').waitFor();
 		assert.deepEqual(
-			await page
-				.locator(".recipe-card a.title-button")
-				.evaluateAll((links) =>
-					links
-						.map((link) => link.getAttribute("data-recipe-id") ?? "")
-						.sort((left, right) => left.localeCompare(right)),
-				),
+			await savedRecipeIds(page),
 			savedIds,
 			"offline view includes only the two opened recipes",
 		);

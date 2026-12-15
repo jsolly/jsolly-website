@@ -270,6 +270,19 @@ export async function saveOffline(
 		.waitFor({ state: "visible", timeout: 30_000 });
 }
 
+/** The recipes the saved page lists once its library has loaded, by id in sort order. */
+export async function savedRecipeIds(page: Page): Promise<string[]> {
+	await page.locator(".meal-library[data-hydrated=true]").waitFor();
+	await page.locator('#meal-results[aria-busy="false"]').waitFor();
+	return page
+		.locator(".recipe-card a.title-button")
+		.evaluateAll((links) =>
+			links
+				.map((link) => link.getAttribute("data-recipe-id") ?? "")
+				.sort((left, right) => left.localeCompare(right)),
+		);
+}
+
 /**
  * Opens a page inside the app's scope in another tab, which makes the browser
  * check the deployed worker script for an update, and waits until the origin
