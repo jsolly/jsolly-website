@@ -1,11 +1,14 @@
 import {
 	BLOG_DESCRIPTION,
+	PRIVACY_UPDATED,
 	RECIPE_PRIVACY_PARAGRAPHS,
 	RECIPES_DESCRIPTION,
 	ROLE,
 	ROLE_STRATEGY,
 	SHORT_ROLE,
 	SITE_SEARCH_MARKDOWN,
+	socialLinks,
+	TERMS_UPDATED,
 } from "./constants.js";
 
 const PAGES: ReadonlyMap<string, (origin: string) => string> = new Map([
@@ -126,10 +129,7 @@ This site does not publish a public inbox address. Use Say Hello on the HTML con
 
 ## Profiles
 
-- [GitHub](https://github.com/jsolly)
-- [LinkedIn](https://www.linkedin.com/in/jsolly/)
-- [X](https://x.com/_jsolly)
-- [YouTube](https://www.youtube.com/channel/UCxsK9UorVj2F17DMSXLuSQw)
+${socialLinks.map(({ alt, href }) => `- [${alt}](${href})`).join("\n")}
 
 ## Other pages
 
@@ -144,7 +144,7 @@ This site does not publish a public inbox address. Use Say Hello on the HTML con
 function privacyMarkdown(origin: string): string {
 	return `# Privacy Policy & Data Practices
 
-Last updated: December 2026
+Last updated: ${PRIVACY_UPDATED}
 
 jsolly.com is the personal website of John Solly, including his blog and recipes. It uses Vercel Speed Insights to measure page performance, and receives limited operational error reports as described below. It sets no advertising or first-party tracking cookies.
 
@@ -201,7 +201,7 @@ Questions about this policy? [Get in touch](${origin}/contact/).
 function termsMarkdown(origin: string): string {
 	return `# Terms of Service
 
-Last updated: September 2026
+Last updated: ${TERMS_UPDATED}
 
 jsolly.com is the personal website of John Solly. It is not a product, a company portal, or a commercial service. These terms are a short plain-language note about that site.
 

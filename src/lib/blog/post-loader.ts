@@ -131,36 +131,6 @@ async function readPostSources(dir: string): Promise<PostSource[]> {
 }
 
 /**
- * Each post's page path mapped to its `updated` time as an ISO string: the
- * sitemap's lastmod. Throws on a post without a valid slug and updated time
- * ("Invalid post <file>: <field>: <problem>") and on two files with one slug,
- * naming both.
- */
-function postLastmodsFrom(
-	posts: readonly PostSource[],
-): ReadonlyMap<string, string> {
-	const files = new Map<string, string>();
-	const lastmods = new Map<string, string>();
-	for (const post of posts) {
-		const result = lastmodSchema.safeParse(readPost(post).data);
-		if (!result.success) {
-			const problems = result.error.issues.map(
-				(issue) => `${issue.path.join(".")}: ${issue.message}`,
-			);
-			throw new Error(`Invalid post ${post.file}: ${problems.join("; ")}`);
-		}
-		const { slug, updated } = result.data;
-		const other = files.get(slug);
-		if (other !== undefined) {
-			throw new Error(`Duplicate post slug ${slug}: ${other} and ${post.file}`);
-		}
-		files.set(slug, post.file);
-		lastmods.set(postHref(slug), updated.toISOString());
-	}
-	return lastmods;
-}
-
-/**
  * Each post file under `root` with its frontmatter, not yet validated: the
  * source the build checks compare the built site against. Throws when there
  * is no post file.
@@ -175,16 +145,33 @@ export async function postFrontmatter(
 }
 
 /**
- * postLastmodsFrom over the post files under `root`, the files the collection
- * loader reads. astro.config.ts calls it at config load, before the content
- * layer would name a bad file. Throws when there is no post file, so a wrong
- * root cannot quietly drop every lastmod.
+ * Each post's page path mapped to its `updated` time as an ISO string: the
+ * sitemap's lastmod, read from the files the collection loader reads.
+ * astro.config.ts calls it at config load, before the content layer would
+ * name a bad file. Throws when there is no post file, on a post without a
+ * valid slug and updated time ("Invalid post <file>: <field>: <problem>") and
+ * on two files with one slug, naming both.
  */
 export async function postLastmods(
 	root: string,
 ): Promise<ReadonlyMap<string, string>> {
-	const dir = join(root, POSTS_DIR);
-	const posts = await readPostSources(dir);
-	if (posts.length === 0) throw new Error(`No posts in ${dir}`);
-	return postLastmodsFrom(posts);
+	const files = new Map<string, string>();
+	const lastmods = new Map<string, string>();
+	for (const { file, data } of await postFrontmatter(root)) {
+		const result = lastmodSchema.safeParse(data);
+		if (!result.success) {
+			const problems = result.error.issues.map(
+				(issue) => `${issue.path.join(".")}: ${issue.message}`,
+			);
+			throw new Error(`Invalid post ${file}: ${problems.join("; ")}`);
+		}
+		const { slug, updated } = result.data;
+		const other = files.get(slug);
+		if (other !== undefined) {
+			throw new Error(`Duplicate post slug ${slug}: ${other} and ${file}`);
+		}
+		files.set(slug, file);
+		lastmods.set(postHref(slug), updated.toISOString());
+	}
+	return lastmods;
 }

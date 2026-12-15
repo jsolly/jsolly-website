@@ -1,21 +1,18 @@
-// The messages a recipe page sends the recipe service worker's offline
-// storage, and the replies it admits. Each request carries a MessagePort, and
-// the worker answers once on it.
+// The storage messages a recipe page sends the recipe service worker, and the
+// replies it admits. Each request carries a MessagePort, and the worker
+// answers once on it; the wire format is recipe-worker-messages.ts.
 
 import { fieldsOf, isInteger, isString } from "../../lib/guards.js";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import { reportFailure } from "./recipe-failures.js";
 import { isPackedRecipe } from "./recipe-pack.js";
+import type { SavedListing, WorkerMessage } from "./recipe-worker-messages.js";
 import type { Recipe } from "./types.js";
 
-export type RecipeStorageRequest =
-	/** Save the release's copy of a recipe for offline use. */
-	| {
-			readonly type: "SAVE_RECIPE";
-			readonly id: string;
-			readonly release: ReleaseId;
-	  }
-	/** List every recipe saved on this device. */
-	| { readonly type: "LIST_SAVED_RECIPES" };
+export type RecipeStorageRequest = Extract<
+	WorkerMessage,
+	{ readonly type: "SAVE_RECIPE" | "LIST_SAVED_RECIPES" }
+>;
 
 /** A storage request that failed: the worker refused it or its reply is unreadable. */
 class RecipeStorageError extends Error {
@@ -43,13 +40,8 @@ export function parseSaveReply(
 	throw unreadable("SAVE_RECIPE");
 }
 
-/** One saved recipe as the worker lists it; `recipe` is in the pack format `schemaVersion` names. */
-export interface SavedRecord {
-	readonly schemaVersion: number;
-	readonly id: string;
-	readonly release: string;
-	readonly recipe: unknown;
-}
+/** One saved recipe as the worker lists it, minus the save time no view reads. */
+type SavedRecord = Omit<SavedListing, "savedAt">;
 
 const isSavedRecord = (value: unknown): value is SavedRecord => {
 	const { schemaVersion, id, release } = fieldsOf(value);
@@ -73,8 +65,8 @@ export interface SavedRecipe {
 	readonly recipe: Recipe;
 }
 
-/** A recipe saved in another pack format: only its saved page opens. */
-export interface OlderSavedRecipe {
+/** A recipe saved in another pack format, or one this release cannot read: only its saved page opens. */
+interface OlderSavedRecipe {
 	readonly id: string;
 	/** The saved recipe's title, or its id when the record names none. */
 	readonly title: string;
@@ -85,19 +77,34 @@ export interface SavedRecipes {
 	readonly older: readonly OlderSavedRecipe[];
 }
 
-/** Sorts records by pack format; throws for a current-format record that does not hold its recipe. */
+/**
+ * Sorts records by pack format. Saved records outlive the release that wrote
+ * them, so a current-format record that does not hold its recipe is reported
+ * and listed with the older ones, whose saved pages still open, rather than
+ * failing the whole list.
+ */
 export function sortSavedRecipes(
 	records: readonly SavedRecord[],
 ): SavedRecipes {
 	const current: SavedRecipe[] = [];
 	const older: OlderSavedRecipe[] = [];
 	for (const { schemaVersion, id, release, recipe } of records) {
-		if (schemaVersion !== 1) {
+		if (
+			schemaVersion === 1 &&
+			isReleaseId(release) &&
+			isPackedRecipe(recipe, id)
+		)
+			current.push({ id, release, recipe });
+		else {
+			if (schemaVersion === 1)
+				reportFailure(
+					"recipe-offline",
+					"A saved recipe could not be read; only its saved page opens.",
+					unreadable("LIST_SAVED_RECIPES"),
+				);
 			const { title } = fieldsOf(recipe);
 			older.push({ id, title: isString(title) && title ? title : id });
-		} else if (isReleaseId(release) && isPackedRecipe(recipe, id))
-			current.push({ id, release, recipe });
-		else throw unreadable("LIST_SAVED_RECIPES");
+		}
 	}
 	return { current, older };
 }

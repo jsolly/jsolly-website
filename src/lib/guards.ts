@@ -20,9 +20,6 @@ export const isString = (value: unknown): value is string =>
 export const isBoolean = (value: unknown): value is boolean =>
 	typeof value === "boolean";
 
-export const isFiniteNumber = (value: unknown): value is number =>
-	typeof value === "number" && Number.isFinite(value);
-
 export const isInteger = (value: unknown): value is number =>
 	typeof value === "number" && Number.isInteger(value);
 

@@ -15,7 +15,6 @@
 	} from "./constants.js";
 	import FilterMultiSelect from "./FilterMultiSelect.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
-	import { canCheck, canChoose } from "./recipe-library-state.js";
 	import { APPLIANCE_KEYS, choiceUnavailable } from "./recipe-settings.js";
 	import type { FilterChoices } from "./recipe-summary.js";
 	import type { ApplianceInventory, ApplianceKey, CheckFilter, ChoiceFilter, RecipeFilters, RecipeType, ServingChoice } from "./types.js";
@@ -111,7 +110,15 @@
 		onFiltersChange({ ...filters, [filter]: checked });
 	}
 
-	const canSelect = (filter: ChoiceFilter) => (values: readonly string[]) => canChoose(choices, filters, filter, values);
+	// Choosing `values` can still match unless the one choice added or removed
+	// is one the matches rule out; removing the last choice always can.
+	function canSelect(filter: ChoiceFilter) {
+		return (values: readonly string[]) => {
+			const chosen = filters[filter];
+			const changed = [...new Set([...chosen, ...values])].find((value) => chosen.includes(value) !== values.includes(value));
+			return changed === undefined || choices[filter][changed] !== false;
+		};
+	}
 </script>
 
 <div class="library-controls">
@@ -185,7 +192,7 @@
 						aria-describedby={THRESHOLDS[check.key] ? controlId(`${check.key}-threshold`) : undefined}
 						checked={filters[check.key]}
 						onCheckedChange={(checked) => setCheck(check.key, checked)}
-						disabled={!hydrated || choiceUnavailable(filters[check.key], () => canCheck(choices, check.key))}
+						disabled={!hydrated || choiceUnavailable(filters[check.key], () => choices.flags[check.key] !== false)}
 					/>
 					{check.label}</label
 				>{/each}

@@ -13,7 +13,7 @@ Grant the PagesCMS GitHub App access to `jsolly/jsolly-website` only. Edit on an
 editorial branch made from current `main`. Saves create commits on that branch;
 production changes only after a PR passes `CI / ci` and merges. Start each later
 branch from updated `main`. Do not edit protected `main` directly or weaken the
-ruleset. Editorial PRs run the full gate, because post edits are not docs-only.
+ruleset. Editorial PRs run the full `ci` job, because post edits are not docs-only.
 
 ### Completed migration rehearsal
 
@@ -23,7 +23,7 @@ The migration branch was retired before destination editing began.
 
 Destination rehearsal [PR105](https://github.com/jsolly/jsolly-website/pull/105)
 was closed unmerged after the complex-article roundtrip and image-upload checks,
-independent review, full local gate and successful CI. Keep using a fresh editorial
+independent review, full local checks and successful CI. Keep using a fresh editorial
 branch from `main`; that rehearsal does not authorize direct protected-main edits.
 
 An email PagesCMS login can connect a GitHub installation from Settings. If the
@@ -117,7 +117,7 @@ Posts are linted by the scoped override in
 `.markdownlint-cli2.jsonc`, which allows retained HTML, original
 punctuation, heading order and verbatim code
 whitespace: these are authored content, not repository style errors. Biome does
-not process Markdown. The Astro schemas (`src/lib/blog/schemas.ts`) and the
-built content contracts supply the structural checks: an empty article, a
+not process Markdown. The Astro schemas (`src/lib/blog/schemas.ts`), the post
+loader and the built content contracts supply the structural checks: an empty article, a
 duplicate post or category slug, an unknown category or an unknown `related`
 slug fails the build. Engineering docs keep the normal Markdown lint.

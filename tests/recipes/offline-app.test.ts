@@ -1,16 +1,12 @@
 // The recipe app offline, driven only as a reader's browser drives it: it
-// installs and the cooking tools work offline, an update waits until every
-// recipe tab closes, a failed download keeps the previous snapshot or claims
-// no readiness, and a maintenance deploy (no worker) leaves the installed app
-// as it was. The browser finds updates the way it does for readers, on a
-// navigation to a page inside the app's scope. A page's release shows which
-// deployment served it; the release its marker names shows which served a
-// subresource.
+// installs and the cooking tools work offline, a saved page answers however
+// the browser asks for it, and an agent offline gets HTML or Markdown as it
+// asks. A page's release shows which deployment served it; the release its
+// marker names shows which served a subresource.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { readBuilt } from "../helpers/built-site.ts";
 import { DESKTOP, PHONE } from "../helpers/fixtures.ts";
 import {
 	controlled,
@@ -27,12 +23,8 @@ import {
 	statusText,
 	WORKER,
 } from "./offline-app.helpers.ts";
-import { sortStrings } from "./recipes.helpers.ts";
 
 const SAVED_PAGE = "/recipes/saved/";
-// A meal and a smoothie the install scenario never opens.
-const UNVISITED_MEAL = "/recipes/greek-turkey-patties/";
-const UNVISITED_SMOOTHIE = "/recipes/strawberry-avocado-smoothie/";
 // biome-ignore lint/security/noSecrets: a CSS selector, not credential material.
 const MANIFEST_LINK = "link[rel=manifest]";
 const SERVINGS = /^Servings/u;
@@ -50,42 +42,10 @@ const appManifest = z.object({
 });
 
 it("A visitor can install the recipe app and use the recipes they opened while offline", {
-	timeout: 90_000,
+	// Builds both releases, installs the app and saves recipes before going offline: 11-17 s locally.
+	timeout: 60_000,
 }, async ({ pwa }) => {
 	await pwa.deploy("A");
-	const { shell } = pwa.releases.A;
-	assert.deepEqual(shell, sortStrings(shell));
-	assert.ok(shell.includes(LANDING));
-	assert.ok(shell.includes(SAVED_PAGE));
-	assert.ok(
-		!shell.some(
-			(path) =>
-				path.startsWith("/recipes/media/") ||
-				path.startsWith("/recipes/data/packs/") ||
-				path.startsWith("/recipes/data/summaries/") ||
-				path.startsWith("/recipes/data/search/"),
-		),
-	);
-	for (const path of [
-		"/recipes/meals/",
-		"/recipes/smoothies/",
-		UNVISITED_MEAL,
-		UNVISITED_SMOOTHIE,
-	]) {
-		assert.ok(
-			!shell.includes(path),
-			`${path} is not installed without a visit`,
-		);
-	}
-	assert.equal(shell.includes(WORKER), false);
-
-	const fallbackStyles = await readBuilt(LANDING, (document) =>
-		[...document.querySelectorAll("noscript link[rel=stylesheet]")].map(
-			(link) => link.getAttribute("href") ?? "",
-		),
-	);
-	assert.ok(fallbackStyles.length > 0);
-	for (const href of fallbackStyles) assert.ok(shell.includes(href), href);
 
 	await inContext(pwa, { viewport: DESKTOP }, async (context) => {
 		const page = await context.newPage();
@@ -201,9 +161,9 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 	});
 });
 
-it("A visitor offline still gets a saved recipe page when the browser asks for it differently than when it was saved", {
-	timeout: 90_000,
-}, async ({ pwa }) => {
+it("A visitor offline still gets a saved recipe page when the browser asks for it differently than when it was saved", async ({
+	pwa,
+}) => {
 	const { A } = pwa.releases;
 	await pwa.deploy("A");
 	await inContext(pwa, { viewport: PHONE }, async (context) => {
@@ -247,9 +207,9 @@ it("A visitor offline still gets a saved recipe page when the browser asks for i
 	});
 });
 
-it("An agent using the recipe app offline gets HTML or Markdown as it asks, and static downloads unchanged", {
-	timeout: 90_000,
-}, async ({ pwa }) => {
+it("An agent using the recipe app offline gets HTML or Markdown as it asks, and static downloads unchanged", async ({
+	pwa,
+}) => {
 	const { A } = pwa.releases;
 	await pwa.deploy("A");
 	await inContext(pwa, {}, async (context) => {

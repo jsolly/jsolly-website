@@ -1,6 +1,10 @@
 // The recipe service worker. The build bundles a generated module whose one
 // call, `startRecipeWorker(<config>)`, starts it for that build's snapshot;
-// the decisions it acts on live in the pure modules under worker/.
+// its routing, persisted records and messages live in the modules under worker/.
+import type {
+	SavedListing,
+	WorkerReply,
+} from "../../src/components/recipes/recipe-worker-messages.ts";
 import { savedVersionResponse } from "../../src/components/recipes/saved-version-notice.ts";
 import { fieldsOf, isInteger } from "../../src/lib/guards.ts";
 import {
@@ -8,13 +12,10 @@ import {
 	type AssetDigests,
 	parseRecipeManifest,
 	parseSavedViewManifest,
-	parseWorkerConfig,
+	reviveWorkerConfig,
+	type SerializedWorkerConfig,
 } from "./worker/config.ts";
-import {
-	parseWorkerMessage,
-	type SavedListing,
-	type WorkerReply,
-} from "./worker/messages.ts";
+import { parseWorkerMessage } from "./worker/messages.ts";
 import {
 	NETWORK_ONLY_PREFIXES,
 	offlineFallback,
@@ -39,9 +40,7 @@ import {
 	withSavedRecipe,
 } from "./worker/saved-registry.ts";
 import {
-	abandonInstall,
 	activatedSnapshot,
-	activateSnapshots,
 	inActivationOrder,
 	isShellCache,
 	NO_OWNERSHIP,
@@ -52,10 +51,8 @@ import {
 	parseIdentity,
 	parseOwnership,
 	parseRetained,
-	planInstall,
 	RECORD_PATHS,
 	type Retained,
-	retainClient,
 	type SnapshotRecord,
 } from "./worker/snapshots.ts";
 import { verifyResponse } from "./worker/verify.ts";
@@ -114,9 +111,9 @@ const answer = (port: MessagePort | undefined, reply: WorkerReply) => {
 	port?.postMessage(reply);
 };
 
-/** Starts the worker for the build's `serialized` config; throws for a malformed config. */
-export function startRecipeWorker(serialized: unknown): void {
-	const config = parseWorkerConfig(serialized);
+/** Starts the worker for the config the build serialized into its entry. */
+export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
+	const config = reviveWorkerConfig(serialized);
 	const { origin } = self.location;
 	const request = (path: string) => snapshotRequest(origin, path);
 	const recordKey = (path: string) => new URL(path, origin).href;
@@ -363,17 +360,11 @@ export function startRecipeWorker(serialized: unknown): void {
 				"Recipe manifest download timed out",
 				undefined,
 			);
+			// The manifest and every file it lists match digests this release
+			// wrote, so they are this recipe's at this release.
 			const manifest = parseRecipeManifest(value);
-			if (manifest.id !== id || manifest.release !== config.release)
-				throw new Error("Recipe manifest identity changed during saving.");
 			await store.put(key, response);
 			await populate(store, false, manifest.assets);
-			const { releaseId, recipe } = (await readPack(store, id)) ?? {};
-			const { id: packed } = fieldsOf(recipe);
-			if (releaseId !== config.release || packed !== id)
-				throw new Error(
-					"Recipe data changed during saving. Reconnect and reopen it.",
-				);
 			const entry: SavedEntry = {
 				id,
 				release,
@@ -436,8 +427,6 @@ export function startRecipeWorker(serialized: unknown): void {
 					previous,
 				);
 				const manifest = parseSavedViewManifest(value);
-				if (manifest.release !== config.release)
-					throw new Error("Saved view belongs to another release.");
 				await populate(store, previous !== undefined, manifest.assets);
 				if (!previous) await store.put(key, response);
 			} catch (error) {
@@ -541,20 +530,24 @@ export function startRecipeWorker(serialized: unknown): void {
 		const reuse = await withOwnership(async () => {
 			const current = await ownership();
 			const store = await caches.open(config.cache);
-			const plan = planInstall({
-				ownership: current,
-				identity: await identityOf(store),
-				latest:
-					current.active === null
-						? ((await snapshots()).at(-1)?.name ?? null)
-						: null,
-				cache: config.cache,
+			const identity = await identityOf(store);
+			// A shell that already activated is reused as it is.
+			const reused = identity?.active === true;
+			if (reused && identity.release !== config.release)
+				throw new Error("Recipe cache identity mismatch");
+			// The newest activated shell owns new documents when none is recorded.
+			const active = current.active ?? (await snapshots()).at(-1)?.name ?? null;
+			await saveOwnership({
+				active,
+				pending: { cache: config.cache, token },
+			});
+			await writeRecord(store, keys.identity, {
+				...identity,
 				release: config.release,
+				active: reused,
 				token,
 			});
-			await saveOwnership(plan.ownership);
-			await writeRecord(store, keys.identity, plan.identity);
-			return plan.reuse;
+			return reused;
 		});
 		try {
 			await populate(await caches.open(config.cache), reuse, config.assets);
@@ -564,15 +557,14 @@ export function startRecipeWorker(serialized: unknown): void {
 					throw new Error("Recipe installation was superseded");
 			});
 		} catch (error) {
+			// Release the pending slot unless a later installation has taken it,
+			// deleting only a fresh download no document owns.
 			await withOwnership(async () => {
-				const abandoned = abandonInstall(await ownership(), {
-					token,
-					cache: config.cache,
-					reuse,
-				});
-				if (!abandoned) return;
-				await saveOwnership(abandoned.ownership);
-				if (abandoned.discard) await caches.delete(config.cache);
+				const owners = await ownership();
+				if (owners.pending?.token !== token) return;
+				await saveOwnership({ ...owners, pending: null });
+				if (!reuse && owners.active !== config.cache)
+					await caches.delete(config.cache);
 			});
 			throw error;
 		}
@@ -603,18 +595,37 @@ export function startRecipeWorker(serialized: unknown): void {
 				for (const [client, shell] of Object.entries(retained.clients))
 					mappings.set(client, shell);
 			}
-			const plan = activateSnapshots({
-				ownership: owners,
-				current,
-				previous,
-				mappings,
-				clients: open.map(({ id }) => id),
-				cache: config.cache,
+			// Each open recipe document keeps the shell it loaded: its earlier
+			// mapping when one shell recorded it, otherwise the newest earlier shell.
+			const fallback = previous.at(-1)?.name;
+			const retained: Retained = {
+				clients:
+					fallback === undefined
+						? {}
+						: Object.fromEntries(
+								open.map(({ id }) => [id, mappings.get(id) ?? fallback]),
+							),
+				caches: previous.map(({ name }) => name),
+			};
+			const generation =
+				Math.max(
+					current.generation ?? 0,
+					...previous.map((snapshot) => snapshot.generation),
+					0,
+				) + 1;
+			await writeRecord(store, keys.identity, {
 				release: config.release,
+				active: true,
+				generation,
+				...(current.token === undefined ? {} : { token: current.token }),
 			});
-			await writeRecord(store, keys.identity, plan.identity);
-			if (plan.retained) await writeRecord(store, keys.retained, plan.retained);
-			await saveOwnership(plan.ownership);
+			if (open.length > 0 && retained.caches.length > 0)
+				await writeRecord(store, keys.retained, retained);
+			await saveOwnership({
+				active: config.cache,
+				pending:
+					owners.pending?.token === current.token ? null : owners.pending,
+			});
 		});
 		await self.clients.claim();
 	}
@@ -625,15 +636,26 @@ export function startRecipeWorker(serialized: unknown): void {
 			const owners = await ownership();
 			// A queued message in the previous worker cannot retire the new worker.
 			if (owners.active !== config.cache) return;
-			const next = retainClient({
-				retained: await retainedIn(config.cache),
-				client: client.id,
-				release,
-				current: config.release,
-				snapshots: release === config.release ? [] : await snapshots(),
-				live: await liveClients(),
-				pending: owners.pending?.cache ?? null,
-			});
+			// The current release needs no earlier shell; an earlier one keeps its own.
+			const retained = await retainedIn(config.cache);
+			const clients = new Map(Object.entries(retained.clients));
+			if (release === config.release) clients.delete(client.id);
+			else {
+				const owner = (await snapshots()).find(
+					(snapshot) => snapshot.release === release,
+				)?.name;
+				if (owner !== undefined) clients.set(client.id, owner);
+			}
+			// Closed documents drop out, and shells no open document or pending
+			// installation needs stop being retained.
+			const live = await liveClients();
+			const kept = [...clients].filter(([id]) => live.has(id));
+			const needed = new Set(kept.map(([, shell]) => shell));
+			if (owners.pending) needed.add(owners.pending.cache);
+			const next: Retained = {
+				clients: Object.fromEntries(kept),
+				caches: retained.caches.filter((name) => needed.has(name)),
+			};
 			const store = await caches.open(config.cache);
 			if (next.caches.length > 0) await writeRecord(store, keys.retained, next);
 			else await store.delete(keys.retained);

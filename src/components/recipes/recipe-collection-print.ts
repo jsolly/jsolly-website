@@ -7,13 +7,14 @@ const COLLECTION_NOUNS: Readonly<Record<RecipeType, string>> = {
 	smoothie: "smoothies",
 };
 
+/** The most pack downloads open at once. */
+const CONCURRENCY = 6;
+
 /** How a collection load reports progress and when it stops. */
-export interface CollectionLoadOptions {
+interface CollectionLoadOptions {
 	/** Receives each loading message for the reader. */
 	readonly onMessage?: (text: string) => void;
 	readonly signal?: AbortSignal | undefined;
-	/** The most downloads open at once; six unless given. */
-	readonly concurrency?: number | undefined;
 }
 
 /**
@@ -25,7 +26,7 @@ export async function loadCollection<Loaded>(
 	recipes: readonly RecipeIndexEntry[],
 	collection: RecipeType,
 	load: (id: string) => Promise<Loaded>,
-	{ onMessage, signal, concurrency }: CollectionLoadOptions = {},
+	{ onMessage, signal }: CollectionLoadOptions = {},
 ): Promise<Loaded[]> {
 	signal?.throwIfAborted();
 	const ids = recipes
@@ -33,38 +34,23 @@ export async function loadCollection<Loaded>(
 		.map((recipe) => recipe.id);
 	const noun = COLLECTION_NOUNS[collection];
 	onMessage?.(`Loading ${ids.length} ${noun} for printing…`);
-	return await loadRecipePacks(ids, load, {
-		concurrency,
-		signal,
-		onProgress: (loaded, total) =>
-			onMessage?.(`Loading ${noun} for printing: ${loaded} of ${total}…`),
-	});
-}
-
-/** How a pack load reports progress and when it stops. */
-export interface PackLoadOptions {
-	/** The most downloads open at once; six unless given. */
-	readonly concurrency?: number | undefined;
-	/** Follows each completed download until the load fails or aborts. */
-	readonly onProgress?: (loaded: number, total: number) => void;
-	readonly signal?: AbortSignal | undefined;
+	return await loadRecipePacks(ids, load, signal, (loaded, total) =>
+		onMessage?.(`Loading ${noun} for printing: ${loaded} of ${total}…`),
+	);
 }
 
 /**
  * `load(id)` for every one of `ids`, resolving in that order, with at most
- * `concurrency` downloads open. The first failure, or an aborted `signal`,
- * rejects and starts no more. `onProgress(loaded, total)` follows each
- * completed download until then, never after.
+ * six downloads open. The first failure, or an aborted `signal`, rejects and
+ * starts no more. `onProgress(loaded, total)` follows each completed download
+ * until then, never after.
  */
-export async function loadRecipePacks<Loaded>(
+async function loadRecipePacks<Loaded>(
 	ids: readonly string[],
 	load: (id: string) => Promise<Loaded>,
-	{ concurrency = 6, onProgress, signal }: PackLoadOptions = {},
+	signal: AbortSignal | undefined,
+	onProgress: (loaded: number, total: number) => void,
 ): Promise<Loaded[]> {
-	if (!Number.isInteger(concurrency) || concurrency < 1)
-		throw new RangeError(
-			`Pack concurrency must be a whole number from 1, got ${concurrency}`,
-		);
 	const results: Loaded[] = [];
 	// Every worker draws the next id from this one queue.
 	const queue = ids.entries();
@@ -84,11 +70,11 @@ export async function loadRecipePacks<Loaded>(
 			if (failed) return;
 			signal?.throwIfAborted();
 			loaded += 1;
-			onProgress?.(loaded, ids.length);
+			onProgress(loaded, ids.length);
 		}
 	}
 	await Promise.all(
-		Array.from({ length: Math.min(concurrency, ids.length) }, worker),
+		Array.from({ length: Math.min(CONCURRENCY, ids.length) }, worker),
 	);
 	return results;
 }

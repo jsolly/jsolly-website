@@ -12,7 +12,7 @@ import {
 	browsePageCollection,
 	isBrowsePagePath,
 } from "../../lib/recipe-browse-route.js";
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import { isReleaseId } from "../../lib/release-id.js";
 import { parseBrowseParams } from "./recipe-browse.js";
 import type { ReleaseDownload } from "./recipe-browse-download.js";
 import {
@@ -25,13 +25,14 @@ import {
 	browseLibraryState,
 	browseSearchDownload,
 } from "./recipe-browse-search.js";
+import type { RecipeType } from "./types.js";
 
 /**
  * Where a deployment keeps the files the function reads. The function names
  * each file; a request only chooses among the fixed library pages, and a
  * release download path comes from the deployment's own validated release.
  */
-export interface BrowseHandlerOptions {
+interface BrowseHandlerOptions {
 	/** The built site. */
 	readonly dist: string;
 	/** The build's private card fragments. */
@@ -49,73 +50,28 @@ const HEADERS = Object.freeze({
 const ALLOW = Object.freeze({ Allow: "GET, HEAD" });
 /** The longest query string a submission may carry. */
 const MAX_SEARCH_LENGTH = 8192;
-const STACK_FRAME = /^\s+at /u;
-const STACK_QUERY = /[?#].*$/u;
 const UNAVAILABLE =
 	"Recipe browsing is temporarily unavailable. Reload the collection to try again.";
 
-function parseRelease(text: string): ReleaseId {
-	const { sha } = fieldsOf(JSON.parse(text));
-	if (!isReleaseId(sha))
-		throw new Error("Recipe browse release is missing or invalid.");
-	return sha;
-}
-
-/**
- * Loads the current release's download once, sharing the pending load between
- * concurrent requests. It keeps only the latest release, so a new release
- * replaces the old one's download, and forgets a failed load so the next
- * request retries it.
- */
-function releaseCache<Artifact>(
-	read: (path: string) => Promise<string>,
-	download: ReleaseDownload<Artifact>,
-): (release: ReleaseId) => Promise<Artifact> {
-	let latest: { release: ReleaseId; load: Promise<Artifact> } | undefined;
-	return (release) => {
-		if (latest?.release === release) return latest.load;
-		const load = read(download.path(release)).then((text) =>
-			download.parse(JSON.parse(text), release),
-		);
-		const entry = { release, load };
-		latest = entry;
-		// Eviction only: callers still receive `load` and see its rejection.
-		load.catch(() => {
-			if (latest === entry) latest = undefined;
-		});
-		return load;
+/** `load`'s answer, loaded once on first use; a failed load is forgotten, so the next use retries it. */
+function once<Value>(load: () => Promise<Value>): () => Promise<Value> {
+	let loaded: Promise<Value> | undefined;
+	return () => {
+		if (!loaded) {
+			const loading = load();
+			loaded = loading;
+			loading.catch(() => {
+				if (loaded === loading) loaded = undefined;
+			});
+		}
+		return loaded;
 	};
 }
 
 /**
- * The log line for a failed render: the error's name, its system code and up
- * to twelve stack frames without query strings, never its message, which can
- * carry request text.
- */
-function failureEvent(error: unknown): string {
-	const { code } = fieldsOf(error);
-	const stack =
-		error instanceof Error && typeof error.stack === "string"
-			? error.stack
-					.split("\n")
-					.slice(1)
-					.filter((line) => STACK_FRAME.test(line))
-					.map((line) => line.replace(STACK_QUERY, ""))
-					.slice(0, 12)
-			: [];
-	return JSON.stringify({
-		event: "recipe-browse-error",
-		message: "Recipe browsing could not render the deployed collection.",
-		errorName: error instanceof Error ? error.name : "UnknownError",
-		errorCode: isString(code) ? code : undefined,
-		stack,
-	});
-}
-
-/**
- * The browse function for one deployment. Each handler keeps its own parsed
- * downloads, so two handlers never share state. A failed render logs one JSON
- * `recipe-browse-error` line.
+ * The browse function for one deployment. It reads the deployment's release,
+ * downloads and card fragments once, on first use, and keeps them per
+ * handler. A failed render logs one JSON `recipe-browse-error` line.
  */
 export function createBrowseHandler({
 	dist,
@@ -123,38 +79,58 @@ export function createBrowseHandler({
 	maintenance,
 }: BrowseHandlerOptions): (request: Request) => Promise<Response> {
 	const read = (path: string) => readFile(path, "utf8");
+	const readJson = async (path: string): Promise<unknown> =>
+		JSON.parse(await read(path));
 	const readPage = (path: BrowsePagePath) =>
 		read(join(dist, path, "index.html"));
-	const readDownload = (path: string) => read(join(dist, path));
-	const library = releaseCache(readDownload, browseLibraryDownload);
-	const search = releaseCache(readDownload, browseSearchDownload);
+	const release = once(async () => {
+		const { sha } = fieldsOf(await readJson(join(dist, "release.json")));
+		if (!isReleaseId(sha))
+			throw new Error("Recipe browse release is missing or invalid.");
+		return sha;
+	});
+	const download = <Artifact>({ path, parse }: ReleaseDownload<Artifact>) =>
+		once(async () => {
+			const sha = await release();
+			return parse(await readJson(join(dist, path(sha))), sha);
+		});
+	const library = download(browseLibraryDownload);
+	const search = download(browseSearchDownload);
+	const fragmentsOf = (collection: RecipeType) =>
+		once(async () =>
+			parseBrowseFragments(
+				await readJson(join(fragments, browseFragmentsFile(collection))),
+				await release(),
+			),
+		);
+	const cards = {
+		meal: fragmentsOf("meal"),
+		smoothie: fragmentsOf("smoothie"),
+	};
 
 	async function renderPage(path: BrowsePagePath, url: URL): Promise<string> {
-		const release = parseRelease(await read(join(dist, "release.json")));
 		const params = new URLSearchParams(url.searchParams);
 		if (params.get("shuffle") === "1") {
 			params.set("seed", randomBytes(8).toString("hex"));
 			params.set("page", "1");
 		}
-		const { recipes } = await library(release);
+		const { recipes } = await library();
 		const parsed = parseBrowseParams(params, recipes);
 		const state = browseLibraryState(
-			parsed.query.trim() ? await search(release) : null,
+			parsed.query.trim() ? await search() : null,
 			parsed,
 		);
 		const collection = browsePageCollection(path);
-		const [html, cards] = await Promise.all([
+		const [html, collectionCards] = await Promise.all([
 			readPage(path),
-			read(join(fragments, browseFragmentsFile(collection))).then((text) =>
-				parseBrowseFragments(JSON.parse(text), release),
-			),
+			cards[collection](),
 		]);
 		return renderBrowseHTML(
 			html,
 			recipes,
 			collection,
 			state,
-			cards.cards[state.settings.servings],
+			collectionCards.cards[state.settings.servings],
 		);
 	}
 
@@ -185,7 +161,16 @@ export function createBrowseHandler({
 			if (maintenance) return respond(await readPage(path), 503);
 			return respond(await renderPage(path, url));
 		} catch (error) {
-			console.error(failureEvent(error));
+			const { code } = fieldsOf(error);
+			console.error(
+				JSON.stringify({
+					event: "recipe-browse-error",
+					message: "Recipe browsing could not render the deployed collection.",
+					errorName: error instanceof Error ? error.name : "UnknownError",
+					// Never the message, which can carry request text.
+					errorCode: isString(code) ? code : undefined,
+				}),
+			);
 			return respond(UNAVAILABLE, 503);
 		}
 	};

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { postHref } from "../../src/lib/blog/urls.ts";
 import { waitForHydration } from "../helpers/browser.ts";
 import { it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	cardHrefs,
 	countLine,
+	expectedListing,
 	listing,
 	openSearch,
 	publishedPosts,
@@ -19,35 +19,17 @@ const NO_MATCH = "No articles matched. Try a shorter phrase or another topic.";
 const HINT =
 	"Search titles and article text. Partial words and small typos work too.";
 
-const LISTED: {
-	countMatchesCards: boolean;
-	severalPosts: boolean;
-	unpublished: string[];
-	cardsInStatus: number;
-} = {
-	countMatchesCards: true,
-	severalPosts: true,
-	unpublished: [],
-	cardsInStatus: 0,
-};
-
-const it = suiteIt
-	.extend(
-		"published",
-		{ scope: "file" },
-		// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the posts have none.
-		async ({}) => publishedPosts(),
-	)
-	.extend(
-		"publishedHrefs",
-		{ scope: "file" },
-		({ published }) => new Set(published.map((post) => postHref(post.slug))),
-	);
+const it = suiteIt.extend(
+	"published",
+	{ scope: "file" },
+	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the posts have none.
+	async ({}) => publishedPosts(),
+);
 
 it("A visitor arriving with ?searched=django sees django posts, can filter as they type, and can search again", async ({
 	site,
 	browser,
-	publishedHrefs,
+	published,
 }) => {
 	const context = await browser.newContext();
 	try {
@@ -60,8 +42,11 @@ it("A visitor arriving with ?searched=django sees django posts, can filter as th
 		assert.equal(await searchHeading(page), "Search posts");
 		const searchbox = page.getByRole("searchbox", { name: "Search articles" });
 		assert.equal(await searchbox.inputValue(), "django");
-		assert.deepEqual(listing(publishedHrefs, django), LISTED, "django");
-		assert.match(django.firstTitle ?? "", DJANGO, "a title match ranks first");
+		assert.deepEqual(
+			listing(published, DJANGO, django),
+			expectedListing(published, DJANGO, django),
+			"django",
+		);
 
 		await searchbox.fill("htmx");
 		await page.waitForFunction(
@@ -93,8 +78,11 @@ it("A visitor arriving with ?searched=django sees django posts, can filter as th
 		await waitForHydration(page);
 		const htmx = await searchResults(page);
 		assert.equal(await searchHeading(page), "Search posts");
-		assert.deepEqual(listing(publishedHrefs, htmx), LISTED, "htmx");
-		assert.match(htmx.firstTitle ?? "", HTMX, "a title match ranks first");
+		assert.deepEqual(
+			listing(published, HTMX, htmx),
+			expectedListing(published, HTMX, htmx),
+			"htmx",
+		);
 		assert.deepEqual(errors, []);
 	} finally {
 		await context.close();
@@ -127,10 +115,10 @@ it("A visitor on the bare search page sees a search hint, and without JavaScript
 	site,
 	browser,
 }) => {
-	assert.equal(await robotsMeta("blog/search"), "noindex, follow");
 	const context = await browser.newContext();
 	try {
 		const { page, errors } = await openSearch(site, context);
+		assert.equal(await robotsMeta(page), "noindex, follow");
 		const status = page.getByRole("status");
 		await status.getByText(HINT, { exact: true }).waitFor();
 		assert.equal(await searchHeading(page), "Search posts");

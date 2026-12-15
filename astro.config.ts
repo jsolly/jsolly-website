@@ -8,14 +8,12 @@ import type { AstroConfig, AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import { globby } from "globby";
 import { checkBuiltSite } from "./build/checks/index.js";
-import {
-	siblingContext,
-	writeMarkdownSiblings,
-} from "./build/markdown-siblings.js";
+import { writeMarkdownSiblings } from "./build/markdown-siblings.js";
 import { pinStylesheets } from "./build/vercel-static-assets.js";
 import retiredRecipes from "./src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
+import { SITE_ORIGIN } from "./src/content/constants.js";
 import { postLastmods } from "./src/lib/blog/post-loader.js";
 import retiredCategories from "./src/lib/blog/retired-categories.json" with {
 	type: "json",
@@ -78,7 +76,7 @@ function routeManifest(maintenance: boolean): AstroIntegration {
 				const markdownRoutes = await writeMarkdownSiblings(
 					fileURLToPath(dir),
 					routes,
-					siblingContext(maintenance),
+					maintenance,
 				);
 				await mkdir(new URL(".", output), { recursive: true });
 				await writeFile(
@@ -176,7 +174,7 @@ function vercelStaticAssets(
 const SITE =
 	process.env.NODE_ENV === "development"
 		? "http://localhost:4321"
-		: "https://www.jsolly.com";
+		: SITE_ORIGIN;
 
 // https://astro.build/config
 export default defineConfig({

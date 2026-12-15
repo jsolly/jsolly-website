@@ -1,17 +1,14 @@
 // What the build tells one recipe worker, and the integrity manifests that
-// worker downloads at runtime. The build serializes a `RecipeWorkerConfig` into
-// the worker bundle's entry; the worker revives it with `parseWorkerConfig`
-// before it handles any event, so a malformed build fails on the first start
-// instead of caching unverified bytes.
+// worker downloads at runtime. The build serializes a `SerializedWorkerConfig`
+// into the worker bundle's entry, typed on both sides; the worker revives it
+// with `reviveWorkerConfig`.
 import {
 	fieldsOf,
 	isArrayOf,
 	isInteger,
-	isRecordOf,
 	isString,
 } from "../../../src/lib/guards.ts";
-import { isReleaseId, type ReleaseId } from "../../../src/lib/release-id.ts";
-import { isShellCache } from "./snapshots.ts";
+import type { ReleaseId } from "../../../src/lib/release-id.ts";
 
 /** The SHA-256 digest (lowercase hex) and byte count one downloaded file must match. */
 export interface AssetDigest {
@@ -20,14 +17,17 @@ export interface AssetDigest {
 }
 
 /** A per-recipe or saved-view manifest's path and the digest it must match. */
-interface ManifestDescriptor extends AssetDigest {
+export interface ManifestDescriptor extends AssetDigest {
 	readonly path: string;
 }
 
 /** Path → expected digest for every file one snapshot holds. */
 export type AssetDigests = ReadonlyMap<string, AssetDigest>;
 
-export interface RecipeWorkerConfig {
+/** One file of a snapshot, as a serialized config or manifest lists it. */
+export type DigestEntry = readonly [path: string, digest: AssetDigest];
+
+interface RecipeWorkerConfig {
 	/** This release's app-shell cache: the shell prefix and a hash of the worker and everything it caches. */
 	readonly cache: string;
 	readonly release: ReleaseId;
@@ -39,6 +39,20 @@ export interface RecipeWorkerConfig {
 	readonly savedView: ManifestDescriptor;
 }
 
+/** A `RecipeWorkerConfig` as JSON in the worker's entry: its asset digests as `[path, digest]` pairs. */
+export interface SerializedWorkerConfig
+	extends Omit<RecipeWorkerConfig, "assets"> {
+	readonly assets: readonly DigestEntry[];
+}
+
+/** The configuration the build serialized for this worker. */
+export const reviveWorkerConfig = (
+	serialized: SerializedWorkerConfig,
+): RecipeWorkerConfig => ({
+	...serialized,
+	assets: new Map(serialized.assets),
+});
+
 const SHA256_HEX = /^[a-f0-9]{64}$/u;
 
 const isAssetDigest = (value: unknown): value is AssetDigest => {
@@ -48,15 +62,10 @@ const isAssetDigest = (value: unknown): value is AssetDigest => {
 	);
 };
 
-const isManifestDescriptor = (value: unknown): value is ManifestDescriptor => {
-	const { path } = fieldsOf(value);
-	return isString(path) && path.startsWith("/") && isAssetDigest(value);
-};
-
 const isDigestEntry = (value: unknown): value is readonly [string, unknown] =>
 	Array.isArray(value) && value.length === 2 && isString(value[0]);
 
-/** A `[path, digest][]` list as a map; throws naming `source` for any malformed or repeated entry. */
+/** A downloaded `[path, digest][]` list as a map; throws naming `source` for any malformed or repeated entry. */
 function parseDigests(value: unknown, source: string): AssetDigests {
 	if (!isArrayOf(value, isDigestEntry))
 		throw new TypeError(`${source} lists no [path, digest] pairs.`);
@@ -71,37 +80,8 @@ function parseDigests(value: unknown, source: string): AssetDigests {
 	return digests;
 }
 
-/** The build's configuration for one worker; throws on any value the build cannot have written. */
-export function parseWorkerConfig(value: unknown): RecipeWorkerConfig {
-	const { cache, release, assets, recipeManifests, savedView } =
-		fieldsOf(value);
-	if (!isString(cache) || !isShellCache(cache))
-		throw new TypeError(
-			`Recipe worker config names no shell cache: ${JSON.stringify(cache)}.`,
-		);
-	if (!isReleaseId(release))
-		throw new TypeError(
-			`Recipe worker config names no release: ${JSON.stringify(release)}.`,
-		);
-	if (!isRecordOf(recipeManifests, isManifestDescriptor))
-		throw new TypeError(
-			"Recipe worker config has a malformed recipe manifest.",
-		);
-	if (!isManifestDescriptor(savedView))
-		throw new TypeError("Recipe worker config has no saved-view manifest.");
-	return {
-		cache,
-		release,
-		assets: parseDigests(assets, "Recipe worker config"),
-		recipeManifests,
-		savedView,
-	};
-}
-
 /** One recipe's offline bundle: what a save downloads and verifies. */
-export interface RecipeManifest {
-	readonly id: string;
-	readonly release: string;
+interface RecipeManifest {
 	/** The illustration a saved recipe shows for every responsive image request. */
 	readonly image?: string;
 	/** Every illustration path the recipe page names. */
@@ -111,32 +91,28 @@ export interface RecipeManifest {
 
 /** A downloaded `/recipes/data/offline/<id>.json`; throws when it is not a version 1 manifest. */
 export function parseRecipeManifest(value: unknown): RecipeManifest {
-	const { schemaVersion, id, release, image, imagePaths, assets } =
-		fieldsOf(value);
+	const { schemaVersion, image, imagePaths, assets } = fieldsOf(value);
 	if (
 		schemaVersion !== 1 ||
-		!isString(id) ||
-		!isString(release) ||
 		!(image === undefined || isString(image)) ||
 		!isArrayOf(imagePaths, isString)
 	)
 		throw new TypeError("Recipe manifest is not a version 1 recipe manifest.");
 	const digests = parseDigests(assets, "Recipe manifest");
 	return image === undefined
-		? { id, release, imagePaths, assets: digests }
-		: { id, release, image, imagePaths, assets: digests };
+		? { imagePaths, assets: digests }
+		: { image, imagePaths, assets: digests };
 }
 
 /** The saved-library tools one release verifies for its saved recipes. */
-export interface SavedViewManifest {
-	readonly release: string;
+interface SavedViewManifest {
 	readonly assets: AssetDigests;
 }
 
 /** A downloaded saved-view manifest; throws when it is not a version 1 manifest. */
 export function parseSavedViewManifest(value: unknown): SavedViewManifest {
-	const { schemaVersion, release, assets } = fieldsOf(value);
-	if (schemaVersion !== 1 || !isString(release))
+	const { schemaVersion, assets } = fieldsOf(value);
+	if (schemaVersion !== 1)
 		throw new TypeError("Saved view manifest is not a version 1 manifest.");
-	return { release, assets: parseDigests(assets, "Saved view manifest") };
+	return { assets: parseDigests(assets, "Saved view manifest") };
 }

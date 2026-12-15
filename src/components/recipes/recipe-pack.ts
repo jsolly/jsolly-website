@@ -4,7 +4,7 @@
 
 import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
-import { isRecipeType } from "./guards.js";
+import { isRecipeId, isRecipeType } from "./guards.js";
 import {
 	createJsonDownloader,
 	type DownloadFailures,
@@ -39,8 +39,6 @@ class RecipePackError extends Error {
 	}
 }
 
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-
 const isIdentified = (value: unknown): value is { readonly id: string } => {
 	const { id } = fieldsOf(value);
 	return isString(id);
@@ -48,10 +46,10 @@ const isIdentified = (value: unknown): value is { readonly id: string } => {
 
 /**
  * Whether `value` is the published recipe `id`. The build checks every pack
- * against the recipe schema (recipe-schema.server.ts), and a pack reaches a
- * view only once its release names that build, so this check confirms the
- * recipe's identity and the lists its views iterate rather than repeating
- * the schema in the browser.
+ * against the recipe schema (recipe-schema.server.ts), but a recipe saved
+ * offline outlives the release that wrote it, so this confirms the recipe's
+ * identity and the lists its views iterate rather than repeating the schema
+ * in the browser.
  */
 export function isPackedRecipe(value: unknown, id: string): value is Recipe {
 	const {
@@ -114,7 +112,7 @@ const PACK_FAILURES: DownloadFailures = {
 export function createRecipePackLoader(release: ReleaseId): RecipePackLoader {
 	const fetchJson = createJsonDownloader<Recipe>(PACK_FAILURES);
 	return (id) =>
-		ID.test(id)
+		isRecipeId(id)
 			? fetchJson({
 					url: `/recipes/data/packs/${id}.json`,
 					headers: { "X-Recipe-Release": release },

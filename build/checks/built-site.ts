@@ -10,7 +10,7 @@ import {
 	parse,
 } from "parse5";
 import { markdownForPath } from "../../src/content/agent-pages.ts";
-import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 
 type Node = DefaultTreeAdapterTypes.Node;
 type Element = DefaultTreeAdapterTypes.Element;
@@ -75,7 +75,7 @@ export function fileFor(pathname: string): string {
 export function middlewareMarkdown(pathname: string): boolean {
 	if (!pathname.endsWith(".md")) return false;
 	const key = pathname === "/index.md" ? "/" : pathname.slice(0, -".md".length);
-	return markdownForPath(key, JSOLLY_ORIGIN) !== null;
+	return markdownForPath(key, SITE_ORIGIN) !== null;
 }
 
 /** Whether the site serves `pathname`: a built file or a portfolio page's Markdown. */
@@ -86,7 +86,7 @@ export function serves(site: BuiltSite, pathname: string): boolean {
 /** The URL a built file is served at: x/index.html is /x/. */
 export function urlFor(file: string): URL {
 	const path = file === "index.html" ? "" : file.replace(INDEX_HTML, "");
-	return new URL(`/${path}`, JSOLLY_ORIGIN);
+	return new URL(`/${path}`, SITE_ORIGIN);
 }
 
 function* elementsUnder(node: Node): Generator<Element> {

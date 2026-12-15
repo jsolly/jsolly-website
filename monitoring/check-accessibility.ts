@@ -13,12 +13,6 @@ import type { Browser } from "playwright";
 import { SAMPLE, WIDTHS, type Width } from "./constants.ts";
 import { launchLoopbackBrowser } from "./loopback-browser.ts";
 
-/** Where the audit reports progress (`info`) and handled failures (`error`); `console` satisfies it. */
-export interface Logger {
-	info(line: string): void;
-	error(message: string, ...details: readonly unknown[]): void;
-}
-
 declare global {
 	interface Window {
 		// What axeCore.source defines in the audited page.
@@ -26,9 +20,6 @@ declare global {
 	}
 }
 
-// Pages audited at once at each width.
-const PAGES_IN_FLIGHT = 4;
-const VIEWPORT_HEIGHT = 900;
 const MEDIA_TYPES: Readonly<Record<string, string>> = {
 	".html": "text/html",
 	".js": "text/javascript",
@@ -44,7 +35,7 @@ const MEDIA_TYPES: Readonly<Record<string, string>> = {
 };
 
 /** One page at one width: axe's findings, as the results file records them. */
-export interface PageAudit {
+interface PageAudit {
 	readonly path: string;
 	readonly width: Width;
 	readonly violations: AxeResults["violations"];
@@ -57,9 +48,6 @@ interface SiteAudit {
 	readonly failures: readonly unknown[];
 }
 
-const errorCode = (error: unknown): unknown =>
-	error instanceof Error && "code" in error ? error.code : undefined;
-
 async function auditPage(
 	browser: Browser,
 	origin: string,
@@ -69,7 +57,7 @@ async function auditPage(
 	// Each document owns its browser state. Baseline DOM checks do not install
 	// workers or carry saved recipes, preferences, or module requests between pages.
 	const context = await browser.newContext({
-		viewport: { width, height: VIEWPORT_HEIGHT },
+		viewport: { width, height: 900 },
 		bypassCSP: true,
 		serviceWorkers: "block",
 	});
@@ -123,41 +111,34 @@ async function auditPage(
 }
 
 /**
- * Audits each of `pages` on `origin` at every width, each page-viewport in a
+ * Audits each of `paths` on `origin` at every width, each page-viewport in a
  * fresh browser context with service workers blocked. A page that fails stops
  * only the worker that loaded it; the others finish the queue.
  */
-export async function auditSite({
-	origin,
-	pages,
-	widths,
-	browser,
-	log,
-}: {
-	readonly origin: string;
-	readonly pages: readonly string[];
-	readonly widths: readonly Width[];
-	readonly browser: Browser;
-	readonly log: Logger;
-}): Promise<SiteAudit> {
-	const results: PageAudit[] = [];
-	const workers = widths.flatMap((width) => {
-		const queue = [...pages];
+async function auditSite(
+	origin: string,
+	paths: readonly string[],
+	browser: Browser,
+): Promise<SiteAudit> {
+	const audits: PageAudit[] = [];
+	const workers = WIDTHS.flatMap((width) => {
+		const queue = [...paths];
 		async function drain(): Promise<void> {
 			const path = queue.shift();
 			if (path === undefined) return;
 			const audit = await auditPage(browser, origin, path, width);
-			results.push(audit);
-			log.info(
+			audits.push(audit);
+			console.info(
 				`${width} ${path}: ${audit.violations.length} violations, ${audit.incomplete.length} need review`,
 			);
 			return drain();
 		}
-		return Array.from({ length: PAGES_IN_FLIGHT }, drain);
+		// Four pages in flight at each width.
+		return Array.from({ length: 4 }, drain);
 	});
 	const settled = await Promise.allSettled(workers);
 	return {
-		results,
+		results: audits,
 		failures: settled.flatMap((outcome): unknown[] =>
 			outcome.status === "rejected" ? [outcome.reason] : [],
 		),
@@ -184,7 +165,8 @@ async function serveDirectory(root: string) {
 			);
 			res.end(await readFile(path));
 		} catch (error) {
-			const code = errorCode(error);
+			const code =
+				error instanceof Error && "code" in error ? error.code : undefined;
 			if (code === "ENOENT" || code === "ENOTDIR") {
 				res.writeHead(404).end();
 				return;
@@ -210,63 +192,51 @@ async function serveDirectory(root: string) {
 	};
 }
 
-const DIST = fileURLToPath(new URL("../dist", import.meta.url));
-function pagesToAudit(args: readonly string[]): readonly string[] {
-	return args.length ? args : SAMPLE.map(({ route }) => route);
-}
-
 async function settle(
 	operation: () => Promise<unknown>,
-	failures: unknown[],
+	into: unknown[],
 ): Promise<void> {
 	try {
 		await operation();
 	} catch (error) {
-		failures.push(error);
+		into.push(error);
 	}
 }
 
 // Exits 0 when every page passed and 1 when any has a violation; rejects when
 // the audit did not complete.
-if (import.meta.main) {
-	const pages = pagesToAudit(process.argv.slice(2));
-	const output = process.env.A11Y_RESULTS ?? "accessibility-results.json";
-	const site = await serveDirectory(DIST);
-	const failures: unknown[] = [];
-	const results: PageAudit[] = [];
-	await settle(async () => {
-		const browser = await launchLoopbackBrowser();
-		try {
-			const audit = await auditSite({
-				origin: site.origin,
-				pages,
-				widths: WIDTHS,
-				browser,
-				log: console,
-			});
-			results.push(...audit.results);
-			failures.push(...audit.failures);
-		} finally {
-			await settle(() => browser.close(), failures);
-		}
-	}, failures);
-	failures.push(...site.errors());
-	await settle(site.close, failures);
-	await writeFile(
-		output,
-		JSON.stringify(
-			{
-				expected: pages.length * WIDTHS.length,
-				error: failures.length ? failures.map(String).join("; ") : null,
-				results,
-			},
-			null,
-			2,
-		),
-	);
-	if (failures.length)
-		throw new AggregateError(failures, "Accessibility audit failed");
-	process.exitCode = results.some(({ violations }) => violations.length)
-		? 1
-		: 0;
-}
+const args = process.argv.slice(2);
+const pages = args.length ? args : SAMPLE;
+const output = process.env.A11Y_RESULTS ?? "accessibility-results.json";
+const site = await serveDirectory(
+	fileURLToPath(new URL("../dist", import.meta.url)),
+);
+const failures: unknown[] = [];
+const results: PageAudit[] = [];
+await settle(async () => {
+	const browser = await launchLoopbackBrowser();
+	try {
+		const audit = await auditSite(site.origin, pages, browser);
+		results.push(...audit.results);
+		failures.push(...audit.failures);
+	} finally {
+		await settle(() => browser.close(), failures);
+	}
+}, failures);
+failures.push(...site.errors());
+await settle(site.close, failures);
+await writeFile(
+	output,
+	JSON.stringify(
+		{
+			expected: pages.length * WIDTHS.length,
+			error: failures.length ? failures.map(String).join("; ") : null,
+			results,
+		},
+		null,
+		2,
+	),
+);
+if (failures.length)
+	throw new AggregateError(failures, "Accessibility audit failed");
+process.exitCode = results.some(({ violations }) => violations.length) ? 1 : 0;

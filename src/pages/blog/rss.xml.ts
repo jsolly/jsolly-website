@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { urlMapOf } from "../../../build/blogthedata-redirects.js";
 import urlMap from "../../../legacy/blogthedata/url-map.json" with {
 	type: "json",
 };
@@ -13,7 +14,10 @@ export const GET: APIRoute = async ({ site }) => {
 		throw new Error("blog/rss.xml: set `site` in astro.config.ts");
 	}
 	const { posts } = await blogContent();
-	return new Response(rssFeed(posts, site, legacyFeedIds(urlMap.rows)), {
-		headers: { "Content-Type": `${FEEDS.rss.type}; charset=utf-8` },
-	});
+	return new Response(
+		rssFeed(posts, site, legacyFeedIds(urlMapOf(urlMap).rows)),
+		{
+			headers: { "Content-Type": `${FEEDS.rss.type}; charset=utf-8` },
+		},
+	);
 };

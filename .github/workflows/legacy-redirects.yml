@@ -53,18 +53,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p legacy-redirect-artifacts
-          for attempt in 1 2 3; do
-            if node monitoring/verify-blogthedata-cutover.ts --production --sample > "legacy-redirect-artifacts/attempt-$attempt.log" 2>&1; then
-              cat "legacy-redirect-artifacts/attempt-$attempt.log"
-              exit 0
-            fi
-            cat "legacy-redirect-artifacts/attempt-$attempt.log"
-            if [[ "$attempt" -lt 3 ]]; then
-              echo "::warning::Legacy redirect check failed; retrying after propagation delay (attempt $attempt of 3)."
-              sleep 10
-            fi
-          done
-          exit 1
+          node monitoring/verify-blogthedata-cutover.ts --production --sample 2>&1 | tee legacy-redirect-artifacts/verify.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -1,7 +1,7 @@
 // The production binding of the canonical JSON registries to the pure parse
 // and contextualize core. Importing this module runs nothing, so a broken
 // registry fails the loadRecipeLibrary call that reads it, with the registry
-// named. Tests call contextualizeRecipes with their own registries.
+// named.
 import ingredientWeights from "./ingredient-weights.json" with { type: "json" };
 import nutritionData from "./nutrition-data.json" with { type: "json" };
 import { contextualizeRecipes } from "./recipe-context.js";

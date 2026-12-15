@@ -1,5 +1,9 @@
 import type { SiteLink, SocialLink } from "./types.js";
 
+// The production origin: canonical URLs, JSON-LD, the agent Markdown and the
+// error reporter all name it. astro.config.ts uses it as `site` outside dev.
+export const SITE_ORIGIN = "https://www.jsolly.com";
+
 // John's role and the site's self-description, in the J18 wording of the
 // blogthedata merge plan, shared by every page, the JSON-LD and the agent
 // Markdown. public/llms.txt cannot import them, so change it with them. This
@@ -81,6 +85,11 @@ export const socialLinks: readonly SocialLink[] = [
 		rel: "me noopener noreferrer",
 	},
 ];
+
+// When the privacy and terms pages last changed, shown on each page and its
+// Markdown.
+export const PRIVACY_UPDATED = "December 2026";
+export const TERMS_UPDATED = "September 2026";
 
 export const RECIPE_PRIVACY_PARAGRAPHS = [
 	"Your browser remembers recipe preferences on this device. In the interactive recipe list, Shuffle runs on your device. The basic form works without JavaScript. Its Apply filters and Shuffle buttons send your search terms, appliance counts, and selected dietary and ingredient filters to this site in the page address. Links to more results carry those choices too. Vercel receives that address and may record it in hosting logs.",

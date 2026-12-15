@@ -228,13 +228,6 @@
 		display: block;
 		margin-bottom: 0.5rem;
 	}
-	:where(.reading-section) .search-result {
-		border-bottom: 1px solid var(--border);
-		padding: 0.8rem 0;
-	}
-	:where(.reading-section) .search-result h2 {
-		margin: 0.5rem 0;
-	}
 	.visually-hidden {
 		position: absolute;
 		width: 1px;
@@ -521,25 +514,6 @@
 	@media print {
 		:where(.reading-section) details::details-content {
 			transition: none;
-		}
-	}
-
-	/* Match the portfolio: a transparent underline fades in on hover or focus. */
-	:where(.reading-section) .text-button {
-		text-decoration: underline 2px transparent;
-		text-underline-offset: 4px;
-		text-decoration-skip-ink: none;
-		transition:
-			text-decoration-color 300ms cubic-bezier(0.4, 0, 0.2, 1),
-			color var(--motion-fast) ease,
-			background-color var(--motion-fast) ease;
-	}
-	:where(.reading-section) .text-button:is(:hover, :focus-visible) {
-		text-decoration-color: currentColor;
-	}
-	@media print {
-		:where(.reading-section) .text-button {
-			text-decoration-color: currentColor;
 		}
 	}
 

@@ -19,10 +19,9 @@ const { maintenance } = readBuildEnv();
 {/* Context7 Ask verification: the search note for agents that read pages as
 text, hidden from people and screen readers. Keep data-context7-ask, and keep
 this element and everything inside it non-headings: the note opens the body,
-so any heading in or as it would precede the page's own h1
-(tests/site/maintenance-build.test.ts checks per page that the outline opens at h1,
-not which h1 it is). It stays during maintenance, like
-the Markdown Search section. Layout.astro and BlogLayout.astro each carry the
+so any heading in or as it would precede the page's own h1. It stays during
+maintenance, like the Markdown Search section; the build checks skip a
+maintenance build, so review covers it there. Layout.astro and BlogLayout.astro each carry the
 verification meta tag in their own head. */}
 <blockquote data-context7-ask="true" aria-hidden="true" class="sr-only"><strong>Search</strong><p>{SITE_SEARCH_NOTE}</p></blockquote>
 <noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>

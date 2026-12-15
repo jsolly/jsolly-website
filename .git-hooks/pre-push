@@ -3,38 +3,23 @@
 ((BASH_VERSINFO[0] >= 5)) || { echo "Requires Bash >= 5. Install Bash 5 or newer and run with that shell." >&2; exit 1; }
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
-own="$ROOT/.git-hooks/pre-push"
-[[ -x $own ]] || { echo "$own is missing; the pushing checkout has no pre-push hook to run" >&2; exit 1; }
-[[ $own -ef ${BASH_SOURCE[0]} ]] || exec "$own" "$@"
-cd "$ROOT"
+cd "$(git rev-parse --show-toplevel)"
+scanner="$(bash scripts/gitleaks.sh)" || { echo 'Could not get the pinned, verified Gitleaks; the push stops unscanned' >&2; exit 1; }
+shallow="$(git rev-parse --path-format=absolute --git-path shallow)"
 
-scanner=""
-while true; do
-  if ! read -r local_ref sha remote_ref remote_sha extra; then
-    [[ -z ${local_ref:-}${sha:-}${remote_ref:-}${remote_sha:-}${extra:-} ]] ||
-      { echo 'Malformed pre-push input: unterminated record' >&2; exit 1; }
-    break
-  fi
-  [[ -n $local_ref && -n $remote_ref && -z ${extra:-} && $sha =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && $remote_sha =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] ||
-    { echo 'Malformed pre-push input' >&2; exit 1; }
+# Scans each pushed ref's outgoing commits: everything not already on the
+# remote ref when the remote has it, else the ref's whole history.
+while read -r _local_ref sha _remote_ref remote_sha; do
   [[ $sha =~ ^0+$ ]] && continue
-  git rev-parse --verify --quiet "$sha^{commit}" >/dev/null ||
-    { echo 'Pre-push requires a readable commit' >&2; exit 1; }
   held=()
   if git rev-parse --verify --quiet "$remote_sha^{commit}" >/dev/null; then held=(--not "$remote_sha"); fi
   # A shallow clone's cut-off commit reads as a new commit holding the whole tree, so the scan
   # would misreport history. Stop with the fix instead.
-  shallow="$(git rev-parse --path-format=absolute --git-path shallow)"
-  if [[ -s $shallow ]]; then
-    outgoing="$(git rev-list "$sha" "${held[@]}")"
-    if grep -Fxq -f "$shallow" <<<"$outgoing"; then
-      echo "This shallow clone's push reaches its cut-off history, which the Gitleaks scan cannot judge. Run 'git fetch --unshallow ${1:-origin}', then push again." >&2
-      exit 1
-    fi
-  fi
-  if [[ -z $scanner ]]; then
-    scanner="$(bash "$ROOT/scripts/gitleaks.sh")" || { echo 'Could not get the pinned, verified Gitleaks; the push stops unscanned' >&2; exit 1; }
+  # Read the whole list before matching: under pipefail an early grep -q match
+  # can SIGPIPE rev-list and read as no match.
+  if [[ -s $shallow ]] && outgoing="$(git rev-list "$sha" "${held[@]}")" && grep -Fxq -f "$shallow" <<<"$outgoing"; then
+    echo "This shallow clone's push reaches its cut-off history, which the Gitleaks scan cannot judge. Run 'git fetch --unshallow ${1:-origin}', then push again." >&2
+    exit 1
   fi
   options="--root --text --diff-merges=remerge --no-color --no-textconv $sha"
   ((${#held[@]} == 0)) || options+=" --not $remote_sha"

@@ -1,7 +1,6 @@
 // The static Markdown sibling of each blog and recipe page Astro published:
-// `/blog/<slug>/` gets `/blog/<slug>.md`. Converting a page is pure; only
-// writeMarkdownSiblings reads and writes the build output. The route
-// manifest records route-to-file pairs, never bodies.
+// `/blog/<slug>/` gets `/blog/<slug>.md`. The route manifest records
+// route-to-file pairs, never bodies.
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { escapeAttribute } from "entities";
@@ -22,9 +21,9 @@ import {
 	maintenanceMarkdown,
 	withSiteSearch,
 } from "../src/content/agent-pages.ts";
+import { SITE_ORIGIN } from "../src/content/constants.ts";
 import { isArrayOf, isRecord } from "../src/lib/guards.ts";
 
-const ORIGIN = "https://www.jsolly.com";
 const SECTIONS = ["/blog/", "/recipes/"];
 const TRAILING_SLASHES = /\/+$/u;
 const COMPLEX = "table, iframe, video, pre";
@@ -39,14 +38,6 @@ interface RetiredRecipe {
 	readonly title: string;
 	readonly type: RecipeType;
 	readonly replacementId: string | null;
-}
-
-/** What a page's sibling is made from besides its own HTML, keyed by route (`/recipes/<id>/`). */
-export interface SiblingContext {
-	/** The maintenance build: every sibling is the maintenance notice. */
-	readonly maintenance: boolean;
-	readonly recipes: ReadonlyMap<string, Recipe>;
-	readonly retired: ReadonlyMap<string, RetiredRecipe>;
 }
 
 /** A published page key and its sibling's path, as the route manifest lists them. */
@@ -69,53 +60,10 @@ function retiredRecipe({
 	return { id, title, type, replacementId };
 }
 
-/** The production context: the build's maintenance switch and the committed recipe registries. */
-export function siblingContext(maintenance: boolean): SiblingContext {
-	return {
-		maintenance,
-		recipes: new Map(
-			loadRecipeLibrary().recipes.map((recipe) => [
-				recipeRoute(recipe.id),
-				recipe,
-			]),
-		),
-		retired: new Map(
-			retiredRecipes.map((entry) => [
-				recipeRoute(entry.id),
-				retiredRecipe(entry),
-			]),
-		),
-	};
-}
-
-/**
- * The Markdown file for the page published at `route` as `html`, ending with
- * the site's Search section exactly once. A maintenance build gets the
- * maintenance notice, a recipe its canonical four-serving document, a retired
- * recipe its retirement notice and any other page its converted content.
- */
-function siblingMarkdown(
-	route: string,
-	html: string,
-	{ maintenance, recipes, retired }: SiblingContext,
-): string {
-	if (maintenance) return withSiteSearch(maintenanceMarkdown(ORIGIN));
-	const recipe = recipes.get(route);
-	if (recipe) return withSiteSearch(recipeMarkdown(route, recipe));
-	const retirement = retired.get(route);
-	if (retirement) return withSiteSearch(retirementMarkdown(retirement));
-	const page = pageMarkdown(html);
-	return withSiteSearch(
-		route === "/blog/search/" || route.startsWith("/recipes/")
-			? `${page}\n${BROWSER_CONTROLS_NOTE}\n`
-			: page,
-	);
-}
-
 function recipeMarkdown(route: string, recipe: Recipe): string {
 	const { image } = recipe;
-	const illustration = `<figure><img src="${escapeAttribute(new URL(image.src, ORIGIN).href)}" alt="${escapeAttribute(image.alt)}"><figcaption>${escapeAttribute(image.caption)}</figcaption></figure>`;
-	return `${anchor(recipe.id)}\n\n${illustration}\n\n${documentMarkdown(recipeDocument(recipe))}\nCanonical page: ${ORIGIN}${route}\n\n${RECIPE_QUERY_NOTE}\n`;
+	const illustration = `<figure><img src="${escapeAttribute(new URL(image.src, SITE_ORIGIN).href)}" alt="${escapeAttribute(image.alt)}"><figcaption>${escapeAttribute(image.caption)}</figcaption></figure>`;
+	return `${anchor(recipe.id)}\n\n${illustration}\n\n${documentMarkdown(recipeDocument(recipe))}\nCanonical page: ${SITE_ORIGIN}${route}\n\n${RECIPE_QUERY_NOTE}\n`;
 }
 
 /**
@@ -270,14 +218,42 @@ function authorName(author: unknown, entities: readonly Entity[]): unknown {
 /**
  * Writes the sibling of every blog and recipe page in `routes` (each
  * `/path/`, its HTML at `<path>/index.html` under `dist`) and returns the
- * manifest pairs. A sibling that already exists fails the build rather than
- * being overwritten.
+ * manifest pairs. Each sibling ends with the site's Search section exactly
+ * once: in a `maintenance` build it is the maintenance notice, for a recipe
+ * its canonical four-serving document, for a retired recipe its retirement
+ * notice and for any other page its converted content. A sibling that
+ * already exists fails the build rather than being overwritten.
  */
 export function writeMarkdownSiblings(
 	dist: string,
 	routes: readonly string[],
-	context: SiblingContext,
+	maintenance: boolean,
 ): Promise<MarkdownRoute[]> {
+	const recipes = new Map(
+		loadRecipeLibrary().recipes.map((recipe) => [
+			recipeRoute(recipe.id),
+			recipe,
+		]),
+	);
+	const retired = new Map(
+		retiredRecipes.map((entry) => [
+			recipeRoute(entry.id),
+			retiredRecipe(entry),
+		]),
+	);
+	const siblingMarkdown = (route: string, html: string): string => {
+		if (maintenance) return withSiteSearch(maintenanceMarkdown(SITE_ORIGIN));
+		const recipe = recipes.get(route);
+		if (recipe) return withSiteSearch(recipeMarkdown(route, recipe));
+		const retirement = retired.get(route);
+		if (retirement) return withSiteSearch(retirementMarkdown(retirement));
+		const page = pageMarkdown(html);
+		return withSiteSearch(
+			route === "/blog/search/" || route.startsWith("/recipes/")
+				? `${page}\n${BROWSER_CONTROLS_NOTE}\n`
+				: page,
+		);
+	};
 	return Promise.all(
 		routes
 			.filter((route) => SECTIONS.some((section) => route.startsWith(section)))
@@ -285,11 +261,9 @@ export function writeMarkdownSiblings(
 				const key = route.replace(TRAILING_SLASHES, "");
 				const sibling = `${key}.md`;
 				const html = await readFile(join(dist, route, "index.html"), "utf8");
-				await writeFile(
-					join(dist, sibling),
-					siblingMarkdown(route, html, context),
-					{ flag: "wx" },
-				);
+				await writeFile(join(dist, sibling), siblingMarkdown(route, html), {
+					flag: "wx",
+				});
 				return [key, sibling];
 			}),
 	);

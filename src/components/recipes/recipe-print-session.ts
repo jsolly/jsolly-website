@@ -8,7 +8,7 @@ import { reportFailure } from "./recipe-failures.js";
 const PRINT_MARK = "data-recipe-print";
 
 /** An island's part in printing: what it renders once marked, and drops once restored. */
-export interface PrintHooks {
+interface PrintHooks {
 	readonly prepared?: () => void;
 	readonly restored?: () => void;
 }

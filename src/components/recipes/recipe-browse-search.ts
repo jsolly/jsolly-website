@@ -2,15 +2,7 @@
 // one serialized index per distinct servings choice, downloaded only for a
 // nonblank query and restored at most once per index.
 import type { AsPlainObject } from "minisearch";
-import {
-	fieldsOf,
-	isArrayOf,
-	isFiniteNumber,
-	isInteger,
-	isRecord,
-	isRecordOf,
-	isString,
-} from "../../lib/guards.js";
+import { fieldsOf, isArrayOf, isInteger, isRecord } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
 import type { BrowseState } from "./recipe-browse.js";
 import {
@@ -36,48 +28,13 @@ export function browseSearchPath(release: ReleaseId): string {
 	return `/recipes/data/search/index-${release}.json`;
 }
 
-const isNumberArray = (value: unknown): value is readonly number[] =>
-	isArrayOf(value, isFiniteNumber);
-/** A term's postings in one field: term frequency by document short id. */
-const isPostings = (
-	value: unknown,
-): value is Readonly<Record<string, number>> =>
-	isRecordOf(value, isFiniteNumber);
-const isTermEntry = (
-	value: unknown,
-): value is [string, Record<string, Record<string, number>>] =>
-	Array.isArray(value) &&
-	value.length === 2 &&
-	isString(value[0]) &&
-	isRecordOf(value[1], isPostings);
-
-/** MiniSearch's serialized index (its toJSON), checked field by field. */
-function isSerializedIndex(value: unknown): value is AsPlainObject {
-	const {
-		documentCount,
-		nextId,
-		documentIds,
-		fieldIds,
-		fieldLength,
-		averageFieldLength,
-		storedFields,
-		dirtCount,
-		index,
-		serializationVersion,
-	} = fieldsOf(value);
-	return (
-		isInteger(documentCount) &&
-		isInteger(nextId) &&
-		isRecordOf(documentIds, isString) &&
-		isRecordOf(fieldIds, isInteger) &&
-		isRecordOf(fieldLength, isNumberArray) &&
-		isNumberArray(averageFieldLength) &&
-		isRecordOf(storedFields, isRecord) &&
-		(dirtCount === undefined || isInteger(dirtCount)) &&
-		isArrayOf(index, isTermEntry) &&
-		isInteger(serializationVersion)
-	);
-}
+/**
+ * One serialized index (MiniSearch's toJSON). The build writes them
+ * (recipe-browse-library.server.ts) into a file named for its release, so an
+ * index of the right release has the shape MiniSearch gave it.
+ */
+const isSerializedIndex = (value: unknown): value is AsPlainObject =>
+	isRecord(value);
 
 /** Validate the download, then restore each servings choice's index when a search first needs it. */
 export function parseBrowseSearch(

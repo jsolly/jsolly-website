@@ -67,7 +67,8 @@ const attribution = attributionLink(data.imageAttribution);
 const url = new URL(postHref(data.slug), Astro.site).href;
 const categoryPage = categoryHref(data.category);
 const titleId = headingId(data.title);
-const site = Astro.site ?? new URL("https://www.jsolly.com/");
+if (!Astro.site) throw new Error("astro.config.ts must set site for the post JSON-LD.");
+const site = Astro.site;
 const crumbs = [
 	{ name: "Home", href: "/" },
 	{ name: "Blog", href: "/blog/" },
@@ -107,16 +108,58 @@ const { maintenance } = readBuildEnv();
 {/* A maintenance build renders the notice instead of the article, so it ships
 none of the article's wiring, the way BlogLayout drops its head slot. The
 script stays after the layout, behind SiteShell's error reporting, so a
-rendered post missing its status region still throws and is reported. */}
+rendered post missing its status region still throws and is reported.
+A heading link click copies the heading's address on the post's canonical
+(jsolly.com) URL, whichever host serves the page; the status region empties,
+then fills on the next frame so a screen reader announces every copy, and
+empties three seconds after the latest one. A browser without a clipboard
+(navigator.clipboard is undefined outside a secure context) copies nothing,
+and a refused permission stays quiet: following the fragment still works. */}
 {!maintenance && (
 	<script>
-		import { copyHeadingLinks } from "../../lib/blog/heading-link-copy.js";
+		import { reportError } from "../../lib/report-error.js";
 
+		const COPIED = "Heading link copied.";
+		const ANNOUNCE_MS = 3000;
 		const status = document.querySelector("#heading-copy-status");
 		if (status === null) throw new Error("The post has no #heading-copy-status region.");
+		let clearTimer: number | undefined;
+
+		function announceCopy(region: Element) {
+			window.clearTimeout(clearTimer);
+			region.textContent = "";
+			requestAnimationFrame(() => {
+				region.textContent = COPIED;
+				clearTimer = window.setTimeout(() => {
+					region.textContent = "";
+				}, ANNOUNCE_MS);
+			});
+		}
+
+		async function copyHeadingLink(link: HTMLAnchorElement, region: Element) {
+			const clipboard: Clipboard | undefined = navigator.clipboard;
+			if (!clipboard) return;
+			const canonical =
+				document.querySelector<HTMLLinkElement>("link[rel=canonical]")?.href ??
+				window.location.href;
+			try {
+				await clipboard.writeText(new URL(link.hash, canonical).href);
+			} catch (error) {
+				if (error instanceof DOMException && error.name === "NotAllowedError") return;
+				console.error("Copying blog heading link failed.", error);
+				void reportError("blog-copy");
+				return;
+			}
+			announceCopy(region);
+		}
+
 		document
 			.querySelector("#print-article")
 			?.addEventListener("click", () => window.print());
-		copyHeadingLinks(status);
+		for (const link of document.querySelectorAll<HTMLAnchorElement>(".heading-link")) {
+			link.addEventListener("click", () => {
+				void copyHeadingLink(link, status);
+			});
+		}
 	</script>
 )}
