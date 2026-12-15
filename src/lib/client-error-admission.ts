@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { checkRateLimit } from "@vercel/firewall";
 import limits from "../../config/security/client-error-limits.json" with {
 	type: "json",
@@ -13,8 +12,9 @@ const COUNTER_HEADERS = Object.freeze({
 });
 const MIN_SECRET_LENGTH = 32;
 
-// The project's Secret, read once when the function loads.
-const bucketSecret = process.env.CLIENT_ERROR_BUCKET_SECRET;
+// The SDK salts every counter key with this project Secret. Unset, it salts
+// with nothing and anyone could predict the keys, so admission refuses to run.
+const rateLimitSecret = process.env.RATE_LIMIT_SECRET;
 let missingSecretLogged = false;
 
 function unavailable(stage: string, error: string): "unavailable" {
@@ -24,22 +24,25 @@ function unavailable(stage: string, error: string): "unavailable" {
 
 /**
  * Admission over distributed Vercel Firewall counters, never process-local
- * maps or visitor identifiers. Counter keys are HMACs under the
- * `CLIENT_ERROR_BUCKET_SECRET` Secret, so the secret never leaves the receiver
- * and no public request can predict a key. Every failure is `unavailable` and
- * one structured `console.error` line: a missing or short secret (logged
- * once), a missing rule, a blocked check, a timeout or any provider error.
+ * maps or visitor identifiers. The SDK hashes each counter key with the
+ * `RATE_LIMIT_SECRET` Secret, so no public request can predict a key. Every
+ * failure is `unavailable` and one structured `console.error` line: a missing
+ * or short secret (logged once), a missing rule, a blocked check, a timeout or
+ * any provider error.
  */
 export async function admitClientError(
 	report: ClientErrorReport,
 ): Promise<Admission> {
-	if (bucketSecret === undefined || bucketSecret.length < MIN_SECRET_LENGTH) {
+	if (
+		rateLimitSecret === undefined ||
+		rateLimitSecret.length < MIN_SECRET_LENGTH
+	) {
 		if (!missingSecretLogged) {
 			missingSecretLogged = true;
 			console.error(
 				JSON.stringify({
 					event: UNAVAILABLE,
-					reason: "missing-or-short-bucket-secret",
+					reason: "missing-or-short-rate-limit-secret",
 				}),
 			);
 		}
@@ -48,9 +51,7 @@ export async function admitClientError(
 	const counter = (rateLimitId: string, scope: readonly string[]) =>
 		checkRateLimit(rateLimitId, {
 			headers: COUNTER_HEADERS,
-			rateLimitKey: createHmac("sha256", bucketSecret)
-				.update(JSON.stringify(scope))
-				.digest("hex"),
+			rateLimitKey: scope.join(":"),
 			timeout: limits.timeoutMs,
 		});
 	try {

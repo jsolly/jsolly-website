@@ -9,7 +9,7 @@ declare namespace NodeJS {
 		readonly GITHUB_SHA?: string;
 		readonly NODE_ENV?: string;
 		readonly CI?: string;
-		readonly CLIENT_ERROR_BUCKET_SECRET?: string;
+		readonly RATE_LIMIT_SECRET?: string;
 		readonly VERCEL?: string;
 		readonly VERCEL_SKEW_PROTECTION_ENABLED?: string;
 		readonly VERCEL_DEPLOYMENT_ID?: string;
