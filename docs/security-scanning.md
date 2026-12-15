@@ -5,7 +5,7 @@ Secrets, workflows, infrastructure templates, source code, and dependencies are 
 ## Coverage
 
 - **Pre-commit (`.git-hooks/pre-commit`)** runs offline `gitleaks` on the staged index (`gitleaks git --pre-commit --staged --ignore-gitleaks-allow`) alongside fast local checks (`biome ci`, `check:md`, `check:ts`). Slow network scanners stay off pre-commit.
-- **Pre-push (`.git-hooks/pre-push`)** runs `gitleaks` over each pushed ref's outgoing commits, excluding the destination's advertised old commit when available locally. New refs scan their whole history. Removed secrets and non-HEAD refs are still checked.
+- **Pre-push (`.git-hooks/pre-push`)** runs `gitleaks` over each pushed ref's outgoing commits, excluding the destination's advertised old commit when available locally. New refs scan their whole history. Removed secrets and non-HEAD refs are still checked. A shallow clone whose push reaches its cut-off history stops and names `git fetch --unshallow`.
 - **CI (`.github/workflows/ci.yml`)** runs every security check inside the required `ci` job:
   - Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on pull requests, `HEAD` on `main` pushes and manual dispatches), refusing 3+-parent merges that `--diff-merges=remerge` cannot read.
   - Path-scoped Semgrep `p/default` (`npm run check:semgrep` → `scripts/check-semgrep.ts` via `uvx`).
@@ -21,7 +21,7 @@ This repository has CloudFormation under `config/aws/` and no CDK. `cfn-lint` ap
 
 ## Installation and validation
 
-Run `npm run worktree:init` once per clone to install locked dependencies and point `core.hooksPath` at `.git-hooks`. Ensure `gitleaks` and `uv` are installed on `PATH` for local hooks and scanners.
+Run `npm run worktree:init` once per clone to install locked dependencies and point `core.hooksPath` at `.git-hooks`. Ensure `uv` is installed on `PATH` for local scanners. The hooks and CI fetch the pinned, checksummed Gitleaks themselves through `scripts/gitleaks.sh`.
 
 Run the CI scanners locally on demand:
 
