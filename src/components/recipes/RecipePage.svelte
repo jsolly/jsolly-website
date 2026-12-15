@@ -13,10 +13,10 @@
 	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.js";
 	import { createRecipePrintSession } from "./recipe-print-session.js";
 	import { parseCount, validateSettings, withServings } from "./recipe-settings.js";
+	import { readSavedSettings, writeRecipeSettings } from "./recipe-settings-store.js";
 	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.js";
 	import ShareRecipe from "./ShareRecipe.svelte";
 	import type { CookingSettings, Recipe } from "./types.js";
-	import { readRecipePreferences, writeRecipePreferences } from "./unit-preference.js";
 
 	// Keep preference-dependent content hidden until URL and saved settings
 	// are resolved. The no-JavaScript stylesheet reveals the static fallback.
@@ -58,7 +58,7 @@
 	}
 
 	function persistPreferences() {
-		if (!writeRecipePreferences(recipe, settings)) message = "Preferences apply to this visit but could not be saved.";
+		if (!writeRecipeSettings(recipe, settings)) message = "Preferences apply to this visit but could not be saved.";
 	}
 
 	function setServings(value: string) {
@@ -121,13 +121,9 @@
 			if (returnUrl) history.replaceState({ ...entry, recipeReturn: returnUrl }, "");
 		}
 		const url = new URL(window.location.href);
-		const saved = readRecipePreferences(recipe);
-		const parsed = readRecipeURL(url, [recipe], {
-			servings: saved.servings,
-			units: saved.units,
-			familyDiners: saved.familyDiners,
-			familyChoice: saved.side ? { [recipe.id]: saved.side } : {},
-		});
+		// Only this recipe's side is read; a record that cannot be read restores the defaults.
+		const saved = readSavedSettings({ recipes: [recipe], ingredients: {} }) ?? {};
+		const parsed = readRecipeURL(url, [recipe], saved);
 		settings = {
 			...settings,
 			servings: parsed.servings,
