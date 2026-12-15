@@ -35,7 +35,8 @@ const recipe = entry.kind === "recipe" ? entry.recipe : null;
 const retired = entry.kind === "retired" ? entry.retired : null;
 const collection = (recipe?.type ?? retired?.type) === "smoothie" ? "smoothies" : "meals";
 const replacement = entry.kind === "retired" ? entry.replacement : null;
-const site = Astro.site ?? new URL("https://www.jsolly.com/");
+if (!Astro.site) throw new Error("astro.config.ts must set site for the recipe breadcrumb.");
+const site = Astro.site;
 const crumbs = recipe ? [
 	{ name: "Home", href: "/" },
 	{ name: "Recipes", href: "/recipes/" },

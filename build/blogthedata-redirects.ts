@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { SITE_ORIGIN } from "../src/content/constants.ts";
 import { isRecord } from "../src/lib/guards.ts";
 
 /** The legacy project's directory, from the repository root. */
@@ -27,7 +28,8 @@ export const LEGACY_PROJECT = "legacy/blogthedata";
 const URL_MAP = `${LEGACY_PROJECT}/url-map.json`;
 const VERCEL_JSON = `${LEGACY_PROJECT}/vercel.json`;
 const LEGACY_PUBLIC = `${LEGACY_PROJECT}/public`;
-export const JSOLLY_ORIGIN = "https://www.jsolly.com";
+/** Where every redirect row lands; the cutover verifier and tests import it. */
+export const JSOLLY_ORIGIN = SITE_ORIGIN;
 // path-to-regexp syntax that would turn an exact source into a pattern.
 const PATTERN_SYNTAX = /[:*?+(){}\\]/u;
 // Vercel interpolates `$1` and `:param` into a redirect destination.

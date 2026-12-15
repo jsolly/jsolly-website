@@ -8,8 +8,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 import { isRecord } from "../../src/lib/guards.ts";
-import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
 import {
 	type BuiltSite,
 	type Crumb,
@@ -118,7 +118,7 @@ function blockProblems(
 				);
 			continue;
 		}
-		if (!found.string.startsWith(`${JSOLLY_ORIGIN}/`)) continue;
+		if (!found.string.startsWith(`${SITE_ORIGIN}/`)) continue;
 		const url = new URL(found.string);
 		if (!serves(site, url.pathname))
 			problems.push(

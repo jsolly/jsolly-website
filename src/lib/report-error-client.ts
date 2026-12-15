@@ -2,11 +2,8 @@ import {
 	classifyRegistrationFailure,
 	registrationCauseMessage,
 } from "../components/recipes/recipe-registration-report.js";
-import {
-	ERROR_REPORT_ORIGIN,
-	type ErrorCategory,
-	isErrorCategory,
-} from "./error-categories.js";
+import { SITE_ORIGIN } from "../content/constants.js";
+import type { ErrorCategory } from "./error-categories.js";
 
 /**
  * Reports one failure by its category. It never rejects, so a caller can
@@ -49,15 +46,8 @@ function reportBody(
 	category: ErrorCategory,
 	cause: unknown,
 ): ReportBody | null {
-	// Callers in untyped modules reach this at runtime; refuse their mistakes.
-	if (!isErrorCategory(category)) {
-		throw new TypeError(`Unknown client-error category: ${category}`);
-	}
-	if (category !== REGISTRATION && cause !== undefined) {
-		throw new TypeError(`${category} reports carry no cause`);
-	}
 	const { origin, pathname } = location;
-	if (origin !== ERROR_REPORT_ORIGIN || pathname.length > MAX_PATH_LENGTH) {
+	if (origin !== SITE_ORIGIN || pathname.length > MAX_PATH_LENGTH) {
 		return null;
 	}
 	const slot = attemptSlot(category);
@@ -91,8 +81,8 @@ function reportBody(
  * The page's reporter: at most three attempts per page load, one for all
  * recipe-update phases, never retried. Only production pages send, and only
  * the category, the pathname and, for a registration failure, its classified
- * cause name and code. A failed send, or a call outside that contract, writes
- * one fixed line to the console per page and is otherwise contained.
+ * cause name and code. A failed send writes one fixed line to the console
+ * per page and is otherwise contained.
  */
 export const sendErrorReport: ReportError = async (category, cause) => {
 	try {

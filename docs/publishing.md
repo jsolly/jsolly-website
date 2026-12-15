@@ -117,7 +117,7 @@ Posts are linted by the scoped override in
 `.markdownlint-cli2.jsonc`, which allows retained HTML, original
 punctuation, heading order and verbatim code
 whitespace: these are authored content, not repository style errors. Biome does
-not process Markdown. The Astro schemas (`src/lib/blog/schemas.ts`) and the
-built content contracts supply the structural checks: an empty article, a
+not process Markdown. The Astro schemas (`src/lib/blog/schemas.ts`), the post
+loader and the built content contracts supply the structural checks: an empty article, a
 duplicate post or category slug, an unknown category or an unknown `related`
 slug fails the build. Engineering docs keep the normal Markdown lint.
