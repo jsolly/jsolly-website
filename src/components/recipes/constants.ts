@@ -1,4 +1,4 @@
-// Recipe library constants shared by the recipe modules, their tests and
+// Recipe library constants shared by the recipe modules and
 // src/components/recipes/tools.
 import type { RecipeFilters, RecipeType } from "./types.js";
 

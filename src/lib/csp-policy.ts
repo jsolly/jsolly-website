@@ -1,5 +1,5 @@
 import type { AstroUserConfig } from "astro";
-import { config as vercelConfig } from "../../vercel.js";
+import { CONTENT_SECURITY_POLICY } from "../../vercel.js";
 import type { VercelEnv } from "./build-env.js";
 
 type AstroCsp = Exclude<
@@ -56,57 +56,15 @@ export function astroCsp(vercelEnv: VercelEnv | undefined): AstroCsp {
 	};
 }
 
-/** The one Content-Security-Policy vercel.ts sends on every route. */
-export function siteHeaderPolicy(): string {
-	const policies = (vercelConfig.headers ?? []).flatMap(({ source, headers }) =>
-		headers
-			.filter(({ key }) => key.toLowerCase() === "content-security-policy")
-			.map(({ value }) => ({ source, value })),
-	);
-	const [policy] = policies;
-	if (policies.length !== 1 || policy?.source !== "/(.*)") {
-		throw new Error(
-			'vercel.ts must send exactly one Content-Security-Policy, on "/(.*)"',
-		);
-	}
-	return policy.value;
-}
-
-/** Directive name (lowercased, as browsers match it) to its source list. */
-type Directives = ReadonlyMap<string, readonly string[]>;
-
-/**
- * Parses a serialized policy. Browsers ignore a repeated directive, so a
- * duplicate throws instead of being silently dropped.
- */
-function parseDirectives(policy: string): Directives {
-	const directives = new Map<string, readonly string[]>();
-	for (const entry of policy.split(";")) {
-		const [rawName, ...sources] = entry.trim().split(WHITESPACE);
-		if (!rawName) continue;
-		const name = rawName.toLowerCase();
-		if (directives.has(name)) {
-			throw new Error(
-				`${name} appears twice; browsers ignore a repeated directive`,
-			);
-		}
-		directives.set(name, sources);
-	}
-	return directives;
-}
-
-/**
- * The header policy with the Vercel Toolbar hosts added to each directive it
- * already restricts. Directives the header leaves to the Astro meta stay absent.
- */
-function previewHeaderPolicy(policy: string): string {
-	return [...parseDirectives(policy)]
-		.map(([name, sources]) => {
-			const toolbar = TOOLBAR_BY_DIRECTIVE.get(name) ?? [];
-			return [name, ...new Set([...sources, ...toolbar])].join(" ");
-		})
-		.join("; ");
-}
+// The header policy with the Vercel Toolbar hosts added to each directive it
+// already restricts. Directives the header leaves to the Astro meta stay absent.
+const PREVIEW_HEADER_POLICY = CONTENT_SECURITY_POLICY.split(";")
+	.map((entry) => {
+		const [name = "", ...sources] = entry.trim().split(WHITESPACE);
+		const toolbar = TOOLBAR_BY_DIRECTIVE.get(name) ?? [];
+		return [name, ...new Set([...sources, ...toolbar])].join(" ");
+	})
+	.join("; ");
 
 /**
  * Response headers the middleware adds to pages and browse rewrites: the
@@ -116,6 +74,6 @@ export function previewResponseHeaders(
 	vercelEnv: VercelEnv | undefined,
 ): Readonly<Record<string, string>> {
 	return vercelEnv === "preview"
-		? { "Content-Security-Policy": previewHeaderPolicy(siteHeaderPolicy()) }
+		? { "Content-Security-Policy": PREVIEW_HEADER_POLICY }
 		: {};
 }

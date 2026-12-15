@@ -35,17 +35,20 @@ const rowsFor = (
  */
 function requireOneToOne(
 	recipeId: string,
-	kind: "mismatched-ingredient-rows" | "mismatched-family-option-rows",
+	/** What the rows measure, as the message names them: "ingredients". */
+	records: "ingredients" | "optional sides",
 	rows: readonly NutritionRow[],
-	records: readonly { readonly id: string }[],
+	measured: readonly { readonly id: string }[],
 ): void {
 	const rowIds = new Set(rows.map((row) => row.ingredientId));
 	if (
 		rowIds.size !== rows.length ||
-		rows.length !== records.length ||
-		!records.every((record) => rowIds.has(record.id))
+		rows.length !== measured.length ||
+		!measured.every((record) => rowIds.has(record.id))
 	) {
-		throw new RecipeLibraryError({ kind, recipeId });
+		throw new RecipeLibraryError(
+			`Recipe ${recipeId} has nutrition rows that do not match its ${records} one to one`,
+		);
 	}
 }
 
@@ -64,10 +67,9 @@ function requireNoStaleRows(
 	];
 	for (const recipeId of measuredIds) {
 		if (!recipeIds.has(recipeId)) {
-			throw new RecipeLibraryError({
-				kind: "rows-for-unknown-recipe",
-				recipeId,
-			});
+			throw new RecipeLibraryError(
+				`Recipe ${recipeId} has nutrition rows but is not in the library`,
+			);
 		}
 	}
 }
@@ -84,29 +86,22 @@ function calculationFor(
 ): Calculation {
 	const rows = rowsFor(nutrition.recipes, recipe.id);
 	if (rows === undefined) {
-		throw new RecipeLibraryError({
-			kind: "missing-ingredient-rows",
-			recipeId: recipe.id,
-		});
+		throw new RecipeLibraryError(
+			`Recipe ${recipe.id} has no ingredient nutrition rows`,
+		);
 	}
-	requireOneToOne(
-		recipe.id,
-		"mismatched-ingredient-rows",
-		rows,
-		recipe.ingredients,
-	);
+	requireOneToOne(recipe.id, "ingredients", rows, recipe.ingredients);
 
 	const sideRows = rowsFor(nutrition.familyOptions, recipe.id);
 	if (sideRows === undefined && recipe.familyOptions.length > 0) {
-		throw new RecipeLibraryError({
-			kind: "missing-family-option-rows",
-			recipeId: recipe.id,
-		});
+		throw new RecipeLibraryError(
+			`Recipe ${recipe.id} has optional sides but no family-option nutrition rows`,
+		);
 	}
 	const familyRows = sideRows ?? [];
 	requireOneToOne(
 		recipe.id,
-		"mismatched-family-option-rows",
+		"optional sides",
 		familyRows,
 		recipe.familyOptions,
 	);
@@ -132,11 +127,9 @@ function weigh<Linked extends { readonly weightRef?: string }>(
 	if (weightRef === undefined) return record;
 	const weightReference = references.get(weightRef);
 	if (weightReference === undefined) {
-		throw new RecipeLibraryError({
-			kind: "unknown-weight-reference",
-			recipeId,
-			weightRef,
-		});
+		throw new RecipeLibraryError(
+			`Recipe ${recipeId} names a weight reference the registry does not hold: ${weightRef}`,
+		);
 	}
 	return { ...record, weightReference };
 }

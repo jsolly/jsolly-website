@@ -31,18 +31,18 @@ type VercelFunction = (request: Request) => Promise<Response>;
 /** Routing Middleware as Vercel runs it: a default export and its `config.matcher`. */
 interface VercelMiddleware {
 	readonly handler: (request: Request) => Response;
-	/** The paths it runs on; without one it runs on every request, as on Vercel. */
-	readonly matcher?: readonly string[];
+	/** The paths it runs on. */
+	readonly matcher: readonly string[];
 }
 
 interface VercelSiteOptions {
 	/** The directory Vercel serves as static files (a build's dist/). */
 	readonly root: string;
 	/** The project's redirect and header routes, compiled by compileRoutes below. */
-	readonly routes?: readonly CompiledRoute[];
-	readonly middleware?: VercelMiddleware;
+	readonly routes: readonly CompiledRoute[];
+	readonly middleware: VercelMiddleware;
 	/** Each function by the exact path it answers. */
-	readonly functions?: Readonly<Record<string, VercelFunction>>;
+	readonly functions: Readonly<Record<string, VercelFunction>>;
 }
 
 /** One request the site answered, in arrival order. */
@@ -172,14 +172,11 @@ function layered(answer: Response, ...layers: readonly Headers[]): Response {
  */
 function vercelSite({
 	root,
-	routes = [],
+	routes,
 	middleware,
-	functions = {},
+	functions,
 }: VercelSiteOptions): (request: Request) => Promise<Response> {
-	const matcher =
-		middleware?.matcher === undefined
-			? null
-			: compileMatcher(middleware.matcher);
+	const matcher = compileMatcher(middleware.matcher);
 	const dispatch = (request: Request): Promise<Response> => {
 		const answer = functions[new URL(request.url).pathname];
 		return answer === undefined ? staticFile(root, request) : answer(request);
@@ -192,15 +189,13 @@ function vercelSite({
 			return layered(
 				new Response(null, {
 					status: routed.redirect.status,
-					headers: { Location: routed.redirect.location },
+					// Vercel passes the query string through a redirect.
+					headers: { Location: `${routed.redirect.location}${url.search}` },
 				}),
 				configured,
 			);
 		}
-		if (
-			middleware === undefined ||
-			(matcher !== null && !matcher(url.pathname))
-		) {
+		if (!matcher(url.pathname)) {
 			return layered(await dispatch(request), configured);
 		}
 		const decision = middleware.handler(request);
@@ -320,7 +315,7 @@ async function serveVercelSite(
 /** One compiled route of the pre-filesystem phase. */
 export interface CompiledRoute {
 	readonly regex: RegExp;
-	/** A redirect's status; undefined for a header route. */
+	/** A redirect's status; undefined for a header or pass-through route. */
 	readonly status: number | undefined;
 	readonly headers: Readonly<Record<string, string>>;
 	/** Whether matching continues past this route, as header routes do. */
@@ -328,16 +323,15 @@ export interface CompiledRoute {
 }
 
 /** What Vercel answers for one path before its filesystem phase. */
-export interface Routed {
-	/** The first redirect that matches, if any. */
+interface Routed {
+	/** The redirect that ended the walk, if one did. */
 	readonly redirect: {
 		readonly status: number;
+		/** Its Location, with the route's captures substituted. */
 		readonly location: string;
 	} | null;
-	/** The headers of every header route that matched before that redirect. */
+	/** The headers of every header route that matched before the walk ended. */
 	readonly headers: Readonly<Record<string, string>>;
-	/** How many redirect routes match: an exact old URL must hit one. */
-	readonly redirectHits: number;
 }
 
 export function compileRoutes(config: {
@@ -386,31 +380,49 @@ function rootVercelRoutes(): readonly CompiledRoute[] {
 	});
 }
 
+// A capture reference in a route's Location: `$1` by index or `$name` by name.
+const CAPTURE_REFERENCE = /\$(?<key>\d+|[A-Za-z_]\w*)/gu;
+
+/** `template` with each capture reference replaced by that capture of `match`. */
+function substituted(template: string, match: RegExpExecArray): string {
+	return template.replace(CAPTURE_REFERENCE, (_, key: string) => {
+		const index = Number(key);
+		const capture = Number.isNaN(index) ? match.groups?.[key] : match[index];
+		return capture ?? "";
+	});
+}
+
 /**
  * Walks compiled routes in order, as Vercel does before its filesystem phase:
- * header routes continue and accumulate headers, the first redirect answers.
+ * a matching `continue` route adds its headers and the walk goes on; any
+ * other matching route ends the walk, answering when it is a redirect.
  */
 export function routePath(
 	routes: readonly CompiledRoute[],
 	pathname: string,
 ): Routed {
 	const headers: Record<string, string> = {};
-	let redirect: Routed["redirect"] = null;
-	let redirectHits = 0;
 	for (const route of routes) {
-		if (!route.regex.test(pathname)) continue;
-		if (route.status !== undefined) {
-			redirectHits += 1;
-			const { Location: location } = route.headers;
-			if (location === undefined) {
-				throw new Error(`redirect route ${route.regex} has no Location`);
-			}
-			redirect ??= { status: route.status, location };
-		} else if (redirect === null && route.continue) {
+		const match = route.regex.exec(pathname);
+		if (match === null) continue;
+		if (route.continue) {
 			Object.assign(headers, route.headers);
+			continue;
 		}
+		if (route.status === undefined) return { redirect: null, headers };
+		const { Location: location } = route.headers;
+		if (location === undefined) {
+			throw new Error(`redirect route ${route.regex} has no Location`);
+		}
+		return {
+			redirect: {
+				status: route.status,
+				location: substituted(location, match),
+			},
+			headers,
+		};
 	}
-	return { redirect, headers, redirectHits };
+	return { redirect: null, headers };
 }
 
 /**

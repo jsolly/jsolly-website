@@ -2,12 +2,12 @@ import {
 	type RegistrationCause,
 	readRegistrationCause,
 } from "../components/recipes/recipe-registration-report.js";
+import { SITE_ORIGIN } from "../content/constants.js";
 import { routes } from "../generated/route-manifest.js";
 import { admitClientError } from "./client-error-admission.js";
 import { recordClientError } from "./client-error-sink.js";
 import {
 	ERROR_CATEGORIES,
-	ERROR_REPORT_ORIGIN,
 	type ErrorCategory,
 	FORWARDING_PROBE,
 	isErrorCategory,
@@ -152,8 +152,8 @@ function failureFields(error: unknown): Readonly<Record<string, unknown>> {
 export async function handleClientError(request: Request): Promise<Response> {
 	if (request.method !== "POST") return respond(405, { Allow: "POST" });
 	if (
-		new URL(request.url).origin !== ERROR_REPORT_ORIGIN ||
-		request.headers.get("origin") !== ERROR_REPORT_ORIGIN
+		new URL(request.url).origin !== SITE_ORIGIN ||
+		request.headers.get("origin") !== SITE_ORIGIN
 	) {
 		return respond(403);
 	}

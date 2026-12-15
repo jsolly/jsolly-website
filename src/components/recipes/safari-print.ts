@@ -3,7 +3,7 @@
 const IOS = /iPhone|iPad|iPod/u;
 
 /** What the handoff reads of `navigator`; Safari alone defines `standalone`. */
-export interface PrintingBrowser {
+interface PrintingBrowser {
 	readonly userAgent: string;
 	readonly platform: string;
 	readonly maxTouchPoints: number;
@@ -25,7 +25,7 @@ export function needsSafariPrint(
 	return ios && (browser.standalone === true || standalone);
 }
 
-export interface SafariPrintLinks {
+interface SafariPrintLinks {
 	/** The page to print from, as an ordinary copyable URL. */
 	readonly url: string;
 	/** The same page in Safari's own scheme, or "" for a page not served over HTTPS. */

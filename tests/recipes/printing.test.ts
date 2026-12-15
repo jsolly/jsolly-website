@@ -168,9 +168,10 @@ const COOKING_COPY_PROBES = {
 	controls: ".library-controls",
 } as const;
 
-it("A visitor can print a meal or smoothie from its library card and get the same cooking copy as its page", {
-	timeout: 90_000,
-}, async ({ site, browser }) => {
+it("A visitor can print a meal or smoothie from its library card and get the same cooking copy as its page", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const context = await browser.newContext({
 		viewport: DESKTOP,
@@ -263,9 +264,10 @@ it("A visitor can print a meal or smoothie from its library card and get the sam
 const SETTINGS_KEY = "recipes-settings-v1";
 const savedSettings = z.object({ servings: z.number(), units: z.string() });
 
-it("A visitor who changes servings in the library keeps the units they chose on a recipe page, in saved settings, card links and printouts", {
-	timeout: 60_000,
-}, async ({ site, browser }) => {
+it("A visitor who changes servings in the library keeps the units they chose on a recipe page, in saved settings, card links and printouts", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const recipe = findRecipe(recipes, MEAL_ID);
 	const context = await browser.newContext({
@@ -354,9 +356,10 @@ it("A visitor who changes servings in the library keeps the units they chose on 
 	}
 });
 
-it("A visitor can print all smoothies at once and return to the library afterward", {
-	timeout: 60_000,
-}, async ({ site, browser }) => {
+it("A visitor can print all smoothies at once and return to the library afterward", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const smoothies = recipes.filter((recipe) => recipe.type === "smoothie");
 	assert.ok(smoothies.length > 1);

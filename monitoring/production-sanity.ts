@@ -3,9 +3,8 @@
 // proves in a fresh worker-enabled context that the scenario's service worker
 // activates at its scope and controls its page after a reload. Every
 // diagnostic lands in the receipt, which it writes under `artifactsDir` with
-// each context's screenshot and trace and the run's event journal
-// (`sanity-journal.ts`). Its caller supplies the browser launch: a loopback
-// Chromium for a local build, a plain one for production.
+// each context's screenshot and trace. Its caller supplies the browser launch:
+// a loopback Chromium for a local build, a plain one for production.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -13,27 +12,10 @@ import type {
 	Browser,
 	BrowserContext,
 	Request as BrowserRequest,
-	CDPSession,
 	Page,
 } from "playwright";
 import { isReleaseId } from "../src/lib/release-id.ts";
-import { LOOPBACK_HOSTS } from "./constants.ts";
-import {
-	captureSteps,
-	createEventJournal,
-	type FrameRole,
-	JOURNAL_FILE,
-	journalJson,
-	type PageJournal,
-} from "./sanity-journal.ts";
-import {
-	LIFECYCLE_BINDING,
-	LIFECYCLE_SCRIPT,
-	LIFECYCLE_WORLD,
-	lifecycleDocuments,
-} from "./sanity-lifecycle.ts";
 
-const REQUEST_ID = /^[\w-]{1,100}$/u;
 const PAGE_TIMEOUT_MS = 15_000;
 const TRACING = { screenshots: true, snapshots: true, sources: true } as const;
 // How long a run waits for readiness, between readiness polls, for the browser
@@ -51,7 +33,8 @@ interface SanityRequest {
 
 /**
  * The sanity request a workflow passes in `env`; throws when either value is
- * missing or malformed, so no run starts without a release to hold the site to.
+ * missing or the release is not a full SHA, so no run starts without a release
+ * to hold the site to.
  */
 export function parseSanityRequest(env: {
 	readonly PRODUCTION_SANITY_REQUEST_ID?: string | undefined;
@@ -61,11 +44,7 @@ export function parseSanityRequest(env: {
 		PRODUCTION_SANITY_REQUEST_ID: requestId,
 		PRODUCTION_SANITY_RELEASE_SHA: releaseSha,
 	} = env;
-	if (requestId === undefined || !REQUEST_ID.test(requestId)) {
-		throw new Error(
-			`PRODUCTION_SANITY_REQUEST_ID must be 1-100 letters, digits, "_" or "-"; got ${JSON.stringify(requestId)}.`,
-		);
-	}
+	if (!requestId) throw new Error("PRODUCTION_SANITY_REQUEST_ID is required.");
 	if (!isReleaseId(releaseSha)) {
 		throw new Error(
 			`PRODUCTION_SANITY_RELEASE_SHA must be a full lowercase commit SHA; got ${JSON.stringify(releaseSha)}.`,
@@ -102,7 +81,7 @@ interface ServiceWorkerCheck {
 }
 
 export interface SanityScenario {
-	/** The https origin it verifies (http only on a loopback host). */
+	/** The origin it verifies, with no trailing slash. */
 	readonly origin: string;
 	/** The worker-blocked browser steps, run from the origin's home page. */
 	readonly sanity: (context: SanityContext) => Promise<void>;
@@ -150,7 +129,7 @@ interface SanityReceipt extends SanityRequest {
 interface SanityRun {
 	readonly scenario: SanityScenario;
 	readonly request: SanityRequest;
-	/** The directory that receives receipt.json, screenshots, traces and the event journal. */
+	/** The directory that receives receipt.json, screenshots and traces. */
 	readonly artifactsDir: string;
 	readonly launch: () => Promise<Browser>;
 }
@@ -161,38 +140,12 @@ interface WorkerUrls {
 	readonly script: string;
 }
 
-/** The scenario's origin, if the runner may verify it: https, or http on a loopback host. */
-function verifiableOrigin(text: string): string {
-	const url = URL.parse(text);
-	if (url === null || url.href !== `${url.origin}/`) {
-		throw new Error(`Sanity origin ${text} must be a bare origin.`);
-	}
-	const loopback = url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname);
-	if (url.protocol !== "https:" && !loopback) {
-		throw new Error(`Sanity origin ${text} must use HTTPS.`);
-	}
-	return url.origin;
-}
-
-/** The check's paths as absolute URLs on `origin`; throws when one cannot be. */
-function workerUrls(check: ServiceWorkerCheck, origin: string): WorkerUrls {
-	const resolve = (name: keyof WorkerUrls) => {
-		const url = new URL(check[name], origin);
-		if (url.origin !== origin || url.search !== "" || url.hash !== "") {
-			throw new Error(`Noncanonical service worker ${name}: ${check[name]}`);
-		}
-		return url.href;
-	};
-	const urls = {
-		page: resolve("page"),
-		scope: resolve("scope"),
-		script: resolve("script"),
-	};
-	if (!urls.scope.endsWith("/") || !urls.page.startsWith(urls.scope)) {
-		throw new Error("Service worker page must be inside its directory scope");
-	}
-	return urls;
-}
+/** The check's paths as absolute URLs on `origin`. */
+const workerUrls = (check: ServiceWorkerCheck, origin: string): WorkerUrls => ({
+	page: new URL(check.page, origin).href,
+	scope: new URL(check.scope, origin).href,
+	script: new URL(check.script, origin).href,
+});
 
 /** Throws unless `url` answered 2xx on `origin`. */
 function verifyAnswer(url: string, status: number, origin: string): void {
@@ -293,224 +246,23 @@ async function navigationCancellation(
 }
 
 /**
- * Which of `page`'s frames sent `request`. A navigation request for a frame
- * not created yet has no frame to return, and so is never the main frame's.
+ * Whether `request` navigates `page`'s main frame. A navigation request for a
+ * frame not created yet has no frame to return, and so is never the main
+ * frame's.
  */
-function frameRole(request: BrowserRequest, page: Page): FrameRole {
+function isMainFrameNavigation(request: BrowserRequest, page: Page): boolean {
+	if (!request.isNavigationRequest()) return false;
 	try {
-		return request.frame() === page.mainFrame() ? "main" : "child";
+		return request.frame() === page.mainFrame();
 	} catch {
-		return "none";
+		return false;
 	}
-}
-
-/** `request` as the event journal records it. */
-function requestFacts(request: BrowserRequest, page: Page) {
-	return {
-		url: request.url(),
-		method: request.method(),
-		resourceType: request.resourceType(),
-		frame: frameRole(request, page),
-		navigation: request.isNavigationRequest(),
-	};
-}
-
-/** DevTools' command that adds a script every new document runs. */
-// biome-ignore lint/security/noSecrets: a DevTools protocol method name, not credential material.
-const ADD_SCRIPT = "Page.addScriptToEvaluateOnNewDocument";
-
-/**
- * Journals `page`'s network and navigation events and each of its documents'
- * lifecycle reports from its own Chromium DevTools session, from now until
- * the browser closes. The lifecycle script runs in an isolated world and
- * reports through a binding exposed only to that world, so the page's main
- * world gains nothing. Capture never fails a run: a step that fails, or a
- * report that cannot be read, is journaled as a `capture-gap`. Listeners are
- * subscribed first, so events keep arriving after a later step fails, and the
- * network and lifecycle steps install independently.
- */
-async function journalDevtools(
-	context: BrowserContext,
-	page: Page,
-	journal: PageJournal,
-): Promise<void> {
-	let session: CDPSession;
-	try {
-		session = await context.newCDPSession(page);
-	} catch (error) {
-		journal.devtools({
-			event: "capture-gap",
-			step: "newCDPSession",
-			error: String(error),
-		});
-		return;
-	}
-	const documents = lifecycleDocuments();
-	session.on("Network.requestWillBeSent", (sent) =>
-		journal.devtools({
-			event: "Network.requestWillBeSent",
-			requestId: sent.requestId,
-			loaderId: sent.loaderId,
-			frameId: sent.frameId ?? null,
-			documentURL: sent.documentURL,
-			url: sent.request.url,
-			method: sent.request.method,
-			type: sent.type ?? null,
-			timestamp: sent.timestamp,
-			wallTime: sent.wallTime,
-			redirect: sent.redirectResponse !== undefined,
-		}),
-	);
-	session.on("Network.responseReceived", (received) =>
-		journal.devtools({
-			event: "Network.responseReceived",
-			requestId: received.requestId,
-			loaderId: received.loaderId,
-			frameId: received.frameId ?? null,
-			url: received.response.url,
-			status: received.response.status,
-			type: received.type,
-			timestamp: received.timestamp,
-		}),
-	);
-	session.on("Network.loadingFinished", (finished) =>
-		journal.devtools({
-			event: "Network.loadingFinished",
-			requestId: finished.requestId,
-			timestamp: finished.timestamp,
-		}),
-	);
-	session.on("Network.loadingFailed", (failed) =>
-		journal.devtools({
-			event: "Network.loadingFailed",
-			requestId: failed.requestId,
-			type: failed.type,
-			errorText: failed.errorText,
-			canceled: failed.canceled ?? null,
-			blockedReason: failed.blockedReason ?? null,
-			timestamp: failed.timestamp,
-		}),
-	);
-	session.on("Page.frameRequestedNavigation", (requested) =>
-		journal.devtools({
-			event: "Page.frameRequestedNavigation",
-			frameId: requested.frameId,
-			url: requested.url,
-			reason: requested.reason,
-			disposition: requested.disposition,
-		}),
-	);
-	session.on("Page.frameStartedNavigating", (started) =>
-		journal.devtools({
-			event: "Page.frameStartedNavigating",
-			frameId: started.frameId,
-			loaderId: started.loaderId,
-			url: started.url,
-			navigationType: started.navigationType,
-		}),
-	);
-	session.on("Page.frameNavigated", ({ frame, type }) => {
-		documents.committed(frame.id, frame.loaderId);
-		journal.devtools({
-			event: "Page.frameNavigated",
-			frameId: frame.id,
-			parentId: frame.parentId ?? null,
-			loaderId: frame.loaderId,
-			url: frame.url,
-			type,
-		});
-	});
-	session.on("Page.navigatedWithinDocument", (navigated) =>
-		journal.devtools({
-			event: "Page.navigatedWithinDocument",
-			frameId: navigated.frameId,
-			url: navigated.url,
-			navigationType: navigated.navigationType,
-		}),
-	);
-	session.on("Page.lifecycleEvent", (lifecycle) =>
-		journal.devtools({
-			event: "Page.lifecycleEvent",
-			frameId: lifecycle.frameId,
-			loaderId: lifecycle.loaderId,
-			name: lifecycle.name,
-			timestamp: lifecycle.timestamp,
-		}),
-	);
-	session.on("Runtime.executionContextCreated", ({ context: created }) => {
-		// DevTools names the context's frame in `auxData`, which it types loosely.
-		const { frameId }: { readonly frameId?: string } = created.auxData ?? {};
-		documents.created({
-			id: created.id,
-			name: created.name,
-			frameId: frameId ?? null,
-		});
-	});
-	session.on(
-		"Runtime.bindingCalled",
-		({ name, payload, executionContextId }) => {
-			if (name !== LIFECYCLE_BINDING) return;
-			const received = documents.received(executionContextId, payload);
-			if (received.ok) journal.lifecycle(received.event);
-			else {
-				journal.devtools({
-					event: "capture-gap",
-					step: "Runtime.bindingCalled",
-					error: received.error,
-				});
-			}
-		},
-	);
-	await captureSteps(journal, [
-		["Network.enable", () => session.send("Network.enable")],
-		["Page.enable", () => session.send("Page.enable")],
-		[
-			"Page.setLifecycleEventsEnabled",
-			() => session.send("Page.setLifecycleEventsEnabled", { enabled: true }),
-		],
-		[
-			"Page.getFrameTree",
-			async () => {
-				const { frameTree } = await session.send("Page.getFrameTree");
-				documents.committed(frameTree.frame.id, frameTree.frame.loaderId);
-				journal.devtools({
-					event: "Page.getFrameTree",
-					mainFrameId: frameTree.frame.id,
-					loaderId: frameTree.frame.loaderId,
-					url: frameTree.frame.url,
-				});
-			},
-		],
-	]);
-	// Runtime first: a binding call reaches the session only once it is on,
-	// and the script reports the open document as soon as it is added.
-	await captureSteps(journal, [
-		["Runtime.enable", () => session.send("Runtime.enable")],
-		[
-			"Runtime.addBinding",
-			() =>
-				session.send("Runtime.addBinding", {
-					name: LIFECYCLE_BINDING,
-					executionContextName: LIFECYCLE_WORLD,
-				}),
-		],
-		[
-			ADD_SCRIPT,
-			() =>
-				session.send(ADD_SCRIPT, {
-					source: LIFECYCLE_SCRIPT,
-					worldName: LIFECYCLE_WORLD,
-					runImmediately: true,
-				}),
-		],
-	]);
 }
 
 /**
  * Runs `scenario` against its origin for `request` and resolves to the
- * receipt it also writes, then writes the run's event journal; every failure
- * is in `errors`, so it only rejects when the receipt or the journal cannot be
- * written.
+ * receipt it also writes; every failure is in `errors`, so it only rejects
+ * when the receipt cannot be written.
  */
 export async function runSanity({
 	scenario,
@@ -519,7 +271,6 @@ export async function runSanity({
 	launch,
 }: SanityRun): Promise<SanityReceipt> {
 	await mkdir(artifactsDir, { recursive: true });
-	const journal = createEventJournal();
 	const observations: SanityObservation[] = [];
 	const errors: string[] = [];
 	const recordError = (error: unknown) => {
@@ -553,60 +304,25 @@ export async function runSanity({
 	// Watches one page: every console error, page error, same-origin HTTP
 	// error and failed request becomes a receipt error, except a request
 	// aborted after an answered navigation (a reload included) began leaving
-	// the document that sent it. Every event it reads, and the page's DevTools
-	// record, also goes to the page's journal, which decides nothing.
-	const watchPage = async (
-		owner: BrowserContext,
-		target: Page,
-		pageJournal: PageJournal,
-	) => {
+	// the document that sent it.
+	const watchPage = (target: Page) => {
 		const documents = documentNavigations();
 		target.setDefaultTimeout(PAGE_TIMEOUT_MS);
 		target.on("request", (sent) => {
-			const facts = requestFacts(sent, target);
-			pageJournal.page({ event: "request", ...facts });
-			if (facts.navigation && facts.frame === "main") {
-				documents.navigating(sent);
-			} else documents.sent(sent);
+			if (isMainFrameNavigation(sent, target)) documents.navigating(sent);
+			else documents.sent(sent);
 		});
 		target.on("framenavigated", (frame) => {
-			const main = frame === target.mainFrame();
-			pageJournal.page({
-				event: "framenavigated",
-				frame: main ? "main" : "child",
-				url: frame.url(),
-			});
-			if (main) documents.committed();
+			if (frame === target.mainFrame()) documents.committed();
 		});
-		target.on("requestfinished", (finished) => {
-			pageJournal.page({
-				event: "requestfinished",
-				...requestFacts(finished, target),
-			});
-			documents.finished(finished);
-		});
+		target.on("requestfinished", (finished) => documents.finished(finished));
 		target.on("console", (message) => {
-			pageJournal.page({
-				event: "console",
-				type: message.type(),
-				text: message.text(),
-				url: message.location().url,
-			});
 			if (message.type() === "error") recordError(`console: ${message.text()}`);
 		});
-		target.on("pageerror", (error) => {
-			pageJournal.page({ event: "pageerror", text: String(error) });
-			recordError(`pageerror: ${error}`);
-		});
+		target.on("pageerror", (error) => recordError(`pageerror: ${error}`));
 		target.on("requestfailed", (failed) => {
 			const navigation = documents.leaving(failed);
 			const failure = failed.failure()?.errorText ?? "unknown failure";
-			pageJournal.page({
-				event: "requestfailed",
-				...requestFacts(failed, target),
-				failure,
-				leaving: navigation?.url() ?? null,
-			});
 			if (new URL(failed.url()).origin !== origin) return;
 			diagnostics.push(
 				(async () => {
@@ -637,12 +353,6 @@ export async function runSanity({
 			);
 		});
 		target.on("response", (answer) => {
-			pageJournal.page({
-				event: "response",
-				...requestFacts(answer.request(), target),
-				url: answer.url(),
-				status: answer.status(),
-			});
 			if (new URL(answer.url()).origin !== origin) return;
 			if (answer.status() >= 400) {
 				recordError(`HTTP ${answer.status()}: ${answer.url()}`);
@@ -658,7 +368,6 @@ export async function runSanity({
 				});
 			}
 		});
-		await journalDevtools(owner, target, pageJournal);
 	};
 
 	let browser: Browser | undefined;
@@ -670,7 +379,7 @@ export async function runSanity({
 	let behaviorDeadline: NodeJS.Timeout | undefined;
 	let success = false;
 	try {
-		origin = verifiableOrigin(scenario.origin);
+		origin = scenario.origin;
 		const urls = workerUrls(scenario.serviceWorker, origin);
 		const home = `${origin}/`;
 		const ready = Date.now() + READINESS_MS;
@@ -694,10 +403,9 @@ export async function runSanity({
 		// Routing disables the HTTP cache so every document comes from the network.
 		await blocked.route("**/*", (route) => route.continue());
 		await blocked.tracing.start(TRACING);
-		const blockedJournal = journal.openContext("block");
 		const mainPage = await blocked.newPage();
 		page = mainPage;
-		await watchPage(blocked, mainPage, blockedJournal.openPage());
+		watchPage(mainPage);
 		scenarioRun = (async () => {
 			const response = await mainPage.goto(home, {
 				waitUntil: "domcontentloaded",
@@ -715,10 +423,9 @@ export async function runSanity({
 			const allowed = await launched.newContext({ serviceWorkers: "allow" });
 			workerContext = allowed;
 			await allowed.tracing.start(TRACING);
-			const allowedJournal = journal.openContext("allow");
 			const controlledPage = await allowed.newPage();
 			workerPage = controlledPage;
-			await watchPage(allowed, controlledPage, allowedJournal.openPage());
+			watchPage(controlledPage);
 			observations.push(
 				await verifyServiceWorker(controlledPage, urls, scenario.serviceWorker),
 			);
@@ -772,10 +479,6 @@ export async function runSanity({
 	await writeFile(
 		join(artifactsDir, "receipt.json"),
 		`${JSON.stringify(receipt, null, 2)}\n`,
-	);
-	await writeFile(
-		join(artifactsDir, JOURNAL_FILE),
-		journalJson(journal.document()),
 	);
 	return receipt;
 }

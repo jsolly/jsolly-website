@@ -62,7 +62,7 @@ export function routeRequest(request: Request, assets: AssetDigests): Route {
 	return { kind: "snapshot", key };
 }
 
-export type OfflineFallback = "saved-library" | "placeholder-image" | null;
+type OfflineFallback = "saved-library" | "placeholder-image" | null;
 
 /** What the worker serves for snapshot `key` once storage and the network both failed. */
 export function offlineFallback(

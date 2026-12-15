@@ -11,7 +11,9 @@ export const ERROR_CATEGORIES = Object.freeze({
 	"recipe-print": "Recipe printing failed.",
 	"recipe-share": "Recipe sharing failed.",
 	"recipe-copy": "Copying a recipe link failed.",
-	// Older installed recipe documents still send the generic category.
+	// Sent by recipe documents built before #235 (2026-11-07). An installed app
+	// not opened since serves that cached shell first, and saved recipes from
+	// those releases keep their own documents, so keep it while they exist.
 	"recipe-update": "A recipe app update failed.",
 	"recipe-update-registration": "Recipe offline registration failed.",
 	"recipe-update-download": "A recipe app download failed.",
@@ -30,8 +32,6 @@ export type ErrorCategory = keyof typeof ERROR_CATEGORIES;
 export function isErrorCategory(value: string): value is ErrorCategory {
 	return Object.hasOwn(ERROR_CATEGORIES, value);
 }
-
-export const ERROR_REPORT_ORIGIN = "https://www.jsolly.com";
 
 // Sent only by the production sanity check to prove reports still reach CloudWatch.
 // The receiver records it at info level, so the error metric pattern and

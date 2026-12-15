@@ -27,13 +27,13 @@ import type {
 } from "./types.js";
 
 /** An ingredient that is both measured for display and scaled by servings. */
-export type ScaledMeasurable = Measurable & ScalableIngredient;
+type ScaledMeasurable = Measurable & ScalableIngredient;
 /** An optional side's own macros plus its measured fat, for one diner. */
 export interface SideNutrition extends MacroProfile {
 	readonly fat_g: number | null;
 }
 /** What sideNutrition reads: the recipe's measured rows and its side choices. */
-export interface SideSubject extends NutritionSubject {
+interface SideSubject extends NutritionSubject {
 	readonly familyOptions: readonly {
 		readonly id: string;
 		readonly nutrition: MacroProfile;

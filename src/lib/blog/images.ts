@@ -14,7 +14,7 @@ export function responsiveImage(path: string) {
 
 /** New CMS uploads stay as authored; bare legacy upload paths must be migrated. */
 export function imageUrl(path: string) {
-	if (!path || path === "default.webp") return DEFAULT_IMAGE;
+	if (!path) return DEFAULT_IMAGE;
 	if (ABSOLUTE_HTTP.test(path) || path.startsWith("/")) return path;
 	throw new Error(
 		`Blog images require a root-relative or absolute URL: ${path}`,

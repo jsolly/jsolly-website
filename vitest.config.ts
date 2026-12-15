@@ -47,13 +47,12 @@ const { include, exclude, maxWorkers } = selectSuite(availableParallelism());
 
 export default defineConfig({
 	test: {
-		env: { ASTRO_TELEMETRY_DISABLED: "1" },
 		include,
 		exclude,
 		pool: "forks",
 		maxWorkers,
-		sequence: { hooks: "list" },
-		testTimeout: 60_000,
-		hookTimeout: 60_000,
+		// AGENTS.md: each test, its file's fixture startup included, stays
+		// under 30 s on CI.
+		testTimeout: 30_000,
 	},
 });

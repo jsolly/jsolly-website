@@ -4,7 +4,6 @@
 	import { flushSync, onMount, tick, untrack } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
 	import { activeFilters, type FilterChip, withoutFilter, withoutFilters } from "./active-filters.js";
-	import { STORAGE_KEY } from "./constants.js";
 	import { isRecipeType } from "./guards.js";
 	import LibraryControls from "./LibraryControls.svelte";
 	import NativeRecipeControls from "./NativeRecipeControls.svelte";
@@ -18,7 +17,7 @@
 	import { createRecipePackLoader } from "./recipe-pack.js";
 	import { createRecipePrintSession } from "./recipe-print-session.js";
 	import { parseCount, parseSavedSettings, withServings } from "./recipe-settings.js";
-	import { readStoredRecord } from "./recipe-storage.js";
+	import { readSavedSettings, writeSavedSettings } from "./recipe-settings-store.js";
 	import { collectionHref, readRecipeURL, recipeBrowseHref } from "./recipe-url.js";
 	import type { Recipe, RecipeIndexEntry, RecipeType, SavedSettings } from "./types.js";
 
@@ -238,23 +237,15 @@
 	}
 
 	function readSettings(): SavedSettings {
-		let stored: unknown = {};
-		try {
-			stored = readStoredRecord(STORAGE_KEY);
-		} catch (error) {
-			reportFailure("recipe-storage-read", "Recipe settings could not be restored; using defaults.", error);
-			message = "Saved preferences could not be read; using defaults.";
-		}
-		return parseSavedSettings(stored, { recipes: recipeIndex, ingredients: initial.filterChoices.smoothieIngredients });
+		const context = { recipes: recipeIndex, ingredients: initial.filterChoices.smoothieIngredients };
+		const stored = readSavedSettings(context);
+		if (stored !== null) return stored;
+		message = "Saved preferences could not be read; using defaults.";
+		return parseSavedSettings({}, context);
 	}
 
 	function persistSettings(value: SavedSettings) {
-		try {
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-		} catch (error) {
-			reportFailure("recipe-storage-write", "Recipe settings could not be saved; changes apply only to this visit.", error);
-			message = "Preferences apply to this visit but could not be saved.";
-		}
+		if (!writeSavedSettings(value)) message = "Preferences apply to this visit but could not be saved.";
 	}
 
 	onMount(() => {

@@ -6,7 +6,7 @@ import { validateSettings } from "./recipe-settings.js";
 import type { MeasureUnit, SettingsInput } from "./types.js";
 
 /** What instruction quantities read: the recipe's measured ingredients. */
-export interface QuantitySubject {
+interface QuantitySubject {
 	readonly id: string;
 	readonly ingredients: readonly (Measurable & ScalableIngredient)[];
 }

@@ -580,7 +580,8 @@ The library saves `{ servings, units, filters, appliancesOnHand, familyChoice, f
 `localStorage` under `recipes-settings-v1` (J13). The old blogthedata.com key is
 on another origin and is not read, so preferences reset once for returning
 visitors. Every saved key is validated on load; anything that no longer fits is
-reset. Recipe pages read and update the same record. Servings, units, side and
+reset. Recipe pages read and update the same record, through the one module
+that owns it (`recipe-settings-store.ts`). Servings, units, side and
 side-diner changes on a page are saved there and replace the matching URL
 settings. A page link without `servings`, `units`, `starch` or `sideDiners` uses
 the saved side and count. A link carrying explicit recipe settings, such as a share or non-default
@@ -728,8 +729,8 @@ is keto. Vegetarian uses the canonical verified vegetarian flag, excluding meat
 and unverified cheese recipes. No current meal is verified vegan. Vegetarian and
 plant-forward are not protein choices. Saved settings and native GET forms use
 `vegetarianOnly` as a boolean (`=1` in URLs). The retired `mealKetoOnly`,
-`smoothieKetoOnly` and `mealStyle` values are ignored. Saving preferences removes
-the retired keto keys without discarding unrelated filters. Carbs clears by
+`smoothieKetoOnly` and `mealStyle` values are ignored, and the library's next
+settings save writes its filters without them. Carbs clears by
 unticking choices; other multi-choice filters disable Clear selections when empty.
 
 Recipe pages print their on-screen cooking content directly. Individual card

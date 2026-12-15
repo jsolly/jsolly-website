@@ -22,9 +22,11 @@ const it = suiteIt.extend(
 	async ({}) => publishedPosts(),
 );
 
-it("A visitor scrolling the blog loads posts until a pause, continues by keyboard, and keeps the loaded posts on return", {
-	timeout: 30_000,
-}, async ({ site, browser, published }) => {
+it("A visitor scrolling the blog loads posts until a pause, continues by keyboard, and keeps the loaded posts on return", async ({
+	site,
+	browser,
+	published,
+}) => {
 	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
 		await navigate(site, page);
@@ -116,7 +118,7 @@ it("A phone keyboard user can press Load more for the next three posts, and focu
 
 // The tall viewport keeps every batch in reach, so its observer reports the
 // load-more area once, as intersecting, and never again.
-it("A visitor with a tall screen gets posts loaded automatically until the pause, then sees Load more", async ({
+it("A visitor with a tall screen gets posts loaded automatically until the pause, then can click Load more to add the next posts in place, with focus on the first new one", async ({
 	site,
 	browser,
 	published,
@@ -134,22 +136,6 @@ it("A visitor with a tall screen gets posts loaded automatically until the pause
 			`Showing 12 of ${published.length} articles`,
 		);
 		assert.equal(await loadMore(page).isVisible(), true);
-		assert.deepEqual(errors, []);
-	} finally {
-		await context.close();
-	}
-});
-
-it("A visitor can click Load more to add the next posts in place, and focus lands on the first new one", async ({
-	site,
-	browser,
-}) => {
-	const { context, page, errors } = await openBrowsePage(browser, site, {
-		viewport: TALL,
-	});
-	try {
-		await navigate(site, page);
-		await page.locator(".load-more-button.paused").waitFor();
 		const documentStarted = await page.evaluate(() => performance.timeOrigin);
 		await loadMore(page).click();
 		await countIs(page, 15);

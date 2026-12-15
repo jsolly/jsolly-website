@@ -1,14 +1,11 @@
 // The recipe app controller, the page entry RecipePwa.astro loads: registers
 // the recipe service worker, verifies each worker's release over a bounded
-// handshake, activates an offered update on request, and renders the pure
-// status in recipe-pwa-status.ts. Preview builds omit the status, so no
-// cache-first worker registers there; development registers none and renders
-// no release to verify against.
+// handshake, activates an offered update on request, and renders its status.
+// Preview builds omit the status, so no cache-first worker registers there;
+// development registers none and renders no release to verify against.
 
 import { fieldsOf } from "../../lib/guards.js";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
-import { reportError } from "../../lib/report-error.js";
-import type { ReportError } from "../../lib/report-error-client.js";
 import {
 	confirmUpdateReload,
 	reloadForUpdate,
@@ -18,37 +15,87 @@ import {
 } from "../../lib/website-update.js";
 import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.js";
 import { withRecipeActivation } from "./recipe-browse-coordination.js";
-import {
-	activationChanged,
-	beginApply,
-	checkFailed,
-	connectivityChanged,
-	decideApply,
-	dismiss,
-	downloadFailed,
-	downloadStarted,
-	endApply,
-	type FoundUpdate,
-	failApply,
-	initialRecipePwa,
-	offeredUpdate,
-	type RecipePwaState,
-	recipePwaView,
-	reopen,
-	updateObserved,
-} from "./recipe-pwa-status.js";
+import { reportFailure } from "./recipe-failures.js";
+import { pageRelease, within } from "./recipe-worker-client.js";
+import type { WorkerMessage } from "./recipe-worker-messages.js";
+
+/** Why the status shows a retry message instead of the plain announcement. */
+type RecipePwaProblem = "stale-shell" | "target-changed" | "apply-failed";
+
+const PROBLEMS: Readonly<Record<RecipePwaProblem, string>> = {
+	"stale-shell":
+		"This tab still has an older version. Try Update and reload again.",
+	"target-changed":
+		"A different recipe update is now available. Choose Update and reload again when ready.",
+	"apply-failed":
+		"The recipe update could not be applied. Try Update and reload again.",
+};
+
+/** The app's status: what its worker has done, the update it offers, and what the visitor chose. */
+interface RecipePwaState {
+	/** The browser reports a network connection. */
+	online: boolean;
+	/** An activated worker serves the recipe scope, so opened recipes can be saved. */
+	active: boolean;
+	/** The latest worker download or registration failed. */
+	failed: boolean;
+	/** The latest update check failed; saved recipes are unaffected. */
+	checkFailed: boolean;
+	/** The release an update would bring, once a check or a failed reload found one. */
+	available: ReleaseId | null;
+	/** `available` is a worker waiting in this browser, not one another tab activated. */
+	waiting: boolean;
+	/** The release whose actions the visitor collapsed with Later. */
+	dismissed: ReleaseId | null;
+	/** An Update and reload request is in flight. */
+	applying: boolean;
+	problem: RecipePwaProblem | null;
+}
+
+/** An update a check found: the release a worker serves, and whether it is waiting. */
+interface FoundUpdate {
+	readonly release: ReleaseId;
+	readonly waiting: boolean;
+}
 
 /**
- * The messages a recipe page posts the recipe worker about its lifecycle.
- * `RECIPE_VERSION` asks which release the worker serves, and it answers on the
- * transferred port. `ACTIVATE_RECIPE_UPDATE` asks a waiting worker to activate
- * now if it serves `release`. `RECIPE_CLIENT_READY` says this document
- * finished loading `release`'s shell.
+ * The update a worker this page verified offers, if any. A waiting worker
+ * offers its release unless that is the loaded one and nothing controls the
+ * page; the controller offers its release only when another tab activated it.
  */
-type LifecycleMessage =
-	| { readonly type: "RECIPE_VERSION" }
-	| { readonly type: "ACTIVATE_RECIPE_UPDATE"; readonly release: ReleaseId }
-	| { readonly type: "RECIPE_CLIENT_READY"; readonly release: ReleaseId };
+function offeredUpdate(
+	loaded: ReleaseId,
+	worker: FoundUpdate,
+	controlled: boolean,
+): FoundUpdate | null {
+	const offers = worker.release !== loaded || (worker.waiting && controlled);
+	return offers ? worker : null;
+}
+
+/** What the status says for `state`; `instructions` is the install guidance the page renders. */
+function statusText(state: RecipePwaState, instructions: string): string {
+	if (state.applying) return "Applying recipe update…";
+	if (state.problem !== null) return PROBLEMS[state.problem];
+	if (state.available !== null) {
+		if (state.checkFailed)
+			return "Could not verify the recipe update. Saved recipes remain available. Try Update and reload again.";
+		return state.waiting
+			? "Update available. The updated app is ready. Your saved recipes stay available."
+			: "Recipes were updated in another tab. Reload when you are ready.";
+	}
+	if (!state.active)
+		return state.failed
+			? `Recipes could not be saved offline. Reconnect and reload to try again. ${instructions}`
+			: instructions;
+	const offline = state.online ? "" : "You are offline. ";
+	if (state.failed)
+		return `${offline}Update download failed. Previously saved recipes remain available offline. Reconnect and reload to retry the update.`;
+	if (state.checkFailed)
+		return `${offline}Could not check for recipe updates. Saved recipes remain available. Reconnect and try again.`;
+	return state.online
+		? `Opened recipes can be saved for offline use. ${instructions}`
+		: `${offline}Open Saved recipes to find recipes available on this device. External links need a connection.`;
+}
 
 /** The status aside's elements, as RecipePwa.astro renders them. */
 interface RecipePwaElements {
@@ -68,31 +115,10 @@ const UPDATE_CHECK_MS = 8_000;
 
 function post(
 	worker: ServiceWorker,
-	message: LifecycleMessage,
+	message: WorkerMessage,
 	transfer: Transferable[] = [],
 ): void {
 	worker.postMessage(message, transfer);
-}
-
-/** `promise`, unless `ms` pass first: then a rejection with `timedOut`. */
-function within<Value>(
-	ms: number,
-	promise: Promise<Value>,
-	timedOut: string,
-): Promise<Value> {
-	return new Promise((resolve, reject) => {
-		const timer = setTimeout(() => reject(new Error(timedOut)), ms);
-		promise.then(
-			(value) => {
-				clearTimeout(timer);
-				resolve(value);
-			},
-			(error: unknown) => {
-				clearTimeout(timer);
-				reject(error);
-			},
-		);
-	});
 }
 
 /**
@@ -107,11 +133,19 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 	const instructions = status.textContent;
 	const scope = new URL(RECIPES_PATH, location.origin).href;
 	const script = new URL(PWA_WORKER_PATH, location.origin).href;
-	let state: RecipePwaState = initialRecipePwa(
-		loaded,
-		staleUpdateAttempt("recipes", loaded),
-		navigator.onLine,
-	);
+	// The release a previous reload of this tab tried and failed to reach.
+	const staleTarget = staleUpdateAttempt("recipes", loaded);
+	const state: RecipePwaState = {
+		online: navigator.onLine,
+		active: false,
+		failed: false,
+		checkFailed: false,
+		available: staleTarget,
+		waiting: false,
+		dismissed: null,
+		applying: false,
+		problem: staleTarget === null ? null : "stale-shell",
+	};
 	let registration: ServiceWorkerRegistration | null = null;
 	let downloading: ServiceWorker | null = null;
 	// Each refresh takes the next number; one that settles after a newer one
@@ -119,31 +153,30 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 	let refreshes = 0;
 
 	function render() {
-		const view = recipePwaView(state, instructions);
-		// The markup spells "no release" as an empty attribute.
-		const target = view.target ?? "";
+		const text = statusText(state, instructions);
+		// The available release; a new target re-announces the status. The
+		// markup spells "no release" as an empty attribute.
+		const target = state.available ?? "";
 		if (
-			status.textContent !== view.message ||
+			status.textContent !== text ||
 			status.getAttribute("data-target") !== target
 		) {
-			status.textContent = view.message;
+			status.textContent = text;
 			status.setAttribute("data-target", target);
 		}
-		elements.action.hidden = view.actionHidden;
-		elements.reopen.hidden = view.reopenHidden;
-		update.disabled = view.busy;
-		later.disabled = view.busy;
-		elements.container.hidden = view.hidden;
-	}
-
-	/**
-	 * Sends a failure to monitoring. The reporter promises never to reject; one
-	 * that does anyway is logged here rather than left unhandled.
-	 */
-	function report(...failure: Parameters<ReportError>) {
-		reportError(...failure).catch((error: unknown) => {
-			console.error("Recipe failure report failed:", error);
-		});
+		const offered = state.available !== null;
+		const collapsed = offered && state.dismissed === state.available;
+		elements.action.hidden = !offered || collapsed;
+		elements.reopen.hidden = !offered || !collapsed;
+		update.disabled = state.applying;
+		later.disabled = state.applying;
+		// The aside stays out of the way while all is well online.
+		elements.container.hidden =
+			state.online &&
+			!offered &&
+			state.problem === null &&
+			!state.failed &&
+			!state.checkFailed;
 	}
 
 	const activated = (current: ServiceWorkerRegistration) =>
@@ -196,9 +229,8 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		category: "recipe-update-version" | "recipe-update-check",
 		error: unknown,
 	) {
-		state = checkFailed(state);
-		report(category);
-		console.error("Recipe update check failed:", error);
+		state.checkFailed = true;
+		reportFailure(category, "Recipe update check failed.", error);
 		render();
 	}
 
@@ -244,7 +276,14 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			return false;
 		}
 		if (superseded()) return true;
-		state = updateObserved(state, found, activated(current));
+		// A newly found release replaces any retry message, and with nothing to
+		// update there is nothing to retry.
+		if (found === null || found.release !== state.available)
+			state.problem = null;
+		state.active = activated(current);
+		state.checkFailed = false;
+		state.available = found?.release ?? null;
+		state.waiting = found?.waiting ?? false;
 		announceReady();
 		render();
 		return true;
@@ -266,21 +305,22 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		const worker = current.installing;
 		if (worker === null || worker === downloading) return;
 		downloading = worker;
-		state = downloadStarted(state);
+		// Earlier failures no longer describe the new download.
+		state.failed = false;
+		state.checkFailed = false;
 		let installed = false;
 		worker.addEventListener("statechange", () => {
 			if (worker.state === "installed") installed = true;
 			if (worker.state === "redundant" && !installed) {
-				state = downloadFailed(state);
-				report("recipe-update-download");
-				console.error(
+				state.failed = true;
+				reportFailure(
+					"recipe-update-download",
 					activated(current)
-						? "Recipe update download failed:"
-						: "Recipe offline download failed:",
-					worker.scriptURL,
+						? "Recipe update download failed."
+						: "Recipe offline download failed.",
 				);
 			}
-			state = activationChanged(state, activated(current));
+			state.active = activated(current);
 			render();
 			refreshInBackground(container, current);
 		});
@@ -361,18 +401,22 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			{ release: await askRelease(worker), waiting },
 			workers.controller !== null,
 		);
-		const decision = decideApply(state, offer);
-		if (decision.kind === "stay") {
-			state = decision.state;
+		// Proceed only with the release the visitor was offered. Any other offer
+		// needs a second choice; no offer needs none, so it clears every
+		// outstanding problem and the status returns to what the workers serve.
+		if (offer === null || offer.release !== state.available) {
+			state.available = offer?.release ?? null;
+			state.waiting = offer?.waiting ?? false;
+			state.problem = offer === null ? null : "target-changed";
 			return null;
 		}
 		if (waiting) {
 			if (worker.state !== "installed")
 				throw new Error("Recipe update is not fully installed");
-			await activate(workers, worker, decision.target);
+			await activate(workers, worker, offer.release);
 		} else if (workers.controller !== worker || worker.state !== "activated")
 			throw new Error("Recipe controller changed");
-		return decision.target;
+		return offer.release;
 	}
 
 	async function apply() {
@@ -383,7 +427,8 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			update.focus();
 			return;
 		}
-		state = beginApply(state);
+		state.applying = true;
+		state.problem = null;
 		render();
 		try {
 			// Runs once every tab's recipe browsing has finished, holding new
@@ -391,11 +436,14 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			const target = await withRecipeActivation(activateOffered);
 			if (target !== null) reloadForUpdate("recipes", loaded, target);
 		} catch (error) {
-			state = failApply(state);
-			report("recipe-update-activation");
-			console.error("Recipe update activation failed:", error);
+			state.problem = "apply-failed";
+			reportFailure(
+				"recipe-update-activation",
+				"Recipe update activation failed.",
+				error,
+			);
 		} finally {
-			state = endApply(state);
+			state.applying = false;
 			render();
 		}
 	}
@@ -413,7 +461,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		// recipe-registration-report.ts classifies this message as a scope defect.
 		if (current.scope !== scope) throw new Error("Unexpected recipe scope");
 		registration = current;
-		state = activationChanged(state, activated(current));
+		state.active = activated(current);
 		announceReady();
 		observeDownload(container, current);
 		current.addEventListener("updatefound", () =>
@@ -448,20 +496,24 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		// The cause classifier loads only after register() rejects, so startup
 		// does not carry it.
 		register(container).catch((error: unknown) => {
-			state = downloadFailed(state);
-			report("recipe-update-registration", error);
-			console.error("Recipe service worker registration failed:", error);
+			state.failed = true;
+			reportFailure(
+				"recipe-update-registration",
+				"Recipe service worker registration failed.",
+				error,
+			);
 			render();
 		});
 	}
 
 	later.addEventListener("click", () => {
-		state = dismiss(state);
+		// Fold away the actions for the available release only.
+		state.dismissed = state.available;
 		render();
 		show.focus();
 	});
 	show.addEventListener("click", () => {
-		state = reopen(state);
+		state.dismissed = null;
 		render();
 		update.focus();
 	});
@@ -469,7 +521,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		apply().catch((error: unknown) => window.reportError(error));
 	});
 	subscribePage(() => {
-		state = connectivityChanged(state, navigator.onLine);
+		state.online = navigator.onLine;
 		render();
 	});
 	if (workers !== null)
@@ -501,18 +553,6 @@ function requireElement<T extends Element>(
 	return element;
 }
 
-/** The release this page was built from, which the site update notice carries. */
-function loadedRelease(): ReleaseId {
-	const release = document
-		.querySelector("#site-update-notice")
-		?.getAttribute("data-release");
-	if (!isReleaseId(release))
-		throw new Error(
-			`The recipe app needs the page's release in #site-update-notice, got ${JSON.stringify(release)}`,
-		);
-	return release;
-}
-
 const status = document.querySelector("#recipe-offline-status");
 if (status instanceof HTMLElement && !import.meta.env.DEV) {
 	const container = status.closest(".recipe-pwa");
@@ -536,6 +576,6 @@ if (status instanceof HTMLElement && !import.meta.env.DEV) {
 			),
 			show: requireElement(container, "#recipe-update-show", HTMLButtonElement),
 		},
-		loadedRelease(),
+		pageRelease(),
 	);
 }

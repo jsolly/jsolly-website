@@ -9,7 +9,6 @@ import {
 	stubOffOrigin,
 	waitForHydration,
 } from "../helpers/browser.ts";
-import { readBuilt } from "../helpers/built-site.ts";
 import type { VercelSite } from "../helpers/deployment.ts";
 import { DESKTOP } from "../helpers/fixtures.ts";
 
@@ -96,6 +95,10 @@ export async function focusedOn(page: Page, card: number) {
 	);
 }
 
+/** Orders strings by UTF-16 code unit. */
+export const codePointOrder = (a: string, b: string) =>
+	a < b ? -1 : a > b ? 1 : 0;
+
 export function cardHrefs(page: Page): Promise<(string | null)[]> {
 	return page
 		.locator(".post-card-link")
@@ -106,10 +109,10 @@ export function loadMore(page: Page) {
 	return page.getByRole("link", { name: "Load more posts", exact: true });
 }
 
-export function categoryLinks(document: Document): (string | null)[] {
-	return [...document.querySelectorAll(".post-card .post-meta a")].map((link) =>
-		link.getAttribute("href"),
-	);
+export function categoryLinks(page: Page): Promise<(string | null)[]> {
+	return page
+		.locator(".post-card .post-meta a")
+		.evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 }
 
 export async function openSearch(
@@ -120,16 +123,9 @@ export async function openSearch(
 	await stubOffOrigin(context, site.origin);
 	const page = await context.newPage();
 	page.setDefaultTimeout(5000);
-	// Page and console errors stay apart: the failed-index tests expect a logged
-	// console error while page errors stay empty.
-	const errors: string[] = [];
-	const consoleErrors: string[] = [];
-	page.on("pageerror", (error) => errors.push(String(error)));
-	page.on("console", (message) => {
-		if (message.type() === "error") consoleErrors.push(message.text());
-	});
+	const errors: string[] = collectErrors(page);
 	await navigate(site, page, `/blog/search/${search}`);
-	return { page, errors, consoleErrors };
+	return { page, errors };
 }
 
 export function searchHeading(page: Page) {
@@ -149,36 +145,54 @@ export async function searchResults(page: Page) {
 	return {
 		count: (await status.textContent())?.trim() ?? "",
 		hrefs,
-		firstTitle:
-			hrefs.length > 0
-				? await page.locator(".post-card-link").first().textContent()
-				: null,
+		titles: (await page.locator(".post-card-link").allTextContents()).map(
+			(title) => title.trim(),
+		),
 		cardsInStatus: await status.locator(".post-card").count(),
 	};
 }
 
+/**
+ * What a search for `term` lists, read against the posts' own frontmatter:
+ * the count line, the titles of the leading results (as many as the
+ * published posts titled with the term, which the title boost ranks first),
+ * any listed post that is not published, and any card inside the status line.
+ */
 export function listing(
-	publishedHrefs: ReadonlySet<string>,
+	published: readonly Post[],
+	term: RegExp,
 	found: Awaited<ReturnType<typeof searchResults>>,
 ) {
+	const publishedHrefs = new Set(published.map(({ slug }) => `/blog/${slug}/`));
+	const titled = published.filter(({ title }) => term.test(title)).length;
 	return {
-		countMatchesCards: found.count === countLine(found.hrefs.length),
-		severalPosts: found.hrefs.length > 1,
+		count: found.count,
+		leading: found.titles.slice(0, titled).toSorted(codePointOrder),
 		unpublished: found.hrefs.filter((href) => !publishedHrefs.has(href)),
 		cardsInStatus: found.cardsInStatus,
 	};
 }
 
-/**
- * The robots meta content of the built page at `path` (as readBuilt takes
- * it), or null when the page has none.
- */
-export function robotsMeta(path: string): Promise<string | null> {
-	return readBuilt(
-		path,
-		(document) =>
-			document.querySelector(ROBOTS_META)?.getAttribute("content") ?? null,
-	);
+/** The listing a search for `term` must give, from the posts' frontmatter alone. */
+export function expectedListing(
+	published: readonly Post[],
+	term: RegExp,
+	found: Awaited<ReturnType<typeof searchResults>>,
+) {
+	return {
+		count: countLine(found.hrefs.length),
+		leading: published
+			.filter(({ title }) => term.test(title))
+			.map(({ title }) => title)
+			.toSorted(codePointOrder),
+		unpublished: [],
+		cardsInStatus: 0,
+	};
+}
+
+/** The open page's robots meta content, or null when it has none. */
+export function robotsMeta(page: Page): Promise<string | null> {
+	return page.locator(ROBOTS_META).getAttribute("content");
 }
 
 const POSTS = new URL("../../src/content/blog/posts/", import.meta.url);

@@ -2,33 +2,15 @@ import assert from "node:assert/strict";
 import { access, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { z } from "zod";
 import { launchLoopbackBrowser } from "../../monitoring/loopback-browser.ts";
 import {
 	parseSanityRequest,
 	runSanity,
 } from "../../monitoring/production-sanity.ts";
-import {
-	productionScenario,
-	releaseFile,
-} from "../../monitoring/production-sanity-scenario.ts";
-import { JOURNAL_FILE } from "../../monitoring/sanity-journal.ts";
-import { DIST } from "../helpers/built-site.ts";
+import { productionScenario } from "../../monitoring/production-sanity-scenario.ts";
+import { builtRelease } from "../helpers/built-site.ts";
 import { it } from "../helpers/fixtures.ts";
 
-// The parts of the runner's event journal this test reads.
-const journalFile = z.object({
-	contexts: z.array(
-		z.object({
-			context: z.number(),
-			serviceWorkers: z.string(),
-			pages: z.number(),
-		}),
-	),
-	entries: z.array(
-		z.object({ context: z.number(), source: z.string(), event: z.string() }),
-	),
-});
 // Where a failed run keeps its receipt, screenshots and traces.
 const KEPT = fileURLToPath(
 	new URL("../../test-results/production-sanity-built/", import.meta.url),
@@ -51,20 +33,18 @@ const ARTIFACTS = [
 	"trace.zip",
 	"service-worker.png",
 	"service-worker-trace.zip",
-	JOURNAL_FILE,
 ];
 
 it("A visitor can browse the built site's pages, blog and recipes, and install the recipe app, as the production sanity check sees it", {
-	timeout: 180_000,
+	// The whole production scenario in two browser contexts, recipe worker install included: 10-16 s locally.
+	timeout: 60_000,
 }, async ({ site }) => {
 	const artifactsDir = KEPT;
 	await rm(artifactsDir, { recursive: true, force: true });
 	// The service worker scripts each browser context started, by context.
 	const workersByContext: string[][] = [];
 	try {
-		const { sha } = releaseFile.parse(
-			JSON.parse(await readFile(join(DIST, "release.json"), "utf8")),
-		);
+		const sha = await builtRelease();
 		const receipt = await runSanity({
 			scenario: productionScenario(site.origin),
 			request: parseSanityRequest({
@@ -136,52 +116,9 @@ it("A visitor can browse the built site's pages, blog and recipes, and install t
 		await Promise.all(
 			ARTIFACTS.map((file) => access(join(artifactsDir, file))),
 		);
-
-		const journal = journalFile.parse(
-			JSON.parse(await readFile(join(artifactsDir, JOURNAL_FILE), "utf8")),
-		);
-		assert.deepEqual(
-			journal.contexts,
-			[
-				{ context: 0, serviceWorkers: "block", pages: 1 },
-				{ context: 1, serviceWorkers: "allow", pages: 1 },
-			],
-			"the journal names both contexts and their one page each",
-		);
-		const events = (context: number) =>
-			new Set(
-				journal.entries.flatMap((entry) =>
-					entry.context === context ? [`${entry.source} ${entry.event}`] : [],
-				),
-			);
-		for (const context of [0, 1]) {
-			const seen = events(context);
-			assert.ok(
-				[
-					"page request",
-					"page response",
-					"page requestfinished",
-					"page framenavigated",
-					"devtools Page.getFrameTree",
-					"devtools Network.requestWillBeSent",
-					"devtools Network.loadingFinished",
-					"devtools Page.frameNavigated",
-					"devtools Page.lifecycleEvent",
-					"lifecycle initial",
-					"lifecycle DOMContentLoaded",
-					"lifecycle load",
-					"lifecycle pageshow",
-				].every((event) => seen.has(event)),
-				`context ${context} journals Playwright, DevTools and lifecycle events: ${[...seen].join(", ")}`,
-			);
-			assert.ok(
-				!seen.has("devtools capture-gap"),
-				`context ${context} capture`,
-			);
-		}
 	} catch (error) {
 		throw new Error(
-			`The built-site sanity check failed; its receipt, screenshots, traces and ${JOURNAL_FILE} are kept in ${artifactsDir}`,
+			`The built-site sanity check failed; its receipt, screenshots and traces are kept in ${artifactsDir}`,
 			{ cause: error },
 		);
 	}

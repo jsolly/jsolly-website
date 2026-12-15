@@ -62,7 +62,7 @@ lists each event's fields:
   id, impact or help text), the audit job published results that never reached
   the report job (artifact handoff), or the audit job ended unsuccessfully after
   a clean audit. A job result other than success, failure, cancelled or skipped,
-  or a missing or malformed run variable, fails the report job without writing
+  or a missing run variable, fails the report job without writing
   anything; the missing heartbeat then pages.
 
 The report job downloads the results by the artifact ID the audit job publishes,
@@ -71,8 +71,8 @@ so re-running only a failed report job still reads the original audit.
 Lines carry the rule, impact and help text, never page markup. `check-failed`
 messages come from a fixed set in the script; the audit's own error text stays in
 the run's artifact, because GitHub's secret masking does not apply to these lines
-and they are quoted into alert email. Every string is one line of well-formed
-text of at most 500 characters, without control or format characters.
+and they are quoted into alert email. Every string is cut to at most 500
+characters.
 Only the two scheduled-check `report` jobs hold `id-token: write`: this workflow's, on push, schedule and dispatch
 runs of `main`, and Production sanity's ([shared-infra fields](shared-infra.md)); `zizmor --online` validates workflow permissions in CI. shared-infra owns
 the log group, role, metric filters and alarms. Error lines raise

@@ -52,7 +52,7 @@ const savedRecipesReply = z.union([
 	z.object({ error: z.string() }),
 	z.object({ recipes: z.array(z.object({ id: z.string() })) }),
 ]);
-export const releaseFile = z.object({ sha: z.string() });
+const releaseFile = z.object({ sha: z.string() });
 const postFrontmatter = z.object({ title: z.string() });
 
 // Whether a Vary header names Accept itself (not Accept-Encoding).

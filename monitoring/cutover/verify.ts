@@ -15,8 +15,6 @@ import {
 
 const CONCURRENCY = 8;
 const REQUEST_TIMEOUT_MS = 30_000;
-// The longest body a check reads: every served file is a few KiB at most.
-const MAX_BODY_BYTES = 1 << 20;
 
 /** One deployment to probe: its https origin and, when it also answers http, that origin. */
 export interface Target {
@@ -29,109 +27,6 @@ export interface CheckResult {
 	readonly group: Group;
 	readonly url: string;
 	readonly problem: string | null;
-}
-
-// The system errors of a connection that failed: Node's socket and resolver
-// errors, and undici's socket and timeout errors.
-const CONNECTION_CODES = [
-	"EAI_AGAIN",
-	"ECONNABORTED",
-	"ECONNREFUSED",
-	"ECONNRESET",
-	"EHOSTUNREACH",
-	"ENETDOWN",
-	"ENETUNREACH",
-	"ENOTFOUND",
-	"EPIPE",
-	"ETIMEDOUT",
-	"UND_ERR_BODY_TIMEOUT",
-	"UND_ERR_CLOSED",
-	"UND_ERR_CONNECT_TIMEOUT",
-	"UND_ERR_HEADERS_TIMEOUT",
-	"UND_ERR_SOCKET",
-] as const;
-
-type ConnectionCode = (typeof CONNECTION_CODES)[number];
-
-/** Why no response arrived: the request's deadline passed, or its connection failed. */
-type FailureCode = "timeout" | ConnectionCode;
-
-const connectionCodes: ReadonlySet<string> = new Set(CONNECTION_CODES);
-
-const isConnectionCode = (code: string): code is ConnectionCode =>
-	connectionCodes.has(code);
-
-/**
- * The response's body is longer than the transport reads. The response
- * arrived, so this fails the check and is never worth a retry.
- */
-class OversizedBody extends Error {
-	override readonly name = "OversizedBody";
-	readonly url: string;
-	readonly limit: number;
-
-	constructor(url: string, limit: number) {
-		super(`the body of ${url} is over ${limit} bytes`);
-		this.url = url;
-		this.limit = limit;
-	}
-}
-
-// fetch, and a read or cancel of its body, reject with a TypeError both for a
-// failed connection and for a request fetch refuses to send. Only a failed
-// connection has a CONNECTION_CODES code on the TypeError's cause chain. The
-// walk stops at a link it has already seen, so a looping chain ends.
-function connectionCode(error: TypeError): ConnectionCode | null {
-	const seen = new Set<Error>();
-	for (
-		let link: unknown = error.cause;
-		link instanceof Error && !seen.has(link);
-		link = link.cause
-	) {
-		if (
-			"code" in link &&
-			typeof link.code === "string" &&
-			isConnectionCode(link.code)
-		) {
-			return link.code;
-		}
-		seen.add(link);
-	}
-	return null;
-}
-
-// Whether `error` is `signal`'s abort: once the signal has aborted, its reason
-// itself, or the AbortError or TimeoutError a runtime may raise in its place.
-const abortedBy = (signal: AbortSignal, error: unknown): boolean =>
-	signal.aborted &&
-	(error === signal.reason ||
-		(error instanceof Error &&
-			(error.name === "AbortError" || error.name === "TimeoutError")));
-
-// Every byte of `body`, or OversizedBody once it runs past MAX_BODY_BYTES. The
-// stream's chunks are kept as handed over and copied once, into a buffer of
-// the final size. Leaving the loop early cancels the stream, which releases
-// its connection.
-async function readAtMost(
-	url: string,
-	body: ReadableStream<Uint8Array> | null,
-): Promise<Uint8Array> {
-	const chunks: Uint8Array[] = [];
-	let size = 0;
-	if (body !== null) {
-		for await (const chunk of body) {
-			size += chunk.byteLength;
-			if (size > MAX_BODY_BYTES) throw new OversizedBody(url, MAX_BODY_BYTES);
-			chunks.push(chunk);
-		}
-	}
-	const bytes = new Uint8Array(size);
-	let offset = 0;
-	for (const chunk of chunks) {
-		bytes.set(chunk, offset);
-		offset += chunk.byteLength;
-	}
-	return bytes;
 }
 
 // The fields of `response` the cutover checks read.
@@ -155,40 +50,43 @@ type Answer = CutoverResponse | { readonly failure: string };
 
 /** No complete response arrived: worth one retry. */
 interface NoResponse {
-	readonly noResponse: FailureCode;
+	readonly noResponse: string;
 }
+
+// Why a request got no response: fetch's own message is "fetch failed", and its
+// cause names the connection error.
+const reason = (error: unknown): string =>
+	error instanceof Error
+		? error.cause instanceof Error
+			? error.cause.message
+			: error.message
+		: String(error);
 
 /**
  * One GET of `url`, returning a redirect as answered. It reads the body only
  * when asked, cancelling it otherwise, so the connection is released either
- * way. A request whose deadline passes, or whose connection fails, before the
- * response or while its body is read or cancelled, got no response; a body
- * over MAX_BODY_BYTES fails its check. Any other rejection, such as a request
- * fetch refuses to send, is a bug and propagates unchanged, even after the
- * deadline passed.
+ * way. Any rejection, before the response or while its body is read, is no
+ * response.
  */
 async function get(
 	url: string,
 	readBody: boolean,
-): Promise<Answer | NoResponse> {
-	// An unparsable URL is the caller's bug, never a failed request.
-	const target = new URL(url);
-	const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+): Promise<CutoverResponse | NoResponse> {
 	try {
-		const response = await fetch(target, { redirect: "manual", signal });
+		const response = await fetch(url, {
+			redirect: "manual",
+			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+		});
 		if (!readBody) {
 			await response.body?.cancel();
 			return cutoverResponse(response, null);
 		}
-		return cutoverResponse(response, await readAtMost(url, response.body));
+		return cutoverResponse(
+			response,
+			new Uint8Array(await response.arrayBuffer()),
+		);
 	} catch (error) {
-		if (error instanceof OversizedBody) {
-			return { failure: `body over ${error.limit} bytes` };
-		}
-		if (abortedBy(signal, error)) return { noResponse: "timeout" };
-		const code = error instanceof TypeError ? connectionCode(error) : null;
-		if (code !== null) return { noResponse: code };
-		throw error;
+		return { noResponse: reason(error) };
 	}
 }
 
@@ -243,9 +141,8 @@ function check(
 }
 
 /**
- * Every check's outcome, in plan order. A request that gets no response twice,
- * or answers with a body too long to read, is its check's failure; a request
- * that rejects with anything else is a bug, and the run rejects with it.
+ * Every check's outcome, in plan order. A request that gets no response twice
+ * is its check's failure.
  */
 export function verifyCutover(
 	plan: Plan,

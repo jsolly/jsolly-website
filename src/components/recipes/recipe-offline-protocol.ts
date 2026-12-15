@@ -1,22 +1,18 @@
-// The messages a recipe page sends the recipe service worker's offline
-// storage, and the replies it admits. Each request carries a MessagePort, and
-// the worker answers once on it.
+// The storage messages a recipe page sends the recipe service worker, and the
+// replies it admits. Each request carries a MessagePort, and the worker
+// answers once on it; the wire format is recipe-worker-messages.ts.
 
 import { fieldsOf, isInteger, isString } from "../../lib/guards.js";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
 import { reportFailure } from "./recipe-failures.js";
 import { isPackedRecipe } from "./recipe-pack.js";
+import type { SavedListing, WorkerMessage } from "./recipe-worker-messages.js";
 import type { Recipe } from "./types.js";
 
-export type RecipeStorageRequest =
-	/** Save the release's copy of a recipe for offline use. */
-	| {
-			readonly type: "SAVE_RECIPE";
-			readonly id: string;
-			readonly release: ReleaseId;
-	  }
-	/** List every recipe saved on this device. */
-	| { readonly type: "LIST_SAVED_RECIPES" };
+export type RecipeStorageRequest = Extract<
+	WorkerMessage,
+	{ readonly type: "SAVE_RECIPE" | "LIST_SAVED_RECIPES" }
+>;
 
 /** A storage request that failed: the worker refused it or its reply is unreadable. */
 class RecipeStorageError extends Error {
@@ -44,13 +40,8 @@ export function parseSaveReply(
 	throw unreadable("SAVE_RECIPE");
 }
 
-/** One saved recipe as the worker lists it; `recipe` is in the pack format `schemaVersion` names. */
-export interface SavedRecord {
-	readonly schemaVersion: number;
-	readonly id: string;
-	readonly release: string;
-	readonly recipe: unknown;
-}
+/** One saved recipe as the worker lists it, minus the save time no view reads. */
+type SavedRecord = Omit<SavedListing, "savedAt">;
 
 const isSavedRecord = (value: unknown): value is SavedRecord => {
 	const { schemaVersion, id, release } = fieldsOf(value);

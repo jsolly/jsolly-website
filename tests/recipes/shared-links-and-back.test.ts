@@ -7,15 +7,17 @@ import {
 	loadCanonicalRecipes,
 	openLibraryPage,
 	SERVINGS_LABEL,
+	visibleCardIds,
 	waitForLibraryReady,
 	waitForRecipeReady,
 } from "./recipes.helpers.ts";
 
 const LANDING = "/recipes/";
 
-it("A visitor opening a shared recipe link sees the sender's settings instead of their own saved ones, even after reload", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor opening a shared recipe link sees the sender's settings instead of their own saved ones, even after reload", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const meal = recipes.find(
 		(recipe) => recipe.type === "meal" && recipe.familyOptions.length > 0,
@@ -92,9 +94,10 @@ it("A visitor opening a shared recipe link sees the sender's settings instead of
 	}
 });
 
-it("A visitor who leaves the library and comes Back returns to its first page, place and focus", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor who leaves the library and comes Back returns to its first page, place and focus", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const firstPage = recipes
 		.filter((recipe) => recipe.type === "meal")
@@ -110,12 +113,8 @@ it("A visitor who leaves the library and comes Back returns to its first page, p
 	);
 	const { page, errors } = session;
 	const titles = page.locator(".recipe-card a.title-button");
-	const shownIds = () =>
-		titles.evaluateAll((links) =>
-			links.map((link) => link.getAttribute("data-recipe-id")),
-		);
 	try {
-		assert.deepEqual(await shownIds(), firstPage);
+		assert.deepEqual(await visibleCardIds(page), firstPage);
 		const opened = titles.nth(1);
 		await opened.scrollIntoViewIfNeeded();
 		const left = await page.evaluate(() => Math.round(window.scrollY));
@@ -128,7 +127,7 @@ it("A visitor who leaves the library and comes Back returns to its first page, p
 		await waitForLibraryReady(page);
 		assert.deepEqual(
 			{
-				shown: await shownIds(),
+				shown: await visibleCardIds(page),
 				focused: await page.evaluate(() =>
 					document.activeElement?.getAttribute("data-recipe-id"),
 				),
