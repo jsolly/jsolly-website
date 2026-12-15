@@ -3,7 +3,6 @@
 	"entry": [
 		"middleware.ts",
 		"build/recipes/service-worker.ts",
-		"src/lib/blog/heading-link-copy.ts",
 		"tests/**/*.test.ts",
 		"src/components/recipes/tools/order-ingredients.ts",
 		"src/components/recipes/tools/reconcile-nutrition.ts",

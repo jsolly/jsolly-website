@@ -1,8 +1,8 @@
 ---
 import { JOB_TITLE, ROLE, socialLinks } from "../content/constants.js";
 
-const site = Astro.site ?? new URL("https://www.jsolly.com/");
-const origin = site.origin;
+if (!Astro.site) throw new Error("astro.config.ts must set site for the site JSON-LD.");
+const { origin } = Astro.site;
 const personId = `${origin}/#person`;
 const websiteId = `${origin}/#website`;
 

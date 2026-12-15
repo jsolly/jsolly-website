@@ -1,35 +1,19 @@
 import MiniSearch, { type AsPlainObject } from "minisearch";
 import { z } from "zod";
 
-// The search island parses the small document envelope in the browser, under
-// the site's CSP without unsafe-eval.
+// The search island parses the index envelope in the browser, under the
+// site's CSP without unsafe-eval.
 z.config({ jitless: true });
 
-const searchEntry = z.object({
-	slug: z.string(),
-	title: z.string(),
-	description: z.string(),
-});
-export type SearchEntry = z.infer<typeof searchEntry>;
-
-// One entry per post: a repeated slug would make two results share an id.
-const searchDocuments = z.array(searchEntry).superRefine((entries, context) => {
-	const seen = new Set<string>();
-	for (const [position, { slug }] of entries.entries()) {
-		if (seen.has(slug)) {
-			context.addIssue({
-				code: "custom",
-				message: `Duplicate search index slug: ${slug}`,
-				path: [position, "slug"],
-			});
-		}
-		seen.add(slug);
-	}
-});
+/** The fields of a post the build indexes, besides its article text. */
+export interface SearchEntry {
+	slug: string;
+	title: string;
+	description: string;
+}
 
 const searchIndex = z.object({
 	version: z.literal(1),
-	documents: searchDocuments,
 	index: z.custom<AsPlainObject>(
 		(value) =>
 			typeof value === "object" && value !== null && !Array.isArray(value),
@@ -52,34 +36,20 @@ export const articleSearchOptions = {
 	},
 } satisfies ConstructorParameters<typeof MiniSearch<SearchEntry>>[0];
 
-// Full article bodies are indexed at build time and are never stored in the
-// fetched documents. MiniSearch owns its serialized index format.
+// Full article bodies are indexed at build time; only MiniSearch's
+// serialized term index, whose format it owns, reaches the browser.
 export function parseSearchIndex(json: unknown) {
 	return searchIndex.parse(json);
 }
 
+/** The search over a parsed index: the slugs of the posts a query matches, best match first. */
 export function createArticleSearch(
 	serialized: ReturnType<typeof parseSearchIndex>,
 ) {
-	const documents = new Map(
-		serialized.documents.map((entry) => [entry.slug, entry]),
-	);
 	const index = MiniSearch.loadJS<SearchEntry>(
 		serialized.index,
 		articleSearchOptions,
 	);
-	if (
-		index.documentCount !== documents.size ||
-		serialized.documents.some(({ slug }) => !index.has(slug))
-	) {
-		throw new Error("Search index and document summaries do not match");
-	}
-	return (query: string): SearchEntry[] => {
-		if (!query.trim()) return [];
-		return index.search(query).map((result) => {
-			const entry = documents.get(result.id);
-			if (!entry) throw new Error(`Search hit ${result.id} has no entry`);
-			return entry;
-		});
-	};
+	return (query: string): string[] =>
+		query.trim() ? index.search(query).map(({ id }): string => id) : [];
 }

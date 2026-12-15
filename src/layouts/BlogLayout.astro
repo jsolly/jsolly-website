@@ -16,6 +16,7 @@ import {
 } from "../lib/blog/constants.js";
 import { blogNavigation } from "../lib/blog/content.js";
 import { readBuildEnv } from "../lib/build-env.js";
+import { isBrowsePagePath } from "../lib/recipe-browse-route.js";
 import noScriptStyles from "../styles/blog/no-script.css?url";
 
 interface Props {
@@ -59,7 +60,7 @@ const { maintenance } = readBuildEnv();
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const socialImage = new URL(image, Astro.site).href;
 const navigation = section === "blog" ? await blogNavigation() : [];
-const isRecipeCollection = ["/recipes/", "/recipes/meals/", "/recipes/smoothies/"].includes(Astro.url.pathname);
+const isRecipeCollection = isBrowsePagePath(Astro.url.pathname);
 ---
 
 <!doctype html>

@@ -17,10 +17,10 @@ import {
 	JOB_TITLE,
 	RECIPES_DESCRIPTION,
 	ROLE,
+	SITE_ORIGIN,
 	SITE_SEARCH_MARKDOWN,
 	SITE_SEARCH_NOTE,
 } from "../../src/content/constants.ts";
-import { JSOLLY_ORIGIN } from "../blogthedata-redirects.ts";
 import { type BuiltSite, fileFor, ROOT, serves, urlFor } from "./built-site.ts";
 
 const ROUTE_MANIFEST = "src/generated/route-manifest.js";
@@ -119,7 +119,7 @@ async function markdownProblems(
 			const key = pageKey(route);
 			const sibling = siblings.get(key);
 			if (sibling === undefined) {
-				if (markdownForPath(key, JSOLLY_ORIGIN) === null)
+				if (markdownForPath(key, SITE_ORIGIN) === null)
 					problems.push(`${route} has no Markdown`);
 				return;
 			}

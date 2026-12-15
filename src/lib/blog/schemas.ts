@@ -53,8 +53,8 @@ type CategoryEntry = {
 // categories by name. The
 // category and related fields are plain slugs in the schema, so an unknown one
 // is caught here. Throws, naming the offender, on an empty article, a
-// duplicate post or category slug, an unknown category, or a related slug
-// that names no post. A related slug naming a draft is known: the post page
+// duplicate category slug, an unknown category, or a related slug that names
+// no post. A duplicate post slug already failed at config load (postLastmods). A related slug naming a draft is known: the post page
 // leaves it out of its cards until the draft is published.
 export function publishedContent<P extends PostEntry, C extends CategoryEntry>(
 	entries: P[],
@@ -72,9 +72,6 @@ export function publishedContent<P extends PostEntry, C extends CategoryEntry>(
 		const html = post.rendered?.html;
 		if (!(post.body?.trim() && html)) {
 			throw new Error(`Empty article: ${post.data.slug}`);
-		}
-		if (slugs.has(post.data.slug)) {
-			throw new Error(`Duplicate post slug: ${post.data.slug}`);
 		}
 		const categoryName = names.get(post.data.category);
 		if (categoryName === undefined) {

@@ -3,13 +3,13 @@ import { checkRateLimit } from "@vercel/firewall";
 import limits from "../../config/security/client-error-limits.json" with {
 	type: "json",
 };
+import { SITE_ORIGIN } from "../content/constants.js";
 import type { Admission, ClientErrorReport } from "./client-error-server.js";
-import { ERROR_REPORT_ORIGIN } from "./error-categories.js";
 
 const UNAVAILABLE = "client-error-admission-unavailable";
 // Only the site's own host leaves the receiver: no visitor header or address.
 const COUNTER_HEADERS = Object.freeze({
-	host: new URL(ERROR_REPORT_ORIGIN).host,
+	host: new URL(SITE_ORIGIN).host,
 });
 const MIN_SECRET_LENGTH = 32;
 

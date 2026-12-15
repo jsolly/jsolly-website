@@ -38,7 +38,8 @@ const crumbs = [
 	{ name: "Blog", href: "/blog/" },
 	{ name: entry.kind === "active" ? entry.category.data.name : entry.retired.name, href: categoryHref(entry.kind === "active" ? entry.category.data.slug : entry.retired.slug) },
 ];
-const breadcrumb = jsonLd(breadcrumbList(crumbs, Astro.site ?? new URL("https://www.jsolly.com/")));
+if (!Astro.site) throw new Error("astro.config.ts must set site for the category breadcrumb.");
+const breadcrumb = jsonLd(breadcrumbList(crumbs, Astro.site));
 ---
 {entry.kind === "retired" ? (
 	<BlogLayout title={`${entry.retired.name} category retired`} description="This category is no longer used. Browse the blog for articles." section="blog" noindex>

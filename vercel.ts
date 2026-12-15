@@ -1,9 +1,14 @@
 import type { VercelConfig } from "@vercel/config/v1";
 
 // The jsolly-website project's Vercel configuration. Vercel's Git integration
-// reads it from the project root; middleware.ts, the CSP readers and the
-// routing tests import the same object. The type-only import leaves this file
-// with no runtime dependency.
+// reads it from the project root (its `config` export); the deployment harness
+// and the CSP readers import the same values. The type-only import leaves this
+// file with no runtime dependency.
+
+/** The header policy every route sends; Astro's per-page meta policy owns `default-src` and `script-src`. */
+export const CONTENT_SECURITY_POLICY =
+	"img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests";
+
 export const config: VercelConfig = {
 	trailingSlash: true,
 	fluid: true,
@@ -52,8 +57,7 @@ export const config: VercelConfig = {
 				},
 				{
 					key: "Content-Security-Policy",
-					value:
-						"img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests",
+					value: CONTENT_SECURITY_POLICY,
 				},
 			],
 		},
