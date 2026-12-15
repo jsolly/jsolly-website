@@ -7,6 +7,7 @@ import {
 	loadCanonicalRecipes,
 	openLibraryPage,
 	SERVINGS_LABEL,
+	visibleCardIds,
 	waitForLibraryReady,
 	waitForRecipeReady,
 } from "./recipes.helpers.ts";
@@ -110,12 +111,8 @@ it("A visitor who leaves the library and comes Back returns to its first page, p
 	);
 	const { page, errors } = session;
 	const titles = page.locator(".recipe-card a.title-button");
-	const shownIds = () =>
-		titles.evaluateAll((links) =>
-			links.map((link) => link.getAttribute("data-recipe-id")),
-		);
 	try {
-		assert.deepEqual(await shownIds(), firstPage);
+		assert.deepEqual(await visibleCardIds(page), firstPage);
 		const opened = titles.nth(1);
 		await opened.scrollIntoViewIfNeeded();
 		const left = await page.evaluate(() => Math.round(window.scrollY));
@@ -128,7 +125,7 @@ it("A visitor who leaves the library and comes Back returns to its first page, p
 		await waitForLibraryReady(page);
 		assert.deepEqual(
 			{
-				shown: await shownIds(),
+				shown: await visibleCardIds(page),
 				focused: await page.evaluate(() =>
 					document.activeElement?.getAttribute("data-recipe-id"),
 				),

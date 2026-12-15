@@ -218,7 +218,7 @@ it("A phone visitor without JavaScript can use the site links, categories and se
 	}
 });
 
-it("A visitor on the home page reaches the blog and recipes in the same tab and opens the resume in a new tab", async ({
+it("A visitor on the home page finds the same site links in the main, mobile and footer navigation, with the resume set to open in a new tab", async ({
 	site,
 	browser,
 }) => {

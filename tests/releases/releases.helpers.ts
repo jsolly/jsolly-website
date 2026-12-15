@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Browser, BrowserContext, Page } from "playwright";
-import { releaseFile } from "../../monitoring/production-sanity-scenario.ts";
 import { collectErrors, stubOffOrigin } from "../helpers/browser.ts";
+import { builtRelease } from "../helpers/built-site.ts";
 
 /**
  * The built home page of `dist` with the release sha its `release.json`
@@ -11,9 +11,7 @@ export async function nextReleaseIndexHtml(
 	dist: string,
 	sha: string,
 ): Promise<string> {
-	const originalSha = releaseFile.parse(
-		JSON.parse(await readFile(`${dist}/release.json`, "utf8")),
-	).sha;
+	const originalSha = await builtRelease(dist);
 	return (await readFile(`${dist}/index.html`, "utf8")).replaceAll(
 		originalSha,
 		sha,
