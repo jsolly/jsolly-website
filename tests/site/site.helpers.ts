@@ -4,6 +4,7 @@ import type { Browser, Page } from "playwright";
 import { PRODUCTION_ORIGIN } from "../../monitoring/production-sanity-scenario.ts";
 import { collectErrors, stubOffOrigin } from "../helpers/browser.ts";
 import { DIST } from "../helpers/built-site.ts";
+import { DESKTOP } from "../helpers/fixtures.ts";
 
 const ISLAND_MODULE = /\s(?:component|renderer)-url="(?<url>[^"]+)"/gu;
 
@@ -165,4 +166,95 @@ export async function openAsProduction(
 			)
 		).postDataJSON();
 	return { page, nextReport, close: () => context.close() };
+}
+
+interface Answer {
+	readonly status: number;
+	readonly contentType: string;
+	readonly vary: string;
+	readonly body: string;
+}
+
+/**
+ * What `path` on `origin` answers a request that accepts `accept`, sent from
+ * a page of the site in Chromium as an agent's client sends it.
+ */
+async function answer(
+	browser: Browser,
+	origin: string,
+	path: string,
+	accept: string,
+): Promise<Answer> {
+	const context = await browser.newContext({ serviceWorkers: "block" });
+	try {
+		await stubOffOrigin(context, origin);
+		const page = await context.newPage();
+		await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
+		return await page.evaluate(
+			async ({ url, type }) => {
+				const response = await fetch(url, { headers: { Accept: type } });
+				return {
+					status: response.status,
+					contentType: response.headers.get("content-type") ?? "",
+					vary: response.headers.get("vary") ?? "",
+					body: await response.text(),
+				};
+			},
+			{ url: `${origin}${path}`, type: accept },
+		);
+	} finally {
+		await context.close();
+	}
+}
+
+/** What `path` on `origin` answers an agent that asks for Markdown. */
+export function markdownAnswer(
+	browser: Browser,
+	origin: string,
+	path: string,
+): Promise<Answer> {
+	return answer(browser, origin, path, "text/markdown");
+}
+
+/** What `path` on `origin` answers a request for its HTML page. */
+export function htmlAnswer(
+	browser: Browser,
+	origin: string,
+	path: string,
+): Promise<Answer> {
+	return answer(browser, origin, path, "text/html");
+}
+
+/** The Markdown file the build wrote for the blog post `slug`. */
+export function builtPostMarkdown(slug: string): Promise<string> {
+	return readFile(join(DIST, "blog", `${slug}.md`), "utf8");
+}
+
+interface MissingPage {
+	readonly page: Page;
+	/** The HTTP status the document came back with. */
+	readonly status: number | undefined;
+	/** Uncaught script errors on the page; a 404 document's own console line is expected. */
+	readonly scriptErrors: readonly string[];
+	readonly close: () => Promise<void>;
+}
+
+/** Opens the missing `path` on `origin` as a desktop visitor following a broken link. */
+export async function openMissingPage(
+	browser: Browser,
+	origin: string,
+	path: string,
+): Promise<MissingPage> {
+	const context = await browser.newContext({ viewport: DESKTOP });
+	await stubOffOrigin(context, origin);
+	const page = await context.newPage();
+	const scriptErrors: string[] = [];
+	page.on("pageerror", (error) => scriptErrors.push(String(error)));
+	const response = await page.goto(`${origin}${path}`);
+	return {
+		page,
+		status: response?.status(),
+		scriptErrors,
+		close: () => context.close(),
+	};
 }
