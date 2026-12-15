@@ -2,9 +2,9 @@
 // that detail and print views render. A pack belongs to one release: the
 // request names the page's release, and the server answers 409 for another.
 
-import { fieldsOf } from "../../lib/guards.js";
+import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
-import { isRecipeId } from "./guards.js";
+import { isRecipeId, isRecipeType } from "./guards.js";
 import {
 	createJsonDownloader,
 	type DownloadFailures,
@@ -39,15 +39,40 @@ class RecipePackError extends Error {
 	}
 }
 
+const isIdentified = (value: unknown): value is { readonly id: string } => {
+	const { id } = fieldsOf(value);
+	return isString(id);
+};
+
 /**
  * Whether `value` is the published recipe `id`. The build checks every pack
- * against the recipe schema (recipe-schema.server.ts) and names it for its
- * release, so a pack of the right release and id has the shape the build
- * gave it.
+ * against the recipe schema (recipe-schema.server.ts), but a recipe saved
+ * offline outlives the release that wrote it, so this confirms the recipe's
+ * identity and the lists its views iterate rather than repeating the schema
+ * in the browser.
  */
 export function isPackedRecipe(value: unknown, id: string): value is Recipe {
-	const { id: recipeId } = fieldsOf(value);
-	return recipeId === id;
+	const {
+		id: recipeId,
+		type,
+		title,
+		nutrition,
+		ingredients,
+		familyOptions,
+		calculation,
+	} = fieldsOf(value);
+	const { rows, nutrients, familyRows } = fieldsOf(calculation);
+	return (
+		recipeId === id &&
+		isRecipeType(type) &&
+		isString(title) &&
+		isRecord(nutrition) &&
+		isArrayOf(ingredients, isIdentified) &&
+		isArrayOf(familyOptions, isIdentified) &&
+		isArrayOf(rows, isRecord) &&
+		isArrayOf(nutrients, isRecord) &&
+		isArrayOf(familyRows, isRecord)
+	);
 }
 
 /** The recipe a pack carries, admitted only for `release` and `id`. */

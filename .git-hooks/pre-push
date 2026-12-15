@@ -15,7 +15,9 @@ while read -r _local_ref sha _remote_ref remote_sha; do
   if git rev-parse --verify --quiet "$remote_sha^{commit}" >/dev/null; then held=(--not "$remote_sha"); fi
   # A shallow clone's cut-off commit reads as a new commit holding the whole tree, so the scan
   # would misreport history. Stop with the fix instead.
-  if [[ -s $shallow ]] && git rev-list "$sha" "${held[@]}" | grep -Fxq -f "$shallow"; then
+  # Read the whole list before matching: under pipefail an early grep -q match
+  # can SIGPIPE rev-list and read as no match.
+  if [[ -s $shallow ]] && outgoing="$(git rev-list "$sha" "${held[@]}")" && grep -Fxq -f "$shallow" <<<"$outgoing"; then
     echo "This shallow clone's push reaches its cut-off history, which the Gitleaks scan cannot judge. Run 'git fetch --unshallow ${1:-origin}', then push again." >&2
     exit 1
   fi

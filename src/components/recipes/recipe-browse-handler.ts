@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { preferredType } from "../../lib/accept-negotiate.js";
-import { fieldsOf } from "../../lib/guards.js";
+import { fieldsOf, isString } from "../../lib/guards.js";
 import {
 	type BrowsePagePath,
 	browsePageCollection,
@@ -161,12 +161,14 @@ export function createBrowseHandler({
 			if (maintenance) return respond(await readPage(path), 503);
 			return respond(await renderPage(path, url));
 		} catch (error) {
+			const { code } = fieldsOf(error);
 			console.error(
 				JSON.stringify({
 					event: "recipe-browse-error",
 					message: "Recipe browsing could not render the deployed collection.",
 					errorName: error instanceof Error ? error.name : "UnknownError",
-					errorMessage: error instanceof Error ? error.message : undefined,
+					// Never the message, which can carry request text.
+					errorCode: isString(code) ? code : undefined,
 				}),
 			);
 			return respond(UNAVAILABLE, 503);
