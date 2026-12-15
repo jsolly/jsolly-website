@@ -6,7 +6,7 @@ import { formatNutrition } from "./recipe-settings.js";
 import type { RecipeType } from "./types.js";
 
 /** What the catalog reads of a recipe. */
-export interface CatalogRecipe extends NutritionSubject {
+interface CatalogRecipe extends NutritionSubject {
 	readonly title: string;
 	readonly activeMinutes: number;
 	readonly sourceRecipe?: unknown;
@@ -19,7 +19,7 @@ interface CatalogEntry {
 	readonly time: string;
 	readonly netCarbs: string;
 }
-export interface CatalogCollection {
+interface CatalogCollection {
 	readonly type: RecipeType;
 	readonly title: string;
 	readonly href: string;

@@ -46,7 +46,7 @@ export interface BrowseRequest extends BrowseState {
 	/** The requested page, counted from 1. */
 	readonly page: number;
 }
-export interface BrowsePage<Browsed extends BrowseRecipe> {
+interface BrowsePage<Browsed extends BrowseRecipe> {
 	readonly recipes: readonly Browsed[];
 	readonly total: number;
 	/** The page shown: the requested page, clamped to the pages there are. */

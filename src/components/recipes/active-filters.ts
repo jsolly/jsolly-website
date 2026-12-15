@@ -7,7 +7,7 @@ import type {
 } from "./types.js";
 
 /** What removing one chip clears: a chosen id, a checked filter, or the search. */
-export type FilterTarget =
+type FilterTarget =
 	| { readonly key: ChoiceFilter; readonly value: string }
 	| { readonly key: CheckFilter }
 	| { readonly key: "query" };
@@ -15,7 +15,7 @@ export type FilterTarget =
 export type FilterChip = FilterTarget & { readonly label: string };
 
 /** Where the chips are shown, and what the collection's filters apply to. */
-export interface ChipContext {
+interface ChipContext {
 	readonly collection: RecipeType;
 	/** Whether the collection has an iron-rich recipe, so Iron-rich applies. */
 	readonly hasIron: boolean;

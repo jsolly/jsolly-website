@@ -16,7 +16,7 @@ export interface Reference {
 }
 
 /** What one built page names, and whether it links the recipe app's manifest. */
-export interface PageReferences {
+interface PageReferences {
 	/**
 	 * In document order within each kind: src/href resources, then srcset
 	 * candidates, then island modules. The first recipe image is the
@@ -53,9 +53,6 @@ const STATIC_IMPORT =
 	/\b(?:import|export)\s*(?:[^;"'`()]*?\bfrom\s*)?["'`](?<path>[\w@%./-]+\.js(?:\?[^"'`\s()<>]*)?)["'`]/gu;
 const CSS_URL = /url\(["']?(?<path>[^\s)"']+)["']?\)/gu;
 const WHITESPACE = /\s+/u;
-/** A ".." segment, literal or percent-encoded, in the path a URL writes. */
-const PARENT_SEGMENT = /(?:^|[/\\])(?:\.|%2e){2}(?:[/\\]|$)/iu;
-const QUERY_OR_FRAGMENT = /[?#]/u;
 const SCRIPT_OR_STYLE = /\.(?:js|css)$/u;
 
 type Element = DefaultTreeAdapterTypes.Element;
@@ -160,9 +157,9 @@ export function fileReferences(
  * The same-site path `reference` names, or null for another origin, Vercel's
  * runtime telemetry or a query the build did not generate. A generated asset
  * carries exactly the `?dpl=` pin `assetPin` names, since the pin identifies
- * the same bytes the snapshot verifies by path; any other pin throws. So does
- * a same-site path that climbs by a ".." segment, which no built file writes:
- * the build follows only paths it can see stay inside the site.
+ * the same bytes the snapshot verifies by path; any other pin throws. The
+ * build (pwa-build.ts fileOf) refuses a path that is not a plain path inside
+ * the site.
  */
 export function sitePath(
 	{ value, base }: Reference,
@@ -174,11 +171,6 @@ export function sitePath(
 		`${BASE}${base}`,
 	);
 	if (url.origin !== BASE) return null;
-	const [written = ""] = value.split(QUERY_OR_FRAGMENT, 1);
-	if (PARENT_SEGMENT.test(written))
-		throw new Error(
-			`pwa-build: ${base} names ${value}, which climbs by a ".." segment`,
-		);
 	// Vercel serves telemetry at runtime; it is neither a built asset nor
 	// needed to cook offline, so no verified snapshot may hold it.
 	if (url.pathname.startsWith("/_vercel/speed-insights/")) return null;

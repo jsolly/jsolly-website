@@ -62,7 +62,7 @@ interface DocumentSideOption {
  * One cooking document at chosen settings: the source of the Markdown and JSON
  * assistant downloads (public/recipes/data) and each recipe's Markdown sibling.
  */
-export interface RecipeDocument {
+interface RecipeDocument {
 	readonly dailyNutrition: readonly DailyNutrient[];
 	readonly recipeId: string;
 	readonly type: RecipeType;
@@ -130,7 +130,7 @@ export interface RecipeDocument {
 	readonly image: RecipeImage;
 }
 /** The JSON assistant download: every document at one set of settings. */
-export interface RecipeBundle {
+interface RecipeBundle {
 	readonly schemaVersion: 2;
 	readonly baseServings: number;
 	readonly settings: RecipeSettings;

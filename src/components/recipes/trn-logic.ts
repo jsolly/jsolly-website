@@ -41,7 +41,7 @@ type FlowSide = Pick<
 	"id" | "ingredientName" | "note" | "amount" | "unit" | "weightReference"
 >;
 /** What a Tabular Recipe Notation grid reads from a recipe. */
-export interface FlowSubject {
+interface FlowSubject {
 	readonly id: string;
 	readonly flow: RecipeFlow;
 	readonly ingredients: readonly FlowIngredient[];
@@ -81,13 +81,13 @@ interface FlowRow {
 	readonly cells: readonly FlowCell[];
 }
 /** A contiguous-row dependency table: one row per leaf, operations spanning their leaves. */
-export interface FlowGrid {
+interface FlowGrid {
 	readonly prep: readonly string[];
 	readonly columns: number;
 	readonly rows: readonly FlowRow[];
 }
 /** The parts of a grid its HTML needs; a document's rows carry cells only. */
-export interface GridTable {
+interface GridTable {
 	readonly prep: readonly string[];
 	readonly columns: number;
 	readonly rows: readonly { readonly cells: readonly FlowCell[] }[];
