@@ -11,9 +11,10 @@ import { collectLegacyRedirectResult } from "./redirects.helpers.ts";
 
 const LANDING = "/recipes/";
 
-it("A visitor following an old /recipes/#<meal-id> link lands on the meal and returns to meals after reload", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor following an old /recipes/#<meal-id> link lands on the meal and returns to meals after reload", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const meal = recipes.find(
 		(recipe) => recipe.type === "meal" && recipe.familyOptions.length > 0,
@@ -31,9 +32,10 @@ it("A visitor following an old /recipes/#<meal-id> link lands on the meal and re
 	);
 });
 
-it("A visitor following an old /recipes/#<smoothie-id> link lands on the smoothie and returns to smoothies after reload", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor following an old /recipes/#<smoothie-id> link lands on the smoothie and returns to smoothies after reload", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
 	assert.ok(smoothie, "a smoothie exists");
@@ -49,9 +51,10 @@ it("A visitor following an old /recipes/#<smoothie-id> link lands on the smoothi
 	);
 });
 
-it("A visitor following an old /recipes/meals/#<smoothie-id> link lands on the smoothie and returns to smoothies", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor following an old /recipes/meals/#<smoothie-id> link lands on the smoothie and returns to smoothies", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
 	assert.ok(smoothie, "a smoothie exists");
@@ -72,9 +75,10 @@ it("A visitor following an old /recipes/meals/#<smoothie-id> link lands on the s
 	);
 });
 
-it("A visitor following an old link to a retired recipe sees its retirement notice", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor following an old link to a retired recipe sees its retirement notice", async ({
+	site,
+	browser,
+}) => {
 	const context = await browser.newContext({
 		serviceWorkers: "block",
 		viewport: DESKTOP,

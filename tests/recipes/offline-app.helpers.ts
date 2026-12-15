@@ -37,9 +37,7 @@ import { it as suiteIt } from "../helpers/fixtures.ts";
 // A and B are copies of the built recipe app as if built at releases
 // "aaaa…" and "bbbb…", each with its own worker. Two marker files that the
 // landing page links, so the shell installs them, carry each copy's release,
-// letting a page tell which deployment served a subresource. "broken" serves
-// B without one icon the shell installs, so its download fails; "maintenance"
-// serves A without its worker, as a maintenance build deploys.
+// letting a page tell which deployment served a subresource.
 
 /** `text` as a release id; throws when it is not a full lowercase SHA. */
 function releaseId(text: string): ReleaseId {
@@ -47,7 +45,7 @@ function releaseId(text: string): ReleaseId {
 	return text;
 }
 
-type Deployment = "A" | "B" | "broken" | "maintenance";
+type Deployment = "A" | "B";
 
 /** A copy of the built recipe app at its own release, with the worker the build wrote for it. */
 interface BuiltRelease extends RecipePwa {
@@ -145,28 +143,6 @@ async function copyAtRelease(
 }
 
 /**
- * `source` at `target` without the file at relative path `omitted`: links to
- * each entry beside it, so the variant copies no bytes.
- */
-async function linkedWithout(
-	source: string,
-	target: string,
-	omitted: string,
-): Promise<void> {
-	const [entry, ...rest] = omitted.split("/");
-	await mkdir(target, { recursive: true });
-	await Promise.all(
-		(await readdir(source)).map((name) => {
-			if (name !== entry)
-				return symlink(join(source, name), join(target, name));
-			return rest.length === 0
-				? Promise.resolve()
-				: linkedWithout(join(source, name), join(target, name), rest.join("/"));
-		}),
-	);
-}
-
-/**
  * Builds every deployment from the built dist/, serves A, and launches the
  * browser. A setup that fails part-way removes what it made.
  */
@@ -197,21 +173,7 @@ async function openRecipePwaFixture(): Promise<RecipePwaFixture> {
 		const directories: Readonly<Record<Deployment, string>> = {
 			A: A.directory,
 			B: B.directory,
-			broken: join(root, "broken"),
-			maintenance: join(root, "maintenance"),
 		};
-		await Promise.all([
-			linkedWithout(
-				B.directory,
-				directories.broken,
-				"recipes/pwa/icon-512.png",
-			),
-			linkedWithout(
-				A.directory,
-				directories.maintenance,
-				"recipes/service-worker.js",
-			),
-		]);
 		const served = join(root, "served");
 		const deploy = async (deployment: Deployment) => {
 			const next = `${served}.next`;

@@ -51,9 +51,10 @@ const RECIPE_PAGES: readonly CspPageSpec[] = [
 	},
 ];
 
-it("A visitor can load portfolio and blog pages, embeds and search included, with nothing blocked by the security policy and no service worker", {
-	timeout: 60_000,
-}, async ({ site, browser }) => {
+it("A visitor can load portfolio and blog pages, embeds and search included, with nothing blocked by the security policy and no service worker", async ({
+	site,
+	browser,
+}) => {
 	for (const { spec, result } of await visitAll(
 		browser,
 		site.origin,
@@ -81,9 +82,10 @@ it("A visitor can load portfolio and blog pages, embeds and search included, wit
 	}
 });
 
-it("A visitor can use the recipe pages, popovers, dialog, no-JavaScript search and old links with nothing blocked by the security policy, and the recipe app worker runs", {
-	timeout: 60_000,
-}, async ({ site, browser }) => {
+it("A visitor can use the recipe pages, popovers, dialog, no-JavaScript search and old links with nothing blocked by the security policy, and the recipe app worker runs", async ({
+	site,
+	browser,
+}) => {
 	for (const { spec, result } of await visitAll(
 		browser,
 		site.origin,

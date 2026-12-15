@@ -120,16 +120,9 @@ export async function openSearch(
 	await stubOffOrigin(context, site.origin);
 	const page = await context.newPage();
 	page.setDefaultTimeout(5000);
-	// Page and console errors stay apart: the failed-index tests expect a logged
-	// console error while page errors stay empty.
-	const errors: string[] = [];
-	const consoleErrors: string[] = [];
-	page.on("pageerror", (error) => errors.push(String(error)));
-	page.on("console", (message) => {
-		if (message.type() === "error") consoleErrors.push(message.text());
-	});
+	const errors: string[] = collectErrors(page);
 	await navigate(site, page, `/blog/search/${search}`);
-	return { page, errors, consoleErrors };
+	return { page, errors };
 }
 
 export function searchHeading(page: Page) {

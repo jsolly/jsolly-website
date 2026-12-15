@@ -122,7 +122,8 @@ it("A visitor who goes offline before reloading into a new release is told the c
 });
 
 it("A visitor with the recipe app open in two tabs gets the new recipes offline once both tabs close", {
-	timeout: 90_000,
+	// Builds both releases, installs one, then waits for the browser to install the other: 13-19 s locally.
+	timeout: 60_000,
 }, async ({ pwa }) => {
 	const { A, B } = pwa.releases;
 	assert.notEqual(A.cache, B.cache);

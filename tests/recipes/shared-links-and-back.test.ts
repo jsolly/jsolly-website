@@ -13,9 +13,10 @@ import {
 
 const LANDING = "/recipes/";
 
-it("A visitor opening a shared recipe link sees the sender's settings instead of their own saved ones, even after reload", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor opening a shared recipe link sees the sender's settings instead of their own saved ones, even after reload", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const meal = recipes.find(
 		(recipe) => recipe.type === "meal" && recipe.familyOptions.length > 0,
@@ -92,9 +93,10 @@ it("A visitor opening a shared recipe link sees the sender's settings instead of
 	}
 });
 
-it("A visitor who leaves the library and comes Back returns to its first page, place and focus", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor who leaves the library and comes Back returns to its first page, place and focus", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const firstPage = recipes
 		.filter((recipe) => recipe.type === "meal")

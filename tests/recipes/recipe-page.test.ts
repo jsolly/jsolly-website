@@ -27,9 +27,10 @@ const KNOWN_TOTAL = /80 min ready in/u;
 const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
 const QUANTITY_TEMPLATE = /\{\{[^}]+\}\}/u;
 
-it("A visitor sees the same meal page with or without JavaScript and can use its cooking controls", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor sees the same meal page with or without JavaScript and can use its cooking controls", async ({
+	site,
+	browser,
+}) => {
 	const result = await collectDetailParityAndControls(
 		browser,
 		site.origin,
@@ -62,9 +63,10 @@ it("A visitor sees the same meal page with or without JavaScript and can use its
 	assert.deepEqual(result.errors, []);
 });
 
-it("A visitor sees the same smoothie page with or without JavaScript and can use its cooking controls", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor sees the same smoothie page with or without JavaScript and can use its cooking controls", async ({
+	site,
+	browser,
+}) => {
 	const result = await collectDetailParityAndControls(
 		browser,
 		site.origin,
@@ -97,9 +99,10 @@ it("A visitor sees the same smoothie page with or without JavaScript and can use
 	assert.deepEqual(result.errors, []);
 });
 
-it("A visitor can change servings and add an optional side without changing base nutrition, and the choice stays in the link and after reload", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor can change servings and add an optional side without changing base nutrition, and the choice stays in the link and after reload", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const meal = findRecipe(recipes, MEAL_ID);
 	const sideOption = meal.familyOptions.find(
@@ -365,9 +368,10 @@ it("A visitor sees a publisher recipe's equipment, times, source link and net ca
 	}
 });
 
-it("A phone visitor can cook through a recipe and check off steps as the page resizes and prints, without sideways scrolling", {
-	timeout: 45_000,
-}, async ({ site, browser }) => {
+it("A phone visitor can cook through a recipe and check off steps as the page resizes and prints, without sideways scrolling", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const context = await browser.newContext({
 		serviceWorkers: "block",
@@ -659,9 +663,10 @@ it("A visitor can copy a recipe's link with Share this recipe and is told it was
 	}
 });
 
-it('A visitor can mark a recipe "I made this", and the mark lasts across reloads and updates when they cook it again', {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it('A visitor can mark a recipe "I made this", and the mark lasts across reloads and updates when they cook it again', async ({
+	site,
+	browser,
+}) => {
 	const context = await browser.newContext({
 		serviceWorkers: "block",
 		viewport: DESKTOP,

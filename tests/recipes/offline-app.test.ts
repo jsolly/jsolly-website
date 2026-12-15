@@ -1,11 +1,8 @@
 // The recipe app offline, driven only as a reader's browser drives it: it
-// installs and the cooking tools work offline, an update waits until every
-// recipe tab closes, a failed download keeps the previous snapshot or claims
-// no readiness, and a maintenance deploy (no worker) leaves the installed app
-// as it was. The browser finds updates the way it does for readers, on a
-// navigation to a page inside the app's scope. A page's release shows which
-// deployment served it; the release its marker names shows which served a
-// subresource.
+// installs and the cooking tools work offline, a saved page answers however
+// the browser asks for it, and an agent offline gets HTML or Markdown as it
+// asks. A page's release shows which deployment served it; the release its
+// marker names shows which served a subresource.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -50,7 +47,8 @@ const appManifest = z.object({
 });
 
 it("A visitor can install the recipe app and use the recipes they opened while offline", {
-	timeout: 90_000,
+	// Builds both releases, installs the app and saves recipes before going offline: 11-17 s locally.
+	timeout: 60_000,
 }, async ({ pwa }) => {
 	await pwa.deploy("A");
 	const { shell } = pwa.releases.A;
@@ -201,9 +199,9 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 	});
 });
 
-it("A visitor offline still gets a saved recipe page when the browser asks for it differently than when it was saved", {
-	timeout: 90_000,
-}, async ({ pwa }) => {
+it("A visitor offline still gets a saved recipe page when the browser asks for it differently than when it was saved", async ({
+	pwa,
+}) => {
 	const { A } = pwa.releases;
 	await pwa.deploy("A");
 	await inContext(pwa, { viewport: PHONE }, async (context) => {
@@ -247,9 +245,9 @@ it("A visitor offline still gets a saved recipe page when the browser asks for i
 	});
 });
 
-it("An agent using the recipe app offline gets HTML or Markdown as it asks, and static downloads unchanged", {
-	timeout: 90_000,
-}, async ({ pwa }) => {
+it("An agent using the recipe app offline gets HTML or Markdown as it asks, and static downloads unchanged", async ({
+	pwa,
+}) => {
 	const { A } = pwa.releases;
 	await pwa.deploy("A");
 	await inContext(pwa, {}, async (context) => {

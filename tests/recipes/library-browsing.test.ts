@@ -40,9 +40,10 @@ const NATIVE_CHECKBOX = "input[type=checkbox]:visible";
 const CANONICAL = 'link[rel="canonical"]';
 const NO_MATCHES = /No recipes match/u;
 
-it("A visitor sees per-serving macros on cards as servings change, and can page through collections without JavaScript", {
-	timeout: 60_000,
-}, async ({ site, browser }) => {
+it("A visitor sees per-serving macros on cards as servings change, and can page through collections without JavaScript", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const smoothieCount = recipes.filter(
 		(recipe) => recipe.type === "smoothie",
@@ -192,9 +193,10 @@ it("A visitor sees per-serving macros on cards as servings change, and can page 
 	}
 });
 
-it("A visitor can filter meals and smoothies, including by their appliances, sees when nothing matches, loads more by scrolling, and keeps filters after reload", {
-	timeout: 120_000,
-}, async ({ site, browser }) => {
+it("A visitor can filter meals and smoothies, including by their appliances, sees when nothing matches, loads more by scrolling, and keeps filters after reload", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const meals = recipes.filter((recipe) => recipe.type === "meal");
 	const smoothieCount = recipes.filter(
@@ -448,9 +450,10 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 	}
 });
 
-it("A visitor can search, remove filter chips, shuffle, and go Back to earlier results", {
-	timeout: 60_000,
-}, async ({ site, browser }) => {
+it("A visitor can search, remove filter chips, shuffle, and go Back to earlier results", async ({
+	site,
+	browser,
+}) => {
 	const { recipes } = await loadCanonicalRecipes();
 	const meals = recipes.filter((recipe) => recipe.type === "meal");
 	const session = await openLibraryPage(
@@ -540,9 +543,10 @@ it("A visitor can search, remove filter chips, shuffle, and go Back to earlier r
 	}
 });
 
-it("A visitor's browser loads a card's photo only as they scroll near it", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
+it("A visitor's browser loads a card's photo only as they scroll near it", async ({
+	site,
+	browser,
+}) => {
 	// Every recipe has a photo, so each of the six server-rendered cards shows one.
 	const { recipes } = await loadCanonicalRecipes();
 	const firstPage = recipes
