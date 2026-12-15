@@ -31,46 +31,30 @@ it("A visitor following an old /recipes/#<meal-id> link lands on the meal and re
 	);
 });
 
-it("A visitor following an old /recipes/#<smoothie-id> link lands on the smoothie and returns to smoothies after reload", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
-	const { recipes } = await loadCanonicalRecipes();
-	const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
-	assert.ok(smoothie, "a smoothie exists");
-	assert.deepEqual(
-		await collectLegacyRedirectResult(browser, site.origin, smoothie, LANDING),
-		{
-			heading: smoothie.title,
-			historyDelta: 1,
-			backHref: "/recipes/smoothies/",
-			returnedPathname: "/recipes/smoothies/",
-			errors: [],
-		},
-	);
-});
-
-it("A visitor following an old /recipes/meals/#<smoothie-id> link lands on the smoothie and returns to smoothies", {
-	timeout: 30_000,
-}, async ({ site, browser }) => {
-	const { recipes } = await loadCanonicalRecipes();
-	const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
-	assert.ok(smoothie, "a smoothie exists");
-	assert.deepEqual(
-		await collectLegacyRedirectResult(
-			browser,
-			site.origin,
-			smoothie,
-			"/recipes/meals/",
-		),
-		{
-			heading: smoothie.title,
-			historyDelta: 1,
-			backHref: "/recipes/smoothies/",
-			returnedPathname: "/recipes/smoothies/",
-			errors: [],
-		},
-	);
-});
+for (const landing of [LANDING, "/recipes/meals/"]) {
+	it(`A visitor following an old ${landing}#<smoothie-id> link lands on the smoothie and returns to smoothies after reload`, {
+		timeout: 30_000,
+	}, async ({ site, browser }) => {
+		const { recipes } = await loadCanonicalRecipes();
+		const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
+		assert.ok(smoothie, "a smoothie exists");
+		assert.deepEqual(
+			await collectLegacyRedirectResult(
+				browser,
+				site.origin,
+				smoothie,
+				landing,
+			),
+			{
+				heading: smoothie.title,
+				historyDelta: 1,
+				backHref: "/recipes/smoothies/",
+				returnedPathname: "/recipes/smoothies/",
+				errors: [],
+			},
+		);
+	});
+}
 
 it("A visitor following an old link to a retired recipe sees its retirement notice", {
 	timeout: 30_000,
@@ -81,17 +65,21 @@ it("A visitor following an old link to a retired recipe sees its retirement noti
 	});
 	const page = await context.newPage();
 	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+	const {
+		retired: [recipe],
+	} = await loadCanonicalRecipes();
+	assert.ok(recipe, "a retired recipe exists");
 	try {
 		await page.goto(`${site.origin}/about/`);
 		const entriesBefore = await page.evaluate(() => history.length);
 
-		await page.goto(`${site.origin}${LANDING}#carrot-cake`, {
+		await page.goto(`${site.origin}${LANDING}#${recipe.id}`, {
 			waitUntil: "commit",
 		});
-		await page.waitForURL(`${site.origin}/recipes/carrot-cake/`);
+		await page.waitForURL(`${site.origin}/recipes/${recipe.id}/`);
 		assert.equal(
 			await page.getByRole("heading", { level: 1 }).textContent(),
-			"Carrot cake",
+			recipe.title,
 		);
 		assert.equal(await page.evaluate(() => history.length), entriesBefore + 1);
 		assert.ok(

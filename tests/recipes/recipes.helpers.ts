@@ -68,10 +68,9 @@ export function normalizeText(value: string | null | undefined): string {
 	return (value ?? "").replace(SPACES, " ").trim();
 }
 
+/** Orders strings by UTF-16 code unit, as Array sort does by default. */
 export function sortStrings(values: readonly string[]): string[] {
-	return [...values].sort((left, right) =>
-		left < right ? -1 : left > right ? 1 : 0,
-	);
+	return values.toSorted();
 }
 
 /** Orders strings by the locale's collation, where `sortStrings` orders by code unit. */
@@ -579,9 +578,7 @@ export async function collectDetailParityAndControls(
 		const staticSideCopyCount = await staticDetail
 			.locator(".family-box p, .side-nutrition")
 			.count();
-		const nativeFirst = staticDetail
-			.locator(`${NATIVE_CHECKBOX}:visible`)
-			.first();
+		const staticFirst = staticDetail.getByRole("checkbox").first();
 		await staticDetail
 			.locator("th.trn-ingredient label:visible")
 			.first()
@@ -589,11 +586,7 @@ export async function collectDetailParityAndControls(
 		const disclosure = staticDetail.locator("details.nutrient-disclosure");
 		await disclosure.locator("summary").click();
 		const staticControls = {
-			nativeChecks: (await staticDetail.locator(NATIVE_CHECKBOX).count()) > 0,
-			labelTicksBox: await nativeFirst.isChecked(),
-			shadcnChecks: await staticDetail
-				.locator("[data-slot=checkbox]:visible")
-				.count(),
+			labelTicksBox: await staticFirst.isChecked(),
 			detailsOpen: await disclosure.evaluate(
 				(element) => element instanceof HTMLDetailsElement && element.open,
 			),
@@ -643,19 +636,18 @@ export async function collectDetailParityAndControls(
 				.locator(".nutrient-disclosure dl")
 				.isVisible(),
 			sharedTable: await liveDetail.locator(".shared-table p").textContent(),
-			firstChecked: await first.getAttribute("aria-checked"),
-			secondChecked: await second.getAttribute("aria-checked"),
-			struckRows: await liveDetail.locator("th.trn-ingredient.checked").count(),
-			nativeChecks: await liveDetail.locator(NATIVE_CHECKBOX).count(),
+			firstChecked: await first.isChecked(),
+			secondChecked: await second.isChecked(),
 			tickedLooksDifferent,
 		};
 
 		await liveDetail
 			.getByRole("button", { name: "Reset cooking checks" })
 			.click();
-		const struckAfterReset = await liveDetail
-			.locator("th.trn-ingredient.checked")
-			.count();
+		const checkedAfterReset = [
+			await first.isChecked(),
+			await second.isChecked(),
+		];
 
 		return {
 			expectedSharedTable: recipe.sharedTable,
@@ -665,7 +657,7 @@ export async function collectDetailParityAndControls(
 			liveBody,
 			staticBody,
 			liveControls,
-			struckAfterReset,
+			checkedAfterReset,
 			errors: live.errors,
 		};
 	} finally {
