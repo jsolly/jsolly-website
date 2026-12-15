@@ -27,21 +27,14 @@ jobs:
       - name: Secrets scan (range)
         shell: bash
         run: |
-          tmp=$(mktemp -d)
-          trap 'rm -rf "$tmp"' EXIT
-          curl --fail --location --silent --show-error \
-            https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_arm64.tar.gz \
-            --output "$tmp/gitleaks.tar.gz"
-          echo "574a6d52573c61173add7ddb5e3cc68c0e82cb0735818a1eeb9a0a2de1643fbc  $tmp/gitleaks.tar.gz" | sha256sum --check
-          tar -xzf "$tmp/gitleaks.tar.gz" -C "$tmp"
-          sudo install -m 755 "$tmp/gitleaks" /usr/local/bin/gitleaks
+          scanner="$(bash scripts/gitleaks.sh)"
           if [[ "$GITHUB_REF" == refs/pull/* ]]; then
             range="refs/remotes/origin/main..HEAD"
           else
             range="HEAD"
           fi
           echo "Scanning $range"
-          /usr/local/bin/gitleaks git --ignore-gitleaks-allow --no-banner --no-color --redact --verbose --log-opts="--text --diff-merges=remerge --no-color --no-textconv $range"
+          "$scanner" git --ignore-gitleaks-allow --no-banner --no-color --redact --verbose --log-opts="--text --diff-merges=remerge --no-color --no-textconv $range"
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: latest-known
