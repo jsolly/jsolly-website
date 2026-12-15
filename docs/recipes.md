@@ -190,7 +190,7 @@ from this repository root after editing recipes or conversion references:
 node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts --write
 ```
 
-`npm run recipes:audit`, part of the CI gate, runs `audit-units.ts` without
+`npm run recipes:audit`, part of the `ci` job, runs `audit-units.ts` without
 `--write`, which fails when the committed audit differs from what the recipes generate.
 
 `flow` stores the Tabular Recipe Notation operation tree: ingredient leaves with
@@ -258,7 +258,7 @@ sum `macros[field] × grams / 100` across rows and divide by four; incomplete
 profiles retain their recorded baseline and known corrections. Net carbohydrate
 is total carbohydrate minus fiber and explicitly recorded erythritol, floored at zero. No other sugar alcohol or undisclosed allulose is deducted. Mark an assumed value in
 `assumedMacroFields` rather than presenting it as a USDA observation.
-Regenerate the assistant downloads and run the gate.
+Regenerate the assistant downloads and run the local checks in AGENTS.md.
 
 Cooking weight and edible nutrient weight have separate bases. Counts, packages
 and measured defaults now use reviewed cooking amounts; nutrient rows account
@@ -430,7 +430,7 @@ profile, brand labels, composite seasonings, omega-3 observations, edible weight
 and explicit macro assumptions stay as reviewed. Only publisher macro fields
 listed in `estimatedMacroFields` are recalculated; supported publisher macros and
 household macro formulas retain their existing evidence. Run `recipes:sync` and
-the gate after refreshing. Neither routine builds nor visitors call this API.
+the local checks after refreshing. Neither routine builds nor visitors call this API.
 
 Review the food state, brand, portions and nutrient units before updating a model.
 Search results are candidates, not automatic ingredient matches. Food records
@@ -472,7 +472,7 @@ notes and the cooking-adaptation boundaries are kept in
 byte from the handoff package they were recorded in. Biome and markdownlint
 skip that folder so its bytes never change. The whole folder, including
 `recompute-nutrition.py`, is an inert record under J17: nothing in the build or
-the gate runs it. The script needs Python 3 and, if run, rewrites
+CI runs it. The script needs Python 3 and, if run, rewrites
 `nutrition-calculations.json` from its sibling files. Recipe source links and
 modelled limits are also in `recipes.json` itself.
 
@@ -505,7 +505,7 @@ side values as a combined meal total. The complete-library JSON uses the version
 
 These files use one `recipeDocument` from `recipe-export.ts`. Screen and print cooking content share `RecipeContent.svelte`. The files are committed, and Biome and markdownlint skip
 `public/recipes/data/` so their bytes stay exactly what the script writes. The
-gate's `recipes:check` fails on drift, so run `recipes:sync` after every edit to
+`ci` job's `recipes:check` fails on drift, so run `recipes:sync` after every edit to
 `recipes.json` and commit the result with it.
 
 There is no generated article: the pages render straight from `recipes.json`
