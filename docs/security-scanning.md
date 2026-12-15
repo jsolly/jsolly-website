@@ -21,7 +21,7 @@ This repository has CloudFormation under `config/aws/` and no CDK. `cfn-lint` ap
 
 ## Installation and validation
 
-Run `npm run worktree:init` once per clone to install locked dependencies and point `core.hooksPath` at `.git-hooks`. Ensure `gitleaks` and `uv` are installed on `PATH` for local hooks and scanners.
+Run `npm run worktree:init` once per clone to install locked dependencies and point `core.hooksPath` at `.git-hooks`. Ensure `uv` is installed on `PATH` for local scanners. The hooks and CI fetch the pinned, checksummed Gitleaks themselves through `scripts/gitleaks.sh`.
 
 Run the CI scanners locally on demand:
 

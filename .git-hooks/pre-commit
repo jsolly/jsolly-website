@@ -18,11 +18,11 @@ own="$ROOT/.git-hooks/pre-commit"
 
 cd "$ROOT"
 
-command -v gitleaks >/dev/null || {
-  echo "Install gitleaks before committing" >&2
+scanner="$(bash "$ROOT/scripts/gitleaks.sh")" || {
+  echo "Could not get the pinned, verified Gitleaks; the commit stops unscanned" >&2
   exit 1
 }
-gitleaks git --pre-commit --staged --ignore-gitleaks-allow --no-banner --no-color --redact
+"$scanner" git --pre-commit --staged --ignore-gitleaks-allow --no-banner --no-color --redact
 
 gitdir="$(git rev-parse --git-dir)"
 if [[ -e "$gitdir/MERGE_HEAD" || -e "$gitdir/CHERRY_PICK_HEAD" || -d "$gitdir/rebase-merge" || -d "$gitdir/rebase-apply" ]]; then
