@@ -110,9 +110,11 @@ it.
 validates its fixed payload before `client-error-admission.ts` checks shared
 Vercel Firewall counters. No visitor headers or IP addresses leave the receiver
 through the SDK. The calls use a fixed first-party host, server-selected keys and
-500 ms deadlines. A production Secret named `CLIENT_ERROR_BUCKET_SECRET` supplies
-at least 32 characters of server-only entropy. HMAC-SHA256 derives both counter
-keys, so the raw Secret never enters SDK request headers. Without it
+500 ms deadlines. A production Secret named `RATE_LIMIT_SECRET` supplies at
+least 32 characters of server-only entropy. The SDK reads it natively and
+appends a SHA-256 of the key and the Secret to each counter key, so the raw
+Secret never enters SDK request headers. The SDK silently hashes with an empty
+string when the Secret is unset, so the receiver checks it first: without it
 the receiver answers `503` before any SDK or CloudWatch call. Keep the Secret
 out of the browser and repository; no public counter request can predict these
 bucket keys from category names or page URLs alone.
@@ -127,8 +129,8 @@ bucket keys from category names or page URLs alone.
   proves a new write. Probes consume the same ingestion budget as browser errors.
 
 An exhausted ingestion budget answers `429` with `Retry-After: 60` without
-writing to CloudWatch. A missing rule, blocked SDK call, timeout, missing bucket
-secret, or provider error answers `503` with the same retry header, skips
+writing to CloudWatch. A missing rule, blocked SDK call, timeout, missing
+rate-limit secret, or provider error answers `503` with the same retry header, skips
 CloudWatch, and logs a structured `client-error-admission-unavailable` error to
 the Vercel runtime log. The SDK also warns when a configured rule is missing.
 Responses remain `no-store`. The browser reporter never retries automatically.
