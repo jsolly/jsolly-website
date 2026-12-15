@@ -43,10 +43,9 @@ export function requireOperationEquipment<
 			new Set(equipment).size !== equipment.length ||
 			!equipment.every(isFlowEquipment)
 		) {
-			throw new RecipeLibraryError({
-				kind: "invalid-operation-equipment",
-				recipeId: recipe.id,
-			});
+			throw new RecipeLibraryError(
+				`Recipe ${recipe.id} has an operation with missing, repeated or non-canonical equipment`,
+			);
 		}
 		node.children.forEach(visit);
 	}

@@ -46,7 +46,7 @@ export interface Ownership {
 export const NO_OWNERSHIP: Ownership = { active: null, pending: null };
 
 /** What a shell cache records about itself. */
-export interface SnapshotIdentity {
+interface SnapshotIdentity {
 	readonly release: string;
 	/** Whether the shell completed activation; only active shells serve retained documents. */
 	readonly active: boolean;

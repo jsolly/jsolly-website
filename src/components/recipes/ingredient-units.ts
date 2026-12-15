@@ -106,7 +106,7 @@ export interface AlternativeMeasure extends IngredientMeasure {
 	readonly name: string;
 }
 /** Formats a kitchen quantity; recipe-logic.ts formatQuantity in production. */
-export type QuantityFormatter = (value: number) => string;
+type QuantityFormatter = (value: number) => string;
 type Measurements = readonly [Measurement, ...Measurement[]];
 
 const positive = (value: number | undefined): value is number =>

@@ -4,7 +4,7 @@
 
 import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
-import { isRecipeType } from "./guards.js";
+import { isIdentified, isRecipeId, isRecipeType } from "./guards.js";
 import {
 	createJsonDownloader,
 	type DownloadFailures,
@@ -38,13 +38,6 @@ class RecipePackError extends Error {
 		this.code = code;
 	}
 }
-
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-
-const isIdentified = (value: unknown): value is { readonly id: string } => {
-	const { id } = fieldsOf(value);
-	return isString(id);
-};
 
 /**
  * Whether `value` is the published recipe `id`. The build checks every pack
@@ -114,7 +107,7 @@ const PACK_FAILURES: DownloadFailures = {
 export function createRecipePackLoader(release: ReleaseId): RecipePackLoader {
 	const fetchJson = createJsonDownloader<Recipe>(PACK_FAILURES);
 	return (id) =>
-		ID.test(id)
+		isRecipeId(id)
 			? fetchJson({
 					url: `/recipes/data/packs/${id}.json`,
 					headers: { "X-Recipe-Release": release },

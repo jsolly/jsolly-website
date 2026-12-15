@@ -31,7 +31,7 @@ import {
  * each file; a request only chooses among the fixed library pages, and a
  * release download path comes from the deployment's own validated release.
  */
-export interface BrowseHandlerOptions {
+interface BrowseHandlerOptions {
 	/** The built site. */
 	readonly dist: string;
 	/** The build's private card fragments. */

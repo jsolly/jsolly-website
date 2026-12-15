@@ -24,7 +24,7 @@ interface JsonRequest<Artifact> {
  * Downloads and admits a request's artifact. Loads that name one URL share one
  * request, so a URL must name one artifact for the downloader that owns it.
  */
-export type JsonDownloader<Artifact> = (
+type JsonDownloader<Artifact> = (
 	request: JsonRequest<Artifact>,
 ) => Promise<Artifact>;
 

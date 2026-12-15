@@ -118,7 +118,7 @@ interface Failure {
 	readonly retry: Pick<LibraryWork, "source" | "purpose" | "seed">;
 }
 
-export interface LibraryState {
+interface LibraryState {
 	/**
 	 * "waiting" until the library starts in a browser, "left" from when the
 	 * reader leaves the page until it shows again from the back/forward cache,
@@ -217,7 +217,7 @@ export type LibraryEvent =
 
 type ListedEvent = Extract<LibraryEvent, { readonly type: "listed" }>;
 
-export interface Transition {
+interface Transition {
 	readonly state: LibraryState;
 	readonly effects: readonly LibraryEffect[];
 }

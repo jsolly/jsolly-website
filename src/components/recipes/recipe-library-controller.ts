@@ -352,7 +352,7 @@ export function createLibraryController(
 }
 
 /** Where a library link leads instead of the library. */
-export interface LegacyRedirect {
+interface LegacyRedirect {
 	readonly href: string;
 	/** The published recipe the link names; null for a retired recipe's notice. */
 	readonly recipeId: string | null;

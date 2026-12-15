@@ -22,10 +22,9 @@ function estimateOf(recipe: CanonicalRecipe): NutritionEstimate {
 	const estimate =
 		recipe.sourceRecipe?.nutritionEstimate ?? recipe.nutritionEstimate;
 	if (estimate === undefined)
-		throw new RecipeLibraryError({
-			kind: "missing-nutrition-estimate",
-			recipeId: recipe.id,
-		});
+		throw new RecipeLibraryError(
+			`Recipe ${recipe.id} has no nutrition estimate`,
+		);
 	return estimate;
 }
 
@@ -35,11 +34,9 @@ function requireFreshSnapshots(
 	calculation: Calculation,
 ): void {
 	const stale = (ingredientId: string): never => {
-		throw new RecipeLibraryError({
-			kind: "stale-ingredient-snapshot",
-			recipeId: recipe.id,
-			ingredientId,
-		});
+		throw new RecipeLibraryError(
+			`Recipe ${recipe.id} has a nutrition snapshot that no longer matches its ingredient; rerun reconcile-nutrition: ${ingredientId}`,
+		);
 	};
 	if (estimate.ingredientSnapshot.length !== recipe.ingredients.length)
 		stale(recipe.ingredients[0]?.id ?? recipe.id);
@@ -83,6 +80,14 @@ function requireFreshSnapshots(
 	}
 }
 
+const macroMismatch = (
+	recipe: CanonicalRecipe,
+	field: string,
+): RecipeLibraryError =>
+	new RecipeLibraryError(
+		`Recipe ${recipe.id} records a macro other than the per-serving total of its nutrition rows: ${field}`,
+	);
+
 function requireRowTotals(
 	recipe: CanonicalRecipe,
 	estimate: NutritionEstimate,
@@ -98,30 +103,21 @@ function requireRowTotals(
 		for (const row of calculation.rows) {
 			const per100g = row.macros[field];
 			if (typeof per100g !== "number" || !Number.isFinite(per100g))
-				throw new RecipeLibraryError({
-					kind: "macro-total-mismatch",
-					recipeId: recipe.id,
-					field,
-				});
+				throw macroMismatch(recipe, field);
 			total += (per100g * row.grams) / 100;
 		}
 		const recorded = recipe.nutrition[field];
 		if (recorded === undefined || !close(total / BASE_SERVINGS, recorded))
-			throw new RecipeLibraryError({
-				kind: "macro-total-mismatch",
-				recipeId: recipe.id,
-				field,
-			});
+			throw macroMismatch(recipe, field);
 	}
 }
 
 function requireNetCarbs(recipe: CanonicalRecipe): void {
 	const { carbs_g, fiber_g, net_carbs_g, erythritol_g } = recipe.nutrition;
 	if (!close(net_carbs_g, Math.max(0, carbs_g - fiber_g - (erythritol_g ?? 0))))
-		throw new RecipeLibraryError({
-			kind: "inconsistent-net-carbs",
-			recipeId: recipe.id,
-		});
+		throw new RecipeLibraryError(
+			`Recipe ${recipe.id} records net carbs other than carbs minus fiber and erythritol`,
+		);
 }
 
 /** Throws a RecipeLibraryError when the recipe's nutrition no longer follows from its rows. */

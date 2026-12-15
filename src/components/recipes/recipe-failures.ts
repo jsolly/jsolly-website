@@ -13,31 +13,36 @@ export type RecipeFailureCategory = Extract<
 	| "recipe-share"
 	| "recipe-copy"
 	| "recipe-browse"
+	| "recipe-update-registration"
+	| "recipe-update-download"
+	| "recipe-update-version"
+	| "recipe-update-check"
+	| "recipe-update-activation"
 	| "recipe-update-library"
 >;
 
-const errorName = (cause: unknown): string =>
-	cause instanceof Error ? cause.name : "Unknown error";
+const REGISTRATION = "recipe-update-registration";
 
 /**
  * Records a failure its caller recovers from: sends the category to the
  * site's client-error monitoring and logs `message` with the cause's error
- * name to the console. The cause's own message stays out of both, since it
- * can quote the reader's stored data. Monitoring runs in the background;
- * should it reject, that is logged too, so a report never leaves a rejection
- * unhandled. It never throws: the caller has already chosen how the page
- * carries on.
+ * name, when there is a cause, to the console. The cause's own message stays
+ * out of the console, since it can quote the reader's stored data; only a
+ * registration failure hands monitoring its cause, which the reporter
+ * classifies on the device (src/lib/report-error-client.ts). The reporter
+ * never rejects, and this never throws: the caller has already chosen how the
+ * page carries on.
  */
 export function reportFailure(
 	category: RecipeFailureCategory,
 	message: string,
-	cause: unknown,
+	cause?: unknown,
 ): void {
-	reportError(category).catch((error: unknown) =>
+	void reportError(category, category === REGISTRATION ? cause : undefined);
+	if (cause === undefined) console.error(message);
+	else
 		console.error(
-			"Client error monitoring could not record a failure.",
-			errorName(error),
-		),
-	);
-	console.error(message, errorName(cause));
+			message,
+			cause instanceof Error ? cause.name : "Unknown error",
+		);
 }

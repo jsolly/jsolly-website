@@ -15,7 +15,7 @@ export interface ScalableIngredient {
 	readonly scale?: ScaleMode;
 }
 /** The amount of an ingredient at a serving count; recipe-logic.ts ingredientAmount in production. */
-export type ScaledAmount = (
+type ScaledAmount = (
 	ingredient: ScalableIngredient,
 	servings: number,
 ) => number;
