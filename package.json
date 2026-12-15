@@ -27,7 +27,7 @@
 		"check:fix": "biome check --write --error-on-warnings .",
 		"fix": "npm run check:fix && npm run check:ts",
 		"check:actions": "bash scripts/check-actions.sh",
-		"check:semgrep": "node scripts/check-semgrep.ts",
+		"check:semgrep": "uvx --python 3.12 semgrep@1.183.0 scan --config p/default --error --strict --max-target-bytes 0 --metrics off --disable-version-check .",
 		"check:osv": "bash scripts/check-osv.sh",
 		"sanity:production": "TEST_SUITE=production npx --no-install vitest run",
 		"recipes:usda": "node --import ./build/ts-sources.ts src/components/recipes/tools/usda.ts",
