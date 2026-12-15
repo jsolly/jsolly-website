@@ -16,7 +16,7 @@ export type BrowseDownloadFailure =
 	| "RECIPE_RELEASE_MISMATCH"
 	/** The page's release has no download any more (404). */
 	| "RECIPE_RELEASE_RETIRED"
-	/** The summary body is not JSON, or misses a field browsing reads. */
+	/** The summary body is not JSON, or not a summary library. */
 	| "RECIPE_LIBRARY_INCOMPLETE"
 	/** The search body is not JSON, or misses an index a servings choice reads. */
 	| "RECIPE_SEARCH_INCOMPLETE"
