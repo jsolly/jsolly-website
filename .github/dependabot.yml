@@ -10,6 +10,11 @@ updates:
     open-pull-requests-limit: 2
     cooldown:
       default-days: 7
+    # Hold TypeScript at 6 until @astrojs/check accepts 7: its peer range is ^5 || ^6,
+    # so a TypeScript 7 bump fails `npm ci` and blocks the whole npm group.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       npm-security:
         applies-to: security-updates
