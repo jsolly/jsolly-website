@@ -255,7 +255,8 @@ specific run. Preserve `production-sanity-artifacts/` diagnostics when a check f
 ## Dependabot CI
 
 Dependabot PRs run the same `ci` check as every other PR; labels start no runs.
-Agents never approve, rebase, arm or merge a Dependabot PR unless John asks.
+Dependabot PRs auto-merge once `ci` passes (`.github/workflows/dependabot-auto-merge.yml`).
+Agents still don't rebase or re-run them by hand: that saves CI minutes.
 Skipped or absent checks never authorize a merge. See the repository CI workflow
 and [release instructions](docs/development.md).
 
