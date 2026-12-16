@@ -19,6 +19,11 @@ updates:
       npm-security:
         applies-to: security-updates
         patterns: ["*"]
+      # A Biome release can rename rules and change formatting, so it needs a config migration
+      # and code fixes. In its own group it can't hold back the other npm updates. Dependabot
+      # puts each update in the first group that matches, so this group comes before `npm`.
+      biome:
+        patterns: ["@biomejs/*"]
       npm:
         patterns: ["*"]
   - package-ecosystem: github-actions
