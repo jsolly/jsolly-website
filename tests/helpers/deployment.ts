@@ -372,7 +372,6 @@ export function compileRoutes(config: {
 			throw new Error(`unexpected handle route ${route.handle}`);
 		}
 		return {
-			// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- Tests compile reviewed route configuration, never request input.
 			regex: new RegExp(route.src, "u"),
 			status: route.status,
 			headers: route.headers ?? {},

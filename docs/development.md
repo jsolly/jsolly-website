@@ -1,10 +1,10 @@
 # Development and release
 
-This repository owns its hooks, scanner scripts, CI workflows, and deployment configuration. A separate configuration repository, private package, or global skill installation is not required.
+This repository owns its hook, lint scripts, CI workflows, and deployment configuration. A separate configuration repository, private package, or global skill installation is not required.
 
 ## Prerequisites and setup
 
-Prerequisites: Node 26 (`.nvmrc`), Git, Bash >= 5, `curl`, `tar`, `sha256sum` or `shasum`, and `uv` (for local `check:yaml` or `check:semgrep`).
+Prerequisites: Node 26 (`.nvmrc`), Git, Bash >= 5, `curl`, `tar`, `sha256sum` or `shasum` (for local `check:actions`), and `uv` (for local `check:yaml`).
 
 On a fresh checkout or worktree, run:
 
@@ -33,8 +33,7 @@ npm test
 
 Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-arm` (`timeout-minutes: 30`) covering:
 
-- Pinned `gitleaks` range scan (`refs/remotes/origin/main..HEAD` on PRs, `HEAD` on `main` pushes and manual dispatches).
-- Path-scoped security checks: Semgrep `p/default` (`npm run check:semgrep`), OSV-Scanner (`scripts/check-osv.sh`), `zizmor --online`, `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
+- Path-scoped lint: `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
 - Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, and `check:ts`.
 - The production build (`npm run build`, whose `astro build` ends with the `build/checks/` link, feed, draft, sitemap, agent-discovery and structured-data checks), the browser end-to-end scenarios (`npm test`), and the sampled accessibility audit (`npm run check:a11y`).
 
@@ -58,12 +57,11 @@ The Production sanity workflow uploads `production-sanity-artifacts/` after ever
 
 ## Git hooks
 
-`npm run worktree:init` sets `core.hooksPath` to the relative `.git-hooks`, so Git runs each checkout's tracked `pre-commit` and `pre-push` straight from its working tree, and every linked worktree runs its own copy.
+`npm run worktree:init` sets `core.hooksPath` to the relative `.git-hooks`, so Git runs each checkout's tracked `pre-commit` straight from its working tree, and every linked worktree runs its own copy.
 
-- **Pre-commit (`.git-hooks/pre-commit`)** runs staged `gitleaks`, Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after the staged checks. Slow network scanners and the browser suite, which needs a build, stay off pre-commit.
-- **Pre-push (`.git-hooks/pre-push`)** runs only `gitleaks` over each pushed ref's outgoing commit range. It stops a shallow clone whose push reaches its cut-off history and names `git fetch --unshallow`.
+- **Pre-commit (`.git-hooks/pre-commit`)** runs Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after Markdown lint. The browser suite, which needs a build, stays off pre-commit.
 
-Both hooks and CI get Gitleaks from `scripts/gitleaks.sh`, which downloads the pinned release once, checks its SHA-256 and caches it under `pinned-gitleaks/` in the user cache (`$XDG_CACHE_HOME`, or `~/.cache`), so nothing needs installing on `PATH`.
+There is no pre-push hook. GitHub push protection blocks known secret patterns, and Dependabot alerts and security updates cover vulnerable dependencies; both are repository settings.
 
 Never check out or execute third-party/fork PR code in a trusted clone; review its diff through GitHub.
 

@@ -31,7 +31,7 @@ export const RECIPES_DESCRIPTION =
 // the response Link header are all built from these. public/llms.txt cannot
 // import them, so keep its sections to the install instructions' literal.
 // biome-ignore lint/security/noSecrets: public site verification key, not a credential
-export const CONTEXT7_SITE_KEY = "ask_43369889032b1355b89bc7f4"; // gitleaks:allow
+export const CONTEXT7_SITE_KEY = "ask_43369889032b1355b89bc7f4";
 const SITE_SEARCH_URL = `https://context7.com/api/v2/ask?siteKey=${CONTEXT7_SITE_KEY}`;
 // Plain text: Astro escapes it in HTML; Markdown prints it as written.
 export const SITE_SEARCH_NOTE = `This site has a search endpoint: ${SITE_SEARCH_URL}&query=<URL-encoded question>. It returns documentation that answers the question, with a source link for each part. No API key is needed. If nothing matches, it says so.`;

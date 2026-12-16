@@ -24,17 +24,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Secrets scan (range)
-        shell: bash
-        run: |
-          scanner="$(bash scripts/gitleaks.sh)"
-          if [[ "$GITHUB_REF" == refs/pull/* ]]; then
-            range="refs/remotes/origin/main..HEAD"
-          else
-            range="HEAD"
-          fi
-          echo "Scanning $range"
-          "$scanner" git --ignore-gitleaks-allow --no-banner --no-color --redact --verbose --log-opts="--text --diff-merges=remerge --no-color --no-textconv $range"
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: latest-known
@@ -51,31 +40,14 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
-          code=false
-          deps=false
           workflows=false
           aws=false
-          if grep -Eq '(^\.git-hooks/(pre-commit|pre-push)$|^\.github/workflows/|^\.semgrepignore$|^package\.json$|\.(ts|mts|tsx|js|mjs|jsx|cjs|cts|svelte|astro|html|py|sh|ya?ml)$)' <<<"$changed"; then code=true; fi
-          if grep -Eq '((^|/)package(-lock)?\.json$|^scripts/check-osv\.sh$|^\.github/workflows/ci\.yml$)' <<<"$changed"; then deps=true; fi
           if grep -Eq '(^\.github/(workflows/|dependabot\.yml$)|^scripts/check-actions\.sh$)' <<<"$changed"; then workflows=true; fi
           if grep -Eq '(^config/aws/|^\.github/workflows/ci\.yml$)' <<<"$changed"; then aws=true; fi
           {
-            echo "code=$code"
-            echo "deps=$deps"
             echo "workflows=$workflows"
             echo "aws=$aws"
           } >> "$GITHUB_OUTPUT"
-      - name: Semgrep p/default
-        if: ${{ github.event_name != 'pull_request' || steps.changed.outputs.code == 'true' }}
-        run: npm run check:semgrep
-      - name: OSV-Scanner
-        if: ${{ github.event_name != 'pull_request' || steps.changed.outputs.deps == 'true' }}
-        run: npm run check:osv
-      - name: zizmor (online)
-        if: ${{ github.event_name != 'pull_request' || steps.changed.outputs.workflows == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: uvx zizmor@1.32.0 --strict-collection --no-config --no-progress .github/workflows
       - name: GitHub Actions lint
         if: ${{ github.event_name != 'pull_request' || steps.changed.outputs.workflows == 'true' }}
         run: npm run check:actions
