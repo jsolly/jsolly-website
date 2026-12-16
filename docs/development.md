@@ -33,7 +33,7 @@ npm test
 
 Hosted CI (`.github/workflows/ci.yml`) runs a single `ci` job on `ubuntu-24.04-arm` (`timeout-minutes: 30`) covering:
 
-- Path-scoped lint: `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`), and `cfn-lint` for `config/aws/*/template.json`.
+- Path-scoped lint: `npm run check:actions` (`scripts/check-actions.sh`: pinned `actionlint` + `shellcheck`) and `cfn-lint` for `config/aws/*/template.json`.
 - Static checks and types: Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, and `check:ts`.
 - The production build (`npm run build`, whose `astro build` ends with the `build/checks/` link, feed, draft, sitemap, agent-discovery and structured-data checks), the browser end-to-end scenarios (`npm test`), and the sampled accessibility audit (`npm run check:a11y`).
 
