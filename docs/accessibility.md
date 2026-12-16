@@ -74,7 +74,7 @@ the run's artifact, because GitHub's secret masking does not apply to these line
 and they are quoted into alert email. Every string is cut to at most 500
 characters.
 Only the two scheduled-check `report` jobs hold `id-token: write`: this workflow's, on push, schedule and dispatch
-runs of `main`, and Production sanity's ([shared-infra fields](shared-infra.md)); `zizmor --online` validates workflow permissions in CI. shared-infra owns
+runs of `main`, and Production sanity's ([shared-infra fields](shared-infra.md)). shared-infra owns
 the log group, role, metric filters and alarms. Error lines raise
 `shared-infra-scheduled-check-errors` when the report reaches CloudWatch; about
 30 hours without a heartbeat, including after a lost report, raises

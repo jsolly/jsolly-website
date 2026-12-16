@@ -1,6 +1,6 @@
 # Configuration
 
-Standard tool configuration files live at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`).
+Standard tool configuration files live at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `.markdownlint-cli2.jsonc`, `.yamllint`).
 
 `config/` holds only repository-owned manifests and domain configuration that third-party CLIs do not auto-discover:
 
@@ -20,11 +20,11 @@ Standard tool configuration files live at the repository root where each tool, e
 | `biome.jsonc` | Biome lint/format rules, globs, and PagesCMS category formatting exception. |
 | `knip.json` | Dead-code analysis entry points and ignores. |
 | `vitest.config.ts` | Vitest suite selection (`e2e`, `production`) and timeouts. |
-| `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`, `.gitleaks.toml` | Markdown, YAML, Semgrep, and Gitleaks scan policies. |
+| `.markdownlint-cli2.jsonc`, `.yamllint` | Markdown and YAML lint policies. |
 | `components.json` | shadcn-svelte project configuration. |
 | `.pages.yml` | PagesCMS content formats and media paths. |
 | `vercel.ts` | Vercel Git build configuration (headers, redirects, function limits, preview branch rules). `legacy/blogthedata/vercel.json` belongs to the separate legacy redirect project. |
 | `.gitignore` | Git ignore rules. |
 | `.github/workflows/`, `.github/dependabot.yml` | GitHub Actions and Dependabot native locations. |
 | `.codex/environments/environment.toml`, `.cursor/`, `.claude/settings.json` | Agent environment hooks delegating setup to `npm run worktree:init`. |
-| `.git-hooks/pre-commit`, `.git-hooks/pre-push` | Thin repository Git hooks enabled via `core.hooksPath`. |
+| `.git-hooks/pre-commit` | Thin repository Git hook enabled via `core.hooksPath`. |

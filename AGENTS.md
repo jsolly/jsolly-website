@@ -32,7 +32,7 @@ Besides `config/` (AWS/security manifests) and `api/` (Vercel functions), reposi
 
 - `build/`: the custom build steps (static-asset pinning, Markdown siblings, the recipe service worker, the build checks), plus the site-file and blogthedata redirect parsers that `monitoring/` and the browser tests reuse, and `ts-sources.ts`, the resolver a plain Node command preloads to run `src/` modules from source (Code layout in Conventions). `astro build` itself runs elsewhere.
 - `build/checks/`: the checks a finished build must pass. The `builtSiteChecks` integration, registered last in `astro.config.ts`, runs them (`index.ts`) in astro build's final `astro:build:done` hook, so a failure fails `astro build` itself, in CI and on Vercel. Each reads the output directory and the source data, with no browser or network, in about two seconds: old blogthedata.com 301 targets and fragment ids land (`legacy-links.ts`), internal links and `#fragments` resolve (`internal-links.ts`), feeds keep their J8 ids (`feeds.ts`), drafts ship nothing (`drafts.ts`), the sitemap lists every indexable page with each post's `updated` as `lastmod` (`sitemap.ts`), agents can find and read every page (`agent-discovery.ts`: the Context7 meta tag and opening note on every page, the route manifest matching the built pages, a Markdown answer for every route with each sibling ending in the Search section, and `llms.txt` stating the `constants.ts` descriptions and naming only served paths), and the JSON-LD matches the source (`structured-data.ts`: every block parses and its jsolly.com URLs and `@id` references resolve; each published post's BlogPosting and each published recipe's Recipe match its frontmatter or `recipes.json`; each BreadcrumbList matches the visible trail). A maintenance build skips them.
-- `scripts/`: pinned scanner helpers (`gitleaks.sh`, which the hooks and CI share, plus `check-actions.sh` and `check-osv.sh`).
+- `scripts/`: `check-actions.sh`, the pinned `actionlint` + `shellcheck` workflow lint.
 - `monitoring/`: the production sanity check, accessibility audits, blogthedata redirect verifier, and the loopback-only Chromium launcher `monitoring/loopback-browser.ts` that the audits and browser suites share.
 - `tests/`: the browser end-to-end scenarios in one folder per site area (see [Tests](#tests)).
 - `src/components/recipes/tools/`: the recipe command-line tools (see [Recipes](#recipes)).
@@ -76,8 +76,6 @@ npm run check:fix           # biome check --write
 npm run check:ts            # astro check + svelte-check + tsc -p tsconfig.node.json for Node-run and test TS + tsc -p tsconfig.worker.json for the recipe service worker (errors only)
 npm run check:knip          # dead-code and unused export check
 npm run check:actions       # pinned actionlint + shellcheck over .github/workflows/
-npm run check:semgrep       # pinned Semgrep p/default scan via uvx
-npm run check:osv           # pinned OSV-Scanner lockfile scan
 npm run fix                 # check:fix + check:ts (combined)
 npm test                    # browser end-to-end scenarios: tests/**/*.test.ts against dist/ (run after build)
 npm run sanity:production   # the production sanity check itself, against the pinned production URL
@@ -191,9 +189,8 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 
 ## CI and local checks
 
-- `.git-hooks/pre-commit` runs fast local checks: staged `gitleaks`, Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after the staged checks. The browser suite needs a build, so it runs in CI.
-- `.git-hooks/pre-push` runs `gitleaks` over outgoing commit ranges.
-- GitHub Actions (`.github/workflows/ci.yml`) runs one `ci` job covering `gitleaks` range scan, path-scoped Semgrep `p/default`, OSV-Scanner, `zizmor --online`, `check:actions`, `cfn-lint`, Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, `check:ts`, `npm run build`, the browser suite (`npm test`), and `npm run check:a11y` ([development and release](docs/development.md)).
+- `.git-hooks/pre-commit` runs fast local checks: Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after Markdown lint. The browser suite needs a build, so it runs in CI.
+- GitHub Actions (`.github/workflows/ci.yml`) runs one `ci` job covering path-scoped `check:actions` and `cfn-lint`, Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, `check:ts`, `npm run build`, the browser suite (`npm test`), and `npm run check:a11y` ([development and release](docs/development.md)).
 - The same template-sample axe audit runs in `.github/workflows/a11y.yml` after each push to `main`, daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)).
 
 ## Conventions
@@ -263,11 +260,11 @@ and [release instructions](docs/development.md).
 
 ## Git hooks
 
-This repo owns thin direct hooks in `.git-hooks/` (`pre-commit` and `pre-push`) and pinned scanner helpers in `scripts/`. `npm run worktree:init` sets `core.hooksPath` to `.git-hooks`, so Git runs each checkout's hooks straight from its working tree. Pre-commit runs staged `gitleaks` and fast local checks; pre-push runs `gitleaks` on outgoing commits; required CI runs `gitleaks`, path-scoped Semgrep `p/default`, OSV-Scanner, `zizmor --online`, `check:actions`, and `cfn-lint` ([security scanning](docs/security-scanning.md), [development and release](docs/development.md#git-hooks)).
+This repo owns one thin direct hook, `.git-hooks/pre-commit`. `npm run worktree:init` sets `core.hooksPath` to `.git-hooks`, so Git runs each checkout's hook straight from its working tree. Pre-commit runs fast local checks; required CI runs everything else ([development and release](docs/development.md#git-hooks)). Secret leaks are caught by GitHub push protection and vulnerable dependencies by Dependabot alerts, both repository settings.
 
 ## Configuration
 
-Keep standard tool configuration files at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `tsconfig.worker.json`, `.markdownlint-cli2.jsonc`, `.yamllint`, `.semgrepignore`). Use `config/` only for repository-owned manifests (`config/aws/`, `config/security/`). See [configuration guidance](config/README.md).
+Keep standard tool configuration files at the repository root where each tool, editor, and IDE discovers them natively (`astro.config.ts`, `biome.jsonc`, `knip.json`, `vitest.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `tsconfig.worker.json`, `.markdownlint-cli2.jsonc`, `.yamllint`). Use `config/` only for repository-owned manifests (`config/aws/`, `config/security/`). See [configuration guidance](config/README.md).
 
 ## Repository ownership
 
