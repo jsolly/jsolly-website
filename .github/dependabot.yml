@@ -1,17 +1,31 @@
 version: 2
 updates:
-  # Keep dependencies up to date. Even though dependencies are managed with npm, Dependabot
-  # uses the npm registry to check for updates.
+  # One grouped PR per ecosystem per month; security updates get their own group so
+  # they still open as soon as an advisory lands (cooldown never delays them).
+  # dependabot-auto-merge.yml arms squash auto-merge, and the required `ci` check decides.
   - package-ecosystem: npm
     directory: /
-    # Check for updates at 2am UTC
     schedule:
-      interval: daily
+      interval: monthly
+    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      npm:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
+    groups:
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      github-actions:
+        patterns: ["*"]
