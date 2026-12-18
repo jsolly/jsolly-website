@@ -12,6 +12,11 @@ updates:
       default-days: 7
     # Hold TypeScript at 6 until @astrojs/check accepts 7: its peer range is ^5 || ^6,
     # so a TypeScript 7 bump fails `npm ci` and blocks the whole npm group.
+    # @astrojs/astro2tsx 0.1.4 and 0.1.5 stay excluded by the package.json override.
+    # Their WASM imports napi_create_threadsafe_function from emnapi 1.11, but knip's
+    # oxc-resolver wasm32 binding depends on @emnapi/core 2.0.0-beta.3, which npm hoists
+    # even when that binding is skipped. @napi-rs/wasm-runtime 1.2.4 then loads the v2
+    # core and `astro check` crashes. 0.1.6 is built for that core.
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]

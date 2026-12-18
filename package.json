@@ -66,6 +66,7 @@
 		"yaml": "2.9.1"
 	},
 	"overrides": {
+		"@astrojs/astro2tsx": "^0.1.6",
 		"ajv": ">=8.18.0",
 		"css-what": "^8.1.0",
 		"smol-toml": "^1.9.0",
