@@ -34,7 +34,7 @@
 		"@astrojs/markdown-satteri": "0.5.0",
 		"@astrojs/sitemap": "^3.7.7",
 		"@astrojs/ts-plugin": "^1.11.1",
-		"@biomejs/biome": "2.6.4",
+		"@biomejs/biome": "2.6.10",
 		"@fontsource/inter": "^5.3.1",
 		"@fontsource/poppins": "^5.3.1",
 		"@internationalized/date": "^3.12.4",
