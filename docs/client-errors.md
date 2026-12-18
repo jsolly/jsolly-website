@@ -8,9 +8,13 @@ browser reportError(category)
   -> POST /api/client-error/        (Vercel production function)
   -> PutLogEvents                   (Vercel OIDC -> jsolly-website-client-errors role)
   -> /jsolly-website/client-errors  (log stream vercel, 30-day retention)
-  -> metric filter { $.level = "error" } -> jsolly-website/ClientErrorLogCount
-  -> alarm jsolly-website-client-errors (>= 5 in one hour; ALARM and OK)
-  -> shared-infra topic -> enricher -> plaintext email
+       |
+       +-> metric filter { $.level = "error" } -> jsolly-website/ClientErrorLogCount
+       |     -> alarm jsolly-website-client-errors (>= 5 in one hour; ALARM and OK)
+       |     -> shared-infra topic -> enricher -> plaintext email
+       |
+       +-> daily Grok Bot routine "jsolly-website client errors to Todoist" (~08:00 ET)
+             -> Todoist project jsolly/jsolly-website (Ready, no due date)
 ```
 
 ## What leaves the browser
@@ -160,6 +164,26 @@ minute within each region. Five distinct minute windows can still trigger the
 alarm during a sustained regression. An isolated failure should not email.
 A forged breach can still hold the alarm in ALARM and mask a later transition;
 rate limits bound ingestion, not the truth of public telemetry.
+
+The daily routine covers errors below this alarm threshold
+([How errors reach Todoist](#how-errors-reach-todoist)).
+
+## How errors reach Todoist
+
+A daily Grok Bot routine, `jsolly-website client errors to Todoist`, runs around
+08:00 ET. It reads `/jsolly-website/client-errors` for lines with
+`level = "error"`. It skips `recipe-update-download`, which is indistinguishable
+from a visitor navigating away, and `forwarding-probe`.
+
+It deduplicates by `(category, page)` against open tasks in the Todoist project
+`jsolly/jsolly-website`. A new pair is filed in `Ready` with no due date. A pair
+that already has an open task gets a comment on that task.
+
+The routine exists because the alarm, five or more reports in one hour, misses
+isolated errors. Twelve errors over ten days produced zero alarms.
+
+Never store Todoist API keys in Vercel or Railway. External routines read
+CloudWatch.
 
 ## Infrastructure
 
