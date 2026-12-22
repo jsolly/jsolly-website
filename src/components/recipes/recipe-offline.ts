@@ -7,7 +7,7 @@ import {
 	type SavedRecipes,
 	sortSavedRecipes,
 } from "./recipe-offline-protocol.js";
-import { within } from "./recipe-worker-client.js";
+import { askWorker, within } from "./recipe-worker-client.js";
 
 const READY_MS = 20_000;
 const REPLY_MS = 60_000;
@@ -32,22 +32,12 @@ export async function requestRecipeStorage(
 	);
 	const worker = container.controller ?? registration.active;
 	if (!worker) throw new Error("Offline storage is not ready.");
-	const channel = new MessageChannel();
-	const reply = new Promise<unknown>((resolve) => {
-		channel.port1.onmessage = (event: MessageEvent<unknown>) =>
-			resolve(event.data);
-	});
-	try {
-		worker.postMessage(message, [channel.port2]);
-		return await within(
-			REPLY_MS,
-			reply,
-			`The recipe worker did not answer ${message.type} within a minute.`,
-		);
-	} finally {
-		channel.port1.close();
-		channel.port2.close();
-	}
+	return askWorker(
+		worker,
+		message,
+		REPLY_MS,
+		`The recipe worker did not answer ${message.type} within a minute.`,
+	);
 }
 
 /** The recipes saved on this device that the keto library may show. */

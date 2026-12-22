@@ -6,6 +6,7 @@ import {
 	ingredientMeasure,
 } from "./ingredient-units.js";
 import { ingredientAmount } from "./nutrition.js";
+import { RecipeLibraryError } from "./recipe-library-error.js";
 import { purchaseNote } from "./recipe-logic.js";
 import type {
 	CookingSettings,
@@ -100,33 +101,37 @@ export function validateFlow(recipe: {
 	readonly flow: RecipeFlow;
 	readonly ingredients: readonly { readonly id: string }[];
 }): void {
+	const fault = (rule: string) =>
+		new RecipeLibraryError(`Recipe ${recipe.id} ${rule}`);
 	if (recipe.flow.root.children.length === 0) {
-		throw new Error(`Missing TRN flow: ${recipe.id}`);
+		throw fault("has no cooking flow");
 	}
 	const allocations = new Map<string, FlowLeaf[]>();
 	function visit(node: FlowNode): void {
 		if (isOperation(node)) {
 			if (node.action === "" || node.children.length === 0) {
-				throw new Error("Empty operation");
+				throw fault("has an empty flow operation");
 			}
 			node.children.forEach(visit);
 			return;
 		}
 		if (!recipe.ingredients.some(({ id }) => id === node.ingredientId)) {
-			throw new Error(`Unknown TRN ingredient ${node.ingredientId}`);
+			throw fault(
+				`has a flow step for unknown ingredient ${node.ingredientId}`,
+			);
 		}
 		const leaves = allocations.get(node.ingredientId) ?? [];
 		leaves.push(node);
 		allocations.set(node.ingredientId, leaves);
 		const fraction = fractionOf(node);
 		if (!(fraction > 0) || fraction > 1) {
-			throw new Error("Invalid ingredient fraction");
+			throw fault(`has an invalid flow fraction of ${node.ingredientId}`);
 		}
 	}
 	visit(recipe.flow.root);
 	for (const { id } of recipe.ingredients) {
 		const leaves = allocations.get(id);
-		if (!leaves) throw new Error(`Unallocated ${id}`);
+		if (!leaves) throw fault(`has no flow step for ingredient ${id}`);
 		if (leaves.some(({ share }) => share)) {
 			const remainders = leaves.filter(({ share }) => share === "remainder");
 			if (
@@ -134,10 +139,12 @@ export function validateFlow(recipe: {
 				leaves.some(({ share }) => !share) ||
 				Math.abs(sum(remainders.map(fractionOf)) - 1) > BALANCE_TOLERANCE
 			) {
-				throw new Error(`Unbalanced symbolic allocation ${id}`);
+				throw fault(
+					`does not divide ingredient ${id} into one pinch and its remainder`,
+				);
 			}
 		} else if (Math.abs(sum(leaves.map(fractionOf)) - 1) > BALANCE_TOLERANCE) {
-			throw new Error(`Unbalanced allocation ${id}`);
+			throw fault(`does not allocate all of ingredient ${id} in its flow`);
 		}
 	}
 }

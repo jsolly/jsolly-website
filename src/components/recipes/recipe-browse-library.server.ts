@@ -6,7 +6,7 @@ import { nutrientFilters } from "./nutrient-filters.js";
 import type { BrowseLibrary } from "./recipe-browse-library.js";
 import { buildRecipeSearchIndex } from "./recipe-search.js";
 import { byServings } from "./recipe-settings.js";
-import { recipeCardSummary } from "./recipe-summary.js";
+import { recipeCard } from "./recipe-summary.js";
 import type { Recipe, ServingChoice } from "./types.js";
 
 /** The search download as built: one index per distinct servings choice. */
@@ -36,7 +36,7 @@ export function buildBrowseLibrary(
 			ingredients: recipe.ingredients.map(({ id, name }) => ({ id, name })),
 			familyOptions: recipe.familyOptions.map(({ id }) => ({ id })),
 			browse: {
-				card: recipeCardSummary(recipe),
+				card: recipeCard(recipe),
 				flags: byServings((servings) => nutrientFilters(recipe, servings)),
 			},
 		})),

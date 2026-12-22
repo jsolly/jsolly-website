@@ -137,7 +137,6 @@ const SHARE_IMAGE = "/blog/media/default.webp";
 const OFFLINE_DATA = `${RECIPES_PATH}data/offline/`;
 const SAVED_VIEW = `${OFFLINE_DATA}_saved-view.json`;
 const OFFLINE_API = /^\/_astro\/recipe-offline\.[^/]+\.js$/u;
-const SUMMARY_MODULE = /^\/_astro\/recipe-summary\.[^/]+\.js$/u;
 const FONT_FILE = /\.[^/.]+\.woff2?$/u;
 const INDEX_FILE = /(?<=^|\/)index\.html$/u;
 /**
@@ -457,10 +456,7 @@ export async function buildRecipePwa(
 	// also covers future lazy controls without naming generated chunks.
 	const savedTools = await collect(
 		build,
-		appNeeds([
-			...[...shell.keys()].filter((path) => path.endsWith(".js")),
-			...modules.filter((path) => SUMMARY_MODULE.test(path)),
-		]),
+		appNeeds([...shell.keys()].filter((path) => path.endsWith(".js"))),
 		"dynamic",
 	);
 	const savedView = await writeManifest(build, SAVED_VIEW, {

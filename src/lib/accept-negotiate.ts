@@ -54,12 +54,8 @@ export function preferredType(header: string | null): ProducedType | null {
 		let matchedPosition = Number.POSITIVE_INFINITY;
 		for (const [position, entry] of entries.entries()) {
 			if (!matches(entry, candidate)) continue;
-			if (
-				matched === null ||
-				entry.specificity > matched.specificity ||
-				(entry.specificity === matched.specificity &&
-					position < matchedPosition)
-			) {
+			// Of equally specific entries, the first wins.
+			if (matched === null || entry.specificity > matched.specificity) {
 				matched = entry;
 				matchedPosition = position;
 			}

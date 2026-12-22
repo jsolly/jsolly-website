@@ -239,12 +239,11 @@
 		{
 			// Node 26 runs these modules directly by type stripping, and Vitest loads
 			// its config and suites the same way: keep real .ts specifiers. Everything
-			// else (src/**, middleware.ts, api/**, the bundled service worker) keeps
-			// .js specifiers for the Vercel Edge, Node function and esbuild compilers:
-			// Vercel's Node builder compiles each file alone and rewrites no
-			// specifier. A plain Node command
-			// that reaches src/** preloads build/ts-sources.ts, which resolves those
-			// .js names to their .ts sources.
+			// else (src/**, middleware.ts, api/**) keeps .js specifiers for the
+			// Vercel Edge and Node function compilers: Vercel's Node builder compiles
+			// each file alone and rewrites no specifier. A plain Node command that
+			// reaches src/** preloads build/ts-sources.ts, which resolves those .js
+			// names to their .ts sources.
 			"includes": [
 				"build/**/*.ts",
 				"monitoring/**",

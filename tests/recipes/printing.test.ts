@@ -12,6 +12,7 @@ import {
 	matches,
 	openRecipeForPrint,
 	packets,
+	printsAtSixServings,
 	RECIPE_PAGE_PRINTED,
 	readRestoredRecipePage,
 	recipePageLayout,
@@ -24,8 +25,6 @@ import {
 	waitForRecipeReady,
 	watchPrints,
 } from "./recipes.helpers.ts";
-
-const SIX_SERVINGS = /6\s+servings/u;
 
 const RECIPE_PAGE_PROBES = {
 	document: ".print-document",
@@ -157,7 +156,6 @@ it("A visitor can print a recipe page with the browser's own print command and g
 const COOKING_COPY_PROBES = {
 	packet: ".print-output .print-document",
 	title: ".print-document .flow-print-title",
-	facts: ".print-document .detail-facts",
 	rows: ".print-document table tr:not(.reset-checks-row)",
 	nutrition: ".print-document .nutrition",
 	pills: ".print-document .nutrition-pills",
@@ -376,7 +374,6 @@ it("A visitor can print all smoothies at once and return to the library afterwar
 		const printed = await printing;
 		await page.emulateMedia({ media: "screen" });
 
-		const facts = textContents(printed, "facts");
 		assert.deepEqual(
 			{
 				packets: packets(printed),
@@ -390,8 +387,9 @@ it("A visitor can print all smoothies at once and return to the library afterwar
 				tableCount: matches(printed, "tables").length,
 				nutritionShown: anyShown(printed, "nutrition"),
 				pillsShown: anyShown(printed, "pills"),
-				factCount: facts.length,
-				factsAtSixServings: facts.every((text) => SIX_SERVINGS.test(text)),
+				atSixServings: smoothies.every((smoothie) =>
+					printsAtSixServings(printed, smoothie),
+				),
 			},
 			{
 				packets: [{ visible: true, label: "Printable recipes" }],
@@ -403,8 +401,7 @@ it("A visitor can print all smoothies at once and return to the library afterwar
 				tableCount: smoothies.length,
 				nutritionShown: false,
 				pillsShown: false,
-				factCount: smoothies.length,
-				factsAtSixServings: true,
+				atSixServings: true,
 			},
 		);
 

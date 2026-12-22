@@ -16,13 +16,6 @@ const INTERVAL_MS = 5 * MINUTE_MS;
 const FIRST_RETRY_MS = 2 * MINUTE_MS;
 const MAX_RETRY_MS = 30 * MINUTE_MS;
 const DIRTY_COOKING = ".trn-ingredient.checked, .mobile-ingredient.checked";
-const UNEDITABLE_INPUT_TYPES: ReadonlySet<string> = new Set([
-	"hidden",
-	"submit",
-	"button",
-	"checkbox",
-	"radio",
-]);
 const DISCARD_PROMPT =
 	"Reload this tab and discard unsaved cooking checks or form changes? Saved recipe preferences will be kept.";
 
@@ -164,24 +157,19 @@ export function watchConnectedUpdates(
 	schedule();
 }
 
-const edited = (field: HTMLInputElement | HTMLTextAreaElement) =>
-	!field.disabled && !field.readOnly && field.value !== field.defaultValue;
-
 /**
  * Asks before a reload would discard an edited form field or checked cooking
  * ingredient; returns whether the reload may proceed.
  */
 export function confirmUpdateReload(): boolean {
-	const dirtyForm =
-		[...document.querySelectorAll("form input")].some(
-			(input) =>
-				input instanceof HTMLInputElement &&
-				!UNEDITABLE_INPUT_TYPES.has(input.type) &&
-				edited(input),
-		) ||
-		[...document.querySelectorAll("form textarea")].some(
-			(field) => field instanceof HTMLTextAreaElement && edited(field),
-		);
+	const dirtyForm = [...document.querySelectorAll("form input")].some(
+		(input) =>
+			input instanceof HTMLInputElement &&
+			input.type !== "checkbox" &&
+			!input.disabled &&
+			!input.readOnly &&
+			input.value !== input.defaultValue,
+	);
 	const dirty = dirtyForm || document.querySelector(DIRTY_COOKING) !== null;
 	// biome-ignore lint/suspicious/noAlert: the browser's own dialog asks before a reload discards the reader's unsaved work.
 	return !dirty || window.confirm(DISCARD_PROMPT);

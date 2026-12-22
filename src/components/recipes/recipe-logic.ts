@@ -1,10 +1,6 @@
 // Pure calculations for the meal library. Recipe ingredient amounts are for
 // BASE_SERVINGS (four) adults.
-import {
-	BASE_SERVINGS,
-	type dietaryLabels,
-	KETO_NET_CARBS_MAX,
-} from "./constants.js";
+import { BASE_SERVINGS } from "./constants.js";
 import { ingredientGrams, type Measurable } from "./ingredient-units.js";
 import {
 	familyFat,
@@ -64,17 +60,6 @@ export function displayNutrition(
 		? smoothieGlassNutrition(recipe)
 		: macroNutrition(recipe, servings);
 }
-/** Classification always uses the base meal's four-serving portion or smoothie glass. */
-export function dietaryClass(
-	recipe: NutritionSubject,
-): keyof typeof dietaryLabels {
-	const netCarbs = displayNutrition(recipe).net_carbs_g;
-	if (!finite(netCarbs)) {
-		throw new Error(`${recipe.id}: net carbohydrate estimate is required`);
-	}
-	return netCarbs <= KETO_NET_CARBS_MAX ? "keto" : "nonketo";
-}
-
 /** Optional sides are selected explicitly; missing or stale choices mean no side. */
 export function selectedSide<Option extends { readonly id: string }>(
 	recipe: { readonly familyOptions: readonly Option[] },

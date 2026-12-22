@@ -1,36 +1,33 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { dietaryLabels } from "./constants.js";
 	import NutritionPills from "./NutritionPills.svelte";
 	import { nutrientFilters, nutritionPills } from "./nutrient-filters.js";
 	import RecipeAttribution from "./RecipeAttribution.svelte";
 	import RecipeBody from "./RecipeBody.svelte";
-	import { dietaryClass } from "./recipe-logic.js";
 	import type { CookingSettings, Recipe } from "./types.js";
 
 	interface Props {
 		recipe: Recipe;
 		settings: CookingSettings;
-		interactive?: boolean;
-		printOnly?: boolean;
-		onSideChange?: (side: string) => void;
-		onSideDinersChange?: (diners: string) => void;
+		interactive: boolean;
+		onSideChange: (side: string) => void;
+		onSideDinersChange: (diners: string) => void;
 		/** The page's own controls, between the attribution and the recipe body. */
-		controls?: Snippet;
+		controls: Snippet;
 	}
 
-	// One cooking document for recipe pages and printed card packets.
-	let { recipe, settings, interactive = true, printOnly = false, onSideChange, onSideDinersChange, controls }: Props = $props();
+	// A recipe page's cooking document; printing the page shows only its table.
+	let { recipe, settings, interactive, onSideChange, onSideDinersChange, controls }: Props = $props();
 </script>
 
 <div class="recipe-content">
-	<span class="badge">{dietaryLabels[dietaryClass(recipe)]}</span>
-	<h1 class="print-title">{recipe.title}</h1>
+	<span class="badge">Keto</span>
+	<h1>{recipe.title}</h1>
 	<NutritionPills pills={nutritionPills(nutrientFilters(recipe, settings.servings))} />
 	<p class="detail-summary">{recipe.summary}</p>
 	<RecipeAttribution {recipe} />
-	{#if controls}{@render controls()}{/if}
-	<RecipeBody {recipe} {settings} {interactive} {printOnly} {onSideChange} {onSideDinersChange} />
+	{@render controls()}
+	<RecipeBody {recipe} {settings} {interactive} {onSideChange} {onSideDinersChange} />
 </div>
 
 <style>
@@ -41,8 +38,6 @@
 		.detail-summary { margin: 10px 0 4px; line-height: 1.4; }
 		@media print {
 			.recipe-content > :global(:not(.recipe-body)) { display: none; }
-			.recipe-content :global(.nutrition-info) { display: none; }
-			.recipe-content :global(.nutrient-trigger) { background: transparent; border: 0; box-shadow: none; }
 		}
 	}
 </style>

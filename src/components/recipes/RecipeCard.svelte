@@ -22,7 +22,7 @@
 	}
 
 	let { recipe, href, madeOn = "", print }: Props = $props();
-	// Diet labels live with the other highlights; retain canonical source titles.
+	// Every recipe is keto, so a card's title drops the word; its page keeps it.
 	const cardTitle = $derived(recipe.title
 		.replace(/\(\s*(?:(?:keto|low[ -]carb)\s*(?:\+|-)?\s*)+\)/giu, "")
 		.replace(/\b(?:keto|low[ -]carb)\b(?:\s*\+\s*)?/giu, "")

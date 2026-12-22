@@ -17,7 +17,7 @@ import {
 import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.js";
 import { withRecipeActivation } from "./recipe-browse-coordination.js";
 import { reportFailure } from "./recipe-failures.js";
-import { pageRelease, within } from "./recipe-worker-client.js";
+import { askWorker, pageRelease, within } from "./recipe-worker-client.js";
 import type { WorkerMessage } from "./recipe-worker-messages.js";
 
 /** Why the status shows a retry message instead of the plain announcement. */
@@ -114,12 +114,8 @@ const HANDSHAKE_MS = 5_000;
 const ACTIVATION_MS = 15_000;
 const UPDATE_CHECK_MS = 8_000;
 
-function post(
-	worker: ServiceWorker,
-	message: WorkerMessage,
-	transfer: Transferable[] = [],
-): void {
-	worker.postMessage(message, transfer);
+function post(worker: ServiceWorker, message: WorkerMessage): void {
+	worker.postMessage(message);
 }
 
 /**
@@ -155,8 +151,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 
 	function render() {
 		const text = statusText(state, instructions);
-		// The available release; a new target re-announces the status. The
-		// markup spells "no release" as an empty attribute.
+		// The available release; a new target re-announces the status.
 		const target = state.available ?? "";
 		if (
 			status.textContent !== text ||
@@ -184,38 +179,20 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		current.active?.state === "activated";
 
 	/** The release `worker` serves, as the recipe worker at `script` answers. */
-	function askRelease(worker: ServiceWorker): Promise<ReleaseId> {
-		return new Promise((resolve, reject) => {
-			if (worker.scriptURL !== script) {
-				reject(new Error("Unexpected recipe worker"));
-				return;
-			}
-			const channel = new MessageChannel();
-			const finish = (settle: () => void) => {
-				clearTimeout(timer);
-				channel.port1.close();
-				channel.port2.close();
-				settle();
-			};
-			const timer = setTimeout(
-				() =>
-					finish(() => reject(new Error("Recipe version handshake timed out"))),
+	async function askRelease(worker: ServiceWorker): Promise<ReleaseId> {
+		if (worker.scriptURL !== script)
+			throw new Error("Unexpected recipe worker");
+		const { release } = fieldsOf(
+			await askWorker(
+				worker,
+				{ type: "RECIPE_VERSION" },
 				HANDSHAKE_MS,
-			);
-			channel.port1.onmessage = (event: MessageEvent<unknown>) => {
-				const { release } = fieldsOf(event.data);
-				finish(
-					isReleaseId(release)
-						? () => resolve(release)
-						: () => reject(new Error("Invalid recipe worker identity")),
-				);
-			};
-			try {
-				post(worker, { type: "RECIPE_VERSION" }, [channel.port2]);
-			} catch (error) {
-				finish(() => reject(error));
-			}
-		});
+				"Recipe version handshake timed out",
+			),
+		);
+		if (!isReleaseId(release))
+			throw new Error("Invalid recipe worker identity");
+		return release;
 	}
 
 	// Readiness belongs to the loaded document, including an offline reload, so

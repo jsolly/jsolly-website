@@ -12,7 +12,7 @@
 	import { madeDate, madeDateFor, madeDateLabel, readMadeRecipes, watchMadeRecipes, writeMadeRecipe } from "./recipe-made.js";
 	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.js";
 	import { createRecipePrintSession } from "./recipe-print-session.js";
-	import { clampDiners, parseCount, withServings } from "./recipe-settings.js";
+	import { clampDiners, parseCount, parseSavedSettings, withServings } from "./recipe-settings.js";
 	import { readSavedSettings, writeRecipeSettings } from "./recipe-settings-store.js";
 	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.js";
 	import ShareRecipe from "./ShareRecipe.svelte";
@@ -122,7 +122,8 @@
 		}
 		const url = new URL(window.location.href);
 		// Only this recipe's side is read; a record that cannot be read restores the defaults.
-		const saved = readSavedSettings({ recipes: [recipe], ingredients: {} }) ?? {};
+		const context = { recipes: [recipe], ingredients: {} };
+		const saved = readSavedSettings(context) ?? parseSavedSettings({}, context);
 		const parsed = readRecipeURL(url, [recipe], saved);
 		settings = {
 			...settings,

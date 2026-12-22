@@ -6,8 +6,7 @@ import type { ApplianceKey, RecipeFilters, RecipeType } from "./types.js";
 export const BASE_SERVINGS = 4;
 /** Cards appended per scroll or load-more action. */
 export const RECIPE_BATCH_SIZE = 6;
-/** Labels derived from the base recipe's net carbohydrates per serving. */
-export const dietaryLabels = { keto: "Keto", nonketo: "Not keto" } as const;
+/** The most net carbohydrates a published recipe's base serving may have. */
 export const KETO_NET_CARBS_MAX = 12.5;
 /** A US fluid ounce in millilitres (NIST); smoothie glasses are 8 fl oz. */
 export const FLUID_OUNCE_ML = 29.5735295625;

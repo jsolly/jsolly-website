@@ -6,13 +6,12 @@
 
 	interface Props {
 		nutrients: readonly ObservedNutrient[];
-		interactive?: boolean;
-		printOnly?: boolean;
+		interactive: boolean;
 	}
 
 	// The vitamins and minerals behind a disclosure, highest daily value first;
 	// the trigger previews the top three. Without JavaScript it is a <details>.
-	let { nutrients, interactive = true, printOnly = false }: Props = $props();
+	let { nutrients, interactive }: Props = $props();
 	const visibleNutrients = $derived(
 		nutrients
 			.filter((nutrient) => nutrient.percent !== 0)
@@ -33,24 +32,20 @@
 		{/each}
 	</dl>
 {/snippet}
-{#if printOnly}
-	<div class="nutrient-disclosure"><h3 class="nutrient-heading">Vitamins &amp; minerals<small>{preview}</small></h3></div>
-{:else}
-	<CollapsibleRoot class="nutrient-disclosure recipe-enhanced" disabled={!interactive}>
-		<h3 class="nutrient-heading"
-			><CollapsibleTrigger class="nutrient-trigger">
-				<span>Vitamins &amp; minerals<small>{preview}</small></span>
-				<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-			</CollapsibleTrigger></h3
-		>
-		<CollapsibleContent class="nutrient-content">
-			<div class="nutrient-content-inner">{@render stats()}</div>
-		</CollapsibleContent>
-	</CollapsibleRoot>
+<CollapsibleRoot class="nutrient-disclosure recipe-enhanced" disabled={!interactive}>
+	<h3 class="nutrient-heading"
+		><CollapsibleTrigger class="nutrient-trigger">
+			<span>Vitamins &amp; minerals<small>{preview}</small></span>
+			<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+		</CollapsibleTrigger></h3
+	>
+	<CollapsibleContent class="nutrient-content">
+		<div class="nutrient-content-inner">{@render stats()}</div>
+	</CollapsibleContent>
+</CollapsibleRoot>
 <noscript>
 	<details class="nutrient-disclosure"><summary>Vitamins &amp; minerals<small>{preview}</small></summary>{@render stats()}</details>
 </noscript>
-{/if}
 
 <style>
 	/* Every recipe stylesheet declares the full order (as the blog sheets do), so

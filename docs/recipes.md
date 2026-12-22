@@ -96,7 +96,7 @@ macros are retained separately. The display rounds. Library cards always show th
 four-serving model (or per 8 fl oz smoothie glass), independent of batch size.
 Recipe time summaries use the upper end of a recorded range without a plus sign;
 capacity and cooking endpoint notes still apply. `macroNutrition` adjusts fixed minimums for smaller batches.
-Optional side nutrition is displayed separately per person; base nutrition and dietary classification exclude the side. Every published recipe has at most 12.5 g net carbohydrates per base serving, using the four-serving meal model or estimated 8 fl oz smoothie glass. The data boundary rejects non-keto recipes and missing shared-table guidance. Cards and cooking pages use the same derived classification, independent of selected batch size. Keto is the collection's default, so neither collection has a keto filter. Extended nutrition (`nutrition.ts`) covers 23 vitamins,
+Optional side nutrition is displayed separately per person; base nutrition and dietary classification exclude the side. Every published recipe has at most 12.5 g net carbohydrates per base serving, using the four-serving meal model or estimated 8 fl oz smoothie glass. The data boundary rejects non-keto recipes and missing shared-table guidance. The rule reads the base serving, whatever batch size a reader selects. Keto is the collection's default, so neither collection has a keto filter. Extended nutrition (`nutrition.ts`) covers 23 vitamins,
 minerals and choline plus total fat, saturated fat and cholesterol, against FDA
 Daily Values, using USDA profiles on the same ingredient weights as the macro
 model. Values apply no cooking-retention factors. A nutrient total with a missing
@@ -117,8 +117,8 @@ published recipes, replacing the collection URL with the canonical retirement
 page.
 
 `sharedTable` supplies a recipe-specific serving suggestion on each canonical
-recipe page and in its print view, Markdown document and JSON export. Card print
-packets use the same cooking renderer. These suggestions are searchable and
+recipe page and in its Markdown document and JSON export; printouts hold only the
+cooking table. These suggestions are searchable and
 travel with offline saves. Carby additions stay in separate
 serving dishes or individual portions. Smoothies pour the keto glasses before
 higher-carbohydrate additions are blended into the remaining mixture. Optional
@@ -505,7 +505,7 @@ canonical portion, independent of the selected batch or side diner count. JSON
 consumers of version 1 must migrate to these fields rather than treating the new
 side values as a combined meal total. The complete-library JSON uses the version 2 envelope.
 
-These files use one `recipeDocument` from `recipe-export.ts`. Screen and print cooking content share `RecipeContent.svelte`. The files are committed, and Biome and markdownlint skip
+These files use one `recipeDocument` from `recipe-export.ts`. The files are committed, and Biome and markdownlint skip
 `public/recipes/data/` so their bytes stay exactly what the script writes. The
 `ci` job's `recipes:check` fails on drift, so run `recipes:sync` after every edit to
 `recipes.json` and commit the result with it.
@@ -565,11 +565,11 @@ so hydration never replaces a disclosure or cooking check in use. Without
 JavaScript, native ingredient checkboxes and nutrient disclosures still work,
 and collection pages offer native filter/search forms and card links.
 
-Cards start in canonical source order; search uses relevance order. Shuffle is available before all summaries arrive: the server orders matching recipe IDs with a fresh seed and returns six summaries. Later batches retain that seed. The seed orders the full ID set, so search and filter subsets keep their relative order. Once all matching summaries are downloaded, shuffle runs locally with the same ordering algorithm and a fresh seed. Filters persist and successful shuffle returns to the results heading. History restores the visit's order, rendered cards and scroll position. Offline shuffle uses saved recipes only.
+Cards start in canonical source order; search uses relevance order. Shuffle runs in the browser: it orders every matching recipe with a fresh seed, downloading the summary library first when it has not arrived. The seed orders the full ID set, so search and filter subsets keep their relative order. Filters persist and successful shuffle returns to the results heading. History restores the visit's order, rendered cards and scroll position. Offline shuffle uses saved recipes only.
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/library-browsing.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations use the full canonical library on the server. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/library-browsing.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations read the release's summary and search downloads, never the canonical library. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates
@@ -687,9 +687,10 @@ landing page lacks the manifest fails. Worker responses use `Cache-Control:
 no-cache`, while `/release.json` uses `no-store`.
 
 The worker does not register in development or preview deployments. Verify
-production output with `npm run build && npm run preview`. The built PWA suites
-exercise installation, atomic saves, release mismatches, browser restart,
-negotiated representations and update confirmation.
+production output with `npm run build && npm run preview`. The recipe app
+scenarios (`tests/recipes/offline-app.test.ts`, `tests/releases/new-release.test.ts`)
+exercise installation, saving recipes and reopening them offline, negotiated
+representations, and an update taking over once every recipe tab closes.
 Production sanity separately verifies worker activation at `/recipes/` and
 control after reload, then saves one opened recipe and reopens it offline. The
 sanity check records any same-origin request aborted after an answered main-frame
@@ -736,7 +737,7 @@ settings save writes its filters without them. Carbs clears by
 unticking choices; other multi-choice filters disable Clear selections when empty.
 
 Recipe pages print their on-screen cooking content directly. Individual card
-print packets use the same RecipeContent renderer. Print shows the recipe name above its cooking table, including the table’s
+print packets render the same table, `RecipeFlow.svelte`, without its screen controls. Print shows the recipe name above its cooking table, including the table’s
 preparation rows, required pressure-liquid minima and selected side amounts.
 Images, controls, summaries, attribution and nutrition stay out of print. The
 same operation-equipment icons appear in desktop, mobile and print flow steps,
