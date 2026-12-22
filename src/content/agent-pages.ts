@@ -162,7 +162,7 @@ Vercel Speed Insights measures loading speed, layout shifts, and interaction res
 
 ## Error reports
 
-If a script or recipe feature fails, your browser may send this site a fixed error category and the page path, such as /recipes/meals/. If the recipe app fails to install for offline use, the report also includes the browser's error name, such as TypeError, and a short code for the cause, which may contain an HTTP status or file type. Reports exclude query parameters, fragments, cookies, saved settings, form contents, error messages and stack traces. They contain no visitor identifier and are limited to three distinct categories per page load. John uses these reports to diagnose failures, not to measure visits. Vercel handles them as ordinary requests and may retain the hosting logs described above. Each accepted report is also stored for 30 days in Amazon CloudWatch Logs, where repeated failures alert John.
+If a script or recipe feature fails, your browser may send this site a fixed error category and the page path, such as /recipes/meals/. If the recipe app fails to install for offline use, the report may also include the browser's error name, such as TypeError, and a short code for the cause, which may contain an HTTP status or file type. Reports exclude query parameters, fragments, cookies, saved settings, form contents, error messages and stack traces. They contain no visitor identifier and are limited to three distinct categories per page load. John uses these reports to diagnose failures, not to measure visits. Vercel handles them as ordinary requests and may retain the hosting logs described above. Each accepted report is also stored for 30 days in Amazon CloudWatch Logs, where repeated failures alert John.
 
 ## Blog images
 
