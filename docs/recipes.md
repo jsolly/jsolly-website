@@ -497,7 +497,8 @@ Each page advertises its smaller canonical `.md` sibling and related complete-li
 JSON. Agents select a JSON recipe by its stable `recipeId`. The static endpoints
 keep the fixed defaults above, as do canonical `.md` pages; browser settings and
 query parameters do not alter them.
-Version 2 replaces the old `group` field with the derived `dietaryClassification`
+Version 2 replaces the old `group` field with `dietaryClassification`, always `keto`
+because the build refuses any other recipe,
 and replaces combined family nutrition with separate `sideDiners`, `sideIngredient`,
 `sideOptions` and `sideNutritionPerDiner`. Base `nutrition` always excludes the
 optional side. A missing, stale or None choice has no side; side nutrition is one

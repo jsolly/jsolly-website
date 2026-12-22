@@ -496,20 +496,19 @@ export function cookingCopy(printed: PrintedPage) {
 }
 
 /**
- * Whether the smoothie's printed packet measures its largest weighed
- * ingredient for six servings: half as much again as its recorded four.
+ * Whether the smoothie's printed packet weighs every ingredient recorded in
+ * grams for six servings: half as much again as its recorded four.
  */
 export function printsAtSixServings(
 	printed: PrintedPage,
 	{ title, ingredients }: CanonicalRecipe,
 ): boolean {
-	const grams = ingredients.flatMap(({ amount, unit }) =>
-		unit === "g" ? [amount] : [],
+	const packet = matches(printed, "articles").find(
+		({ label }) => label === title,
 	);
-	return matches(printed, "articles").some(
-		({ label, textContent }) =>
-			label === title && textContent.includes(`${Math.max(...grams) * 1.5} g`),
-	);
+	return ingredients
+		.filter(({ unit }) => unit === "g")
+		.every(({ amount }) => packet?.textContent.includes(` ${amount * 1.5} g`));
 }
 
 /** The packets a print showed, with their accessible names. */
