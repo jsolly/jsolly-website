@@ -41,8 +41,6 @@ const RECIPES = new URL("src/components/recipes/recipes.json", ROOT);
 const WEIGHTS = new URL("src/components/recipes/ingredient-weights.json", ROOT);
 const USAGE =
 	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/reconcile-nutrition.ts /absolute/usda-cache /absolute/recipe-output.json";
-const OBSOLETE_ASSUMPTION =
-	/g edible food per|unmeasured|to.taste|nutrition only/iu;
 /** Omega-3 fatty acids FoodData Central records separately: ALA, EPA and DHA. */
 const OMEGA3_NUTRIENTS = [1404, 1278, 1272] as const;
 const XANTHAN_SOURCE = "https://www.bobsredmill.com/product/xanthan-gum";
@@ -113,6 +111,27 @@ interface MacroReconciliation {
 	readonly nutrition: RecipeMacros;
 	/** Fields that keep the publisher baseline plus observed corrections. */
 	readonly publisherBaselineFields: readonly MacroKey[];
+}
+
+/**
+ * Records in `estimate` which macros keep the publisher baseline, and says
+ * whether that list changed. A publisher recipe's basis sentence is rewritten
+ * only then, so a hand-written one stays while it is still true.
+ */
+export function recordBaselineFields(
+	recipe: Pick<ModelRecipe, "sourceRecipe">,
+	estimate: ModelEstimate,
+	fields: readonly MacroKey[],
+): boolean {
+	const changed =
+		fields.join() !== (estimate.publisherBaselineFields ?? []).join();
+	estimate.publisherBaselineFields = fields;
+	if (changed && recipe.sourceRecipe)
+		recipe.sourceRecipe.nutritionBasis =
+			fields.length > 0
+				? "Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately."
+				: "Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.";
+	return changed;
 }
 
 /**
@@ -255,7 +274,10 @@ const snapshot = ({
 	state,
 }: ModelIngredient): IngredientSnapshot => ({ name, amount, unit, state });
 
-/** Rewrites an assumption that names a replaced profile to name its replacement. */
+/**
+ * Rewrites an assumption that names the profile a row last replaced to name its
+ * replacement. A rerun before the recipes are merged repeats the rewrite.
+ */
 function renameReplacedProfiles(
 	assumption: string,
 	recipe: ModelRecipe,
@@ -263,7 +285,8 @@ function renameReplacedProfiles(
 ): string {
 	return rows.reduce((text, row) => {
 		const previous = row.previousProfile?.description;
-		if (!previous || !row.description) return text;
+		if (!previous || !row.description || text.includes(row.description))
+			return text;
 		const ingredient = recipe.ingredients.find(
 			({ id }) => id === row.ingredientId,
 		);
@@ -300,7 +323,7 @@ function measuredRows(
 		};
 		const replacement = replacementProfile(ingredient, reviewed);
 		if (replacement && replacement.fdcId !== fdcIdOf(row.source)) {
-			row.previousProfile ??= {
+			row.previousProfile = {
 				source: row.source,
 				description: row.description,
 				nutrients: structuredClone(row.nutrients),
@@ -413,33 +436,24 @@ function reconcileNutrition(
 			recipes.baseServings,
 		);
 		recipe.nutrition = macros;
+		const source = recipe.sourceRecipe;
+		const previous = source?.nutritionEstimate ?? recipe.nutritionEstimate;
 		const estimate: ModelEstimate = {
+			...previous,
 			method: ESTIMATE_METHOD,
 			estimatedMacroFields: [...MACRO_KEYS, "net_carbs_g"],
-			publisherBaselineFields,
 			ingredientSnapshot: recipe.ingredients.map((ingredient) => ({
 				id: ingredient.id,
 				...snapshot(ingredient),
 			})),
 		};
-		const source = recipe.sourceRecipe;
-		if (source === undefined) {
-			recipe.nutritionEstimate = estimate;
-			continue;
-		}
-		source.preMeasurementNutritionEstimate ??= structuredClone(
-			source.nutritionEstimate,
-		);
-		source.nutritionEstimate = {
-			...estimate,
-			assumptions: (source.preMeasurementNutritionEstimate.assumptions ?? [])
-				.filter((assumption) => !OBSOLETE_ASSUMPTION.test(assumption))
-				.map((assumption) => renameReplacedProfiles(assumption, recipe, rows)),
-		};
-		source.nutritionBasis =
-			publisherBaselineFields.length > 0
-				? "Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately."
-				: "Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.";
+		if (previous?.assumptions)
+			estimate.assumptions = previous.assumptions.map((assumption) =>
+				renameReplacedProfiles(assumption, recipe, rows),
+			);
+		recordBaselineFields(recipe, estimate, publisherBaselineFields);
+		if (source) source.nutritionEstimate = estimate;
+		else recipe.nutritionEstimate = estimate;
 	}
 	result.method = MODEL_METHOD;
 	result.measurementMethod = MEASUREMENT_METHOD;
@@ -449,7 +463,7 @@ function reconcileNutrition(
 const absoluteDirectory = (path: string) =>
 	pathToFileURL(path.endsWith("/") ? path : `${path}/`);
 
-// The refresh imports reconcileMacros; only a direct run is the command.
+// The refresh imports from this file; only a direct run is the command.
 // `<cache> <output>`: absolute paths to the public USDA cache and the reconciled recipes.
 if (import.meta.main) {
 	await runCli(async (argv): Promise<0> => {

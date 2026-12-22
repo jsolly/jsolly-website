@@ -1,6 +1,8 @@
 // A recipe's pack (/recipes/data/packs/<id>.json) carries the published recipe
 // that detail and print views render. A pack belongs to one release: the
-// request names the page's release, and the server answers 409 for another.
+// request names the page's release so the recipe worker never answers with
+// another release's saved copy, and the pack's own `releaseId` is checked on
+// arrival.
 
 import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
@@ -95,10 +97,7 @@ export type RecipePackLoader = (id: string) => Promise<Recipe>;
 const PACK_FAILURES: DownloadFailures = {
 	unreachable: (cause) =>
 		new RecipePackError("RECIPE_PACK_UNAVAILABLE", { cause }),
-	refused: (status) =>
-		new RecipePackError(
-			status === 409 ? "RECIPE_RELEASE_MISMATCH" : "RECIPE_PACK_UNAVAILABLE",
-		),
+	refused: () => new RecipePackError("RECIPE_PACK_UNAVAILABLE"),
 	malformed: (cause) =>
 		new RecipePackError("RECIPE_PACK_INCOMPLETE", { cause }),
 };

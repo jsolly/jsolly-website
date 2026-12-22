@@ -140,7 +140,6 @@ export interface ModelEstimate {
 }
 interface ModelSourceRecipe {
 	nutritionEstimate: ModelEstimate;
-	preMeasurementNutritionEstimate?: ModelEstimate | undefined;
 	nutritionBasis?: string | undefined;
 }
 export interface ModelRecipe {

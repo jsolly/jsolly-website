@@ -252,7 +252,9 @@ snapshot after a recipe edit, and on a recorded macro or net-carb value that no 
 follows from the rows (`recipe-nutrition-integrity.ts`). To revise a model, review its food record and edible
 gram assumptions, update the recorded per-100-g observations/grams and snapshots,
 then run `src/components/recipes/tools/reconcile-nutrition.ts` with the reviewed public FDC
-response cache and an output path for the reconciled recipe metadata. It drops a
+response cache and an output path for the reconciled recipe metadata. It keeps
+recorded assumptions, and rewrites a recipe's `nutritionBasis` only when its
+`publisherBaselineFields` change. It drops a
 removed side's row. First, by hand, give a new or changed side its reviewed row in
 `familyOptions` and delete a removed recipe's rows. Its output
 keeps cooking data separate from the nutrition metadata merge. Complete fields
@@ -429,10 +431,12 @@ Only the reviewed nutrient observation set is refreshed, preserving deliberate
 omissions such as the sausage proxy's outlier iron. An observation absent from the
 API is omitted, never replaced with zero. Fortified yeast's hybrid label/USDA
 profile, brand labels, composite seasonings, omega-3 observations, edible weights
-and explicit macro assumptions stay as reviewed. Only publisher macro fields
-listed in `estimatedMacroFields` are recalculated; supported publisher macros and
-household macro formulas retain their existing evidence. Run `recipes:sync` and
-the local checks after refreshing. Neither routine builds nor visitors call this API.
+and explicit macro assumptions stay as reviewed. Every recipe's macros and
+sides are recomputed from its rows. A field some row does not observe keeps the
+publisher baseline plus observed ingredient corrections
+(`publisherBaselineFields`). The command prints each recipe whose list changed
+(`baselineChanges`); review those before committing. Run `recipes:sync` and the local checks after
+refreshing. Neither routine builds nor visitors call this API.
 
 Review the food state, brand, portions and nutrient units before updating a model.
 Search results are candidates, not automatic ingredient matches. Food records
@@ -570,7 +574,7 @@ Cards start in canonical source order; search uses relevance order. Shuffle runs
 
 Without JavaScript, GET forms submit `browse=1`, search, filters and the optional seed. Apply filters reloads the first page; native Next/Previous links preserve selections and the generated seed without repeating `shuffle=1`. Responses are no-store and noindex with the original collection canonical. Plain collection URLs and Markdown negotiation retain their static representations.
 
-`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/library-browsing.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release or without every servings choice answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations read the release's summary and search downloads, never the canonical library. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
+`api/recipe-browse.ts` serves native HTML for no-JavaScript browse submissions from this deployment, always at the default servings and units. Vercel's Node builder compiles each file the function reaches on its own and keeps its import specifiers, so every recipe module names its relative imports by `.js` file, and the recipe tools run from source with `node --import ./build/ts-sources.ts`. It passes the deployment's files, its card fragments and `MAINTENANCE_MODE` to `createBrowseHandler` (`src/components/recipes/recipe-browse-handler.ts`), which draws its own shuffle seeds, logs to the function log, keeps its parsed downloads per handler and retries a failed one on the next request; `tests/recipes/library-browsing.test.ts` drives it through the local Vercel deployment. Responses use private build-time card fragments in `.recipe-browse/`, which each collection's own page writes once per build, never a full collection embedded in the initial HTML; a fragments file from another release answers 503. A request with several faults answers the first of an unknown page (404), another method than GET or HEAD (405), a query string over 8192 characters (414) and an `Accept` without HTML (406). Search and filter calculations read the release's summary and search downloads, never the canonical library. The `/api/` namespace handles its own response format outside HTML/Markdown page negotiation; maintenance returns 503 with the page's own maintenance HTML, and a rendering failure returns 503 with the text "Recipe browsing is temporarily unavailable. Reload the collection to try again." and logs one JSON `recipe-browse-error` line. Failed interactive library requests retain existing cards, offer Retry and are logged and reported once. Leaving the page (`pagehide`) or unmounting the island drops the library's work under way, so the browser cancelling its requests is no failure and reports nothing; a page restored from the back/forward cache starts that work again.
 
 Default card links point directly to the canonical recipe URL, keeping every
 recipe discoverable through ordinary internal links. Selecting a card navigates

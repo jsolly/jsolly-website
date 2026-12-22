@@ -23,7 +23,10 @@ import {
 	type RefreshReceipt,
 	sideMacros,
 } from "./nutrition-model.js";
-import { reconcileMacros } from "./reconcile-nutrition.js";
+import {
+	reconcileMacros,
+	recordBaselineFields,
+} from "./reconcile-nutrition.js";
 import { fetchFood, type UsdaFood } from "./usda.js";
 import { type ObservedFood, observation } from "./usda-observation.js";
 
@@ -40,15 +43,22 @@ const REVIEWED_DATA_TYPES: ReadonlySet<string> = new Set([
 	"Survey (FNDDS)",
 ]);
 const POLICY =
-	"Existing reviewed SR Legacy/FNDDS and explicitly reviewed Branded matches and observation sets only; no rematching, new zeros, cooking-retention factors or changes to edible weights. Brand/composite profiles, fortified yeast, assumed macro fields, omega-3 observations and supported publisher macros retained.";
+	"Existing reviewed SR Legacy/FNDDS and explicitly reviewed Branded matches and observation sets only; no rematching, new zeros, cooking-retention factors or changes to edible weights. Brand/composite profiles, fortified yeast, assumed macro fields, and omega-3 observations retained; publisher baselines kept only for fields a row does not observe.";
 
 /** The parts of a FoodData Central record a refresh reads. */
 type RefreshFood = ObservedFood & Pick<UsdaFood, "dataType">;
 
+interface BaselineChange {
+	readonly recipeId: string;
+	readonly before: readonly string[];
+	readonly after: readonly string[];
+}
 interface Refreshed {
 	readonly nutrition: NutritionModel;
 	readonly recipes: ModelLibrary;
 	readonly receipt: RefreshReceipt;
+	/** Recipes whose macros moved onto or off the publisher baseline, for review. */
+	readonly baselineChanges: readonly BaselineChange[];
 }
 
 /** Fortified nutritional yeast combines a brand label and USDA minerals. */
@@ -81,7 +91,7 @@ function refreshRow(row: ModelRow, food: RefreshFood, model: NutritionModel) {
 
 /**
  * The models with every reviewed USDA row refreshed from `foods` and every
- * recipe's macros and sides recomputed, plus a receipt of what was refreshed.
+ * recipe's macros, sides and baseline fields recomputed, plus a receipt of what was refreshed.
  * Brand, composite and hybrid rows are skipped and listed. The inputs are
  * cloned, never changed.
  */
@@ -127,6 +137,7 @@ function refreshModels(
 			refreshedRows += 1;
 		}
 	}
+	const baselineChanges: BaselineChange[] = [];
 	for (const recipe of recipeResult.recipes) {
 		for (const option of recipe.familyOptions) {
 			const row = result.familyOptions[recipe.id]?.find(
@@ -142,11 +153,23 @@ function refreshModels(
 		const rows = result.recipes[recipe.id];
 		if (rows === undefined)
 			throw new Error(`Missing nutrition rows: ${recipe.id}`);
-		recipe.nutrition = reconcileMacros(
+		const { nutrition: macros, publisherBaselineFields } = reconcileMacros(
 			recipe,
 			rows,
 			recipeResult.baseServings,
-		).nutrition;
+		);
+		recipe.nutrition = macros;
+		const estimate =
+			recipe.sourceRecipe?.nutritionEstimate ?? recipe.nutritionEstimate;
+		if (estimate === undefined)
+			throw new Error(`Missing nutrition estimate: ${recipe.id}`);
+		const before = estimate.publisherBaselineFields ?? [];
+		if (recordBaselineFields(recipe, estimate, publisherBaselineFields))
+			baselineChanges.push({
+				recipeId: recipe.id,
+				before,
+				after: publisherBaselineFields,
+			});
 	}
 	const receipt: RefreshReceipt = {
 		retrievedAt,
@@ -157,7 +180,7 @@ function refreshModels(
 		policy: POLICY,
 	};
 	result.apiRefresh = receipt;
-	return { nutrition: result, recipes: recipeResult, receipt };
+	return { nutrition: result, recipes: recipeResult, receipt, baselineChanges };
 }
 
 interface RefreshOptions {
@@ -243,16 +266,18 @@ await runCli(async (argv): Promise<0> => {
 		throw new Error("nutrition-data.json names no reviewed FDC record.");
 	const foods = new Map([...records].map(([id, { food }]) => [id, food]));
 	const refreshed = refreshModels(nutrition, recipes, foods, retrievedAt);
-	if (JSON.stringify(nutrition) !== JSON.stringify(refreshed.nutrition))
-		await writeText(NUTRITION, jsonText(refreshed.nutrition));
-	if (JSON.stringify(recipes) !== JSON.stringify(refreshed.recipes))
-		await writeText(RECIPES, jsonText(refreshed.recipes));
+	// Printed before writing: a rerun compares against the files just written.
 	console.info(
 		JSON.stringify({
 			foods: foods.size,
 			refreshedRows: refreshed.receipt.refreshedRows,
 			retainedBrandOrCompositeRows: refreshed.receipt.skippedRows.length,
+			baselineChanges: refreshed.baselineChanges,
 		}),
 	);
+	if (JSON.stringify(nutrition) !== JSON.stringify(refreshed.nutrition))
+		await writeText(NUTRITION, jsonText(refreshed.nutrition));
+	if (JSON.stringify(recipes) !== JSON.stringify(refreshed.recipes))
+		await writeText(RECIPES, jsonText(refreshed.recipes));
 	return 0;
 });

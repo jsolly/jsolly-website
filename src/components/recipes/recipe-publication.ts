@@ -1,12 +1,12 @@
+import { fieldsOf, isString } from "../../lib/guards.js";
 import { KETO_NET_CARBS_MAX } from "./constants.js";
+import { isRecipeType } from "./guards.js";
 import type { NutritionSubject } from "./nutrition.js";
 import { RecipeLibraryError } from "./recipe-library-error.js";
 import { displayNutrition } from "./recipe-logic.js";
 import { retiredRecipePath } from "./recipe-url.js";
-import type { RecipeNutrition, RecipeType } from "./types.js";
+import type { RecipeNutrition } from "./types.js";
 
-const isObject = (value: unknown): value is object =>
-	typeof value === "object" && value !== null;
 const finite = (value: unknown): value is number =>
 	typeof value === "number" && Number.isFinite(value);
 
@@ -17,18 +17,8 @@ function isKeto(recipe: NutritionSubject): boolean {
 }
 
 function savedNutrition(value: unknown): RecipeNutrition | undefined {
-	if (
-		!isObject(value) ||
-		!("kcal" in value) ||
-		!("protein_g" in value) ||
-		!("carbs_g" in value) ||
-		!("fiber_g" in value) ||
-		!("net_carbs_g" in value)
-	) {
-		return undefined;
-	}
-	const { kcal, protein_g, carbs_g, fiber_g, net_carbs_g } = value;
-	const erythritol_g = "erythritol_g" in value ? value.erythritol_g : undefined;
+	const { kcal, protein_g, carbs_g, fiber_g, net_carbs_g, erythritol_g } =
+		fieldsOf(value);
 	if (
 		!finite(kcal) ||
 		!finite(protein_g) ||
@@ -55,29 +45,14 @@ function savedNutrition(value: unknown): RecipeNutrition | undefined {
  * nutrition alone, so measured rows are not needed to classify it.
  */
 function savedSubject(record: unknown): NutritionSubject | undefined {
-	if (!isObject(record) || !("recipe" in record)) return undefined;
-	const { recipe } = record;
-	if (
-		!isObject(recipe) ||
-		!("id" in recipe) ||
-		!("type" in recipe) ||
-		!("nutrition" in recipe) ||
-		typeof recipe.id !== "string"
-	) {
-		return undefined;
-	}
-	const type: RecipeType | undefined =
-		recipe.type === "meal" || recipe.type === "smoothie"
-			? recipe.type
-			: undefined;
-	const nutrition = savedNutrition(recipe.nutrition);
-	if (!type || !nutrition) return undefined;
-	const subject = { id: recipe.id, type, nutrition, ingredients: [] };
+	const { recipe } = fieldsOf(record);
+	const { id, type, nutrition: recorded, estimatedYieldMl } = fieldsOf(recipe);
+	const nutrition = savedNutrition(recorded);
+	if (!isString(id) || !isRecipeType(type) || !nutrition) return undefined;
+	const subject = { id, type, nutrition, ingredients: [] };
 	if (type === "meal") return subject;
-	const yieldMl =
-		"estimatedYieldMl" in recipe ? recipe.estimatedYieldMl : undefined;
-	return finite(yieldMl) && yieldMl > 0
-		? { ...subject, estimatedYieldMl: yieldMl }
+	return finite(estimatedYieldMl) && estimatedYieldMl > 0
+		? { ...subject, estimatedYieldMl }
 		: undefined;
 }
 

@@ -41,6 +41,7 @@ interface BrowseHandlerOptions {
 const HEADERS = Object.freeze({
 	"Content-Type": "text/html; charset=utf-8",
 	"Cache-Control": "no-store",
+	// Filters are discovery variants, never separate search-index pages.
 	"X-Robots-Tag": "noindex, follow",
 	Vary: "Accept",
 });
@@ -121,7 +122,7 @@ export function createBrowseHandler({
 				}
 			: parsed;
 		const collection = browsePageCollection(path);
-		const [html, collectionCards] = await Promise.all([
+		const [html, collectionFragments] = await Promise.all([
 			readPage(path),
 			cards[collection](),
 		]);
@@ -130,7 +131,7 @@ export function createBrowseHandler({
 			recipes,
 			collection,
 			state,
-			collectionCards.cards[state.settings.servings],
+			collectionFragments.cards,
 		);
 	}
 
