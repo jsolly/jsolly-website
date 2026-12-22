@@ -1,7 +1,4 @@
-import {
-	classifyRegistrationFailure,
-	registrationCauseMessage,
-} from "../components/recipes/recipe-registration-report.js";
+import { classifyRegistrationFailure } from "../components/recipes/recipe-registration-report.js";
 import { SITE_ORIGIN } from "../content/constants.js";
 import type { ErrorCategory } from "./error-categories.js";
 
@@ -62,12 +59,7 @@ function reportBody(
 		userAgent: navigator.userAgent,
 	});
 	// An offline, denied or crawler refusal is the browser's, not the site's.
-	if (!("code" in outcome)) return null;
-	if (registrationCauseMessage(outcome.name, outcome.code) === null) {
-		throw new TypeError(
-			`Registration cause ${outcome.code} has no canonical message`,
-		);
-	}
+	if (outcome === null) return null;
 	sent.add(slot);
 	return {
 		category,

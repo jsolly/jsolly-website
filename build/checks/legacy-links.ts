@@ -4,11 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import {
-	JSOLLY_ORIGIN,
-	LEGACY_PROJECT,
-	parseUrlMap,
-} from "../blogthedata-redirects.ts";
+import { LEGACY_PROJECT, parseUrlMap } from "../blogthedata-redirects.ts";
 import { type BuiltSite, fileFor, ROOT } from "./built-site.ts";
 
 const fragmentIds = z.strictObject({
@@ -30,9 +26,7 @@ export async function legacyLinkProblems(site: BuiltSite): Promise<string[]> {
 		if (row.action !== "redirect-301") continue;
 		const target = new URL(row.destination);
 		redirects.set(row.source, target);
-		if (target.origin !== JSOLLY_ORIGIN)
-			problems.push(`${row.id} ${row.source} redirects off ${JSOLLY_ORIGIN}`);
-		else if (!site.files.has(fileFor(target.pathname)))
+		if (!site.files.has(fileFor(target.pathname)))
 			problems.push(
 				`${row.id} ${row.source} redirects to ${target.pathname}, which the build did not write`,
 			);

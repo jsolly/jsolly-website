@@ -105,12 +105,47 @@ export interface IngredientMeasure {
 export interface AlternativeMeasure extends IngredientMeasure {
 	readonly name: string;
 }
-/** Formats a kitchen quantity; recipe-logic.ts formatQuantity in production. */
-type QuantityFormatter = (value: number) => string;
 type Measurements = readonly [Measurement, ...Measurement[]];
 
 const positive = (value: number | undefined): value is number =>
 	value !== undefined && Number.isFinite(value) && value > 0;
+
+// Kitchen fractions, each with the glyph formatQuantity shows for it.
+const FRACTION_GLYPHS: readonly (readonly [number, string])[] = [
+	[0, ""],
+	[1 / 8, "⅛"],
+	[1 / 6, "⅙"],
+	[1 / 4, "¼"],
+	[1 / 3, "⅓"],
+	[3 / 8, "⅜"],
+	[1 / 2, "½"],
+	[5 / 8, "⅝"],
+	[2 / 3, "⅔"],
+	[3 / 4, "¾"],
+	[5 / 6, "⅚"],
+	[7 / 8, "⅞"],
+	[1, ""],
+];
+
+/** Use familiar fractions for kitchen measures; retain two decimals otherwise. */
+function formatQuantity(value: number): string {
+	if (!Number.isFinite(value)) return "—";
+	if (value === 0) return "0";
+	const sign = value < 0 ? "−" : "";
+	const magnitude = Math.abs(value);
+	if (magnitude >= 10) return sign + Number(magnitude.toFixed(2)).toString();
+	const whole = Math.floor(magnitude + 1e-9);
+	const remainder = magnitude - whole;
+	const fraction = FRACTION_GLYPHS.find(
+		([step]) => Math.abs(remainder - step) < 0.012,
+	);
+	if (!fraction) return sign + Number(magnitude.toFixed(2)).toString();
+	const [decimal, glyph] = fraction;
+	const integer = whole + (decimal === 1 ? 1 : 0);
+	return (
+		sign + (glyph ? `${integer ? `${integer} ` : ""}${glyph}` : String(integer))
+	);
+}
 
 function invalid(measurable: Measurable, reason: string): never {
 	const label =
@@ -249,7 +284,6 @@ function portionNames(
 function portionMeasure(
 	measurable: Measurable,
 	grams: number,
-	formatQuantity: QuantityFormatter,
 ): Measurement | undefined {
 	const reference = measurable.weightReference;
 	const portion = reference && portionNames(reference);
@@ -319,7 +353,6 @@ function spoonAmount(
 function spoonMeasure(
 	measurable: Measurable,
 	grams: number,
-	formatQuantity: QuantityFormatter,
 ): Measurement | undefined {
 	const reference = measurable.weightReference;
 	if (!reference) return undefined;
@@ -377,11 +410,9 @@ function equivalents(
 	weight: IngredientWeight,
 	amount: number,
 	grams: number,
-	formatQuantity: QuantityFormatter,
 ): Measurements {
 	const household =
-		portionMeasure(measurable, grams, formatQuantity) ??
-		spoonMeasure(measurable, grams, formatQuantity);
+		portionMeasure(measurable, grams) ?? spoonMeasure(measurable, grams);
 	if (grams < 1) return [{ quantity: "A pinch", status: "portion" }];
 	const mass: Measurement = {
 		quantity: `${Math.round(grams)} g`,
@@ -422,17 +453,10 @@ function equivalents(
 export function ingredientMeasure(
 	measurable: Measurable,
 	amount: number,
-	formatQuantity: QuantityFormatter,
 ): IngredientMeasure {
 	const grams = ingredientGrams(measurable, amount);
 	const weight = ingredientWeight(measurable);
-	const measurements = equivalents(
-		measurable,
-		weight,
-		amount,
-		grams,
-		formatQuantity,
-	);
+	const measurements = equivalents(measurable, weight, amount, grams);
 	const measure: IngredientMeasure = {
 		quantity: measurements.map(({ quantity }) => quantity).join(" / "),
 		measurements,
@@ -462,7 +486,6 @@ export function ingredientMeasure(
 					id: `${measurable.id}/${alternative.name}`,
 				},
 				alternative.amount * ratio,
-				formatQuantity,
 			),
 		})),
 	};

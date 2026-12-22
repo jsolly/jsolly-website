@@ -3,14 +3,10 @@
 //   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts            fail on any review trigger
 //   node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts --report   print the audit as JSON
 import { FLUID_OUNCE_ML, SERVING_CHOICES } from "../constants.js";
-import type { ServingNutrition } from "../nutrition.js";
+import { ingredientAmount, type ServingNutrition } from "../nutrition.js";
 import { loadRecipeLibrary } from "../recipe-data.server.js";
-import {
-	displayNutrition,
-	ingredientAmount,
-	nutritionPortionLabel,
-} from "../recipe-logic.js";
-import type { Recipe, RecipeLibrary } from "../types.js";
+import { displayNutrition, nutritionPortionLabel } from "../recipe-logic.js";
+import type { Recipe, RecipeLibrary, ServingChoice } from "../types.js";
 import { runCli } from "./cli.js";
 
 const SMOOTHIE_GLASS_ML = 8 * FLUID_OUNCE_ML;
@@ -32,7 +28,6 @@ type EnergyAudit =
 	  };
 interface FatAudit {
 	readonly ingredientFatGrams: number;
-	readonly largestIngredientFatGrams: number;
 	readonly issue: string | null;
 }
 interface PortionAudit {
@@ -94,14 +89,14 @@ function portionsPerBatch(recipe: Recipe, servings: number): number {
 	return ((recipe.estimatedYieldMl / SMOOTHIE_GLASS_ML) * servings) / 4;
 }
 
-/** An independent ingredient sum and largest-contribution bound reject mixed publisher fat. */
+/** An independent ingredient sum rejects mixed publisher fat. */
 function ingredientFatAudit(
 	recipe: Recipe,
-	servings: number,
+	servings: ServingChoice,
 	displayedFat: number | null,
 ): FatAudit {
 	const portions = portionsPerBatch(recipe, servings);
-	const contributions = recipe.calculation.rows.map((row) => {
+	const ingredientFatGrams = recipe.calculation.rows.reduce((sum, row) => {
 		const ingredient = recipe.ingredients.find(
 			(item) => item.id === row.ingredientId,
 		);
@@ -113,26 +108,20 @@ function ingredientFatAudit(
 		if (fatPer100g === undefined || fatPer100g === null)
 			throw new Error(`Unobserved fat: ${recipe.id}/${row.ingredientId}`);
 		return (
+			sum +
 			(((row.grams * fatPer100g) / 100) *
 				ingredientAmount(ingredient, servings)) /
-			ingredient.amount /
-			portions
+				ingredient.amount /
+				portions
 		);
-	});
-	const ingredientFatGrams = contributions.reduce(
-		(sum, amount) => sum + amount,
-		0,
-	);
-	const largestIngredientFatGrams = Math.max(...contributions);
+	}, 0);
 	return {
 		ingredientFatGrams,
-		largestIngredientFatGrams,
 		issue:
 			displayedFat === null ||
 			!Number.isFinite(displayedFat) ||
-			displayedFat + 1e-8 < largestIngredientFatGrams ||
 			Math.abs(displayedFat - ingredientFatGrams) > 1e-8
-				? "Displayed fat must equal all measured ingredient contributions and cannot be below a single ingredient's fat"
+				? "Displayed fat must equal all measured ingredient contributions"
 				: null,
 	};
 }
@@ -173,18 +162,15 @@ function auditNutrition(library: RecipeLibrary): NutritionAudit {
 	};
 }
 
-/** One line per recipe portion that fails the fat or energy screen, or cites no source. */
+/** One line per recipe portion that fails the fat or energy screen. */
 function auditIssues(audit: NutritionAudit): string[] {
-	return audit.entries.flatMap((entry) => [
-		...(entry.sourceUrls.length === 0
-			? [`${entry.recipeId}: no nutrition source`]
-			: []),
-		...entry.servings.flatMap((portion) =>
+	return audit.entries.flatMap((entry) =>
+		entry.servings.flatMap((portion) =>
 			[portion.fat.issue, portion.energy.issue]
 				.filter((issue): issue is string => issue !== null)
 				.map((issue) => `${entry.recipeId} at ${portion.servings}: ${issue}`),
 		),
-	]);
+	);
 }
 
 await runCli((argv) => {

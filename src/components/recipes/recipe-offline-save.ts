@@ -2,7 +2,7 @@
 // page loads only what saving needs.
 import type { ReleaseId } from "../../lib/release-id.js";
 import { requestRecipeStorage } from "./recipe-offline.js";
-import { parseSaveReply, type SaveReceipt } from "./recipe-offline-protocol.js";
+import { requireSaved } from "./recipe-offline-protocol.js";
 
 /**
  * Saves `release`'s copy of recipe `id`. Resolves once the worker has stored
@@ -11,11 +11,11 @@ import { parseSaveReply, type SaveReceipt } from "./recipe-offline-protocol.js";
 export async function saveRecipeOffline(
 	release: ReleaseId,
 	id: string,
-): Promise<SaveReceipt> {
+): Promise<void> {
 	const reply = await requestRecipeStorage({
 		type: "SAVE_RECIPE",
 		id,
 		release,
 	});
-	return parseSaveReply(reply, { id, release });
+	requireSaved(reply, id, release);
 }

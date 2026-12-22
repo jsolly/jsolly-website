@@ -21,11 +21,6 @@
 		max-width: 100%;
 		height: auto;
 	}
-	:where(.reading-section) button:not([data-slot]),
-	:where(.reading-section) input:not([data-slot]) {
-		font: inherit;
-	}
-	:where(.reading-section) button:not([data-slot]),
 	:where(.reading-section) input:not([data-slot]),
 	:where(.reading-section) select,
 	:where(.reading-section) a,
@@ -36,21 +31,6 @@
 			border-color var(--motion-fast) ease,
 			box-shadow var(--motion-fast) ease;
 	}
-	:where(.reading-section) button:not([data-slot]):hover:not(:disabled) {
-		filter: brightness(1.08);
-	}
-	:where(.reading-section) button:not([data-slot]) {
-		background: var(--button);
-		color: var(--button-text);
-		border: 1px solid transparent;
-		border-radius: 10px;
-		padding: 0.55rem 0.9rem;
-		cursor: pointer;
-		transition:
-			filter var(--motion-fast) ease,
-			background-color var(--motion-fast) ease,
-			border-color var(--motion-fast) ease;
-	}
 	/* Weight keeps prose links identifiable without a resting underline. */
 	:where(.reading-section) p a,
 	:where(.reading-section) li a,
@@ -58,10 +38,8 @@
 	:where(.reading-section) dd a {
 		font-weight: 600;
 	}
-	:where(.reading-section) button:not([data-slot]):disabled {
-		cursor: default;
-	}
 	:where(.reading-section) input:not([data-slot]) {
+		font: inherit;
 		min-width: 0;
 		border: 1px solid var(--input-border);
 		border-radius: 10px;
@@ -112,13 +90,6 @@
 		font-size: 0.75rem;
 		color: var(--muted);
 		margin: 0.2rem 0;
-	}
-	:where(.reading-section) .pagination {
-		display: flex;
-		justify-content: center;
-		gap: 1.3rem;
-		align-items: center;
-		margin: 1.8rem 0;
 	}
 	:where(.reading-section) .breadcrumbs {
 		display: flex;
@@ -384,33 +355,11 @@
 			font-size: 1rem;
 		}
 	}
-	@media print {
-		:where(.reading-section) .social-links a {
-			transform: none;
-		}
-	}
 
 	:where(.reading-section) .post-details {
 		margin-top: 1.5rem;
 		padding-top: 1rem;
 		border-top: 1px solid var(--border);
-	}
-	:where(.reading-section) .article-actions a:not([data-slot]) {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 44px;
-		padding: 0.5rem 0.85rem;
-		border: 1px solid var(--border);
-		border-radius: 10px;
-		background: var(--paper);
-		color: var(--heading);
-		text-decoration: none;
-		font-weight: 600;
-	}
-	:where(.reading-section) .article-actions a:not([data-slot]):hover {
-		background: var(--hover);
-		border-color: var(--input-border);
 	}
 	:where(.reading-section) .action-label {
 		font-size: 0.8rem;
@@ -495,7 +444,6 @@
 			:where(.reading-section) details[open]::details-content {
 				block-size: auto;
 			}
-			/* The desktop category dropdown is positioned outside the disclosure box. */
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

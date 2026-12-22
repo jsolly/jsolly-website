@@ -10,6 +10,7 @@ import { fieldsOf, isInteger } from "../../src/lib/guards.ts";
 import {
 	type AssetDigest,
 	type AssetDigests,
+	type ManifestDescriptor,
 	parseRecipeManifest,
 	parseSavedViewManifest,
 	reviveWorkerConfig,
@@ -153,23 +154,6 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 	const liveClients = async () =>
 		new Set((await windows()).map(({ id }) => id));
 
-	/** Runs `run` with a signal that aborts with `timeout` once a download has taken too long. */
-	async function withDeadline<Result>(
-		timeout: string,
-		run: (signal: AbortSignal) => Promise<Result>,
-	): Promise<Result> {
-		const controller = new AbortController();
-		const timer = setTimeout(
-			() => controller.abort(new Error(timeout)),
-			DOWNLOAD_TIMEOUT_MS,
-		);
-		try {
-			return await run(controller.signal);
-		} finally {
-			clearTimeout(timer);
-		}
-	}
-
 	// Ownership and shell records.
 
 	const ownership = async (): Promise<Ownership> =>
@@ -191,6 +175,19 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 			keys.retained,
 			parseRetained,
 		)) ?? NOTHING_RETAINED;
+
+	/**
+	 * Records the earlier shells open documents still read. `caches` is always
+	 * empty and unread here, but installed workers reject a record without it.
+	 */
+	async function saveRetained(
+		store: Cache,
+		clients: Retained["clients"],
+	): Promise<void> {
+		if (Object.keys(clients).length > 0)
+			await writeRecord(store, keys.retained, { clients, caches: [] });
+		else await store.delete(keys.retained);
+	}
 
 	/** Shell caches other than this release's and `except`. */
 	const otherShells = async (except?: string) =>
@@ -214,16 +211,11 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 	// Downloads.
 
 	/**
-	 * Downloads every file in `digests` into `store`, or with `reuse` verifies
-	 * the copies `store` already holds. The first failure aborts the rest; every
-	 * download settles before the failure is thrown, so a caller can delete or
-	 * retry the store safely.
+	 * Downloads every file in `digests` into `store`. The first failure aborts
+	 * the rest; every download settles before the failure is thrown, so a caller
+	 * can delete or retry the store safely.
 	 */
-	async function populate(
-		store: Cache,
-		reuse: boolean,
-		digests: AssetDigests,
-	): Promise<void> {
+	async function populate(store: Cache, digests: AssetDigests): Promise<void> {
 		const queue = [...digests];
 		const batch = new AbortController();
 		const failures: unknown[] = [];
@@ -239,12 +231,10 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 			let response: Response | undefined;
 			try {
 				const snapshot = request(path);
-				response = reuse
-					? await store.match(snapshot)
-					: await fetch(snapshot, {
-							signal: controller.signal,
-							cache: "no-store",
-						});
+				response = await fetch(snapshot, {
+					signal: controller.signal,
+					cache: "no-store",
+				});
 				const verified = await verifyResponse(
 					response,
 					path,
@@ -252,7 +242,7 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 					controller.signal,
 				);
 				controller.signal.throwIfAborted();
-				if (!reuse) await store.put(snapshot, verified);
+				await store.put(snapshot, verified);
 			} catch (error) {
 				failures.push(error);
 				batch.abort();
@@ -285,22 +275,18 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 	}
 
 	/** The manifest at `descriptor`, fetched with the deadline and verified; resolves to its response and parsed JSON. */
-	const downloadManifest = (
-		descriptor: { readonly path: string } & AssetDigest,
-		timeout: string,
-		cached: Response | undefined,
-	) =>
-		withDeadline(timeout, async (signal) => {
-			const key = request(descriptor.path);
-			const response = await verifyResponse(
-				cached ?? (await fetch(key, { cache: "no-store", signal })),
-				descriptor.path,
-				descriptor,
-				signal,
-			);
-			const value: unknown = await response.clone().json();
-			return { key, response, value };
-		});
+	async function downloadManifest(descriptor: ManifestDescriptor) {
+		const signal = AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS);
+		const key = request(descriptor.path);
+		const response = await verifyResponse(
+			await fetch(key, { cache: "no-store", signal }),
+			descriptor.path,
+			descriptor,
+			signal,
+		);
+		const value: unknown = await response.clone().json();
+		return { key, response, value };
+	}
 
 	// Saved recipes.
 
@@ -333,16 +319,6 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 		return found.every(Boolean);
 	}
 
-	/** The fields of recipe `id`'s detail pack in `store`, if it holds one. */
-	async function readPack(store: Cache, id: string) {
-		const response = await store.match(
-			request(`/recipes/data/packs/${id}.json`),
-		);
-		if (!response) return;
-		const value: unknown = await response.json();
-		return fieldsOf(value);
-	}
-
 	async function saveRecipe(id: string, release: string): Promise<SavedEntry> {
 		const existing = savedRecipe(await registry(), id);
 		if (existing?.release === release && (await complete(existing)))
@@ -355,16 +331,12 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 		const name = bundleCache(release, id, crypto.randomUUID());
 		try {
 			const store = await caches.open(name);
-			const { key, response, value } = await downloadManifest(
-				descriptor,
-				"Recipe manifest download timed out",
-				undefined,
-			);
+			const { key, response, value } = await downloadManifest(descriptor);
 			// The manifest and every file it lists match digests this release
 			// wrote, so they are this recipe's at this release.
 			const manifest = parseRecipeManifest(value);
 			await store.put(key, response);
-			await populate(store, false, manifest.assets);
+			await populate(store, manifest.assets);
 			const entry: SavedEntry = {
 				id,
 				release,
@@ -387,13 +359,12 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 			Object.values((await registry()).recipes).map(async (entry) => {
 				if (!(await complete(entry))) return null;
 				const store = await caches.open(entry.cache);
-				const [html, markdown, pack] = await Promise.all([
-					store.match(request(`/recipes/${entry.id}/`)),
-					store.match(request(`/recipes/${entry.id}.md`)),
-					readPack(store, entry.id),
-				]);
-				if (!html || !markdown || !pack) return null;
-				const { schemaVersion, recipe } = pack;
+				const response = await store.match(
+					request(`/recipes/data/packs/${entry.id}.json`),
+				);
+				if (!response) return null;
+				const pack: unknown = await response.json();
+				const { schemaVersion, recipe } = fieldsOf(pack);
 				if (!isInteger(schemaVersion))
 					throw new TypeError(
 						`Saved recipe ${entry.id} has a pack without a schema version.`,
@@ -415,22 +386,19 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 	// tools without refreshing any recipe. The manifest is written last, so an
 	// interrupted tools download is never readable.
 	async function prepareSavedView(): Promise<void> {
-		if ((await listSaved()).length === 0) return;
+		if (Object.keys((await registry()).recipes).length === 0) return;
 		const name = savedToolsCache(config.cache);
 		await navigator.locks.request(name, async () => {
 			const store = await caches.open(name);
-			const previous = await store.match(request(config.savedView.path));
+			if (await store.match(request(config.savedView.path))) return;
 			try {
 				const { key, response, value } = await downloadManifest(
 					config.savedView,
-					"Saved view download timed out",
-					previous,
 				);
-				const manifest = parseSavedViewManifest(value);
-				await populate(store, previous !== undefined, manifest.assets);
-				if (!previous) await store.put(key, response);
+				await populate(store, parseSavedViewManifest(value).assets);
+				await store.put(key, response);
 			} catch (error) {
-				if (!previous) await caches.delete(name);
+				await caches.delete(name);
 				throw error;
 			}
 		});
@@ -533,8 +501,6 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 			const identity = await identityOf(store);
 			// A shell that already activated is reused as it is.
 			const reused = identity?.active === true;
-			if (reused && identity.release !== config.release)
-				throw new Error("Recipe cache identity mismatch");
 			// The newest activated shell owns new documents when none is recorded.
 			const active = current.active ?? (await snapshots()).at(-1)?.name ?? null;
 			await saveOwnership({
@@ -550,7 +516,8 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 			return reused;
 		});
 		try {
-			await populate(await caches.open(config.cache), reuse, config.assets);
+			if (!reuse)
+				await populate(await caches.open(config.cache), config.assets);
 			await prepareSavedView();
 			await withOwnership(async () => {
 				if ((await ownership()).pending?.token !== token)
@@ -598,15 +565,12 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 			// Each open recipe document keeps the shell it loaded: its earlier
 			// mapping when one shell recorded it, otherwise the newest earlier shell.
 			const fallback = previous.at(-1)?.name;
-			const retained: Retained = {
-				clients:
-					fallback === undefined
-						? {}
-						: Object.fromEntries(
-								open.map(({ id }) => [id, mappings.get(id) ?? fallback]),
-							),
-				caches: previous.map(({ name }) => name),
-			};
+			const clients =
+				fallback === undefined
+					? {}
+					: Object.fromEntries(
+							open.map(({ id }) => [id, mappings.get(id) ?? fallback]),
+						);
 			const generation =
 				Math.max(
 					current.generation ?? 0,
@@ -619,8 +583,7 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 				generation,
 				...(current.token === undefined ? {} : { token: current.token }),
 			});
-			if (open.length > 0 && retained.caches.length > 0)
-				await writeRecord(store, keys.retained, retained);
+			await saveRetained(store, clients);
 			await saveOwnership({
 				active: config.cache,
 				pending:
@@ -630,12 +593,11 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 		await self.clients.claim();
 	}
 
-	/** Records that `client` loaded `release`'s shell, releasing earlier shells nobody needs. */
+	/** Records that `client` loaded `release`'s shell, and forgets closed documents. */
 	const clientReady = (client: Client, release: string) =>
 		withOwnership(async () => {
-			const owners = await ownership();
 			// A queued message in the previous worker cannot retire the new worker.
-			if (owners.active !== config.cache) return;
+			if ((await ownership()).active !== config.cache) return;
 			// The current release needs no earlier shell; an earlier one keeps its own.
 			const retained = await retainedIn(config.cache);
 			const clients = new Map(Object.entries(retained.clients));
@@ -646,19 +608,11 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 				)?.name;
 				if (owner !== undefined) clients.set(client.id, owner);
 			}
-			// Closed documents drop out, and shells no open document or pending
-			// installation needs stop being retained.
 			const live = await liveClients();
-			const kept = [...clients].filter(([id]) => live.has(id));
-			const needed = new Set(kept.map(([, shell]) => shell));
-			if (owners.pending) needed.add(owners.pending.cache);
-			const next: Retained = {
-				clients: Object.fromEntries(kept),
-				caches: retained.caches.filter((name) => needed.has(name)),
-			};
-			const store = await caches.open(config.cache);
-			if (next.caches.length > 0) await writeRecord(store, keys.retained, next);
-			else await store.delete(keys.retained);
+			await saveRetained(
+				await caches.open(config.cache),
+				Object.fromEntries([...clients].filter(([id]) => live.has(id))),
+			);
 		});
 
 	function message(

@@ -95,7 +95,7 @@ unrounded ingredient model at four servings; supported existing publisher
 macros are retained separately. The display rounds. Library cards always show the same per-serving value from that
 four-serving model (or per 8 fl oz smoothie glass), independent of batch size.
 Recipe time summaries use the upper end of a recorded range without a plus sign;
-capacity and cooking endpoint notes still apply. `servingNutrition` adjusts fixed minimums for smaller batches.
+capacity and cooking endpoint notes still apply. `macroNutrition` adjusts fixed minimums for smaller batches.
 Optional side nutrition is displayed separately per person; base nutrition and dietary classification exclude the side. Every published recipe has at most 12.5 g net carbohydrates per base serving, using the four-serving meal model or estimated 8 fl oz smoothie glass. The data boundary rejects non-keto recipes and missing shared-table guidance. Cards and cooking pages use the same derived classification, independent of selected batch size. Keto is the collection's default, so neither collection has a keto filter. Extended nutrition (`nutrition.ts`) covers 23 vitamins,
 minerals and choline plus total fat, saturated fat and cholesterol, against FDA
 Daily Values, using USDA profiles on the same ingredient weights as the macro
@@ -195,8 +195,8 @@ node --import ./build/ts-sources.ts src/components/recipes/tools/audit-units.ts 
 
 `flow` stores the Tabular Recipe Notation operation tree: ingredient leaves with
 fractional allocations that sum to 1 (or a paired salt pinch and remainder),
-operations with children, and preparation rows. `trn-logic.ts` validates every
-ingredient, compacts successive actions on the same input, and computes
+operations with children, and preparation rows. Loading the library validates
+every ingredient's allocation (`validateFlow`), and `trn-logic.ts` compacts successive actions on the same input, and computes
 non-overlapping rowspan and colspan cells. Optional sides stay outside the base
 tree.
 
@@ -331,8 +331,8 @@ The gnocchi recipe uses DeLallo's label fat alongside DeLallo's macro profile,
 replacing a prepared-food USDA fat proxy that disagreed with those brand macros.
 `nutrientSources` preserves that label override during API refreshes. Other
 micronutrients retain their recorded generic-food proxies. The audit independently
-sums every fat contribution and rejects any displayed total below a single
-ingredient's fat, so a coherent-looking calorie equation cannot hide omitted oil.
+sums every fat contribution and rejects any other displayed total, so a
+coherent-looking calorie equation cannot hide omitted oil.
 Its energy screen subtracts only explicitly recorded erythritol before comparing
 with 4/4/9. JSON and Markdown include model assumptions and brand limitations.
 
@@ -547,9 +547,9 @@ The direct iOS application handoff needs real-device verification; Chromium
 standalone emulation verifies detection, link settings and browser restoration,
 not iOS print-sheet presentation.
 
-The library loads an individual recipe and its print renderer only on a card's Print recipe. **Print all meals** and **Print all smoothies**, beside the shuffle button, print every recipe in the current collection in canonical order, whatever the search and filters show, using the current servings, units, sides and side-diner count. Each recipe starts a new page. They download the collection's packs six at a time, report progress, stop at the first failed download, keep its error on screen and save nothing offline. The button keeps focus while it loads. The button is absent on the Saved recipes view and while offline. Browser-menu printing on a collection prints only the currently rendered cards. It removes prepared print content when printing ends and restores prior print state after failures.
+The library loads an individual recipe and its print renderer only on a card's Print recipe. **Print all meals** and **Print all smoothies**, beside the shuffle button, print every recipe in the current collection in canonical order, whatever the search and filters show, using the current servings, units, sides and side-diner count. Each recipe starts a new page. They download the collection's packs six at a time, report progress, stop at the first failed download, keep its error on screen and save nothing offline. The button keeps focus while it loads. The button is absent on the Saved recipes view and while offline. Browser-menu printing on a collection prints only the currently rendered cards. It removes prepared print content when printing ends or fails.
 
-Performance budgets and local measurement settings are recorded in [recipe-performance.md](recipe-performance.md).
+Performance targets are recorded in [recipe-performance.md](recipe-performance.md).
 
 Collection pages server-render six summaries and hydrate the same six. Additional summary batches load ahead of scrolling; spare connection time fetches remaining summaries without mounting them or loading their images. Hidden tabs, Data Saver and slow connections pause speculative summary work. Images load within 300 px of the viewport. Hovering or focusing a card downloads nothing; a recipe pack loads only when its card's Print recipe or the collection's Print all is chosen, and repeated prints reuse that download.
 
@@ -687,7 +687,7 @@ no-cache`, while `/release.json` uses `no-store`.
 The worker does not register in development or preview deployments. Verify
 production output with `npm run build && npm run preview`. The built PWA suites
 exercise installation, atomic saves, release mismatches, browser restart,
-negotiated representations, update confirmation and maintenance behavior.
+negotiated representations and update confirmation.
 Production sanity separately verifies worker activation at `/recipes/` and
 control after reload, then saves one opened recipe and reopens it offline. The
 sanity check records any same-origin request aborted after an answered main-frame

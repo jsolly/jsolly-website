@@ -10,7 +10,7 @@
 	import { cookingText } from "./cooking-quantities.js";
 	import { ingredientIcon } from "./ingredient-icon.js";
 	import { type FlowCell, flowGrid } from "./trn-logic.js";
-	import type { FlowNode, Recipe, SettingsInput } from "./types.js";
+	import type { CookingSettings, FlowNode, Recipe } from "./types.js";
 
 	type IngredientCell = Extract<FlowCell, { readonly kind: "ingredient" }>;
 	/** The mobile flow: branches with their action, and leaves that name their table row. */
@@ -20,7 +20,7 @@
 
 	interface Props {
 		recipe: Recipe;
-		settings: SettingsInput;
+		settings: CookingSettings;
 		interactive?: boolean;
 		printOnly?: boolean;
 	}
@@ -42,7 +42,7 @@
 		function branch(node: FlowNode): MobileNode {
 			if ("children" in node) return { action: cookingText(recipe, node.action, settings), equipment: node.equipment, children: node.children.map(branch) };
 			const index = row++;
-			const cell = grid.rows[index]?.cells.find((candidate): candidate is IngredientCell => candidate.kind === "ingredient");
+			const cell = grid.rows[index]?.find((candidate): candidate is IngredientCell => candidate.kind === "ingredient");
 			if (!cell) throw new Error(`${recipe.id}: flow leaf ${index} has no ingredient row`);
 			return { row: index, cell };
 		}
@@ -65,7 +65,7 @@
 
 {#snippet ingredient(cell: IngredientCell)}
 	<span><span class="ingredient-name">{cell.name}</span>{#if ingredientIcon(cell.name)}
-		<span class="ingredient-icon" aria-hidden="true">{ingredientIcon(cell.name)}</span>{/if}<strong class="ingredient-measures">{cell.text}</strong>{#each cell.alternatives || [] as choice (choice.name)}<span class="ingredient-name">or {choice.name}</span><strong class="ingredient-measures">{choice.quantity}</strong>{/each}<small>{cookingNotes(cell.state).replace("Use the proportional split described in the method.", "Use the amount shown for this branch.")}</small></span>
+		<span class="ingredient-icon" aria-hidden="true">{ingredientIcon(cell.name)}</span>{/if}<strong class="ingredient-measures">{cell.text}</strong>{#each cell.alternatives || [] as choice (choice.name)}<span class="ingredient-name">or {choice.name}</span><strong class="ingredient-measures">{choice.quantity}</strong>{/each}<small>{cookingNotes(cell.state)}</small></span>
 {/snippet}
 
 {#snippet operationTools(equipment: readonly string[])}
@@ -105,7 +105,7 @@
 					{#if !printOnly}<tr class="reset-checks-row recipe-enhanced"><td colspan={grid.columns}><Button variant="ghost" class="reset-checks" type="button" disabled={!interactive} onclick={() => (checks = [])}>Reset cooking checks</Button></td></tr>{/if}
 					{#each grid.rows as row, i (i)}
 						<tr>
-							{#each row.cells as cell (cell.col)}
+							{#each row as cell (cell.col)}
 								{#if cell.kind === "ingredient"}
 									<th scope="row" colspan={cell.colspan} class="trn-ingredient" class:checked={checks.includes(i)}>
 									{#if printOnly}
@@ -209,8 +209,7 @@
 		.paper-check {
 			display: none;
 		}
-		/* The blog's button rule would make the bits-ui checkbox (a <button>) a
-		   filled pill; this draws it as a checkbox, filled only when checked. Its
+		/* The bits-ui checkbox (a <button>), filled only when checked. Its
 		   border uses the muted ink: --recipe-input-border is about 2:1 on the
 		   light table, under WCAG 1.4.11's 3:1 for a control's boundary. */
 		.trn-ingredient :global([data-slot="checkbox"]) {

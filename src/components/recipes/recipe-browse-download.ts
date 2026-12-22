@@ -52,16 +52,11 @@ export interface ReleaseDownload<Artifact> {
 	>;
 }
 
-/**
- * Loads a release's artifact from its path, or from that path pinned to a
- * deployment (`?dpl=dpl_…`); any other URL rejects without a request.
- */
+/** Loads a release's artifact from `url`: its path, pinned to the deployment where there is one. */
 export type BrowseDownloader<Artifact> = (
 	release: ReleaseId,
-	url?: string,
+	url: string,
 ) => Promise<Artifact>;
-
-const DEPLOYMENT_PIN = /^\?dpl=dpl_[A-Za-z0-9]+$/u;
 
 /**
  * A downloader that shares one request among concurrent and later loads of the
@@ -83,15 +78,6 @@ export function createBrowseDownloader<Artifact>(
 		malformed: (cause) =>
 			new BrowseDownloadError(download.incomplete, { cause }),
 	});
-	return (release, url = download.path(release)) => {
-		const path = download.path(release);
-		if (
-			url !== path &&
-			!(url.startsWith(path) && DEPLOYMENT_PIN.test(url.slice(path.length)))
-		)
-			return Promise.reject(
-				new Error(`Not a download URL for release ${release}: ${url}`),
-			);
-		return fetchJson({ url, admit: (body) => download.parse(body, release) });
-	};
+	return (release, url) =>
+		fetchJson({ url, admit: (body) => download.parse(body, release) });
 }

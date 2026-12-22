@@ -4,7 +4,6 @@ import type { ReleaseId } from "../../lib/release-id.js";
 import {
 	BASE_SERVINGS,
 	defaultAppliances,
-	dietaryLabels,
 	proteins,
 	starchOptions,
 } from "./constants.js";
@@ -22,11 +21,7 @@ import {
 	filterBrowseRecipes,
 	paginateBrowseRecipes,
 } from "./recipe-browse.js";
-import {
-	dietaryClass,
-	servingNutrition,
-	smoothiePortionNutrition,
-} from "./recipe-logic.js";
+import { displayNutrition } from "./recipe-logic.js";
 import { APPLIANCE_KEYS } from "./recipe-settings.js";
 import type {
 	ApplianceKey,
@@ -55,7 +50,6 @@ export interface BrowseResult {
 	readonly release: ReleaseId;
 	readonly cards: readonly RecipeCardSummary[];
 	readonly total: number;
-	readonly page: number;
 	readonly nextPage: number | null;
 	readonly seed: string;
 	readonly filterChoices: FilterChoices;
@@ -69,30 +63,23 @@ export function recipeCardSummary(
 	const pills = nutritionPills(nutrientFilters(recipe, servings));
 	if ("browse" in recipe)
 		return { ...recipe.browse.card, nutritionPills: pills };
-	const dietary = dietaryClass(recipe);
 	return {
 		id: recipe.id,
 		type: recipe.type,
 		title: recipe.title,
-		image: recipe.image
-			? {
-					cardSrc: recipe.image.cardSrc,
-					cardSrcset: recipe.image.cardSrcset,
-					width: recipe.image.width,
-					height: recipe.image.height,
-					alt: recipe.image.alt,
-				}
-			: null,
+		image: {
+			cardSrc: recipe.image.cardSrc,
+			cardSrcset: recipe.image.cardSrcset,
+			width: recipe.image.width,
+			height: recipe.image.height,
+			alt: recipe.image.alt,
+		},
 		activeMinutes: recipe.activeMinutes,
 		sourceRecipe: Boolean(recipe.sourceRecipe),
 		appliancesNeeded: recipe.appliancesNeeded,
 		familyOptions: recipe.familyOptions.map(({ id }) => ({ id })),
-		netCarbs: (recipe.type === "smoothie"
-			? smoothiePortionNutrition(recipe)
-			: servingNutrition(recipe, BASE_SERVINGS)
-		).net_carbs_g,
+		netCarbs: displayNutrition(recipe).net_carbs_g,
 		nutritionPills: pills,
-		dietaryPills: [{ key: dietary, label: dietaryLabels[dietary] }],
 	};
 }
 
@@ -170,7 +157,6 @@ function browseResult(
 	shown: {
 		readonly cards: readonly BrowseRecipe[];
 		readonly total: number;
-		readonly page: number;
 		readonly nextPage: number | null;
 	},
 ): BrowseResult {
@@ -180,7 +166,6 @@ function browseResult(
 			recipeCardSummary(recipe, state.settings.servings),
 		),
 		total: shown.total,
-		page: shown.page,
 		nextPage: shown.nextPage,
 		seed: state.seed,
 		filterChoices: browseFilterChoices(recipes, collection, state),
@@ -197,13 +182,11 @@ export function createBrowsePage(
 	const {
 		recipes: cards,
 		total,
-		page,
 		nextPage,
 	} = paginateBrowseRecipes(recipes, collection, state);
 	return browseResult(recipes, collection, state, release, {
 		cards,
 		total,
-		page,
 		nextPage,
 	});
 }
@@ -219,7 +202,6 @@ export function createBrowseLibraryPage(
 	return browseResult(recipes, collection, state, release, {
 		cards: matches,
 		total: matches.length,
-		page: 1,
 		nextPage: null,
 	});
 }

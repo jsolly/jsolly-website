@@ -6,7 +6,7 @@ import { parseCanonicalLibrary } from "../../src/components/recipes/recipe-schem
 import recipesFile from "../../src/components/recipes/recipes.json" with {
 	type: "json",
 };
-import retired from "../../src/components/recipes/retired-recipes.json" with {
+import retiredFile from "../../src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
 import type {
@@ -19,25 +19,14 @@ import { DESKTOP } from "../helpers/fixtures.ts";
 
 const SPACES = /\s+/gu;
 
-export type { CanonicalRecipe, FlowNode };
+export type { CanonicalRecipe };
 
-export interface CanonicalRecipeCatalog {
-	readonly recipes: readonly CanonicalRecipe[];
-	readonly retired: typeof retired;
-}
+/** The committed recipes, read through the schema the build reads them with. */
+export const recipes: readonly CanonicalRecipe[] =
+	parseCanonicalLibrary(recipesFile).recipes;
+export const retiredRecipes = retiredFile;
 
-/** The committed registries, read through the schema the build reads them with. */
-export function loadCanonicalRecipes(): Promise<CanonicalRecipeCatalog> {
-	return Promise.resolve({
-		recipes: parseCanonicalLibrary(recipesFile).recipes,
-		retired,
-	});
-}
-
-export function findRecipe(
-	recipes: readonly CanonicalRecipe[],
-	id: string,
-): CanonicalRecipe {
+export function findRecipe(id: string): CanonicalRecipe {
 	const found = recipes.find((recipe) => recipe.id === id);
 	if (!found) {
 		throw new Error(`Canonical recipe not found: ${id}`);
@@ -83,12 +72,13 @@ export const COLLECTIONS = { meal: "meals", smoothie: "smoothies" } as const;
 export const SERVINGS_LABEL = /^Servings/u;
 export const FAMILY_SIDE_LABEL = /^Add a side/u;
 const VITAMINS_LABEL = /^Vitamins & minerals/u;
+/** The reader's saved settings in localStorage, as docs/recipes.md documents the record. */
+export const SETTINGS_KEY = "recipes-settings-v1";
 export const LEARN_MORE_LABEL = "Learn more about Tabular Recipe Notation";
 
 export interface OpenPageOptions {
 	viewport?: { width: number; height: number };
 	javaScriptEnabled?: boolean;
-	reducedMotion?: "reduce" | "no-preference";
 	warnings?: boolean;
 	/** Browser permissions granted to the site, such as "clipboard-write". */
 	permissions?: string[];
@@ -151,14 +141,11 @@ async function openPage(
 		serviceWorkers: "block",
 		javaScriptEnabled,
 		viewport: options.viewport ?? DESKTOP,
-		reducedMotion: options.reducedMotion ?? "reduce",
+		reducedMotion: "reduce",
 		permissions: options.permissions ?? [],
 	});
 	const page = await context.newPage();
-	const errors = collectErrors(page, {
-		warnings: options.warnings ?? false,
-		ignoreBlockedSw: true,
-	});
+	const errors = collectErrors(page, { warnings: options.warnings ?? false });
 	if (options.installClock) await page.clock.install();
 	await page.goto(url);
 	if (javaScriptEnabled) await ready(page);
@@ -183,7 +170,7 @@ export function openLibraryPage(
 	return openPage(browser, `${origin}${path}`, options, waitForLibraryReady);
 }
 
-// Focus readers for the recipe library's keyboard scenarios.
+// Focus readers for the keyboard scenarios.
 
 /** Whether `locator`'s element holds keyboard focus. */
 export function hasFocus(locator: Locator): Promise<boolean> {
@@ -436,6 +423,7 @@ export async function clickWhilePrinting(page: Page, control: Locator) {
 // print.
 
 export const MEAL_ID = "greek-turkey-patties";
+export const SMOOTHIE_ID = "strawberry-avocado-smoothie";
 
 /** How a recipe page prints: its cooking copy alone, chrome and nutrition hidden. */
 export const RECIPE_PAGE_PRINTED = {
@@ -473,7 +461,7 @@ export async function openRecipeForPrint(
 	origin: string,
 ) {
 	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+	const errors: string[] = collectErrors(page);
 	await page.goto(`${origin}/recipes/${MEAL_ID}/`);
 	await waitForRecipeReady(page);
 	await page.getByRole("button", { name: "Toggle mobile menu" }).click();
@@ -512,12 +500,11 @@ export function cookingCopy(printed: PrintedPage) {
 export const packets = (printed: PrintedPage) =>
 	matches(printed, "packet").map(({ visible, label }) => ({ visible, label }));
 
-// Readers for a recipe page: its detail as the no-JavaScript and hydrated
-// renders show it, and what its Share control shows.
+// Readers for a recipe page's detail as the no-JavaScript and hydrated
+// renders show it.
 
 // biome-ignore lint/security/noSecrets: CSS selector, not credential material.
 export const NATIVE_CHECKBOX = 'input[type="checkbox"]';
-const NON_EMPTY = /\S/u;
 
 async function readRecipeBodySnapshot(body: Locator) {
 	return {
@@ -549,8 +536,7 @@ export async function collectDetailParityAndControls(
 	origin: string,
 	id: string,
 ) {
-	const { recipes } = await loadCanonicalRecipes();
-	const recipe = findRecipe(recipes, id);
+	const recipe = findRecipe(id);
 
 	const plain = await openRecipePage(browser, origin, `/recipes/${id}/`, {
 		javaScriptEnabled: false,
@@ -665,30 +651,3 @@ export async function collectDetailParityAndControls(
 		await plain.close();
 	}
 }
-
-/**
- * Presses a recipe page's "Share this recipe" and reads what it then shows:
- * the status message, with the link it offers by its URL left out, and the
- * links it offers.
- */
-export const readShare = async (page: Page) => {
-	const share = page.locator(".recipe-share");
-	await share.getByRole("button", { name: "Share this recipe" }).click();
-	const status = share.getByRole("status");
-	await status.filter({ hasText: NON_EMPTY }).waitFor();
-	const links = await share
-		.getByRole("link")
-		.evaluateAll((anchors) =>
-			anchors.map((anchor) =>
-				anchor instanceof HTMLAnchorElement ? anchor.href : "",
-			),
-		);
-	// The status reads its message, then shows the link it offers by its URL.
-	const text = (await status.textContent()) ?? "";
-	return {
-		message: normalizeText(
-			links.reduce((rest, link) => rest.replace(link, ""), text),
-		),
-		links,
-	};
-};

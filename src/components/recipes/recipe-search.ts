@@ -2,7 +2,6 @@ import MiniSearch, { type AsPlainObject, type Options } from "minisearch";
 import { isString } from "../../lib/guards.js";
 import {
 	applianceChoices,
-	BASE_SERVINGS,
 	dietaryLabels,
 	proteins,
 	starchTypes,
@@ -51,7 +50,7 @@ const searchOptions: Options<SearchDocument> = {
 
 export function buildRecipeSearchIndex(
 	recipes: readonly Recipe[],
-	servings: ServingChoice = BASE_SERVINGS,
+	servings: ServingChoice,
 ): RecipeSearchIndex {
 	const index = new MiniSearch(searchOptions);
 	index.addAll(
@@ -74,7 +73,6 @@ export function buildRecipeSearchIndex(
 				recipe.flow,
 				recipe.capacity,
 				recipe.timingNote,
-				recipe.safety,
 				recipe.allergens,
 				recipe.boosters,
 				recipe.sourceRecipe?.author,
@@ -99,7 +97,7 @@ export function restoreRecipeSearchIndex(
 }
 
 /**
- * The recipes matching `query`, best first; a blank query returns `recipes`.
+ * The recipes matching a nonblank `query`, best first.
  * The index must cover only these recipes: a hit it cannot place is an error.
  */
 export function searchRecipes<Searched extends { readonly id: string }>(
@@ -107,7 +105,6 @@ export function searchRecipes<Searched extends { readonly id: string }>(
 	index: RecipeSearchIndex,
 	query: string,
 ): readonly Searched[] {
-	if (!query.trim()) return recipes;
 	const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
 	return index.search(query).map(({ id }: { readonly id: unknown }) => {
 		const recipe = isString(id) ? byId.get(id) : undefined;

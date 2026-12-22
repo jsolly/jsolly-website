@@ -1,19 +1,17 @@
 import { readFileSync } from "node:fs";
-import fs from "node:fs/promises";
-import { createServer, type Server, type ServerResponse } from "node:http";
-import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { z } from "zod";
-import {
-	JSOLLY_ORIGIN,
-	LEGACY_PROJECT,
-} from "../../build/blogthedata-redirects.ts";
+import { LEGACY_PROJECT } from "../../build/blogthedata-redirects.ts";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 import { collectErrors } from "../helpers/browser.ts";
 import {
 	type CompiledRoute,
 	compileRoutes,
+	layered,
+	listen,
 	routePath,
+	staticFile,
 } from "../helpers/deployment.ts";
 import { DESKTOP } from "../helpers/fixtures.ts";
 import {
@@ -33,11 +31,6 @@ const PUBLIC_DIR = fileURLToPath(
 );
 export const RECIPE_POST = "/post/15-minute-dump-and-go-instant-pot-recipes/";
 export const LANDING_TIMEOUT_MS = 15_000;
-const CONTENT_TYPES: Record<string, string> = {
-	".html": "text/html; charset=utf-8",
-	".js": "text/javascript",
-	".txt": "text/plain; charset=utf-8",
-};
 
 interface OldWorkerSpec {
 	cache: string;
@@ -117,124 +110,65 @@ function oldPage(script: string, scope: string): string {
 	return `<!doctype html><html lang="en"><head><title>Recipes on blogthedata.com</title></head><body><p>Saved recipes</p><script>navigator.serviceWorker.register(${JSON.stringify(script)}, { scope: ${JSON.stringify(scope)}, updateViaCache: "none" });</script></body></html>`;
 }
 
-function serveOldSite(pathname: string, response: ServerResponse): void {
+const HTML = { "Content-Type": "text/html; charset=utf-8" };
+
+function oldSite(pathname: string): Response {
 	for (const [script, worker] of Object.entries(OLD_WORKERS)) {
 		if (pathname === script) {
-			response.writeHead(200, { "Content-Type": "text/javascript" });
-			response.end(oldWorker(worker));
-			return;
+			return new Response(oldWorker(worker), {
+				headers: { "Content-Type": "text/javascript" },
+			});
 		}
 		if (pathname === worker.page) {
-			response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-			response.end(oldPage(script, worker.scope));
-			return;
+			return new Response(oldPage(script, worker.scope), { headers: HTML });
 		}
 	}
-	response.writeHead(404, { "Content-Type": "text/plain" });
-	response.end("not found");
+	return new Response("not found", {
+		status: 404,
+		headers: { "Content-Type": "text/plain" },
+	});
 }
 
-async function readPublic(pathname: string) {
-	// normalize() resolves "..", so the path never leaves PUBLIC_DIR.
-	const file = join(PUBLIC_DIR, normalize(decodeURIComponent(pathname)));
-	try {
-		return { file, body: await fs.readFile(file) };
-	} catch (error) {
-		// A missing file, or a directory, is the legacy host's 404.
-		if (
-			error instanceof Error &&
-			"code" in error &&
-			(error.code === "ENOENT" || error.code === "EISDIR")
-		)
-			return null;
-		throw error;
-	}
-}
-
-async function serveLegacy(
-	url: URL,
+/** The legacy redirect project's answer, with its redirects pointed at `jsollyOrigin`. */
+async function legacySite(
+	request: Request,
 	jsollyOrigin: string,
-	response: ServerResponse,
-): Promise<void> {
-	const { redirect, headers } = routePath(routes, url.pathname);
+): Promise<Response> {
+	const { pathname, search } = new URL(request.url);
+	const { redirect, headers } = routePath(routes, pathname);
 	if (redirect) {
-		response.writeHead(redirect.status, {
-			Location: `${redirect.location.replace(JSOLLY_ORIGIN, jsollyOrigin)}${url.search}`,
-		});
-		response.end();
-		return;
-	}
-	const found = await readPublic(url.pathname);
-	const served = found ?? (await readPublic("/404.html"));
-	if (!served) {
-		throw new Error("fallback /404.html is missing in legacy public/");
-	}
-	response.writeHead(found ? 200 : 404, {
-		"Content-Type":
-			CONTENT_TYPES[extname(served.file)] ?? "application/octet-stream",
-		...headers,
-	});
-	response.end(served.body);
-}
-
-function listen(
-	handler: (url: URL, response: ServerResponse) => Promise<void>,
-): Promise<{ server: Server; origin: string }> {
-	const server = createServer((request, response) => {
-		handler(new URL(request.url ?? "/", "http://127.0.0.1"), response).catch(
-			(error: unknown) => {
-				response.writeHead(500);
-				response.end(String(error));
+		return new Response(null, {
+			status: redirect.status,
+			headers: {
+				Location: `${redirect.location.replace(SITE_ORIGIN, jsollyOrigin)}${search}`,
 			},
-		);
-	});
-	return new Promise((resolveListen, rejectListen) => {
-		server.once("error", rejectListen);
-		server.listen(0, "127.0.0.1", () => {
-			server.removeListener("error", rejectListen);
-			const address = server.address();
-			if (!address || typeof address === "string") {
-				rejectListen(new Error("Expected TCP server address"));
-				return;
-			}
-			resolveListen({ server, origin: `http://127.0.0.1:${address.port}` });
 		});
-	});
+	}
+	return layered(await staticFile(PUBLIC_DIR, request), new Headers(headers));
 }
 
 export async function createCutoverHarness(): Promise<CutoverHarness> {
 	let legacyActive = false;
-	const jsollyServer = await listen((url, response) => {
-		response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-		response.end(
-			`<!doctype html><html lang="en"><head><title>jsolly.com${url.pathname}</title></head><body></body></html>`,
-		);
-		return Promise.resolve();
-	});
-	const legacyServer = await listen((url, response) =>
-		legacyActive
-			? serveLegacy(url, jsollyServer.origin, response)
-			: Promise.resolve(serveOldSite(url.pathname, response)),
+	const jsolly = await listen((request) =>
+		Promise.resolve(
+			new Response(
+				`<!doctype html><html lang="en"><head><title>jsolly.com${new URL(request.url).pathname}</title></head><body></body></html>`,
+				{ headers: HTML },
+			),
+		),
 	);
-	const servers = [legacyServer.server, jsollyServer.server];
+	const blogthedata = await listen((request) =>
+		legacyActive
+			? legacySite(request, jsolly.origin)
+			: Promise.resolve(oldSite(new URL(request.url).pathname)),
+	);
 	return {
-		origins: {
-			blogthedata: legacyServer.origin,
-			jsolly: jsollyServer.origin,
-		},
+		origins: { blogthedata: blogthedata.origin, jsolly: jsolly.origin },
 		setLegacyMode(active: boolean) {
 			legacyActive = active;
 		},
 		async close() {
-			await Promise.all(
-				servers.map(
-					(server) =>
-						new Promise<void>((resolveClose) => {
-							server.closeAllConnections();
-							server.close(() => resolveClose());
-						}),
-				),
-			);
+			await Promise.all([blogthedata.close(), jsolly.close()]);
 		},
 	};
 }
@@ -295,8 +229,6 @@ export async function afterRetirement(
 // Follows a legacy blogthedata.com fragment link to the recipe's page, then
 // reloads it and takes its Back link to the collection.
 
-/** The collection each recipe type's Back link returns to. */
-
 /**
  * Opens the legacy link `landing` + `#<recipe id>` after an earlier visit to
  * /about/, and reports what the reader meets: the recipe page's heading, the
@@ -314,7 +246,7 @@ export async function collectLegacyRedirectResult(
 		viewport: DESKTOP,
 	});
 	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+	const errors: string[] = collectErrors(page);
 	const collectionSlug = COLLECTIONS[recipe.type];
 	const recipePage = `${origin}/recipes/${recipe.id}/`;
 	const collectionPage = `${origin}/recipes/${collectionSlug}/`;

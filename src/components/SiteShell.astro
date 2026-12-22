@@ -5,8 +5,8 @@ import "../styles/update-notice.css";
 import { readBuildEnv } from "../lib/build-env.js";
 import noScriptStyles from "../styles/no-script.css?url";
 import Footer from "./Footer.astro";
-import Header from "./Header.astro";
 import Maintenance from "./Maintenance.astro";
+import SiteNavigation from "./SiteNavigation.svelte";
 import UpdateNotice from "./UpdateNotice.astro";
 
 interface Props {
@@ -27,9 +27,9 @@ verification meta tag in their own head. */}
 <noscript><link rel="stylesheet" href={noScriptStyles} /></noscript>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-  <Header />
+  <SiteNavigation client:load />
   <slot name="navigation" />
-  <main id="main" aria-label="Main content" class:list={["content-section", section !== "portfolio" && "reading-section"]} data-section={section} data-page={Astro.url.pathname}>
+  <main id="main" aria-label="Main content" class:list={[section !== "portfolio" && "reading-section"]}>
     {maintenance ? <Maintenance /> : <><UpdateNotice /><slot />{homeLink && <nav aria-label="Home navigation"><a href="/" id="home-btn" class="secondary-btn mt-6 inline-block" aria-label="Go to home page">Home</a></nav>}</>}
   </main>
   <slot name="section-footer" />

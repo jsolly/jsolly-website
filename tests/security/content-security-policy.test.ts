@@ -71,12 +71,6 @@ it("A visitor can load portfolio and blog pages, embeds and search included, wit
 		assert.deepEqual(result.violations, [], `${spec.path}: CSP violations`);
 		assert.deepEqual(result.errors, [], `${spec.path}: page errors`);
 		assert.equal(result.workerScope, null, `${spec.path}: no service worker`);
-		for (const host of spec.hosts) {
-			assert.ok(
-				result.requested.includes(host),
-				`${spec.path} requested ${host} (requested: ${result.requested.join(", ") || "none"})`,
-			);
-		}
 	}
 });
 

@@ -7,7 +7,6 @@ import {
 	applianceChoices,
 	applianceLimits,
 	BASE_SERVINGS,
-	DEFAULT_FILTERS,
 	defaultAppliances,
 	proteins,
 	SERVING_CHOICES,
@@ -25,12 +24,6 @@ import type {
 	UnitPreference,
 } from "./types.js";
 
-export const UNIT_LABELS: Readonly<Record<UnitPreference, string>> = {
-	grams: "Grams",
-	us: "US imperial",
-	metric: "Metric",
-};
-
 const COUNT = /^\d{1,2}$/u;
 
 // Widened, not cast: reading the choices as unknown[] lets `includes` test
@@ -46,10 +39,15 @@ export function byServings<Value>(
 	return { 2: make(2), 4: make(4), 6: make(6), 8: make(8) };
 }
 
+const UNITS: readonly unknown[] = [
+	"grams",
+	"us",
+	"metric",
+] satisfies UnitPreference[];
 const isUnitPreference = (value: unknown): value is UnitPreference =>
-	isString(value) && Object.hasOwn(UNIT_LABELS, value);
+	UNITS.includes(value);
 
-export const isApplianceKey = (value: string): value is ApplianceKey =>
+const isApplianceKey = (value: string): value is ApplianceKey =>
 	Object.hasOwn(applianceChoices, value);
 
 /** Every appliance the library knows, in its controls' order. */
@@ -67,7 +65,7 @@ function unitPreference(value: unknown): UnitPreference {
 }
 
 /** A servings count from a link, storage or control; anything not offered is the base servings. */
-export function servingChoice(value: unknown): ServingChoice {
+function servingChoice(value: unknown): ServingChoice {
 	return isServingChoice(value) ? value : BASE_SERVINGS;
 }
 
@@ -88,7 +86,7 @@ export function validateSettings({
 	servings,
 	familyDiners,
 	units,
-}: SettingsInput = {}): RecipeSettings {
+}: SettingsInput): RecipeSettings {
 	const validServings = servingChoice(servings);
 	return {
 		servings: validServings,
@@ -148,21 +146,6 @@ function normalizeSelection(
 	];
 }
 
-/** A choice is unavailable when it is not picked and picking it would match nothing. */
-export function choiceUnavailable(
-	picked: boolean,
-	wouldMatch: () => boolean,
-): boolean {
-	return !picked && !wouldMatch();
-}
-
-/**
- * Appliances that may be counted (constants.ts applianceLimits) hold up to
- * their limit; every other appliance is on hand (1) or not (0).
- */
-const APPLIANCE_LIMITS: Readonly<Partial<Record<ApplianceKey, number>>> =
-	applianceLimits;
-
 /** The saved inventory, each appliance clamped to what a kitchen can hold. */
 function availableAppliances(value: unknown): ApplianceInventory {
 	const saved = fieldsOf(value);
@@ -172,7 +155,7 @@ function availableAppliances(value: unknown): ApplianceInventory {
 		inventory[key] = Math.max(
 			0,
 			Math.min(
-				APPLIANCE_LIMITS[key] ?? 1,
+				applianceLimits[key] ?? 1,
 				isInteger(count) ? count : defaultAppliances[key],
 			),
 		);
@@ -240,7 +223,6 @@ export function parseSavedSettings(
 		familyDiners,
 		units,
 		filters: {
-			...DEFAULT_FILTERS,
 			proteinChoice: normalizeSelection(proteinChoice, proteins),
 			starchChoice: normalizeSelection(starchChoice, starchOptions),
 			ingredientChoice: normalizeSelection(ingredientChoice, ingredients),

@@ -10,6 +10,7 @@ import {
 	confirmUpdateReload,
 	readRelease,
 	reloadForUpdate,
+	requireElement,
 	staleUpdateAttempt,
 	watchConnectedUpdates,
 } from "./website-update.js";
@@ -21,17 +22,6 @@ const TARGET_CHANGED =
 	"A different update is now available. Choose Update and reload again when ready.";
 const CHECK_FAILED =
 	"Could not check the update. Reconnect and try Update and reload again.";
-
-function requireElement<T extends Element>(
-	root: ParentNode,
-	selector: string,
-	type: abstract new () => T,
-): T {
-	const element = root.querySelector(selector);
-	if (!(element instanceof type))
-		throw new Error(`Site update notice is missing ${selector}`);
-	return element;
-}
 
 /** Whether a service worker controls the page; never where workers are unsupported. */
 const controlled = (): boolean =>

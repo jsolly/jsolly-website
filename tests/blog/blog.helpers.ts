@@ -1,7 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 import { parseFrontmatter } from "astro/markdown";
-import { globby } from "globby";
-import type { Browser, BrowserContext, Page } from "playwright";
+import type { Browser, Page } from "playwright";
 import { parseDocument } from "yaml";
 import { z } from "zod";
 import {
@@ -95,14 +94,12 @@ export async function focusedOn(page: Page, card: number) {
 	);
 }
 
-/** Orders strings by UTF-16 code unit. */
-export const codePointOrder = (a: string, b: string) =>
-	a < b ? -1 : a > b ? 1 : 0;
-
-export function cardHrefs(page: Page): Promise<(string | null)[]> {
+export function cardHrefs(page: Page): Promise<string[]> {
 	return page
 		.locator(".post-card-link")
-		.evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+		.evaluateAll((links) =>
+			links.map((link) => link.getAttribute("href") ?? ""),
+		);
 }
 
 export function loadMore(page: Page) {
@@ -113,19 +110,6 @@ export function categoryLinks(page: Page): Promise<(string | null)[]> {
 	return page
 		.locator(".post-card .post-meta a")
 		.evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-}
-
-export async function openSearch(
-	site: VercelSite,
-	context: BrowserContext,
-	search = "",
-) {
-	await stubOffOrigin(context, site.origin);
-	const page = await context.newPage();
-	page.setDefaultTimeout(5000);
-	const errors: string[] = collectErrors(page);
-	await navigate(site, page, `/blog/search/${search}`);
-	return { page, errors };
 }
 
 export function searchHeading(page: Page) {
@@ -139,12 +123,9 @@ export function countLine(count: number) {
 export async function searchResults(page: Page) {
 	const status = page.getByRole("status");
 	await status.getByText(RESULT_COUNT).waitFor();
-	const hrefs = (await cardHrefs(page)).filter(
-		(href): href is string => href !== null,
-	);
 	return {
 		count: (await status.textContent())?.trim() ?? "",
-		hrefs,
+		hrefs: await cardHrefs(page),
 		titles: (await page.locator(".post-card-link").allTextContents()).map(
 			(title) => title.trim(),
 		),
@@ -167,7 +148,7 @@ export function listing(
 	const titled = published.filter(({ title }) => term.test(title)).length;
 	return {
 		count: found.count,
-		leading: found.titles.slice(0, titled).toSorted(codePointOrder),
+		leading: found.titles.slice(0, titled).toSorted(),
 		unpublished: found.hrefs.filter((href) => !publishedHrefs.has(href)),
 		cardsInStatus: found.cardsInStatus,
 	};
@@ -184,7 +165,7 @@ export function expectedListing(
 		leading: published
 			.filter(({ title }) => term.test(title))
 			.map(({ title }) => title)
-			.toSorted(codePointOrder),
+			.toSorted(),
 		unpublished: [],
 		cardsInStatus: 0,
 	};
@@ -197,13 +178,6 @@ export function robotsMeta(page: Page): Promise<string | null> {
 
 const POSTS = new URL("../../src/content/blog/posts/", import.meta.url);
 
-// The core YAML schema keeps a timestamp as its source text; it must name a
-// real instant.
-const timestamp = z
-	.string()
-	.transform((text) => new Date(text))
-	.refine((date) => !Number.isNaN(date.getTime()), "invalid timestamp");
-
 // A post's frontmatter as the post files write it, read on its own terms
 // rather than through the site's post schema.
 const frontmatterSchema = z.object({
@@ -211,33 +185,17 @@ const frontmatterSchema = z.object({
 	category: z.string(),
 	// The collection schema defaults draft to true: only draft: false publishes.
 	draft: z.boolean().optional(),
-	related: z.array(z.string()).default([]),
 	title: z.string(),
-	description: z.string(),
-	feedAuthor: z.string().default("John_Solly"),
-	imageAttribution: z.string().default(""),
-	published: timestamp,
-	updated: timestamp,
 });
 
-/** A post as its file states it, so a test can hold the built pages to it. */
-export interface Post {
-	readonly slug: string;
-	readonly category: string;
-	readonly published: boolean;
-	readonly related: readonly string[];
-	readonly title: string;
-	readonly description: string;
-	readonly feedAuthor: string;
-	readonly imageAttribution: string;
-	readonly publishedAt: Date;
-	readonly updatedAt: Date;
-	/** The Markdown after the frontmatter. */
-	readonly body: string;
-}
+/** A published post as its file states it, so a test can hold the built pages to it. */
+type Post = Omit<z.infer<typeof frontmatterSchema>, "draft">;
 
-function readPost(file: string, source: string): Post {
-	const { rawFrontmatter, content } = parseFrontmatter(source);
+/** `file`'s frontmatter, drafts included. */
+async function readFrontmatter(file: string) {
+	const { rawFrontmatter } = parseFrontmatter(
+		await readFile(new URL(file, POSTS), "utf8"),
+	);
 	const document = parseDocument(rawFrontmatter, { schema: "core" });
 	const [error] = document.errors;
 	if (error) throw new Error(`${file}: ${error.message}`, { cause: error });
@@ -247,27 +205,12 @@ function readPost(file: string, source: string): Post {
 			cause: parsed.error,
 		});
 	}
-	const { draft, published, updated, ...fields } = parsed.data;
-	return {
-		...fields,
-		published: draft === false,
-		publishedAt: published,
-		updatedAt: updated,
-		body: content,
-	};
+	return parsed.data;
 }
 
-/** Every post file, drafts included, read from source rather than the build. */
-async function allPosts(): Promise<readonly Post[]> {
-	const files = await globby("*.md", { cwd: POSTS });
-	return Promise.all(
-		files.map(async (file) =>
-			readPost(file, await readFile(new URL(file, POSTS), "utf8")),
-		),
-	);
-}
-
-/** The published posts, as allPosts() entries. */
+/** The published posts, read from source rather than the build. */
 export async function publishedPosts(): Promise<readonly Post[]> {
-	return (await allPosts()).filter((post) => post.published);
+	const files = await Array.fromAsync(glob("*.md", { cwd: POSTS }));
+	const posts = await Promise.all(files.map(readFrontmatter));
+	return posts.filter(({ draft }) => draft === false);
 }

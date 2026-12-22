@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { collectErrors } from "../helpers/browser.ts";
 import { DESKTOP, it } from "../helpers/fixtures.ts";
 import {
-	loadCanonicalRecipes,
+	recipes,
+	retiredRecipes,
 	waitForLibraryReady,
 } from "../recipes/recipes.helpers.ts";
 import { collectLegacyRedirectResult } from "./redirects.helpers.ts";
@@ -15,7 +16,6 @@ it("A visitor following an old /recipes/#<meal-id> link lands on the meal and re
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const meal = recipes.find(
 		(recipe) => recipe.type === "meal" && recipe.familyOptions.length > 0,
 	);
@@ -37,7 +37,6 @@ for (const landing of [LANDING, "/recipes/meals/"]) {
 		site,
 		browser,
 	}) => {
-		const { recipes } = await loadCanonicalRecipes();
 		const smoothie = recipes.find((recipe) => recipe.type === "smoothie");
 		assert.ok(smoothie, "a smoothie exists");
 		assert.deepEqual(
@@ -67,10 +66,8 @@ it("A visitor following an old link to a retired recipe sees its retirement noti
 		viewport: DESKTOP,
 	});
 	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
-	const {
-		retired: [recipe],
-	} = await loadCanonicalRecipes();
+	const errors: string[] = collectErrors(page);
+	const [recipe] = retiredRecipes;
 	assert.ok(recipe, "a retired recipe exists");
 	try {
 		await page.goto(`${site.origin}/about/`);
@@ -105,7 +102,7 @@ it("A visitor following an old /recipes/#meal-results link stays on the landing 
 		viewport: DESKTOP,
 	});
 	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+	const errors: string[] = collectErrors(page);
 	try {
 		await page.goto(`${site.origin}${LANDING}#meal-results`);
 		await waitForLibraryReady(page);

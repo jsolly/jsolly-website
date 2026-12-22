@@ -1,7 +1,7 @@
 // The static all-recipes catalog and its schema.org ItemList.
-import { BASE_SERVINGS, COLLECTION_PATHS } from "./constants.js";
+import { COLLECTION_PATHS } from "./constants.js";
 import type { NutritionSubject } from "./nutrition.js";
-import { servingNutrition, smoothiePortionNutrition } from "./recipe-logic.js";
+import { displayNutrition } from "./recipe-logic.js";
 import { formatNutrition } from "./recipe-settings.js";
 import type { RecipeType } from "./types.js";
 
@@ -50,13 +50,7 @@ export function recipeCatalog(
 				href: `/recipes/${recipe.id}/`,
 				timeLabel: recipe.sourceRecipe ? "Prep time" : "Active time",
 				time: `${recipe.activeMinutes} min`,
-				netCarbs: formatNutrition(
-					(recipe.type === "smoothie"
-						? smoothiePortionNutrition(recipe)
-						: servingNutrition(recipe, BASE_SERVINGS)
-					).net_carbs_g,
-					"g",
-				),
+				netCarbs: formatNutrition(displayNutrition(recipe).net_carbs_g, "g"),
 			})),
 	}));
 }

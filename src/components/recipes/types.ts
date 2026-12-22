@@ -4,7 +4,6 @@
 // Type-only and erasable, so Node, Vite and the islands share it.
 import type {
 	applianceChoices,
-	dietaryLabels,
 	nutritionHighlights,
 	SERVING_CHOICES,
 } from "./constants.js";
@@ -294,7 +293,7 @@ export interface CanonicalRecipe {
 	readonly vegetarian: boolean;
 	readonly dumpAndGo?: boolean;
 	readonly appliance: string;
-	readonly appliancesNeeded: readonly string[];
+	readonly appliancesNeeded: readonly ApplianceKey[];
 	readonly equipment: readonly string[];
 	readonly allergens: readonly string[];
 	readonly boosters: readonly string[];
@@ -322,7 +321,6 @@ export interface CanonicalRecipe {
 	readonly limitations: readonly string[];
 	readonly flavorRationale: string;
 	readonly sharedTable: string;
-	readonly safety?: string;
 	readonly sources: readonly { readonly title: string; readonly url: string }[];
 	readonly nutrition: RecipeNutrition;
 	readonly measurementNutritionBaseline?: MacroProfile;
@@ -504,7 +502,7 @@ export interface RecipeFilters {
 	readonly dumpAndGo: boolean;
 }
 
-/** Reader settings as callers hold them, before validateSettings normalizes them. */
+/** Unchecked settings from a link, storage or controls, before validateSettings normalizes them. */
 export interface SettingsInput {
 	readonly servings?: unknown;
 	readonly familyDiners?: unknown;
@@ -554,7 +552,6 @@ export interface NutritionPill {
 	readonly label: string;
 	readonly description: string;
 }
-type DietaryClass = keyof typeof dietaryLabels;
 
 /** A library card: no ingredients, cooking method or calculation tables. */
 export interface RecipeCardSummary {
@@ -567,17 +564,13 @@ export interface RecipeCardSummary {
 		readonly width: number;
 		readonly height: number;
 		readonly alt: string;
-	} | null;
+	};
 	readonly activeMinutes: number;
 	readonly sourceRecipe: boolean;
-	readonly appliancesNeeded: readonly string[];
+	readonly appliancesNeeded: readonly ApplianceKey[];
 	readonly familyOptions: readonly { readonly id: string }[];
 	readonly netCarbs: number | null;
 	readonly nutritionPills: readonly NutritionPill[];
-	readonly dietaryPills: readonly {
-		readonly key: DietaryClass;
-		readonly label: string;
-	}[];
 }
 
 /**
@@ -590,7 +583,7 @@ export interface SummaryRecipe extends RecipeIndexEntry {
 	readonly vegetarian: boolean;
 	readonly dumpAndGo: boolean;
 	readonly starches: readonly string[];
-	readonly appliancesNeeded: readonly string[];
+	readonly appliancesNeeded: readonly ApplianceKey[];
 	readonly ingredients: readonly {
 		readonly id: string;
 		readonly name: string;

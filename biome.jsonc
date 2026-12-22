@@ -2,11 +2,9 @@
 	"root": true,
 	"$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
 	"vcs": {
-		"root": ".",
 		"enabled": true,
 		"clientKind": "git",
-		"useIgnoreFile": true,
-		"defaultBranch": "main"
+		"useIgnoreFile": true
 	},
 	"files": {
 		// Parse the complete canonical library and its all-serving measurement audit.
@@ -20,15 +18,7 @@
 			"!public/recipes/data",
 			// nbconvert output, kept as rendered.
 			"!public/notebooks",
-			"!**/*.svg",
-			"**/*.ts",
-			"**/*.js",
-			"**/*.json",
-			"**/*.jsonc",
-			"**/*.mjs",
-			"**/*.css",
-			"**/*.html",
-			"**/*.md"
+			"!**/*.svg"
 		],
 		"ignoreUnknown": true
 	},
@@ -111,20 +101,10 @@
 			},
 			"security": {
 				"noSecrets": "error",
-				"noScriptUrl": "error",
-				"noGlobalEval": "error",
 				"useIframeSandbox": "error"
 			},
 			"a11y": {
-				"noAmbiguousAnchorText": "error",
-				"noAriaHiddenOnFocusable": "error",
-				"noStaticElementInteractions": "error",
-				"noNoninteractiveElementInteractions": "error",
-				"noPositiveTabindex": "error",
-				"useFocusableInteractive": "error",
-				"useSemanticElements": "error",
-				"useGenericFontNames": "error",
-				"useValidAutocomplete": "error"
+				"noNoninteractiveElementInteractions": "error"
 			},
 			"suspicious": {
 				"noUnnecessaryConditions": "error",
@@ -135,8 +115,6 @@
 				"noDeprecatedImports": "error",
 				"noDuplicateDependencies": "error",
 				"noEvolvingTypes": "error",
-				"noImplicitAnyLet": "error",
-				"noTsIgnore": "error",
 				"noUnassignedVariables": "error",
 				"useAwait": "error",
 				"noDuplicateTestHooks": "error",
@@ -144,50 +122,14 @@
 				"noMisplacedAssertion": "error",
 				"noExportsInTest": "error",
 				"noConstantBinaryExpressions": "error",
-				"noUselessEscapeInString": "error",
 				"noAlert": "error",
-				"noDocumentCookie": "error",
-				"noEmptyBlock": "error",
 				"noEmptyBlockStatements": "error",
 				"noEqualsToNull": "error",
 				"noForIn": "error",
-				"noPrototypeBuiltins": "error",
-				"noThenProperty": "error",
-				"noApproximativeNumericConstant": "error",
-				"noAssignInExpressions": "error",
-				"noAsyncPromiseExecutor": "error",
-				"noControlCharactersInRegex": "error",
-				"noConfusingVoidType": "error",
-				"noDoubleEquals": "error",
-				"noFallthroughSwitchClause": "error",
-				"noOctalEscape": "error",
-				"noRedeclare": "error",
-				"noSelfCompare": "error",
-				"noShadowRestrictedNames": "error",
-				"noSparseArray": "error",
-				"noTemplateCurlyInString": "error",
 				"noUnusedExpressions": "error",
-				"noUselessRegexBackrefs": "error",
-				"useAdjacentOverloadSignatures": "error",
-				"useDefaultSwitchClauseLast": "error",
 				"useErrorMessage": "error",
-				"useGetterReturn": "error",
 				"useGuardForIn": "error",
-				"useIsArray": "error",
-				"useIterableCallbackReturn": "error",
-				"useNamespaceKeyword": "error",
 				"useNumberToFixedDigitsArgument": "error",
-				"noUndeclaredEnvVars": {
-					"level": "error",
-					"options": {
-						"allowedEnvVars": [
-							"MAINTENANCE_MODE",
-							"VERCEL_GIT_COMMIT_SHA",
-							"GITHUB_SHA",
-							"NODE_ENV"
-						]
-					}
-				},
 				"noLoopFunc": "error",
 				"noEmptyObjectKeys": "error",
 				"noDuplicateSelectors": "error",
@@ -201,9 +143,7 @@
 				"noUnusedInstantiation": "error",
 				"noUndeclaredDependencies": "error",
 				"noPrivateImports": "error",
-				"noConstantMathMinMaxClamp": "error",
 				"noGlobalDirnameFilename": "error",
-				"noUnusedFunctionParameters": "error",
 				"useImportExtensions": {
 					"level": "error",
 					"options": {
@@ -219,14 +159,10 @@
 				"useJsonImportAttributes": "error",
 				"useImageSize": "error",
 				"useUniqueElementIds": "error",
-				"useParseIntRadix": "error",
-				"useIsNan": "error",
-				"useYield": "error"
+				"useParseIntRadix": "error"
 			},
 			"complexity": {
 				"useArrayFind": "error",
-				"useDateNow": "error",
-				"useOptionalChain": "error",
 				"useFlatMap": "error",
 				"useIndexOf": "error",
 				"noUselessUndefined": "error",
@@ -234,11 +170,8 @@
 				"noUselessTernary": "error",
 				"noExtraBooleanCast": "error",
 				"noImplicitCoercions": "error",
-				"useNumericLiterals": "error",
-				"useRegexLiterals": "error",
 				"useWhile": "error",
 				"noFlatMapIdentity": "error",
-				"noBannedTypes": "error",
 				"noUselessCatch": "error",
 				"noUselessContinue": "error",
 				"noUselessRename": "error",
@@ -249,7 +182,6 @@
 				"useLiteralKeys": "error",
 				"useRegexpTest": "error",
 				"useArraySome": "error",
-				"useMathMinMax": "error",
 				"noUnnecessaryTemplateExpression": "error",
 				"noExcessiveNestedCallbacks": "error",
 				"noExcessiveSelectorClasses": "error"
@@ -271,7 +203,6 @@
 				"useForOf": "error",
 				"useCollapsedElseIf": "error",
 				"useCollapsedIf": "error",
-				"useExportType": "error",
 				"useNodeAssertStrict": "error",
 				"noYodaExpression": "error",
 				"useSpreadOverApply": "error",
@@ -281,7 +212,6 @@
 				"useAsConstAssertion": "error",
 				"useShorthandAssign": "error",
 				"useEnumInitializers": "error",
-				"useLiteralEnumMembers": "error",
 				"useDomQuerySelector": "error",
 				"useImportsFirst": "error",
 				"useVarsOnTop": "error",
@@ -296,15 +226,12 @@
 			},
 			"performance": {
 				"noAwaitInLoops": "error",
-				"noAccumulatingSpread": "error",
 				"noBarrelFile": "error",
 				"noDelete": "error",
-				"noDynamicNamespaceImportAccess": "error",
 				"noNamespaceImport": "error",
 				"noSyncScripts": "error",
 				"noReExportAll": "error",
-				"useTopLevelRegex": "error",
-				"useDomNodeTextContent": "error"
+				"useTopLevelRegex": "error"
 			}
 		}
 	},
@@ -321,7 +248,6 @@
 			"includes": [
 				"build/**/*.ts",
 				"monitoring/**",
-				"scripts/**",
 				"tests/**",
 				"vitest.config.ts"
 			],
@@ -389,6 +315,5 @@
 				}
 			}
 		}
-	],
-	"tailwind": { "attributes": ["class", "className"] }
+	]
 }

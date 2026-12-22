@@ -1,9 +1,7 @@
 import { cookText } from "./display-units.js";
 import { ingredientMeasure, type Measurable } from "./ingredient-units.js";
-import type { ScalableIngredient } from "./nutrition.js";
-import { formatQuantity, ingredientAmount } from "./recipe-logic.js";
-import { validateSettings } from "./recipe-settings.js";
-import type { MeasureUnit, SettingsInput } from "./types.js";
+import { ingredientAmount, type ScalableIngredient } from "./nutrition.js";
+import type { MeasureUnit, RecipeSettings } from "./types.js";
 
 /** What instruction quantities read: the recipe's measured ingredients. */
 interface QuantitySubject {
@@ -41,9 +39,8 @@ function ingredientOf(recipe: QuantitySubject, key: string) {
 export function cookingText(
 	recipe: QuantitySubject,
 	value: string,
-	settings: SettingsInput = {},
+	{ servings, units }: Pick<RecipeSettings, "servings" | "units">,
 ): string {
-	const { servings, units } = validateSettings(settings);
 	const portionText = value.replace(
 		PORTION,
 		(_token, key: string, unitName: string, amountText: string) => {
@@ -57,7 +54,6 @@ export function cookingText(
 			return ingredientMeasure(
 				{ ...measured, unit, amount },
 				(amount * ingredientAmount(ingredient, servings)) / ingredient.amount,
-				formatQuantity,
 			).quantity;
 		},
 	);
@@ -69,14 +65,12 @@ export function cookingText(
 				return ingredientMeasure(
 					{ id: "cooking-portion", amount: grams, unit: "g" },
 					grams,
-					formatQuantity,
 				).quantity;
 			}
 			const ingredient = ingredientOf(recipe, key);
 			return ingredientMeasure(
 				ingredient,
 				ingredientAmount(ingredient, servings) * Number(fraction ?? 1),
-				formatQuantity,
 			).quantity;
 		},
 	);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, untrack } from "svelte";
+	import { onMount } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
 	import { reportFailure } from "./recipe-failures.js";
 	import { saveRecipeOffline } from "./recipe-offline-save.js";
@@ -7,37 +7,34 @@
 
 	let { recipe }: { recipe: { readonly id: string } } = $props();
 	let enabled = $state(false);
-	let saving = $state(false);
 	let failed = $state(false);
 	let status = $state("");
-	let disposed = false;
-	let generation = 0;
 
-	// Saving starts only once the island has mounted and a worker controls the
-	// page, which `enabled` records.
-	async function save(id = recipe.id) {
-		const own = ++generation;
-		saving = true; failed = false; status = "Saving recipe for offline use…";
+	async function save() {
+		failed = false; status = "Saving recipe for offline use…";
 		try {
-			await saveRecipeOffline(pageRelease(), id);
-			if (!disposed && own === generation) status = "Available offline";
+			await saveRecipeOffline(pageRelease(), recipe.id);
+			status = "Available offline";
 		} catch (error) {
 			reportFailure("recipe-offline", "Recipe offline save failed.", error);
-			if (!disposed && own === generation) { failed = true; status = "This version could not be saved offline. Any previously saved version remains available."; }
-		} finally { if (!disposed && own === generation) saving = false; }
+			failed = true; status = "This version could not be saved offline. Any previously saved version remains available.";
+		}
 	}
+	// Saving starts once, when the island has mounted and a worker controls the page.
 	onMount(() => {
 		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
 		const container = navigator.serviceWorker;
-		const controlled = () => { enabled = container.controller !== null; };
+		const controlled = () => {
+			if (enabled || container.controller === null) return;
+			enabled = true;
+			void save();
+		};
 		container.addEventListener("controllerchange", controlled);
 		controlled();
-		return () => { disposed = true; container.removeEventListener("controllerchange", controlled); };
 	});
-	$effect(() => { const id = recipe.id; if (enabled) untrack(() => { void save(id); }); });
 </script>
 
-{#if enabled}<div class="recipe-offline-feedback"><p role="status">{status}</p>{#if failed}<Button variant="outline" type="button" disabled={saving} onclick={() => save()}>Retry offline save</Button>{/if}</div>{/if}
+{#if enabled}<div class="recipe-offline-feedback"><p role="status">{status}</p>{#if failed}<Button variant="outline" type="button" onclick={save}>Retry offline save</Button>{/if}</div>{/if}
 
 <style>
 	@layer properties, theme, base, components, utilities, blog, blog-no-script;

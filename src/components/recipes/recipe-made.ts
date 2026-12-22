@@ -62,9 +62,9 @@ export function madeDateLabel(value: string): string {
 	return date ? MADE_DATE.format(date) : "";
 }
 
-/** One recipe's stored date, or "" (only the record's own entries count). */
+/** One recipe's stored date, or "". */
 export function madeDateFor(made: MadeRecipes, id: string): string {
-	return Object.hasOwn(made, id) ? (made[id] ?? "") : "";
+	return made[id] ?? "";
 }
 
 /**
@@ -86,14 +86,11 @@ export function readMadeRecipes(): MadeRecipes {
 
 /**
  * Marks one recipe made on `date`, or clears it when `date` is "", keeping
- * every other recipe's entry. Returns false, leaving storage untouched, for a
- * date that is not a real YYYY-MM-DD date. Returns false and reports a failed
- * save when the browser refuses to read the record (so other marks are never
- * overwritten) or to save it. A malformed record is reported and replaced.
- * Any id is kept as its own entry, even one named like an Object property.
+ * every other recipe's entry. Returns false and reports a failed save when the
+ * browser refuses to read the record (so other marks are never overwritten) or
+ * to save it. A malformed record is reported and replaced.
  */
 export function writeMadeRecipe(id: string, date: string): boolean {
-	if (date !== "" && !isMadeDate(date)) return false;
 	let made: Map<string, string>;
 	try {
 		made = new Map(madeEntries(readStoredRecord(MADE_STORAGE_KEY)));

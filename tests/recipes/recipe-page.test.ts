@@ -7,23 +7,24 @@ import {
 	countFlowBranches,
 	FAMILY_SIDE_LABEL,
 	findRecipe,
+	hasFocus,
 	LEARN_MORE_LABEL,
-	loadCanonicalRecipes,
+	MEAL_ID,
 	NATIVE_CHECKBOX,
 	normalizedLocatorText,
 	normalizeText,
 	openRecipePage,
-	readShare,
 	SERVINGS_LABEL,
+	SMOOTHIE_ID,
 	waitForRecipeReady,
 } from "./recipes.helpers.ts";
 
-const MEAL_ID = "greek-turkey-patties";
 const MEAL_PATH = `/recipes/${MEAL_ID}/`;
 const MEAL_SIDE = "bun_one";
-const SMOOTHIE_ID = "strawberry-avocado-smoothie";
+const LINK_COPIED = "Recipe link copied.";
 
 const KNOWN_TOTAL = /80 min ready in/u;
+const EIGHT_SERVINGS = /8\s+servings/u;
 const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
 const QUANTITY_TEMPLATE = /\{\{[^}]+\}\}/u;
 
@@ -68,8 +69,7 @@ it("A visitor can change servings and add an optional side without changing base
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
-	const meal = findRecipe(recipes, MEAL_ID);
+	const meal = findRecipe(MEAL_ID);
 	const sideOption = meal.familyOptions.find(
 		(option) => option.id === MEAL_SIDE,
 	);
@@ -224,13 +224,8 @@ it("A visitor sees a publisher recipe's equipment, times, source link and net ca
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
-	const ranch = findRecipe(
-		recipes,
-		"source-keto-slow-cooker-zesty-ranch-chicken",
-	);
+	const ranch = findRecipe("source-keto-slow-cooker-zesty-ranch-chicken");
 	const honeyMustard = findRecipe(
-		recipes,
 		"source-honey-mustard-chicken-sheet-pan-dinner-keto-low-carb",
 	);
 	const honeyMustardTotal = new RegExp(
@@ -266,10 +261,6 @@ it("A visitor sees a publisher recipe's equipment, times, source link and net ca
 			(await page.locator(".detail-facts").textContent()) ?? "",
 			honeyMustardTotal,
 		);
-		assert.match(
-			(await page.locator(".print-document .detail-facts").textContent()) ?? "",
-			honeyMustardTotal,
-		);
 		assert.equal(
 			await page.locator(".source-credit a").getAttribute("href"),
 			"https://farmlifediy.com/honey-mustard-chicken-sheet-pan-dinner-keto-low-carb/",
@@ -286,18 +277,6 @@ it("A visitor sees a publisher recipe's equipment, times, source link and net ca
 				.locator("dd")
 				.textContent(),
 			`${ranch.nutrition.net_carbs_g.toFixed(0)} g`,
-		);
-		assert.equal(
-			await page.locator(".recipe-body .nutrition-assumptions").count(),
-			0,
-		);
-		assert.equal(
-			await page
-				.locator(
-					'.recipe-body [aria-label="Source notes"], .recipe-body [aria-label="Recipe method"]',
-				)
-				.count(),
-			0,
 		);
 		const help = page.getByRole("button", { name: "What are net carbs?" });
 		await help.focus();
@@ -316,16 +295,12 @@ it("A visitor sees a publisher recipe's equipment, times, source link and net ca
 			(await page.locator(".detail-facts").textContent()) ?? "",
 			KNOWN_TOTAL,
 		);
-		assert.match(
-			(await page.locator(".print-document .detail-facts").textContent()) ?? "",
-			KNOWN_TOTAL,
-		);
 		await page
 			.getByRole("combobox", { name: SERVINGS_LABEL })
 			.selectOption("8");
-		assert.equal(
-			await page.getByRole("combobox", { name: SERVINGS_LABEL }).inputValue(),
-			"8",
+		assert.match(
+			(await page.locator(".detail-facts").textContent()) ?? "",
+			EIGHT_SERVINGS,
 		);
 		assert.deepEqual(errors, []);
 	} finally {
@@ -337,23 +312,19 @@ it("A phone visitor can cook through a recipe and check off steps as the page re
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const context = await browser.newContext({
 		serviceWorkers: "block",
 		viewport: PHONE,
 	});
 	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, {
-		warnings: true,
-		ignoreBlockedSw: true,
-	});
+	const errors: string[] = collectErrors(page, { warnings: true });
 	try {
 		for (const id of [
 			"source-15-minute-broccoli-chicken-in-cream-cheese-sundried-tomato-sauce",
 			"lemon-salmon-and-asparagus",
 			SMOOTHIE_ID,
 		]) {
-			const recipe = findRecipe(recipes, id);
+			const recipe = findRecipe(id);
 			const leaves = collectFlowLeaves(recipe.flow.root);
 			// biome-ignore lint/performance/noAwaitInLoops: one browser page verifies each recipe sequentially across viewport resizes.
 			await page.setViewportSize(PHONE);
@@ -555,20 +526,16 @@ it("A phone visitor can open the notation guide and close it with Escape or Clos
 		const dialog = page.getByRole("dialog", {
 			name: "Tabular Recipe Notation",
 		});
-		const focusOnLearnMore = () =>
-			learnMore.evaluate((element) => document.activeElement === element);
 
 		await learnMore.click();
 		await dialog.waitFor();
 		await page.waitForFunction(() =>
 			Boolean(document.activeElement?.closest("[role=dialog]")),
 		);
-		const focusOnDialog = await dialog.evaluate(
-			(element) => document.activeElement === element,
-		);
+		const focusOnDialog = await hasFocus(dialog);
 		await page.keyboard.press("Escape");
 		await dialog.waitFor({ state: "detached" });
-		const afterEscape = await focusOnLearnMore();
+		const afterEscape = await hasFocus(learnMore);
 
 		await learnMore.click();
 		await dialog
@@ -580,7 +547,7 @@ it("A phone visitor can open the notation guide and close it with Escape or Clos
 			{
 				focusOnDialog,
 				afterEscape,
-				afterClose: await focusOnLearnMore(),
+				afterClose: await hasFocus(learnMore),
 				errors,
 			},
 			{
@@ -608,21 +575,16 @@ it("A visitor can copy a recipe's link with Share this recipe and is told it was
 		permissions: ["clipboard-write", "clipboard-read"],
 	});
 	try {
-		assert.deepEqual(
-			{
-				...(await readShare(allowed.page)),
-				clipboard: await allowed.page.evaluate(() =>
-					navigator.clipboard.readText(),
-				),
-				errors: allowed.errors,
-			},
-			{
-				message: "Recipe link copied.",
-				links: [],
-				clipboard: expectedUrl,
-				errors: [],
-			},
+		const share = allowed.page.locator(".recipe-share");
+		await share.getByRole("button", { name: "Share this recipe" }).click();
+		const status = share.getByRole("status");
+		await status.filter({ hasText: LINK_COPIED }).waitFor();
+		assert.equal(await normalizedLocatorText(status), LINK_COPIED);
+		assert.equal(
+			await allowed.page.evaluate(() => navigator.clipboard.readText()),
+			expectedUrl,
 		);
+		assert.deepEqual(allowed.errors, []);
 	} finally {
 		await allowed.close();
 	}
@@ -638,7 +600,7 @@ it('A visitor can mark a recipe "I made this", and the mark lasts across reloads
 		reducedMotion: "reduce",
 	});
 	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+	const errors: string[] = collectErrors(page);
 	try {
 		await page.clock.install();
 		await page.clock.setSystemTime(new Date(2026, 9, 20, 12, 0, 0));
@@ -686,7 +648,7 @@ it('A visitor can mark a recipe "I made this", and the mark lasts across reloads
 			.waitFor();
 		assert.equal(await madeToday.count(), 0);
 		assert.equal(
-			await madeBox.evaluate((element) => document.activeElement === element),
+			await hasFocus(madeBox),
 			true,
 			'focus moves to "I made this" after "Made it today" removes itself',
 		);

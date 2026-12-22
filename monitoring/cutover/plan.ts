@@ -1,7 +1,7 @@
 // What the cutover verifier asks the legacy hosts and jsolly.com, and what each
-// answer must be, derived from url-map.json and url-union.json. A served path
-// must match its committed repository file. A map that lacks a row the plan
-// needs throws a `ContractError`.
+// answer must be, derived from url-map.json. A served path must match its
+// committed repository file. A map that lacks a row the plan needs throws a
+// `ContractError`.
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,23 +9,19 @@ import {
 	ContractError,
 	destinationPaths,
 	isMixedCase,
-	JSOLLY_ORIGIN,
 	lowercaseNegatives,
 	probePaths,
 	SERVICE_WORKER_HEADERS,
 	type UrlMap,
 	type UrlRow,
-	type UrlUnion,
 } from "../../build/blogthedata-redirects.ts";
-import {
-	DAY_MS,
-	fieldLines,
-	securityTxtExpires,
-} from "../../build/site-files.ts";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 import { FEEDS } from "../../src/lib/blog/constants.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const JSOLLY_SECURITY_TXT = "/.well-known/security.txt";
+const EXPIRES = /^Expires: (?<time>\S+)\r?$/mu;
+const DAY_MS = 86_400_000;
 const EXPIRY_MARGIN_DAYS = 30;
 const FEED_TYPES: ReadonlyMap<string, string> = new Map(
 	Object.values(FEEDS).map((feed) => [feed.path, feed.type]),
@@ -101,7 +97,7 @@ export interface Plan {
 
 /**
  * A committed file's bytes, by path from the repository root. Only committed
- * paths reach it: the two data files, jsolly.com's security.txt, and the
+ * paths reach it: url-map.json, jsolly.com's security.txt, and the
  * served rows' files, which url-map.json's contract keeps under
  * legacy/blogthedata/public.
  */
@@ -164,13 +160,11 @@ function headerProblem(
 }
 
 function expiryProblem(body: Uint8Array, at: number): string | null {
-	const expires = securityTxtExpires(
-		fieldLines(new TextDecoder().decode(body)).fields,
-	);
-	if (!expires.valid) return expires.problem;
-	return expires.time - at > EXPIRY_MARGIN_DAYS * DAY_MS
+	const { time = "(none)" } =
+		EXPIRES.exec(new TextDecoder().decode(body))?.groups ?? {};
+	return Date.parse(time) - at > EXPIRY_MARGIN_DAYS * DAY_MS
 		? null
-		: `Expires ${expires.text} is within ${EXPIRY_MARGIN_DAYS} days`;
+		: `Expires ${time} is not a time more than ${EXPIRY_MARGIN_DAYS} days away`;
 }
 
 function servedExpectation(
@@ -320,38 +314,20 @@ function redirectRow(map: UrlMap, source: string): UrlRow {
 }
 
 /**
- * Every known path: each row's probes, the /index.html forms the old site
- * served, the lowercase variants of mixed-case redirects, and queries that
- * must survive their redirect; plus every redirect destination on jsolly.com.
+ * Every known path: each row's probes, the lowercase variants of mixed-case
+ * redirects, and queries that must survive their redirect; plus every
+ * redirect destination on jsolly.com.
  */
-export function fullPlan(map: UrlMap, union: UrlUnion): Plan {
-	const rowsById = new Map(map.rows.map((row) => [row.id, row]));
+export function fullPlan(map: UrlMap): Plan {
 	const post = map.rows.find(
 		(row) => row.class === "post" && row.action === "redirect-301",
 	);
 	if (post === undefined)
 		throw new ContractError("url-map has no post redirect row");
-	const indexForms = union.elements.flatMap((element) => {
-		if (
-			element.kind !== "path" ||
-			!element.served_today ||
-			!element.path.endsWith("index.html")
-		) {
-			return [];
-		}
-		const row = rowsById.get(element.row_id);
-		if (row === undefined) {
-			throw new ContractError(
-				`url-union path ${element.path} names unknown row ${element.row_id}`,
-			);
-		}
-		return [rowProbe(row, element.probe)];
-	});
 	const queries = [...QUERY_PROBES, { source: post.source, query: POST_QUERY }];
 	return {
 		legacy: uniqueByPath([
 			...rowProbes(map.rows),
-			...indexForms,
 			...lowercaseNegatives(map.rows).map((path) => ({
 				group: GROUP.lowercase404,
 				path,
@@ -405,7 +381,7 @@ function sampleRows(map: UrlMap): UrlRow[] {
 			"RSS feed",
 			(row) =>
 				row.class === "feed" &&
-				row.destination === `${JSOLLY_ORIGIN}${FEEDS.rss.path}`,
+				row.destination === `${SITE_ORIGIN}${FEEDS.rss.path}`,
 		),
 		...rows.filter((row) => row.class === "service-worker"),
 		pick(

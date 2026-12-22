@@ -7,7 +7,7 @@ import Layout from "../layouts/Layout.astro";
 <Layout noindex title="404 Not Found" description="Page not found">
 	<div class="flex flex-col items-center text-center">
 		<header class="my-8">
-			<span class="text-accent text-4xl font-bold"> 404 NOT FOUND</span>
+			<span class="text-4xl font-bold text-blue-700"> 404 NOT FOUND</span>
 		</header>
 		<Image
 			src={ScarecrowImg}
@@ -20,7 +20,7 @@ import Layout from "../layouts/Layout.astro";
 			<h1 class="mt-8 text-5xl font-bold tracking-tighter">
 				I have bad news for you...
 			</h1>
-			<p class="text-text mt-4 text-lg">
+			<p class="mt-4 text-lg">
 				The page you are looking for might be removed or is temporarily
 				unavailable.
 			</p>
@@ -28,8 +28,8 @@ import Layout from "../layouts/Layout.astro";
 				class="mx-auto mt-6 max-w-md text-left"
 				aria-label="Suggested next steps"
 			>
-				<p class="text-text mb-2 text-lg">Try one of these instead:</p>
-				<ul class="text-text list-disc space-y-1 pl-6 text-lg">
+				<p class="mb-2 text-lg">Try one of these instead:</p>
+				<ul class="list-disc space-y-1 pl-6 text-lg">
 					<li><a href="/">Home</a></li>
 					<li><a href="/about/">About</a></li>
 					<li><a href="/contact/">Contact</a></li>
@@ -50,14 +50,12 @@ import Layout from "../layouts/Layout.astro";
 			</nav>
 		</section>
 		<footer class="mt-8">
-			<p class="text-text text-xs">
+			<p class="text-xs">
 				404 page by
 				<a
 					href="https://github.com/OnlyManu/"
 					target="_blank"
-					rel="noopener noreferrer"
-					class="hover:text-accent transition-colors duration-300 ease-in-out"
-					>onlymanu</a
+					rel="noopener noreferrer">onlymanu</a
 				>
 			</p>
 		</footer>

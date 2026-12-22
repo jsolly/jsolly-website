@@ -8,7 +8,6 @@ declare namespace NodeJS {
 		readonly VERCEL_GIT_COMMIT_SHA?: string;
 		readonly GITHUB_SHA?: string;
 		readonly NODE_ENV?: string;
-		readonly CI?: string;
 		readonly RATE_LIMIT_SECRET?: string;
 		readonly VERCEL?: string;
 		readonly VERCEL_SKEW_PROTECTION_ENABLED?: string;

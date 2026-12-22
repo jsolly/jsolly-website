@@ -4,11 +4,10 @@
 	import PopoverRoot from "../../lib/components/ui/popover.svelte";
 	import PopoverTrigger from "../../lib/components/ui/popover-trigger.svelte";
 	import PopoverContent from "./DeferredPopoverContent.svelte";
-	import { choiceUnavailable } from "./recipe-settings.js";
 
 	// One of the library's multi-choice filters: a trigger summarising the
 	// choices and a popover of checks. An unchecked choice that would leave no
-	// recipe (canSelect says no) is disabled; a checked one can always go.
+	// recipe (it is not `available`) is disabled; a checked one can always go.
 	interface Props {
 		label: string;
 		/** Each choice's label, by id. */
@@ -20,11 +19,11 @@
 		emptyLabel: string;
 		disabled?: boolean;
 		showClear?: boolean;
-		/** Whether choosing exactly `values` can still match a recipe. */
-		canSelect?: (values: readonly string[]) => boolean;
+		/** Whether choosing each id can still match a recipe. */
+		available: Readonly<Record<string, boolean>>;
 	}
 
-	let { label, options, selected, onSelectedChange, emptyLabel, disabled = false, showClear = true, canSelect = () => true }: Props = $props();
+	let { label, options, selected, onSelectedChange, emptyLabel, disabled = false, showClear = true, available }: Props = $props();
 	const uid = $props.id();
 	let open = $state(false);
 	let trigger = $state<HTMLElement | null>(null);
@@ -69,7 +68,7 @@
 						id={`${uid}-${value}`}
 						aria-label={text}
 						checked={selected.includes(value)}
-						disabled={choiceUnavailable(selected.includes(value), () => canSelect(toggled(value)))}
+						disabled={!(selected.includes(value) || available[value])}
 						onCheckedChange={() => onSelectedChange(toggled(value))}
 					/>{text}</label
 				>
@@ -99,7 +98,7 @@
 			margin-bottom: 6px;
 		}
 		/* The attribute outranks the library's `button { font: inherit }`, which
-		   still sets the trigger's weight and family (as in SRC). */
+		   still sets the trigger's weight and family. */
 		.filter-select :global([data-slot="popover-trigger"].multi-trigger) {
 			display: flex;
 			width: 100%;

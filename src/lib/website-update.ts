@@ -26,6 +26,18 @@ const UNEDITABLE_INPUT_TYPES: ReadonlySet<string> = new Set([
 const DISCARD_PROMPT =
 	"Reload this tab and discard unsaved cooking checks or form changes? Saved recipe preferences will be kept.";
 
+/** The element of an update notice that `selector` names under `root`; throws when the page lacks it. */
+export function requireElement<T extends Element>(
+	root: ParentNode,
+	selector: string,
+	type: abstract new () => T,
+): T {
+	const element = root.querySelector(selector);
+	if (!(element instanceof type))
+		throw new Error(`The update notice is missing ${selector}`);
+	return element;
+}
+
 /** The tab is visible and online, so update checks may run. */
 const connected = (): boolean => !document.hidden && navigator.onLine;
 
@@ -66,12 +78,7 @@ export async function readRelease(signal?: AbortSignal): Promise<ReleaseId> {
 			signal: controller.signal,
 		});
 		const type = response.headers.get("content-type") ?? "";
-		if (
-			!response.ok ||
-			response.redirected ||
-			new URL(response.url).origin !== location.origin ||
-			!JSON_TYPE.test(type)
-		)
+		if (!response.ok || response.redirected || !JSON_TYPE.test(type))
 			throw new Error(
 				`${RELEASE_PATH} answered HTTP ${response.status} from ${response.url} as ${type || "no content type"}`,
 			);
@@ -93,8 +100,7 @@ export async function readRelease(signal?: AbortSignal): Promise<ReleaseId> {
  * consecutive failures back off from two minutes to thirty. `check` resolves
  * whether it reached the server and reports its own failures. A hidden or
  * offline tab keeps no timer and aborts its check; the back/forward cache
- * suspends the watch, and an actual unload removes every listener. A check
- * that rejects for any reason but its abort stops the watch and is reported.
+ * suspends the watch, and an actual unload removes every listener.
  */
 export function watchConnectedUpdates(
 	check: (signal: AbortSignal) => Promise<boolean>,
@@ -127,10 +133,6 @@ export function watchConnectedUpdates(
 		running = controller;
 		lastAttempt = Date.now();
 		check(controller.signal)
-			.catch((error: unknown) => {
-				if (!controller.signal.aborted) throw error;
-				return false;
-			})
 			.then((reached) => {
 				running = null;
 				// An aborted check is neither a success nor a failure.
@@ -142,11 +144,7 @@ export function watchConnectedUpdates(
 				nextAttempt = Date.now() + delay * (0.9 + Math.random() * 0.2);
 				schedule();
 			})
-			.catch((error: unknown) => {
-				listening.abort();
-				schedule();
-				window.reportError(error);
-			});
+			.catch((error: unknown) => window.reportError(error));
 	}
 
 	subscribePage((event) => {

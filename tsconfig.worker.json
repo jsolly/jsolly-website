@@ -11,6 +11,5 @@
 		"src/types/unknown-json.d.ts",
 		"build/recipes/service-worker.ts",
 		"build/recipes/worker/**/*.ts"
-	],
-	"exclude": []
+	]
 }

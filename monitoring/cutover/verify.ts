@@ -2,7 +2,7 @@
 // with an http origin, the 308 upgrade before it), then every destination probe
 // on jsolly.com, a few at a time. Each probe is one GET that never follows
 // redirects; a request that got no response is retried once.
-import { JSOLLY_ORIGIN } from "../../build/blogthedata-redirects.ts";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 import {
 	type CutoverResponse,
 	type Expectation,
@@ -201,7 +201,7 @@ export function verifyCutover(
 		}),
 	);
 	for (const { group, path, expectation } of plan.destinations) {
-		tasks.push(probe(group, `${JSOLLY_ORIGIN}${path}`, expectation));
+		tasks.push(probe(group, `${SITE_ORIGIN}${path}`, expectation));
 	}
 	return pool(tasks, CONCURRENCY);
 }

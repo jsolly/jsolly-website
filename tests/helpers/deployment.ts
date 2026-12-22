@@ -55,7 +55,7 @@ export interface VercelSite {
 	readonly origin: string;
 	/** Every request served so far. */
 	readonly requests: readonly ServedRequest[];
-	/** Stops serving; rejects with every fault the site under test raised. */
+	/** Stops serving; rejects with every fault the site raised. */
 	close(): Promise<void>;
 }
 
@@ -88,29 +88,18 @@ const isMissing = (error: unknown): boolean =>
 	(error.code === "ENOENT" || error.code === "EISDIR");
 
 /** The static file a URL path names: a directory path serves its index.html. */
-async function staticFile(root: string, request: Request): Promise<Response> {
-	if (request.method !== "GET" && request.method !== "HEAD") {
-		return new Response("method not allowed", {
-			status: 405,
-			headers: { Allow: "GET, HEAD", "Content-Type": "text/plain" },
-		});
-	}
-	const decoded = decodedPath(new URL(request.url).pathname);
-	if (decoded === null) {
-		return new Response("bad request", {
-			status: 400,
-			headers: { "Content-Type": "text/plain" },
-		});
-	}
+export async function staticFile(
+	root: string,
+	request: Request,
+): Promise<Response> {
 	// normalize() resolves "..", so the joined path never leaves root.
-	const relative = normalize(decoded);
+	const relative = normalize(decodeURIComponent(new URL(request.url).pathname));
 	const file = join(
 		root,
 		relative.endsWith("/") ? `${relative}index.html` : relative,
 	);
 	try {
-		const body = await readFile(file);
-		return new Response(request.method === "HEAD" ? null : body, {
+		return new Response(await readFile(file), {
 			headers: {
 				"Content-Type":
 					CONTENT_TYPES[extname(file)] ?? "application/octet-stream",
@@ -136,21 +125,10 @@ async function notFound(root: string, request: Request): Promise<Response> {
 			headers: { "Content-Type": "text/plain" },
 		});
 	}
-	const page = await readFile(join(root, "404.html"));
-	return new Response(request.method === "HEAD" ? null : page, {
+	return new Response(await readFile(join(root, "404.html")), {
 		status: 404,
 		headers: { "Content-Type": "text/html; charset=utf-8" },
 	});
-}
-
-/** `pathname` percent-decoded, or null when its escapes are malformed. */
-function decodedPath(pathname: string): string | null {
-	try {
-		return decodeURIComponent(pathname);
-	} catch (error) {
-		if (error instanceof URIError) return null;
-		throw error;
-	}
 }
 
 // Vercel's getRegExpFromMatchers joins each pattern's pathToRegexp source
@@ -161,9 +139,6 @@ const MATCHER_OPTIONS = { strict: false, sensitive: true, delimiter: "/#?" };
 function compileMatcher(
 	patterns: readonly string[],
 ): (pathname: string) => boolean {
-	if (patterns.length === 0) {
-		throw new Error("A middleware matcher needs at least one pattern.");
-	}
 	const compiled = patterns.map((pattern) =>
 		pathToRegexp("vercel-site", pattern, undefined, MATCHER_OPTIONS),
 	);
@@ -171,7 +146,10 @@ function compileMatcher(
 }
 
 /** `answer` with `layers` of header fields set over its own, later layers winning. */
-function layered(answer: Response, ...layers: readonly Headers[]): Response {
+export function layered(
+	answer: Response,
+	...layers: readonly Headers[]
+): Response {
 	const headers = new Headers(answer.headers);
 	for (const layer of layers) {
 		for (const [name, value] of layer) headers.set(name, value);
@@ -241,28 +219,18 @@ function vercelSite({
 	};
 }
 
-async function webRequest(
-	origin: string,
-	incoming: IncomingMessage,
-): Promise<Request> {
+// Every browser request a scenario makes here is bodiless (the browse forms
+// are GET), so a body is never read.
+function webRequest(origin: string, incoming: IncomingMessage): Request {
 	const headers = new Headers();
 	for (let index = 0; index < incoming.rawHeaders.length; index += 2) {
 		const name = incoming.rawHeaders[index];
 		const value = incoming.rawHeaders[index + 1];
 		if (name !== undefined && value !== undefined) headers.append(name, value);
 	}
-	const method = incoming.method ?? "GET";
-	const chunks: Buffer[] = [];
-	if (method !== "GET" && method !== "HEAD") {
-		for await (const chunk of incoming) {
-			if (!Buffer.isBuffer(chunk)) throw new Error("Unexpected body chunk.");
-			chunks.push(chunk);
-		}
-	}
 	return new Request(new URL(incoming.url ?? "/", origin), {
-		method,
+		method: incoming.method ?? "GET",
 		headers,
-		...(chunks.length === 0 ? {} : { body: Buffer.concat(chunks) }),
 	});
 }
 
@@ -271,32 +239,30 @@ async function send(answer: Response, outgoing: ServerResponse): Promise<void> {
 	outgoing.end(Buffer.from(await answer.arrayBuffer()));
 }
 
-/** Serves `options` on a free 127.0.0.1 port until `close`. */
-async function serveVercelSite(
-	options: VercelSiteOptions,
+/** Serves what `handle` answers on a free 127.0.0.1 port until `close`. */
+export async function listen(
+	handle: (request: Request) => Promise<Response>,
 ): Promise<VercelSite> {
-	const handle = vercelSite(options);
 	const requests: ServedRequest[] = [];
 	const faults: unknown[] = [];
 	let origin = "";
 	const server = createServer((incoming, outgoing) => {
-		webRequest(origin, incoming)
-			.then((request) => {
-				requests.push({ method: request.method, url: request.url });
-				return handle(request);
-			})
-			.then((answer) => send(answer, outgoing))
-			.catch((error: unknown) => {
-				// A fault in the site under test answers a bare 500 (or cuts the
-				// response short once its head has gone out) and fails close().
-				faults.push(error);
-				if (outgoing.headersSent) {
-					outgoing.destroy();
-					return;
-				}
-				outgoing.writeHead(500, { "Content-Type": "text/plain" });
-				outgoing.end("The site under test failed.");
-			});
+		const respond = async () => {
+			const request = webRequest(origin, incoming);
+			requests.push({ method: request.method, url: request.url });
+			await send(await handle(request), outgoing);
+		};
+		respond().catch((error: unknown) => {
+			// A fault in the site under test answers a bare 500 (or cuts the
+			// response short once its head has gone out) and fails close().
+			faults.push(error);
+			if (outgoing.headersSent) {
+				outgoing.destroy();
+				return;
+			}
+			outgoing.writeHead(500, { "Content-Type": "text/plain" });
+			outgoing.end("The site under test failed.");
+		});
 	});
 	await new Promise<void>((resolveListen, rejectListen) => {
 		server.once("error", rejectListen);
@@ -446,16 +412,21 @@ export function routePath(
  * the static files.
  */
 export function serveSite(root = DIST): Promise<VercelSite> {
-	return serveVercelSite({
-		root,
-		routes: rootVercelRoutes(),
-		middleware: { handler: siteMiddleware, matcher: middlewareConfig.matcher },
-		functions: {
-			"/api/recipe-browse/": createBrowseHandler({
-				dist: root,
-				fragments: join(ROOT, BROWSE_FRAGMENTS_DIR),
-				maintenance: false,
-			}),
-		},
-	});
+	return listen(
+		vercelSite({
+			root,
+			routes: rootVercelRoutes(),
+			middleware: {
+				handler: siteMiddleware,
+				matcher: middlewareConfig.matcher,
+			},
+			functions: {
+				"/api/recipe-browse/": createBrowseHandler({
+					dist: root,
+					fragments: join(ROOT, BROWSE_FRAGMENTS_DIR),
+					maintenance: false,
+				}),
+			},
+		}),
+	);
 }

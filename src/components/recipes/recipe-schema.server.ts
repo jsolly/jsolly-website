@@ -4,6 +4,7 @@
 // original JSON value, so exported files keep their key order byte for byte.
 // Server and build only: zod stays out of browser bundles.
 import { z } from "zod";
+import { APPLIANCE_KEYS } from "./recipe-settings.js";
 import type {
 	CanonicalAlternative,
 	CanonicalFamilyOption,
@@ -98,21 +99,23 @@ const nutrientKey = z.enum([
 
 // ingredient-weights.json
 
+/** A text a reference or a measurement review must state. */
+const stated = z.string().min(1);
 const portionObservation = z.strictObject({
-	amount: z.number(),
-	grams: z.number(),
-	portion: z.string(),
+	amount: z.number().positive(),
+	grams: z.number().positive(),
+	portion: stated,
 });
-const weightReference: Check<WeightReference> = z.strictObject({
-	id: z.string(),
+const referenceFields = z.strictObject({
+	id: stated,
 	kind: z.enum(["mass", "liquid"]),
 	basis: massBasis,
-	state: z.string(),
-	description: z.string(),
-	source: z.string(),
+	state: stated,
+	description: stated,
+	source: stated,
 	measures: z.partialRecord(measureUnit, portionObservation),
 	volumeInterpolationUnit: volumeUnit.exactOptional(),
-	gramsPerMl: z.number().exactOptional(),
+	gramsPerMl: z.number().positive().exactOptional(),
 	displayPortion: z
 		.strictObject({
 			unit: portionUnit,
@@ -124,9 +127,9 @@ const weightReference: Check<WeightReference> = z.strictObject({
 	fdcId: z.number().exactOptional(),
 	nutritionFdcId: z.number().exactOptional(),
 	provenance: z.strictObject({
-		decision: z.string(),
-		evidence: z.string(),
-		reviewedOn: z.string(),
+		decision: stated,
+		evidence: stated,
+		reviewedOn: stated,
 		retrieved: z.string().exactOptional(),
 		archiveSha256: z.string().exactOptional(),
 		nutrition: z.string().exactOptional(),
@@ -142,13 +145,35 @@ const weightReference: Check<WeightReference> = z.strictObject({
 			.exactOptional(),
 	}),
 });
+const weightReference: Check<WeightReference> = referenceFields
+	.refine(
+		({ kind, gramsPerMl }) => kind === "liquid" || gramsPerMl === undefined,
+		{
+			error: "density belongs only to a liquid",
+			path: ["gramsPerMl"],
+		},
+	)
+	.refine(
+		({ measures, volumeInterpolationUnit: unit }) =>
+			unit === undefined || measures[unit] !== undefined,
+		{
+			error: "interpolation needs its named observation",
+			path: ["volumeInterpolationUnit"],
+		},
+	);
 const weightRegistry: Check<WeightRegistry> = z.strictObject({
 	schemaVersion: z.number(),
 	sourceArchive: z.string(),
 	sha256: z.string(),
 	retrieved: z.string(),
 	policy: z.string(),
-	references: z.array(weightReference),
+	references: z
+		.array(weightReference)
+		.refine(
+			(references) =>
+				new Set(references.map(({ id }) => id)).size === references.length,
+			{ error: "reference ids must be unique" },
+		),
 });
 
 // recipes.json
@@ -173,10 +198,10 @@ const measurementDecision: Check<MeasurementDecision> = z.strictObject({
 	reviewedOn: z.string(),
 });
 const measurementProvenance: Check<MeasurementProvenance> = z.strictObject({
-	decision: z.string(),
+	decision: stated,
 	massBasis,
-	reviewedOn: z.string(),
-	sourceIngredientId: z.string(),
+	reviewedOn: stated,
+	sourceIngredientId: stated,
 	original: z.strictObject({
 		name: z.string(),
 		amount: z.number().nullable(),
@@ -307,7 +332,7 @@ const recipe: Check<CanonicalRecipe> = z.strictObject({
 	vegetarian: z.boolean(),
 	dumpAndGo: z.boolean().exactOptional(),
 	appliance: z.string(),
-	appliancesNeeded: z.array(z.string()),
+	appliancesNeeded: z.array(z.enum(APPLIANCE_KEYS)),
 	equipment: z.array(z.string()),
 	allergens: z.array(z.string()),
 	boosters: z.array(z.string()),
@@ -339,7 +364,6 @@ const recipe: Check<CanonicalRecipe> = z.strictObject({
 	limitations: z.array(z.string()),
 	flavorRationale: z.string(),
 	sharedTable: z.string(),
-	safety: z.string().exactOptional(),
 	sources: z
 		.array(z.strictObject({ title: z.string(), url: z.string() }))
 		.min(1),
@@ -509,29 +533,6 @@ const nutritionRegistry: Check<NutritionRegistry> = z.strictObject({
 	familyOptions: z.record(z.string(), z.array(nutritionRow)),
 });
 
-/**
- * One field's location, in the notation zod's prettified message uses:
- * `recipes[0].ingredients[2].unit`. JSON has no symbol keys, so a symbol in
- * a registry path is a broken invariant, not a field to name.
- */
-const fieldPath = (path: readonly PropertyKey[]): string =>
-	path.reduce<string>((text, key) => {
-		if (typeof key === "symbol") {
-			throw new TypeError(`A registry path holds a symbol key: ${text}`);
-		}
-		if (typeof key === "number") return `${text}[${key}]`;
-		return text === "" ? key : `${text}.${key}`;
-	}, "");
-
-/**
- * The fields one schema issue names: the issue's own path, or, for keys the
- * schema does not allow, each unrecognized key under that path.
- */
-const issueFields = (issue: z.core.$ZodIssue): readonly string[] =>
-	issue.code === "unrecognized_keys"
-		? issue.keys.map((key) => fieldPath([...issue.path, key]))
-		: [fieldPath(issue.path)];
-
 /** The canonical registry files, as a shape failure names them. */
 type RegistryFile =
 	| "recipes.json"
@@ -551,12 +552,7 @@ function assertShape<Shape>(
 ): asserts value is Shape {
 	const result = schema.safeParse(value);
 	if (!result.success) {
-		// The first line names the registry and every offending field; zod's
-		// own account of each issue follows it.
-		const fields = result.error.issues.flatMap(issueFields);
-		throw new Error(
-			`${registry}: ${fields.join(", ")}\n${z.prettifyError(result.error)}`,
-		);
+		throw new Error(`${registry}\n${z.prettifyError(result.error)}`);
 	}
 }
 

@@ -108,27 +108,3 @@ export function requirePublishedRecipe<
 	}
 	return recipe;
 }
-
-export function retirementMarkdown(recipe: {
-	readonly title: string;
-	readonly type: RecipeType;
-	readonly replacementId: string | null;
-}): string {
-	const collection = recipe.type === "smoothie" ? "smoothies" : "meals";
-	return [
-		`# ${recipe.title}`,
-		"",
-		"This recipe is no longer in the keto collection because its original version exceeds the collection's carbohydrate limit.",
-		"",
-		"Choose a keto recipe from the links below.",
-		"",
-		...(recipe.replacementId
-			? [
-					`[Try a keto alternative](https://www.jsolly.com/recipes/${recipe.replacementId}/).`,
-					"",
-				]
-			: []),
-		`[Browse keto ${collection}](https://www.jsolly.com/recipes/${collection}/).`,
-		"",
-	].join("\n");
-}

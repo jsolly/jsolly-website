@@ -407,10 +407,17 @@ export async function buildRecipePwa(
 			.filter((path) => path.endsWith("/"))
 			.map(async (page) => ({
 				page,
-				...pageReferences(decoder.decode(await reader.read(page, APP)), page),
+				references: pageReferences(
+					decoder.decode(await reader.read(page, APP)),
+					page,
+				),
 			})),
 	);
-	if (!pages.find(({ page }) => page === RECIPES_PATH)?.linksApp)
+	if (
+		!pages
+			.find(({ page }) => page === RECIPES_PATH)
+			?.references.some(({ value }) => value === APP_MANIFEST)
+	)
 		throw new Error(
 			`pwa-build: ${RECIPES_PATH} links no ${APP_MANIFEST}; RecipeLayout should add it.`,
 		);
@@ -458,7 +465,6 @@ export async function buildRecipePwa(
 	);
 	const savedView = await writeManifest(build, SAVED_VIEW, {
 		schemaVersion: 1,
-		release: build.release,
 		assets: await digestList(
 			new Map([...savedTools].filter(([path]) => !shell.has(path))),
 			reader,
@@ -500,8 +506,6 @@ export async function buildRecipePwa(
 					`${OFFLINE_DATA}${id}.json`,
 					{
 						schemaVersion: 1,
-						id,
-						release: build.release,
 						image,
 						imagePaths: [...new Set(images)],
 						assets: await digestList(recipeFiles, reader),

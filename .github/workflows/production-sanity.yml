@@ -23,7 +23,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sanity:
-    # Substitute the production environment, status URL prefix and host's deployment creator.
     # Project-qualified production environments still require this project's status URL.
     if: >-
       ((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main') ||

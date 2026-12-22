@@ -4,7 +4,6 @@
 //   node --import ./build/ts-sources.ts src/components/recipes/tools/reconcile-nutrition.ts /absolute/usda-cache /absolute/recipe-output.json
 import { readdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { z } from "zod";
 import { ingredientGrams } from "../ingredient-units.js";
 import {
 	parseCanonicalLibrary,
@@ -40,10 +39,6 @@ const ROOT = new URL("../../../../", import.meta.url);
 const NUTRITION = new URL("src/components/recipes/nutrition-data.json", ROOT);
 const RECIPES = new URL("src/components/recipes/recipes.json", ROOT);
 const WEIGHTS = new URL("src/components/recipes/ingredient-weights.json", ROOT);
-const EVIDENCE = new URL(
-	"docs/recipes-evidence/nutrition-calculations.json",
-	ROOT,
-);
 const USAGE =
 	"Usage: node --import ./build/ts-sources.ts src/components/recipes/tools/reconcile-nutrition.ts /absolute/usda-cache /absolute/recipe-output.json";
 const OBSOLETE_ASSUMPTION =
@@ -190,8 +185,6 @@ interface Reviewed {
 	readonly nutrients: readonly NutrientSpec[];
 	/** The weight registry's references. */
 	readonly references: readonly WeightReference[];
-	/** The reviewed side foods of the original nutrition calculation, by side id. */
-	readonly addons: Readonly<Record<string, { readonly source: string }>>;
 	/** The brand-label xanthan row, the one profile that is not a USDA record. */
 	readonly xanthan: ModelRow | undefined;
 }
@@ -254,10 +247,6 @@ const ingredientProfile = (
 			defaultProfile(ingredient.name),
 		reviewed,
 	) ?? (ingredient.id === "xanthan" ? reviewed.xanthan : undefined);
-
-/** A side's per-100 g profile, from the original calculation's side food. */
-const familyProfile = (option: ModelFamilyOption, reviewed: Reviewed) =>
-	cachedProfile(fdcIdOf(reviewed.addons[option.id]?.source), reviewed);
 
 const snapshot = ({
 	name,
@@ -328,16 +317,13 @@ function measuredRows(
 			throw new Error(
 				`Missing reviewed nutrient profile: ${recipe.id}/${ingredient.id} (${ingredient.name})`,
 			);
-		const priorGrams = profile.includedInPublisherBaseline
-			? cookingGramsOf(ingredient, reviewed)
-			: 0;
 		rows.push({
 			...structuredClone(profile),
 			food: ingredient.id,
 			ingredientId: ingredient.id,
-			grams: priorGrams,
+			grams: 0,
 			measurementBaseline: {
-				grams: priorGrams,
+				grams: 0,
 				macros: structuredClone(profile.macros),
 			},
 		});
@@ -369,27 +355,33 @@ function measuredRows(
 	return rows;
 }
 
-/** Each side's per-diner model rows, with the side's nutrition recomputed in place. */
-function sideRows(recipe: ModelRecipe, reviewed: Reviewed): ModelRow[] {
-	return recipe.familyOptions.map((option) => {
-		const profile = familyProfile(option, reviewed);
-		const grams = cookingGramsOf(option, reviewed);
-		if (profile === undefined || !Number.isFinite(grams) || grams <= 0)
-			throw new Error(`Invalid family model: ${recipe.id}/${option.id}`);
-		const row: ModelRow = {
-			...structuredClone(profile),
-			ingredientId: option.id,
-			grams,
+/** Measures each side's reviewed row at the side's current amount, and recomputes the side's nutrition, in place. */
+function measureSides(
+	recipe: ModelRecipe,
+	rows: readonly ModelRow[],
+	reviewed: Reviewed,
+): void {
+	for (const option of recipe.familyOptions) {
+		const row = rows.find(({ ingredientId }) => ingredientId === option.id);
+		if (row === undefined)
+			throw new Error(`Missing side row: ${recipe.id}/${option.id}`);
+		const cookingGrams = cookingGramsOf(option, reviewed);
+		row.grams =
+			cookingGrams * (row.measurementReconciliation?.edibleFraction ?? 1);
+		if (row.measurementReconciliation !== undefined)
+			row.measurementReconciliation.cookingGrams = cookingGrams;
+		row.ingredientSnapshot = {
+			amount: option.amount,
+			unit: option.unit,
+			state: option.state,
 		};
-		option.nutrition = sideMacros(row.macros, grams);
-		return row;
-	});
+		option.nutrition = sideMacros(row.macros, row.grams);
+	}
 }
 
 /**
  * The nutrition model and recipes with every row measured at its cooking
- * ingredient, every recipe's macros and estimate recomputed and every side
- * model rebuilt. The inputs are cloned, never changed.
+ * ingredient or side, and every recipe's and side's nutrition recomputed. The inputs are cloned, never changed.
  */
 function reconcileNutrition(
 	nutrition: NutritionModel,
@@ -402,6 +394,7 @@ function reconcileNutrition(
 		const current = result.recipes[recipe.id];
 		if (current === undefined)
 			throw new Error(`Missing nutrition rows: ${recipe.id}`);
+		measureSides(recipe, result.familyOptions[recipe.id] ?? [], reviewed);
 		const rows = measuredRows(recipe, current, reviewed);
 		result.recipes[recipe.id] = rows;
 		recipe.measurementNutritionBaseline ??= structuredClone(recipe.nutrition);
@@ -439,21 +432,10 @@ function reconcileNutrition(
 				? "Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately."
 				: "Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.";
 	}
-	const familyOptions: Record<string, readonly ModelRow[]> = {};
-	for (const recipe of recipeResult.recipes) {
-		if (recipe.familyOptions.length === 0) continue;
-		familyOptions[recipe.id] = sideRows(recipe, reviewed);
-	}
-	result.familyOptions = familyOptions;
 	result.method = MODEL_METHOD;
 	result.measurementMethod = MEASUREMENT_METHOD;
 	return { nutrition: result, recipes: recipeResult };
 }
-
-/** The reviewed side foods of the original nutrition calculation, by side id. */
-const evidenceSchema = z.looseObject({
-	addons: z.record(z.string(), z.looseObject({ source: z.string() })),
-});
 
 const absoluteDirectory = (path: string) =>
 	pathToFileURL(path.endsWith("/") ? path : `${path}/`);
@@ -474,7 +456,6 @@ if (import.meta.main) {
 		const nutrition = parseNutritionRegistry(await readJson(NUTRITION));
 		const recipes = parseCanonicalLibrary(await readJson(RECIPES));
 		const registry = parseWeightRegistry(await readJson(WEIGHTS));
-		const evidence = evidenceSchema.parse(await readJson(EVIDENCE));
 		const cacheDirectory = absoluteDirectory(cache);
 		const names = (await readdir(cacheDirectory)).filter((name) =>
 			CACHE_FILE.test(name),
@@ -488,7 +469,6 @@ if (import.meta.main) {
 			foods: new Map(records.map(({ food }) => [food.fdcId, food])),
 			nutrients: nutrition.nutrients,
 			references: registry.references,
-			addons: evidence.addons,
 			xanthan: Object.values(nutrition.recipes)
 				.flat()
 				.find(({ source }) => source === XANTHAN_SOURCE),

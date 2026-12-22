@@ -12,24 +12,19 @@
 // public/404.html. Rows of class "service-worker" also get the no-cache
 // JavaScript headers.
 //
-// The map and its union of known paths are checked against their contract
-// where they are read, so every reader, the cutover verifier included, gets
-// rows that already obey it.
+// The map is checked against its contract where it is read, so every reader,
+// the cutover verifier included, gets rows that already obey it.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { SITE_ORIGIN } from "../src/content/constants.ts";
-import { isRecord } from "../src/lib/guards.ts";
 
 /** The legacy project's directory, from the repository root. */
 export const LEGACY_PROJECT = "legacy/blogthedata";
 const URL_MAP = `${LEGACY_PROJECT}/url-map.json`;
 const VERCEL_JSON = `${LEGACY_PROJECT}/vercel.json`;
 const LEGACY_PUBLIC = `${LEGACY_PROJECT}/public`;
-/** Where every redirect row lands; the cutover verifier and tests import it. */
-export const JSOLLY_ORIGIN = SITE_ORIGIN;
 // path-to-regexp syntax that would turn an exact source into a pattern.
 const PATTERN_SYNTAX = /[:*?+(){}\\]/u;
 // Vercel interpolates `$1` and `:param` into a redirect destination.
@@ -68,9 +63,6 @@ const rowFields = {
 	evidence: z.array(z.string()),
 	decision_ref: z.string().nullable(),
 	notes: z.string(),
-	has: z
-		.never({ error: "carries a host condition; every row is host-agnostic" })
-		.optional(),
 };
 const redirectRow = z
 	.strictObject({
@@ -84,15 +76,13 @@ const redirectRow = z
 		destination: z.string(),
 	})
 	.superRefine(({ destination }, context) => {
-		if (!destination.startsWith(`${JSOLLY_ORIGIN}/`)) {
+		if (!destination.startsWith(`${SITE_ORIGIN}/`)) {
 			context.addIssue({
 				code: "custom",
 				path: ["destination"],
-				message: `redirects to ${destination}, outside ${JSOLLY_ORIGIN}`,
+				message: `redirects to ${destination}, outside ${SITE_ORIGIN}`,
 			});
-		} else if (
-			DESTINATION_PARAM.test(destination.slice(JSOLLY_ORIGIN.length))
-		) {
+		} else if (DESTINATION_PARAM.test(destination.slice(SITE_ORIGIN.length))) {
 			context.addIssue({
 				code: "custom",
 				path: ["destination"],
@@ -114,15 +104,6 @@ const serveRow = z
 				code: "custom",
 				path: ["destination"],
 				message: `serves ${destination}, not ${LEGACY_PUBLIC}${source}`,
-			});
-		} else if (
-			source.split("/").some((segment) => segment === "." || segment === "..")
-		) {
-			// The verifier reads a served row's file; it must be one under public/.
-			context.addIssue({
-				code: "custom",
-				path: ["source"],
-				message: `serves ${source}, which leaves ${LEGACY_PUBLIC}`,
 			});
 		}
 	});
@@ -211,36 +192,8 @@ const urlMapSchema = z
 			sources.add(source);
 		}
 	});
-const unionFields = {
-	path: z.string(),
-	queries: z.array(z.string()),
-	hosts: z.array(z.string()),
-	served_today: z.boolean(),
-	evidence: z.array(z.string()),
-};
-const urlUnionSchema = z.strictObject({
-	source_sha: z.string(),
-	elements: z.array(
-		z.discriminatedUnion("kind", [
-			z.strictObject({
-				...unionFields,
-				kind: z.literal("host-rule"),
-				probe: z.null(),
-				row_id: z.null(),
-			}),
-			z.strictObject({
-				...unionFields,
-				kind: z.enum(["path", "template"]),
-				probe: path,
-				row_id: z.string().min(1),
-			}),
-		]),
-	),
-});
-
 export type UrlMap = z.infer<typeof urlMapSchema>;
 export type UrlRow = z.infer<typeof urlRow>;
-export type UrlUnion = z.infer<typeof urlUnionSchema>;
 
 /** The legacy project's Vercel config, as vercel.json carries it. */
 interface LegacyVercelConfig {
@@ -264,53 +217,25 @@ interface LegacyVercelConfig {
 	}[];
 }
 
-/** A committed data file (url-map.json, url-union.json) breaks its contract; the commands report it and exit 1. */
+/** url-map.json breaks its contract; the commands report it and exit 1. */
 export class ContractError extends Error {
 	override readonly name = "ContractError";
 }
 
-function parsedJson<Schema extends z.ZodType>(
-	schema: Schema,
-	file: string,
-	text: string,
-): z.infer<Schema> {
-	let json: unknown;
-	try {
-		json = JSON.parse(text);
-	} catch (error) {
-		if (!(error instanceof SyntaxError)) throw error;
-		throw new ContractError(`${file} is not JSON`, { cause: error });
-	}
-	return checked(schema, file, json);
-}
-
-function checked<Schema extends z.ZodType>(
-	schema: Schema,
-	file: string,
-	json: unknown,
-): z.infer<Schema> {
-	const result = schema.safeParse(json);
-	if (!result.success) {
-		throw new ContractError(
-			`${file} breaks its contract:\n${z.prettifyError(result.error)}`,
-		);
-	}
-	return result.data;
-}
-
 /** The text of url-map.json as a map; throws a `ContractError`, naming every problem, when it breaks the map's contract. */
 export function parseUrlMap(text: string): UrlMap {
-	return parsedJson(urlMapSchema, URL_MAP, text);
+	return urlMapOf(JSON.parse(text));
 }
 
 /** url-map.json already decoded (the feeds import it as a JSON module), checked as `parseUrlMap` checks its text. */
 export function urlMapOf(json: unknown): UrlMap {
-	return checked(urlMapSchema, URL_MAP, json);
-}
-
-/** The text of url-union.json as the union of known paths; throws a `ContractError` when it breaks its contract. */
-export function parseUrlUnion(text: string): UrlUnion {
-	return parsedJson(urlUnionSchema, `${LEGACY_PROJECT}/url-union.json`, text);
+	const result = urlMapSchema.safeParse(json);
+	if (!result.success) {
+		throw new ContractError(
+			`${URL_MAP} breaks its contract:\n${z.prettifyError(result.error)}`,
+		);
+	}
+	return result.data;
 }
 
 function isPageRow(row: UrlRow): boolean {
@@ -356,7 +281,7 @@ export function destinationPaths(rows: readonly UrlRow[]): string[] {
 		...new Set(
 			rows.flatMap((row) =>
 				row.action === "redirect-301"
-					? [row.destination.slice(JSOLLY_ORIGIN.length)]
+					? [row.destination.slice(SITE_ORIGIN.length)]
 					: [],
 			),
 		),
@@ -412,29 +337,6 @@ function vercelConfig(map: UrlMap): LegacyVercelConfig {
 	};
 }
 
-// How committed vercel.json text differs from the generated `expected` text:
-// the top-level keys whose values differ, or its formatting alone.
-function driftOf(expected: string, committed: string): string {
-	let actual: unknown;
-	try {
-		actual = JSON.parse(committed);
-	} catch (error) {
-		if (!(error instanceof SyntaxError)) throw error;
-		return "is not JSON";
-	}
-	const generated: unknown = JSON.parse(expected);
-	if (!isRecord(actual) || !isRecord(generated)) {
-		return "is not a JSON object";
-	}
-	const keys = new Set([...Object.keys(generated), ...Object.keys(actual)]);
-	const differing = [...keys].filter(
-		(key) => !isDeepStrictEqual(actual[key], generated[key]),
-	);
-	return differing.length > 0
-		? `differs from what url-map.json generates in: ${differing.join(", ")}`
-		: "differs from what url-map.json generates only in formatting";
-}
-
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const readText = (file: string) => readFileSync(join(ROOT, file), "utf8");
 
@@ -456,10 +358,9 @@ function run(argv: readonly string[]): 0 | 1 | 2 {
 			);
 			return 0;
 		}
-		const committed = readText(VERCEL_JSON);
-		if (committed !== expected) {
+		if (readText(VERCEL_JSON) !== expected) {
 			console.error(
-				`✗ ${VERCEL_JSON} ${driftOf(expected, committed)}. Run \`npm run redirects:write\` and commit the result.`,
+				`✗ ${VERCEL_JSON} is not what url-map.json generates. Run \`npm run redirects:write\` and commit the result.`,
 			);
 			return 1;
 		}

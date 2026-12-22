@@ -1,21 +1,16 @@
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { collectErrors, stubOffOrigin } from "../helpers/browser.ts";
-import { builtRelease } from "../helpers/built-site.ts";
+import { builtRelease, DIST } from "../helpers/built-site.ts";
 
-/**
- * The built home page of `dist` with the release sha its `release.json`
- * records replaced by `sha`: the page a deployment of the next release serves.
- */
-export async function nextReleaseIndexHtml(
-	dist: string,
-	sha: string,
-): Promise<string> {
-	const originalSha = await builtRelease(dist);
-	return (await readFile(`${dist}/index.html`, "utf8")).replaceAll(
-		originalSha,
-		sha,
-	);
+/** The release that reaches visitors while they have the site open. */
+export const NEXT_SHA = "b".repeat(40);
+
+/** The home page the next release serves: the built one, naming NEXT_SHA. */
+async function nextReleaseIndexHtml(): Promise<string> {
+	const html = await readFile(join(DIST, "index.html"), "utf8");
+	return html.replaceAll(await builtRelease(), NEXT_SHA);
 }
 
 interface OpenHomePage {
@@ -29,15 +24,14 @@ interface OpenHomePage {
 
 /**
  * Opens the home page of `origin` in a fresh context with a fake clock, after
- * its first release check, with the next release (`nextSha`, whose home page
- * is `nextIndexHtml`) ready to deploy. The caller closes the context.
+ * its first release check, with the next release ready to deploy. The caller
+ * closes the context.
  */
 export async function openHomeBeforeRelease(
 	browser: Browser,
 	origin: string,
-	nextSha: string,
-	nextIndexHtml: string,
 ): Promise<OpenHomePage> {
+	const nextIndexHtml = await nextReleaseIndexHtml();
 	let deployed = false;
 	const context = await browser.newContext({ serviceWorkers: "block" });
 	await stubOffOrigin(context, origin);
@@ -47,7 +41,7 @@ export async function openHomeBeforeRelease(
 			status: 200,
 			contentType: "application/json",
 			headers: { "Cache-Control": "no-store" },
-			body: JSON.stringify({ sha: nextSha }),
+			body: JSON.stringify({ sha: NEXT_SHA }),
 		});
 	});
 	await context.route(`${origin}/`, (route) => {

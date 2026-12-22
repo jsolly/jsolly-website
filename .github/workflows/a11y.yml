@@ -49,7 +49,7 @@ jobs:
       - run: npm ci
       - run: npx --no-install playwright install --with-deps --only-shell chromium
       - run: npm run build
-      - name: Audit every built page with axe-core
+      - name: Audit the sampled pages with axe-core
         run: npm run check:a11y
       - name: Save accessibility findings
         id: results

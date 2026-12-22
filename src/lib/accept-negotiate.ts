@@ -132,7 +132,6 @@ export function shouldNegotiate(pathname: string, method: string): boolean {
 		pathname.startsWith("/_astro/") ||
 		pathname.startsWith("/favicons/") ||
 		pathname.startsWith("/images/") ||
-		pathname.startsWith("/scripts/") ||
 		isStaticDataPath(pathname)
 	) {
 		return false;

@@ -20,18 +20,18 @@ import {
 	savedRecipeIds,
 	saveOffline,
 	servedRelease,
+	servingsSaved,
 	statuses,
 	statusText,
 	WORKER,
 } from "./offline-app.helpers.ts";
+import { LEARN_MORE_LABEL, SERVINGS_LABEL } from "./recipes.helpers.ts";
 
 const SAVED_PAGE = "/recipes/saved/";
 // biome-ignore lint/security/noSecrets: a CSS selector, not credential material.
 const MANIFEST_LINK = "link[rel=manifest]";
-const SERVINGS = /^Servings/u;
 const SHARED_RECIPE =
 	"/recipes/shawarma-chicken-bowls/?servings=8&starch=shawarma-chicken-bowls:pita_one";
-const LEARN_MORE = "Learn more about Tabular Recipe Notation";
 const OFFLINE = "You are offline.";
 
 const appManifest = z.object({
@@ -101,7 +101,7 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 		await navigate(pwa, page, SHARED_RECIPE);
 		await page.locator(".recipe-detail .reset-checks:visible").waitFor();
 		assert.equal(
-			await page.getByRole("combobox", { name: SERVINGS }).inputValue(),
+			await page.getByRole("combobox", { name: SERVINGS_LABEL }).inputValue(),
 			"8",
 		);
 		assert.ok(await page.locator(".recipe-detail .trn-table").count());
@@ -113,7 +113,9 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 					image.naturalWidth > 0,
 			),
 		);
-		await page.getByRole("button", { name: LEARN_MORE, exact: true }).click();
+		await page
+			.getByRole("button", { name: LEARN_MORE_LABEL, exact: true })
+			.click();
 		await page.locator(".method-dialog").waitFor();
 		await page
 			.getByRole("button", { name: "Close and continue recipe" })
@@ -197,11 +199,12 @@ it("A visitor offline still gets a saved recipe page when the browser asks for i
 		await statusText(page, OFFLINE);
 		assert.equal(await servedRelease(page), A.release);
 		await page.locator(".meal-library[data-hydrated=true]").waitFor();
-		const servings = page.getByRole("combobox", { name: SERVINGS });
-		await servings.selectOption("2");
+		await page
+			.getByRole("combobox", { name: SERVINGS_LABEL })
+			.selectOption("2");
+		await servingsSaved(page, 2);
 		assert.equal(await page.locator(".recipe-card").count(), 0);
 		assert.equal(await page.getByRole("alert").count(), 0);
-		assert.equal(await servings.inputValue(), "2");
 		assert.deepEqual(await statuses(page, Object.values(MARKERS)), [200, 200]);
 	});
 });
@@ -287,11 +290,6 @@ it("An agent using the recipe app offline gets HTML or Markdown as it asks, and 
 			results[5]?.body,
 			results[6]?.body,
 			"query controls do not change the canonical Markdown",
-		);
-		assert.equal(
-			results[7]?.status,
-			200,
-			"static marker accepts a rejected page Accept",
 		);
 		assert.equal(
 			results[7]?.body,

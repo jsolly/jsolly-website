@@ -5,20 +5,17 @@ import {
 	ingredientGrams,
 	ingredientMeasure,
 } from "./ingredient-units.js";
-import {
-	formatQuantity,
-	ingredientAmount,
-	purchaseNote,
-} from "./recipe-logic.js";
-import { validateSettings } from "./recipe-settings.js";
+import { ingredientAmount } from "./nutrition.js";
+import { purchaseNote } from "./recipe-logic.js";
 import type {
+	CookingSettings,
 	FamilyOption,
 	FlowLeaf,
 	FlowNode,
 	FlowOperation,
 	Ingredient,
 	RecipeFlow,
-	SettingsInput,
+	ServingChoice,
 } from "./types.js";
 
 /** The ingredient fields a cooking flow measures, scales and describes. */
@@ -47,14 +44,6 @@ interface FlowSubject {
 	readonly ingredients: readonly FlowIngredient[];
 	readonly familyOptions: readonly FlowSide[];
 }
-/** One flow leaf, measured at the chosen servings. */
-interface FlowAllocation extends FlowLeaf {
-	readonly amount: number;
-	readonly quantity: string;
-	readonly name: string;
-	readonly state: string;
-	readonly alternatives?: readonly AlternativeMeasure[];
-}
 interface IngredientCell {
 	readonly kind: "ingredient";
 	readonly col: number;
@@ -76,23 +65,12 @@ interface OperationCell {
 	readonly equipment: readonly string[];
 }
 export type FlowCell = IngredientCell | OperationCell;
-interface FlowRow {
-	readonly ingredient: FlowAllocation;
-	readonly cells: readonly FlowCell[];
-}
 /** A contiguous-row dependency table: one row per leaf, operations spanning their leaves. */
 interface FlowGrid {
 	readonly prep: readonly string[];
 	readonly columns: number;
-	readonly rows: readonly FlowRow[];
+	readonly rows: readonly (readonly FlowCell[])[];
 }
-/** The parts of a grid its HTML needs; a document's rows carry cells only. */
-interface GridTable {
-	readonly prep: readonly string[];
-	readonly columns: number;
-	readonly rows: readonly { readonly cells: readonly FlowCell[] }[];
-}
-
 const HTML_SPECIAL = /[&<>"']/gu;
 const HTML_ENTITIES: ReadonlyMap<string, string> = new Map([
 	["&", "&amp;"],
@@ -121,15 +99,12 @@ export function validateFlow(recipe: {
 	readonly id: string;
 	readonly flow: RecipeFlow;
 	readonly ingredients: readonly { readonly id: string }[];
-}): true {
+}): void {
 	if (recipe.flow.root.children.length === 0) {
 		throw new Error(`Missing TRN flow: ${recipe.id}`);
 	}
 	const allocations = new Map<string, FlowLeaf[]>();
-	const seen = new Set<FlowNode>();
 	function visit(node: FlowNode): void {
-		if (seen.has(node)) throw new Error("Cyclic/reused TRN node");
-		seen.add(node);
 		if (isOperation(node)) {
 			if (node.action === "" || node.children.length === 0) {
 				throw new Error("Empty operation");
@@ -165,14 +140,13 @@ export function validateFlow(recipe: {
 			throw new Error(`Unbalanced allocation ${id}`);
 		}
 	}
-	return true;
 }
 
 /** A measured pinch is fixed; remainder branches divide the actual amount left. */
 function allocationAmount(
 	ingredient: FlowIngredient,
 	leaf: FlowLeaf,
-	servings: number,
+	servings: ServingChoice,
 ): number {
 	const total = ingredientAmount(ingredient, servings);
 	if (!leaf.share) return total * fractionOf(leaf);
@@ -208,76 +182,59 @@ const depthOf = (node: FlowNode): number =>
 /** Compute a contiguous-row dependency graph. Children extend to their consuming column. */
 export function flowGrid(
 	recipe: FlowSubject,
-	settings: SettingsInput = {},
+	settings: CookingSettings,
 ): FlowGrid {
-	validateFlow(recipe);
-	const { servings, units, familyDiners } = validateSettings(settings);
-	const text = (value: string) =>
-		cookingText(recipe, value, { servings, units });
+	const { servings, familyDiners } = settings;
+	const text = (value: string) => cookingText(recipe, value, settings);
 
-	function allocate(leaf: FlowLeaf): FlowAllocation {
+	function ingredientCell(leaf: FlowLeaf, colspan: number): IngredientCell {
 		const ingredient = recipe.ingredients.find(
 			({ id }) => id === leaf.ingredientId,
 		);
 		if (!ingredient) {
 			throw new Error(`Unknown TRN ingredient ${leaf.ingredientId}`);
 		}
-		const amount = allocationAmount(ingredient, leaf, servings);
-		const measure = ingredientMeasure(ingredient, amount, formatQuantity);
+		const { quantity, alternatives } = ingredientMeasure(
+			ingredient,
+			allocationAmount(ingredient, leaf, servings),
+		);
+		const state = text(
+			[ingredient.state, ingredient.note, purchaseNote(ingredient, servings)]
+				.map(ingredientText)
+				.filter(Boolean)
+				.join(" · "),
+		);
 		return {
-			...leaf,
-			amount,
-			quantity: measure.quantity,
-			...(measure.alternatives
+			kind: "ingredient",
+			col: 0,
+			colspan,
+			rowspan: 1,
+			text: quantity,
+			name: ingredientText(ingredient.name),
+			state,
+			...(alternatives
 				? {
-						alternatives: measure.alternatives.map((choice) => ({
+						alternatives: alternatives.map((choice) => ({
 							...choice,
 							name: ingredientText(choice.name),
 						})),
 					}
 				: {}),
-			name: ingredientText(ingredient.name),
-			state: text(
-				[ingredient.state, ingredient.note, purchaseNote(ingredient, servings)]
-					.map(ingredientText)
-					.filter(Boolean)
-					.join(" · "),
-			),
+			essentialState: ESSENTIAL_STATE.test(state),
 		};
 	}
 
-	const rows: { ingredient: FlowAllocation; cells: FlowCell[] }[] = [];
+	const rows: FlowCell[][] = [];
 	function place(node: FlowOperation, parentDepth: number | null): void {
 		const depth = depthOf(node);
 		const start = rows.length;
 		for (const child of node.children) {
-			if (isOperation(child)) {
-				place(child, depth);
-				continue;
-			}
-			const ingredient = allocate(child);
-			rows.push({
-				ingredient,
-				cells: [
-					{
-						kind: "ingredient",
-						col: 0,
-						colspan: depth,
-						rowspan: 1,
-						text: ingredient.quantity,
-						name: ingredient.name,
-						state: ingredient.state,
-						...(ingredient.alternatives
-							? { alternatives: ingredient.alternatives }
-							: {}),
-						essentialState: ESSENTIAL_STATE.test(ingredient.state),
-					},
-				],
-			});
+			if (isOperation(child)) place(child, depth);
+			else rows.push([ingredientCell(child, depth)]);
 		}
 		const first = rows[start];
 		if (!first) throw new Error(`Empty TRN operation: ${recipe.id}`);
-		first.cells.push({
+		first.push({
 			kind: "operation",
 			col: depth,
 			colspan: parentDepth === null ? 1 : parentDepth - depth,
@@ -289,15 +246,15 @@ export function flowGrid(
 	const root = compact(recipe.flow.root);
 	place(root, null);
 	// Nested operations on one row differ in depth, so columns order every row.
-	for (const { cells } of rows) cells.sort((a, b) => a.col - b.col);
+	for (const cells of rows) cells.sort((a, b) => a.col - b.col);
 
 	const option = recipe.familyOptions.find(
-		({ id }) => id === settings.familyChoice?.[recipe.id],
+		({ id }) => id === settings.familyChoice[recipe.id],
 	);
 	const side =
 		option && familyDiners > 0
 			? [
-					`Side for ${familyDiners} ${familyDiners === 1 ? "person" : "people"}: ${ingredientMeasure(option, option.amount * familyDiners, formatQuantity).quantity} ${ingredientText(option.ingredientName)}. ${ingredientText(option.note) || "Prepare separately and add only to plates that request it."}`,
+					`Side for ${familyDiners} ${familyDiners === 1 ? "person" : "people"}: ${ingredientMeasure(option, option.amount * familyDiners).quantity} ${ingredientText(option.ingredientName)}. ${ingredientText(option.note) || "Prepare separately and add only to plates that request it."}`,
 				]
 			: [];
 	const pressure = recipe.ingredients
@@ -327,6 +284,6 @@ function cellHtml(cell: FlowCell): string {
 		? `<th scope="row" colspan="${cell.colspan}" class="trn-ingredient">${ingredientHtml(cell)}</th>`
 		: `<td rowspan="${cell.rowspan}" colspan="${cell.colspan}" class="trn-operation">${escapeHtml(cell.text)}</td>`;
 }
-export function gridHtml(title: string, grid: GridTable): string {
-	return `<div class="trn-scroll" tabindex="0" role="region" aria-label="${escapeHtml(title)} cooking flow, scroll horizontally"><table class="trn-table"><tbody>${grid.prep.map((text) => `<tr><td colspan="${grid.columns}" class="trn-prep">${escapeHtml(text)}</td></tr>`).join("")}${grid.rows.map(({ cells }) => `<tr>${cells.map(cellHtml).join("")}</tr>`).join("")}</tbody></table></div>`;
+export function gridHtml(title: string, grid: FlowGrid): string {
+	return `<div class="trn-scroll" tabindex="0" role="region" aria-label="${escapeHtml(title)} cooking flow, scroll horizontally"><table class="trn-table"><tbody>${grid.prep.map((text) => `<tr><td colspan="${grid.columns}" class="trn-prep">${escapeHtml(text)}</td></tr>`).join("")}${grid.rows.map((cells) => `<tr>${cells.map(cellHtml).join("")}</tr>`).join("")}</tbody></table></div>`;
 }

@@ -7,7 +7,6 @@
 // Lock.
 import {
 	fieldsOf,
-	isArrayOf,
 	isBoolean,
 	isInteger,
 	isRecordOf,
@@ -63,13 +62,12 @@ export interface SnapshotRecord {
 	readonly generation: number;
 }
 
-/** Documents still open on earlier shells: client id → shell cache, and the shells kept for them. */
+/** Documents still open on earlier shells: client id → shell cache. */
 export interface Retained {
 	readonly clients: Readonly<Record<string, string>>;
-	readonly caches: readonly string[];
 }
 
-export const NOTHING_RETAINED: Retained = { clients: {}, caches: [] };
+export const NOTHING_RETAINED: Retained = { clients: {} };
 
 const malformed = (record: string) =>
 	new TypeError(`The recipe worker's ${record} record is malformed.`);
@@ -107,10 +105,9 @@ export function parseIdentity(value: unknown): SnapshotIdentity {
 }
 
 export function parseRetained(value: unknown): Retained {
-	const { clients, caches } = fieldsOf(value);
-	if (!isRecordOf(clients, isString) || !isArrayOf(caches, isString))
-		throw malformed("retained clients");
-	return { clients, caches };
+	const { clients } = fieldsOf(value);
+	if (!isRecordOf(clients, isString)) throw malformed("retained clients");
+	return { clients };
 }
 
 /** The shell `name` as an activation-ordered record, or null while it has not activated. */

@@ -5,12 +5,15 @@ separately; full recipe data loads only on a card's individual print or on Print
 all, which downloads the collection's packs six at a time, and opening a card
 navigates to its recipe page. Background summary downloads do not add cards to
 the document. The complete immutable summary download stays within the summary
-response budget; prebuilt full-text indexes download separately only for a
+response target; prebuilt full-text indexes download separately only for a
 nonempty search.
 
-## Budgets
+## Targets
 
-| Measurement | Limit |
+Nothing in the build, the tests or CI measures these numbers; check them by hand
+when a change could move them.
+
+| Measurement | Target |
 | --- | --- |
 | Initial cards | 6 |
 | Collection HTML, decoded | 200,000 bytes |

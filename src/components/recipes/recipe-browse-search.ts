@@ -4,7 +4,6 @@
 import type { AsPlainObject } from "minisearch";
 import { fieldsOf, isArrayOf, isInteger, isRecord } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
-import type { BrowseState } from "./recipe-browse.js";
 import {
 	BrowseDownloadError,
 	type ReleaseDownload,
@@ -19,7 +18,6 @@ import type { ServingChoice } from "./types.js";
 
 /** A parsed search download. */
 export interface BrowseSearch {
-	readonly release: ReleaseId;
 	/** The index for a servings choice, restored on first use. */
 	index(servings: ServingChoice): RecipeSearchIndex;
 }
@@ -54,7 +52,6 @@ export function parseBrowseSearch(
 	});
 	const restored = new Map<AsPlainObject, RecipeSearchIndex>();
 	return {
-		release,
 		index(servings) {
 			const json = serialized[servings];
 			const cached = restored.get(json);
@@ -72,17 +69,3 @@ export const browseSearchDownload: ReleaseDownload<BrowseSearch> = {
 	parse: parseBrowseSearch,
 	incomplete: "RECIPE_SEARCH_INCOMPLETE",
 };
-
-/**
- * The state with the release's search index for its servings. A nonblank query
- * needs the search download; a blank one searches nothing and needs none.
- */
-export function browseLibraryState<State extends BrowseState>(
-	search: BrowseSearch | null,
-	state: State,
-): State {
-	if (!state.query.trim()) return state;
-	if (!search)
-		throw new Error("Searching the recipe library needs its search download.");
-	return { ...state, searchIndex: search.index(state.settings.servings) };
-}

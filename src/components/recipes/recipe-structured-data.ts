@@ -1,5 +1,5 @@
+import { glassesPerBatch } from "./nutrition.js";
 import { recipeDocument } from "./recipe-export.js";
-import { smoothieGlassesPerBatch } from "./recipe-logic.js";
 import { formatNutrition } from "./recipe-settings.js";
 import type { Recipe } from "./types.js";
 
@@ -10,9 +10,6 @@ export function recipeStructuredData(recipe: Recipe, site: URL) {
 	const url = new URL(`/recipes/${recipe.id}/`, site).href;
 	const nutrition = document.nutrition;
 	const smoothie = recipe.type === "smoothie";
-	const yieldCount = smoothie
-		? smoothieGlassesPerBatch(recipe)
-		: document.servings;
 	const nutrient = (
 		field: string,
 		value: number | null,
@@ -43,7 +40,7 @@ export function recipeStructuredData(recipe: Recipe, site: URL) {
 		recipeCategory: smoothie ? "Smoothie" : "Main course",
 		keywords: "keto",
 		recipeYield: smoothie
-			? `${yieldCount.toFixed(1)} estimated 8 fl oz (237 mL) glasses`
+			? `${glassesPerBatch(recipe).toFixed(1)} estimated 8 fl oz (237 mL) glasses`
 			: `${document.servings} servings`,
 		// A range is not an exact duration. Active time includes cooking for
 		// household recipes, so it must not be relabeled prepTime.

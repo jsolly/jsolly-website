@@ -1,6 +1,6 @@
 # shared-infra fields
 
-This site has no Lambda in shared-infra. Three GitHub Actions checks report to
+This site has no Lambda in shared-infra. Two GitHub Actions checks report to
 shared-infra's `/shared-infra/scheduled-checks` log group (us-east-1), one JSON
 object per log event, through the shared writer
 `monitoring/scheduled-check-report.ts`. The shape follows jsolly/shared-infra's
