@@ -274,17 +274,17 @@ const snapshot = ({
 	state,
 }: ModelIngredient): IngredientSnapshot => ({ name, amount, unit, state });
 
-/** Rewrites an assumption that names a profile this run replaced to name its replacement. */
+/**
+ * Rewrites an assumption that names the profile a row last replaced to name its
+ * replacement. A rerun before the recipes are merged repeats the rewrite.
+ */
 function renameReplacedProfiles(
 	assumption: string,
 	recipe: ModelRecipe,
-	before: readonly ModelRow[],
 	rows: readonly ModelRow[],
 ): string {
 	return rows.reduce((text, row) => {
-		const previous = before.find(
-			({ ingredientId }) => ingredientId === row.ingredientId,
-		)?.description;
+		const previous = row.previousProfile?.description;
 		if (!previous || !row.description) return text;
 		const ingredient = recipe.ingredients.find(
 			({ id }) => id === row.ingredientId,
@@ -322,7 +322,7 @@ function measuredRows(
 		};
 		const replacement = replacementProfile(ingredient, reviewed);
 		if (replacement && replacement.fdcId !== fdcIdOf(row.source)) {
-			row.previousProfile ??= {
+			row.previousProfile = {
 				source: row.source,
 				description: row.description,
 				nutrients: structuredClone(row.nutrients),
@@ -448,12 +448,7 @@ function reconcileNutrition(
 		};
 		if (previous?.assumptions)
 			estimate.assumptions = previous.assumptions.map((assumption) =>
-				renameReplacedProfiles(
-					assumption,
-					recipe,
-					nutrition.recipes[recipe.id] ?? [],
-					rows,
-				),
+				renameReplacedProfiles(assumption, recipe, rows),
 			);
 		recordBaselineFields(recipe, estimate, publisherBaselineFields);
 		if (source) source.nutritionEstimate = estimate;
