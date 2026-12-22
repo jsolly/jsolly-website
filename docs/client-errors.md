@@ -235,8 +235,9 @@ After the stack exists, send one deliberate report from a browser on
 fetch("/api/client-error/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category: "client-runtime", page: "/" }) }).then((r) => r.status)
 ```
 
-Expect `204`, then a line in `/jsolly-website/client-errors`. Five such reports
-within an hour must produce an enriched ALARM email whose `log-group:` line is
+Expect `204`, then a line in `/jsolly-website/client-errors`. Five such reports,
+each in a different minute (a repeat within a minute answers `204` but is not
+written), within an hour must produce an enriched ALARM email whose `log-group:` line is
 `/jsolly-website/client-errors`, followed by an OK email an hour later. A `502`
 means the write failed; read the Vercel runtime log's error name, code and
 status.

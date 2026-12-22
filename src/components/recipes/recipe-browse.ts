@@ -72,10 +72,10 @@ const FLAGS: readonly CheckFilter[] = [
 ];
 
 /**
- * GET contract: repeated selection keys; flags=1; servings, units,
- * q (maximum 200 characters), seed (maximum 64 alphanumeric/hyphen characters),
- * appliance.<canonical appliance key>=integer. browse=1 opts into server rendering;
- * shuffle=1 requests a fresh seed from the request handler.
+ * GET contract: repeated selection keys; flags=1; q (maximum 200 characters),
+ * seed (maximum 64 alphanumeric/hyphen characters),
+ * appliance.<canonical appliance key>=integer. browse=1 opts into server
+ * rendering; shuffle=1 requests a fresh seed from the request handler.
  */
 export function parseBrowseParams(
 	params: URLSearchParams,
@@ -86,8 +86,6 @@ export function parseBrowseParams(
 	const flag = (key: CheckFilter) => params.get(key) === "1";
 	const settings = parseSavedSettings(
 		{
-			servings: parseCount(params.get("servings")),
-			units: params.get("units"),
 			filters: {
 				proteinChoice: choices("proteinChoice"),
 				starchChoice: choices("starchChoice"),
@@ -200,8 +198,6 @@ export function browseFormValues({
 		browse: ["1"],
 		q: [query],
 		seed: [seed],
-		servings: [String(settings.servings)],
-		units: [settings.units],
 	};
 	for (const key of SELECTIONS) values[key] = settings.filters[key];
 	for (const key of FLAGS) values[key] = settings.filters[key] ? ["1"] : [];

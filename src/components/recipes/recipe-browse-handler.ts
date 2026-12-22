@@ -121,7 +121,7 @@ export function createBrowseHandler({
 				}
 			: parsed;
 		const collection = browsePageCollection(path);
-		const [html, collectionCards] = await Promise.all([
+		const [html, collectionFragments] = await Promise.all([
 			readPage(path),
 			cards[collection](),
 		]);
@@ -130,7 +130,7 @@ export function createBrowseHandler({
 			recipes,
 			collection,
 			state,
-			collectionCards.cards[state.settings.servings],
+			collectionFragments.cards,
 		);
 	}
 

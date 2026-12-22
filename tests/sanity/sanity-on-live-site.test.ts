@@ -19,7 +19,10 @@ const ARTIFACTS = fileURLToPath(
 	new URL("../../production-sanity-artifacts/", import.meta.url),
 );
 
-it("A visitor can browse the live site's pages, blog and recipes, and install the recipe app", async () => {
+it("A visitor can browse the live site's pages, blog and recipes, and install the recipe app", {
+	// Above the check's own readiness (120 s) and behavior (90 s) deadlines, so a slow site still gets its receipt; about 15 s when healthy.
+	timeout: 240_000,
+}, async () => {
 	const receipt = await runSanity({
 		scenario: productionScenario(PRODUCTION_ORIGIN),
 		request: parseSanityRequest(process.env),

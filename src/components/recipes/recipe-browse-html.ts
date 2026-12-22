@@ -14,7 +14,6 @@ import {
 	browseFormValues,
 	paginateBrowseRecipes,
 } from "./recipe-browse.js";
-import { recipeBrowseHref } from "./recipe-url.js";
 import type { BrowseRecipe, RecipeType } from "./types.js";
 
 type Node = DefaultTreeAdapterMap["node"];
@@ -178,12 +177,6 @@ export function renderBrowseHTML(
 			if (node.tagName === "noscript") replaceWith(node, node.childNodes);
 			else if (hasClass(node, "deferred-card-image")) replaceWith(node, []);
 		}
-		for (const link of elements(card))
-			if (
-				link.tagName === "a" &&
-				attr(link, "href")?.startsWith(`/recipes/${recipe.id}/`)
-			)
-				setAttr(link, "href", recipeBrowseHref(recipe, state.settings));
 		return card;
 	});
 	replaceChildren(grid, cards);

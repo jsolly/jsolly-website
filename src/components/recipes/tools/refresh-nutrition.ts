@@ -40,7 +40,7 @@ const REVIEWED_DATA_TYPES: ReadonlySet<string> = new Set([
 	"Survey (FNDDS)",
 ]);
 const POLICY =
-	"Existing reviewed SR Legacy/FNDDS and explicitly reviewed Branded matches and observation sets only; no rematching, new zeros, cooking-retention factors or changes to edible weights. Brand/composite profiles, fortified yeast, assumed macro fields, omega-3 observations and supported publisher macros retained.";
+	"Existing reviewed SR Legacy/FNDDS and explicitly reviewed Branded matches and observation sets only; no rematching, new zeros, cooking-retention factors or changes to edible weights. Brand/composite profiles, fortified yeast, assumed macro fields, and omega-3 observations retained; publisher baselines kept only for fields a row does not observe.";
 
 /** The parts of a FoodData Central record a refresh reads. */
 type RefreshFood = ObservedFood & Pick<UsdaFood, "dataType">;
