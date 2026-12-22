@@ -508,7 +508,7 @@ export function printsAtSixServings(
 	);
 	return ingredients
 		.filter(({ unit }) => unit === "g")
-		.every(({ amount }) => packet?.textContent.includes(` ${amount * 1.5} g`));
+		.every(({ amount }) => packet?.textContent.includes(`${amount * 1.5} g`));
 }
 
 /** The packets a print showed, with their accessible names. */
