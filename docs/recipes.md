@@ -432,7 +432,8 @@ profile, brand labels, composite seasonings, omega-3 observations, edible weight
 and explicit macro assumptions stay as reviewed. Every recipe's macros and
 sides are recomputed from its rows. A field some row does not observe keeps the
 publisher baseline plus observed ingredient corrections
-(`publisherBaselineFields`). Run `recipes:sync` and the local checks after
+(`publisherBaselineFields`). The command prints each recipe whose list changed
+(`baselineChanges`); review those before committing. Run `recipes:sync` and the local checks after
 refreshing. Neither routine builds nor visitors call this API.
 
 Review the food state, brand, portions and nutrient units before updating a model.

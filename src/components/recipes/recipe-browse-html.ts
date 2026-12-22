@@ -88,9 +88,6 @@ export function renderBrowseHTML(
 	fragments: Readonly<Record<string, string>>,
 ): string {
 	const document = parse(html, PARSE);
-	const robots = elements(document).filter(
-		(node) => node.tagName === "meta" && attr(node, "name") === "robots",
-	);
 	const library = find(
 		document,
 		(node) => hasClass(node, "meal-library"),
@@ -187,8 +184,7 @@ export function renderBrowseHTML(
 			: "No recipes match your search and filters. Try fewer words or adjust the filters.",
 	);
 	for (const node of elements(library))
-		if (hasAnyClass(node, "recipe-pagination", "load-more"))
-			replaceWith(node, []);
+		if (hasClass(node, "recipe-pagination")) replaceWith(node, []);
 	const action = attr(form, "action") || COLLECTION_PATHS[collection];
 	const pageHref = (page: number) => {
 		const params = new URLSearchParams();
@@ -214,7 +210,5 @@ export function renderBrowseHTML(
 		tree.appendChild(pagination, link);
 	}
 	tree.appendChild(parentOf(grid), pagination);
-	// Filters are discovery variants, never separate search-index pages.
-	for (const meta of robots) setAttr(meta, "content", "noindex, follow");
 	return serialize(document, PARSE);
 }

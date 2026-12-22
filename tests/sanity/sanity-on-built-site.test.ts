@@ -17,8 +17,8 @@ const KEPT = fileURLToPath(
 
 it("A visitor can browse the built site's pages, blog and recipes, and install the recipe app, as the production sanity check sees it", {
 	// The whole production scenario in two browser contexts, recipe worker install included: 10-16 s locally.
-	// Above the check's own 90 s behavior deadline plus its failure screenshots and traces, so a slow run still gets its receipt.
-	timeout: 180_000,
+	// Above the check's own 120 s readiness and 90 s behavior deadlines plus its failure screenshots and traces, so a slow run still gets its receipt.
+	timeout: 300_000,
 }, async ({ site }) => {
 	await rm(KEPT, { recursive: true, force: true });
 	// The service worker scripts each browser context started, by context.

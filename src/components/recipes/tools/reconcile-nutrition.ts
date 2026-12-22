@@ -116,7 +116,7 @@ interface MacroReconciliation {
 }
 
 /** What a publisher recipe says its nutrition rests on, given its baseline fields. */
-export const nutritionBasis = (publisherBaselineFields: readonly MacroKey[]) =>
+export const nutritionBasis = (publisherBaselineFields: readonly string[]) =>
 	publisherBaselineFields.length > 0
 		? "Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately."
 		: "Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.";

@@ -45,10 +45,17 @@ const POLICY =
 /** The parts of a FoodData Central record a refresh reads. */
 type RefreshFood = ObservedFood & Pick<UsdaFood, "dataType">;
 
+interface BaselineChange {
+	readonly recipeId: string;
+	readonly before: readonly string[];
+	readonly after: readonly string[];
+}
 interface Refreshed {
 	readonly nutrition: NutritionModel;
 	readonly recipes: ModelLibrary;
 	readonly receipt: RefreshReceipt;
+	/** Recipes whose macros moved onto or off the publisher baseline, for review. */
+	readonly baselineChanges: readonly BaselineChange[];
 }
 
 /** Fortified nutritional yeast combines a brand label and USDA minerals. */
@@ -127,6 +134,7 @@ function refreshModels(
 			refreshedRows += 1;
 		}
 	}
+	const baselineChanges: BaselineChange[] = [];
 	for (const recipe of recipeResult.recipes) {
 		for (const option of recipe.familyOptions) {
 			const row = result.familyOptions[recipe.id]?.find(
@@ -152,14 +160,17 @@ function refreshModels(
 		const estimate = source?.nutritionEstimate ?? recipe.nutritionEstimate;
 		if (estimate === undefined)
 			throw new Error(`Missing nutrition estimate: ${recipe.id}`);
-		if (
-			publisherBaselineFields.join() !==
-			(estimate.publisherBaselineFields ?? []).join()
-		) {
-			estimate.publisherBaselineFields = publisherBaselineFields;
-			if (source)
-				source.nutritionBasis = nutritionBasis(publisherBaselineFields);
-		}
+		const before = estimate.publisherBaselineFields ?? [];
+		if (publisherBaselineFields.join() === before.join()) continue;
+		baselineChanges.push({
+			recipeId: recipe.id,
+			before,
+			after: publisherBaselineFields,
+		});
+		estimate.publisherBaselineFields = publisherBaselineFields;
+		// A recipe's own hand-written basis stays.
+		if (source?.nutritionBasis === nutritionBasis(before))
+			source.nutritionBasis = nutritionBasis(publisherBaselineFields);
 	}
 	const receipt: RefreshReceipt = {
 		retrievedAt,
@@ -170,7 +181,7 @@ function refreshModels(
 		policy: POLICY,
 	};
 	result.apiRefresh = receipt;
-	return { nutrition: result, recipes: recipeResult, receipt };
+	return { nutrition: result, recipes: recipeResult, receipt, baselineChanges };
 }
 
 interface RefreshOptions {
@@ -265,6 +276,7 @@ await runCli(async (argv): Promise<0> => {
 			foods: foods.size,
 			refreshedRows: refreshed.receipt.refreshedRows,
 			retainedBrandOrCompositeRows: refreshed.receipt.skippedRows.length,
+			baselineChanges: refreshed.baselineChanges,
 		}),
 	);
 	return 0;
