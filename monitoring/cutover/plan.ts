@@ -20,9 +20,10 @@ import { FEEDS } from "../../src/lib/blog/constants.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const JSOLLY_SECURITY_TXT = "/.well-known/security.txt";
-// RFC 9116's Expires line: an RFC 3339 time, not just any date.
-const EXPIRES =
-	/^Expires: (?<time>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\r?$/mu;
+const EXPIRES = /^Expires: (?<time>.*?)\r?$/mu;
+// RFC 9116 wants a full RFC 3339 time, not just any date.
+const RFC3339 =
+	/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u;
 const DAY_MS = 86_400_000;
 const EXPIRY_MARGIN_DAYS = 30;
 const FEED_TYPES: ReadonlyMap<string, string> = new Map(
@@ -163,9 +164,10 @@ function headerProblem(
 function expiryProblem(body: Uint8Array, at: number): string | null {
 	const { time = "(none)" } =
 		EXPIRES.exec(new TextDecoder().decode(body))?.groups ?? {};
-	return Date.parse(time) - at > EXPIRY_MARGIN_DAYS * DAY_MS
+	return RFC3339.test(time) &&
+		Date.parse(time) - at > EXPIRY_MARGIN_DAYS * DAY_MS
 		? null
-		: `Expires ${time} is not a time more than ${EXPIRY_MARGIN_DAYS} days away`;
+		: `Expires ${time} is not an RFC 3339 time more than ${EXPIRY_MARGIN_DAYS} days away`;
 }
 
 function servedExpectation(
