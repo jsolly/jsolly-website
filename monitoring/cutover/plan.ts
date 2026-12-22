@@ -20,7 +20,9 @@ import { FEEDS } from "../../src/lib/blog/constants.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const JSOLLY_SECURITY_TXT = "/.well-known/security.txt";
-const EXPIRES = /^Expires: (?<time>\S+)\r?$/mu;
+// RFC 9116's Expires line: an RFC 3339 time, not just any date.
+const EXPIRES =
+	/^Expires: (?<time>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\r?$/mu;
 const DAY_MS = 86_400_000;
 const EXPIRY_MARGIN_DAYS = 30;
 const FEED_TYPES: ReadonlyMap<string, string> = new Map(
@@ -98,8 +100,7 @@ export interface Plan {
 /**
  * A committed file's bytes, by path from the repository root. Only committed
  * paths reach it: url-map.json, jsolly.com's security.txt, and the
- * served rows' files, which url-map.json's contract keeps under
- * legacy/blogthedata/public.
+ * served rows' files under legacy/blogthedata/public.
  */
 export const repoFile = (path: string): Uint8Array =>
 	readFileSync(join(REPO_ROOT, path));

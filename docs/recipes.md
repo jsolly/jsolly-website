@@ -252,7 +252,8 @@ snapshot after a recipe edit, and on a recorded macro or net-carb value that no 
 follows from the rows (`recipe-nutrition-integrity.ts`). To revise a model, review its food record and edible
 gram assumptions, update the recorded per-100-g observations/grams and snapshots,
 then run `src/components/recipes/tools/reconcile-nutrition.ts` with the reviewed public FDC
-response cache and an output path for the reconciled recipe metadata. Its output
+response cache and an output path for the reconciled recipe metadata. It drops a
+removed side's row; add a new side's reviewed row to `familyOptions` by hand first. Its output
 keeps cooking data separate from the nutrition metadata merge. Complete fields
 sum `macros[field] × grams / 100` across rows and divide by four; incomplete
 profiles retain their recorded baseline and known corrections. Net carbohydrate

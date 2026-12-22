@@ -411,7 +411,6 @@ export interface NutritionRow {
 		readonly source: string;
 		readonly labelImage: string;
 	};
-	readonly includedInPublisherBaseline?: boolean;
 	readonly originalProductSource?: string;
 	readonly reviewedDataType?: string;
 	readonly previousProfile?: {

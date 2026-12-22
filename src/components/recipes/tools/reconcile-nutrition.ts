@@ -355,16 +355,18 @@ function measuredRows(
 	return rows;
 }
 
-/** Measures each side's reviewed row at the side's current amount, and recomputes the side's nutrition, in place. */
+/** The recipe's side rows, one per current side, each measured at the side's current amount; recomputes each side's nutrition in place. */
 function measureSides(
 	recipe: ModelRecipe,
 	rows: readonly ModelRow[],
 	reviewed: Reviewed,
-): void {
-	for (const option of recipe.familyOptions) {
+): ModelRow[] {
+	return recipe.familyOptions.map((option) => {
 		const row = rows.find(({ ingredientId }) => ingredientId === option.id);
 		if (row === undefined)
-			throw new Error(`Missing side row: ${recipe.id}/${option.id}`);
+			throw new Error(
+				`Missing side row: add a reviewed row for ${recipe.id}/${option.id} to nutrition-data.json familyOptions`,
+			);
 		const cookingGrams = cookingGramsOf(option, reviewed);
 		row.grams =
 			cookingGrams * (row.measurementReconciliation?.edibleFraction ?? 1);
@@ -376,7 +378,8 @@ function measureSides(
 			state: option.state,
 		};
 		option.nutrition = sideMacros(row.macros, row.grams);
-	}
+		return row;
+	});
 }
 
 /**
@@ -394,7 +397,13 @@ function reconcileNutrition(
 		const current = result.recipes[recipe.id];
 		if (current === undefined)
 			throw new Error(`Missing nutrition rows: ${recipe.id}`);
-		measureSides(recipe, result.familyOptions[recipe.id] ?? [], reviewed);
+		const sides = measureSides(
+			recipe,
+			result.familyOptions[recipe.id] ?? [],
+			reviewed,
+		);
+		if (sides.length > 0) result.familyOptions[recipe.id] = sides;
+		else delete result.familyOptions[recipe.id];
 		const rows = measuredRows(recipe, current, reviewed);
 		result.recipes[recipe.id] = rows;
 		recipe.measurementNutritionBaseline ??= structuredClone(recipe.nutrition);

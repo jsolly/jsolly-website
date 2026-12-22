@@ -18954,7 +18954,6 @@
 			{
 				"description": "USDA Our Family dry ranch dressing mix proxy for Hidden Valley dry seasoning; brands differ; rounded label observations.",
 				"source": "https://fdc.nal.usda.gov/food-details/2248025/nutrients",
-				"includedInPublisherBaseline": true,
 				"nutrients": {
 					"fat": 0
 				},
@@ -39723,7 +39722,6 @@
 			{
 				"description": "Lakanto Brown erythritol/monkfruit label proxy: per 8 g, 8 g total carbohydrate and 8 g erythritol, 0 g fat/protein and 0 kcal. Original source Swerve/unspecified brown monkfruit identity retained separately. Actual Swerve erythritol/allulose blend differs; no allulose mass is inferred. Trace glycerin and label rounding remain limitations.",
 				"source": "https://www.lakanto.com/products/brown-sugar-replacement",
-				"includedInPublisherBaseline": true,
 				"nutrients": {
 					"fat": 0
 				},
@@ -43785,7 +43783,6 @@
 			{
 				"description": "Lakanto Brown erythritol/monkfruit label proxy: per 8 g, 8 g total carbohydrate and 8 g erythritol, 0 g fat/protein and 0 kcal. Original source Swerve/unspecified brown monkfruit identity retained separately. Actual Swerve erythritol/allulose blend differs; no allulose mass is inferred. Trace glycerin and label rounding remain limitations.",
 				"source": "https://www.lakanto.com/products/brown-sugar-replacement",
-				"includedInPublisherBaseline": true,
 				"nutrients": {
 					"fat": 0
 				},

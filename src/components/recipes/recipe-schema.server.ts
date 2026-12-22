@@ -478,7 +478,6 @@ const nutritionRow: Check<NutritionRow> = z.strictObject({
 			labelImage: z.string(),
 		})
 		.exactOptional(),
-	includedInPublisherBaseline: z.boolean().exactOptional(),
 	originalProductSource: z.string().exactOptional(),
 	reviewedDataType: z.string().exactOptional(),
 	previousProfile: z

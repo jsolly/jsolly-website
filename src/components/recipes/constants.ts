@@ -121,11 +121,11 @@ export const DEFAULT_FILTERS: RecipeFilters = {
 };
 /** Each nutrition filter's threshold, as the nutrition help states it. */
 export const nutritionThresholds = {
-	ironRich: "at least 20% Daily Value of iron per serving.",
+	ironRich: "At least 20% Daily Value of iron per serving.",
 	immuneSupport:
-		"at least 20% Daily Value in two or more of vitamins A, C, D, zinc and selenium per serving.",
+		"At least 20% Daily Value in two or more of vitamins A, C, D, zinc and selenium per serving.",
 	omega3:
-		"at least 0.5 g of recorded ALA, EPA, and DHA per meal serving or 8 oz smoothie glass. Missing nutrient observations are excluded. This is a recipe filter threshold, not a Daily Value.",
+		"At least 0.5 g of recorded ALA, EPA, and DHA per meal serving or 8 oz smoothie glass. Missing nutrient observations are excluded. This is a recipe filter threshold, not a Daily Value.",
 } as const;
 
 /** Shared labels and explanations for nutrition filters and recipe highlights. */
