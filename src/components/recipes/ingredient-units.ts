@@ -24,20 +24,6 @@ const VOLUME_ML: ReadonlyMap<MeasureUnit, number> = new Map([
 ]);
 const NIST_SOURCE = "https://www.nist.gov/pml/special-publication-811";
 const SPOON_UNITS: readonly VolumeUnit[] = ["cup", "tbsp", "tsp"];
-// Kitchen fractions a rounded household quantity may land on.
-const KITCHEN_FRACTIONS = [
-	1 / 8,
-	1 / 6,
-	1 / 4,
-	1 / 3,
-	3 / 8,
-	1 / 2,
-	5 / 8,
-	2 / 3,
-	3 / 4,
-	5 / 6,
-	7 / 8,
-];
 type PortionNames = Pick<DisplayPortion, "singular" | "plural" | "prefix">;
 // Labels describe explicit observed portions, never inferred food identities.
 const PORTION_LABELS: ReadonlyMap<PortionUnit, PortionNames> = new Map([
@@ -129,22 +115,16 @@ const FRACTION_GLYPHS: readonly (readonly [number, string])[] = [
 
 /** Use familiar fractions for kitchen measures; retain two decimals otherwise. */
 function formatQuantity(value: number): string {
-	if (!Number.isFinite(value)) return "—";
-	if (value === 0) return "0";
-	const sign = value < 0 ? "−" : "";
-	const magnitude = Math.abs(value);
-	if (magnitude >= 10) return sign + Number(magnitude.toFixed(2)).toString();
-	const whole = Math.floor(magnitude + 1e-9);
-	const remainder = magnitude - whole;
+	if (value >= 10) return Number(value.toFixed(2)).toString();
+	const whole = Math.floor(value + 1e-9);
+	const remainder = value - whole;
 	const fraction = FRACTION_GLYPHS.find(
 		([step]) => Math.abs(remainder - step) < 0.012,
 	);
-	if (!fraction) return sign + Number(magnitude.toFixed(2)).toString();
+	if (!fraction) return Number(value.toFixed(2)).toString();
 	const [decimal, glyph] = fraction;
 	const integer = whole + (decimal === 1 ? 1 : 0);
-	return (
-		sign + (glyph ? `${integer ? `${integer} ` : ""}${glyph}` : String(integer))
-	);
+	return glyph ? `${integer ? `${integer} ` : ""}${glyph}` : String(integer);
 }
 
 function invalid(measurable: Measurable, reason: string): never {
@@ -183,35 +163,32 @@ function nearest(value: number, candidates: readonly number[]): number {
 	);
 }
 
-function referenceGramsPerUnit(
-	measurable: Measurable,
+/** The kitchen quantity nearest `value`: a whole number plus one of the fractions. */
+function kitchenQuantity(value: number): number {
+	const whole = Math.floor(value);
+	return nearest(
+		value,
+		FRACTION_GLYPHS.map(([step]) => whole + step).filter(positive),
+	);
+}
+
+/** Grams per `unit`: observed, interpolated between volumes, or from a liquid's density; undefined when the reference has none. */
+function unitGrams(
 	reference: WeightReference,
-): number {
-	const { unit } = measurable;
-	const direct = reference.measures[unit];
-	if (direct) {
-		const grams = observedGrams(direct);
-		return (
-			grams ??
-			invalid(measurable, `invalid ${unit} observation in ${reference.id}`)
-		);
-	}
+	unit: MeasureUnit,
+): number | undefined {
+	const direct = observedGrams(reference.measures[unit]);
+	if (direct !== undefined) return direct;
 	const volume = VOLUME_ML.get(unit);
+	if (volume === undefined) return undefined;
 	const basis = reference.volumeInterpolationUnit;
-	if (basis && volume) {
-		const basisMl = VOLUME_ML.get(basis);
-		const grams = observedGrams(reference.measures[basis]);
-		return basisMl && grams !== undefined
-			? (grams / basisMl) * volume
-			: invalid(
-					measurable,
-					`invalid volume interpolation observation in ${reference.id}`,
-				);
-	}
-	if (reference.kind === "liquid" && positive(reference.gramsPerMl) && volume) {
-		return reference.gramsPerMl * volume;
-	}
-	return invalid(measurable, `no ${unit} observation in ${reference.id}`);
+	const basisMl = basis && VOLUME_ML.get(basis);
+	const basisGrams = basis && observedGrams(reference.measures[basis]);
+	if (basisMl && basisGrams !== undefined)
+		return (basisGrams / basisMl) * volume;
+	return reference.kind === "liquid" && positive(reference.gramsPerMl)
+		? reference.gramsPerMl * volume
+		: undefined;
 }
 
 const gramsPerMlOf = (reference: WeightReference) =>
@@ -244,7 +221,12 @@ export function ingredientWeight(measurable: Measurable): IngredientWeight {
 		);
 	}
 	return {
-		gramsPerUnit: referenceGramsPerUnit(measurable, reference),
+		gramsPerUnit:
+			unitGrams(reference, measurable.unit) ??
+			invalid(
+				measurable,
+				`no ${measurable.unit} observation in ${reference.id}`,
+			),
 		source: reference.source,
 		description: reference.description,
 		kind: reference.kind,
@@ -301,19 +283,11 @@ function portionMeasure(
 		measurable.unit === unit ||
 		(measurable.unit === "count" && COUNTED_PORTIONS.has(unit));
 	if (!exact && count < 1 / 8) return undefined;
-	const whole = Math.floor(count);
 	const rounded = exact
 		? count
 		: count >= 5
 			? Math.round(count)
-			: nearest(
-					count,
-					[
-						whole,
-						...KITCHEN_FRACTIONS.map((fraction) => whole + fraction),
-						whole + 1,
-					].filter(positive),
-				);
+			: kitchenQuantity(count);
 	const shown =
 		!exact && Math.abs(rounded - count) / count <= 0.15 ? rounded : count;
 	const article =
@@ -328,28 +302,6 @@ function portionMeasure(
 	};
 }
 
-/** How many of a spoon unit the grams fill, from the first usable observation. */
-function spoonAmount(
-	reference: WeightReference,
-	unit: VolumeUnit,
-	grams: number,
-): number | undefined {
-	const direct = observedGrams(reference.measures[unit]);
-	if (direct !== undefined) return grams / direct;
-	const unitMl = VOLUME_ML.get(unit);
-	if (unitMl === undefined) return undefined;
-	const basis = reference.volumeInterpolationUnit;
-	const basisMl = basis && VOLUME_ML.get(basis);
-	const basisGrams = basis && observedGrams(reference.measures[basis]);
-	if (basisMl && basisGrams !== undefined) {
-		return grams / (basisGrams / basisMl) / unitMl;
-	}
-	if (reference.kind === "liquid" && positive(reference.gramsPerMl)) {
-		return grams / reference.gramsPerMl / unitMl;
-	}
-	return undefined;
-}
-
 function spoonMeasure(
 	measurable: Measurable,
 	grams: number,
@@ -357,8 +309,8 @@ function spoonMeasure(
 	const reference = measurable.weightReference;
 	if (!reference) return undefined;
 	const quantities = SPOON_UNITS.flatMap((unit) => {
-		const amount = spoonAmount(reference, unit, grams);
-		return amount === undefined ? [] : [{ unit, amount }];
+		const perUnit = unitGrams(reference, unit);
+		return perUnit === undefined ? [] : [{ unit, amount: grams / perUnit }];
 	});
 	const choice =
 		quantities.find(
@@ -366,14 +318,7 @@ function spoonMeasure(
 				(unit === "cup" && amount >= 0.25) || (unit === "tbsp" && amount >= 1),
 		) ?? quantities.at(-1);
 	if (!choice) return undefined;
-	const whole = Math.floor(choice.amount);
-	const kitchen = nearest(
-		choice.amount,
-		[
-			whole,
-			...[...KITCHEN_FRACTIONS, 1].map((fraction) => whole + fraction),
-		].filter(positive),
-	);
+	const kitchen = kitchenQuantity(choice.amount);
 	const approximate =
 		Math.abs(kitchen - choice.amount) > 1e-9 &&
 		Math.abs(kitchen - choice.amount) / choice.amount <= 0.1;
@@ -436,14 +381,14 @@ function equivalents(
 					},
 				];
 	}
-	const [unit, unitGrams] =
+	const [unit, massGrams] =
 		grams >= POUND_GRAMS
 			? (["lb", POUND_GRAMS] as const)
 			: (["oz", OUNCE_GRAMS] as const);
 	return [
 		...known,
 		{
-			quantity: `${measureNumber(grams / unitGrams, 2)} ${unit}`,
+			quantity: `${measureNumber(grams / massGrams, 2)} ${unit}`,
 			status: "mass",
 		},
 	];
@@ -466,12 +411,6 @@ export function ingredientMeasure(
 	};
 	const { alternatives } = measurable;
 	if (alternatives === undefined || alternatives.length === 0) return measure;
-	if (!positive(measurable.amount)) {
-		return invalid(
-			measurable,
-			"alternative scaling needs a positive base amount",
-		);
-	}
 	const ratio = amount / measurable.amount;
 	return {
 		...measure,

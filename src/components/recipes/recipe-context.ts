@@ -1,6 +1,6 @@
 // The published library from the three canonical registries. Pure: callers
 // parse the registries and bind the result at their entry point; a broken
-// link throws a RecipeLibraryError, and an unbalanced cooking flow an Error.
+// link or an unbalanced cooking flow throws a RecipeLibraryError.
 import { requireOperationEquipment } from "./flow-equipment.js";
 import { RecipeLibraryError } from "./recipe-library-error.js";
 import { requireDerivedNutrition } from "./recipe-nutrition-integrity.js";

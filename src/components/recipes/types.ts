@@ -501,14 +501,6 @@ export interface RecipeFilters {
 	readonly dumpAndGo: boolean;
 }
 
-/** Unchecked settings from a link, storage or controls, before validateSettings normalizes them. */
-export interface SettingsInput {
-	readonly servings?: unknown;
-	readonly familyDiners?: unknown;
-	readonly units?: unknown;
-	/** The chosen optional side, by recipe id; a missing or stale id chooses none. */
-	readonly familyChoice?: Readonly<Record<string, string | undefined>>;
-}
 /** Validated reader settings: servings, optional-side diners and display units. */
 export interface RecipeSettings {
 	readonly servings: ServingChoice;
@@ -588,7 +580,8 @@ export interface SummaryRecipe extends RecipeIndexEntry {
 		readonly name: string;
 	}[];
 	readonly browse: {
-		readonly card: RecipeCardSummary;
+		/** The card, but for its highlights, which follow from `flags`. */
+		readonly card: Omit<RecipeCardSummary, "nutritionPills">;
 		readonly flags: Readonly<Record<ServingChoice, NutrientFlags>>;
 	};
 }

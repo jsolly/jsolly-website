@@ -1,6 +1,7 @@
 // What a recipe page needs to talk to its worker: the release the page was
-// built from, and a deadline on a worker's answer.
+// built from, and one request with one answer and a deadline.
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import type { WorkerMessage } from "./recipe-worker-messages.js";
 
 /**
  * The release the page was built from, which the site update notice carries
@@ -37,4 +38,24 @@ export function within<Value>(
 			},
 		);
 	});
+}
+
+/** Sends `message` to `worker` and resolves to its one reply, unread; rejects with `timedOut` when none comes within `ms`. */
+export async function askWorker(
+	worker: ServiceWorker,
+	message: WorkerMessage,
+	ms: number,
+	timedOut: string,
+): Promise<unknown> {
+	const { port1, port2 } = new MessageChannel();
+	const reply = new Promise<unknown>((resolve) => {
+		port1.onmessage = (event: MessageEvent<unknown>) => resolve(event.data);
+	});
+	try {
+		worker.postMessage(message, [port2]);
+		return await within(ms, reply, timedOut);
+	} finally {
+		port1.close();
+		port2.close();
+	}
 }

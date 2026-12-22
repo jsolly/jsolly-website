@@ -15,21 +15,19 @@
 	interface Props {
 		recipe: Recipe;
 		settings: CookingSettings;
-		interactive?: boolean;
-		printOnly?: boolean;
+		interactive: boolean;
 		/** The chosen side's id, or "" for none, as its control reads. */
-		onSideChange?: ((side: string) => void) | undefined;
+		onSideChange: (side: string) => void;
 		/** How many people have the side, as its control reads. */
-		onSideDinersChange?: ((diners: string) => void) | undefined;
+		onSideDinersChange: (diners: string) => void;
 	}
 
 	// A recipe's appliances, facts, photo, family side, cooking flow and
-	// nutrition, shared by the recipe page and printed card packets.
+	// nutrition, as its page shows them.
 	let {
 		recipe,
 		settings,
-		interactive = true,
-		printOnly = false,
+		interactive,
 		onSideChange,
 		onSideDinersChange,
 	}: Props = $props();
@@ -63,24 +61,24 @@
 	<figure class="recipe-photo">
 		<img src={recipe.image.src} srcset={recipe.image.detailSrcset} sizes="(max-width:600px) 320px, (max-width:1000px) 680px, 960px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="eager" decoding="async" />
 	</figure>
-	{#if recipe.familyOptions.length && (!printOnly || side)}
+	{#if recipe.familyOptions.length}
 		<div class="family-box" class:has-side={Boolean(side && settings.familyDiners > 0)}>
 			<label for={sideId}
-				>Add a side{#if printOnly && side}<span>{side.label}</span>{:else}<NativeSelect id={sideId} value={selectedSideId} disabled={!interactive} onchange={(event) => onSideChange?.(event.currentTarget.value)}>
+				>Add a side<NativeSelect id={sideId} value={selectedSideId} disabled={!interactive} onchange={(event) => onSideChange(event.currentTarget.value)}>
 					<option value="">None</option>
 					{#each recipe.familyOptions as option (option.id)}<option value={option.id}>{option.label}</option>{/each}
-				</NativeSelect>{/if}</label
+				</NativeSelect></label
 			>
 			{#if side && sideMacros}
-				{#if !printOnly}<label class="side-diners recipe-enhanced" for={sideDinersId}>People having this side<NativeSelect id={sideDinersId} value={settings.familyDiners} disabled={!interactive} onchange={(event) => onSideDinersChange?.(event.currentTarget.value)}>
+				<label class="side-diners recipe-enhanced" for={sideDinersId}>People having this side<NativeSelect id={sideDinersId} value={settings.familyDiners} disabled={!interactive} onchange={(event) => onSideDinersChange(event.currentTarget.value)}>
 					{#each Array.from({ length: settings.servings + 1 }, (_, count) => count) as count (count)}<option value={count}>{count}</option>{/each}
-				</NativeSelect></label>{/if}
+				</NativeSelect></label>
 				{#if settings.familyDiners > 0}<p>{sideAmount} {ingredientText(side.ingredientName)} · for {settings.familyDiners} {settings.familyDiners === 1 ? "person" : "people"} · serve separately</p>{:else}<p>No side prepared.</p>{/if}
 				<div class="side-nutrition">Side only, per person: {formatNutrition(sideMacros.kcal, "kcal")} · Protein {formatNutrition(sideMacros.protein_g, "g")} · Fat {formatNutrition(sideMacros.fat_g, "g")} · Carbs {formatNutrition(sideMacros.carbs_g, "g")} · Fiber {formatNutrition(sideMacros.fiber_g, "g")} · Net carbs {formatNutrition(sideMacros.net_carbs_g, "g")}. Base nutrition below excludes this side.</div>
 			{/if}
 		</div>
 	{/if}
-	<RecipeFlow {recipe} {settings} {interactive} {printOnly} />
+	<RecipeFlow {recipe} {settings} {interactive} />
 	<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>
 	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
 		<h2>Nutrition</h2><p class="nutrition-portion">{nutritionPortionLabel(recipe, settings.servings)}</p>
@@ -92,7 +90,7 @@
 			<div><dt>Fiber</dt><dd>{formatNutrition(baseNutrition.fiber_g, "g")}</dd></div>
 			<div><dt>Net carbs <NutritionHelp topic="net-carbs" /></dt><dd>{formatNutrition(baseNutrition.net_carbs_g, "g")}</dd></div>
 		</dl>
-		<NutrientDisclosure nutrients={dailyValues} {interactive} {printOnly} />
+		<NutrientDisclosure nutrients={dailyValues} {interactive} />
 	</section>
 </div>
 

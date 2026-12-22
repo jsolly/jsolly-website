@@ -1,13 +1,7 @@
 import MiniSearch, { type AsPlainObject, type Options } from "minisearch";
 import { isString } from "../../lib/guards.js";
-import {
-	applianceChoices,
-	dietaryLabels,
-	proteins,
-	starchTypes,
-} from "./constants.js";
+import { applianceChoices, proteins, starchTypes } from "./constants.js";
 import { nutrientFilters, nutritionPills } from "./nutrient-filters.js";
-import { dietaryClass } from "./recipe-logic.js";
 import type { Recipe, ServingChoice } from "./types.js";
 
 interface SearchDocument {
@@ -79,7 +73,7 @@ export function buildRecipeSearchIndex(
 				nutritionPills(nutrientFilters(recipe, servings)).map(
 					({ label }) => label,
 				),
-				dietaryLabels[dietaryClass(recipe)],
+				"Keto",
 				labelOf(proteins, recipe.proteinType),
 				recipe.appliancesNeeded.map((name) => labelOf(applianceChoices, name)),
 				recipe.starches.map((name) => labelOf(starchTypes, name)),

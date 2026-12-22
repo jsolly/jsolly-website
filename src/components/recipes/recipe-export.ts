@@ -13,7 +13,6 @@ import {
 	type ServingNutrition,
 } from "./nutrition.js";
 import {
-	dietaryClass,
 	displayNutrition,
 	nutritionHeading,
 	nutritionPortionLabel,
@@ -57,7 +56,7 @@ interface RecipeDocument {
 	readonly recipeId: string;
 	readonly type: RecipeType;
 	readonly title: string;
-	readonly dietaryClassification: ReturnType<typeof dietaryClass>;
+	readonly dietaryClassification: "keto";
 	readonly servings: RecipeSettings["servings"];
 	readonly units: RecipeSettings["units"];
 	readonly sideDiners: 0;
@@ -186,7 +185,7 @@ export function recipeDocument(recipe: Recipe): RecipeDocument {
 		recipeId: recipe.id,
 		type: recipe.type,
 		title: recipe.title,
-		dietaryClassification: dietaryClass(recipe),
+		dietaryClassification: "keto",
 		servings,
 		units,
 		sideDiners: familyDiners,

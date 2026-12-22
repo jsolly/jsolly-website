@@ -1,12 +1,7 @@
 // Browse results as the library renders them: card summaries for the visible
 // recipes and, for every filter control, whether choosing it can still match.
 import type { ReleaseId } from "../../lib/release-id.js";
-import {
-	BASE_SERVINGS,
-	defaultAppliances,
-	proteins,
-	starchOptions,
-} from "./constants.js";
+import { defaultAppliances, proteins, starchOptions } from "./constants.js";
 import {
 	matchesRecipe,
 	nutrientFilters,
@@ -27,9 +22,11 @@ import type {
 	ApplianceKey,
 	BrowseRecipe,
 	CheckFilter,
+	Recipe,
 	RecipeCardSummary,
 	RecipeType,
 	ServingChoice,
+	SummaryRecipe,
 } from "./types.js";
 
 /** For each filter control: whether choosing it would leave any recipe in the collection. */
@@ -56,13 +53,7 @@ export interface BrowseResult {
 }
 
 /** Explicit card boundary: no ingredients, cooking method or calculation tables. */
-export function recipeCardSummary(
-	recipe: BrowseRecipe,
-	servings: ServingChoice = BASE_SERVINGS,
-): RecipeCardSummary {
-	const pills = nutritionPills(nutrientFilters(recipe, servings));
-	if ("browse" in recipe)
-		return { ...recipe.browse.card, nutritionPills: pills };
+export function recipeCard(recipe: Recipe): SummaryRecipe["browse"]["card"] {
 	return {
 		id: recipe.id,
 		type: recipe.type,
@@ -79,7 +70,17 @@ export function recipeCardSummary(
 		appliancesNeeded: recipe.appliancesNeeded,
 		familyOptions: recipe.familyOptions.map(({ id }) => ({ id })),
 		netCarbs: displayNutrition(recipe).net_carbs_g,
-		nutritionPills: pills,
+	};
+}
+
+/** A recipe's card with its nutrition highlights at `servings`. */
+export function recipeCardSummary(
+	recipe: BrowseRecipe,
+	servings: ServingChoice,
+): RecipeCardSummary {
+	return {
+		...("browse" in recipe ? recipe.browse.card : recipeCard(recipe)),
+		nutritionPills: nutritionPills(nutrientFilters(recipe, servings)),
 	};
 }
 

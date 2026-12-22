@@ -489,11 +489,26 @@ export async function readRestoredRecipePage(page: Page) {
 export function cookingCopy(printed: PrintedPage) {
 	return {
 		title: textContents(printed, "title"),
-		facts: textContents(printed, "facts"),
 		rows: texts(printed, "rows"),
 		nutritionShown: anyShown(printed, "nutrition"),
 		pillsShown: anyShown(printed, "pills"),
 	};
+}
+
+/**
+ * Whether the smoothie's printed packet weighs every ingredient recorded in
+ * grams for six servings: half as much again as its recorded four.
+ */
+export function printsAtSixServings(
+	printed: PrintedPage,
+	{ title, ingredients }: CanonicalRecipe,
+): boolean {
+	const packet = matches(printed, "articles").find(
+		({ label }) => label === title,
+	);
+	return ingredients
+		.filter(({ unit }) => unit === "g")
+		.every(({ amount }) => packet?.textContent.includes(`${amount * 1.5} g`));
 }
 
 /** The packets a print showed, with their accessible names. */

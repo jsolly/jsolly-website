@@ -6,15 +6,11 @@ import { isRecipeType } from "./guards.js";
 import {
 	clampDiners,
 	parseCount,
-	validateSettings,
+	servingChoice,
+	unitPreference,
 } from "./recipe-settings.js";
 import retired from "./retired-recipes.json" with { type: "json" };
-import type {
-	CookingSettings,
-	RecipeIndexEntry,
-	RecipeType,
-	SettingsInput,
-} from "./types.js";
+import type { CookingSettings, RecipeIndexEntry, RecipeType } from "./types.js";
 
 /** What a recipe link carries: its target recipe (or "") and the reader's settings. */
 export interface RecipeLink extends CookingSettings {
@@ -55,17 +51,17 @@ const offers = (
 export function readRecipeURL(
 	url: URL,
 	recipes: readonly RecipeIndexEntry[],
-	defaults: SettingsInput,
+	defaults: CookingSettings,
 ): RecipeLink {
 	const { searchParams: params } = url;
 	const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
 	const recipeById = (id: string) => byId.get(id);
-	const { servings, units } = validateSettings({
-		servings: params.has("servings")
-			? parseCount(params.get("servings"))
-			: defaults.servings,
-		units: params.has("units") ? params.get("units") : defaults.units,
-	});
+	const servings = params.has("servings")
+		? servingChoice(parseCount(params.get("servings")))
+		: defaults.servings;
+	const units = params.has("units")
+		? unitPreference(params.get("units"))
+		: defaults.units;
 	const recipeId =
 		recipes.find(
 			(recipe) =>
@@ -82,8 +78,8 @@ export function readRecipeURL(
 		(explicitSettings && id === recipeId) ||
 		(collection !== undefined && recipeById(id)?.type === collection);
 	const familyChoice: Record<string, string> = {};
-	for (const [id, side] of Object.entries(defaults.familyChoice ?? {}))
-		if (offers(recipeById(id), side) && !addressed(id)) familyChoice[id] = side;
+	for (const [id, side] of Object.entries(defaults.familyChoice))
+		if (!addressed(id)) familyChoice[id] = side;
 	let explicitSide = false;
 	for (const part of (params.get("starch") ?? "").split(",")) {
 		const [id = "", side] = part.split(":");

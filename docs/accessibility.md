@@ -39,12 +39,6 @@ review. Passing axe does not certify accessibility. Rebuild after source changes
 
 ## Alerting
 
-Alerting depends on jsolly/shared-infra's scheduled-checks change (log group,
-role, metric filters and alarms) being deployed. Until then the `report` job
-fails because the role does not exist, and a failing audit is visible only as a
-red Actions run. Once it is deployed, dispatch the workflow on `main` once so the
-first heartbeat arrives.
-
 The workflow's `report` job assumes
 `arn:aws:iam::730335616323:role/github-actions-scheduled-checks` through GitHub
 OIDC (us-east-1) and runs `monitoring/accessibility-report.ts`. That script writes

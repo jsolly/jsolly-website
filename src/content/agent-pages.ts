@@ -60,7 +60,7 @@ This path does not exist on jsolly.com.
 - [Sitemap](${origin}/sitemap-index.xml)
 - [Resume (PDF)](${origin}/John-Solly-Resume.pdf)
 
-Request any of those URLs with \`Accept: text/markdown\` to get a Markdown body. The site is a static personal homepage — there is no public API or MCP server.
+Request any of those pages with \`Accept: text/markdown\` to get a Markdown body. The site is a static personal homepage — there is no public API or MCP server.
 `;
 }
 

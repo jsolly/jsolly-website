@@ -20,7 +20,6 @@ import type {
 	RecipeSettings,
 	SavedSettings,
 	ServingChoice,
-	SettingsInput,
 	UnitPreference,
 } from "./types.js";
 
@@ -60,39 +59,13 @@ export function parseCount(text: string | null): number | undefined {
 }
 
 /** A unit system from a link, storage or control; anything unknown is US units. */
-function unitPreference(value: unknown): UnitPreference {
+export function unitPreference(value: unknown): UnitPreference {
 	return isUnitPreference(value) ? value : "us";
 }
 
 /** A servings count from a link, storage or control; anything not offered is the base servings. */
-function servingChoice(value: unknown): ServingChoice {
+export function servingChoice(value: unknown): ServingChoice {
 	return isServingChoice(value) ? value : BASE_SERVINGS;
-}
-
-/**
- * The boundary validator for a whole settings record from a link, storage or
- * controls: servings must be an offered choice, side diners a whole number of
- * people (at most the servings) and units a known system. Anything else,
- * including a setting the record omits or text a caller forgot to parse,
- * restores that setting's default, so validating part of a record resets the
- * rest: change one setting of settings already held with `withServings`.
- *
- * Restoring defaults is this boundary's recovery policy, not a lapse: a stale
- * link or a record an older release saved must still show the library, so
- * one bad setting resets itself rather than failing the page. Settings the
- * code builds itself are typed RecipeSettings and never pass through here.
- */
-export function validateSettings({
-	servings,
-	familyDiners,
-	units,
-}: SettingsInput): RecipeSettings {
-	const validServings = servingChoice(servings);
-	return {
-		servings: validServings,
-		familyDiners: clampDiners(validServings, familyDiners),
-		units: unitPreference(units),
-	};
 }
 
 /**
@@ -189,8 +162,9 @@ function offeredSides(
 /**
  * The library's saved settings (localStorage recipes-settings-v1), validated
  * key by key: anything missing, of the wrong shape or no longer offered
- * restores its default. A family side saved before side diners were counted
- * serves every diner.
+ * restores its default, so a record an older release saved still shows the
+ * library. A family side saved before side diners were counted serves every
+ * diner.
  */
 export function parseSavedSettings(
 	saved: unknown,
@@ -208,10 +182,7 @@ export function parseSavedSettings(
 	const { proteinChoice, starchChoice, ingredientChoice } = filters;
 	const flag = (key: CheckFilter) => filters[key] === true;
 	const familyChoice = offeredSides(savedSides, recipes);
-	const { servings, units } = validateSettings({
-		servings: savedServings,
-		units: savedUnits,
-	});
+	const servings = servingChoice(savedServings);
 	const familyDiners = clampDiners(
 		servings,
 		savedDiners === undefined && Object.keys(familyChoice).length
@@ -221,7 +192,7 @@ export function parseSavedSettings(
 	return {
 		servings,
 		familyDiners,
-		units,
+		units: unitPreference(savedUnits),
 		filters: {
 			proteinChoice: normalizeSelection(proteinChoice, proteins),
 			starchChoice: normalizeSelection(starchChoice, starchOptions),
