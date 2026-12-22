@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { createArticleSearch, parseSearchIndex } from "../../lib/blog/search.js";
+	import { createArticleSearch } from "../../lib/blog/search.js";
 	import type { Card } from "../../lib/blog/types.js";
 	import Button from "../../lib/components/ui/button.svelte";
 	import Input from "../../lib/components/ui/input.svelte";
@@ -65,7 +65,7 @@
 			if (!response.ok) throw new Error(`Search index HTTP ${response.status}`);
 			searchState = {
 				kind: "ready",
-				search: createArticleSearch(parseSearchIndex(await response.json())),
+				search: createArticleSearch(await response.json()),
 			};
 		} catch (error) {
 			console.error("Search index failed to load", error);

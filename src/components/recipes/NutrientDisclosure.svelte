@@ -2,10 +2,10 @@
 	import CollapsibleRoot from "../../lib/components/ui/collapsible.svelte";
 	import CollapsibleContent from "../../lib/components/ui/collapsible-content.svelte";
 	import CollapsibleTrigger from "../../lib/components/ui/collapsible-trigger.svelte";
-	import { type DailyNutrient, nutrientAmount } from "./nutrition.js";
+	import { nutrientAmount, type ObservedNutrient } from "./nutrition.js";
 
 	interface Props {
-		nutrients: readonly DailyNutrient[];
+		nutrients: readonly ObservedNutrient[];
 		interactive?: boolean;
 		printOnly?: boolean;
 	}
@@ -16,11 +16,10 @@
 	const visibleNutrients = $derived(
 		nutrients
 			.filter((nutrient) => nutrient.percent !== 0)
-			.sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1)),
+			.sort((a, b) => b.percent - a.percent),
 	);
 	const preview = $derived(
 		visibleNutrients
-			.filter((nutrient) => nutrient.percent !== null)
 			.slice(0, 3)
 			.map((nutrient) => `${nutrient.label} ${nutrient.percent}% DV`)
 			.join(" · "),
@@ -30,7 +29,7 @@
 {#snippet stats()}
 	<dl class="daily-values">
 		{#each visibleNutrients as nutrient (nutrient.key)}
-			<div><dt>{nutrient.label}</dt><dd>{nutrientAmount(nutrient.amount)} {nutrient.unit}<span>{nutrient.percent === null ? "—" : `${nutrient.percent}% DV`}</span></dd></div>
+			<div><dt>{nutrient.label}</dt><dd>{nutrientAmount(nutrient.amount)} {nutrient.unit}<span>{nutrient.percent}% DV</span></dd></div>
 		{/each}
 	</dl>
 {/snippet}

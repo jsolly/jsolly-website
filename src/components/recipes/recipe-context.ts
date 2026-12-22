@@ -1,10 +1,11 @@
 // The published library from the three canonical registries. Pure: callers
-// parse the registries and bind the result at their entry point; every rule
-// here throws a RecipeLibraryError on a broken link.
+// parse the registries and bind the result at their entry point; a broken
+// link throws a RecipeLibraryError, and an unbalanced cooking flow an Error.
 import { requireOperationEquipment } from "./flow-equipment.js";
 import { RecipeLibraryError } from "./recipe-library-error.js";
 import { requireDerivedNutrition } from "./recipe-nutrition-integrity.js";
 import { requirePublishedRecipe } from "./recipe-publication.js";
+import { validateFlow } from "./trn-logic.js";
 import type {
 	Calculation,
 	CanonicalIngredient,
@@ -152,7 +153,7 @@ function weighIngredient(
 }
 
 /**
- * One published recipe: its operation equipment checked, its own nutrition
+ * One published recipe: its cooking flow and operation equipment checked, its own nutrition
  * rows attached once its recorded nutrition follows from them, every weightRef
  * weighed (the weightRef stays), and the result passed through the
  * publication boundary.
@@ -163,6 +164,7 @@ function publish(
 	nutrition: NutritionRegistry,
 ): Recipe {
 	const recipe = requireOperationEquipment(canonical);
+	validateFlow(recipe);
 	const calculation = calculationFor(recipe, nutrition);
 	requireDerivedNutrition(recipe, calculation);
 	return requirePublishedRecipe({

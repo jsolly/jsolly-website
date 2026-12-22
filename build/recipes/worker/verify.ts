@@ -22,15 +22,14 @@ const ignoreClosed = () => {
  * as soon as `signal` aborts. The returned response's body is still unread.
  */
 export async function verifyResponse(
-	response: Response | undefined,
+	response: Response,
 	path: string,
 	expected: AssetDigest,
 	signal: AbortSignal,
 ): Promise<Response> {
 	const body =
-		response?.ok && !response.redirected ? response.clone().body : null;
-	if (!response || !body)
-		throw new Error(`Recipe snapshot response unavailable: ${path}`);
+		response.ok && !response.redirected ? response.clone().body : null;
+	if (!body) throw new Error(`Recipe snapshot response unavailable: ${path}`);
 	const reader = body.getReader();
 	const cancel = () => {
 		const reason: unknown = signal.reason;

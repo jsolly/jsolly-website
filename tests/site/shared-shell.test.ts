@@ -7,7 +7,7 @@ import {
 	waitForHydration,
 } from "../helpers/browser.ts";
 import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
-import { landmarkLinks, nodeReuse, sameSet } from "./site.helpers.ts";
+import { landmarkLinks, nodeReuse } from "./site.helpers.ts";
 
 // Every island on these pages must reuse every server-rendered node.
 const FULL_REUSE_PAGES = ["/", "/blog/", "/blog/search/"] as const;
@@ -31,8 +31,9 @@ for (const { path, stable } of [
 	}) => {
 		const report = await nodeReuse(browser, site.origin, path, stable);
 		assert.ok(report.held.size > 0, `${path}: island modules exist`);
-		assert.ok(
-			sameSet(report.intercepted, report.held),
+		assert.deepEqual(
+			report.intercepted,
+			report.held,
 			`${path}: modules were held until the SSR snapshot`,
 		);
 		assert.deepEqual(report.errors, [], `${path}: no browser errors`);

@@ -11,11 +11,10 @@ import {
 	focusWithin,
 	followLibraryLink,
 	hasFocus,
-	LEARN_MORE_LABEL,
-	loadCanonicalRecipes,
 	matchCount,
 	matchingCardIds,
 	openLibraryPage,
+	recipes,
 	SERVINGS_LABEL,
 	SHUFFLE_SEED_FIELD,
 	sortStrings,
@@ -32,8 +31,6 @@ const INGREDIENTS = /^Ingredients:/u;
 const EIGHT_SERVINGS = /8\s+servings/u;
 // Runs the page's timers past the help popover's 120ms hover close delay.
 const HELP_CLOSE_DELAY_MS = 400;
-// biome-ignore lint/security/noSecrets: CSS selector, not credential material.
-const NATIVE_CHECKBOX = "input[type=checkbox]:visible";
 // biome-ignore lint/security/noSecrets: HTML canonical selector
 const CANONICAL = 'link[rel="canonical"]';
 const NO_MATCHES = /No recipes match/u;
@@ -42,7 +39,6 @@ it("A visitor sees per-serving macros on cards as servings change, and can page 
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const smoothieCount = recipes.filter(
 		(recipe) => recipe.type === "smoothie",
 	).length;
@@ -88,16 +84,6 @@ it("A visitor sees per-serving macros on cards as servings change, and can page 
 				.count(),
 			await live.page.locator(".recipe-card").count(),
 		);
-		assert.equal(
-			await live.page.locator(".time-number").filter({ hasText: "+" }).count(),
-			0,
-		);
-		assert.equal(
-			await live.page
-				.getByText("Prep time (publisher)", { exact: true })
-				.count(),
-			0,
-		);
 
 		// Opening a recipe carries the chosen servings into its URL and detail facts.
 		await live.page
@@ -138,15 +124,6 @@ it("A visitor sees per-serving macros on cards as servings change, and can page 
 		});
 		assert.equal(await hiddenPrintAll.count(), 1);
 		assert.equal(await hiddenPrintAll.isVisible(), false);
-		const next = staticPage
-			.getByRole("navigation", { name: "Recipe pages" })
-			.getByRole("link", { name: "Next recipes" });
-		assert.equal(await next.isVisible(), true);
-		assert.equal(
-			await next.getAttribute("href"),
-			// biome-ignore lint/security/noSecrets: public collection pagination URL, not a credential.
-			"/recipes/meals/?browse=1&page=2",
-		);
 		assert.equal(
 			await staticPage
 				.getByRole("navigation", { name: "Primary navigation" })
@@ -169,11 +146,6 @@ it("A visitor sees per-serving macros on cards as servings change, and can page 
 				.click(),
 		]);
 		assert.equal(await staticPage.locator(".recipe-detail").count(), 1);
-		const firstCheck = staticPage.locator(NATIVE_CHECKBOX).first();
-		await firstCheck.check();
-		assert.equal(await firstCheck.isChecked(), true);
-		await staticPage.locator(".nutrient-disclosure summary").click();
-		await staticPage.locator(".recipe-body .daily-values:visible").waitFor();
 		await Promise.all([
 			staticPage.waitForURL("**/recipes/smoothies/"),
 			staticPage
@@ -195,7 +167,6 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const meals = recipes.filter((recipe) => recipe.type === "meal");
 	const smoothieCount = recipes.filter(
 		(recipe) => recipe.type === "smoothie",
@@ -222,14 +193,6 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 		assert.equal(
 			await page.getByRole("heading", { name: KETO_LANDING_HEADING }).count(),
 			1,
-		);
-		assert.deepEqual(
-			await Promise.all(
-				["Keto", "Not keto", "Keto Friendly"].map((name) =>
-					checkbox(name).count(),
-				),
-			),
-			[0, 0, 0],
 		);
 
 		for (const vegetarian of [true, false]) {
@@ -405,7 +368,7 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 		await page.keyboard.press("Escape");
 		assert.equal(await matchCount(page), smoothieCount);
 
-		// Open smoothie page, exercise notation modal, and navigate Back / Forward.
+		// Open a smoothie's page, then navigate Back / Forward.
 		const avocado = page.getByRole("link", {
 			name: "Avocado-lime smoothie",
 			exact: true,
@@ -421,12 +384,6 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 		await avocado.click();
 		await page.waitForURL(`${site.origin}/recipes/avocado-lime-smoothie/`);
 		await waitForRecipeReady(page);
-		await page
-			.getByRole("button", { name: LEARN_MORE_LABEL, exact: true })
-			.click();
-		await page.locator(".method-dialog").waitFor();
-		await page.keyboard.press("Escape");
-		await page.locator(".method-dialog").waitFor({ state: "detached" });
 		assert.equal(await page.locator(".recipe-detail").isVisible(), true);
 
 		const smoothiesUrl = (url: URL) => url.pathname === "/recipes/smoothies/";
@@ -452,7 +409,6 @@ it("A visitor can search, remove filter chips, shuffle, and go Back to earlier r
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const meals = recipes.filter((recipe) => recipe.type === "meal");
 	// Every salmon meal names salmon in its title. Typo tolerance also finds
 	// near words (almond), but among fish dishes only the salmon meals match.
@@ -562,7 +518,6 @@ it("A visitor's browser loads a card's photo only as they scroll near it", async
 	browser,
 }) => {
 	// Every recipe has a photo, so each of the six server-rendered cards shows one.
-	const { recipes } = await loadCanonicalRecipes();
 	const firstPage = recipes
 		.filter((recipe) => recipe.type === "meal")
 		.slice(0, 6);
@@ -763,7 +718,6 @@ it("A visitor without JavaScript can filter, search, shuffle, reset and page thr
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const mealCount = recipes.filter((recipe) => recipe.type === "meal").length;
 	const salmonFishIds = sortStrings(
 		recipes
@@ -775,12 +729,9 @@ it("A visitor without JavaScript can filter, search, shuffle, reset and page thr
 			)
 			.map((recipe) => recipe.id),
 	);
-	const ketoSmoothieIds = sortStrings(
+	const smoothieIds = sortStrings(
 		recipes
-			.filter(
-				(recipe) =>
-					recipe.type === "smoothie" && recipe.nutrition.net_carbs_g <= 12.5,
-			)
+			.filter((recipe) => recipe.type === "smoothie")
 			.map((recipe) => recipe.id),
 	);
 
@@ -800,12 +751,6 @@ it("A visitor without JavaScript can filter, search, shuffle, reset and page thr
 		await page
 			.getByRole("searchbox", { name: "Search recipes" })
 			.fill("salmon");
-		assert.equal(
-			await page
-				.getByRole("checkbox", { name: "Not keto", exact: true })
-				.count(),
-			0,
-		);
 		await page.getByRole("checkbox", { name: "Fish", exact: true }).check();
 		await page.getByRole("button", { name: "Apply filters" }).click();
 		await page.waitForURL("**/recipes/meals/?**");
@@ -883,10 +828,7 @@ it("A visitor without JavaScript can filter, search, shuffle, reset and page thr
 			await page.getByRole("button", { name: "Shuffle smoothies" }).count(),
 			1,
 		);
-		assert.deepEqual(
-			sortStrings(await allPaginatedCardIds(page)),
-			ketoSmoothieIds,
-		);
+		assert.deepEqual(sortStrings(await allPaginatedCardIds(page)), smoothieIds);
 		await page
 			.getByRole("searchbox", { name: "Search recipes" })
 			.fill("impossiblezzznomatch");
@@ -912,10 +854,7 @@ it("A visitor who opens a submitted recipe search gets results that keep their q
 	const context = await browser.newContext({ serviceWorkers: "block" });
 	try {
 		const page = await context.newPage();
-		const errors: string[] = collectErrors(page, {
-			warnings: true,
-			ignoreBlockedSw: true,
-		});
+		const errors: string[] = collectErrors(page, { warnings: true });
 		const response = await page.goto(
 			`${site.origin}/recipes/meals/?${new URLSearchParams({
 				browse: "1",

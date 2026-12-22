@@ -1,4 +1,4 @@
-import { markdownRoutes } from "./src/generated/route-manifest.js";
+import { routes } from "./src/generated/route-manifest.js";
 import { siteRouter } from "./src/lib/site-router.js";
 
 // Vercel statically extracts these literals before bundling. Keep both patterns
@@ -6,8 +6,8 @@ import { siteRouter } from "./src/lib/site-router.js";
 // while .md files in API/asset/data namespaces remain ordinary static files.
 export const config = {
 	matcher: [
-		"/((?!api/|_astro/|favicons/|images/|scripts/|recipes/data/.*\\.[^./]+/*$|.*\\.[^./]+$).*)",
-		"/((?!api/|_astro/|favicons/|images/|scripts/|recipes/data/).*\\.[mM][dD])",
+		"/((?!api/|_astro/|favicons/|images/|recipes/data/.*\\.[^./]+/*$|.*\\.[^./]+$).*)",
+		"/((?!api/|_astro/|favicons/|images/|recipes/data/).*\\.[mM][dD])",
 	],
 };
 
@@ -18,7 +18,7 @@ export const config = {
 // VERCEL_ENV or MAINTENANCE_MODE throws here, so every request fails loudly,
 // as the build does, instead of serving the wrong policy or live content
 // during maintenance.
-const route = siteRouter(new Map(markdownRoutes), {
+const route = siteRouter(new Set(routes), {
 	VERCEL_ENV: process.env.VERCEL_ENV,
 	MAINTENANCE_MODE: process.env.MAINTENANCE_MODE,
 });

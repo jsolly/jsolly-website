@@ -1,9 +1,5 @@
 import MiniSearch, { type AsPlainObject } from "minisearch";
-import { z } from "zod";
-
-// The search island parses the index envelope in the browser, under the
-// site's CSP without unsafe-eval.
-z.config({ jitless: true });
+import { fieldsOf, isRecord } from "../guards.js";
 
 /** The fields of a post the build indexes, besides its article text. */
 export interface SearchEntry {
@@ -11,14 +7,6 @@ export interface SearchEntry {
 	title: string;
 	description: string;
 }
-
-const searchIndex = z.object({
-	version: z.literal(1),
-	index: z.custom<AsPlainObject>(
-		(value) =>
-			typeof value === "object" && value !== null && !Array.isArray(value),
-	),
-});
 
 // Build and load must agree on field order, tokenization and query behavior.
 export const articleSearchOptions = {
@@ -36,18 +24,21 @@ export const articleSearchOptions = {
 	},
 } satisfies ConstructorParameters<typeof MiniSearch<SearchEntry>>[0];
 
-// Full article bodies are indexed at build time; only MiniSearch's
-// serialized term index, whose format it owns, reaches the browser.
-export function parseSearchIndex(json: unknown) {
-	return searchIndex.parse(json);
-}
+// MiniSearch owns its serialized format: loadJS refuses a version it can't read.
+const isSerializedIndex = (value: unknown): value is AsPlainObject =>
+	isRecord(value);
 
-/** The search over a parsed index: the slugs of the posts a query matches, best match first. */
-export function createArticleSearch(
-	serialized: ReturnType<typeof parseSearchIndex>,
-) {
+/**
+ * The search over the downloaded index (buildSearchIndex): the slugs of the
+ * posts a query matches, best match first. Full article bodies are indexed at
+ * build time; only the serialized term index reaches the browser.
+ */
+export function createArticleSearch(json: unknown) {
+	const { version, index: serialized } = fieldsOf(json);
+	if (version !== 1 || !isSerializedIndex(serialized))
+		throw new Error("The search index is not a version 1 index.");
 	const index = MiniSearch.loadJS<SearchEntry>(
-		serialized.index,
+		serialized,
 		articleSearchOptions,
 	);
 	return (query: string): string[] =>

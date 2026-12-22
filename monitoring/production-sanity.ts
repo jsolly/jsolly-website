@@ -14,7 +14,7 @@ import type {
 	Request as BrowserRequest,
 	Page,
 } from "playwright";
-import { isReleaseId } from "../src/lib/release-id.ts";
+import { isReleaseId, type ReleaseId } from "../src/lib/release-id.ts";
 
 const PAGE_TIMEOUT_MS = 15_000;
 const TRACING = { screenshots: true, snapshots: true, sources: true } as const;
@@ -28,7 +28,7 @@ const REQUEST_MS = 15_000;
 /** The release a run verifies and the request that asked for it. */
 interface SanityRequest {
 	readonly requestId: string;
-	readonly releaseSha: string;
+	readonly releaseSha: ReleaseId;
 }
 
 /**
@@ -60,7 +60,7 @@ export type VerifyHttp = (url: string) => Promise<Response>;
 export interface SanityContext {
 	readonly page: Page;
 	readonly context: BrowserContext;
-	readonly releaseSha: string;
+	readonly releaseSha: ReleaseId;
 	readonly verifyHttp: VerifyHttp;
 }
 
@@ -516,7 +516,6 @@ async function verifyServiceWorker(
 		urls,
 		{ timeout: BEHAVIOR_MS },
 	);
-	// Background pagination may keep a healthy page continuously busy.
 	await page.waitForLoadState("load");
 	await page.reload({ waitUntil: "domcontentloaded" });
 	await page.waitForFunction(

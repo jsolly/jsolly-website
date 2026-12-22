@@ -1,4 +1,4 @@
-// Report a full axe audit to shared-infra's scheduled-checks log group through
+// Report an axe audit to shared-infra's scheduled-checks log group through
 // the shared writer (monitoring/scheduled-check-report.ts). Every run writes one
 // heartbeat; violations are one error line per page, width and rule (at most
 // MAX_VIOLATIONS, then one truncation line); a run without complete, readable
@@ -7,6 +7,7 @@
 // rejects an event.
 import { readFileSync } from "node:fs";
 import { fieldsOf, isArrayOf, isInteger, isString } from "../src/lib/guards.ts";
+import { isMissingFile } from "../src/lib/missing-file.ts";
 import { WIDTHS, type Width } from "./constants.ts";
 import {
 	commonFields,
@@ -184,17 +185,12 @@ function readIfPresent(path: string): string | null {
 	try {
 		return readFileSync(path, "utf8");
 	} catch (error) {
-		if (error instanceof Error && "code" in error && error.code === "ENOENT")
-			return null;
+		if (isMissingFile(error)) return null;
 		throw error;
 	}
 }
 
-const USAGE =
-	"usage: node monitoring/accessibility-report.ts (it takes no arguments; it reads its run from the environment)";
-
 // Reports one audit run; exits 1 when it reported an error line, which fails the run.
-if (process.argv.length > 2) throw new Error(USAGE);
 const run = runFromEnv();
 const rawJobResult = requireVariable("AUDIT_JOB_RESULT");
 const resultsPath = requireVariable("A11Y_RESULTS");

@@ -117,7 +117,6 @@ export function renderBrowseHTML(
 	island.attrs = [{ name: "class", value: "recipe-server-browse" }];
 	setAttr(library, "aria-busy", "false");
 	setAttr(library, "data-preferences-ready", "true");
-	setAttr(library, "data-server-browse", "true");
 	for (const node of elements(library))
 		if (node.tagName === "noscript") replaceWith(node, node.childNodes);
 	const controls = find(
@@ -188,12 +187,6 @@ export function renderBrowseHTML(
 		return card;
 	});
 	replaceChildren(grid, cards);
-	const results = find(
-		library,
-		(node) => attr(node, "id") === "meal-results",
-		"its results",
-	);
-	setAttr(results, "data-page", String(result.page));
 	setText(
 		find(library, (node) => hasClass(node, "no-results"), "its result status"),
 		result.total

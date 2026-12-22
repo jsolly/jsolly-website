@@ -5,7 +5,6 @@ import type { BrowserContext, Locator, Page } from "playwright";
 import { z } from "zod";
 import { FEEDS as BLOG_FEEDS } from "../src/lib/blog/constants.ts";
 import { FORWARDING_PROBE } from "../src/lib/error-categories.ts";
-import { isReleaseId } from "../src/lib/release-id.ts";
 import type {
 	SanityContext,
 	SanityScenario,
@@ -78,9 +77,7 @@ async function attributeOf(locator: Locator, name: string): Promise<string> {
 // Card links navigate to the recipe page, which cancels anything still
 // loading, and a cancelled request's answer goes unchecked. Scrolling first
 // and waiting two frames lets any batch the scroll asks for render, so the
-// card images load, and are checked, before the click. The results region's
-// aria-busy is no idle signal: background pagination can keep a healthy
-// library busy throughout (the built sanity fixture holds every batch).
+// card images load, and are checked, before the click.
 async function settleBeforeCardClick(page: Page, card: Locator) {
 	await card.scrollIntoViewIfNeeded();
 	await page.evaluate(
@@ -212,10 +209,6 @@ export function productionScenario(origin: string): SanityScenario {
 	}
 
 	async function verifyRelease(verifyHttp: VerifyHttp, releaseSha: string) {
-		assert.ok(
-			isReleaseId(releaseSha),
-			`Sanity requires a full release SHA, got ${JSON.stringify(releaseSha)}`,
-		);
 		const response = await verifyHttp(`${origin}/release.json`);
 		assert.equal(
 			releaseFile.parse(await response.json()).sha,

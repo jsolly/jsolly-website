@@ -6,7 +6,8 @@ import {
 	countLine,
 	expectedListing,
 	listing,
-	openSearch,
+	navigate,
+	openBrowsePage,
 	publishedPosts,
 	robotsMeta,
 	searchHeading,
@@ -31,13 +32,9 @@ it("A visitor arriving with ?searched=django sees django posts, can filter as th
 	browser,
 	published,
 }) => {
-	const context = await browser.newContext();
+	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
-		const { page, errors } = await openSearch(
-			site,
-			context,
-			"?searched=django",
-		);
+		await navigate(site, page, "/blog/search/?searched=django");
 		const django = await searchResults(page);
 		assert.equal(await searchHeading(page), "Search posts");
 		const searchbox = page.getByRole("searchbox", { name: "Search articles" });
@@ -56,9 +53,7 @@ it("A visitor arriving with ?searched=django sees django posts, can filter as th
 				),
 			HTMX.source,
 		);
-		const typed = (await cardHrefs(page)).filter(
-			(href): href is string => href !== null,
-		);
+		const typed = await cardHrefs(page);
 		assert.notDeepEqual(new Set(typed), new Set(django.hrefs));
 		await page
 			.getByRole("status")
@@ -92,13 +87,9 @@ it("A visitor whose search matches nothing is told so", async ({
 	site,
 	browser,
 }) => {
-	const context = await browser.newContext();
+	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
-		const { page, errors } = await openSearch(
-			site,
-			context,
-			"?searched=zzzznomatch",
-		);
+		await navigate(site, page, "/blog/search/?searched=zzzznomatch");
 		const none = await searchResults(page);
 		assert.equal(await searchHeading(page), "Search posts");
 		assert.equal(none.count, "0 results");
@@ -114,9 +105,9 @@ it("A visitor on the bare search page sees a search hint, and without JavaScript
 	site,
 	browser,
 }) => {
-	const context = await browser.newContext();
+	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
-		const { page, errors } = await openSearch(site, context);
+		await navigate(site, page, "/blog/search/");
 		assert.equal(await robotsMeta(page), "noindex, follow");
 		const status = page.getByRole("status");
 		await status.getByText(HINT, { exact: true }).waitFor();
@@ -127,11 +118,12 @@ it("A visitor on the bare search page sees a search hint, and without JavaScript
 	} finally {
 		await context.close();
 	}
-	const noScript = await browser.newContext({ javaScriptEnabled: false });
+	const noScript = await openBrowsePage(browser, site, {
+		javaScriptEnabled: false,
+	});
 	try {
-		const page = await noScript.newPage();
-		await page.goto(`${site.origin}/blog/search/`);
-		const status = page.getByRole("status");
+		await noScript.page.goto(`${site.origin}/blog/search/`);
+		const status = noScript.page.getByRole("status");
 		assert.equal(
 			(await status.textContent())?.trim() ?? "",
 			"",
@@ -142,10 +134,12 @@ it("A visitor on the bare search page sees a search hint, and without JavaScript
 			null,
 			"the status line is not busy without JavaScript",
 		);
-		const archive = page.getByRole("link", { name: "Browse all posts" });
+		const archive = noScript.page.getByRole("link", {
+			name: "Browse all posts",
+		});
 		assert.equal(await archive.isVisible(), true);
 		assert.equal(await archive.getAttribute("href"), "/blog/all-posts/");
 	} finally {
-		await noScript.close();
+		await noScript.context.close();
 	}
 });

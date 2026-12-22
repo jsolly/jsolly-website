@@ -6,9 +6,9 @@
 	import { ingredientMeasure } from "./ingredient-units.js";
 	import NutrientDisclosure from "./NutrientDisclosure.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
-	import { dailyNutrition } from "./nutrition.js";
+	import { dailyNutrition, isObserved } from "./nutrition.js";
 	import RecipeFlow from "./RecipeFlow.svelte";
-	import { displayNutrition, formatQuantity, ingredientAmount, nutritionHeading, nutritionPortionLabel, selectedSide, sideNutrition, totalTimeLabel } from "./recipe-logic.js";
+	import { displayNutrition, nutritionHeading, nutritionPortionLabel, selectedSide, sideNutrition, totalTimeLabel } from "./recipe-logic.js";
 	import { formatNutrition } from "./recipe-settings.js";
 	import type { CookingSettings, Recipe } from "./types.js";
 
@@ -39,17 +39,13 @@
 		settings.familyChoice[recipe.id] ?? "",
 	);
 	const baseNutrition = $derived(displayNutrition(recipe, settings.servings));
-	const dailyValues = $derived(
-		dailyNutrition(recipe, settings.servings, ingredientAmount).filter(
-			(nutrient) => nutrient.amount !== null,
-		),
-	);
+	const dailyValues = $derived(dailyNutrition(recipe, settings.servings).filter(isObserved));
 	const side = $derived(selectedSide(recipe, selectedSideId));
 	const sideMacros = $derived(sideNutrition(recipe, selectedSideId));
 	// The optional side is a fixed amount per diner, whatever the servings.
 	const sideAmount = $derived(
 		side && settings.familyDiners > 0
-			? ingredientMeasure(side, side.amount * settings.familyDiners, formatQuantity).quantity
+			? ingredientMeasure(side, side.amount * settings.familyDiners).quantity
 			: "",
 	);
 </script>
@@ -64,11 +60,9 @@
 		<span><strong>{settings.servings}</strong> servings</span>
 		<span><strong>{totalTimeLabel(recipe, settings.servings)}</strong> ready in</span>
 	</div>
-	{#if recipe.image}
-		<figure class="recipe-photo">
-			<img src={recipe.image.src} srcset={recipe.image.detailSrcset} sizes="(max-width:600px) 320px, (max-width:1000px) 680px, 960px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="eager" decoding="async" />
-		</figure>
-	{/if}
+	<figure class="recipe-photo">
+		<img src={recipe.image.src} srcset={recipe.image.detailSrcset} sizes="(max-width:600px) 320px, (max-width:1000px) 680px, 960px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="eager" decoding="async" />
+	</figure>
 	{#if recipe.familyOptions.length && (!printOnly || side)}
 		<div class="family-box" class:has-side={Boolean(side && settings.familyDiners > 0)}>
 			<label for={sideId}
@@ -86,8 +80,8 @@
 			{/if}
 		</div>
 	{/if}
-	{#key recipe.id}<RecipeFlow {recipe} {settings} {interactive} {printOnly} />{/key}
-	{#if recipe.sharedTable}<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>{/if}
+	<RecipeFlow {recipe} {settings} {interactive} {printOnly} />
+	<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>
 	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
 		<h2>Nutrition</h2><p class="nutrition-portion">{nutritionPortionLabel(recipe, settings.servings)}</p>
 		<dl>
@@ -98,7 +92,7 @@
 			<div><dt>Fiber</dt><dd>{formatNutrition(baseNutrition.fiber_g, "g")}</dd></div>
 			<div><dt>Net carbs <NutritionHelp topic="net-carbs" /></dt><dd>{formatNutrition(baseNutrition.net_carbs_g, "g")}</dd></div>
 		</dl>
-		{#key recipe.id}<NutrientDisclosure nutrients={dailyValues} {interactive} {printOnly} />{/key}
+		<NutrientDisclosure nutrients={dailyValues} {interactive} {printOnly} />
 	</section>
 </div>
 

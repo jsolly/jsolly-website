@@ -10,8 +10,7 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { globby } from "globby";
+import { dirname, join, relative } from "node:path";
 import type {
 	Browser,
 	BrowserContext,
@@ -19,16 +18,14 @@ import type {
 	Page,
 } from "playwright";
 import { vi } from "vitest";
-import {
-	buildRecipePwa,
-	type RecipePwa,
-} from "../../build/recipes/pwa-build.ts";
+import { buildRecipePwa } from "../../build/recipes/pwa-build.ts";
 import { fieldsOf } from "../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import { waitForHydration } from "../helpers/browser.ts";
 import { builtRelease, DIST } from "../helpers/built-site.ts";
 import { serveSite, type VercelSite } from "../helpers/deployment.ts";
 import { it as suiteIt } from "../helpers/fixtures.ts";
+import { SETTINGS_KEY } from "./recipes.helpers.ts";
 
 // The deployments the recipe app's offline browser suite switches between,
 // served from one origin with a browser that can reach nothing else.
@@ -47,7 +44,7 @@ function releaseId(text: string): ReleaseId {
 type Deployment = "A" | "B";
 
 /** A copy of the built recipe app at its own release, with the worker the build wrote for it. */
-interface BuiltRelease extends RecipePwa {
+interface BuiltRelease {
 	readonly release: ReleaseId;
 	readonly directory: string;
 }
@@ -74,35 +71,39 @@ const RECIPES = "recipes";
 const RELEASED_TEXT = /\.(?:html|md|json)$/u;
 
 /**
- * Copies the recipe app in `dist` to `directory` as if built at `release`:
+ * Copies the built recipe app to `directory` as if built at `release`:
  * every recipe file that names the built release, in its name or its text,
  * names `release` instead. Everything outside /recipes/, and the
- * illustrations, stays a link into `dist`, which nothing here writes through.
+ * illustrations, stays a link into dist/, which nothing here writes through.
  */
 async function copyAtRelease(
-	dist: string,
 	directory: string,
 	release: ReleaseId,
 ): Promise<BuiltRelease> {
-	const built = await builtRelease(dist);
+	const built = await builtRelease();
 	await mkdir(join(directory, RECIPES), { recursive: true });
 	await Promise.all([
-		...(await readdir(dist))
+		...(await readdir(DIST))
 			.filter((entry) => entry !== RECIPES && entry !== "release.json")
-			.map((entry) => symlink(join(dist, entry), join(directory, entry))),
-		symlink(join(dist, RECIPES, "media"), join(directory, RECIPES, "media")),
+			.map((entry) => symlink(join(DIST, entry), join(directory, entry))),
+		symlink(join(DIST, RECIPES, "media"), join(directory, RECIPES, "media")),
 		writeFile(
 			join(directory, "release.json"),
 			JSON.stringify({ sha: release }),
 		),
 	]);
-	const files = await globby("**/*", {
-		cwd: join(dist, RECIPES),
-		ignore: ["media/**"],
+	const recipes = join(DIST, RECIPES);
+	const entries = await readdir(recipes, {
+		recursive: true,
+		withFileTypes: true,
 	});
+	const files = entries
+		.filter((entry) => entry.isFile())
+		.map((entry) => relative(recipes, join(entry.parentPath, entry.name)))
+		.filter((file) => !file.startsWith("media/"));
 	await Promise.all(
 		files.map(async (file) => {
-			const source = join(dist, RECIPES, file);
+			const source = join(recipes, file);
 			const target = join(directory, RECIPES, file.replaceAll(built, release));
 			await mkdir(dirname(target), { recursive: true });
 			if (!RELEASED_TEXT.test(file)) return copyFile(source, target);
@@ -115,7 +116,7 @@ async function copyAtRelease(
 	const html = await readFile(landing, "utf8");
 	if (!html.includes(`data-release="${release}"`) || !html.includes("</head>"))
 		throw new Error(
-			`${dist}/recipes/index.html has no head naming the built release ${built}`,
+			`${DIST}/recipes/index.html has no head naming the built release ${built}`,
 		);
 	const links = Object.values(MARKERS)
 		.map((path) => `<link rel="alternate" type="text/markdown" href="${path}">`)
@@ -125,8 +126,8 @@ async function copyAtRelease(
 		writeFile(join(directory, MARKERS.json), JSON.stringify({ release })),
 		writeFile(join(directory, MARKERS.markdown), `# Release ${release}\n`),
 	]);
-	const pwa = await buildRecipePwa(directory, { assetPin: undefined });
-	return { ...pwa, release, directory };
+	await buildRecipePwa(directory, { assetPin: undefined });
+	return { release, directory };
 }
 
 /**
@@ -136,7 +137,6 @@ async function copyAtRelease(
 async function openRecipePwaFixture(
 	browser: Browser,
 ): Promise<RecipePwaFixture> {
-	const dist = DIST;
 	const root = await mkdtemp(join(tmpdir(), "recipe-pwa-test-"));
 	const closers: (() => Promise<void>)[] = [
 		() => rm(root, { recursive: true, force: true }),
@@ -156,8 +156,8 @@ async function openRecipePwaFixture(
 	};
 	try {
 		const [A, B] = await Promise.all([
-			copyAtRelease(dist, join(root, "A"), releaseId("a".repeat(40))),
-			copyAtRelease(dist, join(root, "B"), releaseId("b".repeat(40))),
+			copyAtRelease(join(root, "A"), releaseId("a".repeat(40))),
+			copyAtRelease(join(root, "B"), releaseId("b".repeat(40))),
 		]);
 		const directories: Readonly<Record<Deployment, string>> = {
 			A: A.directory,
@@ -268,6 +268,17 @@ export async function saveOffline(
 		.getByRole("status")
 		.filter({ hasText: "Available offline" })
 		.waitFor({ state: "visible", timeout: 30_000 });
+}
+
+/** Waits until the reader's saved settings record `servings`. */
+export async function servingsSaved(
+	page: Page,
+	servings: number,
+): Promise<void> {
+	await page.waitForFunction(
+		([key, saved]) => localStorage.getItem(key)?.includes(saved),
+		[SETTINGS_KEY, `"servings":${servings}`] as const,
+	);
 }
 
 /** The recipes the saved page lists once its library has loaded, by id in sort order. */

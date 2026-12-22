@@ -25,10 +25,12 @@ The intended website project is `jsolly-website`
 (`prj_9irfTPLYZwwuC7YK0oB3bkc1QXtW`). Its Production sanity check selects the Vercel bot,
 Production environment and `https://jsolly-website-` deployment URL prefix.
 
-`.github/workflows/legacy-redirects.yml` runs daily and on manual dispatch. It
-verifies public redirects with `monitoring/verify-blogthedata-cutover.ts` and records
-artifacts even on failure. `url-map.json` is the frozen redirect contract,
-`url-union.json` its source inventory, and `fragment-ids.json` preserves headings.
+`.github/workflows/legacy-redirects.yml` runs daily, on manual dispatch and after
+each successful `blogthedata` deployment from `main`. It verifies public redirects
+with `monitoring/verify-blogthedata-cutover.ts`; the job log lists every failure.
+`url-map.json` is the frozen redirect contract, `url-union.json` the frozen
+inventory of old paths it was built from, which nothing reads, and
+`fragment-ids.json` preserves headings.
 Their source freeze SHA is `6545bc279bb906ac6fdb53cb0e0d7946d0f5b4c9`. Keep legacy feed
 IDs, case-sensitive paths and both retiring service workers unchanged.
 
@@ -68,8 +70,7 @@ John keeps blogthedata.com indefinitely with auto-renew enabled, currently paid
 through August 6, 2028. Keep Google/Bing verification DNS records. Google Change
 of Address was filed October 9, 2026; both Bing properties are verified and the
 destination sitemap submitted. Bing provided no Site Move control; John accepted
-that evidence. The November 8, 2026 coverage review found no missing redirects;
-an indexing recheck follows on November 18, 2026.
+that evidence. The November 8, 2026 coverage review found no missing redirects.
 
 John chose on October 28, 2026 to retain the migration backup for several years
 and manage its Glacier Deep Archive lifecycle in this repository. The existing
@@ -77,15 +78,15 @@ standalone AWS stack `blogthedata-migration-backups` keeps its identity and
 protections. [Backup infrastructure](migration-backups.md) owns its template,
 review and human apply procedure. Source ownership does not establish deployment;
 verify the live lifecycle and eventual storage-class transition separately.
-Object Lock retention ends November 1, 2026. No teardown is authorized.
+Object Lock retention ended November 1, 2026. No teardown is authorized.
 
 John retired Heroku and deleted the Heroku account by November 11, 2026. The old
 app (release v315), its database and anything stored there are gone, so Heroku is
 no longer a recovery path; the migration backup above is.
 
 Blog images are now [rehosted on this site](blog-images.md), with responsive
-WebPs and original-source receipts. The `blogthedata` S3 bucket and CloudFront
-distribution remain retained; rehosting does not authorize their retirement.
+WebPs; the original-source receipts are in Git history. The `blogthedata` S3
+bucket and CloudFront distribution remain retained; rehosting does not authorize their retirement.
 Preserve private exports, independent backups, the recipe archive and migration
 receipts. Git history retains the completed plan bundle. The source repository
 can be unarchived for an authorized recovery.

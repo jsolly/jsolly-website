@@ -1,6 +1,6 @@
 // Recipe library constants shared by the recipe modules and
 // src/components/recipes/tools.
-import type { RecipeFilters, RecipeType } from "./types.js";
+import type { ApplianceKey, RecipeFilters, RecipeType } from "./types.js";
 
 /** Recipe ingredient amounts and timings are written for this many adults. */
 export const BASE_SERVINGS = 4;
@@ -22,7 +22,6 @@ export const mealLeftovers =
 
 // Main starches and available family sides; vegetable carbs are not starch categories.
 export const starchTypes = {
-	all: "All starches",
 	rice: "Rice",
 	pasta: "Pasta",
 	bread: "Bread",
@@ -58,12 +57,12 @@ export const defaultAppliances = {
 } as const;
 // The appliances a reader counts rather than ticks, with the most they can
 // have on hand; every other appliance is on hand (1) or not (0).
-export const applianceLimits = {
-	"Instant Pot": 2,
-	"Two air fryers": 2,
-} as const;
+export const applianceLimits: Readonly<Partial<Record<ApplianceKey, number>>> =
+	{ "Instant Pot": 2, "Two air fryers": 2 };
 // How many of an appliance a recipe that needs it uses (otherwise one).
-export const applianceNeeds = { "Two air fryers": 2 } as const;
+export const applianceNeeds: Readonly<Partial<Record<ApplianceKey, number>>> = {
+	"Two air fryers": 2,
+};
 // Pans may be used on a stovetop, grill or oven; recipes name their heat source.
 
 /** The recipe library's landing page; the recipe app's id, start URL and scope. */
@@ -103,8 +102,8 @@ export const proteins = {
 	eggs: "Eggs",
 	mixed: "Mixed meats",
 } as const;
-/** The family starches a library filter offers ("all" and "none" are not choices). */
-const { all: _anyStarch, none: _noStarch, ...familyStarches } = starchTypes;
+/** The family starches a library filter offers ("none" is not a choice). */
+const { none: _noStarch, ...familyStarches } = starchTypes;
 export const starchOptions = familyStarches;
 /**
  * The library's filters before a reader chooses: proteins, starches and
@@ -122,11 +121,11 @@ export const DEFAULT_FILTERS: RecipeFilters = {
 };
 /** Each nutrition filter's threshold, as the nutrition help states it. */
 export const nutritionThresholds = {
-	ironRich: "at least 20% Daily Value of iron per serving.",
+	ironRich: "At least 20% Daily Value of iron per serving.",
 	immuneSupport:
-		"at least 20% Daily Value in two or more of vitamins A, C, D, zinc and selenium per serving.",
+		"At least 20% Daily Value in two or more of vitamins A, C, D, zinc and selenium per serving.",
 	omega3:
-		"at least 0.5 g of recorded ALA, EPA, and DHA per meal serving or 8 oz smoothie glass. Missing nutrient observations are excluded. This is a recipe filter threshold, not a Daily Value.",
+		"At least 0.5 g of recorded ALA, EPA, and DHA per meal serving or 8 oz smoothie glass. Missing nutrient observations are excluded. This is a recipe filter threshold, not a Daily Value.",
 } as const;
 
 /** Shared labels and explanations for nutrition filters and recipe highlights. */

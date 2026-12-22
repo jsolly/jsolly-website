@@ -405,19 +405,6 @@
 			display: block;
 			width: 100%;
 		}
-		.meal-library :global(summary) {
-			cursor: pointer;
-			font-weight: 650;
-			min-height: 44px;
-			padding: 10px 0;
-		}
-		.meal-library :global(details p),
-		.meal-library :global(details li) {
-			font-size: 0.95rem;
-		}
-		.meal-library :global(details) {
-			border-top: 1px solid var(--recipe-line);
-		}
 		.meal-library :global(small) {
 			display: block;
 			font-size: 0.77rem;
@@ -432,8 +419,7 @@
 		.meal-library :global(li) {
 			margin: 0.35rem 0;
 		}
-		/* The bits-ui checks (each a <button>) drawn as checkboxes rather than the
-		   blog's button pill, filled only when checked. */
+		/* The bits-ui checks (each a <button>), filled only when checked. */
 		.meal-library :global([data-slot="checkbox"]) {
 			width: 19px;
 			height: 19px;

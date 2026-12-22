@@ -1,12 +1,6 @@
 extends: relaxed
 
-ignore: |
-  node_modules/
-  dist/
-  .astro/
-  .vercel/
-  .claude/
-  .playwright-mcp/
+ignore-from-file: .gitignore
 
 rules:
   # 80-char max is too tight for YAML carrying URLs, ARNs, and inline scripts.

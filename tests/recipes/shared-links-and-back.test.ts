@@ -4,8 +4,8 @@ import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
 import {
 	COLLECTIONS,
 	FAMILY_SIDE_LABEL,
-	loadCanonicalRecipes,
 	openLibraryPage,
+	recipes,
 	SERVINGS_LABEL,
 	visibleCardIds,
 	waitForLibraryReady,
@@ -18,7 +18,6 @@ it("A visitor opening a shared recipe link sees the sender's settings instead of
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const meal = recipes.find(
 		(recipe) => recipe.type === "meal" && recipe.familyOptions.length > 0,
 	);
@@ -31,7 +30,7 @@ it("A visitor opening a shared recipe link sees the sender's settings instead of
 		viewport: DESKTOP,
 	});
 	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+	const errors: string[] = collectErrors(page);
 	try {
 		// Establish prior preferences through real user controls.
 		await page.goto(`${site.origin}/recipes/${meal.id}/`);
@@ -98,7 +97,6 @@ it("A visitor who leaves the library and comes Back returns to its first page, p
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const firstPage = recipes
 		.filter((recipe) => recipe.type === "meal")
 		.slice(0, 6)

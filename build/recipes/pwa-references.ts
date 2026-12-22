@@ -15,17 +15,6 @@ export interface Reference {
 	readonly base: string;
 }
 
-/** What one built page names, and whether it links the recipe app's manifest. */
-interface PageReferences {
-	/**
-	 * In document order within each kind: src/href resources, then srcset
-	 * candidates, then island modules. The first recipe image is the
-	 * illustration a saved recipe keeps.
-	 */
-	readonly references: readonly Reference[];
-	readonly linksApp: boolean;
-}
-
 /**
  * Which module specifiers a script contributes. The app shell installs only
  * what loads statically; an offline save also follows every quoted asset, so
@@ -57,16 +46,12 @@ const SCRIPT_OR_STYLE = /\.(?:js|css)$/u;
 
 type Element = DefaultTreeAdapterTypes.Element;
 
-function attributesOf(element: Element): ReadonlyMap<string, string> {
-	return new Map(
+const attributesOf = (element: Element): ReadonlyMap<string, string> =>
+	new Map(
 		defaultTreeAdapter
 			.getAttrList(element)
-			.map(({ name, value, prefix }) => [
-				prefix ? `${prefix}:${name}` : name,
-				value,
-			]),
+			.map(({ name, value }) => [name, value]),
 	);
-}
 
 /** Every element under `node` in document order, skipping inert template contents. */
 function* elementsUnder(
@@ -82,22 +67,23 @@ function* elementsUnder(
 /**
  * The URLs the built page at site path `page` loads, read as a browser with
  * scripting disabled parses it, so the fallback stylesheets inside
- * <noscript> count.
+ * <noscript> count. In document order within each kind: src/href resources,
+ * then srcset candidates, then island modules. The first recipe image is the
+ * illustration a saved recipe keeps.
  */
-export function pageReferences(html: string, page: string): PageReferences {
+export function pageReferences(html: string, page: string): Reference[] {
 	const resources: string[] = [];
 	const candidates: string[] = [];
 	const islands: string[] = [];
-	let linksApp = false;
 	for (const element of elementsUnder(
 		parse(html, { scriptingEnabled: false }),
 	)) {
 		const tag = defaultTreeAdapter.getTagName(element);
 		const attributes = attributesOf(element);
 		const rel = attributes.get("rel")?.toLowerCase();
-		const isLink = tag === "link" && rel !== undefined;
 		const resourceLink =
-			isLink &&
+			tag === "link" &&
+			rel !== undefined &&
 			(LINK_RESOURCES.has(rel) ||
 				(rel === "alternate" &&
 					attributes.get("type")?.toLowerCase() === "text/markdown"));
@@ -115,16 +101,11 @@ export function pageReferences(html: string, page: string): PageReferences {
 				if (url) islands.push(url);
 			}
 		}
-		if (isLink && rel === "manifest" && attributes.get("href") === APP_MANIFEST)
-			linksApp = true;
 	}
-	return {
-		references: [...resources, ...candidates, ...islands].map((value) => ({
-			value,
-			base: page,
-		})),
-		linksApp,
-	};
+	return [...resources, ...candidates, ...islands].map((value) => ({
+		value,
+		base: page,
+	}));
 }
 
 function capturedPaths(source: string, pattern: RegExp): string[] {

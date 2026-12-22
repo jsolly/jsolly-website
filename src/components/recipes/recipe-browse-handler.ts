@@ -21,10 +21,7 @@ import {
 } from "./recipe-browse-fragments.js";
 import { renderBrowseHTML } from "./recipe-browse-html.js";
 import { browseLibraryDownload } from "./recipe-browse-library.js";
-import {
-	browseLibraryState,
-	browseSearchDownload,
-} from "./recipe-browse-search.js";
+import { browseSearchDownload } from "./recipe-browse-search.js";
 import type { RecipeType } from "./types.js";
 
 /**
@@ -116,10 +113,13 @@ export function createBrowseHandler({
 		}
 		const { recipes } = await library();
 		const parsed = parseBrowseParams(params, recipes);
-		const state = browseLibraryState(
-			parsed.query.trim() ? await search() : null,
-			parsed,
-		);
+		// Only a nonblank query needs the search download.
+		const state = parsed.query.trim()
+			? {
+					...parsed,
+					searchIndex: (await search()).index(parsed.settings.servings),
+				}
+			: parsed;
 		const collection = browsePageCollection(path);
 		const [html, collectionCards] = await Promise.all([
 			readPage(path),

@@ -1,16 +1,10 @@
-import {
-	applianceNeeds,
-	defaultAppliances,
-	nutritionHighlights,
-} from "./constants.js";
+import { applianceNeeds, nutritionHighlights } from "./constants.js";
 import {
 	type DailyNutrient,
 	dailyNutrition,
 	type NutritionSubject,
 	recordedOmega3,
 } from "./nutrition.js";
-import { ingredientAmount } from "./recipe-logic.js";
-import { isApplianceKey } from "./recipe-settings.js";
 import type {
 	ApplianceInventory,
 	ApplianceKey,
@@ -23,7 +17,7 @@ import type {
 	SummaryRecipe,
 } from "./types.js";
 
-/** What a recipe must match; an omitted criterion matches every recipe. */
+/** What a recipe must match; an empty selection or an unset check matches every recipe. */
 export interface RecipeCriteria {
 	readonly protein: readonly string[];
 	readonly vegetarian: boolean;
@@ -43,9 +37,6 @@ const IMMUNE_NUTRIENTS: ReadonlySet<string> = new Set([
 	"zinc",
 	"selenium",
 ]);
-// How many of an appliance a recipe that needs it uses (otherwise one).
-const APPLIANCE_NEEDS: Readonly<Partial<Record<ApplianceKey, number>>> =
-	applianceNeeds;
 const isHighlight = (key: string): key is NutritionHighlight =>
 	Object.hasOwn(nutritionHighlights, key);
 const HIGHLIGHTS = Object.keys(nutritionHighlights).filter(isHighlight);
@@ -60,7 +51,7 @@ export function nutrientFilters(
 	servings: ServingChoice,
 ): NutrientFlags {
 	if ("browse" in recipe) return recipe.browse.flags[servings];
-	const nutrients = dailyNutrition(recipe, servings, ingredientAmount);
+	const nutrients = dailyNutrition(recipe, servings);
 	const rich = (nutrient: DailyNutrient) =>
 		nutrient.amount !== null && nutrient.amount / nutrient.dailyValue >= 0.2;
 	return {
@@ -71,7 +62,7 @@ export function nutrientFilters(
 		iron: nutrients.some(
 			(nutrient) => nutrient.key === "iron" && rich(nutrient),
 		),
-		omega: recordedOmega3(recipe, servings, ingredientAmount) >= 0.5,
+		omega: recordedOmega3(recipe, servings) >= 0.5,
 	};
 }
 
@@ -114,12 +105,11 @@ const selectedMatches = (selection: readonly string[], value: string) =>
 
 /** Whether the reader has enough of every appliance the recipe needs. */
 function hasAppliances(
-	recipe: { readonly appliancesNeeded: readonly string[] },
+	recipe: { readonly appliancesNeeded: readonly ApplianceKey[] },
 	inventory: ApplianceInventory,
 ): boolean {
 	return recipe.appliancesNeeded.every(
-		(key) =>
-			isApplianceKey(key) && inventory[key] >= (APPLIANCE_NEEDS[key] ?? 1),
+		(key) => inventory[key] >= (applianceNeeds[key] ?? 1),
 	);
 }
 
@@ -128,16 +118,16 @@ export function matchesRecipe(
 	recipe: BrowseRecipe,
 	servings: ServingChoice,
 	{
-		protein = [],
-		vegetarian = false,
-		dumpAndGo = false,
-		starch = [],
-		immune = false,
-		iron = false,
-		omega = false,
-		ingredients = [],
-		appliances = defaultAppliances,
-	}: Partial<RecipeCriteria> = {},
+		protein,
+		vegetarian,
+		dumpAndGo,
+		starch,
+		immune,
+		iron,
+		omega,
+		ingredients,
+		appliances,
+	}: RecipeCriteria,
 ): boolean {
 	if (
 		!(

@@ -27,8 +27,7 @@ const ROUTE_MANIFEST = "src/generated/route-manifest.js";
 // Astro renders these through the shared shell, but they are not routes.
 const ERROR_PAGES = ["404.html", "500.html"] as const;
 const LLMS_TXT = "llms.txt";
-const MANIFEST_EXPORT =
-	/^export const (?<name>routes|markdownRoutes) = (?<json>.*?);$/gmsu;
+const ROUTES_EXPORT = /^export const routes = (?<json>.*);$/msu;
 const ABSOLUTE_URL = /https:\/\/www\.jsolly\.com\/[^\s)>\]`"]*/gu;
 // `/about.md`-style paths in code spans; `/blog/slug.md` and
 // `/recipes/<recipe-id>.md` are patterns, not files.
@@ -36,28 +35,18 @@ const MARKDOWN_PATH = /`(?<path>\/[^`\s]*\.md)`/gu;
 const PATTERN_PATH = /\/slug\.md$|</u;
 const INDEX_HTML = /index\.html$/u;
 
-const manifestSchema = z.object({
-	routes: z.array(z.string()),
-	markdownRoutes: z.array(z.tuple([z.string(), z.string()])),
-});
-type RouteManifest = z.infer<typeof manifestSchema>;
-
 /** The route list astro build wrote for the middleware. */
-async function readRouteManifest(): Promise<RouteManifest> {
+async function builtRoutes(): Promise<readonly string[]> {
+	// Read as text: Vite's config loader is closed by now and cannot import it.
 	const source = await readFile(join(ROOT, ROUTE_MANIFEST), "utf8");
-	const exports = Object.fromEntries(
-		[...source.matchAll(MANIFEST_EXPORT)].map((match) => {
-			const { name = "", json = "" } = match.groups ?? {};
-			return [name, JSON.parse(json)];
-		}),
-	);
-	return manifestSchema.parse(exports);
+	const { json = "" } = ROUTES_EXPORT.exec(source)?.groups ?? {};
+	return z.array(z.string()).parse(JSON.parse(json));
 }
 
 /** A route's page key: `/about/` is `/about`, and `/` stays `/`. */
 const pageKey = (route: string) => (route === "/" ? "/" : route.slice(0, -1));
 
-function routeProblems(site: BuiltSite, { routes }: RouteManifest): string[] {
+function routeProblems(site: BuiltSite, routes: readonly string[]): string[] {
 	const listed = new Set(routes);
 	const built = new Set(
 		[...site.pages.keys()]
@@ -79,7 +68,7 @@ function routeProblems(site: BuiltSite, { routes }: RouteManifest): string[] {
 
 function context7Problems(
 	site: BuiltSite,
-	{ routes }: RouteManifest,
+	routes: readonly string[],
 ): string[] {
 	const problems: string[] = [];
 	for (const file of [...routes.map(fileFor), ...ERROR_PAGES]) {
@@ -105,30 +94,14 @@ function context7Problems(
 
 async function markdownProblems(
 	site: BuiltSite,
-	{ routes, markdownRoutes }: RouteManifest,
+	routes: readonly string[],
 ): Promise<string[]> {
-	const siblings = new Map(markdownRoutes);
 	const problems: string[] = [];
-	for (const key of siblings.keys())
-		if (!routes.some((route) => pageKey(route) === key))
-			problems.push(
-				`${ROUTE_MANIFEST} gives Markdown for ${key}, which is no route`,
-			);
 	await Promise.all(
 		routes.map(async (route) => {
 			const key = pageKey(route);
-			const sibling = siblings.get(key);
-			if (sibling === undefined) {
-				if (markdownForPath(key, SITE_ORIGIN) === null)
-					problems.push(`${route} has no Markdown`);
-				return;
-			}
-			const expected = key === "/" ? "/index.md" : `${key}.md`;
-			if (sibling !== expected)
-				problems.push(
-					`${route}: Markdown sibling ${sibling}, expected ${expected}`,
-				);
-			const file = sibling.slice(1);
+			if (markdownForPath(key, SITE_ORIGIN) !== null) return;
+			const file = `${key.slice(1)}.md`;
 			if (!site.files.has(file)) {
 				problems.push(`${route}: Markdown sibling ${file} was not built`);
 				return;
@@ -172,14 +145,14 @@ async function llmsProblems(site: BuiltSite): Promise<string[]> {
 export async function agentDiscoveryProblems(
 	site: BuiltSite,
 ): Promise<string[]> {
-	const manifest = await readRouteManifest();
+	const routes = await builtRoutes();
 	const [markdown, llms] = await Promise.all([
-		markdownProblems(site, manifest),
+		markdownProblems(site, routes),
 		llmsProblems(site),
 	]);
 	return [
-		...routeProblems(site, manifest),
-		...context7Problems(site, manifest),
+		...routeProblems(site, routes),
+		...context7Problems(site, routes),
 		...markdown,
 		...llms,
 	];

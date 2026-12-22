@@ -22,20 +22,14 @@ class RecipeStorageError extends Error {
 const unreadable = (type: RecipeStorageRequest["type"]) =>
 	new RecipeStorageError(`The recipe worker's ${type} reply is unreadable.`);
 
-/** What a save stored: the recipe's id and the release of its saved copy. */
-export interface SaveReceipt {
-	readonly id: string;
-	readonly release: ReleaseId;
-}
-
-/** The receipt for saving `id` at `release`; throws the worker's refusal or an unreadable reply. */
-export function parseSaveReply(
+/** Returns when `reply` says the worker saved `id` at `release`; throws its refusal or an unreadable reply. */
+export function requireSaved(
 	reply: unknown,
-	{ id, release }: SaveReceipt,
-): SaveReceipt {
+	id: string,
+	release: ReleaseId,
+): void {
 	const { saved, id: savedId, release: savedRelease, error } = fieldsOf(reply);
-	if (saved === true && savedId === id && savedRelease === release)
-		return { id, release };
+	if (saved === true && savedId === id && savedRelease === release) return;
 	if (saved === false && isString(error)) throw new RecipeStorageError(error);
 	throw unreadable("SAVE_RECIPE");
 }

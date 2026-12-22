@@ -12,7 +12,7 @@
 	import { madeDate, madeDateFor, madeDateLabel, readMadeRecipes, watchMadeRecipes, writeMadeRecipe } from "./recipe-made.js";
 	import { collectionReturn, takeLegacyRedirect } from "./recipe-navigation.js";
 	import { createRecipePrintSession } from "./recipe-print-session.js";
-	import { parseCount, validateSettings, withServings } from "./recipe-settings.js";
+	import { clampDiners, parseCount, withServings } from "./recipe-settings.js";
 	import { readSavedSettings, writeRecipeSettings } from "./recipe-settings-store.js";
 	import { readRecipeURL, recipeHref, recipePageURL } from "./recipe-url.js";
 	import ShareRecipe from "./ShareRecipe.svelte";
@@ -78,7 +78,7 @@
 	}
 
 	function setSideDiners(value: string) {
-		settings = { ...settings, familyDiners: validateSettings({ ...settings, familyDiners: parseCount(value) }).familyDiners };
+		settings = { ...settings, familyDiners: clampDiners(settings.servings, parseCount(value)) };
 		replacePageURL();
 		persistPreferences();
 	}

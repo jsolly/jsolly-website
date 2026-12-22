@@ -4,7 +4,7 @@
 
 import { fieldsOf, isArrayOf, isRecord, isString } from "../../lib/guards.js";
 import type { ReleaseId } from "../../lib/release-id.js";
-import { isRecipeId, isRecipeType } from "./guards.js";
+import { isRecipeType } from "./guards.js";
 import {
 	createJsonDownloader,
 	type DownloadFailures,
@@ -89,7 +89,7 @@ function recipeFromPack(
 	return recipe;
 }
 
-/** Loads a recipe of the loader's release; ids that are not recipe ids reject without a request. */
+/** Loads a recipe of the loader's release. */
 export type RecipePackLoader = (id: string) => Promise<Recipe>;
 
 const PACK_FAILURES: DownloadFailures = {
@@ -112,11 +112,9 @@ const PACK_FAILURES: DownloadFailures = {
 export function createRecipePackLoader(release: ReleaseId): RecipePackLoader {
 	const fetchJson = createJsonDownloader<Recipe>(PACK_FAILURES);
 	return (id) =>
-		isRecipeId(id)
-			? fetchJson({
-					url: `/recipes/data/packs/${id}.json`,
-					headers: { "X-Recipe-Release": release },
-					admit: (body) => recipeFromPack(body, id, release),
-				})
-			: Promise.reject(new Error(`Not a recipe id: ${JSON.stringify(id)}`));
+		fetchJson({
+			url: `/recipes/data/packs/${id}.json`,
+			headers: { "X-Recipe-Release": release },
+			admit: (body) => recipeFromPack(body, id, release),
+		});
 }

@@ -11,14 +11,14 @@ export const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 /** The repository's built site, as `npm run build` writes it. */
 export const DIST = join(ROOT, "dist");
 
-/** The release the build in `dist` records in its release.json. */
-export async function builtRelease(dist = DIST): Promise<ReleaseId> {
+/** The release the build records in dist/release.json. */
+export async function builtRelease(): Promise<ReleaseId> {
 	const { sha } = fieldsOf(
-		JSON.parse(await readFile(join(dist, "release.json"), "utf8")),
+		JSON.parse(await readFile(join(DIST, "release.json"), "utf8")),
 	);
 	if (!isReleaseId(sha))
 		throw new Error(
-			`${dist}/release.json names no release: ${JSON.stringify(sha)}`,
+			`${DIST}/release.json names no release: ${JSON.stringify(sha)}`,
 		);
 	return sha;
 }

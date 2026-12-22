@@ -19,16 +19,11 @@ export async function readOptional(file: URL): Promise<string | null> {
 	}
 }
 
-/** The file's text; a missing file is an error that names it. */
-export async function readRequired(file: URL): Promise<string> {
-	const text = await readOptional(file);
-	if (text === null) throw new Error(`Missing ${fileURLToPath(file)}`);
-	return text;
-}
-
 /** The file's JSON value, still unchecked; a missing file is an error that names it. */
 export async function readJson(file: URL): Promise<unknown> {
-	return JSON.parse(await readRequired(file));
+	const text = await readOptional(file);
+	if (text === null) throw new Error(`Missing ${fileURLToPath(file)}`);
+	return JSON.parse(text);
 }
 
 /** Replaces the file's text, creating its directory first. */

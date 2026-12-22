@@ -10,6 +10,8 @@ import {
 } from "./site.helpers.ts";
 
 const POST = "12-questions-you-should-ask-at-your-next-interview";
+// A sentence of the post's own body (src/content/blog/posts/).
+const POST_SENTENCE = "What is your Dev to QA ratio?";
 
 it("An agent asking a blog post for Markdown gets the post's Markdown at the same URL, which still serves the page as HTML", async ({
 	site,
@@ -21,6 +23,7 @@ it("An agent asking a blog post for Markdown gets the post's Markdown at the sam
 	assert.match(answer.contentType, /^text\/markdown/u);
 	assert.match(answer.vary, /Accept/u);
 	assert.equal(answer.body, await builtPostMarkdown(POST));
+	assert.ok(answer.body.includes(POST_SENTENCE), "the article's text");
 
 	const page = await htmlAnswer(browser, site.origin, path);
 	assert.equal(page.status, 200);

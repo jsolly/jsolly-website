@@ -25,7 +25,6 @@ import type { BrowseSearch } from "./recipe-browse-search.js";
 import { reportFailure } from "./recipe-failures.js";
 import type { SavedRecipe, SavedRecipes } from "./recipe-offline-protocol.js";
 import { orderRecipeIds } from "./recipe-order.js";
-import { APPLIANCE_KEYS } from "./recipe-settings.js";
 import type { BrowseResult } from "./recipe-summary.js";
 import {
 	type RecipeLink,
@@ -37,7 +36,6 @@ import {
 import type {
 	BrowseRecipe,
 	RecipeCardSummary,
-	RecipeFilters,
 	RecipeIndexEntry,
 	RecipeType,
 	SavedSettings,
@@ -115,16 +113,6 @@ const DEFAULT_SETTINGS: SavedSettings = {
 	appliancesOnHand: defaultAppliances,
 	familyChoice: {},
 };
-const FILTER_KEYS: readonly (keyof RecipeFilters)[] = [
-	"proteinChoice",
-	"starchChoice",
-	"ingredientChoice",
-	"vegetarianOnly",
-	"immuneSupport",
-	"ironRich",
-	"omega3",
-	"dumpAndGo",
-];
 const FAILURE_MESSAGES: Readonly<Record<FailureReason, string>> = {
 	RECIPE_RELEASE_MISMATCH:
 		"A newer recipe library is available. Update and reload to continue.",
@@ -152,8 +140,8 @@ const keyOf = ({ saved, collection, query, settings }: LibraryInputs) =>
 		collection,
 		query,
 		settings.servings,
-		FILTER_KEYS.map((key) => settings.filters[key]),
-		APPLIANCE_KEYS.map((key) => settings.appliancesOnHand[key]),
+		settings.filters,
+		settings.appliancesOnHand,
 	]);
 
 /** Loads a module split out of the startup bundle; failing to fetch it is a failed download. */
@@ -405,10 +393,8 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		// The release's search index downloads only to search it; saved recipes
 		// are published in full, so a search indexes them itself.
 		if (query.trim() && mine.source === "library") {
-			const { browseLibraryState } = await lazily(
-				() => import("./recipe-browse-search.js"),
-			);
-			browsing = browseLibraryState(await search(), browsing);
+			const searchIndex = (await search()).index(settings.servings);
+			browsing = { ...browsing, searchIndex };
 		}
 		return createBrowseLibraryPage(recipes, collection, browsing, release);
 	}

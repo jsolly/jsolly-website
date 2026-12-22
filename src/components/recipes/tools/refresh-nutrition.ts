@@ -6,13 +6,11 @@
 import { mkdir, realpath } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { z } from "zod";
-import { isRecord } from "../../../lib/guards.js";
 import {
 	parseCanonicalLibrary,
 	parseNutritionRegistry,
 } from "../recipe-schema.server.js";
-import { readOptional, readRequired, runCli, writeText } from "./cli.js";
+import { jsonText, readJson, readOptional, runCli, writeText } from "./cli.js";
 import {
 	type CacheRecord,
 	fdcIdOf,
@@ -99,7 +97,7 @@ function refreshModels(
 	const skippedRows: RefreshReceipt["skippedRows"][number][] = [];
 	const collections = [
 		...Object.entries(result.recipes),
-		...Object.entries(result.familyOptions ?? {}).map(
+		...Object.entries(result.familyOptions).map(
 			([id, rows]) => [`${id}/family`, rows] as const,
 		),
 	];
@@ -131,7 +129,7 @@ function refreshModels(
 	}
 	for (const recipe of recipeResult.recipes) {
 		for (const option of recipe.familyOptions) {
-			const row = result.familyOptions?.[recipe.id]?.find(
+			const row = result.familyOptions[recipe.id]?.find(
 				({ ingredientId }) => ingredientId === option.id,
 			);
 			if (row === undefined)
@@ -160,59 +158,6 @@ function refreshModels(
 	};
 	result.apiRefresh = receipt;
 	return { nutrition: result, recipes: recipeResult, receipt };
-}
-
-/** A number as the reviver saw it, beside the JSON text that spelled it. */
-const sourceNumber = z.object({ number: z.number(), raw: z.string() });
-const isList = (value: unknown): value is readonly unknown[] =>
-	Array.isArray(value);
-
-/** `item`, with each number that `old` holds at the same place written as `old` spelled it. */
-function preserveNumbers(item: unknown, old: unknown): unknown {
-	if (typeof item === "number") {
-		const spelled = sourceNumber.safeParse(old);
-		return spelled.success && spelled.data.number === item
-			? JSON.rawJSON(spelled.data.raw)
-			: item;
-	}
-	if (isList(item))
-		return item.map((entry, index) =>
-			preserveNumbers(entry, isList(old) ? old[index] : undefined),
-		);
-	if (isRecord(item))
-		return Object.fromEntries(
-			Object.entries(item).map(([key, entry]) => [
-				key,
-				preserveNumbers(entry, isRecord(old) ? old[key] : undefined),
-			]),
-		);
-	return item;
-}
-
-/** `value` as JSON that keeps the reviewed numeric spellings (0.0 versus 0) of `originalText`. */
-function serializePreservingNumbers(
-	value: unknown,
-	originalText: string,
-): string {
-	const parsed = JSON.parse(originalText);
-	if (JSON.stringify(parsed) === JSON.stringify(value)) return originalText;
-	// A first refresh only appends its receipt: keep every other byte.
-	if (
-		isRecord(parsed) &&
-		isRecord(value) &&
-		!Object.hasOwn(parsed, "apiRefresh") &&
-		JSON.stringify({ ...parsed, apiRefresh: undefined }) ===
-			JSON.stringify({ ...value, apiRefresh: undefined })
-	) {
-		const { apiRefresh } = value;
-		return `${originalText.trimEnd().slice(0, -1).trimEnd()},\n\t"apiRefresh": ${JSON.stringify(apiRefresh, null, "\t").replaceAll("\n", "\n\t")}\n}\n`;
-	}
-	const original: unknown = JSON.parse(
-		originalText,
-		(_key, item, { source }) =>
-			typeof item === "number" ? { number: item, raw: source } : item,
-	);
-	return `${JSON.stringify(preserveNumbers(value, original), null, "\t")}\n`;
 }
 
 interface RefreshOptions {
@@ -244,7 +189,7 @@ const reviewedIds = (nutrition: NutritionModel) =>
 		...new Set(
 			[
 				...Object.values(nutrition.recipes),
-				...Object.values(nutrition.familyOptions ?? {}),
+				...Object.values(nutrition.familyOptions),
 			]
 				.flat()
 				.filter((row) => !isHybridProfile(row))
@@ -271,10 +216,8 @@ await runCli(async (argv): Promise<0> => {
 	const cacheDirectory = await realDirectory(cache);
 	if (cacheDirectory.href.startsWith(ROOT.href))
 		throw new Error("Public response cache must be outside the repository.");
-	const nutritionText = await readRequired(NUTRITION);
-	const recipeText = await readRequired(RECIPES);
-	const nutrition = parseNutritionRegistry(JSON.parse(nutritionText));
-	const recipes = parseCanonicalLibrary(JSON.parse(recipeText));
+	const nutrition = parseNutritionRegistry(await readJson(NUTRITION));
+	const recipes = parseCanonicalLibrary(await readJson(RECIPES));
 	const ids = reviewedIds(nutrition);
 	const records = new Map<number, CacheRecord>();
 	for (const id of ids) {
@@ -300,15 +243,10 @@ await runCli(async (argv): Promise<0> => {
 		throw new Error("nutrition-data.json names no reviewed FDC record.");
 	const foods = new Map([...records].map(([id, { food }]) => [id, food]));
 	const refreshed = refreshModels(nutrition, recipes, foods, retrievedAt);
-	await writeText(
-		NUTRITION,
-		serializePreservingNumbers(refreshed.nutrition, nutritionText),
-	);
+	if (JSON.stringify(nutrition) !== JSON.stringify(refreshed.nutrition))
+		await writeText(NUTRITION, jsonText(refreshed.nutrition));
 	if (JSON.stringify(recipes) !== JSON.stringify(refreshed.recipes))
-		await writeText(
-			RECIPES,
-			serializePreservingNumbers(refreshed.recipes, recipeText),
-		);
+		await writeText(RECIPES, jsonText(refreshed.recipes));
 	console.info(
 		JSON.stringify({
 			foods: foods.size,

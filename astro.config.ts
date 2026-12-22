@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { glob, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
@@ -6,7 +6,6 @@ import svelte from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroConfig, AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
-import { globby } from "globby";
 import { checkBuiltSite } from "./build/checks/index.js";
 import { writeMarkdownSiblings } from "./build/markdown-siblings.js";
 import { pinStylesheets } from "./build/vercel-static-assets.js";
@@ -57,9 +56,8 @@ function builtRoutes(pathnames: readonly string[]): string[] {
 /**
  * Writes each published blog and recipe page's static Markdown sibling, then
  * the gitignored src/generated/route-manifest.js: `routes`, one per page the
- * build emitted, and `markdownRoutes`, the page-to-sibling pairs.
- * middleware.ts imports both, and Vercel bundles the middleware after
- * `npm run build`, so it ships this build's lists. Registered after the
+ * build emitted. middleware.ts imports it, and Vercel bundles the middleware
+ * after `npm run build`, so it ships this build's list. Registered after the
  * other output integrations, so the siblings convert the pages they finished.
  */
 function routeManifest(maintenance: boolean): AstroIntegration {
@@ -70,20 +68,15 @@ function routeManifest(maintenance: boolean): AstroIntegration {
 			"astro:config:done": ({ config }) => {
 				output = new URL("src/generated/route-manifest.js", config.root);
 			},
-			"astro:build:done": async ({ dir, pages, logger }) => {
+			"astro:build:done": async ({ dir, pages }) => {
 				if (!output) throw new Error("route-manifest: config:done never ran");
 				const routes = builtRoutes(pages.map(({ pathname }) => pathname));
-				const markdownRoutes = await writeMarkdownSiblings(
-					fileURLToPath(dir),
-					routes,
-					maintenance,
-				);
+				await writeMarkdownSiblings(fileURLToPath(dir), routes, maintenance);
 				await mkdir(new URL(".", output), { recursive: true });
 				await writeFile(
 					output,
-					`// Written by astro build (routeManifest in astro.config.ts). Do not edit.\nexport const routes = ${JSON.stringify(routes, null, "\t")};\nexport const markdownRoutes = ${JSON.stringify(markdownRoutes, null, "\t")};\n`,
+					`// Written by astro build (routeManifest in astro.config.ts). Do not edit.\nexport const routes = ${JSON.stringify(routes, null, "\t")};\n`,
 				);
-				logger.info(`Wrote ${markdownRoutes.length} Markdown page siblings.`);
 			},
 		},
 	};
@@ -157,7 +150,9 @@ function vercelStaticAssets(
 				if (!deploymentId) return;
 				// Astro's static renderer omits the adapter's asset query on CSS
 				// links. Patch only their hrefs, preserving scripts and island DOM.
-				const files = await globby("**/*.html", { cwd: fileURLToPath(dir) });
+				const files = await Array.fromAsync(
+					glob("**/*.html", { cwd: fileURLToPath(dir) }),
+				);
 				await Promise.all(
 					files.map(async (file) => {
 						const output = new URL(file, dir);

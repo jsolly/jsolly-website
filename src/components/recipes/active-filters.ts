@@ -1,4 +1,9 @@
-import { nutritionHighlights, proteins, starchOptions } from "./constants.js";
+import {
+	nutritionHighlights,
+	nutritionThresholds,
+	proteins,
+	starchOptions,
+} from "./constants.js";
 import type {
 	CheckFilter,
 	ChoiceFilter,
@@ -23,22 +28,45 @@ interface ChipContext {
 	readonly ingredientLabels: Readonly<Record<string, string>>;
 }
 
-// The checkbox filters' visible labels, in the order the Filters section
-// lists them.
-const CHECK_LABELS: readonly (readonly [CheckFilter, string])[] = [
-	["vegetarianOnly", "Vegetarian"],
-	["dumpAndGo", "Dump and go"],
-	["immuneSupport", nutritionHighlights.immune.label],
-	["ironRich", nutritionHighlights.iron.label],
-	["omega3", nutritionHighlights.omega.label],
-];
+/** One nutrition check: its filter, label and, for a nutrient highlight, its threshold. */
+interface NutritionCheck {
+	readonly key: CheckFilter;
+	readonly label: string;
+	readonly threshold?: string;
+}
+
+/**
+ * The checks a collection offers, in the Filters section's order: Vegetarian
+ * and Dump and go on meals only, and Iron-rich only where the collection has
+ * an iron-rich recipe, as browseFilterSettings applies them.
+ */
+export function nutritionChecks(
+	collection: RecipeType,
+	hasIron: boolean,
+): NutritionCheck[] {
+	const { immune, iron, omega } = nutritionHighlights;
+	const { immuneSupport, ironRich, omega3 } = nutritionThresholds;
+	return [
+		...(collection === "meal"
+			? ([
+					{ key: "vegetarianOnly", label: "Vegetarian" },
+					{ key: "dumpAndGo", label: "Dump and go" },
+				] as const)
+			: []),
+		{ key: "immuneSupport", label: immune.label, threshold: immuneSupport },
+		...(hasIron
+			? ([{ key: "ironRich", label: iron.label, threshold: ironRich }] as const)
+			: []),
+		{ key: "omega3", label: omega.label, threshold: omega3 },
+	];
+}
 
 /**
  * What narrows the collection's results, one chip each in the controls' order:
  * the chosen proteins and carbs (meals) or ingredients (smoothies), each
  * checked filter, then the search. Only filters the browse applies count, as
- * in browseFilterSettings: meal-only choices on meals, ingredients on
- * smoothies, and Iron-rich only where the collection has an iron-rich recipe.
+ * in browseFilterSettings: proteins and carbs on meals, ingredients on
+ * smoothies, and the checks the collection offers.
  * Appliances are the reader's kitchen, not a filter, so they never appear.
  */
 export function activeFilters(
@@ -46,23 +74,16 @@ export function activeFilters(
 	query: string,
 	{ collection, hasIron, ingredientLabels }: ChipContext,
 ): FilterChip[] {
-	const meal = collection === "meal";
-	const applies: Readonly<Record<CheckFilter, boolean>> = {
-		vegetarianOnly: meal,
-		dumpAndGo: meal,
-		immuneSupport: true,
-		ironRich: hasIron,
-		omega3: true,
-	};
 	const choices: readonly (readonly [
 		ChoiceFilter,
 		Readonly<Record<string, string>>,
-	])[] = meal
-		? [
-				["proteinChoice", proteins],
-				["starchChoice", starchOptions],
-			]
-		: [["ingredientChoice", ingredientLabels]];
+	])[] =
+		collection === "meal"
+			? [
+					["proteinChoice", proteins],
+					["starchChoice", starchOptions],
+				]
+			: [["ingredientChoice", ingredientLabels]];
 	const chips: FilterChip[] = choices.flatMap(([key, labels]) =>
 		filters[key].map((value) => ({
 			key,
@@ -70,8 +91,8 @@ export function activeFilters(
 			label: labels[value] ?? value,
 		})),
 	);
-	for (const [key, label] of CHECK_LABELS)
-		if (filters[key] && applies[key]) chips.push({ key, label });
+	for (const { key, label } of nutritionChecks(collection, hasIron))
+		if (filters[key]) chips.push({ key, label });
 	const search = query.trim();
 	if (search) chips.push({ key: "query", label: `“${search}”` });
 	return chips;

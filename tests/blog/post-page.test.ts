@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { PRODUCTION_ORIGIN } from "../../monitoring/production-sanity-scenario.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
-import {
-	collectErrors,
-	stubOffOrigin,
-	waitForHydration,
-} from "../helpers/browser.ts";
 import { it } from "../helpers/fixtures.ts";
 import { navigate, openBrowsePage } from "./blog.helpers.ts";
 
@@ -19,19 +14,12 @@ it("A visitor can copy a post heading's link, and each copy is announced", async
 	site,
 	browser,
 }) => {
-	const context = await browser.newContext();
+	const { context, page, errors } = await openBrowsePage(browser, site);
 	try {
 		await context.grantPermissions(["clipboard-read", "clipboard-write"], {
 			origin: site.origin,
 		});
-		await stubOffOrigin(context, site.origin);
-		const page = await context.newPage();
-		page.setDefaultTimeout(5000);
-		const errors: string[] = collectErrors(page);
-		await page.goto(`${site.origin}${postHref(POST_SLUG)}`, {
-			waitUntil: "load",
-		});
-		await waitForHydration(page);
+		await navigate(site, page, postHref(POST_SLUG));
 		const status = page.locator("#heading-copy-status");
 		const headingLink = page.locator(`h1#${TITLE_ID} .heading-link`);
 		await headingLink.click();

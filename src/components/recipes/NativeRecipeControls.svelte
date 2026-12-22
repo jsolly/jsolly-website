@@ -2,10 +2,10 @@
 	import Button from "../../lib/components/ui/button.svelte";
 	import Input from "../../lib/components/ui/input.svelte";
 	import NativeSelect from "../../lib/components/ui/native-select.svelte";
-	import { applianceChoices, applianceLimits, DEFAULT_FILTERS, defaultAppliances, nutritionThresholds, proteins, starchOptions } from "./constants.js";
-	import { APPLIANCE_KEYS } from "./recipe-settings.js";
+	import { nutritionChecks } from "./active-filters.js";
+	import { applianceChoices, applianceLimits, DEFAULT_FILTERS, defaultAppliances, proteins, starchOptions } from "./constants.js";
 	import type { FilterChoices } from "./recipe-summary.js";
-	import type { ApplianceKey, CheckFilter, ChoiceFilter, RecipeType } from "./types.js";
+	import type { ChoiceFilter, RecipeType } from "./types.js";
 
 	// The library's no-JavaScript form: a GET to the collection's browse
 	// function, starting from the default filters and kitchen. The browse
@@ -18,9 +18,6 @@
 	}
 
 	let { collection, pathname, metadata }: Props = $props();
-	const LIMITS: Readonly<Partial<Record<ApplianceKey, number>>> = applianceLimits;
-	const THRESHOLDS: Readonly<Partial<Record<CheckFilter, string>>> = nutritionThresholds;
-	const shownAppliances = $derived(APPLIANCE_KEYS.filter((key) => metadata.shownAppliances.includes(key)).map((key) => [key, applianceChoices[key]] as const));
 	const choiceGroups = $derived<readonly { readonly name: ChoiceFilter; readonly label: string; readonly options: Readonly<Record<string, string>> }[]>(
 		collection === "meal"
 			? [
@@ -29,23 +26,18 @@
 				]
 			: [{ name: "ingredientChoice", label: "Ingredients", options: metadata.smoothieIngredients }],
 	);
-	const checks = $derived<readonly (readonly [CheckFilter, string])[]>([
-		...(collection === "meal" ? ([["vegetarianOnly", "Vegetarian"], ["dumpAndGo", "Dump and go"]] as const) : []),
-		["immuneSupport", "Immune support"],
-		...(metadata.collectionHasIron ? ([["ironRich", "Iron-rich"]] as const) : []),
-		["omega3", "High in Omega-3s"],
-	]);
+	const checks = $derived(nutritionChecks(collection, metadata.collectionHasIron));
 </script>
 
 <form id="recipe-browse-form" class="native-recipe-controls" method="get" action={pathname}>
 	<input type="hidden" name="browse" value="1" />
 	<input type="hidden" name="seed" value="" />
-	<fieldset><legend>Appliances on hand</legend><div class="appliances">{#each shownAppliances as [key, label], index (key)}<label for={`native-appliance-${index}`}>{label}<NativeSelect id={`native-appliance-${index}`} name={`appliance.${key}`} value={defaultAppliances[key]}>{#each Array.from({ length: (LIMITS[key] ?? 1) + 1 }, (_, count) => count) as count (count)}<option value={count}>{count === 0 ? "None" : count}</option>{/each}</NativeSelect></label>{/each}</div></fieldset>
+	<fieldset><legend>Appliances on hand</legend><div class="appliances">{#each metadata.shownAppliances as key, index (key)}<label for={`native-appliance-${index}`}>{applianceChoices[key]}<NativeSelect id={`native-appliance-${index}`} name={`appliance.${key}`} value={defaultAppliances[key]}>{#each Array.from({ length: (applianceLimits[key] ?? 1) + 1 }, (_, count) => count) as count (count)}<option value={count}>{count === 0 ? "None" : count}</option>{/each}</NativeSelect></label>{/each}</div></fieldset>
 	<fieldset class="filters"><legend>Filters</legend>
 		{#each choiceGroups as group (group.name)}
 			<fieldset><legend>{group.label}</legend><div class="choices">{#each Object.entries(group.options) as [value, label] (value)}<label><input type="checkbox" name={group.name} {value} checked={DEFAULT_FILTERS[group.name].includes(value)} />{label}</label>{/each}</div></fieldset>
 		{/each}
-		<div class="choices">{#each checks as [key, label] (key)}<label title={THRESHOLDS[key]}><input type="checkbox" name={key} value="1" checked={DEFAULT_FILTERS[key]} />{label}</label>{/each}</div></fieldset>
+		<div class="choices">{#each checks as { key, label, threshold } (key)}<label title={threshold}><input type="checkbox" name={key} value="1" checked={DEFAULT_FILTERS[key]} />{label}</label>{/each}</div></fieldset>
 	<label for="native-recipe-search">Search recipes<Input id="native-recipe-search" name="q" type="search" value="" maxlength={200} placeholder="Try chicken, garlic, or air fryer" /></label>
 	<p>Search names, ingredients, equipment and cooking details. Apply filters to reload the results.</p>
 	<div class="actions"><Button type="submit">Apply filters</Button><a href={pathname}>Reset filters</a></div>

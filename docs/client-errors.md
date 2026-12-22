@@ -58,7 +58,7 @@ like this:
 
 `api/client-error.ts` validates the report, then writes one structured line. An
 error report takes this shape; the forwarding probe writes the `info` line shown
-under Forwarding liveness instead, and the sink refuses any other level:
+under Forwarding liveness instead:
 
 ```json
 {"level":"error","message":"Client error reported on /recipes/","context":{"category":"recipe-update","page":"/recipes/"},"error":{"name":"recipe-update","message":"A recipe app update failed."}}
@@ -139,7 +139,9 @@ CloudWatch, and logs a structured `client-error-admission-unavailable` error to
 the Vercel runtime log. The SDK also warns when a configured rule is missing.
 Responses remain `no-store`. The browser reporter never retries automatically.
 The two bounded SDK calls add at most one second before the sink's existing
-8-second forwarding deadline, within the function's 10-second maximum.
+8-second forwarding deadline, within the function's 10-second maximum. Do not
+flood the production receiver to test limits; no automated test covers denial or
+duplicate cases.
 
 Counters are distributed by Vercel, not kept in function memory. They are
 per-region fixed windows, so they are not a strict worldwide billing cap and a
@@ -147,14 +149,6 @@ boundary between windows permits a burst. Public reports remain unauthenticated:
 Origin validation is not proof that a failure occurred. A sustained attacker can
 still consume the budget or submit false errors within it. Use the browser sanity check
 and server-side diagnostics to investigate an alert.
-
-## Firewall configuration
-
-`config/security/client-error-limits.json` defines the shared rate-limit rule
-IDs and timeouts used by `src/lib/client-error-admission.ts`. The corresponding
-Vercel Firewall rules return `429` once limits are exceeded while the existing
-per-IP rule keeps its 60/minute budget. Do not flood the production receiver to
-test limits; no automated test covers denial or duplicate cases.
 
 ## Threshold
 

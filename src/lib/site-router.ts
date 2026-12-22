@@ -31,8 +31,8 @@ const RETIRED_PATHS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The router a deployment of a build with `markdownRoutes` (published page
- * key to its generated static `.md` sibling) runs under `env`:
+ * The router a deployment of a build with `routes` (each published page as
+ * `/path/`) runs under `env`:
  * - the same URL serves HTML or Markdown by `Accept`, with `Vary: Accept`;
  * - an explicit recipe browse submission rewrites to the browse function, uncached;
  * - every answer for a retired page is `noindex`;
@@ -44,7 +44,7 @@ const RETIRED_PATHS: ReadonlySet<string> = new Set([
  * request.
  */
 export function siteRouter(
-	markdownRoutes: ReadonlyMap<string, string>,
+	routes: ReadonlySet<string>,
 	env: DeploymentEnv,
 ): (request: Request) => Response {
 	const pageHeaders = previewResponseHeaders(parseVercelEnv(env.VERCEL_ENV));
@@ -52,7 +52,7 @@ export function siteRouter(
 
 	// Each kind of answer, with `indexing` added to its headers.
 	const answersFor = (indexing: Readonly<Record<string, string>>) => ({
-		agent: agentRouter({ markdownRoutes, maintenance, headers: indexing }),
+		agent: agentRouter({ routes, maintenance, headers: indexing }),
 		browse: { ...pageHeaders, ...NEGOTIATED, ...UNCACHED, ...indexing },
 		page: { ...pageHeaders, ...NEGOTIATED, ...indexing },
 		file: { ...pageHeaders, ...indexing },

@@ -13,9 +13,9 @@ import Layout from "../layouts/Layout.astro";
     description={`John Solly is the ${ROLE}, a software engineer who has worked in startups, Fortune 500s, federal agencies and universities.`}
 >
     <div
-        class="about-section bg-subtle-dark-overlay-lvl-2 text-text mx-auto rounded-lg p-6 shadow-lg"
+        class="mx-auto rounded-lg p-6 shadow-lg"
     >
-        <div class="profile flex flex-col items-center md:flex-row">
+        <div class="flex flex-col items-center md:flex-row">
             <Image
                 src={jsollyImage}
                 alt="John Solly Avatar"
@@ -25,19 +25,19 @@ import Layout from "../layouts/Layout.astro";
             />
             <div>
                 <h1
-                    class="text-text text-2xl leading-none font-bold tracking-tight"
+                    class="text-2xl leading-none font-bold tracking-tight"
                 >
                     John Solly
                 </h1>
-                <p class="text-text leading-relaxed tracking-wide">
+                <p class="leading-relaxed tracking-wide">
                     {SHORT_ROLE}
                 </p>
-                <div class="social-links mt-3 flex">
+                <div class="mt-3 flex">
                     <SocialLinks imgLoading="eager" />
                 </div>
             </div>
         </div>
-        <div class="about-content mt-4 space-y-4 text-xl">
+        <div class="mt-4 space-y-4 text-xl">
             <p>
                 A hands-on AI practitioner who transitioned to a CTO role to
                 broaden my impact.
@@ -54,7 +54,7 @@ import Layout from "../layouts/Layout.astro";
                 these capabilities to meaningful missions.
             </p>
             <p>
-                Please <a href="/contact/" class="text-accent underline"
+                Please <a href="/contact/" class="text-blue-700 underline"
                     >reach out</a
                 > if you are interested in spatial systems or advancing AI
                 within the federal government.

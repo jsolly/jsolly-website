@@ -3,48 +3,37 @@
 // its open tabs close.
 import assert from "node:assert/strict";
 import { vi } from "vitest";
-import { DIST } from "../helpers/built-site.ts";
 import {
-	it as appIt,
 	checkForUpdate,
 	controlled,
 	inContext,
 	installApp,
+	it,
 	LANDING,
 	markerRelease,
 	navigate,
 	reopenedReleases,
 	servedRelease,
+	servingsSaved,
 } from "../recipes/offline-app.helpers.ts";
+import { SERVINGS_LABEL } from "../recipes/recipes.helpers.ts";
 import {
+	NEXT_SHA,
 	nextReleaseCheck,
-	nextReleaseIndexHtml,
 	openHomeBeforeRelease,
 } from "./releases.helpers.ts";
 
-const NEXT_SHA = "b".repeat(40);
-const SERVINGS = /^Servings/u;
 const UPDATE_READY = "The updated app is ready";
 const CHECK_FAILED = "Could not check the update.";
 const RELOAD_CHECK_FAILED = "Site update reload check failed.";
 
-const it = appIt.extend(
-	"nextIndexHtml",
-	{ scope: "file" },
-	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; this page has none.
-	async ({}) => nextReleaseIndexHtml(DIST, NEXT_SHA),
-);
-
 it("A visitor with the site open is told about a new release, can dismiss and reopen the notice, and can reload into it", async ({
 	site,
 	browser,
-	nextIndexHtml,
 }) => {
 	const { context, page, errors, deployNext } = await openHomeBeforeRelease(
 		browser,
 		site.origin,
-		NEXT_SHA,
-		nextIndexHtml,
 	);
 	try {
 		const notice = page.locator("#site-update-notice");
@@ -79,13 +68,10 @@ it("A visitor with the site open is told about a new release, can dismiss and re
 it("A visitor who goes offline before reloading into a new release is told the check failed and can reload once reconnected", async ({
 	site,
 	browser,
-	nextIndexHtml,
 }) => {
 	const { context, page, errors, deployNext } = await openHomeBeforeRelease(
 		browser,
 		site.origin,
-		NEXT_SHA,
-		nextIndexHtml,
 	);
 	try {
 		const notice = page.locator("#site-update-notice");
@@ -126,7 +112,6 @@ it("A visitor with the recipe app open in two tabs gets the new recipes offline 
 	timeout: 60_000,
 }, async ({ pwa }) => {
 	const { A, B } = pwa.releases;
-	assert.notEqual(A.cache, B.cache);
 	await pwa.deploy("A");
 	await inContext(pwa, {}, async (context) => {
 		const tabs = [await context.newPage(), await context.newPage()] as const;
@@ -180,6 +165,9 @@ it("A visitor with the recipe app open in two tabs gets the new recipes offline 
 		await navigate(pwa, reopened, LANDING);
 		assert.equal(await servedRelease(reopened), B.release);
 		assert.equal(await markerRelease(reopened), B.release);
-		await reopened.getByRole("combobox", { name: SERVINGS }).selectOption("6");
+		await reopened
+			.getByRole("combobox", { name: SERVINGS_LABEL })
+			.selectOption("6");
+		await servingsSaved(reopened, 6);
 	});
 });

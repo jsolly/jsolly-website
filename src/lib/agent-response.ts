@@ -15,8 +15,8 @@ import {
 
 /** What the deployment and the router decide about every negotiated answer. */
 interface AgentRouterOptions {
-	/** Published page key to its generated static `.md` sibling: route/file pairs, never bodies. */
-	readonly markdownRoutes: ReadonlyMap<string, string>;
+	/** Every published page as `/path/`. One `markdownForPath` has no body for has a generated static `.md` sibling. */
+	readonly routes: ReadonlySet<string>;
 	/** `MAINTENANCE_MODE`: every Markdown answer is the 503 maintenance notice. */
 	readonly maintenance: boolean;
 	/** Fields every answer carries besides its own, such as a retired page's `X-Robots-Tag`. */
@@ -36,7 +36,7 @@ const NOT_ACCEPTABLE =
  * 406 holds offline too.
  */
 export function agentRouter({
-	markdownRoutes,
+	routes,
 	maintenance,
 	headers,
 }: AgentRouterOptions): (request: Request) => Response | null {
@@ -63,27 +63,25 @@ export function agentRouter({
 			headers: markdownHeaders,
 		});
 
-	// A page with a generated sibling is served from that static file, in
-	// place when the request names it already; a page this module has a body
-	// for is answered here; any other key gets the Markdown 404.
+	// A page this module has a body for is answered here; any other published
+	// page is served from its generated sibling, in place when the request names
+	// it already; any other key gets the Markdown 404.
 	const markdownAnswer = (request: Request, url: URL): Response => {
 		const pageKey = normalizePagePath(url.pathname);
-		const sibling = markdownRoutes.get(pageKey);
-		if (sibling !== undefined) {
-			const destination = new URL(url);
-			destination.pathname = sibling
-				.split("/")
-				.map(encodeURIComponent)
-				.join("/");
-			destination.search = "";
-			return url.pathname === destination.pathname
-				? next({ headers: markdownHeaders })
-				: rewrite(destination, { headers: markdownHeaders });
-		}
 		const pageBody = markdownForPath(pageKey, url.origin);
-		return pageBody === null
-			? markdown(request, notFoundMarkdown(url.origin), 404)
-			: markdown(request, pageBody, 200);
+		if (pageBody !== null) return markdown(request, pageBody, 200);
+		if (!routes.has(`${pageKey}/`)) {
+			return markdown(request, notFoundMarkdown(url.origin), 404);
+		}
+		const destination = new URL(url);
+		destination.pathname = `${pageKey}.md`
+			.split("/")
+			.map(encodeURIComponent)
+			.join("/");
+		destination.search = "";
+		return url.pathname === destination.pathname
+			? next({ headers: markdownHeaders })
+			: rewrite(destination, { headers: markdownHeaders });
 	};
 
 	return function agentRoute(request) {

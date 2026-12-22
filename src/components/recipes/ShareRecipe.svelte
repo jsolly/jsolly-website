@@ -3,11 +3,11 @@
 	import Button from "../../lib/components/ui/button.svelte";
 	import { type ShareOutcome, shareRecipeLink } from "./recipe-share.js";
 	import { recipeHref } from "./recipe-url.js";
-	import type { RecipeIndexEntry, SettingsInput } from "./types.js";
+	import type { CookingSettings, RecipeIndexEntry } from "./types.js";
 
 	interface Props {
 		recipe: RecipeIndexEntry & { readonly title: string };
-		settings: SettingsInput;
+		settings: CookingSettings;
 		disabled?: boolean;
 	}
 

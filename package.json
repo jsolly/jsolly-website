@@ -50,7 +50,6 @@
 		"axe-core": "^4.14.1",
 		"entities": "9.0.0",
 		"esbuild": "0.28.2",
-		"globby": "^17.0.0",
 		"jsdom": "^31.2.0",
 		"knip": "^6.55.0",
 		"markdownlint-cli2": "^0.24.2",
@@ -66,23 +65,16 @@
 		"yaml": "2.9.1"
 	},
 	"overrides": {
-		"@astrojs/astro2tsx": "^0.1.6",
 		"ajv": ">=8.18.0",
 		"css-what": "^8.1.0",
-		"smol-toml": "^1.9.0",
 		"micromark-extension-math": {
 			"katex": "^0.18.2"
 		},
 		"yaml": "$yaml",
-		"@vercel/config": {
-			"zod": "$zod"
-		},
 		"fast-uri": "^3.1.9",
-		"markdown-it": "^15.0.3",
 		"@vercel/routing-utils": {
 			"path-to-regexp": ">=6.3.0 <7.0.0"
-		},
-		"zod@4.1.11": "$zod"
+		}
 	},
 	"dependencies": {
 		"@astrojs/svelte": "9.1.7",

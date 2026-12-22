@@ -3,31 +3,25 @@
 import {
 	BASE_SERVINGS,
 	type dietaryLabels,
-	FLUID_OUNCE_ML,
 	KETO_NET_CARBS_MAX,
 } from "./constants.js";
-import {
-	ingredientGrams,
-	ingredientMeasure,
-	type Measurable,
-} from "./ingredient-units.js";
+import { ingredientGrams, type Measurable } from "./ingredient-units.js";
 import {
 	familyFat,
+	glassesPerBatch,
+	ingredientAmount,
 	macroNutrition,
 	type NutritionSubject,
 	type ScalableIngredient,
 	type ServingNutrition,
 } from "./nutrition.js";
-import { servingChoice } from "./recipe-settings.js";
 import type {
 	CanonicalIngredient,
 	MacroProfile,
 	RecipeType,
-	UnitPreference,
+	ServingChoice,
 } from "./types.js";
 
-/** An ingredient that is both measured for display and scaled by servings. */
-type ScaledMeasurable = Measurable & ScalableIngredient;
 /** An optional side's own macros plus its measured fat, for one diner. */
 export interface SideNutrition extends MacroProfile {
 	readonly fat_g: number | null;
@@ -43,114 +37,12 @@ interface SideSubject extends NutritionSubject {
 const finite = (value: number | null | undefined): value is number =>
 	typeof value === "number" && Number.isFinite(value);
 
-// Kitchen fractions, each with the glyph formatQuantity shows for it.
-const FRACTION_GLYPHS: readonly (readonly [number, string])[] = [
-	[0, ""],
-	[1 / 8, "⅛"],
-	[1 / 6, "⅙"],
-	[1 / 4, "¼"],
-	[1 / 3, "⅓"],
-	[3 / 8, "⅜"],
-	[1 / 2, "½"],
-	[5 / 8, "⅝"],
-	[2 / 3, "⅔"],
-	[3 / 4, "¾"],
-	[5 / 6, "⅚"],
-	[7 / 8, "⅞"],
-	[1, ""],
-];
-
-/** Use familiar fractions for kitchen measures; retain two decimals otherwise. */
-export function formatQuantity(value: number): string {
-	if (!finite(value)) return "—";
-	if (value === 0) return "0";
-	const sign = value < 0 ? "−" : "";
-	const magnitude = Math.abs(value);
-	if (magnitude >= 10) return sign + Number(magnitude.toFixed(2)).toString();
-	const whole = Math.floor(magnitude + 1e-9);
-	const remainder = magnitude - whole;
-	const fraction = FRACTION_GLYPHS.find(
-		([step]) => Math.abs(remainder - step) < 0.012,
-	);
-	if (!fraction) return sign + Number(magnitude.toFixed(2)).toString();
-	const [decimal, glyph] = fraction;
-	const integer = whole + (decimal === 1 ? 1 : 0);
-	return (
-		sign + (glyph ? `${integer ? `${integer} ` : ""}${glyph}` : String(integer))
-	);
-}
-
-/** Minimum seasonings retain their baseline amount for smaller batches. */
-export function ingredientAmount(
-	ingredient: ScalableIngredient,
-	servings: number,
-): number {
-	const { amount, scale } = ingredient;
-	const validServings = servingChoice(servings);
-	if (scale === "fixed") return amount;
-	if (scale === "whole-batch") {
-		return amount * Math.ceil(validServings / BASE_SERVINGS);
-	}
-	const scaled = (amount * validServings) / BASE_SERVINGS;
-	return scale === "minimum" ? Math.max(amount, scaled) : scaled;
-}
-
-/** Scale once from the canonical amount, then show useful simultaneous measures. */
-export function formatIngredient(
-	ingredient: ScaledMeasurable,
-	servings: number,
-): string {
-	return ingredientMeasure(
-		ingredient,
-		ingredientAmount(ingredient, servings),
-		formatQuantity,
-	).quantity;
-}
-
-/** Safe endpoints round upward; appliance settings round to the nearest 5°C. */
-export function temperature(
-	fahrenheit: number,
-	units: UnitPreference = "us",
-	safety = false,
-): string {
-	if (!finite(fahrenheit)) return "—";
-	const original = `${formatQuantity(fahrenheit)}°F`;
-	if (units === "us") return original;
-	const celsius = ((fahrenheit - 32) * 5) / 9;
-	const shown = safety
-		? Math.ceil(celsius - 1e-10)
-		: Math.round(celsius / 5) * 5;
-	return `${shown}°C (${original})`;
-}
-
-export function servingNutrition(
-	recipe: NutritionSubject,
-	servings: number = BASE_SERVINGS,
-): ServingNutrition {
-	return macroNutrition(recipe, servingChoice(servings), ingredientAmount);
-}
-
 /** Smoothie volumes are explicit estimates, separate from the canonical per-recipe-portion macros. */
-export function smoothieGlassesPerBatch(
-	recipe: NutritionSubject,
-	fluidOunces = 8,
-): number {
-	if (recipe.type !== "smoothie" || !finite(fluidOunces) || fluidOunces <= 0) {
-		throw new Error("A smoothie and positive glass size are required.");
-	}
-	if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0) {
-		throw new Error("Estimated smoothie yield is required.");
-	}
-	return recipe.estimatedYieldMl / (fluidOunces * FLUID_OUNCE_ML);
-}
-export function smoothiePortionNutrition(
-	recipe: NutritionSubject,
-	fluidOunces = 8,
-): ServingNutrition {
-	const glassesPerBatch = smoothieGlassesPerBatch(recipe, fluidOunces);
-	const batch = servingNutrition(recipe);
+function smoothieGlassNutrition(recipe: NutritionSubject): ServingNutrition {
+	const glasses = glassesPerBatch(recipe);
+	const batch = macroNutrition(recipe, BASE_SERVINGS);
 	const perGlass = (value: number | null | undefined) =>
-		finite(value) ? (value * BASE_SERVINGS) / glassesPerBatch : null;
+		finite(value) ? (value * BASE_SERVINGS) / glasses : null;
 	return {
 		kcal: perGlass(batch.kcal),
 		protein_g: perGlass(batch.protein_g),
@@ -163,13 +55,14 @@ export function smoothiePortionNutrition(
 			: { erythritol_g: perGlass(batch.erythritol_g) }),
 	};
 }
+/** The nutrition a recipe shows: per serving for a meal, per 8 fl oz glass for a smoothie. */
 export function displayNutrition(
 	recipe: NutritionSubject,
-	servings: number = BASE_SERVINGS,
+	servings: ServingChoice = BASE_SERVINGS,
 ): ServingNutrition {
 	return recipe.type === "smoothie"
-		? smoothiePortionNutrition(recipe)
-		: servingNutrition(recipe, servings);
+		? smoothieGlassNutrition(recipe)
+		: macroNutrition(recipe, servings);
 }
 /** Classification always uses the base meal's four-serving portion or smoothie glass. */
 export function dietaryClass(
@@ -197,21 +90,12 @@ export function nutritionHeading(recipe: { readonly type: RecipeType }) {
 }
 export function nutritionPortionLabel(
 	recipe: { readonly type: RecipeType },
-	servings: number = BASE_SERVINGS,
+	servings: ServingChoice,
 ): string {
 	return recipe.type === "smoothie"
 		? "per estimated 8 fl oz (237 mL) glass"
-		: `per serving (1/${servingChoice(servings)} of prepared batch)`;
+		: `per serving (1/${servings} of prepared batch)`;
 }
-export function smoothieYieldNote(
-	recipe: NutritionSubject,
-	servings: number = BASE_SERVINGS,
-): string {
-	const glasses =
-		(smoothieGlassesPerBatch(recipe) * servingChoice(servings)) / BASE_SERVINGS;
-	return `This batch makes about ${glasses.toFixed(1)} eight-fluid-ounce glasses. Yield is estimated; added liquid and blending affect actual volume.`;
-}
-
 /** One explicitly chosen side portion, independently of the base meal or diner count. */
 export function sideNutrition(
 	recipe: SideSubject,
@@ -223,21 +107,12 @@ export function sideNutrition(
 		: null;
 }
 
-export function capacityNote(servings: number) {
-	const count = servingChoice(servings);
-	if (count > BASE_SERVINGS) {
-		return "More than four servings may need extra pan or basket batches. Keep the stated food thickness and thermometer endpoint; total time can increase.";
-	}
-	if (count < BASE_SERVINGS) {
-		return "Use the stated cook times as a starting point for this smaller batch. Check the thermometer endpoint; do not shorten a pressure minimum.";
-	}
-	return "The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.";
-}
-
 /** Package counts are shopping estimates; recipe weights remain the measured target. */
 export function purchaseNote(
-	ingredient: ScaledMeasurable & Pick<CanonicalIngredient, "package">,
-	servings: number = BASE_SERVINGS,
+	ingredient: Measurable &
+		ScalableIngredient &
+		Pick<CanonicalIngredient, "package">,
+	servings: ServingChoice,
 ): string {
 	const pack = ingredient.package;
 	if (!pack || !finite(pack.grams) || pack.grams <= 0) return "";
@@ -254,7 +129,7 @@ export function purchaseNote(
 /** Use the upper end of the documented elapsed-time estimate. */
 export function totalTimeLabel(
 	recipe: { readonly totalMax: number },
-	servings: number = BASE_SERVINGS,
+	servings: ServingChoice,
 ): string {
 	return `${recipe.totalMax} min${servings > BASE_SERVINGS ? " / base batch" : ""}`;
 }

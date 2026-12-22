@@ -9,25 +9,20 @@ const OFF_ORIGIN_IMAGE =
 const OFF_ORIGIN_DOCUMENT = "<!doctype html><title>stand-in</title>";
 const BLOCKED_WORKER = "Service Worker registration blocked by Playwright";
 
-export interface CollectErrorsOptions {
-	/** Also collect console warnings, for a scenario that must be warning-free. */
-	readonly warnings?: boolean;
-	/** Skip Playwright's notice that it blocked a service worker registration. */
-	readonly ignoreBlockedSw?: boolean;
-}
-
 /**
  * Collects the page's console errors and uncaught page errors as they
- * happen, into the returned list.
+ * happen, into the returned list; `warnings` adds console warnings, for a
+ * scenario that must be warning-free, but never Playwright's own notice that
+ * it blocked a service worker registration.
  */
 export function collectErrors(
 	page: Page,
-	{ warnings = false, ignoreBlockedSw = false }: CollectErrorsOptions = {},
+	{ warnings = false }: { readonly warnings?: boolean } = {},
 ): string[] {
 	const errors: string[] = [];
 	page.on("console", (message) => {
 		const text = message.text();
-		if (ignoreBlockedSw && text.includes(BLOCKED_WORKER)) return;
+		if (text.includes(BLOCKED_WORKER)) return;
 		if (
 			message.type() === "error" ||
 			(warnings && message.type() === "warning")
@@ -49,25 +44,19 @@ export async function waitForHydration(page: Page): Promise<void> {
 /**
  * Fulfills every request a Playwright `context` makes outside `origin` with a
  * stand-in (an empty HTML document for frames, an image otherwise), so a test
- * never waits on (or fails with) a remote host. Resolves to the Set of hosts
- * requested so far, which grows as the context makes requests.
+ * never waits on (or fails with) a remote host.
  */
 export async function stubOffOrigin(
 	context: BrowserContext,
 	origin: string,
-): Promise<ReadonlySet<string>> {
-	const hosts = new Set<string>();
+): Promise<void> {
 	await context.route(
 		(url) => url.origin !== origin,
-		(route) => {
-			const request = route.request();
-			hosts.add(new URL(request.url()).host);
-			return route.fulfill(
-				request.resourceType() === "document"
+		(route) =>
+			route.fulfill(
+				route.request().resourceType() === "document"
 					? { contentType: "text/html", body: OFF_ORIGIN_DOCUMENT }
 					: { contentType: "image/svg+xml", body: OFF_ORIGIN_IMAGE },
-			);
-		},
+			),
 	);
-	return hosts;
 }

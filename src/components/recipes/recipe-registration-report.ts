@@ -4,25 +4,11 @@
 // message is expanded on the server from that code; a browser sentence never
 // leaves the device.
 
-/** Why a registration failure belongs to the visitor's browser, not the site. */
-type IgnoredReason =
-	| "crawler"
-	| "insecure"
-	| "permission"
-	| "inactive-document"
-	| "quota"
-	| "network"
-	| "offline"
-	| "aborted"
-	| "unsupported";
-
-/**
- * What the page reports about a rejected registration: nothing for a browser
- * refusal, or the error's name and a cause code with a canonical message.
- */
-type RegistrationOutcome =
-	| { readonly report: false; readonly reason: IgnoredReason }
-	| { readonly report: true; readonly name: string; readonly code: string };
+/** What the page reports about a rejected registration: the error's name and a cause code with a canonical message. */
+interface RegistrationReport {
+	readonly name: string;
+	readonly code: string;
+}
 
 /** A classified registration failure as the server logs it: its name and canonical sentence. */
 export interface RegistrationCause {
@@ -51,23 +37,24 @@ const BAD_MIME = /unsupported MIME type|JavaScript MIME type/iu;
 const EVALUATION =
 	/evaluation failed|failed to parse|unexpected token|cannot use import statement|unexpected identifier/iu;
 const TLS = /SSL certificate|ERR_CERT_|certificate error/iu;
-// The recipe client's own scope check throws "Unexpected recipe scope".
 const SCOPE =
-	/^Unexpected recipe scope$|not under the max scope|scope URL should start with|origin of the provided scriptURL|origin of the provided scope/iu;
-const INSECURE = /operation is insecure|URL protocol|not a secure context/iu;
-const PERMISSION =
-	/user denied permission|denied permission to use Service Worker/iu;
-const INACTIVE = /document is in an invalid state/iu;
-const QUOTA_MESSAGE = /quota|insufficient space|storage is restricted/iu;
-const NETWORK_MESSAGE =
-	/unknown error occurred when fetching the script|NetworkError when attempting to fetch resource|failed to fetch|load failed|internet connection appears to be offline|network connection was lost|NS_ERROR_OFFLINE|NS_ERROR_NET_|net::ERR_INTERNET_DISCONNECTED|net::ERR_NAME_NOT_RESOLVED|net::ERR_CONNECTION_|net::ERR_NETWORK_|net::ERR_ABORTED|a network error occurred/iu;
-const UNSUPPORTED_MESSAGE = /operation is not supported/iu;
-const MISSING_API =
-	/cannot read properties of (?:null|undefined)|is not a function|serviceWorker is null|undefined is not an object/iu;
-const ABORT_NAME = /ABORT/iu;
-const INVALID_STATE_NAME = /INVALID_STATE/iu;
-const SECURITY_NAME = /SECURITY|NOT_ALLOWED/iu;
-const QUOTA_NAME = /QUOTA/iu;
+	/not under the max scope|scope URL should start with|origin of the provided scriptURL|origin of the provided scope/iu;
+// Refusals by the visitor's browser, not the site: an insecure, denied or
+// inactive document, a full quota, no network, or no service worker support.
+const BROWSER_MESSAGE = new RegExp(
+	[
+		"operation is insecure|URL protocol|not a secure context",
+		"user denied permission|denied permission to use Service Worker",
+		"document is in an invalid state",
+		"quota|insufficient space|storage is restricted",
+		"unknown error occurred when fetching the script|NetworkError when attempting to fetch resource|failed to fetch|load failed|internet connection appears to be offline|network connection was lost|NS_ERROR_OFFLINE|NS_ERROR_NET_|net::ERR_INTERNET_DISCONNECTED|net::ERR_NAME_NOT_RESOLVED|net::ERR_CONNECTION_|net::ERR_NETWORK_|net::ERR_ABORTED|a network error occurred",
+		"operation is not supported",
+		"cannot read properties of (?:null|undefined)|is not a function|serviceWorker is null|undefined is not an object",
+	].join("|"),
+	"iu",
+);
+const BROWSER_NAME =
+	/ABORT|INVALID_?STATE|SECURITY|NOT_?ALLOWED|QUOTA|^NotSupportedError$|^NetworkError$/iu;
 
 const CAUSE_MESSAGES = {
 	redirect: "Service worker script was redirected.",
@@ -81,16 +68,6 @@ const CAUSE_MESSAGES = {
 
 const isFixedCauseCode = (code: string): code is keyof typeof CAUSE_MESSAGES =>
 	Object.hasOwn(CAUSE_MESSAGES, code);
-
-const ignore = (reason: IgnoredReason): RegistrationOutcome => ({
-	report: false,
-	reason,
-});
-const reported = (name: string, code: string): RegistrationOutcome => ({
-	report: true,
-	name,
-	code,
-});
 
 /** The named group `name` of `match`, or null without a match. */
 const captured = (match: RegExpExecArray | null, name: string): string | null =>
@@ -106,62 +83,32 @@ const messageOf = (error: unknown): string =>
 
 // Script and scope defects stay reports when WebKit uses SecurityError for a
 // bad MIME type, and when the device is offline during a real HTTP failure.
-function scriptDefect(
-	name: string,
-	message: string,
-): RegistrationOutcome | null {
+function scriptDefect(name: string, message: string) {
 	const status = captured(HTTP_RESPONSE.exec(message), "status");
-	if (status !== null) return reported(name, `http:${status}`);
-	if (REDIRECT.test(message)) return reported(name, "redirect");
-	if (NO_MIME.test(message)) return reported(name, "no-mime");
+	if (status !== null) return `http:${status}`;
+	if (REDIRECT.test(message)) return "redirect";
+	if (NO_MIME.test(message)) return "no-mime";
 	if (BAD_MIME.test(message)) {
 		const mime = captured(QUOTED_MIME.exec(message), "type");
-		return reported(name, mime === null ? "mime" : `mime:${mime}`);
+		return mime === null ? "mime" : `mime:${mime}`;
 	}
-	if (name === "SyntaxError" || EVALUATION.test(message))
-		return reported(name, "evaluation");
-	if (TLS.test(message)) return reported(name, "tls");
-	if (SCOPE.test(message)) return reported(name, "scope");
+	if (name === "SyntaxError" || EVALUATION.test(message)) return "evaluation";
+	if (TLS.test(message)) return "tls";
+	if (SCOPE.test(message)) return "scope";
 	return null;
 }
 
-function environmental(
-	name: string,
-	message: string,
-	online: boolean,
-): IgnoredReason | null {
-	if (INSECURE.test(message)) return "insecure";
-	if (PERMISSION.test(message)) return "permission";
-	if (INACTIVE.test(message)) return "inactive-document";
-	if (QUOTA_MESSAGE.test(message)) return "quota";
-	if (NETWORK_MESSAGE.test(message)) return "network";
-	if (name === "AbortError" || ABORT_NAME.test(name)) return "aborted";
-	if (name === "InvalidStateError" || INVALID_STATE_NAME.test(name))
-		return "inactive-document";
-	if (name === "NotSupportedError" || UNSUPPORTED_MESSAGE.test(message))
-		return "unsupported";
-	if (
-		name === "NotAllowedError" ||
-		name === "SecurityError" ||
-		SECURITY_NAME.test(name)
-	)
-		return "permission";
-	if (name === "QuotaExceededError" || QUOTA_NAME.test(name)) return "quota";
-	if (name === "NetworkError") return "network";
-	if (name === "TypeError" && (message.trim() === "" || !online))
-		return online ? "network" : "offline";
-	if (MISSING_API.test(message)) return "unsupported";
-	return null;
-}
+/** Whether the failure belongs to the visitor's browser or connection, not the site. */
+const browserRefusal = (name: string, message: string, online: boolean) =>
+	BROWSER_MESSAGE.test(message) ||
+	BROWSER_NAME.test(name) ||
+	(name === "TypeError" && (message.trim() === "" || !online));
 
 /**
  * The canonical log sentence for a registration cause, or null when the code
  * is not one this repository owns.
  */
-export function registrationCauseMessage(
-	name: unknown,
-	code: unknown,
-): string | null {
+function registrationCauseMessage(name: unknown, code: unknown): string | null {
 	if (
 		typeof name !== "string" ||
 		typeof code !== "string" ||
@@ -177,18 +124,22 @@ export function registrationCauseMessage(
 	return null;
 }
 
-/** What to report about `error`, the value register() rejected with in `environment`. */
+/**
+ * What to report about `error`, the value register() rejected with in
+ * `environment`; null for a crawler's or the browser's own refusal.
+ */
 export function classifyRegistrationFailure(
 	error: unknown,
 	environment: RegistrationEnvironment,
-): RegistrationOutcome {
-	if (CRAWLER.test(environment.userAgent)) return ignore("crawler");
+): RegistrationReport | null {
+	if (CRAWLER.test(environment.userAgent)) return null;
 	const name = causeName(error);
 	const message = messageOf(error);
 	const defect = scriptDefect(name, message);
-	if (defect !== null) return defect;
-	const reason = environmental(name, message, environment.online);
-	return reason === null ? reported(name, "unrecognized") : ignore(reason);
+	if (defect !== null) return { name, code: defect };
+	return browserRefusal(name, message, environment.online)
+		? null
+		: { name, code: "unrecognized" };
 }
 
 /**

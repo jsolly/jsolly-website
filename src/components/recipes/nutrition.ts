@@ -6,6 +6,7 @@ import type {
 	RecipeType,
 	RowMacros,
 	ScaleMode,
+	ServingChoice,
 } from "./types.js";
 
 /** An ingredient a measured nutrition row scales with. */
@@ -14,11 +15,6 @@ export interface ScalableIngredient {
 	readonly amount: number;
 	readonly scale?: ScaleMode;
 }
-/** The amount of an ingredient at a serving count; recipe-logic.ts ingredientAmount in production. */
-type ScaledAmount = (
-	ingredient: ScalableIngredient,
-	servings: number,
-) => number;
 /** A measured row: edible grams in the four-serving batch and per-100 g composition. */
 type MeasuredRow = Pick<
 	NutritionRow,
@@ -56,6 +52,11 @@ export interface DailyNutrient extends NutrientDefinition {
 	readonly amount: number | null;
 	readonly percent: number | null;
 }
+/** A nutrient every measured row records. */
+export interface ObservedNutrient extends DailyNutrient {
+	readonly amount: number;
+	readonly percent: number;
+}
 
 type Mutable<Shape> = { -readonly [Key in keyof Shape]: Shape[Key] };
 
@@ -71,11 +72,24 @@ const SMOOTHIE_GLASS_ML = 8 * FLUID_OUNCE_ML;
 const finite = (value: number | null | undefined): value is number =>
 	typeof value === "number" && Number.isFinite(value);
 
+/** Minimum seasonings retain their baseline amount for smaller batches. */
+export function ingredientAmount(
+	ingredient: ScalableIngredient,
+	servings: ServingChoice,
+): number {
+	const { amount, scale } = ingredient;
+	if (scale === "fixed") return amount;
+	if (scale === "whole-batch") {
+		return amount * Math.ceil(servings / BASE_SERVINGS);
+	}
+	const scaled = (amount * servings) / BASE_SERVINGS;
+	return scale === "minimum" ? Math.max(amount, scaled) : scaled;
+}
+
 function contributionFactor(
 	recipe: NutritionSubject,
 	row: MeasuredRow,
-	servings: number,
-	scaledAmount: ScaledAmount,
+	servings: ServingChoice,
 ): number {
 	const ingredient = recipe.ingredients.find(
 		(item) => item.id === row.ingredientId,
@@ -85,10 +99,11 @@ function contributionFactor(
 			`Invalid nutrition ingredient link: ${recipe.id}/${row.ingredientId}`,
 		);
 	}
-	return scaledAmount(ingredient, servings) / ingredient.amount;
+	return ingredientAmount(ingredient, servings) / ingredient.amount;
 }
 
-function glassesPerBatch(recipe: NutritionSubject): number {
+/** How many estimated 8 fl oz glasses the four-serving batch fills. */
+export function glassesPerBatch(recipe: NutritionSubject): number {
 	if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0) {
 		throw new Error(`Missing smoothie yield: ${recipe.id}`);
 	}
@@ -98,8 +113,7 @@ function glassesPerBatch(recipe: NutritionSubject): number {
 /** Total fat follows the same measured ingredient model as energy and macros. */
 function fatNutrition(
 	recipe: NutritionSubject,
-	servings: number,
-	scaledAmount: ScaledAmount,
+	servings: ServingChoice,
 ): number | null {
 	const rows = recipe.calculation?.rows ?? [];
 	const measured = rows.flatMap((row) => {
@@ -111,8 +125,7 @@ function fatNutrition(
 		measured.reduce(
 			(total, { row, fat }) =>
 				total +
-				((fat * row.grams) / 100) *
-					contributionFactor(recipe, row, servings, scaledAmount),
+				((fat * row.grams) / 100) * contributionFactor(recipe, row, servings),
 			0,
 		) / servings
 	);
@@ -122,17 +135,15 @@ function fatNutrition(
 // Only nonlinear ingredients change a per-serving estimate when the batch changes.
 export function macroNutrition(
 	recipe: NutritionSubject,
-	servings: number,
-	scaledAmount: ScaledAmount,
+	servings: ServingChoice,
 ): ServingNutrition {
 	const result: Mutable<ServingNutrition> = {
 		...recipe.nutrition,
-		fat_g: fatNutrition(recipe, servings, scaledAmount),
+		fat_g: fatNutrition(recipe, servings),
 	};
 	for (const row of recipe.calculation?.rows ?? []) {
 		const adjustment =
-			contributionFactor(recipe, row, servings, scaledAmount) -
-			servings / BASE_SERVINGS;
+			contributionFactor(recipe, row, servings) - servings / BASE_SERVINGS;
 		if (Math.abs(adjustment) < 1e-12) continue;
 		for (const key of ROW_MACROS) {
 			const current = result[key];
@@ -165,8 +176,7 @@ export function familyFat(
 
 export function dailyNutrition(
 	recipe: NutritionSubject,
-	servings: number,
-	scaledAmount: ScaledAmount,
+	servings: ServingChoice,
 ): DailyNutrient[] {
 	const rows = recipe.calculation?.rows ?? [];
 	return (recipe.calculation?.nutrients ?? []).map((nutrient) => {
@@ -178,19 +188,15 @@ export function dailyNutrition(
 				observed = false;
 				continue;
 			}
-			const factor = contributionFactor(recipe, row, servings, scaledAmount);
+			const factor = contributionFactor(recipe, row, servings);
 			total += (((per100g * row.grams) / 100) * factor) / servings;
 		}
 		// Fat repeats the macro model's own sum, so both report the same value.
 		if (nutrient.key === "fat" && observed) {
-			total = fatNutrition(recipe, servings, scaledAmount) ?? total;
+			total = fatNutrition(recipe, servings) ?? total;
 		}
 		if (recipe.type === "smoothie") {
-			if (!finite(recipe.estimatedYieldMl) || recipe.estimatedYieldMl <= 0) {
-				observed = false;
-			} else {
-				total *= BASE_SERVINGS / glassesPerBatch(recipe);
-			}
+			total *= BASE_SERVINGS / glassesPerBatch(recipe);
 		}
 		return {
 			...nutrient,
@@ -202,8 +208,11 @@ export function dailyNutrition(
 	});
 }
 
-export function nutrientAmount(value: number | null): string {
-	if (value === null) return "—";
+export const isObserved = (
+	nutrient: DailyNutrient,
+): nutrient is ObservedNutrient => nutrient.amount !== null;
+
+export function nutrientAmount(value: number): string {
 	if (value === 0) return "0";
 	if (value < 0.1) return "<0.1";
 	return value < 10
@@ -214,12 +223,11 @@ export function nutrientAmount(value: number | null): string {
 // Count recorded omega-3 observations only; unobserved fatty acids cannot qualify a recipe.
 export function recordedOmega3(
 	recipe: NutritionSubject,
-	servings: number,
-	scaledAmount: ScaledAmount,
+	servings: ServingChoice,
 ): number {
 	let total = 0;
 	for (const row of recipe.calculation?.rows ?? []) {
-		const factor = contributionFactor(recipe, row, servings, scaledAmount);
+		const factor = contributionFactor(recipe, row, servings);
 		total +=
 			((((row.omega3RecordedGramsPer100g || 0) * row.grams) / 100) * factor) /
 			servings;

@@ -8,7 +8,6 @@ import {
 	clickWhilePrinting,
 	cookingCopy,
 	findRecipe,
-	loadCanonicalRecipes,
 	MEAL_ID,
 	matches,
 	openRecipeForPrint,
@@ -16,6 +15,9 @@ import {
 	RECIPE_PAGE_PRINTED,
 	readRestoredRecipePage,
 	recipePageLayout,
+	recipes,
+	SETTINGS_KEY,
+	SMOOTHIE_ID,
 	shown,
 	textContents,
 	waitForLibraryReady,
@@ -23,9 +25,6 @@ import {
 	watchPrints,
 } from "./recipes.helpers.ts";
 
-const SMOOTHIE_ID = "strawberry-avocado-smoothie";
-const PRINT_ONLY_BOILERPLATE =
-	/Before you start|Where your attention goes|First-cook checks|These recipes include household adaptations/u;
 const SIX_SERVINGS = /6\s+servings/u;
 
 const RECIPE_PAGE_PROBES = {
@@ -58,8 +57,7 @@ it("A visitor can print a recipe with Print recipe, getting only its cooking tab
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
-	const meal = findRecipe(recipes, MEAL_ID);
+	const meal = findRecipe(MEAL_ID);
 
 	const context = await browser.newContext({
 		serviceWorkers: "block",
@@ -172,7 +170,6 @@ it("A visitor can print a meal or smoothie from its library card and get the sam
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const context = await browser.newContext({
 		viewport: DESKTOP,
 		reducedMotion: "reduce",
@@ -181,9 +178,9 @@ it("A visitor can print a meal or smoothie from its library card and get the sam
 	try {
 		const prints = await watchPrints(context, COOKING_COPY_PROBES);
 		const page = await context.newPage();
-		const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+		const errors: string[] = collectErrors(page);
 		for (const id of [MEAL_ID, SMOOTHIE_ID]) {
-			const recipe = findRecipe(recipes, id);
+			const recipe = findRecipe(id);
 			// biome-ignore lint/performance/noAwaitInLoops: each recipe compares its page print copy to its card print packet sequentially.
 			await page.goto(`${site.origin}/recipes/${id}/?servings=6`);
 			await waitForRecipeReady(page);
@@ -234,9 +231,6 @@ it("A visitor can print a meal or smoothie from its library card and get the sam
 				{
 					packets: packets(cardPrinted),
 					copy: cookingCopy(cardPrinted),
-					boilerplate: textContents(cardPrinted, "packet").some((text) =>
-						PRINT_ONLY_BOILERPLATE.test(text),
-					),
 					packetsAfter: await page
 						.locator(".print-output .print-document")
 						.count(),
@@ -244,7 +238,6 @@ it("A visitor can print a meal or smoothie from its library card and get the sam
 				{
 					packets: [{ visible: true, label: "Printable recipe" }],
 					copy: pageCopy,
-					boilerplate: false,
 					packetsAfter: 0,
 				},
 				id,
@@ -259,17 +252,13 @@ it("A visitor can print a meal or smoothie from its library card and get the sam
 	}
 });
 
-// The reader's saved settings, as docs/recipes.md documents the record the
-// recipe pages and the library share.
-const SETTINGS_KEY = "recipes-settings-v1";
 const savedSettings = z.object({ servings: z.number(), units: z.string() });
 
 it("A visitor who changes servings in the library keeps the units they chose on a recipe page, in saved settings, card links and printouts", async ({
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
-	const recipe = findRecipe(recipes, MEAL_ID);
+	const recipe = findRecipe(MEAL_ID);
 	const context = await browser.newContext({
 		viewport: DESKTOP,
 		reducedMotion: "reduce",
@@ -278,7 +267,7 @@ it("A visitor who changes servings in the library keeps the units they chose on 
 	try {
 		const prints = await watchPrints(context, COOKING_COPY_PROBES);
 		const page = await context.newPage();
-		const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+		const errors: string[] = collectErrors(page);
 		const saved = async () =>
 			savedSettings.parse(
 				JSON.parse(
@@ -360,7 +349,6 @@ it("A visitor can print all smoothies at once and return to the library afterwar
 	site,
 	browser,
 }) => {
-	const { recipes } = await loadCanonicalRecipes();
 	const smoothies = recipes.filter((recipe) => recipe.type === "smoothie");
 	assert.ok(smoothies.length > 1);
 	const titles = smoothies.map((smoothie) => smoothie.title).sort(byText);
@@ -373,7 +361,7 @@ it("A visitor can print all smoothies at once and return to the library afterwar
 	try {
 		const prints = await watchPrints(context, COOKING_COPY_PROBES);
 		const page = await context.newPage();
-		const errors: string[] = collectErrors(page, { ignoreBlockedSw: true });
+		const errors: string[] = collectErrors(page);
 		await page.goto(`${site.origin}/recipes/smoothies/`);
 		await waitForLibraryReady(page);
 

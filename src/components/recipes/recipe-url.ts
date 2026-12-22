@@ -55,7 +55,7 @@ const offers = (
 export function readRecipeURL(
 	url: URL,
 	recipes: readonly RecipeIndexEntry[],
-	defaults: SettingsInput = { servings: BASE_SERVINGS },
+	defaults: SettingsInput,
 ): RecipeLink {
 	const { searchParams: params } = url;
 	const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
@@ -111,11 +111,10 @@ export function readRecipeURL(
  */
 function settingsParams(
 	recipes: readonly LinkedRecipe[],
-	settings: SettingsInput,
+	{ servings, units, familyDiners, familyChoice }: CookingSettings,
 ): URLSearchParams {
-	const { servings, units } = validateSettings(settings);
 	const sides = recipes.flatMap((recipe) => {
-		const side = settings.familyChoice?.[recipe.id];
+		const side = familyChoice[recipe.id];
 		return offers(recipe, side) ? [`${recipe.id}:${side}`] : [];
 	});
 	const params = new URLSearchParams({
@@ -123,18 +122,14 @@ function settingsParams(
 		units,
 		starch: sides.join(","),
 	});
-	if (sides.length)
-		params.set(
-			"sideDiners",
-			String(clampDiners(servings, settings.familyDiners ?? servings)),
-		);
+	if (sides.length) params.set("sideDiners", String(familyDiners));
 	return params;
 }
 
 /** The shareable link to a recipe page with the reader's servings and optional side. */
 export function recipeHref(
 	recipe: LinkedRecipe,
-	settings: SettingsInput,
+	settings: CookingSettings,
 ): string {
 	return `/recipes/${recipe.id}/?${settingsParams([recipe], settings)}`;
 }
@@ -142,15 +137,13 @@ export function recipeHref(
 /**
  * A collection page link carrying the reader's servings, units and every
  * selected side in that collection, for printing the whole collection in
- * Safari. An unknown collection has no page to link to.
+ * Safari.
  */
 export function collectionHref(
-	collection: string,
-	settings: SettingsInput,
+	collection: RecipeType,
+	settings: CookingSettings,
 	recipes: readonly RecipeIndexEntry[],
 ): string {
-	if (!isRecipeType(collection))
-		throw new Error(`Unknown recipe collection: ${collection}`);
 	return `${COLLECTION_PATHS[collection]}?${settingsParams(
 		recipes.filter((recipe) => recipe.type === collection),
 		settings,
@@ -163,10 +156,10 @@ export function collectionHref(
  */
 export function recipeBrowseHref(
 	recipe: LinkedRecipe,
-	settings: SettingsInput,
+	settings: CookingSettings,
 ): string {
-	const { servings, units } = validateSettings(settings);
-	const hasSide = offers(recipe, settings.familyChoice?.[recipe.id]);
+	const { servings, units, familyChoice } = settings;
+	const hasSide = offers(recipe, familyChoice[recipe.id]);
 	return servings === BASE_SERVINGS && units === "us" && !hasSide
 		? `/recipes/${recipe.id}/`
 		: recipeHref(recipe, settings);
@@ -176,7 +169,7 @@ export function recipeBrowseHref(
 export function recipePageURL(
 	url: URL,
 	recipe: LinkedRecipe,
-	settings: SettingsInput,
+	settings: CookingSettings,
 ): URL {
 	const next = new URL(url);
 	for (const key of SETTINGS_PARAMS) next.searchParams.delete(key);

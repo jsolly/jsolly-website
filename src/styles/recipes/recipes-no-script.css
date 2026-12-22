@@ -2,10 +2,10 @@
    layer first, so blog and blog-no-script stay last whichever sheet loads
    first. */
 @layer properties, theme, base, components, utilities, blog, blog-no-script;
-/* The recipe library without JavaScript: only the collection links and the
-   server-rendered cards, whose links open each recipe's own page. Its own last
-   layer beats the library's blog-layer rules. Ported from awesome-blog
-   no-script.css. */
+/* The recipe library without JavaScript: the collection links, the native
+   filter, search and shuffle form, and the server-rendered cards. This hides
+   the scripted controls they replace. Its own last layer beats the library's
+   blog-layer rules. */
 @layer blog-no-script {
 	.recipe-card .deferred-card-image {
 		display: none;

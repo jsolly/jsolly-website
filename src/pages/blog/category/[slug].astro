@@ -33,11 +33,12 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const entry = Astro.props;
-const crumbs = [
+// A retirement notice shows no breadcrumb.
+const crumbs = entry.kind === "active" ? [
 	{ name: "Home", href: "/" },
 	{ name: "Blog", href: "/blog/" },
-	{ name: entry.kind === "active" ? entry.category.data.name : entry.retired.name, href: categoryHref(entry.kind === "active" ? entry.category.data.slug : entry.retired.slug) },
-];
+	{ name: entry.category.data.name, href: categoryHref(entry.category.data.slug) },
+] : [];
 if (!Astro.site) throw new Error("astro.config.ts must set site for the category breadcrumb.");
 const breadcrumb = jsonLd(breadcrumbList(crumbs, Astro.site));
 ---

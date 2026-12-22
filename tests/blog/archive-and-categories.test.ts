@@ -3,7 +3,6 @@ import { it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	cardHrefs,
 	categoryLinks,
-	codePointOrder,
 	countIs,
 	navigate,
 	openBrowsePage,
@@ -38,12 +37,11 @@ it("A visitor without JavaScript gets an archive link instead of Load more, and 
 		});
 		assert.equal(await archive.isVisible(), true);
 		await Promise.all([page.waitForURL("**/blog/all-posts/"), archive.click()]);
-		const hrefs = (await cardHrefs(page)).filter(
-			(href): href is string => href !== null,
-		);
+		const hrefs = await cardHrefs(page);
+		assert.equal(hrefs.length, published.length);
 		assert.deepEqual(
-			hrefs.toSorted(codePointOrder),
-			published.map(({ slug }) => `/blog/${slug}/`).toSorted(codePointOrder),
+			new Set(hrefs),
+			new Set(published.map(({ slug }) => `/blog/${slug}/`)),
 			"the archive lists exactly the published posts",
 		);
 	} finally {
@@ -73,12 +71,9 @@ it("A visitor on a category page sees only that category's published posts", asy
 		);
 		await navigate(site, page, "/blog/category/Geodev/?page=999");
 		await countIs(page, geodevSlugs.length);
-		const hrefs = (await cardHrefs(page)).filter(
-			(href): href is string => href !== null,
-		);
 		assert.deepEqual(
-			hrefs.toSorted(codePointOrder),
-			geodevSlugs.toSorted(codePointOrder),
+			new Set(await cardHrefs(page)),
+			new Set(geodevSlugs),
 			"every published Geodev post, and nothing else",
 		);
 		assert.deepEqual(errors, []);

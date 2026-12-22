@@ -3,11 +3,11 @@
 	import Input from "../../lib/components/ui/input.svelte";
 	import NativeSelect from "../../lib/components/ui/native-select.svelte";
 	import ApplianceIcon from "./ApplianceIcon.svelte";
+	import { nutritionChecks } from "./active-filters.js";
 	import {
 		applianceChoices,
 		applianceLimits,
 		defaultAppliances,
-		nutritionHighlights,
 		nutritionThresholds,
 		proteins,
 		SERVING_CHOICES,
@@ -15,7 +15,6 @@
 	} from "./constants.js";
 	import FilterMultiSelect from "./FilterMultiSelect.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
-	import { APPLIANCE_KEYS, choiceUnavailable } from "./recipe-settings.js";
 	import type { FilterChoices } from "./recipe-summary.js";
 	import type { ApplianceInventory, ApplianceKey, CheckFilter, ChoiceFilter, RecipeFilters, RecipeType, ServingChoice } from "./types.js";
 
@@ -39,13 +38,6 @@
 		onFiltersChange: (filters: RecipeFilters) => void;
 		appliancesOnHand: ApplianceInventory;
 		onAppliancesChange: (appliances: ApplianceInventory) => void;
-	}
-
-	/** One nutrition check: its filter, label and tooltip. */
-	interface NutritionCheck {
-		readonly key: CheckFilter;
-		readonly label: string;
-		readonly title?: string;
 	}
 
 	let {
@@ -74,22 +66,8 @@
 	// Unchecking handles zero; a checked appliance offers one up to its limit.
 	const countChoices = (limit: number) => Array.from({ length: limit }, (_, count) => count + 1);
 
-	// The counted appliances' limits and the checks' thresholds, by key.
-	const LIMITS: Readonly<Partial<Record<ApplianceKey, number>>> = applianceLimits;
-	const THRESHOLDS: Readonly<Partial<Record<CheckFilter, string>>> = nutritionThresholds;
-
-	const shownAppliances = $derived(APPLIANCE_KEYS.filter((key) => choices.shownAppliances.includes(key)).map((key) => [key, applianceChoices[key]] as const));
-	const MEAL_CHECKS: readonly NutritionCheck[] = [
-		{ key: "vegetarianOnly", label: "Vegetarian" },
-		{ key: "dumpAndGo", label: "Dump and go", title: "Load the cooker and start; no separate browning or mid-cook additions. Preparation and finishing may still be needed." },
-	];
-	// The nutrition checks the collection offers, each with its tooltip.
-	const nutritionChecks = $derived<readonly NutritionCheck[]>([
-		...(collection === "meal" ? MEAL_CHECKS : []),
-		{ key: "immuneSupport", label: nutritionHighlights.immune.label, title: "At least 20% Daily Value in two or more of vitamins A, C, D, zinc and selenium per serving" },
-		...(choices.collectionHasIron ? [{ key: "ironRich", label: nutritionHighlights.iron.label, title: "At least 20% Daily Value of iron per serving" } as const] : []),
-		{ key: "omega3", label: nutritionHighlights.omega.label, title: "At least 0.5 g recorded ALA, EPA, and DHA per meal serving or 8 oz smoothie glass" },
-	]);
+	const DUMP_AND_GO_HELP = "Load the cooker and start; no separate browning or mid-cook additions. Preparation and finishing may still be needed.";
+	const checks = $derived(nutritionChecks(collection, choices.collectionHasIron));
 
 	// The collection shown is "page" on its own page; on the landing, which
 	// shows either, it is only the current one.
@@ -108,16 +86,6 @@
 
 	function setCheck(filter: CheckFilter, checked: boolean) {
 		onFiltersChange({ ...filters, [filter]: checked });
-	}
-
-	// Choosing `values` can still match unless the one choice added or removed
-	// is one the matches rule out; removing the last choice always can.
-	function canSelect(filter: ChoiceFilter) {
-		return (values: readonly string[]) => {
-			const chosen = filters[filter];
-			const changed = [...new Set([...chosen, ...values])].find((value) => chosen.includes(value) !== values.includes(value));
-			return changed === undefined || choices[filter][changed] !== false;
-		};
 	}
 </script>
 
@@ -139,8 +107,9 @@
 		     smoothies' single appliance needs no scrolling region. -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<section class="inventory-options" class:simple-inventory={collection === "smoothie"} tabindex={collection === "meal" ? 0 : undefined} aria-label={collection === "meal" ? "Appliances on hand, scroll for more" : undefined}>
-			{#each shownAppliances as [value, label], index (value)}
-				{@const limit = LIMITS[value]}
+			{#each choices.shownAppliances as value, index (value)}
+				{@const label = applianceChoices[value]}
+				{@const limit = applianceLimits[value]}
 				{#if limit !== undefined}
 					<!-- Re-ticking a counted appliance brings back its usual count. -->
 					<div class="inventory-count">
@@ -176,23 +145,23 @@
 		<!-- The protein and carb (or ingredient) choices lead the filters. -->
 		<div class="filter-fields" class:smoothie-filters={collection === "smoothie"}>
 			{#if collection === "meal"}
-				<FilterMultiSelect label="Proteins" options={proteins} selected={filters.proteinChoice} onSelectedChange={(values) => setChoice("proteinChoice", values)} emptyLabel="All proteins" disabled={!hydrated} canSelect={canSelect("proteinChoice")} />
-				<FilterMultiSelect label="Carbs" showClear={false} options={starchOptions} selected={filters.starchChoice} onSelectedChange={(values) => setChoice("starchChoice", values)} emptyLabel="All starches" disabled={!hydrated} canSelect={canSelect("starchChoice")} />
+				<FilterMultiSelect label="Proteins" options={proteins} selected={filters.proteinChoice} onSelectedChange={(values) => setChoice("proteinChoice", values)} emptyLabel="All proteins" disabled={!hydrated} available={choices.proteinChoice} />
+				<FilterMultiSelect label="Carbs" showClear={false} options={starchOptions} selected={filters.starchChoice} onSelectedChange={(values) => setChoice("starchChoice", values)} emptyLabel="All starches" disabled={!hydrated} available={choices.starchChoice} />
 			{:else}
 				<div class="smoothie-ingredients">
-					<FilterMultiSelect label="Ingredients" options={choices.smoothieIngredients} selected={filters.ingredientChoice} onSelectedChange={(values) => setChoice("ingredientChoice", values)} emptyLabel="All ingredients" disabled={!hydrated} canSelect={canSelect("ingredientChoice")} />
+					<FilterMultiSelect label="Ingredients" options={choices.smoothieIngredients} selected={filters.ingredientChoice} onSelectedChange={(values) => setChoice("ingredientChoice", values)} emptyLabel="All ingredients" disabled={!hydrated} available={choices.ingredientChoice} />
 				</div>
 			{/if}
 		</div>
 		<div class="nutrient-options">
-			{#each nutritionChecks as check (check.key)}<label for={controlId(check.key)} title={check.title}
+			{#each checks as check (check.key)}<label for={controlId(check.key)} title={check.key === "dumpAndGo" ? DUMP_AND_GO_HELP : check.threshold}
 					><Checkbox
 						id={controlId(check.key)}
 						aria-label={check.label}
-						aria-describedby={THRESHOLDS[check.key] ? controlId(`${check.key}-threshold`) : undefined}
+						aria-describedby={check.threshold ? controlId(`${check.key}-threshold`) : undefined}
 						checked={filters[check.key]}
 						onCheckedChange={(checked) => setCheck(check.key, checked)}
-						disabled={!hydrated || choiceUnavailable(filters[check.key], () => choices.flags[check.key] !== false)}
+						disabled={!hydrated || !(filters[check.key] || choices.flags[check.key])}
 					/>
 					{check.label}</label
 				>{/each}
@@ -407,13 +376,6 @@
 				grid-template-columns: 1fr;
 				min-height: 164px;
 				align-content: start;
-			}
-			.library-intro > .servings-setting {
-				grid-column: 1;
-				grid-row: 1;
-			}
-			.nutrient-filters {
-				grid-column: 1 / -1;
 			}
 			.nutrient-options {
 				gap: 4px 12px;

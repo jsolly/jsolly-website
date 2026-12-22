@@ -29,21 +29,20 @@
 		.replace(/\s*\(family favorite\)/giu, "")
 		.replace(/\s+/gu, " ").trim()
 		.replace(/^./u, (letter) => letter.toUpperCase()));
-	const netCarbs = $derived(recipe.netCarbs);
 
 	// The photo loads once it nears the viewport. The attachment is keyed on
 	// the photo's URLs, not the card object: the library replaces a shown
 	// card's object with a newer copy of the same card, and re-attaching then
 	// would strip src and srcset from a photo still loading, cancelling it.
-	const cardSrc = $derived(recipe.image?.cardSrc ?? "");
-	const cardSrcset = $derived(recipe.image?.cardSrcset ?? "");
+	const cardSrc = $derived(recipe.image.cardSrc);
+	const cardSrcset = $derived(recipe.image.cardSrcset);
 	function deferImage(src: string, srcset: string) {
 		return (node: HTMLImageElement) => {
 			node.removeAttribute("src"); node.removeAttribute("srcset");
 			const observer = new IntersectionObserver((entries) => {
 				if (!entries.some((entry) => entry.isIntersecting)) return;
-				if (srcset) node.setAttribute("srcset", srcset);
-				if (src) node.setAttribute("src", src);
+				node.setAttribute("srcset", srcset);
+				node.setAttribute("src", src);
 				observer.disconnect();
 			}, { rootMargin: "300px" });
 			observer.observe(node);
@@ -54,7 +53,7 @@
 
 <article class="recipe-card">
 
-	{#if recipe.image}<figure class="card-photo"><img class="deferred-card-image" {@attach deferImage(cardSrc, cardSrcset)} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /><noscript><img src={recipe.image.cardSrc} srcset={recipe.image.cardSrcset} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /></noscript></figure>{/if}
+	<figure class="card-photo"><img class="deferred-card-image" {@attach deferImage(cardSrc, cardSrcset)} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /><noscript><img src={recipe.image.cardSrc} srcset={recipe.image.cardSrcset} sizes="(max-width:600px) 340px, (max-width:1000px) 420px, 360px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="lazy" decoding="async" /></noscript></figure>
 	<!-- The detail page uses this same-origin navigation to return to the collection. -->
 	<h3><a referrerpolicy="same-origin" class="title-button" data-recipe-id={recipe.id} {href}>{cardTitle}</a></h3>
 	{#if madeOn}<p class="made-badge"><span class="made-check" aria-hidden="true"><Check size={10} strokeWidth={3.5} /></span>Made it!</p>{/if}
@@ -66,7 +65,7 @@
 			</div>
 			<div class="card-metric">
 				<dt>{recipe.type === "smoothie" ? "Net Carbs (8 oz)" : "Net carbs per serving"}</dt>
-				<dd class="carb-value">{netCarbs === null ? "Not provided" : formatNutrition(netCarbs, "g")}</dd>
+				<dd class="carb-value">{formatNutrition(recipe.netCarbs, "g")}</dd>
 			</div>
 			<div>
 				<dt>Kitchen stuff needed</dt>

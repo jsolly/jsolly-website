@@ -64,8 +64,9 @@ the cover-image field. The default cover
 is `/blog/media/default.webp`. Existing migrated images retain their generated
 responsive variants; ordinary CMS uploads use their authored image path.
 
-The blog pages' CSP permits same-origin and `data:` images. The build-time `csp`
-suite fails on images from other hosts. Large
+The blog pages' CSP permits same-origin and `data:` images, so an image from
+another host does not load. `tests/security/content-security-policy.test.ts`
+checks sampled posts in `npm test`. Large
 downloads, videos or datasets go into the existing `blogthedata` S3 bucket
 separately and are linked by their CloudFront URL. The CMS has no S3 uploader
 and no AWS credentials; never paste AWS credentials into a CMS field.
@@ -106,7 +107,7 @@ with linting still on. Do not reformat those files by hand.
 Check the PR diff for accidental frontmatter or body rewrites. Run the local checks (`npx --no-install biome ci . --error-on-warnings`, `npm run check:ts`, `npm run build`, `npm test`)
 and preview the build locally (`npm run build && npm run preview`). A draft must
 be absent from every route, the archive, search, the feeds, the sitemap and
-client data; no test checks this, so confirm it in the local preview. Set `draft` to false only when ready. Review image
+client data; `build/checks/drafts.ts` fails the build when one ships. Set `draft` to false only when ready. Review image
 accessibility, the canonical URL, the category, the article, and the search and
 feed entries, then merge after green CI. Only `preview/` branches build a Vercel
 Preview; use a local preview unless John asks for one ([AGENTS.md → Deploy](../AGENTS.md#deploy)).
@@ -118,6 +119,6 @@ Posts are linted by the scoped override in
 punctuation, heading order and verbatim code
 whitespace: these are authored content, not repository style errors. Biome does
 not process Markdown. The Astro schemas (`src/lib/blog/schemas.ts`), the post
-loader and the built content contracts supply the structural checks: an empty article, a
+loader and `publishedContent` supply the structural checks: an empty article, a
 duplicate post or category slug, an unknown category or an unknown `related`
 slug fails the build. Engineering docs keep the normal Markdown lint.

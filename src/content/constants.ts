@@ -86,6 +86,11 @@ export const socialLinks: readonly SocialLink[] = [
 	},
 ];
 
+// John's Mailchimp contact form.
+export const CONTACT_FORM_URL =
+	// biome-ignore lint/security/noSecrets: public form URL, not a credential
+	"https://us14.list-manage.com/contact-form?u=3fb3f4adf8ab2cd1ebd6ff743&form_id=7c78cd242677faaebfc3d4a2bc0d5fda";
+
 // When the privacy and terms pages last changed, shown on each page and its
 // Markdown.
 export const PRIVACY_UPDATED = "December 2026";

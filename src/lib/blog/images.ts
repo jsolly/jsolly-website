@@ -4,7 +4,7 @@ import manifest from "./image-variants.json" with { type: "json" };
 const ABSOLUTE_HTTP = /^https?:\/\//iu;
 const variants: ReadonlyMap<
 	string,
-	{ src: string; srcset: string; width: number; height: number }
+	{ srcset: string; width: number; height: number }
 > = new Map(Object.entries(manifest));
 
 /** Local migration families carry their measured responsive candidates. */

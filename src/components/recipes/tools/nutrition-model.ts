@@ -62,7 +62,6 @@ export interface ModelRow {
 	nutrientSources?: Partial<Record<string, string>> | undefined;
 	assumedMacroFields?: readonly string[] | undefined;
 	reviewedDataType?: string | undefined;
-	includedInPublisherBaseline?: boolean | undefined;
 	omega3RecordedGramsPer100g?: number | undefined;
 	ingredientSnapshot?: IngredientSnapshot | undefined;
 	measurementBaseline?: { grams: number; macros: RowMacros } | undefined;
@@ -102,7 +101,7 @@ export interface RefreshReceipt {
 export interface NutritionModel {
 	nutrients: readonly NutrientSpec[];
 	recipes: Record<string, readonly ModelRow[]>;
-	familyOptions?: Record<string, readonly ModelRow[]> | undefined;
+	familyOptions: Record<string, readonly ModelRow[]>;
 	method?: string | undefined;
 	measurementMethod?: string | undefined;
 	apiRefresh?: RefreshReceipt | undefined;
@@ -126,6 +125,7 @@ export interface ModelFamilyOption {
 	readonly id: string;
 	readonly amount: number;
 	readonly unit: MeasureUnit;
+	readonly state: string;
 	readonly weightRef?: string | undefined;
 	nutrition?: Partial<SideMacros> | undefined;
 }

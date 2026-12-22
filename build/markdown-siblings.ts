@@ -1,6 +1,5 @@
 // The static Markdown sibling of each blog and recipe page Astro published:
-// `/blog/<slug>/` gets `/blog/<slug>.md`. The route manifest records
-// route-to-file pairs, never bodies.
+// `/blog/<slug>/` gets `/blog/<slug>.md`.
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { escapeAttribute } from "entities";
@@ -12,7 +11,6 @@ import {
 	documentMarkdown,
 	recipeDocument,
 } from "../src/components/recipes/recipe-export.ts";
-import { retirementMarkdown } from "../src/components/recipes/recipe-publication.ts";
 import retiredRecipes from "../src/components/recipes/retired-recipes.json" with {
 	type: "json",
 };
@@ -25,7 +23,6 @@ import { SITE_ORIGIN } from "../src/content/constants.ts";
 import { isArrayOf, isRecord } from "../src/lib/guards.ts";
 
 const SECTIONS = ["/blog/", "/recipes/"];
-const TRAILING_SLASHES = /\/+$/u;
 const COMPLEX = "table, iframe, video, pre";
 const RECIPE_QUERY_NOTE =
 	"This is the canonical four-serving recipe with ingredient measurement equivalents shown together. Servings, optional sides and filters are browser controls on the HTML page; query parameters do not change this static Markdown document.";
@@ -39,9 +36,6 @@ interface RetiredRecipe {
 	readonly type: RecipeType;
 	readonly replacementId: string | null;
 }
-
-/** A published page key and its sibling's path, as the route manifest lists them. */
-type MarkdownRoute = readonly [key: string, sibling: string];
 
 type Entity = Readonly<Record<string, unknown>>;
 
@@ -58,6 +52,30 @@ function retiredRecipe({
 		throw new Error(`Retired recipe ${id} has unknown type ${type}`);
 	}
 	return { id, title, type, replacementId };
+}
+
+function retirementMarkdown({
+	title,
+	type,
+	replacementId,
+}: RetiredRecipe): string {
+	const collection = type === "smoothie" ? "smoothies" : "meals";
+	return [
+		`# ${title}`,
+		"",
+		"This recipe is no longer in the keto collection because its original version exceeds the collection's carbohydrate limit.",
+		"",
+		"Choose a keto recipe from the links below.",
+		"",
+		...(replacementId
+			? [
+					`[Try a keto alternative](${SITE_ORIGIN}${recipeRoute(replacementId)}).`,
+					"",
+				]
+			: []),
+		`[Browse keto ${collection}](${SITE_ORIGIN}/recipes/${collection}/).`,
+		"",
+	].join("\n");
 }
 
 function recipeMarkdown(route: string, recipe: Recipe): string {
@@ -217,18 +235,18 @@ function authorName(author: unknown, entities: readonly Entity[]): unknown {
 
 /**
  * Writes the sibling of every blog and recipe page in `routes` (each
- * `/path/`, its HTML at `<path>/index.html` under `dist`) and returns the
- * manifest pairs. Each sibling ends with the site's Search section exactly
- * once: in a `maintenance` build it is the maintenance notice, for a recipe
- * its canonical four-serving document, for a retired recipe its retirement
- * notice and for any other page its converted content. A sibling that
- * already exists fails the build rather than being overwritten.
+ * `/path/`, its HTML at `<path>/index.html` under `dist`). Each sibling ends
+ * with the site's Search section exactly once: in a `maintenance` build it is
+ * the maintenance notice, for a recipe its canonical four-serving document,
+ * for a retired recipe its retirement notice and for any other page its
+ * converted content. A sibling that already exists fails the build rather
+ * than being overwritten.
  */
-export function writeMarkdownSiblings(
+export async function writeMarkdownSiblings(
 	dist: string,
 	routes: readonly string[],
 	maintenance: boolean,
-): Promise<MarkdownRoute[]> {
+): Promise<void> {
 	const recipes = new Map(
 		loadRecipeLibrary().recipes.map((recipe) => [
 			recipeRoute(recipe.id),
@@ -254,17 +272,15 @@ export function writeMarkdownSiblings(
 				: page,
 		);
 	};
-	return Promise.all(
+	await Promise.all(
 		routes
 			.filter((route) => SECTIONS.some((section) => route.startsWith(section)))
-			.map(async (route): Promise<MarkdownRoute> => {
-				const key = route.replace(TRAILING_SLASHES, "");
-				const sibling = `${key}.md`;
+			.map(async (route) => {
+				const sibling = `${route.slice(0, -1)}.md`;
 				const html = await readFile(join(dist, route, "index.html"), "utf8");
 				await writeFile(join(dist, sibling), siblingMarkdown(route, html), {
 					flag: "wx",
 				});
-				return [key, sibling];
 			}),
 	);
 }

@@ -14,7 +14,6 @@
 		--recipe-accent: var(--color-primary-900);
 		--recipe-accent-text: var(--color-card);
 		--recipe-soft: var(--color-primary-100);
-		--recipe-warm: #f1dfb7;
 		--recipe-input-border: var(--color-primary-500);
 		--recipe-badge: #e3ead8;
 		/* The made check on --recipe-badge: 5:1 or more in both schemes. */
@@ -25,25 +24,13 @@
 		--recipe-flow-prep: var(--color-primary-100);
 		--recipe-focus: #a65c16;
 	}
-	/* Screen only, so print keeps the light colours above. */
+	/* The colours no theme token flips. Screen only, so print keeps the light
+	   ones above. */
 	@media screen and (prefers-color-scheme: dark) {
 		:root {
-			--recipe-canvas: var(--color-background);
-			--recipe-paper: var(--color-card);
-			--recipe-ink: var(--color-text-primary);
-			--recipe-muted: var(--color-text-secondary);
-			--recipe-line: var(--color-border);
-			--recipe-accent: var(--color-primary-900);
-			--recipe-accent-text: var(--color-card);
-			--recipe-soft: var(--color-primary-100);
-			--recipe-warm: #4b4028;
-			--recipe-input-border: var(--color-primary-500);
 			--recipe-badge: #34452e;
 			--recipe-made: #a5d68f;
 			--recipe-family: #3c3b2b;
-			--recipe-flow-paper: var(--color-card);
-			--recipe-flow-ink: var(--color-text-primary);
-			--recipe-flow-prep: var(--color-primary-100);
 			--recipe-focus: #e6ac65;
 		}
 	}

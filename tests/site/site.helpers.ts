@@ -112,11 +112,6 @@ export function landmarkLinks(page: Page, name: string) {
 	);
 }
 
-/** Whether `a` and `b` hold exactly the same items. */
-export function sameSet(a: Set<string>, b: Set<string>): boolean {
-	return a.size === b.size && [...a].every((item) => b.has(item));
-}
-
 // Pages report errors only from PRODUCTION_ORIGIN; every other origin sends nothing.
 const CLIENT_ERROR_PATH = "/api/client-error/";
 const REPORT_DEADLINE_MS = 10_000;

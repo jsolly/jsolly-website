@@ -9,6 +9,7 @@ import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
 import {
 	confirmUpdateReload,
 	reloadForUpdate,
+	requireElement,
 	staleUpdateAttempt,
 	subscribePage,
 	watchConnectedUpdates,
@@ -458,8 +459,6 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			});
 		// Such a browser keeps the install guidance.
 		if (current === undefined) return;
-		// recipe-registration-report.ts classifies this message as a scope defect.
-		if (current.scope !== scope) throw new Error("Unexpected recipe scope");
 		registration = current;
 		state.active = activated(current);
 		announceReady();
@@ -540,17 +539,6 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			});
 		} else start(workers);
 	}
-}
-
-function requireElement<T extends Element>(
-	root: ParentNode,
-	selector: string,
-	type: abstract new () => T,
-): T {
-	const element = root.querySelector(selector);
-	if (!(element instanceof type))
-		throw new Error(`Recipe app status is missing ${selector}`);
-	return element;
 }
 
 const status = document.querySelector("#recipe-offline-status");

@@ -2,14 +2,6 @@
 Custom Utilities
 ============== */
 
-@utility font-body {
-	font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
-@utility font-heading {
-	font-family: "Poppins", "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
 @layer utilities {
 	/* =============
 	Text Gradients
@@ -24,16 +16,5 @@ Custom Utilities
 		background-clip: text;
 		color: transparent;
 		background-size: 200% 200%;
-	}
-
-	/* =============
-	Accent Colors
-	============== */
-
-	.text-accent-primary {
-		@apply text-blue-700;
-	}
-	.text-accent {
-		@apply text-blue-700;
 	}
 }

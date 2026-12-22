@@ -65,8 +65,8 @@ async function missedHosts(
 /**
  * Visits `path` on `origin` in a fresh context and reports what the page did:
  * the CSP header and meta policies it came with, every `securitypolicyviolation`
- * it raised, its page errors, the off-origin hosts it requested and the
- * service worker scope it registered.
+ * it raised, its page errors and the service worker scope it registered. It
+ * throws when the page never requested one of the expected `hosts`.
  */
 async function visit(
 	browser: Browser,
@@ -76,7 +76,7 @@ async function visit(
 	const context = await browser.newContext({
 		viewport: DESKTOP,
 	});
-	const hosts = await stubOffOrigin(context, origin);
+	await stubOffOrigin(context, origin);
 	await context.addInitScript(() => {
 		window.__violations = [];
 		document.addEventListener("securitypolicyviolation", (event) => {
@@ -141,7 +141,6 @@ async function visit(
 					metas.map((meta) => meta.getAttribute("content") ?? ""),
 				),
 			violations: await page.evaluate(() => window.__violations ?? []),
-			requested: [...hosts].toSorted((a, b) => a.localeCompare(b, "en")),
 			workerScope: await page.evaluate(
 				async () =>
 					(await navigator.serviceWorker.getRegistration())?.scope ?? null,

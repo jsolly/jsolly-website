@@ -97,10 +97,9 @@ const searchRecord = z.object({
 /** One FoodData Central record as the lookup publishes it and the refresh caches it. */
 export const usdaFood = foodRecord.extend({ sourceUrl: z.string() });
 
-type FoodSummaryRecord = z.output<typeof foodSummary>;
 export type UsdaFoodNutrient = z.output<typeof foodNutrient>;
 export type UsdaFood = z.output<typeof usdaFood>;
-type UsdaFoodSummary = FoodSummaryRecord & { sourceUrl: string };
+type UsdaFoodSummary = z.output<typeof foodSummary> & { sourceUrl: string };
 interface UsdaSearch {
 	readonly totalHits: number;
 	readonly foods: readonly UsdaFoodSummary[];
@@ -109,16 +108,6 @@ interface UsdaSearch {
 /** The public page of a FoodData Central record. */
 export const fdcSource = (fdcId: number) =>
 	`https://fdc.nal.usda.gov/food-details/${fdcId}/nutrients`;
-
-const summary = (food: FoodSummaryRecord): UsdaFoodSummary => ({
-	fdcId: food.fdcId,
-	description: food.description,
-	dataType: food.dataType,
-	brandOwner: food.brandOwner,
-	brandName: food.brandName,
-	gtinUpc: food.gtinUpc,
-	sourceUrl: fdcSource(food.fdcId),
-});
 
 /**
  * A failed lookup's error: what went wrong, by category only. It never carries
@@ -175,26 +164,11 @@ async function request<Result>(
 	return result;
 }
 
-/** Fetches one FoodData Central record by its FDC id: a whole number of at most ten digits. */
+/** Fetches one FoodData Central record by its FDC id. */
 export async function fetchFood(fdcId: number): Promise<UsdaFood> {
-	if (!FOOD_ID.test(String(fdcId))) throw new Error(USAGE);
 	return await request(`food/${fdcId}`, { method: "GET" }, (body) => {
 		const food = foodRecord.parse(body);
-		return {
-			...summary(food),
-			publicationDate: food.publicationDate,
-			servingSize: food.servingSize,
-			servingSizeUnit: food.servingSizeUnit,
-			foodNutrients: food.foodNutrients.map(
-				({ nutrient: observed, amount, dataPoints, derivationCode }) => ({
-					nutrient: observed,
-					amount,
-					dataPoints,
-					derivationCode,
-				}),
-			),
-			foodPortions: food.foodPortions,
-		};
+		return { ...food, sourceUrl: fdcSource(food.fdcId) };
 	});
 }
 
@@ -208,15 +182,15 @@ async function searchFoods(query: string): Promise<UsdaSearch> {
 		{ method: "POST", body: JSON.stringify({ query: trimmed, pageSize: 25 }) },
 		(body) => {
 			const result = searchRecord.parse(body);
-			return { totalHits: result.totalHits, foods: result.foods.map(summary) };
+			return {
+				totalHits: result.totalHits,
+				foods: result.foods.map((food) => ({
+					...food,
+					sourceUrl: fdcSource(food.fdcId),
+				})),
+			};
 		},
 	);
-}
-
-/** The number `text` spells in canonical decimal form, or NaN when it spells none. */
-function decimal(text: string): number {
-	const value = Number(text);
-	return String(value) === text ? value : Number.NaN;
 }
 
 // The refresh imports this module for its lookups; only a direct run is the
@@ -226,8 +200,13 @@ if (import.meta.main) {
 		const [command, ...rest] = argv;
 		const [id, ...extra] = rest;
 		let result: UsdaFood | UsdaSearch;
-		if (command === "food" && id !== undefined && extra.length === 0) {
-			result = await fetchFood(decimal(id));
+		if (
+			command === "food" &&
+			id !== undefined &&
+			FOOD_ID.test(id) &&
+			extra.length === 0
+		) {
+			result = await fetchFood(Number(id));
 		} else if (command === "search" && rest.length > 0) {
 			result = await searchFoods(rest.join(" "));
 		} else throw new Error(USAGE);
