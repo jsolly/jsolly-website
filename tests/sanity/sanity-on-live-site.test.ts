@@ -20,8 +20,8 @@ const ARTIFACTS = fileURLToPath(
 );
 
 it("A visitor can browse the live site's pages, blog and recipes, and install the recipe app", {
-	// Above the check's own readiness (120 s) and behavior (90 s) deadlines, so a slow site still gets its receipt; about 15 s when healthy.
-	timeout: 240_000,
+	// Above the check's own readiness (120 s) and behavior (90 s) deadlines plus its failure screenshots and traces, so a slow site still gets its receipt; about 15 s when healthy.
+	timeout: 300_000,
 }, async () => {
 	const receipt = await runSanity({
 		scenario: productionScenario(PRODUCTION_ORIGIN),

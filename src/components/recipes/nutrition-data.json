@@ -102194,7 +102194,7 @@
 				"reason": "brand or composite profile"
 			}
 		],
-		"policy": "Existing reviewed SR Legacy/FNDDS and explicitly reviewed Branded matches and observation sets only; no rematching, new zeros, cooking-retention factors or changes to edible weights. Brand/composite profiles, fortified yeast, assumed macro fields, omega-3 observations and supported publisher macros retained."
+		"policy": "Existing reviewed SR Legacy/FNDDS and explicitly reviewed Branded matches and observation sets only; no rematching, new zeros, cooking-retention factors or changes to edible weights. Brand/composite profiles, fortified yeast, assumed macro fields, and omega-3 observations retained; publisher baselines kept only for fields a row does not observe."
 	},
 	"familyOptions": {
 		"shawarma-chicken-bowls": [

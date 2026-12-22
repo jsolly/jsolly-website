@@ -23,7 +23,7 @@ import {
 	type RefreshReceipt,
 	sideMacros,
 } from "./nutrition-model.js";
-import { reconcileMacros } from "./reconcile-nutrition.js";
+import { nutritionBasis, reconcileMacros } from "./reconcile-nutrition.js";
 import { fetchFood, type UsdaFood } from "./usda.js";
 import { type ObservedFood, observation } from "./usda-observation.js";
 
@@ -81,7 +81,7 @@ function refreshRow(row: ModelRow, food: RefreshFood, model: NutritionModel) {
 
 /**
  * The models with every reviewed USDA row refreshed from `foods` and every
- * recipe's macros and sides recomputed, plus a receipt of what was refreshed.
+ * recipe's macros, sides and baseline fields recomputed, plus a receipt of what was refreshed.
  * Brand, composite and hybrid rows are skipped and listed. The inputs are
  * cloned, never changed.
  */
@@ -142,11 +142,24 @@ function refreshModels(
 		const rows = result.recipes[recipe.id];
 		if (rows === undefined)
 			throw new Error(`Missing nutrition rows: ${recipe.id}`);
-		recipe.nutrition = reconcileMacros(
+		const { nutrition: macros, publisherBaselineFields } = reconcileMacros(
 			recipe,
 			rows,
 			recipeResult.baseServings,
-		).nutrition;
+		);
+		recipe.nutrition = macros;
+		const source = recipe.sourceRecipe;
+		const estimate = source?.nutritionEstimate ?? recipe.nutritionEstimate;
+		if (estimate === undefined)
+			throw new Error(`Missing nutrition estimate: ${recipe.id}`);
+		if (
+			publisherBaselineFields.join() !==
+			(estimate.publisherBaselineFields ?? []).join()
+		) {
+			estimate.publisherBaselineFields = publisherBaselineFields;
+			if (source)
+				source.nutritionBasis = nutritionBasis(publisherBaselineFields);
+		}
 	}
 	const receipt: RefreshReceipt = {
 		retrievedAt,

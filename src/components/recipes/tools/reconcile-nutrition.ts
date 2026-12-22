@@ -115,6 +115,12 @@ interface MacroReconciliation {
 	readonly publisherBaselineFields: readonly MacroKey[];
 }
 
+/** What a publisher recipe says its nutrition rests on, given its baseline fields. */
+export const nutritionBasis = (publisherBaselineFields: readonly MacroKey[]) =>
+	publisherBaselineFields.length > 0
+		? "Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately."
+		: "Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.";
+
 /**
  * The recipe's per-serving macros from its rows. A field every row observes is
  * their sum; any other keeps the measured publisher baseline plus the observed
@@ -436,10 +442,7 @@ function reconcileNutrition(
 				.filter((assumption) => !OBSOLETE_ASSUMPTION.test(assumption))
 				.map((assumption) => renameReplacedProfiles(assumption, recipe, rows)),
 		};
-		source.nutritionBasis =
-			publisherBaselineFields.length > 0
-				? "Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately."
-				: "Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.";
+		source.nutritionBasis = nutritionBasis(publisherBaselineFields);
 	}
 	result.method = MODEL_METHOD;
 	result.measurementMethod = MEASUREMENT_METHOD;
@@ -449,7 +452,7 @@ function reconcileNutrition(
 const absoluteDirectory = (path: string) =>
 	pathToFileURL(path.endsWith("/") ? path : `${path}/`);
 
-// The refresh imports reconcileMacros; only a direct run is the command.
+// The refresh imports from this file; only a direct run is the command.
 // `<cache> <output>`: absolute paths to the public USDA cache and the reconciled recipes.
 if (import.meta.main) {
 	await runCli(async (argv): Promise<0> => {
