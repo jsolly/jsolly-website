@@ -285,7 +285,8 @@ function renameReplacedProfiles(
 ): string {
 	return rows.reduce((text, row) => {
 		const previous = row.previousProfile?.description;
-		if (!previous || !row.description) return text;
+		if (!previous || !row.description || text.includes(row.description))
+			return text;
 		const ingredient = recipe.ingredients.find(
 			({ id }) => id === row.ingredientId,
 		);
