@@ -23,7 +23,10 @@ import {
 	type RefreshReceipt,
 	sideMacros,
 } from "./nutrition-model.js";
-import { nutritionBasis, reconcileMacros } from "./reconcile-nutrition.js";
+import {
+	reconcileMacros,
+	recordBaselineFields,
+} from "./reconcile-nutrition.js";
 import { fetchFood, type UsdaFood } from "./usda.js";
 import { type ObservedFood, observation } from "./usda-observation.js";
 
@@ -156,21 +159,17 @@ function refreshModels(
 			recipeResult.baseServings,
 		);
 		recipe.nutrition = macros;
-		const source = recipe.sourceRecipe;
-		const estimate = source?.nutritionEstimate ?? recipe.nutritionEstimate;
+		const estimate =
+			recipe.sourceRecipe?.nutritionEstimate ?? recipe.nutritionEstimate;
 		if (estimate === undefined)
 			throw new Error(`Missing nutrition estimate: ${recipe.id}`);
 		const before = estimate.publisherBaselineFields ?? [];
-		if (publisherBaselineFields.join() === before.join()) continue;
-		baselineChanges.push({
-			recipeId: recipe.id,
-			before,
-			after: publisherBaselineFields,
-		});
-		estimate.publisherBaselineFields = publisherBaselineFields;
-		// A recipe's own hand-written basis stays.
-		if (source?.nutritionBasis === nutritionBasis(before))
-			source.nutritionBasis = nutritionBasis(publisherBaselineFields);
+		if (recordBaselineFields(recipe, estimate, publisherBaselineFields))
+			baselineChanges.push({
+				recipeId: recipe.id,
+				before,
+				after: publisherBaselineFields,
+			});
 	}
 	const receipt: RefreshReceipt = {
 		retrievedAt,
@@ -267,10 +266,7 @@ await runCli(async (argv): Promise<0> => {
 		throw new Error("nutrition-data.json names no reviewed FDC record.");
 	const foods = new Map([...records].map(([id, { food }]) => [id, food]));
 	const refreshed = refreshModels(nutrition, recipes, foods, retrievedAt);
-	if (JSON.stringify(nutrition) !== JSON.stringify(refreshed.nutrition))
-		await writeText(NUTRITION, jsonText(refreshed.nutrition));
-	if (JSON.stringify(recipes) !== JSON.stringify(refreshed.recipes))
-		await writeText(RECIPES, jsonText(refreshed.recipes));
+	// Printed before writing: a rerun compares against the files just written.
 	console.info(
 		JSON.stringify({
 			foods: foods.size,
@@ -279,5 +275,9 @@ await runCli(async (argv): Promise<0> => {
 			baselineChanges: refreshed.baselineChanges,
 		}),
 	);
+	if (JSON.stringify(nutrition) !== JSON.stringify(refreshed.nutrition))
+		await writeText(NUTRITION, jsonText(refreshed.nutrition));
+	if (JSON.stringify(recipes) !== JSON.stringify(refreshed.recipes))
+		await writeText(RECIPES, jsonText(refreshed.recipes));
 	return 0;
 });
