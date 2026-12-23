@@ -185,7 +185,7 @@ CloudWatch.
 `jsolly-website-client-errors` in account `730335616323`, region `us-east-1`.
 Native `DeletionPolicy: Retain` / `UpdateReplacePolicy: Retain` on the log group
 and stream plus stack termination protection guard against accidental deletion, and
-`cfn-lint` validates the template in CI; `src/lib/client-error-constants.ts`
+`cfn-lint` validates the template in CI; `src/lib/client-error-sink.ts`
 holds the matching runtime role, log group and log stream names. Vercel releases do not deploy this
 stack.
 

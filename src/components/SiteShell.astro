@@ -38,10 +38,11 @@ verification meta tag in their own head. */}
 
 <script>
   import { injectSpeedInsights } from "@vercel/speed-insights";
+  import { SITE_ORIGIN } from "../content/constants.js";
   import { installErrorReporting } from "../lib/report-error.js";
 
   installErrorReporting();
-  if (import.meta.env.PROD && window.location.hostname === "www.jsolly.com" && navigator.onLine) {
+  if (import.meta.env.PROD && window.location.hostname === new URL(SITE_ORIGIN).hostname && navigator.onLine) {
     injectSpeedInsights({
       beforeSend(event) {
         const url = new URL(event.url);

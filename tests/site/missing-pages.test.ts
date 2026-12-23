@@ -33,9 +33,8 @@ it("A visitor who follows a broken link gets the not-found page and can go home 
 
 it("An agent asking for a missing page gets a Markdown not-found answer that ends with the site search", async ({
 	site,
-	browser,
 }) => {
-	const answer = await markdownAnswer(browser, site.origin, MISSING_PAGE);
+	const answer = await markdownAnswer(site.origin, MISSING_PAGE);
 	assert.equal(answer.status, 404);
 	assert.match(answer.contentType, /^text\/markdown/u);
 	assert.match(answer.body, /^# Not found\n/u);

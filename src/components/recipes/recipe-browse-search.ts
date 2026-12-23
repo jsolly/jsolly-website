@@ -35,10 +35,7 @@ const isSerializedIndex = (value: unknown): value is AsPlainObject =>
 	isRecord(value);
 
 /** Validate the download, then restore each servings choice's index when a search first needs it. */
-export function parseBrowseSearch(
-	value: unknown,
-	release: ReleaseId,
-): BrowseSearch {
+function parseBrowseSearch(value: unknown, release: ReleaseId): BrowseSearch {
 	requireRelease(value, release);
 	const { schemaVersion, indexes, searchIndexes } = fieldsOf(value);
 	const positions = fieldsOf(searchIndexes);

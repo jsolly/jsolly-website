@@ -144,12 +144,17 @@ async function openPage(
 		reducedMotion: "reduce",
 		permissions: options.permissions ?? [],
 	});
-	const page = await context.newPage();
-	const errors = collectErrors(page, { warnings: options.warnings ?? false });
-	if (options.installClock) await page.clock.install();
-	await page.goto(url);
-	if (javaScriptEnabled) await ready(page);
-	return { context, page, errors, close: () => context.close() };
+	try {
+		const page = await context.newPage();
+		const errors = collectErrors(page, { warnings: options.warnings ?? false });
+		if (options.installClock) await page.clock.install();
+		await page.goto(url);
+		if (javaScriptEnabled) await ready(page);
+		return { context, page, errors, close: () => context.close() };
+	} catch (error) {
+		await context.close();
+		throw error;
+	}
 }
 
 export function openRecipePage(
@@ -557,10 +562,16 @@ export async function collectDetailParityAndControls(
 		javaScriptEnabled: false,
 		viewport: DESKTOP,
 	});
-	const live = await openRecipePage(browser, origin, `/recipes/${id}/`, {
-		viewport: DESKTOP,
-		warnings: true,
-	});
+	let live: OpenedPage;
+	try {
+		live = await openRecipePage(browser, origin, `/recipes/${id}/`, {
+			viewport: DESKTOP,
+			warnings: true,
+		});
+	} catch (error) {
+		await plain.close();
+		throw error;
+	}
 
 	try {
 		const staticDetail = plain.page.locator(".recipe-detail");

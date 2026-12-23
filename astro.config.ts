@@ -71,7 +71,8 @@ function routeManifest(maintenance: boolean): AstroIntegration {
 			"astro:build:done": async ({ dir, pages }) => {
 				if (!output) throw new Error("route-manifest: config:done never ran");
 				const routes = builtRoutes(pages.map(({ pathname }) => pathname));
-				await writeMarkdownSiblings(fileURLToPath(dir), routes, maintenance);
+				if (!maintenance)
+					await writeMarkdownSiblings(fileURLToPath(dir), routes);
 				await mkdir(new URL(".", output), { recursive: true });
 				await writeFile(
 					output,

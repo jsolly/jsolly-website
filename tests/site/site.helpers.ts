@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright";
-import { PRODUCTION_ORIGIN } from "../../monitoring/production-sanity-scenario.ts";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 import { collectErrors, stubOffOrigin } from "../helpers/browser.ts";
 import { DIST } from "../helpers/built-site.ts";
 import { DESKTOP } from "../helpers/fixtures.ts";
@@ -112,7 +112,7 @@ export function landmarkLinks(page: Page, name: string) {
 	);
 }
 
-// Pages report errors only from PRODUCTION_ORIGIN; every other origin sends nothing.
+// Pages report errors only from SITE_ORIGIN; every other origin sends nothing.
 const CLIENT_ERROR_PATH = "/api/client-error/";
 const REPORT_DEADLINE_MS = 10_000;
 
@@ -136,31 +136,36 @@ export async function openAsProduction(
 	path: string,
 ): Promise<ProductionPage> {
 	const context = await browser.newContext({ serviceWorkers: "block" });
-	await stubOffOrigin(context, PRODUCTION_ORIGIN);
-	await context.route(
-		(url) => url.origin === PRODUCTION_ORIGIN,
-		async (route) => {
-			const request = route.request();
-			const url = new URL(request.url());
-			if (url.pathname === CLIENT_ERROR_PATH)
-				return route.fulfill({ status: 204 });
-			const response = await route.fetch({
-				url: `${origin}${url.pathname}${url.search}`,
-				maxRedirects: 0,
-			});
-			return route.fulfill({ response });
-		},
-	);
-	const page = await context.newPage();
-	await page.goto(`${PRODUCTION_ORIGIN}${path}`);
-	const nextReport = async () =>
-		(
-			await page.waitForRequest(
-				(request) => new URL(request.url()).pathname === CLIENT_ERROR_PATH,
-				{ timeout: REPORT_DEADLINE_MS },
-			)
-		).postDataJSON();
-	return { page, nextReport, close: () => context.close() };
+	try {
+		await stubOffOrigin(context, SITE_ORIGIN);
+		await context.route(
+			(url) => url.origin === SITE_ORIGIN,
+			async (route) => {
+				const request = route.request();
+				const url = new URL(request.url());
+				if (url.pathname === CLIENT_ERROR_PATH)
+					return route.fulfill({ status: 204 });
+				const response = await route.fetch({
+					url: `${origin}${url.pathname}${url.search}`,
+					maxRedirects: 0,
+				});
+				return route.fulfill({ response });
+			},
+		);
+		const page = await context.newPage();
+		await page.goto(`${SITE_ORIGIN}${path}`);
+		const nextReport = async () =>
+			(
+				await page.waitForRequest(
+					(request) => new URL(request.url()).pathname === CLIENT_ERROR_PATH,
+					{ timeout: REPORT_DEADLINE_MS },
+				)
+			).postDataJSON();
+		return { page, nextReport, close: () => context.close() };
+	} catch (error) {
+		await context.close();
+		throw error;
+	}
 }
 
 interface Answer {
@@ -170,54 +175,36 @@ interface Answer {
 	readonly body: string;
 }
 
-/**
- * What `path` on `origin` answers a request that accepts `accept`, sent from
- * a page of the site in Chromium as an agent's client sends it.
- */
+/** Whether a `Vary` header names `Accept` itself (not `Accept-Encoding`). */
+export const variesOnAccept = (vary: string): boolean =>
+	vary.split(",").some((token) => token.trim().toLowerCase() === "accept");
+
+/** What `path` on `origin` answers an HTTP request that accepts `accept`. */
 async function answer(
-	browser: Browser,
 	origin: string,
 	path: string,
 	accept: string,
 ): Promise<Answer> {
-	const context = await browser.newContext({ serviceWorkers: "block" });
-	try {
-		await stubOffOrigin(context, origin);
-		const page = await context.newPage();
-		await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
-		return await page.evaluate(
-			async ({ url, type }) => {
-				const response = await fetch(url, { headers: { Accept: type } });
-				return {
-					status: response.status,
-					contentType: response.headers.get("content-type") ?? "",
-					vary: response.headers.get("vary") ?? "",
-					body: await response.text(),
-				};
-			},
-			{ url: `${origin}${path}`, type: accept },
-		);
-	} finally {
-		await context.close();
-	}
+	const response = await fetch(`${origin}${path}`, {
+		headers: { Accept: accept },
+		redirect: "manual",
+	});
+	return {
+		status: response.status,
+		contentType: response.headers.get("content-type") ?? "",
+		vary: response.headers.get("vary") ?? "",
+		body: await response.text(),
+	};
 }
 
 /** What `path` on `origin` answers an agent that asks for Markdown. */
-export function markdownAnswer(
-	browser: Browser,
-	origin: string,
-	path: string,
-): Promise<Answer> {
-	return answer(browser, origin, path, "text/markdown");
+export function markdownAnswer(origin: string, path: string): Promise<Answer> {
+	return answer(origin, path, "text/markdown");
 }
 
 /** What `path` on `origin` answers a request for its HTML page. */
-export function htmlAnswer(
-	browser: Browser,
-	origin: string,
-	path: string,
-): Promise<Answer> {
-	return answer(browser, origin, path, "text/html");
+export function htmlAnswer(origin: string, path: string): Promise<Answer> {
+	return answer(origin, path, "text/html");
 }
 
 /** The Markdown file the build wrote for the blog post `slug`. */
@@ -241,15 +228,20 @@ export async function openMissingPage(
 	path: string,
 ): Promise<MissingPage> {
 	const context = await browser.newContext({ viewport: DESKTOP });
-	await stubOffOrigin(context, origin);
-	const page = await context.newPage();
-	const scriptErrors: string[] = [];
-	page.on("pageerror", (error) => scriptErrors.push(String(error)));
-	const response = await page.goto(`${origin}${path}`);
-	return {
-		page,
-		status: response?.status(),
-		scriptErrors,
-		close: () => context.close(),
-	};
+	try {
+		await stubOffOrigin(context, origin);
+		const page = await context.newPage();
+		const scriptErrors: string[] = [];
+		page.on("pageerror", (error) => scriptErrors.push(String(error)));
+		const response = await page.goto(`${origin}${path}`);
+		return {
+			page,
+			status: response?.status(),
+			scriptErrors,
+			close: () => context.close(),
+		};
+	} catch (error) {
+		await context.close();
+		throw error;
+	}
 }

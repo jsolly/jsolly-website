@@ -3,8 +3,18 @@ import {
 	PutLogEventsCommand,
 } from "@aws-sdk/client-cloudwatch-logs";
 import { awsCredentialsProvider } from "@vercel/oidc-aws-credentials-provider";
-import { CLIENT_ERROR_LOG } from "./client-error-constants.js";
 import type { ClientErrorReport } from "./client-error-server.js";
+
+// The CloudWatch destination created by config/aws/client-errors/template.json.
+// Keep role name, log group and log stream aligned with that template. The
+// account and region are not template values: docs/client-errors.md creates the
+// stack in exactly this account and region.
+const CLIENT_ERROR_LOG = Object.freeze({
+	region: "us-east-1",
+	roleArn: "arn:aws:iam::730335616323:role/jsolly-website-client-errors",
+	logGroupName: "/jsolly-website/client-errors",
+	logStreamName: "vercel",
+});
 
 // Per-attempt limits for both the STS credential exchange and the write. The Logs
 // write gets one attempt: PutLogEvents is not idempotent, so a retry after a slow
@@ -71,10 +81,6 @@ function beforeDeadline<T>(
 ): Promise<T> {
 	return new Promise<T>((resolve, reject) => {
 		const expire = () => reject(new ClientErrorForwardTimeout(ms));
-		if (signal.aborted) {
-			expire();
-			return;
-		}
 		signal.addEventListener("abort", expire, { once: true });
 		void pending
 			.then(resolve, reject)

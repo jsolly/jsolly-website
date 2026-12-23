@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { parseFrontmatter } from "astro/markdown";
 import type { BrowserContext, Locator, Page } from "playwright";
 import { z } from "zod";
+import { SITE_ORIGIN } from "../src/content/constants.ts";
 import { FEEDS as BLOG_FEEDS } from "../src/lib/blog/constants.ts";
 import { FORWARDING_PROBE } from "../src/lib/error-categories.ts";
 import type {
@@ -24,9 +25,6 @@ import type {
 // A separate fresh context verifies worker control, opened-only saving and offline reopening.
 // Outside the browser scenario, verifyClientErrorForwarding posts one info-level
 // forwarding probe to /api/client-error/ (the workflow's only non-GET request).
-
-/** The site the Production sanity workflow verifies. */
-export const PRODUCTION_ORIGIN = "https://www.jsolly.com";
 
 const SERVICE_WORKER = {
 	page: "/recipes/",
@@ -288,7 +286,7 @@ export function productionScenario(origin: string): SanityScenario {
 			"article title matches the selected post",
 		);
 		assert.ok(
-			(await textOf(page.locator("article .post-text"))).trim().length > 0,
+			(await textOf(page.locator("article .article-body"))).trim().length > 0,
 			"article body is not empty",
 		);
 		await verifyHttp(page.url());
@@ -403,9 +401,9 @@ export function productionScenario(origin: string): SanityScenario {
  * records it at info level, so it never counts toward the error alarm.
  */
 export async function verifyClientErrorForwarding(): Promise<void> {
-	const response = await fetch(`${PRODUCTION_ORIGIN}/api/client-error/`, {
+	const response = await fetch(`${SITE_ORIGIN}/api/client-error/`, {
 		method: "POST",
-		headers: { Origin: PRODUCTION_ORIGIN, "Content-Type": "application/json" },
+		headers: { Origin: SITE_ORIGIN, "Content-Type": "application/json" },
 		body: JSON.stringify({ category: FORWARDING_PROBE.category, page: "/" }),
 		redirect: "error",
 		cache: "no-store",

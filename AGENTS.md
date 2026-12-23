@@ -218,8 +218,8 @@ errors. Preserve native fallbacks and recipe printing when those views change.
 
 The **Production sanity** workflow is a separate post-deployment gate. It waits
 for the intended production release and verifies the public browser flow with
-`npm run sanity:production`. The origin is pinned (`PRODUCTION_ORIGIN`) in
-`monitoring/production-sanity-scenario.ts`; the workflow uses no deployment secrets.
+`npm run sanity:production`. The origin is pinned (`SITE_ORIGIN`) in
+`src/content/constants.ts`; the workflow uses no deployment secrets.
 
 The browser scenario is GET only, runs at a phone width with service workers
 blocked, and lists its steps at the top of `monitoring/production-sanity-scenario.ts`.

@@ -87,7 +87,7 @@
 {/snippet}
 
 <section class="trn-view">
-	<div class="flow-toolbar"><h2 id={headingId} class="flow-heading"><span class="flow-screen-title">{recipe.type === "smoothie" ? "Preparation flow" : "Cooking flow"}</span><span class="flow-print-title">{recipe.title}</span></h2></div>
+	<div class="flow-toolbar"><h2 id={headingId}><span class="flow-screen-title">{recipe.type === "smoothie" ? "Preparation flow" : "Cooking flow"}</span><span class="flow-print-title">{recipe.title}</span></h2></div>
 	<p class="trn-help" id={helpId}><span class="desktop-help">Read left to right. Each merged cell acts on the ingredient rows feeding into it. Parallel branches stay separate until plating.</span><span class="mobile-help">Read top to bottom. Ingredients feed into the action below their branch. Follow each branch until it joins the next action.</span></p>
 	{#if !printOnly}<section class="mobile-flow" aria-labelledby={headingId}>
 		<div class="mobile-prep" hidden={preparation.length === 0}>{#each preparation as text, i (i)}<p>{text}</p>{/each}</div>

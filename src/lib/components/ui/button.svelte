@@ -93,7 +93,7 @@
 			--button-radius-xs: min(var(--radius-md), 10px);
 			--button-radius-sm: min(var(--radius-md), 12px);
 			--button-font-size-sm: 0.8rem;
-			--button-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+			--button-secondary-hover: color-mix(in oklch, var(--color-secondary), var(--color-foreground) 5%);
 		}
 	}
 </style>

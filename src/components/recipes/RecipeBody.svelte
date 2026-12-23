@@ -62,7 +62,7 @@
 		<img src={recipe.image.src} srcset={recipe.image.detailSrcset} sizes="(max-width:600px) 320px, (max-width:1000px) 680px, 960px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="eager" decoding="async" />
 	</figure>
 	{#if recipe.familyOptions.length}
-		<div class="family-box" class:has-side={Boolean(side && settings.familyDiners > 0)}>
+		<div class="family-box">
 			<label for={sideId}
 				>Add a side<NativeSelect id={sideId} value={selectedSideId} disabled={!interactive} onchange={(event) => onSideChange(event.currentTarget.value)}>
 					<option value="">None</option>

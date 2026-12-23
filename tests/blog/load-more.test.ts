@@ -1,26 +1,19 @@
 import assert from "node:assert/strict";
-import { PHONE, it as suiteIt } from "../helpers/fixtures.ts";
+import { PHONE } from "../helpers/fixtures.ts";
 import {
 	appendByScrolling,
 	cardHrefs,
 	countIs,
 	focusedOn,
+	it,
 	loadMore,
 	loadMoreVisibility,
 	navigate,
 	openBrowsePage,
-	publishedPosts,
 } from "./blog.helpers.ts";
 
 // Tall enough that the load-more area stays in reach after every batch.
 const TALL = { width: 1280, height: 6000 };
-
-const it = suiteIt.extend(
-	"published",
-	{ scope: "file" },
-	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the posts have none.
-	async ({}) => publishedPosts(),
-);
 
 it("A visitor scrolling the blog loads posts until a pause, continues by keyboard, and keeps the loaded posts on return", async ({
 	site,

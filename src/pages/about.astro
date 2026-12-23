@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import ContactMe from "../components/ContactMe.astro";
 import SocialLinks from "../components/SocialLinks.astro";
-import { ROLE, ROLE_STRATEGY, SHORT_ROLE } from "../content/constants.js";
+import { ABOUT_PARAGRAPHS, ROLE, SHORT_ROLE } from "../content/constants.js";
 // Static Images
 import jsollyImage from "../images/jsolly.webp";
 import Layout from "../layouts/Layout.astro";
@@ -38,21 +38,7 @@ import Layout from "../layouts/Layout.astro";
             </div>
         </div>
         <div class="mt-4 space-y-4 text-xl">
-            <p>
-                A hands-on AI practitioner who transitioned to a CTO role to
-                broaden my impact.
-            </p>
-            <p>
-                Most of my career has been dedicated to developing spatial
-                systems at Esri, startups, and federal agencies. Currently,
-                I {ROLE_STRATEGY}, supporting agencies such as SSA, VA, and
-                HHS.
-            </p>
-            <p>
-                My primary focus is the convergence of spatial computing and AI,
-                enabling machines to interpret the physical world and applying
-                these capabilities to meaningful missions.
-            </p>
+            {ABOUT_PARAGRAPHS.map((paragraph) => <p>{paragraph}</p>)}
             <p>
                 Please <a href="/contact/" class="text-blue-700 underline"
                     >reach out</a

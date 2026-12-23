@@ -42,7 +42,7 @@ jobs:
           changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
           workflows=false
           aws=false
-          if grep -Eq '(^\.github/(workflows/|dependabot\.yml$)|^scripts/check-actions\.sh$)' <<<"$changed"; then workflows=true; fi
+          if grep -Eq '(^\.github/workflows/|^scripts/check-actions\.sh$)' <<<"$changed"; then workflows=true; fi
           if grep -Eq '(^config/aws/|^\.github/workflows/ci\.yml$)' <<<"$changed"; then aws=true; fi
           {
             echo "workflows=$workflows"

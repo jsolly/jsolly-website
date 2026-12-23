@@ -5,7 +5,7 @@ import Button from "../lib/components/ui/button.svelte";
 
 const enabled = !import.meta.env.DEV && readBuildEnv().vercelEnv !== "preview";
 ---
-{enabled && <aside id="site-update-notice" class="update-notice" data-release={releaseSha()} aria-label="Website update" hidden>
+{enabled && <><aside id="site-update-notice" class="update-notice" data-release={releaseSha()} aria-label="Website update" hidden>
 	<p role="status">Update available. A new version of this website is ready.</p>
 	<div id="site-update-details">
 		<p>Reload when you are ready. Unsaved changes in this tab will reset.</p>
@@ -15,7 +15,7 @@ const enabled = !import.meta.env.DEV && readBuildEnv().vercelEnv !== "preview";
 		</div>
 	</div>
 	<div id="site-update-reopen" hidden><Button id="site-update-show" variant="outline">Show update</Button></div>
-</aside>}
+</aside>
 <script>
 	import "../lib/site-update-notice.js";
-</script>
+</script></>}

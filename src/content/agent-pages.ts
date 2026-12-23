@@ -1,4 +1,5 @@
 import {
+	ABOUT_PARAGRAPHS,
 	BLOG_DESCRIPTION,
 	PRIVACY_UPDATED,
 	RECIPE_PRIVACY_PARAGRAPHS,
@@ -104,11 +105,7 @@ function aboutMarkdown(origin: string): string {
 
 ${SHORT_ROLE}
 
-A hands-on AI practitioner who transitioned to a CTO role to broaden my impact.
-
-Most of my career has been dedicated to developing spatial systems at Esri, startups, and federal agencies. Currently, I ${ROLE_STRATEGY}, supporting agencies such as SSA, VA, and HHS.
-
-My primary focus is the convergence of spatial computing and AI, enabling machines to interpret the physical world and applying these capabilities to meaningful missions.
+${ABOUT_PARAGRAPHS.join("\n\n")}
 
 Please [reach out](${origin}/contact/) if you are interested in spatial systems or advancing AI within the federal government.
 
