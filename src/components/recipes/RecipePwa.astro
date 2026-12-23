@@ -2,15 +2,16 @@
 // The recipe app's status line, which recipe-pwa-controller.ts keeps current
 // while it installs and updates the service worker. RecipeLayout renders it
 // on every recipe page, with the app's manifest and icons in the head. The
-// aside is visible offline or when an update needs attention. Preview builds omit the status
-// element so the client never registers a cache-first offline worker there.
+// aside is visible offline or when an update needs attention. Development and
+// Preview builds omit the aside and controller so no cache-first offline worker
+// registers there.
 import { readBuildEnv } from "../../lib/build-env.js";
 import Button from "../../lib/components/ui/button.svelte";
 
-const isPreview = readBuildEnv().vercelEnv === "preview";
+const enabled = !import.meta.env.DEV && readBuildEnv().vercelEnv !== "preview";
 ---
 
-{!isPreview && <aside class="recipe-pwa update-notice" hidden aria-label="Recipe app status">
+{enabled && <><aside class="recipe-pwa update-notice" hidden aria-label="Recipe app status">
 	<p id="recipe-offline-status" role="status">Save recipes to your home screen. On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. Other browsers offer Install or Add to Home Screen in their menu.</p>
 	<div id="recipe-update-action" hidden>
 		<p>Reloading resets unsaved cooking progress in this tab. Other tabs stay open.</p>
@@ -22,7 +23,7 @@ const isPreview = readBuildEnv().vercelEnv === "preview";
 	<div id="recipe-update-reopen" hidden><Button id="recipe-update-show" variant="outline">Show update</Button></div>
 	<p class="update-notice-help">Opening a recipe saves its cooking tools and illustration on this device. External source links and other blog pages need a connection.</p>
 	<p><a href="/recipes/saved/">Saved recipes</a></p>
-</aside>}
+</aside>
 <script>
 	import "./recipe-pwa-controller.js";
-</script>
+</script></>}

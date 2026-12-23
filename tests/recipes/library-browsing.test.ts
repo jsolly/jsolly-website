@@ -747,9 +747,9 @@ it("A visitor without JavaScript can filter, search, shuffle, reset and page thr
 		viewport: DESKTOP,
 		serviceWorkers: "block",
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { warnings: true });
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page, { warnings: true });
 		await page.goto(`${site.origin}/recipes/meals/`);
 		assert.equal(
 			await page.locator(".recipe-card").count(),

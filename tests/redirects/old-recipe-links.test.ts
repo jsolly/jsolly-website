@@ -61,15 +61,15 @@ it("A visitor following an old link to a retired recipe sees its retirement noti
 	site,
 	browser,
 }) => {
+	const [recipe] = retiredRecipes;
+	assert.ok(recipe, "a retired recipe exists");
 	const context = await browser.newContext({
 		serviceWorkers: "block",
 		viewport: DESKTOP,
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page);
-	const [recipe] = retiredRecipes;
-	assert.ok(recipe, "a retired recipe exists");
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page);
 		await page.goto(`${site.origin}/about/`);
 		const entriesBefore = await page.evaluate(() => history.length);
 
@@ -101,9 +101,9 @@ it("A visitor following an old /recipes/#meal-results link stays on the landing 
 		serviceWorkers: "block",
 		viewport: DESKTOP,
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page);
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page);
 		await page.goto(`${site.origin}${LANDING}#meal-results`);
 		await waitForLibraryReady(page);
 		const position = await page.evaluate(() => {

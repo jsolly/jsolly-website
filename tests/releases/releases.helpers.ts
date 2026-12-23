@@ -79,9 +79,10 @@ export async function openHomeBeforeRelease(
 
 /** Moves the page's clock past the next release check and waits for that check. */
 export async function nextReleaseCheck(page: Page): Promise<void> {
-	const check = page.waitForResponse((response) =>
-		response.url().endsWith("/release.json"),
-	);
-	await page.clock.fastForward(6 * 60_000);
-	await check;
+	await Promise.all([
+		page.waitForResponse((response) =>
+			response.url().endsWith("/release.json"),
+		),
+		page.clock.fastForward(6 * 60_000),
+	]);
 }

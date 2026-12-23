@@ -26,8 +26,11 @@ it("A visitor can copy a post heading's link, and each copy is announced", async
 		const headingLink = page.locator(`h1#${TITLE_ID} .heading-link`);
 		await headingLink.click();
 		await page.waitForURL(`**/#${TITLE_ID}`);
-		await page.clock.runFor(50);
-		assert.equal(await status.textContent(), COPIED);
+		await page.waitForFunction(
+			(text) =>
+				document.querySelector("#heading-copy-status")?.textContent === text,
+			COPIED,
+		);
 		assert.equal(
 			await page.evaluate(() => navigator.clipboard.readText()),
 			`${SITE_ORIGIN}${postHref(POST_SLUG)}#${TITLE_ID}`,
@@ -46,7 +49,10 @@ it("A visitor can copy a post heading's link, and each copy is announced", async
 			return texts;
 		});
 		await headingLink.click();
-		await page.clock.runFor(50);
+		await page.waitForFunction(({ texts, text }) => texts.at(-1) === text, {
+			texts: statusTexts,
+			text: COPIED,
+		});
 		assert.deepEqual(await statusTexts.jsonValue(), ["", COPIED]);
 		await page.clock.runFor(3500);
 		assert.equal(await status.textContent(), "");

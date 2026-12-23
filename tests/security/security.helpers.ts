@@ -76,22 +76,22 @@ async function visit(
 	const context = await browser.newContext({
 		viewport: DESKTOP,
 	});
-	await stubOffOrigin(context, origin);
-	await context.addInitScript(() => {
-		window.__violations = [];
-		document.addEventListener("securitypolicyviolation", (event) => {
-			window.__violations?.push({
-				directive: event.effectiveDirective,
-				blocked: event.blockedURI,
-				policy: event.originalPolicy,
+	try {
+		await stubOffOrigin(context, origin);
+		await context.addInitScript(() => {
+			window.__violations = [];
+			document.addEventListener("securitypolicyviolation", (event) => {
+				window.__violations?.push({
+					directive: event.effectiveDirective,
+					blocked: event.blockedURI,
+					policy: event.originalPolicy,
+				});
 			});
 		});
-	});
-	const page = await context.newPage();
-	page.setDefaultTimeout(WAIT_MS);
-	const errors: string[] = collectErrors(page);
-	const missed = missedHosts(context, expected);
-	try {
+		const page = await context.newPage();
+		page.setDefaultTimeout(WAIT_MS);
+		const errors: string[] = collectErrors(page);
+		const missed = missedHosts(context, expected);
 		const target = redirect ? `${origin}${redirect}` : undefined;
 		let response: Awaited<ReturnType<Page["goto"]>>;
 		if (target) {

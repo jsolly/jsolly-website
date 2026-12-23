@@ -1,8 +1,8 @@
 // The recipe app controller, the page entry RecipePwa.astro loads: registers
 // the recipe service worker, verifies each worker's release over a bounded
 // handshake, activates an offered update on request, and renders its status.
-// Preview builds omit the status, so no cache-first worker registers there;
-// development registers none and renders no release to verify against.
+// Development, Preview and maintenance builds omit both the aside and this
+// controller, so no cache-first worker registers there.
 
 import { fieldsOf } from "../../lib/guards.js";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
@@ -518,29 +518,19 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 	}
 }
 
-const status = document.querySelector("#recipe-offline-status");
-if (status instanceof HTMLElement && !import.meta.env.DEV) {
-	const container = status.closest(".recipe-pwa");
-	if (!(container instanceof HTMLElement))
-		throw new Error("Recipe app status is outside its .recipe-pwa aside");
-	mountRecipePwa(
-		{
-			container,
-			status,
-			action: requireElement(container, "#recipe-update-action", HTMLElement),
-			reopen: requireElement(container, "#recipe-update-reopen", HTMLElement),
-			update: requireElement(
-				container,
-				"#recipe-update-button",
-				HTMLButtonElement,
-			),
-			later: requireElement(
-				container,
-				"#recipe-update-later",
-				HTMLButtonElement,
-			),
-			show: requireElement(container, "#recipe-update-show", HTMLButtonElement),
-		},
-		pageRelease(),
-	);
-}
+const status = requireElement(document, "#recipe-offline-status", HTMLElement);
+const aside = status.closest(".recipe-pwa");
+if (!(aside instanceof HTMLElement))
+	throw new Error("Recipe app status is outside its .recipe-pwa aside");
+mountRecipePwa(
+	{
+		container: aside,
+		status,
+		action: requireElement(aside, "#recipe-update-action", HTMLElement),
+		reopen: requireElement(aside, "#recipe-update-reopen", HTMLElement),
+		update: requireElement(aside, "#recipe-update-button", HTMLButtonElement),
+		later: requireElement(aside, "#recipe-update-later", HTMLButtonElement),
+		show: requireElement(aside, "#recipe-update-show", HTMLButtonElement),
+	},
+	pageRelease(),
+);

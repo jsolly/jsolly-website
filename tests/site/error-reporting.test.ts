@@ -20,15 +20,17 @@ it("A visitor's browser reports an uncaught page error to monitoring by its kind
 	);
 	try {
 		await waitForHydration(page);
-		const report = nextReport();
-		// What a broken script does: an error nothing catches, whose message
-		// must stay on the device.
-		await page.evaluate(() => {
-			setTimeout(() => {
-				throw new Error("text a visitor typed");
-			});
-		});
-		assert.deepEqual(await report, UNCAUGHT_ERROR_REPORT);
+		const [report] = await Promise.all([
+			nextReport(),
+			// What a broken script does: an error nothing catches, whose message
+			// must stay on the device.
+			page.evaluate(() => {
+				setTimeout(() => {
+					throw new Error("text a visitor typed");
+				});
+			}),
+		]);
+		assert.deepEqual(report, UNCAUGHT_ERROR_REPORT);
 	} finally {
 		await close();
 	}

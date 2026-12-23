@@ -157,11 +157,17 @@ export async function createCutoverHarness(): Promise<CutoverHarness> {
 			),
 		),
 	);
-	const blogthedata = await listen((request) =>
-		legacyActive
-			? legacySite(request, jsolly.origin)
-			: Promise.resolve(oldSite(new URL(request.url).pathname)),
-	);
+	let blogthedata: Awaited<ReturnType<typeof listen>>;
+	try {
+		blogthedata = await listen((request) =>
+			legacyActive
+				? legacySite(request, jsolly.origin)
+				: Promise.resolve(oldSite(new URL(request.url).pathname)),
+		);
+	} catch (error) {
+		await jsolly.close();
+		throw error;
+	}
 	return {
 		origins: { blogthedata: blogthedata.origin, jsolly: jsolly.origin },
 		setLegacyMode(active: boolean) {
@@ -245,13 +251,12 @@ export async function collectLegacyRedirectResult(
 		serviceWorkers: "block",
 		viewport: DESKTOP,
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page);
-	const collectionSlug = COLLECTIONS[recipe.type];
-	const recipePage = `${origin}/recipes/${recipe.id}/`;
-	const collectionPage = `${origin}/recipes/${collectionSlug}/`;
-
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page);
+		const collectionSlug = COLLECTIONS[recipe.type];
+		const recipePage = `${origin}/recipes/${recipe.id}/`;
+		const collectionPage = `${origin}/recipes/${collectionSlug}/`;
 		// An earlier off-library entry: Back through history would leave recipes.
 		await page.goto(`${origin}/about/`);
 		const entriesBefore = await page.evaluate(() => history.length);
