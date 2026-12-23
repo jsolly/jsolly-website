@@ -60,7 +60,10 @@ it("A visitor can install the recipe app and use the recipes they opened while o
 		const manifestHref = await page.locator(MANIFEST_LINK).getAttribute("href");
 		assert.ok(manifestHref);
 		const metadata = await page.evaluate(async (href) => {
-			const manifest: unknown = await (await fetch(href)).json();
+			const response = await fetch(href);
+			if (!response.ok)
+				throw new Error(`${href} answered HTTP ${response.status}`);
+			const manifest: unknown = await response.json();
 			const registration = await navigator.serviceWorker.getRegistration();
 			return {
 				manifest,
@@ -270,8 +273,8 @@ it("An agent using the recipe app offline gets HTML or Markdown as it asks, and 
 			assert.equal(
 				item.vary
 					.split(",")
-					.map((value) => value.trim())
-					.includes("Accept"),
+					.map((value) => value.trim().toLowerCase())
+					.includes("accept"),
 				negotiated,
 				`response ${index} keeps the Vary it was cached with`,
 			);

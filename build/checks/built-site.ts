@@ -1,8 +1,8 @@
 // The finished build the checks read: every file in the output directory (exact case, as
 // Vercel serves it) and, for each HTML page, its element ids and the URLs it
 // names. Read once and shared by every check.
-import { glob, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readdir, readFile } from "node:fs/promises";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
 	type DefaultTreeAdapterTypes,
@@ -188,8 +188,13 @@ function readPage(file: string, html: string): BuiltPage {
 
 /** Reads the build output directory astro build has just finished writing. */
 export async function readBuiltSite(dist: string): Promise<BuiltSite> {
+	const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 	const files = new Set(
-		await Array.fromAsync(glob("**/*", { cwd: dist, withFileTypes: false })),
+		entries
+			.filter((entry) => entry.isFile())
+			.map((entry) =>
+				relative(dist, join(entry.parentPath, entry.name)).replaceAll(sep, "/"),
+			),
 	);
 	if (!files.has("index.html")) throw new Error(`${dist} holds no index.html`);
 	const text = (file: string) => readFile(join(dist, file), "utf8");

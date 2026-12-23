@@ -9,10 +9,10 @@ import {
 	runSanity,
 } from "../../monitoring/production-sanity.ts";
 import {
-	PRODUCTION_ORIGIN,
 	productionScenario,
 	verifyClientErrorForwarding,
 } from "../../monitoring/production-sanity-scenario.ts";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 
 // The workflow uploads this directory whether or not the run passes.
 const ARTIFACTS = fileURLToPath(
@@ -24,7 +24,7 @@ it("A visitor can browse the live site's pages, blog and recipes, and install th
 	timeout: 300_000,
 }, async () => {
 	const receipt = await runSanity({
-		scenario: productionScenario(PRODUCTION_ORIGIN),
+		scenario: productionScenario(SITE_ORIGIN),
 		request: parseSanityRequest(process.env),
 		artifactsDir: ARTIFACTS,
 		launch: () => chromium.launch(),

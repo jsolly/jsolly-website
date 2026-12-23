@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 	import Button from "../../lib/components/ui/button.svelte";
 	import { reportFailure } from "./recipe-failures.js";
-	import { saveRecipeOffline } from "./recipe-offline-save.js";
+	import { saveRecipeOffline } from "./recipe-offline.js";
 	import { pageRelease } from "./recipe-worker-client.js";
 
 	let { recipe }: { recipe: { readonly id: string } } = $props();
@@ -26,11 +26,13 @@
 		const container = navigator.serviceWorker;
 		const controlled = () => {
 			if (enabled || container.controller === null) return;
+			container.removeEventListener("controllerchange", controlled);
 			enabled = true;
 			void save();
 		};
 		container.addEventListener("controllerchange", controlled);
 		controlled();
+		return () => container.removeEventListener("controllerchange", controlled);
 	});
 </script>
 

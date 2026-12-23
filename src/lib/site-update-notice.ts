@@ -90,7 +90,7 @@ function mountSiteUpdateNotice(notice: HTMLElement): void {
 				!controlled() &&
 				!applying &&
 				observation === sequence &&
-				release !== detected
+				(release !== detected || message === CHECK_FAILED)
 			) {
 				detected = release === loaded ? null : release;
 				message = AVAILABLE;
@@ -154,5 +154,6 @@ function mountSiteUpdateNotice(notice: HTMLElement): void {
 	render();
 }
 
-const rendered = document.querySelector("#site-update-notice");
-if (rendered instanceof HTMLElement) mountSiteUpdateNotice(rendered);
+mountSiteUpdateNotice(
+	requireElement(document, "#site-update-notice", HTMLElement),
+);

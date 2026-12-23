@@ -3,8 +3,8 @@
 // awesome-blog's About.astro.
 // h2#about-author is a legacy fragment id (legacy/blogthedata/fragment-ids.json).
 import {
+	ABOUT_PARAGRAPHS,
 	CONTACT_FORM_URL,
-	ROLE_STRATEGY,
 	SHORT_ROLE,
 	socialLinks,
 } from "../../content/constants.js";
@@ -21,9 +21,7 @@ import {
 		</div>
 	</div>
 	<div class="about-content">
-		<p>A hands-on AI practitioner who transitioned to a CTO role to broaden my impact.</p>
-		<p>Most of my career has been dedicated to developing spatial systems at Esri, startups, and federal agencies. Currently, I {ROLE_STRATEGY}, supporting agencies such as SSA, VA, and HHS.</p>
-		<p>My primary focus is the convergence of spatial computing and AI, enabling machines to interpret the physical world and applying these capabilities to meaningful missions.</p>
+		{ABOUT_PARAGRAPHS.map((paragraph) => <p>{paragraph}</p>)}
 		<p><a href={CONTACT_FORM_URL}>Get in touch</a> about spatial systems or advancing AI within the federal government.</p>
 	</div>
 </section>

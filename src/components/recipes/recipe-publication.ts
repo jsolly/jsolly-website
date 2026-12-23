@@ -57,9 +57,12 @@ function savedSubject(record: unknown): NutritionSubject | undefined {
 }
 
 /** Stored older recipes keep their own nutrition and never inherit a revised label. */
-export function isKetoSavedRecipe(record: unknown): boolean {
+export function classifySavedRecipe(
+	record: unknown,
+): "keto" | "excluded" | "unreadable" {
 	const subject = savedSubject(record);
-	return subject !== undefined && isKeto(subject);
+	if (subject === undefined) return "unreadable";
+	return isKeto(subject) ? "keto" : "excluded";
 }
 
 /** Fail the build instead of quietly publishing an incomplete or non-keto dish. */

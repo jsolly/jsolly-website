@@ -43,7 +43,7 @@ const crumbs = recipe ? [
 	{ name: collection === "smoothies" ? "Keto smoothies" : "Keto meals", href: `/recipes/${collection}/` },
 	{ name: recipe.title, href: `/recipes/${recipe.id}/` },
 ] : [];
-const breadcrumb = jsonLd(breadcrumbList(crumbs, site));
+const breadcrumb = recipe ? jsonLd(breadcrumbList(crumbs, site)) : "";
 const structured = recipe ? jsonLd(recipeStructuredData(recipe, site)) : "";
 ---
 

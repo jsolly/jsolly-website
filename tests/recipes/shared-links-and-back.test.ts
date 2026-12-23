@@ -29,9 +29,9 @@ it("A visitor opening a shared recipe link sees the sender's settings instead of
 		serviceWorkers: "block",
 		viewport: DESKTOP,
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page);
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page);
 		// Establish prior preferences through real user controls.
 		await page.goto(`${site.origin}/recipes/${meal.id}/`);
 		await waitForRecipeReady(page);

@@ -7,6 +7,7 @@ import {
 	builtPostMarkdown,
 	htmlAnswer,
 	markdownAnswer,
+	variesOnAccept,
 } from "./site.helpers.ts";
 
 const POST = "12-questions-you-should-ask-at-your-next-interview";
@@ -15,33 +16,31 @@ const POST_SENTENCE = "What is your Dev to QA ratio?";
 
 it("An agent asking a blog post for Markdown gets the post's Markdown at the same URL, which still serves the page as HTML", async ({
 	site,
-	browser,
 }) => {
 	const path = `/blog/${POST}/`;
-	const answer = await markdownAnswer(browser, site.origin, path);
+	const answer = await markdownAnswer(site.origin, path);
 	assert.equal(answer.status, 200);
 	assert.match(answer.contentType, /^text\/markdown/u);
-	assert.match(answer.vary, /Accept/u);
+	assert.equal(variesOnAccept(answer.vary), true, `Vary: ${answer.vary}`);
 	assert.equal(answer.body, await builtPostMarkdown(POST));
 	assert.ok(answer.body.includes(POST_SENTENCE), "the article's text");
 
-	const page = await htmlAnswer(browser, site.origin, path);
+	const page = await htmlAnswer(site.origin, path);
 	assert.equal(page.status, 200);
 	assert.match(page.contentType, /^text\/html/u);
 });
 
 it("An agent asking /about/ for Markdown gets a Markdown page that ends with the site search, while the URL still serves the page as HTML", async ({
 	site,
-	browser,
 }) => {
-	const answer = await markdownAnswer(browser, site.origin, "/about/");
+	const answer = await markdownAnswer(site.origin, "/about/");
 	assert.equal(answer.status, 200);
 	assert.match(answer.contentType, /^text\/markdown/u);
-	assert.match(answer.vary, /Accept/u);
+	assert.equal(variesOnAccept(answer.vary), true, `Vary: ${answer.vary}`);
 	assert.match(answer.body, /^# .*John Solly/u);
 	assert.ok(answer.body.endsWith(SITE_SEARCH_MARKDOWN));
 
-	const page = await htmlAnswer(browser, site.origin, "/about/");
+	const page = await htmlAnswer(site.origin, "/about/");
 	assert.equal(page.status, 200);
 	assert.match(page.contentType, /^text\/html/u);
 });

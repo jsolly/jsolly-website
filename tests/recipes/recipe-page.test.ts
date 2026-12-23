@@ -316,9 +316,9 @@ it("A phone visitor can cook through a recipe and check off steps as the page re
 		serviceWorkers: "block",
 		viewport: PHONE,
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { warnings: true });
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page, { warnings: true });
 		for (const id of [
 			"source-15-minute-broccoli-chicken-in-cream-cheese-sundried-tomato-sauce",
 			"lemon-salmon-and-asparagus",
@@ -599,9 +599,9 @@ it('A visitor can mark a recipe "I made this", and the mark lasts across reloads
 		viewport: DESKTOP,
 		reducedMotion: "reduce",
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page);
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page);
 		await page.clock.install();
 		await page.clock.setSystemTime(new Date(2026, 9, 20, 12, 0, 0));
 

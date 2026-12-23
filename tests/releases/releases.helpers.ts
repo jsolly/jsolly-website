@@ -34,48 +34,55 @@ export async function openHomeBeforeRelease(
 	const nextIndexHtml = await nextReleaseIndexHtml();
 	let deployed = false;
 	const context = await browser.newContext({ serviceWorkers: "block" });
-	await stubOffOrigin(context, origin);
-	await context.route(`${origin}/release.json`, (route) => {
-		if (!deployed) return route.continue();
-		return route.fulfill({
-			status: 200,
-			contentType: "application/json",
-			headers: { "Cache-Control": "no-store" },
-			body: JSON.stringify({ sha: NEXT_SHA }),
+	try {
+		await stubOffOrigin(context, origin);
+		await context.route(`${origin}/release.json`, (route) => {
+			if (!deployed) return route.continue();
+			return route.fulfill({
+				status: 200,
+				contentType: "application/json",
+				headers: { "Cache-Control": "no-store" },
+				body: JSON.stringify({ sha: NEXT_SHA }),
+			});
 		});
-	});
-	await context.route(`${origin}/`, (route) => {
-		if (!deployed) return route.continue();
-		return route.fulfill({
-			status: 200,
-			contentType: "text/html; charset=utf-8",
-			headers: { "Cache-Control": "no-store" },
-			body: nextIndexHtml,
+		await context.route(`${origin}/`, (route) => {
+			if (!deployed) return route.continue();
+			return route.fulfill({
+				status: 200,
+				contentType: "text/html; charset=utf-8",
+				headers: { "Cache-Control": "no-store" },
+				body: nextIndexHtml,
+			});
 		});
-	});
-	const page = await context.newPage();
-	const errors = collectErrors(page);
-	await page.clock.install();
-	const initialCheck = page.waitForResponse((response) =>
-		response.url().endsWith("/release.json"),
-	);
-	await page.goto(`${origin}/`);
-	await initialCheck;
-	return {
-		context,
-		page,
-		errors,
-		deployNext: () => {
-			deployed = true;
-		},
-	};
+		const page = await context.newPage();
+		const errors = collectErrors(page);
+		await page.clock.install();
+		await Promise.all([
+			page.waitForResponse((response) =>
+				response.url().endsWith("/release.json"),
+			),
+			page.goto(`${origin}/`),
+		]);
+		return {
+			context,
+			page,
+			errors,
+			deployNext: () => {
+				deployed = true;
+			},
+		};
+	} catch (error) {
+		await context.close();
+		throw error;
+	}
 }
 
 /** Moves the page's clock past the next release check and waits for that check. */
 export async function nextReleaseCheck(page: Page): Promise<void> {
-	const check = page.waitForResponse((response) =>
-		response.url().endsWith("/release.json"),
-	);
-	await page.clock.fastForward(6 * 60_000);
-	await check;
+	await Promise.all([
+		page.waitForResponse((response) =>
+			response.url().endsWith("/release.json"),
+		),
+		page.clock.fastForward(6 * 60_000),
+	]);
 }

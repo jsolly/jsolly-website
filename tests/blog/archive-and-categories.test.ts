@@ -1,20 +1,12 @@
 import assert from "node:assert/strict";
-import { it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	cardHrefs,
 	categoryLinks,
 	countIs,
+	it,
 	navigate,
 	openBrowsePage,
-	publishedPosts,
 } from "./blog.helpers.ts";
-
-const it = suiteIt.extend(
-	"published",
-	{ scope: "file" },
-	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the posts have none.
-	async ({}) => publishedPosts(),
-);
 
 it("A visitor without JavaScript gets an archive link instead of Load more, and the archive lists every published post", async ({
 	site,

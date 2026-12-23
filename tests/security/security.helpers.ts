@@ -76,36 +76,37 @@ async function visit(
 	const context = await browser.newContext({
 		viewport: DESKTOP,
 	});
-	await stubOffOrigin(context, origin);
-	await context.addInitScript(() => {
-		window.__violations = [];
-		document.addEventListener("securitypolicyviolation", (event) => {
-			window.__violations?.push({
-				directive: event.effectiveDirective,
-				blocked: event.blockedURI,
-				policy: event.originalPolicy,
+	try {
+		await stubOffOrigin(context, origin);
+		await context.addInitScript(() => {
+			window.__violations = [];
+			document.addEventListener("securitypolicyviolation", (event) => {
+				window.__violations?.push({
+					directive: event.effectiveDirective,
+					blocked: event.blockedURI,
+					policy: event.originalPolicy,
+				});
 			});
 		});
-	});
-	const page = await context.newPage();
-	page.setDefaultTimeout(WAIT_MS);
-	const errors: string[] = collectErrors(page);
-	const missed = missedHosts(context, expected);
-	try {
+		const page = await context.newPage();
+		page.setDefaultTimeout(WAIT_MS);
+		const errors: string[] = collectErrors(page);
+		const missed = missedHosts(context, expected);
 		const target = redirect ? `${origin}${redirect}` : undefined;
-		const redirected = target
-			? page.waitForResponse(
+		let response: Awaited<ReturnType<Page["goto"]>>;
+		if (target) {
+			const [redirected] = await Promise.all([
+				page.waitForResponse(
 					(candidate) =>
 						candidate.url() === target &&
 						candidate.request().resourceType() === "document",
-				)
-			: undefined;
-		let response = await page.goto(`${origin}${path}`, {
-			waitUntil: redirect ? "commit" : "load",
-		});
-		if (redirected && target) {
-			response = await redirected;
+				),
+				page.goto(`${origin}${path}`, { waitUntil: "commit" }),
+			]);
+			response = redirected;
 			await page.waitForURL(target, { waitUntil: "load" });
+		} else {
+			response = await page.goto(`${origin}${path}`, { waitUntil: "load" });
 		}
 		await page.evaluate(() => {
 			for (const element of document.querySelectorAll("img, iframe")) {

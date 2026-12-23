@@ -19,6 +19,7 @@
 	import { parseCount, parseSavedSettings, withServings } from "./recipe-settings.js";
 	import { readSavedSettings, writeSavedSettings } from "./recipe-settings-store.js";
 	import { collectionHref, readRecipeURL, recipeBrowseHref } from "./recipe-url.js";
+	import { within } from "./recipe-worker-client.js";
 	import type { Recipe, RecipeIndexEntry, RecipeType, SavedSettings } from "./types.js";
 
 	interface Props {
@@ -46,6 +47,7 @@
 	let message = $state("");
 	let RecipePrint = $state.raw<typeof RecipePrintComponent | null>(null);
 	let printRecipes = $state.raw<readonly Recipe[]>([]);
+	let checkingUpdate = $state(false);
 	let printingCollection = $state(false);
 	let printPrepared = $state(false);
 	let libraryElement = $state<HTMLElement | null>(null);
@@ -53,6 +55,7 @@
 	// The recipe the reader opened from this page, kept in its history entry.
 	let openedId = "";
 	const RECIPE_PATH = /^\/recipes\/(?<id>[^/]+)\/$/u;
+	const UPDATE_CHECK_MS = 8_000;
 	// The filters and search narrowing these results, shown as removable chips.
 	const chips = $derived(activeFilters(settings.filters, view.query, { collection: view.collection, hasIron: view.filterChoices.collectionHasIron, ingredientLabels: view.filterChoices.smoothieIngredients }));
 
@@ -101,19 +104,23 @@
 	}
 
 	async function updateLibrary() {
+		if (checkingUpdate) return;
+		checkingUpdate = true;
 		try {
 			const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration("/recipes/") : undefined;
 			if (!registration) {
 				window.location.reload();
 				return;
 			}
-			await registration.update();
+			await within(UPDATE_CHECK_MS, registration.update(), "Recipe update check timed out");
 			const button = document.querySelector("#recipe-update-button");
-			if (registration.waiting && button instanceof HTMLElement) button.click();
+			if (registration.waiting && button instanceof HTMLButtonElement && !button.disabled && !button.closest("[hidden]")) button.click();
 			else message = "Checking for an update. Use Update and reload when the update notice appears.";
 		} catch (error) {
 			reportFailure("recipe-update-library", "Recipe update check failed.", error);
 			message = "The update could not be checked. Reconnect and choose Check for update to retry.";
+		} finally {
+			checkingUpdate = false;
 		}
 	}
 
@@ -141,15 +148,16 @@
 
 	// Saves a recipe printed from the library for offline use, where the recipe
 	// worker runs; a failure leaves the print itself in place.
-	async function saveOpened(recipe: Recipe) {
-		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
+	async function saveOpened(recipe: Recipe): Promise<string> {
+		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return "";
 		try {
-			if (!(await navigator.serviceWorker.getRegistration("/recipes/"))) return;
-			const { saveRecipeOffline } = await import("./recipe-offline-save.js");
+			if (!(await navigator.serviceWorker.getRegistration("/recipes/"))) return "";
+			const { saveRecipeOffline } = await import("./recipe-offline.js");
 			await saveRecipeOffline(initial.release, recipe.id);
+			return "";
 		} catch (error) {
 			reportFailure("recipe-offline", "Recipe offline save failed.", error);
-			message = "This recipe was prepared for printing, but could not be saved offline. Retry by printing or opening it again.";
+			return "This recipe was prepared for printing, but could not be saved offline. Retry by printing or opening it again.";
 		}
 	}
 
@@ -161,11 +169,11 @@
 		return record ? Promise.resolve(record.recipe) : Promise.reject(new Error("This recipe has not been saved offline."));
 	}
 
-	async function showPrint(component: typeof RecipePrintComponent, recipes: readonly Recipe[]) {
+	async function showPrint(component: typeof RecipePrintComponent, recipes: readonly Recipe[]): Promise<string> {
 		RecipePrint = component;
 		printRecipes = recipes;
 		await tick();
-		message = await printSession.print(tick);
+		return printSession.print(tick);
 	}
 
 	async function print(id: string) {
@@ -179,8 +187,9 @@
 		try {
 			const [recipe, module] = await Promise.all([detailOf(id), import("./RecipePrint.svelte")]);
 			const saving = view.saved ? null : saveOpened(recipe);
-			await showPrint(module.default, [recipe]);
-			if (saving) await saving;
+			const printStatus = await showPrint(module.default, [recipe]);
+			const saveStatus = saving ? await saving : "";
+			message = printStatus || saveStatus;
 		} catch (error) {
 			reportFailure("recipe-print", "Recipe print failed.", error);
 			message = failedMessage(error);
@@ -202,7 +211,7 @@
 				import("./recipe-collection-print.js").then(({ loadCollection }) => loadCollection(recipeIndex, chosen, loadPack, { signal: downloads.signal, onMessage: (text) => { message = text; } })),
 				import("./RecipePrint.svelte"),
 			]);
-			await showPrint(module.default, recipes);
+			message = await showPrint(module.default, recipes);
 		} catch (error) {
 			downloads.abort();
 			reportFailure("recipe-print", "Recipe collection print failed.", error);
@@ -299,7 +308,7 @@
 	<LibraryControls collection={view.collection} saved={view.saved} onCollectionChange={(collection) => library.update({ collection })} query={view.query} onQueryChange={(query) => library.update({ query })} {pathname} hydrated={started} servings={settings.servings} onServingsChange={setServings} choices={view.filterChoices} filters={settings.filters} onFiltersChange={(filters) => library.update({ settings: { ...settings, filters } })} appliancesOnHand={settings.appliancesOnHand} onAppliancesChange={(appliancesOnHand) => library.update({ settings: { ...settings, appliancesOnHand } })} />
 	{#if !saved}<noscript><NativeRecipeControls collection={view.collection} {pathname} metadata={view.filterChoices} /></noscript>{/if}
 	<div class="browse" id="meal-results" aria-busy={view.busy}>
-		<div class="results-heading"><h2 bind:this={listHeading} tabindex="-1">{view.saved ? "Saved recipes" : view.collection === "smoothie" ? "Find your smoothie" : "Find your meal"}</h2><div class="results-actions"><Button class="enhanced-shuffle" variant="outline" type="button" disabled={!started || view.shuffling || view.total < 2} onclick={shuffle}><Shuffle aria-hidden="true" />{view.collection === "smoothie" ? "Shuffle smoothies" : "Shuffle meals"}</Button>{#if !saved}<noscript><Button variant="outline" type="submit" form="recipe-browse-form" name="shuffle" value="1"><Shuffle aria-hidden="true" />{view.collection === "smoothie" ? "Shuffle smoothies" : "Shuffle meals"}</Button></noscript>{/if}{#if !view.saved}<RecipePrintButton class="enhanced-print-all" variant="outline" label={view.collection === "smoothie" ? "Print all smoothies" : "Print all meals"} subject="collection" href={collectionHref(view.collection, settings, recipeIndex)} disabled={!started} busy={printingCollection} onPrint={printCollection} />{/if}</div></div>
+		<div class="results-heading"><h2 bind:this={listHeading} tabindex="-1">{view.saved ? "Saved recipes" : view.collection === "smoothie" ? "Find your smoothie" : "Find your meal"}</h2><div class="results-actions"><Button class="enhanced-shuffle" variant="outline" type="button" disabled={!started || view.shuffling || view.total < 2} onclick={shuffle}><Shuffle aria-hidden="true" />{view.collection === "smoothie" ? "Shuffle smoothies" : "Shuffle meals"}</Button>{#if !saved}<noscript><Button variant="outline" type="submit" form="recipe-browse-form" name="shuffle" value="1"><Shuffle aria-hidden="true" />{view.collection === "smoothie" ? "Shuffle smoothies" : "Shuffle meals"}</Button></noscript>{/if}{#if !view.saved}<RecipePrintButton variant="outline" label={view.collection === "smoothie" ? "Print all smoothies" : "Print all meals"} subject="collection" href={collectionHref(view.collection, settings, recipeIndex)} disabled={!started} busy={printingCollection} onPrint={printCollection} />{/if}</div></div>
 		{#if started && chips.length}<div class="active-filters"><ul aria-label="Active filters and search">{#each chips as chip, index (`${chip.key}:${"value" in chip ? chip.value : ""}`)}<li><Button variant="outline" size="sm" type="button" aria-label={`Remove ${chip.key === "query" ? "search" : "filter"}: ${chip.label}`} onclick={() => removeChip(chip, index)}>{chip.label}<X aria-hidden="true" /></Button></li>{/each}</ul><Button variant="ghost" size="sm" type="button" onclick={clearChips}>Clear all</Button></div>{/if}
 		<p class="no-results" role="status">{!view.total ? view.saved ? "No saved recipes match. Open a recipe online to save it for offline use." : "No recipes match your search and filters. Try fewer words or adjust the filters." : view.query.trim() ? `${view.total} ${view.total === 1 ? "recipe" : "recipes"} found` : ""}</p>
 		<div class="recipe-grid">
@@ -365,7 +374,6 @@
 		.meal-library :global(h2:focus) {
 			outline: none;
 		}
-		.meal-library :global(h1),
 		.meal-library :global(h2),
 		.meal-library :global(h3) {
 			line-height: 1.18;

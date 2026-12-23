@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ComponentProps } from "svelte";
 	import type PopoverContent from "../../lib/components/ui/popover-content.svelte";
+	import { reportFailure } from "./recipe-failures.js";
 
 	type Props = ComponentProps<typeof PopoverContent> & { open: boolean };
 
@@ -16,7 +17,7 @@
 		pending = import("../../lib/components/ui/popover-content.svelte")
 			.then((module) => { Content = module.default; })
 			.catch((error: unknown) => {
-				console.error("Deferred popover content failed to load.", error instanceof Error ? error.name : "Unknown error");
+				reportFailure("recipe-browse", "Deferred popover content failed to load.", error);
 				failure = true;
 			})
 			.finally(() => { pending = null; });

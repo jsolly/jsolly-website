@@ -20,6 +20,11 @@ export const JOB_TITLE = `CTO, ${UNIT}, ${EMPLOYER}`;
 // The short label under his name.
 export const SHORT_ROLE = "CTO & Software Engineer";
 export const ROLE_STRATEGY = `lead technology strategy for ${UNIT} at ${EMPLOYER}`;
+export const ABOUT_PARAGRAPHS = [
+	"A hands-on AI practitioner who transitioned to a CTO role to broaden my impact.",
+	`Most of my career has been dedicated to developing spatial systems at Esri, startups, and federal agencies. Currently, I ${ROLE_STRATEGY}, supporting agencies such as SSA, VA, and HHS.`,
+	"My primary focus is the convergence of spatial computing and AI, enabling machines to interpret the physical world and applying these capabilities to meaningful missions.",
+] as const;
 
 export const BLOG_DESCRIPTION =
 	"articles about geospatial development, web development, AI and productivity";

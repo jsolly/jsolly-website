@@ -230,10 +230,12 @@ export const servedRelease = (page: Page) =>
 
 /** The release named by the marker a fetch from the page receives. */
 export async function markerRelease(page: Page): Promise<unknown> {
-	const marker = await page.evaluate(
-		async (path): Promise<unknown> => (await fetch(path)).json(),
-		MARKERS.json,
-	);
+	const marker = await page.evaluate(async (path): Promise<unknown> => {
+		const response = await fetch(path);
+		if (!response.ok)
+			throw new Error(`${path} answered HTTP ${response.status}`);
+		return response.json();
+	}, MARKERS.json);
 	const { release } = fieldsOf(marker);
 	return release;
 }

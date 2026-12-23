@@ -128,16 +128,26 @@ export function watchConnectedUpdates(
 		check(controller.signal)
 			.then((reached) => {
 				running = null;
-				// An aborted check is neither a success nor a failure.
-				if (!controller.signal.aborted) failures = reached ? 0 : failures + 1;
-				const delay =
-					failures === 0
-						? INTERVAL_MS
-						: Math.min(MAX_RETRY_MS, FIRST_RETRY_MS * 2 ** (failures - 1));
-				nextAttempt = Date.now() + delay * (0.9 + Math.random() * 0.2);
+				// An aborted check is neither a success nor a failure; do not push a
+				// foregrounded tab's next check out by a full interval.
+				if (controller.signal.aborted) {
+					nextAttempt = Math.max(nextAttempt, lastAttempt + MINUTE_MS);
+				} else {
+					failures = reached ? 0 : failures + 1;
+					const delay =
+						failures === 0
+							? INTERVAL_MS
+							: Math.min(MAX_RETRY_MS, FIRST_RETRY_MS * 2 ** (failures - 1));
+					nextAttempt = Date.now() + delay * (0.9 + Math.random() * 0.2);
+				}
 				schedule();
 			})
-			.catch((error: unknown) => window.reportError(error));
+			.catch((error: unknown) => {
+				running = null;
+				clearTimeout(timer);
+				listening.abort();
+				window.reportError(error);
+			});
 	}
 
 	subscribePage((event) => {

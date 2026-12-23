@@ -13,7 +13,9 @@ Grant the PagesCMS GitHub App access to `jsolly/jsolly-website` only. Edit on an
 editorial branch made from current `main`. Saves create commits on that branch;
 production changes only after a PR passes `CI / ci` and merges. Start each later
 branch from updated `main`. Do not edit protected `main` directly or weaken the
-ruleset. Editorial PRs run the full `ci` job, because post edits are not docs-only.
+ruleset. Editorial PRs run the full `ci` job, and `.git-hooks/pre-commit`
+runs Biome and type checks on post edits because `src/content/blog/` is not
+docs-only.
 
 ### Completed migration rehearsal
 

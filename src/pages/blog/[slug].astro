@@ -94,7 +94,7 @@ const { maintenance } = readBuildEnv();
 		<h1 id={titleId}>{data.title}<a class="heading-link" href={`#${titleId}`} aria-label={headingLinkLabel(data.title)}>#</a></h1>
 		<figure><img class="article-hero" src={image} srcset={responsiveImage(image)?.srcset} sizes="(max-width: 960px) calc(100vw - 2rem), 900px" alt={data.imageAlt} width={data.imageWidth ?? undefined} height={data.imageHeight ?? undefined} fetchpriority="high" />{data.imageAttribution && <figcaption>{attribution ? <>Image source: <a href={attribution.href} rel="noopener noreferrer">{attribution.label}</a></> : data.imageAttribution}</figcaption>}</figure>
 		<!-- biome-ignore lint/nursery/noAstroSetHtmlDirective: articleHtml returns sanitize-html output (src/lib/blog/html.ts) -->
-		<div class="article-body post-text" set:html={articleHtml(html)} />
+		<div class="article-body" set:html={articleHtml(html)} />
 		<footer class="post-details">
 			<p class="post-meta"><time datetime={data.published.toISOString()}>{dateLabel(data.published)}</time> in <a href={categoryPage}>{categoryName}</a></p>
 			<p class="post-meta">Updated <time datetime={data.updated.toISOString()}>{dateLabel(data.updated)}</time></p>

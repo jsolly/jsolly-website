@@ -9,7 +9,7 @@ import {
 	waitForHydration,
 } from "../helpers/browser.ts";
 import type { VercelSite } from "../helpers/deployment.ts";
-import { DESKTOP } from "../helpers/fixtures.ts";
+import { DESKTOP, it as suiteIt } from "../helpers/fixtures.ts";
 
 // Black-box browser helpers for the blog suite: opening the blog listing and
 // search pages, waiting on their load-more and result states, and reading
@@ -25,17 +25,25 @@ export async function openBrowsePage(
 	{
 		viewport = DESKTOP,
 		javaScriptEnabled = true,
+		installClock = false,
 	}: {
 		viewport?: { width: number; height: number };
 		javaScriptEnabled?: boolean;
+		installClock?: boolean;
 	} = {},
 ) {
 	const context = await browser.newContext({ viewport, javaScriptEnabled });
-	await stubOffOrigin(context, site.origin);
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page);
-	page.setDefaultTimeout(5000);
-	return { context, page, errors };
+	try {
+		await stubOffOrigin(context, site.origin);
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page);
+		page.setDefaultTimeout(5000);
+		if (installClock) await page.clock.install();
+		return { context, page, errors };
+	} catch (error) {
+		await context.close();
+		throw error;
+	}
 }
 
 export async function navigate(site: VercelSite, page: Page, path = "/blog/") {
@@ -209,8 +217,16 @@ async function readFrontmatter(file: string) {
 }
 
 /** The published posts, read from source rather than the build. */
-export async function publishedPosts(): Promise<readonly Post[]> {
+async function publishedPosts(): Promise<readonly Post[]> {
 	const files = await Array.fromAsync(glob("*.md", { cwd: POSTS }));
 	const posts = await Promise.all(files.map(readFrontmatter));
 	return posts.filter(({ draft }) => draft === false);
 }
+
+/** Blog scenarios that read the published post source once per file. */
+export const it = suiteIt.extend(
+	"published",
+	{ scope: "file" },
+	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the posts have none.
+	async ({}) => publishedPosts(),
+);

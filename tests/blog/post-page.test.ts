@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PRODUCTION_ORIGIN } from "../../monitoring/production-sanity-scenario.ts";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 import { postHref } from "../../src/lib/blog/urls.ts";
 import { it } from "../helpers/fixtures.ts";
 import { navigate, openBrowsePage } from "./blog.helpers.ts";
@@ -14,7 +14,9 @@ it("A visitor can copy a post heading's link, and each copy is announced", async
 	site,
 	browser,
 }) => {
-	const { context, page, errors } = await openBrowsePage(browser, site);
+	const { context, page, errors } = await openBrowsePage(browser, site, {
+		installClock: true,
+	});
 	try {
 		await context.grantPermissions(["clipboard-read", "clipboard-write"], {
 			origin: site.origin,
@@ -31,7 +33,7 @@ it("A visitor can copy a post heading's link, and each copy is announced", async
 		);
 		assert.equal(
 			await page.evaluate(() => navigator.clipboard.readText()),
-			`${PRODUCTION_ORIGIN}${postHref(POST_SLUG)}#${TITLE_ID}`,
+			`${SITE_ORIGIN}${postHref(POST_SLUG)}#${TITLE_ID}`,
 		);
 		// A second copy empties the region and fills it again, so it is
 		// announced again; the message then clears on its own.
@@ -52,9 +54,8 @@ it("A visitor can copy a post heading's link, and each copy is announced", async
 			text: COPIED,
 		});
 		assert.deepEqual(await statusTexts.jsonValue(), ["", COPIED]);
-		await page.waitForFunction(
-			() => document.querySelector("#heading-copy-status")?.textContent === "",
-		);
+		await page.clock.runFor(3500);
+		assert.equal(await status.textContent(), "");
 		assert.equal(await status.getAttribute("role"), "status");
 		assert.deepEqual(errors, []);
 	} finally {

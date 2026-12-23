@@ -15,10 +15,7 @@ import retiredRecipes from "../src/components/recipes/retired-recipes.json" with
 	type: "json",
 };
 import type { Recipe, RecipeType } from "../src/components/recipes/types.ts";
-import {
-	maintenanceMarkdown,
-	withSiteSearch,
-} from "../src/content/agent-pages.ts";
+import { withSiteSearch } from "../src/content/agent-pages.ts";
 import { SITE_ORIGIN } from "../src/content/constants.ts";
 import { isArrayOf, isRecord } from "../src/lib/guards.ts";
 
@@ -236,16 +233,14 @@ function authorName(author: unknown, entities: readonly Entity[]): unknown {
 /**
  * Writes the sibling of every blog and recipe page in `routes` (each
  * `/path/`, its HTML at `<path>/index.html` under `dist`). Each sibling ends
- * with the site's Search section exactly once: in a `maintenance` build it is
- * the maintenance notice, for a recipe its canonical four-serving document,
- * for a retired recipe its retirement notice and for any other page its
- * converted content. A sibling that already exists fails the build rather
- * than being overwritten.
+ * with the site's Search section exactly once: for a recipe its canonical
+ * four-serving document, for a retired recipe its retirement notice and for
+ * any other page its converted content. A sibling that already exists fails
+ * the build rather than being overwritten.
  */
 export async function writeMarkdownSiblings(
 	dist: string,
 	routes: readonly string[],
-	maintenance: boolean,
 ): Promise<void> {
 	const recipes = new Map(
 		loadRecipeLibrary().recipes.map((recipe) => [
@@ -259,12 +254,12 @@ export async function writeMarkdownSiblings(
 			retiredRecipe(entry),
 		]),
 	);
-	const siblingMarkdown = (route: string, html: string): string => {
-		if (maintenance) return withSiteSearch(maintenanceMarkdown(SITE_ORIGIN));
+	const siblingMarkdown = async (route: string): Promise<string> => {
 		const recipe = recipes.get(route);
 		if (recipe) return withSiteSearch(recipeMarkdown(route, recipe));
 		const retirement = retired.get(route);
 		if (retirement) return withSiteSearch(retirementMarkdown(retirement));
+		const html = await readFile(join(dist, route, "index.html"), "utf8");
 		const page = pageMarkdown(html);
 		return withSiteSearch(
 			route === "/blog/search/" || route.startsWith("/recipes/")
@@ -277,8 +272,7 @@ export async function writeMarkdownSiblings(
 			.filter((route) => SECTIONS.some((section) => route.startsWith(section)))
 			.map(async (route) => {
 				const sibling = `${route.slice(0, -1)}.md`;
-				const html = await readFile(join(dist, route, "index.html"), "utf8");
-				await writeFile(join(dist, sibling), siblingMarkdown(route, html), {
+				await writeFile(join(dist, sibling), await siblingMarkdown(route), {
 					flag: "wx",
 				});
 			}),

@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { waitForHydration } from "../helpers/browser.ts";
-import { it as suiteIt } from "../helpers/fixtures.ts";
 import {
 	cardHrefs,
 	countLine,
 	expectedListing,
+	it,
 	listing,
 	navigate,
 	openBrowsePage,
-	publishedPosts,
 	robotsMeta,
 	searchHeading,
 	searchResults,
@@ -19,13 +18,6 @@ const HTMX = /htmx/iu;
 const NO_MATCH = "No articles matched. Try a shorter phrase or another topic.";
 const HINT =
 	"Search titles and article text. Partial words and small typos work too.";
-
-const it = suiteIt.extend(
-	"published",
-	{ scope: "file" },
-	// biome-ignore lint/correctness/noEmptyPattern: Vitest reads a fixture's dependencies from this pattern; the posts have none.
-	async ({}) => publishedPosts(),
-);
 
 it("A visitor arriving with ?searched=django sees django posts, can filter as they type, and can search again", async ({
 	site,

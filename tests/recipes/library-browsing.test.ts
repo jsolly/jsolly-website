@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import type { Locator } from "playwright";
 import { describe } from "vitest";
+import { SITE_ORIGIN } from "../../src/content/constants.ts";
 import { collectErrors, waitForHydration } from "../helpers/browser.ts";
 import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
 import {
@@ -49,9 +50,15 @@ it("A visitor sees per-serving macros on cards as servings change, and can page 
 		viewport: DESKTOP,
 		reducedMotion: "reduce",
 	});
-	const live = await openLibraryPage(browser, site.origin, LANDING, {
-		warnings: true,
-	});
+	let live: Awaited<ReturnType<typeof openLibraryPage>>;
+	try {
+		live = await openLibraryPage(browser, site.origin, LANDING, {
+			warnings: true,
+		});
+	} catch (error) {
+		await plain.close();
+		throw error;
+	}
 	try {
 		// No-JS landing shows six static summary cards with no recipe open.
 		const staticPage = await plain.newPage();
@@ -740,9 +747,9 @@ it("A visitor without JavaScript can filter, search, shuffle, reset and page thr
 		viewport: DESKTOP,
 		serviceWorkers: "block",
 	});
-	const page = await context.newPage();
-	const errors: string[] = collectErrors(page, { warnings: true });
 	try {
+		const page = await context.newPage();
+		const errors: string[] = collectErrors(page, { warnings: true });
 		await page.goto(`${site.origin}/recipes/meals/`);
 		assert.equal(
 			await page.locator(".recipe-card").count(),
@@ -869,7 +876,7 @@ it("A visitor who opens a submitted recipe search gets results that keep their q
 		await waitForHydration(page);
 		assert.equal(
 			await page.locator(CANONICAL).getAttribute("href"),
-			"https://www.jsolly.com/recipes/meals/",
+			`${SITE_ORIGIN}/recipes/meals/`,
 		);
 		assert.equal(
 			await page
