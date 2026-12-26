@@ -206,6 +206,33 @@ export async function offeredChoices(
 	return offered.flat();
 }
 
+/** Narrows the library to fish meals with its Proteins filter. */
+export async function onlyFish(page: Page): Promise<void> {
+	const panel = page.getByRole("dialog", {
+		name: "Proteins choices",
+		exact: true,
+	});
+	await page.getByRole("button", { name: "Proteins:" }).click();
+	await panel.getByRole("checkbox", { name: "Fish", exact: true }).check();
+	await page.keyboard.press("Escape");
+	await panel.waitFor({ state: "detached" });
+	await waitForLibraryReady(page);
+}
+
+/** Sends `page` what the back/forward cache does: it is left, `away` happens, and it shows again. */
+export async function showFromMemory(
+	page: Page,
+	away: () => Promise<void>,
+): Promise<void> {
+	const send = (type: "pagehide" | "pageshow") =>
+		page.evaluate((name) => {
+			window.dispatchEvent(new PageTransitionEvent(name, { persisted: true }));
+		}, type);
+	await send("pagehide");
+	await away();
+	await send("pageshow");
+}
+
 // Focus readers for the keyboard scenarios.
 
 /** Whether `locator`'s element holds keyboard focus. */

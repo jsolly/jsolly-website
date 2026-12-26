@@ -13,7 +13,7 @@ const icons: readonly (readonly [RegExp, string])[] = [
 	[/oregano|basil/iu, "🌿"],
 	[/chili|paprika|harissa/iu, "🌶️"],
 	[/broth/iu, "🥣"],
-	[/salt/iu, "🧂"],
+	[/\bsalt\b/iu, "🧂"],
 	[/chicken|turkey/iu, "🍗"],
 	[/salmon|cod|fish/iu, "🐟"],
 	[/egg/iu, "🥚"],

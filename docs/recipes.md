@@ -760,6 +760,9 @@ Markdown/JSON downloads.
 Back to meals/smoothies uses the matching same-tab collection history entry
 when available. Collection history restores the scroll position, search and
 shuffle order after hydration; direct recipe links return to the collection top.
+Filters, appliances and servings always follow the saved settings: when they
+changed on another page since, the results are read afresh and the reader keeps
+their place, both on Back and when the browser shows a page it kept in memory.
 After a legacy `/recipes/#<id>` redirect, which replaced the collection's
 history entry, Back follows the recipe's collection link instead of history, so
 it never leaves the site (a session marker set just before the redirect).

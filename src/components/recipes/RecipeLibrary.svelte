@@ -245,12 +245,13 @@
 		focusElement([...links].find((link) => link.getAttribute("data-recipe-id") === position.openedId) ?? listHeading, { preventScroll: true });
 	}
 
+	const settingsContext = $derived({ recipes: recipeIndex, ...initial.mealOptions, ingredients: initial.filterChoices.smoothieIngredients });
+
 	function readSettings(): SavedSettings {
-		const context = { recipes: recipeIndex, ...initial.mealOptions, ingredients: initial.filterChoices.smoothieIngredients };
-		const stored = readSavedSettings(context);
+		const stored = readSavedSettings(settingsContext);
 		if (stored !== null) return stored;
 		message = "Saved preferences could not be read; using defaults.";
-		return parseSavedSettings({}, context);
+		return parseSavedSettings({}, settingsContext);
 	}
 
 	function persistSettings(value: SavedSettings) {
@@ -280,7 +281,7 @@
 		const { servings, units, familyDiners, familyChoice } = link;
 		const savedCollection = url.searchParams.get("collection");
 		void library
-			.start({ ...stored, servings, units, familyDiners, familyChoice }, isRecipeType(savedCollection) ? savedCollection : null, history.state)
+			.start({ ...stored, servings, units, familyDiners, familyChoice }, isRecipeType(savedCollection) ? savedCollection : null, history.state, () => readSavedSettings(settingsContext))
 			.then(async (position) => {
 				if (!position) return;
 				await tick();

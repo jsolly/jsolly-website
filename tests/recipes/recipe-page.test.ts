@@ -65,6 +65,44 @@ for (const { kind, id, familySelects } of [
 	});
 }
 
+for (const { recipe, ingredient, icon } of [
+	{
+		recipe: "source-asparagus-stuffed-chicken-low-carb-keto",
+		ingredient: "garlic salt",
+		icon: ["🧂"],
+	},
+	{
+		recipe: "source-creamy-garlic-shrimp-with-spinach-10-minute",
+		ingredient: "unsalted butter",
+		icon: [],
+	},
+]) {
+	it(`A cook sees ${icon.length > 0 ? "a" : "no"} salt shaker beside ${ingredient}`, async ({
+		site,
+		browser,
+	}) => {
+		const { page, errors, close } = await openRecipePage(
+			browser,
+			site.origin,
+			`/recipes/${recipe}/`,
+		);
+		try {
+			const name = page
+				.getByRole("rowheader")
+				.locator(".ingredient-name")
+				.getByText(ingredient, { exact: true });
+			assert.equal(await name.count(), 1);
+			assert.deepEqual(
+				await name.locator("xpath=../*[@aria-hidden]").allTextContents(),
+				icon,
+			);
+			assert.deepEqual(errors, []);
+		} finally {
+			await close();
+		}
+	});
+}
+
 it("A visitor reads a meal's own batch size and timing notes on its page, and an agent in its Markdown", async ({
 	site,
 	browser,

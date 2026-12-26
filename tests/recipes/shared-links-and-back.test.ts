@@ -4,9 +4,12 @@ import { DESKTOP, it, PHONE } from "../helpers/fixtures.ts";
 import {
 	COLLECTIONS,
 	FAMILY_SIDE_LABEL,
+	matchCount,
+	onlyFish,
 	openLibraryPage,
 	recipes,
 	SERVINGS_LABEL,
+	showFromMemory,
 	visibleCardIds,
 	waitForLibraryReady,
 	waitForRecipeReady,
@@ -138,3 +141,54 @@ it("A visitor who leaves the library and comes Back returns to its first page, p
 		await session.close();
 	}
 });
+
+// The visitor changes the filters on one library page, then returns to another
+// one they had already opened.
+for (const kept of [false, true]) {
+	it(`A visitor who changes a filter on another page and comes back to ${kept ? "a meals page their browser kept in memory" : "Meals"} sees only the meals that match it`, async ({
+		site,
+		browser,
+	}) => {
+		const fish = recipes.filter(
+			(recipe) => recipe.type === "meal" && recipe.proteinType === "fish",
+		);
+		const session = await openLibraryPage(
+			browser,
+			site.origin,
+			`${LANDING}${COLLECTIONS.meal}/`,
+		);
+		const { context, page, errors } = session;
+		try {
+			assert.ok((await matchCount(page)) > fish.length);
+			if (kept) {
+				// Playwright turns the browser's back/forward cache off, so the
+				// events it sends a page it keeps and shows again stand in for it.
+				await showFromMemory(page, async () => {
+					const other = await context.newPage();
+					await other.goto(`${site.origin}${LANDING}`);
+					await waitForLibraryReady(other);
+					await onlyFish(other);
+					await other.close();
+				});
+			} else {
+				await page.goto(`${site.origin}${LANDING}`);
+				await waitForLibraryReady(page);
+				await onlyFish(page);
+				await page.goBack();
+				await page.waitForURL(`${site.origin}/recipes/${COLLECTIONS.meal}/`);
+			}
+			await page
+				.getByRole("button", { name: "Remove filter: Fish", exact: true })
+				.waitFor();
+			assert.equal(await matchCount(page), fish.length);
+			const ids = fish.map(({ id }) => id);
+			assert.deepEqual(
+				(await visibleCardIds(page)).filter((id) => !ids.includes(id)),
+				[],
+			);
+			assert.deepEqual(errors, []);
+		} finally {
+			await session.close();
+		}
+	});
+}
