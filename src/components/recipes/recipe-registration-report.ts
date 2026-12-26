@@ -19,7 +19,6 @@ export interface RegistrationCause {
 /** The browser a registration failed in. */
 interface RegistrationEnvironment {
 	readonly online: boolean;
-	readonly userAgent: string;
 }
 
 const CAUSE_NAME = /^[A-Z][A-Za-z0-9_]{0,40}$/u;
@@ -29,8 +28,6 @@ const QUOTED_MIME =
 	/unsupported MIME type \('(?<type>[A-Za-z0-9.+-]+\/[A-Za-z0-9.+-]+)'\)/u;
 const HTTP_CODE = /^http:(?<status>[1-5][0-9]{2})$/u;
 const MIME_CODE = /^mime:(?<type>[A-Za-z0-9.+-]+\/[A-Za-z0-9.+-]+)$/u;
-const CRAWLER =
-	/(?:googlebot|adsbot-google|mediapartners-google|feedfetcher-google|storebot-google|google-inspectiontool|bingbot|duckduckbot|baiduspider|yandexbot|applebot|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|petalbot|ahrefsbot|semrushbot|bytespider|gptbot|claudebot|amazonbot|ia_archiver|chrome-lighthouse)/iu;
 const REDIRECT = /behind a redirect/iu;
 const NO_MIME = /does not have a MIME type/iu;
 const BAD_MIME = /unsupported MIME type|JavaScript MIME type/iu;
@@ -126,13 +123,12 @@ function registrationCauseMessage(name: unknown, code: unknown): string | null {
 
 /**
  * What to report about `error`, the value register() rejected with in
- * `environment`; null for a crawler's or the browser's own refusal.
+ * `environment`; null for the browser's own refusal.
  */
 export function classifyRegistrationFailure(
 	error: unknown,
 	environment: RegistrationEnvironment,
 ): RegistrationReport | null {
-	if (CRAWLER.test(environment.userAgent)) return null;
 	const name = causeName(error);
 	const message = messageOf(error);
 	const defect = scriptDefect(name, message);

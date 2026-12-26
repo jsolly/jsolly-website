@@ -83,8 +83,12 @@ export interface VisitPosition {
  * shuffle seed, the search, and how far the reader had loaded and scrolled.
  */
 interface LibraryVisit extends VisitPosition, Omit<LibraryInputs, "settings"> {
+	/** The key of the inputs `result` answers; settings changed on another page give Back a different one. */
+	readonly shownKey: string;
 	/** How many of the result's cards were showing. */
 	readonly limit: number;
+	/** Whether the whole library had loaded, so these filters are the reader's own. */
+	readonly filtersChecked: boolean;
 	readonly result: BrowseResult;
 }
 
@@ -99,6 +103,8 @@ interface Job {
 	readonly seed: string;
 	/** Whether the reader asked for the next batch, which shows once the job answers. */
 	thenShowMore: boolean;
+	/** How many cards show once the job answers, where it finds that many. */
+	limit: number;
 	readonly inputs: LibraryInputs;
 	readonly abort: AbortController;
 	/** Resolves to whether the job's answer showed: false once it fails or is dropped. */
@@ -146,6 +152,12 @@ const keyOf = ({ saved, collection, query, settings }: LibraryInputs) =>
 		settings.filters,
 		settings.appliancesOnHand,
 	]);
+
+/** Where a visit left the reader. */
+const positionOf = ({ scrollY, openedId }: LibraryVisit): VisitPosition => ({
+	scrollY,
+	openedId,
+});
 
 /** Loads a module split out of the startup bundle; failing to fetch it is a failed download. */
 const lazily = <Module>(load: () => Promise<Module>): Promise<Module> =>
@@ -199,6 +211,8 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 	};
 	/** The key of the inputs the results show, or that the job under way fetches. */
 	let resultsKey = page.saved ? "" : keyOf(inputs);
+	/** The key of the inputs the results answer, behind `resultsKey` until the job under way does; "" for none. */
+	let shownKey = resultsKey;
 	/** Every card loaded so far, in the order shown, with the controls' availability. */
 	let result: BrowseResult = page.initial;
 	let visibleLimit = RECIPE_BATCH_SIZE;
@@ -219,6 +233,8 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 	let backgroundTimer: ReturnType<typeof setTimeout> | undefined;
 	const watching = new AbortController();
 	const returned = Promise.withResolvers<VisitPosition | null>();
+	/** Reads the settings as the reader's other pages left them; null when they cannot be read. */
+	let readStored: () => SavedSettings | null = () => null;
 
 	const nothingSaved = (seed: string): BrowseResult => ({
 		...page.initial,
@@ -286,12 +302,14 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		purpose: Job["purpose"],
 		seed = result.seed,
 		thenShowMore = false,
+		limit = RECIPE_BATCH_SIZE,
 	): Job {
 		const started: Job = {
 			source: inputs.saved ? "saved" : "library",
 			purpose,
 			seed,
 			thenShowMore,
+			limit,
 			inputs,
 			abort: new AbortController(),
 			shown: Promise.withResolvers(),
@@ -305,6 +323,14 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 	function end(shown: boolean) {
 		job?.shown.resolve(shown);
 		job = null;
+	}
+
+	/** Resolves once no job is under way: to whether the last one's answer showed. */
+	async function settled(): Promise<boolean> {
+		if (!job) return false;
+		const shown = await job.shown.promise;
+		// Another job can have taken this one's place.
+		return job ? settled() : shown;
 	}
 
 	/** Aborts the job under way; whatever it still answers is ignored. */
@@ -344,8 +370,10 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 	function networkChanged() {
 		if (phase !== "running") return;
 		const saved = page.saved || !navigator.onLine;
-		if (saved && !inputs.saved)
+		if (saved && !inputs.saved) {
 			result = { ...result, cards: [], total: 0, nextPage: null };
+			shownKey = "";
+		}
 		setInputs({ ...inputs, saved });
 		render();
 	}
@@ -363,15 +391,21 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		render();
 	}
 
-	/** The page shows again from the back/forward cache: the network as it is now decides what shows. */
+	/**
+	 * The page shows again from the back/forward cache: the network as it is
+	 * now, and the settings another page may have changed, decide what shows.
+	 */
 	function show() {
 		if (phase !== "left") return;
 		phase = "running";
 		const plan = interrupted;
 		interrupted = null;
+		const limit = visibleLimit;
+		inputs = { ...inputs, settings: readStored() ?? inputs.settings };
 		networkChanged();
-		if (!job && plan) {
-			begin(plan.purpose, plan.seed, plan.thenShowMore);
+		if (job) job.limit = limit;
+		else if (plan) {
+			begin(plan.purpose, plan.seed, plan.thenShowMore, plan.limit);
 			render();
 		}
 	}
@@ -427,14 +461,15 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		}
 		if (job !== mine) return;
 		const complete = mine.purpose === "complete";
-		if (!(listed || complete || filtersChecked)) {
+		if (!(listed || filtersChecked)) {
 			filtersChecked = true;
 			// Settings saved before the collection changed can rule out every recipe
 			// in the reader's usual kitchen; the first full browse then clears the filters.
-			if (!answer.filterChoices.matchesDefaultInventory) {
+			if (!(complete || answer.filterChoices.matchesDefaultInventory)) {
 				drop();
 				const settings = { ...inputs.settings, filters: DEFAULT_FILTERS };
 				setInputs({ ...inputs, settings });
+				if (job) job.limit = mine.limit;
 				render();
 				return;
 			}
@@ -447,18 +482,15 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			result = { ...answer, cards: [...byId.values()] };
 		} else {
 			result = answer;
-			visibleLimit = RECIPE_BATCH_SIZE;
+			shownKey = resultsKey;
+			visibleLimit = Math.max(
+				RECIPE_BATCH_SIZE,
+				Math.min(result.cards.length, mine.limit),
+			);
 		}
 		failure = null;
 		if (mine.thenShowMore) showMore();
-		const visit = pendingVisit;
-		if (visit) {
-			visibleLimit = Math.min(
-				result.cards.length,
-				Math.max(RECIPE_BATCH_SIZE, visit.limit),
-			);
-			settleVisit({ scrollY: visit.scrollY, openedId: visit.openedId });
-		}
+		settleVisit(pendingVisit && positionOf(pendingVisit));
 		end(true);
 		render();
 	}
@@ -474,7 +506,11 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			);
 		} else if (error instanceof BrowseDownloadError) {
 			reason = error.code;
-			reportFailure("recipe-browse", "Recipe browse failed.", error);
+			// An installed app opens on the release it has, whose downloads a newer
+			// deployment no longer serves; updating is that page's next step, not a
+			// failure. The production sanity check covers the live release's own.
+			if (reason !== "RECIPE_RELEASE_RETIRED")
+				reportFailure("recipe-browse", "Recipe browse failed.", error);
 		} else {
 			// Downloads fail only as BrowseDownloadErrors, so anything else is a
 			// fault in the page's own code: it is raised as one, while the reader
@@ -496,20 +532,28 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		},
 		/**
 		 * Starts browsing with the reader's settings, the collection the saved
-		 * view's link names and the history entry's state. Resolves to where
-		 * the returning reader was once their visit's cards show, or to null
-		 * when there is no visit to return to.
+		 * view's link names and the history entry's state. A visit's results
+		 * are read afresh when the settings changed since, as they can on another
+		 * page. Resolves to where the returning reader was once their cards show,
+		 * or to null when there is no visit to return to. `stored` reads the
+		 * settings again whenever the page shows from the back/forward cache.
 		 */
 		start(
 			settings: SavedSettings,
 			savedCollection: RecipeType | null,
 			history: unknown,
+			stored: () => SavedSettings | null,
 		): Promise<VisitPosition | null> {
 			phase = "running";
+			readStored = stored;
 			const saved = page.saved || !navigator.onLine;
 			const visit = fieldsOf(history)[VISIT_KEY];
 			const returning =
 				isVisitOf(visit, release) && visit.saved === saved ? visit : null;
+			if (returning) {
+				({ filtersChecked } = returning);
+				visibleLimit = Math.max(RECIPE_BATCH_SIZE, returning.limit);
+			}
 			const next: LibraryInputs = {
 				saved,
 				collection:
@@ -523,21 +567,18 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 				// The saved collection shows once the saved list answers.
 				result = nothingSaved(returning?.result.seed ?? result.seed);
 				resultsKey = "";
+				shownKey = "";
 			} else if (returning) {
 				result = returning.result;
-				visibleLimit = Math.max(RECIPE_BATCH_SIZE, returning.limit);
-				resultsKey = keyOf(next);
+				resultsKey = returning.shownKey;
+				shownKey = resultsKey;
 			}
 			setInputs(next);
+			// Results read afresh show as many cards as the reader had loaded.
+			if (returning && job) job.limit = returning.limit;
 			// A saved visit's place waits for its saved list; any other's is ready.
 			if (saved && returning) pendingVisit = returning;
-			else
-				returned.resolve(
-					returning && {
-						scrollY: returning.scrollY,
-						openedId: returning.openedId,
-					},
-				);
+			else returned.resolve(returning && positionOf(returning));
 			const options = { signal: watching.signal };
 			document.addEventListener("visibilitychange", networkChanged, options);
 			window.addEventListener("online", networkChanged, options);
@@ -552,6 +593,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			render();
 			return returned.promise;
 		},
+		settled,
 		update(change: LibraryChange) {
 			setInputs({ ...inputs, ...change });
 			render();
@@ -581,7 +623,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			const { retry } = failure;
 			failure = null;
 			const completes = retry.purpose === "complete";
-			const started = begin(retry.purpose, retry.seed, completes);
+			const started = begin(retry.purpose, retry.seed, completes, retry.limit);
 			render();
 			return (await started.shown.promise) && completes;
 		},
@@ -629,7 +671,9 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 				saved,
 				collection,
 				query,
+				shownKey,
 				limit: visibleLimit,
+				filtersChecked,
 				result,
 			};
 			return { ...(isRecord(state) ? state : {}), [VISIT_KEY]: visit };

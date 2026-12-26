@@ -240,21 +240,30 @@
 	// Back returns to the saved scroll position with focus on the recipe left from.
 	function restorePosition(position: VisitPosition) {
 		window.scrollTo({ top: position.scrollY, behavior: "instant" });
+		focusOpened(position);
+	}
+
+	function focusOpened(position: VisitPosition) {
 		if (!position.openedId) return;
 		const links = libraryElement?.querySelectorAll(".recipe-card a.title-button") ?? [];
 		focusElement([...links].find((link) => link.getAttribute("data-recipe-id") === position.openedId) ?? listHeading, { preventScroll: true });
 	}
 
+	const settingsContext = $derived({ recipes: recipeIndex, ...initial.mealOptions, ingredients: initial.filterChoices.smoothieIngredients });
+
 	function readSettings(): SavedSettings {
-		const context = { recipes: recipeIndex, ...initial.mealOptions, ingredients: initial.filterChoices.smoothieIngredients };
-		const stored = readSavedSettings(context);
+		const stored = readSavedSettings(settingsContext);
 		if (stored !== null) return stored;
 		message = "Saved preferences could not be read; using defaults.";
-		return parseSavedSettings({}, context);
+		return parseSavedSettings({}, settingsContext);
 	}
 
+	// Whether storage holds this page's settings; it holds older ones after a failed write.
+	let persisted = false;
+
 	function persistSettings(value: SavedSettings) {
-		if (!writeSavedSettings(value)) message = "Preferences apply to this visit but could not be saved.";
+		persisted = writeSavedSettings(value);
+		if (!persisted) message = "Preferences apply to this visit but could not be saved.";
 	}
 
 	onMount(() => {
@@ -280,11 +289,15 @@
 		const { servings, units, familyDiners, familyChoice } = link;
 		const savedCollection = url.searchParams.get("collection");
 		void library
-			.start({ ...stored, servings, units, familyDiners, familyChoice }, isRecipeType(savedCollection) ? savedCollection : null, history.state)
+			.start({ ...stored, servings, units, familyDiners, familyChoice }, isRecipeType(savedCollection) ? savedCollection : null, history.state, () => (persisted ? readSavedSettings(settingsContext) : null))
 			.then(async (position) => {
 				if (!position) return;
 				await tick();
 				restorePosition(position);
+				// Results read afresh can move or drop the card that had focus.
+				if (!(await library.settled())) return;
+				await tick();
+				if (document.activeElement === document.body) focusOpened(position);
 			});
 		const stopPrint = printSession.listen();
 		element.addEventListener("click", rememberVisit);

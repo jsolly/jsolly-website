@@ -120,6 +120,8 @@ interface ProductionPage {
 	readonly page: Page;
 	/** The next error report the page posts, as its JSON body; start it before the error. */
 	readonly nextReport: () => Promise<unknown>;
+	/** Every error report posted so far, as its JSON body. */
+	readonly reports: readonly unknown[];
 	readonly close: () => Promise<void>;
 }
 
@@ -128,14 +130,19 @@ interface ProductionPage {
  * https://www.jsolly.com, and each request there is answered by the local
  * deployment at `origin`. The error endpoint writes to CloudWatch, so it is
  * the one stand-in: it records the report the page posts and answers 204, as
- * the receiver does.
+ * the receiver does. `userAgent` names another browser than the suite's.
  */
 export async function openAsProduction(
 	browser: Browser,
 	origin: string,
 	path: string,
+	{ userAgent }: { userAgent?: string } = {},
 ): Promise<ProductionPage> {
-	const context = await browser.newContext({ serviceWorkers: "block" });
+	const reports: unknown[] = [];
+	const context = await browser.newContext({
+		serviceWorkers: "block",
+		...(userAgent !== undefined && { userAgent }),
+	});
 	try {
 		await stubOffOrigin(context, SITE_ORIGIN);
 		await context.route(
@@ -143,8 +150,10 @@ export async function openAsProduction(
 			async (route) => {
 				const request = route.request();
 				const url = new URL(request.url());
-				if (url.pathname === CLIENT_ERROR_PATH)
+				if (url.pathname === CLIENT_ERROR_PATH) {
+					reports.push(request.postDataJSON());
 					return route.fulfill({ status: 204 });
+				}
 				const response = await route.fetch({
 					url: `${origin}${url.pathname}${url.search}`,
 					maxRedirects: 0,
@@ -161,7 +170,7 @@ export async function openAsProduction(
 					{ timeout: REPORT_DEADLINE_MS },
 				)
 			).postDataJSON();
-		return { page, nextReport, close: () => context.close() };
+		return { page, nextReport, reports, close: () => context.close() };
 	} catch (error) {
 		await context.close();
 		throw error;

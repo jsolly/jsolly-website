@@ -21,7 +21,8 @@ import type {
 // 4. the blog's GET search for that post's title, which must list it;
 // 5. the RSS and Atom feeds with their XML Content-Types;
 // 6. the post asked for as Markdown answers Markdown with Vary: Accept (J11);
-// 7. the mobile menu's Recipes link, and the /recipes/ library hydrating.
+// 7. the mobile menu's Recipes link, the /recipes/ library hydrating, and its
+//    next batch of cards, which needs this release's summary library.
 // A separate fresh context verifies worker control, opened-only saving and offline reopening.
 // Outside the browser scenario, verifyClientErrorForwarding posts one info-level
 // forwarding probe to /api/client-error/ (the workflow's only non-GET request).
@@ -365,7 +366,9 @@ export function productionScenario(origin: string): SanityScenario {
 	}
 
 	// Goes home and follows the mobile menu's Recipes link; the library
-	// hydrates, though the runner blocks service workers.
+	// hydrates, though the runner blocks service workers. A 404 on the live
+	// release's own summary library reaches no monitoring from the browser, so
+	// loading more cards here is what notices one.
 	async function openRecipes(page: Page, verifyHttp: VerifyHttp) {
 		await leave(page, () => page.goto(origin));
 		await followMobileLink(page, "My Recipes", "/recipes/");
@@ -375,6 +378,13 @@ export function productionScenario(origin: string): SanityScenario {
 			(await library.locator(".recipe-card:visible").count()) > 0,
 			"the recipe library shows recipe cards",
 		);
+		const cards = library.locator(".recipe-card");
+		const nextCard = cards.nth(await cards.count());
+		// The library loads its next batch as this button scrolls into view.
+		await library
+			.getByRole("button", { name: "Load more recipes", exact: true })
+			.scrollIntoViewIfNeeded();
+		await nextCard.waitFor();
 		await verifyHttp(page.url());
 	}
 
