@@ -648,9 +648,14 @@ new version. Offline navigation uses the last complete saved version. The worker
 persists the resulting document's bundle ownership so its deferred scripts,
 styles and detail pack stay on that release, even after the worker restarts.
 A saved recipe from an older release opens its own canonical document rather
-than mixing its data with the new shell's cooking renderer. Complete legacy
-library caches and prior shell caches remain read-only; they are never copied
-into the saved registry, mass-refreshed, or implicitly presented as saved recipes.
+than mixing its data with the new shell's cooking renderer. Prior shell caches
+remain read-only; they are never copied into the saved registry, mass-refreshed,
+or implicitly presented as saved recipes.
+
+Activating a release keeps its own shell cache and the previous release's, and
+deletes older ones with their saved-view tools. An older shell that an open tab
+or a rollback still installing uses stays until an activation after that ends.
+Saved recipe bundles are never deleted with a shell.
 
 GET and HEAD requests negotiate cached HTML and Markdown with the shared Accept
 helper. Explicit `.md` paths keep Markdown semantics, and unsupported page

@@ -1,49 +1,28 @@
 name: Legacy redirects
-run-name: Legacy redirects ${{ github.event.deployment.sha || github.sha }}
+run-name: Legacy redirects ${{ github.sha }}
 
 on:
   schedule:
     - cron: "23 9 * * *"
   workflow_dispatch:
-  deployment_status:
 
 permissions:
   contents: read
 
 concurrency:
-  group: legacy-redirects-${{ github.event.deployment.id || github.event_name }}-${{ github.event.deployment_status.state || 'manual' }}
+  group: legacy-redirects
   cancel-in-progress: false
 
 jobs:
   verify:
-    # Only blogthedata's successful main deployments trigger this public check.
-    # Auto-assign is off, so this checks the promoted domains.
-    if: >-
-      (github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) ||
-      (github.event_name == 'deployment_status' &&
-       github.event.deployment_status.state == 'success' &&
-       github.event.deployment.creator.login == 'vercel[bot]' &&
-       (github.event.deployment.ref == 'main' ||
-        github.event.deployment.ref == 'refs/heads/main' ||
-        github.event.deployment.ref == github.event.deployment.sha) &&
-       (github.event.deployment.environment == 'Production' ||
-        startsWith(github.event.deployment.environment, 'Production – ')) &&
-       startsWith(github.event.deployment_status.environment_url, 'https://blogthedata-'))
+    # Checks the public production domains, so it runs from main only.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.deployment.sha || github.sha }}
-          fetch-depth: 0
           persist-credentials: false
-      - name: Verify the checked release belongs to main
-        env:
-          RELEASE_SHA: ${{ github.event.deployment.sha || github.sha }}
-        run: |
-          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
-          git merge-base --is-ancestor "$RELEASE_SHA" origin/main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc

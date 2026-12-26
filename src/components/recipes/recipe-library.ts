@@ -35,6 +35,7 @@ import {
 } from "./recipe-url.js";
 import type {
 	BrowseRecipe,
+	MealFilterOptions,
 	RecipeCardSummary,
 	RecipeIndexEntry,
 	RecipeType,
@@ -45,6 +46,8 @@ import type {
 export interface InitialBrowse extends BrowseResult {
 	/** The release's summary library, pinned to its deployment where it has one. */
 	readonly summaryURL: string;
+	/** The release's protein and carb filter choices, whichever recipes are saved. */
+	readonly mealOptions: MealFilterOptions;
 }
 
 /** The page a library renders on. */

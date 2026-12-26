@@ -587,3 +587,9 @@ export interface SummaryRecipe extends RecipeIndexEntry {
 }
 /** A recipe the library can browse: published in full, or summarized. */
 export type BrowseRecipe = Recipe | SummaryRecipe;
+
+/** The protein and carb filter choices the library offers, each label by id. */
+export interface MealFilterOptions {
+	readonly proteins: Readonly<Record<string, string>>;
+	readonly starches: Readonly<Record<string, string>>;
+}

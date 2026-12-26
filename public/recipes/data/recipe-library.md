@@ -468,9 +468,9 @@ Creamy Instant Pot soup with chicken Italian sausage, turkey bacon, cauliflower 
 
 Sauté first, then quick release after 5 minutes; stir in cream and kale.
 
-The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+Use a 6QT or larger Instant Pot and stay under PC MAX; at eight servings check the fill line before sealing. The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
 
-Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+Pressure build time grows with liquid volume; larger batches take longer to come to pressure. Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
 
 ### Cooking flow (Tabular Recipe Notation)
 
@@ -1222,9 +1222,9 @@ Pan-fried turkey and feta patties served with cucumber salad and a lemon Greek y
 
 Turn each batch once; cook every patty to 165°F.
 
-The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+Use a 12-inch nonstick frying pan; cook four patties at a time, in two batches for four servings. The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
 
-Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+Two batches take 20–24 minutes of cooking, plus preparation. Larger servings require additional batches. Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
 
 ### Cooking flow (Tabular Recipe Notation)
 

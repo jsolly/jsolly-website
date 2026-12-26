@@ -14,6 +14,7 @@ import {
 	hasFocus,
 	matchCount,
 	matchingCardIds,
+	offeredChoices,
 	openLibraryPage,
 	recipes,
 	SERVINGS_LABEL,
@@ -411,6 +412,47 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 		await session.close();
 	}
 });
+
+for (const javaScriptEnabled of [true, false]) {
+	it(`A visitor ${javaScriptEnabled ? "with" : "without"} JavaScript is offered only the proteins and carbs some meal has`, async ({
+		site,
+		browser,
+	}) => {
+		const meals = recipes.filter((recipe) => recipe.type === "meal");
+		const session = await openLibraryPage(
+			browser,
+			site.origin,
+			`${LANDING}meals/`,
+			{ javaScriptEnabled },
+		);
+		const { page, errors } = session;
+		try {
+			const proteins = { chicken: "Chicken", fish: "Fish", eggs: "Eggs" };
+			assert.deepEqual(
+				await offeredChoices(page, "Proteins", proteins, javaScriptEnabled),
+				Object.keys(proteins).filter((id) =>
+					meals.some((meal) => meal.proteinType === id),
+				),
+			);
+			const carbs = {
+				bread: "Bread",
+				rice: "Rice",
+				pasta: "Pasta",
+				legumes: "Legumes",
+				fruit: "Fruit",
+			};
+			assert.deepEqual(
+				await offeredChoices(page, "Carbs", carbs, javaScriptEnabled),
+				Object.keys(carbs).filter((id) =>
+					meals.some((meal) => meal.starches.includes(id)),
+				),
+			);
+			assert.deepEqual(errors, []);
+		} finally {
+			await session.close();
+		}
+	});
+}
 
 it("A visitor can search, remove filter chips, shuffle, and go Back to earlier results", async ({
 	site,

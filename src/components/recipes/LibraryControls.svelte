@@ -9,14 +9,12 @@
 		applianceLimits,
 		defaultAppliances,
 		nutritionThresholds,
-		proteins,
 		SERVING_CHOICES,
-		starchOptions,
 	} from "./constants.js";
 	import FilterMultiSelect from "./FilterMultiSelect.svelte";
 	import NutritionHelp from "./NutritionHelp.svelte";
 	import type { FilterChoices } from "./recipe-summary.js";
-	import type { ApplianceInventory, ApplianceKey, CheckFilter, ChoiceFilter, RecipeFilters, RecipeType, ServingChoice } from "./types.js";
+	import type { ApplianceInventory, ApplianceKey, CheckFilter, ChoiceFilter, MealFilterOptions, RecipeFilters, RecipeType, ServingChoice } from "./types.js";
 
 	// The recipe library's controls: the collection links, servings, the
 	// appliances on hand, the filters (protein and carb or ingredient choices,
@@ -34,6 +32,8 @@
 		onServingsChange: (value: string) => void;
 		/** Which filters can still match, and what the collection offers. */
 		choices: FilterChoices;
+		/** The protein and carb choices the library offers. */
+		mealOptions: MealFilterOptions;
 		filters: RecipeFilters;
 		onFiltersChange: (filters: RecipeFilters) => void;
 		appliancesOnHand: ApplianceInventory;
@@ -51,6 +51,7 @@
 		servings,
 		onServingsChange,
 		choices,
+		mealOptions,
 		filters,
 		onFiltersChange,
 		appliancesOnHand,
@@ -145,8 +146,8 @@
 		<!-- The protein and carb (or ingredient) choices lead the filters. -->
 		<div class="filter-fields" class:smoothie-filters={collection === "smoothie"}>
 			{#if collection === "meal"}
-				<FilterMultiSelect label="Proteins" options={proteins} selected={filters.proteinChoice} onSelectedChange={(values) => setChoice("proteinChoice", values)} emptyLabel="All proteins" disabled={!hydrated} available={choices.proteinChoice} />
-				<FilterMultiSelect label="Carbs" showClear={false} options={starchOptions} selected={filters.starchChoice} onSelectedChange={(values) => setChoice("starchChoice", values)} emptyLabel="All starches" disabled={!hydrated} available={choices.starchChoice} />
+				<FilterMultiSelect label="Proteins" options={mealOptions.proteins} selected={filters.proteinChoice} onSelectedChange={(values) => setChoice("proteinChoice", values)} emptyLabel="All proteins" disabled={!hydrated} available={choices.proteinChoice} />
+				<FilterMultiSelect label="Carbs" showClear={false} options={mealOptions.starches} selected={filters.starchChoice} onSelectedChange={(values) => setChoice("starchChoice", values)} emptyLabel="All starches" disabled={!hydrated} available={choices.starchChoice} />
 			{:else}
 				<div class="smoothie-ingredients">
 					<FilterMultiSelect label="Ingredients" options={choices.smoothieIngredients} selected={filters.ingredientChoice} onSelectedChange={(values) => setChoice("ingredientChoice", values)} emptyLabel="All ingredients" disabled={!hydrated} available={choices.ingredientChoice} />

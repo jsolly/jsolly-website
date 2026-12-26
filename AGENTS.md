@@ -155,7 +155,6 @@ Read [docs/recipes.md](docs/recipes.md) before changing recipe data, assistant d
 
 - **The project:** the redirect-only static project for the old blog hosts (blogthedata.com, `www.blogthedata.com`, `blogthedata.vercel.app`), owned by this repo. It is the Root Directory of the separate Vercel project `blogthedata` and is live from protected `jsolly/jsolly-website` main. Auto-assign Custom Production Domains stays off unless John turns it back on; staged builds do not replace the proven domain deployment. See `docs/legacy-redirects.md` before changing or promoting it.
 - **`url-map.json`** is the source of truth, checked against its contract wherever it is read (`parseUrlMap`, or `urlMapOf` for the feeds' JSON import, in `build/blogthedata-redirects.ts`): each row of known old paths 301s to `https://www.jsolly.com/...`, serves a file from `public/`, or stays 404 (the static `public/404.html`; no catch-all). Rows of class `service-worker` also get the no-cache JavaScript headers. `meta.freeze_sha` records the awesome-blog source freeze SHA.
-- **`url-union.json`** is the frozen inventory of every known old path, its evidence and whether it was served 200 in the source. Nothing reads it.
 - **`public/`** holds only `404.html`, `robots.txt`, `.well-known/security.txt` (the site files policy above) and the two kill-switch service workers.
 - **`fragment-ids.json`:** the fragment ids each old page offered, generated from the frozen awesome-blog build whose SHA is its `source_sha`. The generator is not kept.
 - **Cutover verifier:** `monitoring/verify-blogthedata-cutover.ts` checks the live hosts against `url-map.json` daily through `.github/workflows/legacy-redirects.yml` (`--production`, `--production --sample`, `--base-url <url>`). Its plan (`monitoring/cutover/plan.ts`) lists the expected answers and its runner (`cutover/verify.ts`) requests them. It is not part of required CI and imports the repo's own modules, so it needs `npm ci` first.
@@ -192,7 +191,7 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 
 - `.git-hooks/pre-commit` runs fast local checks: Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after Markdown lint. The browser suite needs a build, so it runs in CI.
 - GitHub Actions (`.github/workflows/ci.yml`) runs one `ci` job covering path-scoped `check:actions` and `cfn-lint`, Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, `check:ts`, `npm run build`, the browser suite (`npm test`), and `npm run check:a11y` ([development and release](docs/development.md)).
-- The same template-sample axe audit runs in `.github/workflows/a11y.yml` after each push to `main`, daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)).
+- The same template-sample axe audit runs in `.github/workflows/a11y.yml` daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)).
 
 ## Conventions
 

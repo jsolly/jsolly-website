@@ -8,14 +8,13 @@ import {
 	applianceLimits,
 	BASE_SERVINGS,
 	defaultAppliances,
-	proteins,
 	SERVING_CHOICES,
-	starchOptions,
 } from "./constants.js";
 import type {
 	ApplianceInventory,
 	ApplianceKey,
 	CheckFilter,
+	MealFilterOptions,
 	RecipeIndexEntry,
 	RecipeSettings,
 	SavedSettings,
@@ -136,8 +135,8 @@ function availableAppliances(value: unknown): ApplianceInventory {
 	return inventory;
 }
 
-/** What saved settings are checked against: the library's recipes and its smoothie ingredient choices. */
-export interface SettingsContext {
+/** What saved settings are checked against: the library's recipes and the filter choices it offers. */
+export interface SettingsContext extends MealFilterOptions {
 	readonly recipes: readonly RecipeIndexEntry[];
 	readonly ingredients: Readonly<Record<string, string>>;
 }
@@ -168,7 +167,7 @@ function offeredSides(
  */
 export function parseSavedSettings(
 	saved: unknown,
-	{ recipes, ingredients }: SettingsContext,
+	{ recipes, proteins, starches, ingredients }: SettingsContext,
 ): SavedSettings {
 	const {
 		servings: savedServings,
@@ -195,7 +194,7 @@ export function parseSavedSettings(
 		units: unitPreference(savedUnits),
 		filters: {
 			proteinChoice: normalizeSelection(proteinChoice, proteins),
-			starchChoice: normalizeSelection(starchChoice, starchOptions),
+			starchChoice: normalizeSelection(starchChoice, starches),
 			ingredientChoice: normalizeSelection(ingredientChoice, ingredients),
 			vegetarianOnly: flag("vegetarianOnly"),
 			immuneSupport: flag("immuneSupport"),

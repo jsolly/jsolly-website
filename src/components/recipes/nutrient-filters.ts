@@ -1,4 +1,9 @@
-import { applianceNeeds, nutritionHighlights } from "./constants.js";
+import {
+	applianceNeeds,
+	nutritionHighlights,
+	proteins,
+	starchOptions,
+} from "./constants.js";
 import {
 	type DailyNutrient,
 	dailyNutrition,
@@ -9,6 +14,7 @@ import type {
 	ApplianceInventory,
 	ApplianceKey,
 	BrowseRecipe,
+	MealFilterOptions,
 	NutrientFlags,
 	NutritionHighlight,
 	NutritionPill,
@@ -72,6 +78,28 @@ export function nutritionPills(flags: NutrientFlags): NutritionPill[] {
 		key,
 		...nutritionHighlights[key],
 	}));
+}
+
+/** The protein and carb filter choices at least one meal matches: a choice nothing matches is not offered. */
+export function mealFilterOptions(
+	recipes: readonly BrowseRecipe[],
+): MealFilterOptions {
+	const meals = recipes.filter((recipe) => recipe.type === "meal");
+	const matched = (
+		choices: Readonly<Record<string, string>>,
+		has: (meal: BrowseRecipe, value: string) => boolean,
+	) =>
+		Object.fromEntries(
+			Object.entries(choices).filter(([value]) =>
+				meals.some((meal) => has(meal, value)),
+			),
+		);
+	return {
+		proteins: matched(proteins, (meal, value) => meal.proteinType === value),
+		starches: matched(starchOptions, (meal, value) =>
+			meal.starches.includes(value),
+		),
+	};
 }
 
 /** Smoothie ingredient choices by id: shared bases such as water and yogurt are omitted. */

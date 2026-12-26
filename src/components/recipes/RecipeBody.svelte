@@ -38,6 +38,8 @@
 	);
 	const baseNutrition = $derived(displayNutrition(recipe, settings.servings));
 	const dailyValues = $derived(dailyNutrition(recipe, settings.servings).filter(isObserved));
+	// A smoothie's cooking table already states its batches.
+	const batchNotes = $derived(recipe.type === "meal" ? [recipe.capacity, recipe.timingNote].filter((note) => note !== undefined) : []);
 	const side = $derived(selectedSide(recipe, selectedSideId));
 	const sideMacros = $derived(sideNutrition(recipe, selectedSideId));
 	// The optional side is a fixed amount per diner, whatever the servings.
@@ -79,6 +81,7 @@
 		</div>
 	{/if}
 	<RecipeFlow {recipe} {settings} {interactive} />
+	{#if batchNotes.length}<section class="batch-notes" aria-label="Batch size and timing"><h2>Batch size and timing</h2>{#each batchNotes as note (note)}<p>{note}</p>{/each}</section>{/if}
 	<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>
 	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
 		<h2>Nutrition</h2><p class="nutrition-portion">{nutritionPortionLabel(recipe, settings.servings)}</p>
@@ -148,9 +151,11 @@
 			gap: 4px;
 			margin-top: 12px;
 		}
+		.batch-notes,
 		.shared-table {
 			margin-top: 20px;
 		}
+		.batch-notes p,
 		.shared-table p {
 			margin: 8px 0;
 		}

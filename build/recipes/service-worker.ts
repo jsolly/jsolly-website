@@ -205,6 +205,10 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 		return inActivationOrder(records.filter((record) => record !== null));
 	}
 
+	/** Deletes a shell with its saved-library tools. Saved recipes have their own caches. */
+	const deleteShell = (name: string) =>
+		Promise.all([caches.delete(name), caches.delete(savedToolsCache(name))]);
+
 	const withOwnership = <Result>(run: () => Promise<Result>) =>
 		navigator.locks.request(OWNERSHIP_LOCK, run);
 
@@ -549,7 +553,7 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 			await Promise.all(
 				(await otherShells(owners.pending?.cache)).map(async (name) => {
 					const identity = await identityOf(await caches.open(name));
-					if (identity?.active !== true) await caches.delete(name);
+					if (identity?.active !== true) await deleteShell(name);
 				}),
 			);
 			const previous = await snapshots();
@@ -589,6 +593,18 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 				pending:
 					owners.pending?.token === current.token ? null : owners.pending,
 			});
+			// This release and the one before it stay; an older shell goes unless
+			// a document still open loaded it or an installation is reusing it.
+			const kept = new Set([
+				fallback,
+				owners.pending?.cache,
+				...Object.values(clients),
+			]);
+			await Promise.all(
+				previous
+					.filter(({ name }) => !kept.has(name))
+					.map(({ name }) => deleteShell(name)),
+			);
 		});
 		await self.clients.claim();
 	}
