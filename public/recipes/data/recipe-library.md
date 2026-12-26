@@ -36,6 +36,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 20 g / 0.71 oz Hemp hearts — hulled. Use hulled hemp hearts in the measured portion.
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Two air fryers with room for four fillets in one basket and 454 g asparagus in the other
@@ -145,6 +149,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - juice of about ⅓ lemon / 15 g / 15 mL Lemon juice — unsweetened
 
 - 8 g / 0.28 oz Nutritional yeast — flakes. Add after cooking.
+
+### Optional side choices (per diner)
+
+- Plain baked potato: 142 g / 5 oz Baking potato — raw, washed, whole; pierced with a fork. One small potato of about 142 g / 5.01 oz per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.
 
 ### Equipment
 
@@ -378,6 +386,16 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - juice of about ⅓ lemon / 15 g / 15 mL Lemon juice — unsweetened
 
+### Lemon yogurt in place of olive oil and lemon
+
+- 1 tsp / 5 g / 4.9 mL Olive oil. Greases the dish.
+
+- 120 g / 4.23 oz Plain strained Greek yogurt. At least 9 g protein and no more than 4 g total carbs per 100 g / 3.53 oz.
+
+- During baking, mix yogurt and lemon juice, then toss with the greens.
+
+Per serving with this dressing: Calories: 400 kcal; protein: 33.3 g; fat: 25.6 g; total carbs: 11.2 g; fiber: 5.0 g; net carbs: 6.2 g
+
 ### Equipment
 
 - Oven at 375°F on bake
@@ -499,6 +517,10 @@ Pressure build time grows with liquid volume; larger batches take longer to come
 - A pinch Xanthan gum
 
 - 2 tbsp / 10 g / 0.35 oz Parmesan — grated
+
+### Optional side choices (per diner)
+
+- Plain boiled potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water in a separate pan until fork-tender, about 10–15 minutes, then drain. Add the pieces only to bowls already served. No added butter or oil is included in this side.
 
 ### Equipment
 
@@ -1014,6 +1036,18 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - Bun: 45 g / 1.59 oz Bun — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package. The bread accompanies both patties; use a double-patty bun or serve the second patty beside it.
 
+### Olive oil and lemon in place of lemon yogurt
+
+- 1 tbsp / 14 g / 15 mL Olive oil. For the salad dressing.
+
+- Leave out: Plain strained Greek yogurt
+
+- Whisk olive oil and lemon juice.
+
+- Plate two cooked turkey patties per serving with cold cucumber and greens, then spoon the olive oil and lemon dressing over the salad.
+
+Per serving with this dressing: Calories: 386 kcal; protein: 36.9 g; fat: 24.2 g; total carbs: 6.6 g; fiber: 2.3 g; net carbs: 4.3 g
+
 ### Equipment
 
 - Two air fryers, each with roughly 8×8 inches usable flat space for four patties
@@ -1034,7 +1068,7 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 ### For a shared table
 
-Keep both turkey patties, salad and yogurt sauce on each plate. Offer the existing pita or bun option separately, using a double-patty bun or serving the second patty alongside.
+Keep both turkey patties, salad and dressing on each plate. Offer the existing pita or bun option separately, using a double-patty bun or serving the second patty alongside.
 
 ### Attention timeline
 
@@ -1262,6 +1296,18 @@ Two batches take 20–24 minutes of cooking, plus preparation. Larger servings r
 
 - Bun: 45 g / 1.59 oz Bun — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package. The bread accompanies both patties; use a double-patty bun or serve the second patty beside it.
 
+### Olive oil and lemon in place of lemon yogurt
+
+- 1 tbsp / 14 g / 15 mL Olive oil. For the salad dressing.
+
+- Leave out: Plain strained Greek yogurt
+
+- Whisk olive oil and lemon juice.
+
+- Plate two cooked turkey patties per serving with cold cucumber and greens, then spoon the olive oil and lemon dressing over the salad.
+
+Per serving with this dressing: Calories: 386 kcal; protein: 36.9 g; fat: 24.2 g; total carbs: 6.6 g; fiber: 2.3 g; net carbs: 4.3 g
+
 ### Equipment
 
 - Stovetop and 12-inch nonstick frying pan
@@ -1282,7 +1328,7 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 ### For a shared table
 
-Serve two pan-fried patties per person with cucumber, greens and lemon yogurt. Offer the existing pita or bun option only to non-keto diners, retaining both patties in their portion.
+Serve two pan-fried patties per person with cucumber, greens and the dressing. Offer the existing pita or bun option only to non-keto diners, retaining both patties in their portion.
 
 ### Attention timeline
 
@@ -1764,6 +1810,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 ⅓ slices / 38 g / 1.33 oz Shredded cheddar for topping
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
 ### Equipment
 
 - Stovetop and large lidded skillet
@@ -1893,6 +1945,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about ⅛ stick / 14 g / 0.5 oz butter
 
 - about 1 ⅞ cloves / 6 g / 0.2 oz minced garlic
+
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
 
 ### Equipment
 
@@ -2035,6 +2091,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 3 ⅞ tbsp / 57 g / 2 oz cream cheese
 
 - about 4 slices / 113 g / 3.99 oz cheddar — divided
+
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
 
 ### Equipment
 
@@ -2182,6 +2242,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 4 slices / 113 g / 3.99 oz shredded cheddar cheese — divided
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Lidded skillet
@@ -2324,6 +2388,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 slices / 57 g / 1.99 oz shredded cheddar cheese
 
+### Optional side choices (per diner)
+
+- Plain baked potato: 142 g / 5 oz Baking potato — raw, washed, whole; pierced with a fork. One small potato of about 142 g / 5.01 oz per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.
+
 ### Equipment
 
 - Oven-safe skillet
@@ -2459,6 +2527,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 2 tbsp / 14 g / 0.5 oz cashews — chopped
 
 - about ⅚ scallion / 12 g / 0.42 oz green onions — chopped
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -2702,6 +2774,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 5 ⅓ peppers / 75 g / 2.63 oz jarred pepperoncini peppers. Choose a mild version for less heat or a hot version for more heat; keep the measured amount.
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Slow cooker
@@ -2817,6 +2895,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 tsp / 2 g / 0.07 oz lemon zest
 
 - 2 ½ tsp / 2 g / 0.07 oz Fresh thyme — garnish, optional
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -3060,6 +3142,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - ½ cup / 8 g / 0.28 oz Fresh cilantro for garnish
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Lidded skillet
@@ -3194,6 +3280,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅓ medium zucchini / 454 g / 1 lb zucchini
 
+### Optional side choices (per diner)
+
+- Pita: 60 g / 2.12 oz Pita — ready to eat; warm briefly. One ready-to-eat 60 g / 2.12 oz pita per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Oven
@@ -3326,6 +3416,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Chopped Parsley for garnish
 
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
+
 ### Equipment
 
 - Lidded skillet
@@ -3455,6 +3549,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 1 ⅝ tbsp / 2 g / 0.06 oz cilantro — chopped
 
 - 6 g / 0.23 oz green onions — sliced
+
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
 
 ### Equipment
 
@@ -3710,6 +3808,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about ⅛ stick / 14 g / 0.5 oz butter
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Oven-safe skillet
@@ -3834,6 +3936,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch pepper
 
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Slow cooker
@@ -3957,6 +4065,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 2 tbsp / 30 g / 30 mL cream
 
 - about 3 slices / 85 g / 2.99 oz shredded cheddar cheese
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -4088,6 +4200,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch Black pepper — ground
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Oven-safe skillet
@@ -4211,6 +4327,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 27 g / 0.95 oz Bacon — cooked and chopped
 
 - 6 g / 0.21 oz cajun seasoning — or your favorite all purpose seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
 
 ### Equipment
 
@@ -4339,6 +4459,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ½ tsp / 1 g / 0.04 oz pepper
 
 - 1 tbsp / 14 g / 15 mL Extra virgin olive oil
+
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
 
 ### Equipment
 
@@ -4486,6 +4610,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 ⅓ slices / 38 g / 1.33 oz shredded cheddar cheese — for topping
 
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Lidded skillet
@@ -4609,6 +4739,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about ⅜ medium head / 356 g / 12.56 oz chopped cabbage
 
 - A pinch Black pepper — ground
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -4850,6 +4984,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 6 g / 0.21 oz cajun seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
 
+### Optional side choices (per diner)
+
+- Plain baked potato: 142 g / 5 oz Baking potato — raw, washed, whole; pierced with a fork. One small potato of about 142 g / 5.01 oz per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.
+
 ### Equipment
 
 - Oven
@@ -4969,6 +5107,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 3 ¼ cup / 227 g / 8 oz Mushrooms — sliced
 
 - 113 g / 3.99 oz shredded Provolone cheese — or your favorite variety
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
 
 ### Equipment
 
@@ -5103,6 +5245,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 2 scallions / 30 g / 1.06 oz Green onions — sliced
 
 - 28 g / 0.99 oz Almonds or 28 g / 0.99 oz Peanuts — crushed
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -5242,6 +5388,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 75 g / 2.66 oz shredded cheese — cheddar or colby jack is our favorite
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Lidded skillet
@@ -5370,6 +5520,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 4 slices / 113 g / 3.99 oz shredded cheddar cheese
 
+### Optional side choices (per diner)
+
+- Bun: 45 g / 1.59 oz Bun — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Lidded skillet
@@ -5490,6 +5644,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 8 large eggs / 400 g / 14.11 oz large eggs
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Lidded skillet
@@ -5597,6 +5755,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 150 g / 5.29 oz french style green beans
 
 - about ½ medium onion / 53 g / 1.88 oz white onion — cut into thin strips
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -5858,6 +6020,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - ½ tsp / 2 g / 0.05 oz Garlic powder
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Lidded saucepan or Dutch oven
@@ -6094,6 +6260,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 4 slices / 113 g / 3.99 oz shredded cheddar cheese
 
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
 ### Equipment
 
 - Lidded skillet
@@ -6223,6 +6393,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ⅓ cup / 37 g / 1.32 oz shredded mozzarella
 
 - ⅓ cup / 27 g / 0.94 oz shredded parmesan
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
 
 ### Equipment
 
@@ -6354,6 +6528,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about ¼ stick / 28 g / 1 oz butter — cut into 7 g / 0.25 oz butter slices
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Grill
@@ -6474,6 +6652,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 28 g / 1 oz Kale — stems removed; roughly chopped
 
+### Optional side choices (per diner)
+
+- Plain boiled potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water in a separate pan until fork-tender, about 10–15 minutes, then drain. Add the pieces only to bowls already served. No added butter or oil is included in this side.
+
 ### Equipment
 
 - Lidded saucepan or Dutch oven
@@ -6590,6 +6772,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 340 g / 12 oz smoked kielbasa, halved lengthwise then cut into bite size pieces
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Oven
@@ -6703,6 +6889,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ½ cup / 125 g / 118 mL chicken stock
 
 - A pinch black pepper
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
 
 ### Equipment
 
@@ -6827,6 +7017,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 tbsp / 14 g / 15 mL olive oil
 
 - 6 g / 0.21 oz cajun seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -7048,6 +7242,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch Black pepper — ground
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Oven
@@ -7147,6 +7345,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ½ tsp / 1 g / 0.04 oz pepper
 
 - ½ tsp / 1 g / 0.04 oz paprika
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
 
 ### Equipment
 
@@ -7394,6 +7596,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 3 ⅙ tbsp / 16 g / 0.56 oz shredded parmesan cheese
 
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Oven
@@ -7513,6 +7719,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 tsp / 7 g / 4.9 mL sriracha — optional if you prefer spicy dishes. For less heat, use less; for more heat, add gradually to taste.
 
 - 300 g / 10.58 oz fresh green beans
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -7635,6 +7845,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - A pinch pepper
 
 - 454 g / 1 lb shrimp — shells removed
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Pita: 60 g / 2.12 oz Pita — ready to eat; warm briefly. One ready-to-eat 60 g / 2.12 oz pita per non-keto diner; warm briefly. Contains wheat; check package.
 
 ### Equipment
 
@@ -7896,6 +8112,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch pepper
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Pita: 60 g / 2.12 oz Pita — ready to eat; warm briefly. One ready-to-eat 60 g / 2.12 oz pita per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Grill
@@ -8039,6 +8261,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 g / 0.04 oz minced fresh dill
 
 - about ½ lemon / 28 g / 0.99 oz fresh lemon wedges
+
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
 
 ### Equipment
 
@@ -8185,6 +8411,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about ⅜ stick / 43 g / 1.5 oz butter
 
 - ¼ cup / 4 g / 0.14 oz cilantro — finely chopped
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -8470,6 +8700,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 680 g / 1.5 lb salmon
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Baking sheet
@@ -8595,6 +8829,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 medium pepper / 119 g / 4.2 oz red bell pepper — seeded and sliced
 
 - 182 g / 6.42 oz Broccoli florets. .
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -8726,6 +8964,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 lemon / 60 g / 2.12 oz Lemon slices — sliced
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Oven
@@ -8853,6 +9095,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - A pinch pepper
 
 - ¼ cup / 60 g / 59 mL heavy cream
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -9122,6 +9368,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh parsley or ½ cup / 8 g / 0.28 oz Fresh cilantro — for garnish
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -9266,6 +9516,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh parsley — chopped. Use fewer chili flakes for less heat or more for more heat; adjust the flakes separately from the other garnishes.
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -9407,6 +9661,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
 
 - ⅔ cup / 40 g / 1.41 oz Fresh chopped parsley
+
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
 
 ### Equipment
 
@@ -9835,6 +10093,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - A pinch Fresh cracked black pepper
 
 - 2 ½ tsp / 2 g / 0.07 oz Fresh thyme — for garnish
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -10284,6 +10546,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh parsley or ½ cup / 8 g / 0.28 oz Fresh cilantro — for garnish
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -10428,6 +10694,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 2 tbsp / 2 g / 0.07 oz Chopped cilantro
 
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
 ### Equipment
 
 - Oven
@@ -10566,6 +10836,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 lemon / 60 g / 2.12 oz Slices of lemon — for garnish
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -10703,6 +10977,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 tbsp / 14 g / 15 mL Olive oil for searing — for searing
 
 - 2 medium zucchini / 392 g / 13.83 oz Zucchini — medium-sized, diced
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
 
 ### Equipment
 
@@ -11012,6 +11292,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 2 tbsp / 8 g / 0.27 oz Fresh parsley — chopped
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -11288,6 +11572,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 1 tbsp / 4 g / 0.13 oz Fresh parsley — chopped
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -11433,6 +11721,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 tbsp / 20 g / 15 mL Sriracha. or any hot sauce you like For less heat, use less; for more heat, add gradually to taste.
 
 - 2 g / 0.06 oz Red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -11584,6 +11876,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 4 medium zucchini / 784 g / 1.73 lb Zucchini — medium, spiralized or julienned
 
+### Optional side choices (per diner)
+
+- Bun: 45 g / 1.59 oz Bun — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Stovetop
@@ -11734,6 +12030,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 lemon / 60 g / 2.12 oz Lemon slices — for garnish
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -11878,6 +12178,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch Red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -12016,6 +12320,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 lemon / 60 g / 2.12 oz Lemon slices — for the garnish
 
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
+
 ### Equipment
 
 - Stovetop
@@ -12149,6 +12457,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
 
 - about 1 lemon / 60 g / 2.12 oz Slices of lemon — for garnish
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -12415,6 +12727,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ½ cup / 24 g / 0.85 oz Chopped chives
 
 - A pinch Crushed red pepper flakes. For less heat, use less; for more heat, add gradually to taste.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -12872,6 +13188,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh chopped parsley — for garnish
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Stovetop
@@ -13010,6 +13330,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 1 medium onion / 110 g / 3.88 oz Onion — medium, sliced
 
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
 ### Equipment
 
 - Stovetop
@@ -13139,6 +13463,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - juice of about 1 ¼ lemons / 61 g / 59 mL Lemon juice — more for serving
 
 - 2 tbsp / 8 g / 0.27 oz Fresh chopped parsley — for garnish
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -13277,6 +13605,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 56 g / 1.98 oz Shredded Mozzarella or 56 g / 1.98 oz Shredded cheddar. or your favorite cheese, Pepperjack, Monterrey Jack, Cheddar
 
 - ½ cup / 8 g / 0.28 oz Fresh chopped cilantro or about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh parsley — or parsley, for garnish
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
 
 ### Equipment
 
@@ -13422,6 +13756,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - ¼ cup / 15 g / 0.53 oz Parsley — fresh, chopped
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop
@@ -13561,6 +13899,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 2 scallions / 30 g / 1.06 oz scallions — sliced, for garnish
 
 - 15 g / 0.53 oz Lime wedges or slices — optional
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
 
 ### Equipment
 
@@ -13834,6 +14176,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 2 g / 0.06 oz red chili pepper flakes — for garnish. For less heat, use less; for more heat, add gradually to taste.
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -13980,6 +14326,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
 
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -14121,6 +14471,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
 
 - about 1 lemon / 60 g / 2.12 oz Slices of lemon — for garnish
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -14406,6 +14760,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch crushed red pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -14679,6 +15037,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ½ cup / 125 g / 118 mL chicken stock
 
 - juice of ½ lemon / 24 g / 23 mL lemon — juice. Lemon slices for garnish.
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
 
 ### Equipment
 
@@ -15240,6 +15602,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 226 g / 7.97 oz Shredded Monterey Jack or 226 g / 7.97 oz Shredded mozzarella. (or your favorite cheese)
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -15379,6 +15745,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ½ cup / 8 g / 0.28 oz Fresh chopped cilantro
 
 - A pinch Fresh cracked black pepper
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -15774,6 +16144,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 2 tbsp / 6 g / 0.21 oz Fresh chopped chives — for garnish
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -15914,6 +16288,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch Black pepper — ground
 
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -16053,6 +16431,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ¼ cup / 55 g / 59 mL vegetable stock
 
 - ½ cup / 8 g / 0.28 oz Cilantro for garnish
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
 
 ### Equipment
 
@@ -16210,6 +16594,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - ½ cup / 8 g / 0.28 oz Chopped fresh cilantro — for topping
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -16363,6 +16753,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - juice of ⅓ lemon / 16 g / 16 mL lemon — juice; plus zest, and lemon slices for garnish. Add zest and lemon slices for garnish.
 
 - ⅓ cup / 33 g / 1.18 oz grated parmesan
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
 
 ### Equipment
 
@@ -16530,6 +16926,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - juice of ⅔ lemon / 32 g / 31 mL lemon — juice. Lemon slices for garnish.
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -16668,6 +17068,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 lemon / 60 g / 2.12 oz Slices of lemon — for garnish
 
+### Optional side choices (per diner)
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -16794,6 +17198,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 lemon / 60 g / 2.12 oz Lemon slices — for garnish
 
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -16911,6 +17319,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 lemon / 75 g / 2.65 oz lemon — sliced
 
 - 2 bunches / 450 g / 15.87 oz asparagus — trimmed
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -17055,6 +17467,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 3 tbsp / 8 g / 0.28 oz Fresh chopped basil — for garnish
 
 - 2 tbsp / 10 g / 0.35 oz Parmesan — garnish
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
 
 ### Equipment
 
@@ -17217,6 +17633,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 jalapeño / 14 g / 0.49 oz jalapeño — sliced. For less heat, use less; for more heat, add gradually to taste.
 
 - ¼ medium onion / 28 g / 0.97 oz red onion — minced
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
 
 ### Equipment
 
@@ -17510,6 +17930,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh parsley — chopped
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -17790,6 +18214,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh parsley — chopped
 
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
 ### Equipment
 
 - Stovetop and large skillet
@@ -18048,6 +18476,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 3 slices / 84 g / 2.96 oz bacon — coarsely chopped
 
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
 ### Equipment
 
 - Stovetop and two skillets
@@ -18283,6 +18715,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 1 slice / 28 g / 0.99 oz bacon. (chopped)
 
 - ½ scallion / 8 g / 0.26 oz scallion — thinly sliced). (green and white parts
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
 
 ### Equipment
 

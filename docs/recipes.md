@@ -124,6 +124,13 @@ serving dishes or individual portions. Smoothies pour the keto glasses before
 higher-carbohydrate additions are blended into the remaining mixture. Optional
 extras are outside the recorded base nutrition.
 
+A meal whose `sharedTable` names rice, pita, tortillas, a bun or roll, or
+potatoes offers each of those as a measured `familyOptions` side, at the portion
+first reviewed for the household recipes; potatoes differ only in how they are
+cooked. Its `starches` list those sides for the library's Carbs filter. Pasta,
+noodles, loaf and garlic bread, toast, fries and chips have no measured portion,
+so a meal naming only those offers no side.
+
 Measured `familyOptions` retain separate per-diner nutrition. Their selected
 `familyDiners` count can differ from total servings and ranges from zero to the
 selected batch size. Quantities scale only to diners choosing that side. Side
@@ -134,6 +141,26 @@ use `sideDiners` for the count, separate from `servings` for the base batch.
 Shared links carry explicit settings including `starch=` for None so recipients'
 preferences cannot change the meal. Ordinary recipe visits can restore validated
 saved side choices and their diner count.
+
+### Salad dressings
+
+The three meals with a green salad carry a `dressing`: the recipe's own, and one
+`swap` between olive oil and lemon and lemon yogurt. The swap records only what
+it changes: ingredients left out, added or measured differently, the cooking
+steps it replaces (each named by its `action`), and a summary where the recipe's
+own names the other dressing. Each changed ingredient takes its composition from
+an ingredient a recipe already measures (`measuredAs`), in the same unit, so a
+swap adds no nutrition row to review. `recipe-context.ts` works out the swapped
+recipe's rows and nutrition, and holds it to the recipe's own rules: a complete
+flow and the net-carb limit.
+
+**Salad dressing** on the recipe page shows the recipe as that dressing makes it
+(`withDressing` in `recipe-dressing.ts`): summary, cooking table and nutrition.
+A swap clears the cooking checks. The choice travels in the page's own link as
+`dressing=<id>`, so reloads, shares and prints keep it; it is not a saved
+preference, and library cards, filters and collection prints use the recipe's own
+dressing. The Markdown and JSON downloads describe the swap beside the recipe
+(`dressingSwap`).
 
 Older immutable offline bundles keep their original cooking data. Saved browsing
 uses each bundle's actual original nutrition and hides retired or non-keto
@@ -564,8 +591,8 @@ Per-recipe packs under `/recipes/data/packs/<id>.json` carry the selected recipe
 
 Each recipe page server-renders one recipe body at four servings with
 no optional side. While JavaScript resolves saved and URL settings, the enhanced recipe body remains hidden; then JavaScript enables
-scaling, the side choice and diner count, the cooking checks and share links
-(`?servings=`, `?units=`, `?starch=<id>:<side>` and `?sideDiners=`). Native fallbacks live in `<noscript>`,
+scaling, the side choice and diner count, the salad dressing, the cooking checks and share links
+(`?servings=`, `?units=`, `?starch=<id>:<side>`, `?sideDiners=` and `?dressing=<id>`). Native fallbacks live in `<noscript>`,
 so hydration never replaces a disclosure or cooking check in use. Without
 JavaScript, native ingredient checkboxes and nutrient disclosures still work,
 and collection pages offer native filter/search forms and card links.

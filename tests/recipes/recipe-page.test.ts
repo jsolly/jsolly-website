@@ -21,6 +21,7 @@ import {
 
 const MEAL_PATH = `/recipes/${MEAL_ID}/`;
 const MEAL_SIDE = "bun_one";
+const DRESSING_LABEL = /^Salad dressing/u;
 const LINK_COPIED = "Recipe link copied.";
 
 const KNOWN_TOTAL = /80 min ready in/u;
@@ -29,7 +30,14 @@ const OMITTED_PREPARATION = /^Check\b.*°[FC]|^For larger servings,/iu;
 const QUANTITY_TEMPLATE = /\{\{[^}]+\}\}/u;
 
 for (const { kind, id, familySelects } of [
-	{ kind: "meal", id: MEAL_ID, familySelects: [{ value: "", first: "None" }] },
+	{
+		kind: "meal",
+		id: MEAL_ID,
+		familySelects: [
+			{ value: "lemon_yogurt", first: "Lemon yogurt" },
+			{ value: "", first: "None" },
+		],
+	},
 	{ kind: "smoothie", id: SMOOTHIE_ID, familySelects: [] },
 ]) {
 	it(`A visitor sees the same ${kind} page with or without JavaScript and can use its cooking controls`, async ({
@@ -291,6 +299,94 @@ it("A visitor can change servings and add an optional side without changing base
 		await shared.close();
 	}
 });
+
+for (const { recipe, own, swap, gone, added, step, nutrition } of [
+	{
+		recipe: MEAL_ID,
+		own: "Lemon yogurt",
+		swap: { id: "olive_oil_and_lemon", label: "Olive oil and lemon" },
+		gone: ["Plain strained Greek yogurt"],
+		// The oil for the air fryer, then the salad's tablespoon.
+		added: { name: "Olive oil", measures: ["1 tbsp", "1 tsp"] },
+		step: "Whisk olive oil and lemon juice.",
+		nutrition: { before: "378 kcal", after: "386 kcal" },
+	},
+	{
+		recipe: "spinach-feta-and-hemp-frittata",
+		own: "Olive oil and lemon",
+		swap: { id: "lemon_yogurt", label: "Lemon yogurt" },
+		gone: [],
+		added: { name: "Plain strained Greek yogurt", measures: ["120 g"] },
+		step: "During baking, mix yogurt and lemon juice, then toss with the greens.",
+		nutrition: { before: "408 kcal", after: "400 kcal" },
+	},
+]) {
+	it(`A cook can have ${swap.label.toLowerCase()} on the ${recipe} salad: its ingredients, step and nutrition follow, and the link keeps it`, async ({
+		site,
+		browser,
+	}) => {
+		const { page, errors, close } = await openRecipePage(
+			browser,
+			site.origin,
+			`/recipes/${recipe}/`,
+		);
+		try {
+			const detail = page.locator(".recipe-detail");
+			const dressing = detail.getByRole("combobox", {
+				name: DRESSING_LABEL,
+			});
+			const table = detail.locator(".trn-table");
+			const calories = detail.locator(".nutrition > dl dd").first();
+			const chosen = () =>
+				dressing.evaluate((select) =>
+					select instanceof HTMLSelectElement
+						? select.selectedOptions[0]?.textContent
+						: null,
+				);
+			assert.equal(await chosen(), own);
+			assert.equal(await calories.textContent(), nutrition.before);
+			assert.equal(await table.getByText(step, { exact: true }).count(), 0);
+
+			// A check ticked for one dressing's steps does not carry to the other's.
+			const firstCheck = table.getByRole("checkbox").first();
+			await firstCheck.click();
+			await dressing.selectOption(swap.id);
+			assert.equal(await firstCheck.isChecked(), false);
+
+			const showsSwap = async () => {
+				assert.equal(await chosen(), swap.label);
+				assert.equal(await calories.textContent(), nutrition.after);
+				assert.equal(await table.getByText(step, { exact: true }).count(), 1);
+				const names = await table
+					.getByRole("rowheader")
+					.locator(".ingredient-name")
+					.allTextContents();
+				assert.deepEqual(
+					gone.filter((name) => names.includes(name)),
+					[],
+				);
+				const rows = table
+					.getByRole("rowheader")
+					.filter({ has: page.getByText(added.name, { exact: true }) });
+				const measures = await rows
+					.locator(".ingredient-measures")
+					.allTextContents();
+				assert.deepEqual(
+					measures.map((text) => text.split(" / ")[0]),
+					added.measures,
+				);
+			};
+			await showsSwap();
+			assert.equal(new URL(page.url()).searchParams.get("dressing"), swap.id);
+			await page.reload();
+			await waitForRecipeReady(page);
+			await showsSwap();
+			assert.deepEqual(errors, []);
+		} finally {
+			await close();
+		}
+	});
+}
 
 it("A visitor sees a publisher recipe's equipment, times, source link and net carbs help", async ({
 	site,

@@ -16,6 +16,8 @@
 		recipe: Recipe;
 		settings: CookingSettings;
 		interactive: boolean;
+		/** The chosen dressing's id, as its control reads. */
+		onDressingChange: (dressing: string) => void;
 		/** The chosen side's id, or "" for none, as its control reads. */
 		onSideChange: (side: string) => void;
 		/** How many people have the side, as its control reads. */
@@ -28,11 +30,13 @@
 		recipe,
 		settings,
 		interactive,
+		onDressingChange,
 		onSideChange,
 		onSideDinersChange,
 	}: Props = $props();
 	const sideId = $props.id();
 	const sideDinersId = `${sideId}-diners`;
+	const dressingId = `${sideId}-dressing`;
 	const selectedSideId = $derived(
 		settings.familyChoice[recipe.id] ?? "",
 	);
@@ -63,24 +67,35 @@
 	<figure class="recipe-photo">
 		<img src={recipe.image.src} srcset={recipe.image.detailSrcset} sizes="(max-width:600px) 320px, (max-width:1000px) 680px, 960px" width={recipe.image.width} height={recipe.image.height} alt={recipe.image.alt} loading="eager" decoding="async" />
 	</figure>
-	{#if recipe.familyOptions.length}
+	{#if recipe.dressing || recipe.familyOptions.length}
 		<div class="family-box">
-			<label for={sideId}
-				>Add a side<NativeSelect id={sideId} value={selectedSideId} disabled={!interactive} onchange={(event) => onSideChange(event.currentTarget.value)}>
-					<option value="">None</option>
-					{#each recipe.familyOptions as option (option.id)}<option value={option.id}>{option.label}</option>{/each}
-				</NativeSelect></label
-			>
-			{#if side && sideMacros}
-				<label class="side-diners recipe-enhanced" for={sideDinersId}>People having this side<NativeSelect id={sideDinersId} value={settings.familyDiners} disabled={!interactive} onchange={(event) => onSideDinersChange(event.currentTarget.value)}>
-					{#each Array.from({ length: settings.servings + 1 }, (_, count) => count) as count (count)}<option value={count}>{count}</option>{/each}
-				</NativeSelect></label>
-				{#if settings.familyDiners > 0}<p>{sideAmount} {ingredientText(side.ingredientName)} · for {settings.familyDiners} {settings.familyDiners === 1 ? "person" : "people"} · serve separately</p>{:else}<p>No side prepared.</p>{/if}
-				<div class="side-nutrition">Side only, per person: {formatNutrition(sideMacros.kcal, "kcal")} · Protein {formatNutrition(sideMacros.protein_g, "g")} · Fat {formatNutrition(sideMacros.fat_g, "g")} · Carbs {formatNutrition(sideMacros.carbs_g, "g")} · Fiber {formatNutrition(sideMacros.fiber_g, "g")} · Net carbs {formatNutrition(sideMacros.net_carbs_g, "g")}. Base nutrition below excludes this side.</div>
+			{#if recipe.dressing}
+				{@const { swap, id, label } = recipe.dressing}
+				<label for={dressingId}
+					>Salad dressing<NativeSelect id={dressingId} value={settings.dressing === swap.id ? swap.id : id} disabled={!interactive} onchange={(event) => onDressingChange(event.currentTarget.value)}>
+						{#each [{ id, label }, swap] as option (option.id)}<option value={option.id}>{option.label}</option>{/each}
+					</NativeSelect></label
+				>
+			{/if}
+			{#if recipe.familyOptions.length}
+				<label for={sideId}
+					>Add a side<NativeSelect id={sideId} value={selectedSideId} disabled={!interactive} onchange={(event) => onSideChange(event.currentTarget.value)}>
+						<option value="">None</option>
+						{#each recipe.familyOptions as option (option.id)}<option value={option.id}>{option.label}</option>{/each}
+					</NativeSelect></label
+				>
+				{#if side && sideMacros}
+					<label class="side-diners recipe-enhanced" for={sideDinersId}>People having this side<NativeSelect id={sideDinersId} value={settings.familyDiners} disabled={!interactive} onchange={(event) => onSideDinersChange(event.currentTarget.value)}>
+						{#each Array.from({ length: settings.servings + 1 }, (_, count) => count) as count (count)}<option value={count}>{count}</option>{/each}
+					</NativeSelect></label>
+					{#if settings.familyDiners > 0}<p>{sideAmount} {ingredientText(side.ingredientName)} · for {settings.familyDiners} {settings.familyDiners === 1 ? "person" : "people"} · serve separately</p>{:else}<p>No side prepared.</p>{/if}
+					<div class="side-nutrition">Side only, per person: {formatNutrition(sideMacros.kcal, "kcal")} · Protein {formatNutrition(sideMacros.protein_g, "g")} · Fat {formatNutrition(sideMacros.fat_g, "g")} · Carbs {formatNutrition(sideMacros.carbs_g, "g")} · Fiber {formatNutrition(sideMacros.fiber_g, "g")} · Net carbs {formatNutrition(sideMacros.net_carbs_g, "g")}. Base nutrition below excludes this side.</div>
+				{/if}
 			{/if}
 		</div>
 	{/if}
-	<RecipeFlow {recipe} {settings} {interactive} />
+	<!-- Cooking checks belong to one dressing's steps, so a swap clears them. -->
+	{#key recipe.flow}<RecipeFlow {recipe} {settings} {interactive} />{/key}
 	{#if batchNotes.length}<section class="batch-notes" aria-label="Batch size and timing"><h2>Batch size and timing</h2>{#each batchNotes as note (note)}<p>{note}</p>{/each}</section>{/if}
 	<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>
 	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
@@ -142,6 +157,10 @@
 			border-radius: 12px;
 			padding: 16px 20px;
 			margin: 12px 0;
+		}
+		.family-box > label + label:not(.side-diners) {
+			display: block;
+			margin-top: 12px;
 		}
 		.family-box p {
 			font-size: 0.9rem;

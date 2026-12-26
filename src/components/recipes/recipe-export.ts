@@ -12,6 +12,7 @@ import {
 	ingredientAmount,
 	type ServingNutrition,
 } from "./nutrition.js";
+import { withDressing } from "./recipe-dressing.js";
 import {
 	displayNutrition,
 	nutritionHeading,
@@ -46,6 +47,20 @@ interface DocumentSideOption {
 	readonly note: string;
 	readonly nutritionAddedPerPerson: SideNutrition | null;
 	readonly allergens: readonly string[];
+}
+/** The other dressing a green salad can have: the ingredients it changes and the serving it gives. */
+interface DocumentDressingSwap {
+	readonly choiceId: string;
+	readonly label: string;
+	readonly inPlaceOf: string;
+	readonly ingredients: readonly {
+		readonly quantity: string;
+		readonly name: string;
+		readonly note: string;
+	}[];
+	readonly leavesOut: readonly string[];
+	readonly steps: readonly string[];
+	readonly nutrition: ServingNutrition;
 }
 /**
  * One cooking document at the published settings: the source of the Markdown and JSON
@@ -83,6 +98,7 @@ interface RecipeDocument {
 	readonly ingredients: readonly DocumentIngredient[];
 	readonly sideIngredient: null;
 	readonly sideOptions: readonly DocumentSideOption[];
+	readonly dressingSwap: DocumentDressingSwap | null;
 	readonly steps: readonly { readonly title: string; readonly text: string }[];
 	readonly timeline: readonly {
 		readonly phase: string;
@@ -150,6 +166,37 @@ const MEAL_SAFETY =
 /** A meal's own batch note, where it has one, ahead of the note every meal carries. */
 const batchNote = (own: string | undefined, shared: string) =>
 	own === undefined ? shared : `${own} ${shared}`;
+
+function dressingSwap(
+	recipe: Recipe,
+	text: (value: string) => string,
+): DocumentDressingSwap | null {
+	if (!recipe.dressing) return null;
+	const { label, swap } = recipe.dressing;
+	return {
+		choiceId: swap.id,
+		label: swap.label,
+		inPlaceOf: label,
+		ingredients: swap.ingredients.map((ingredient) => ({
+			quantity: ingredientMeasure(
+				ingredient,
+				ingredientAmount(ingredient, SETTINGS.servings),
+			).quantity,
+			name: ingredientText(ingredient.name),
+			note: ingredientText(text(ingredient.note)),
+		})),
+		leavesOut: recipe.ingredients
+			.filter(({ id }) => swap.without.includes(id))
+			.map(({ name }) => ingredientText(name)),
+		steps: swap.operations
+			.filter(({ action, replaces }) => action !== replaces)
+			.map(({ action }) => text(action)),
+		nutrition: displayNutrition(
+			withDressing(recipe, swap.id),
+			SETTINGS.servings,
+		),
+	};
+}
 
 /** One cooking document drives Markdown and JSON assistant exports. Model weights stay in recipes.json. */
 export function recipeDocument(recipe: Recipe): RecipeDocument {
@@ -233,6 +280,7 @@ export function recipeDocument(recipe: Recipe): RecipeDocument {
 			nutritionAddedPerPerson: sideNutrition(recipe, side.id),
 			allergens: side.allergens,
 		})),
+		dressingSwap: dressingSwap(recipe, text),
 		steps: recipe.steps.map((step) => ({
 			title: step.title,
 			text: text(step.text),
@@ -303,6 +351,20 @@ export function documentMarkdown(
 				(side) =>
 					`- ${side.label}: ${side.quantityPerPerson} ${side.name} — ${side.state}. ${side.note}`,
 			),
+		);
+	}
+	const swap = document.dressingSwap;
+	if (swap) {
+		lines.push(
+			`## ${swap.label} in place of ${swap.inPlaceOf.toLowerCase()}`,
+			...swap.ingredients.map(
+				({ quantity, name, note }) => `- ${quantity} ${name}. ${note}`,
+			),
+			swap.leavesOut.length > 0
+				? `- Leave out: ${swap.leavesOut.join(", ")}`
+				: "",
+			...swap.steps.map((step) => `- ${step}`),
+			`Per serving with this dressing: ${nutritionSummary(swap.nutrition)}`,
 		);
 	}
 	lines.push(
