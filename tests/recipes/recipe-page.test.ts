@@ -72,7 +72,7 @@ for (const { recipe, ingredient, icon } of [
 		icon: ["🧂"],
 	},
 	{
-		recipe: "source-creamy-garlic-shrimp-with-spinach-10-minute",
+		recipe: "source-one-pan-lemon-butter-chicken-with-asparagus",
 		ingredient: "unsalted butter",
 		icon: [],
 	},

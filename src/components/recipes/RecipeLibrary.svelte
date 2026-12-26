@@ -240,6 +240,10 @@
 	// Back returns to the saved scroll position with focus on the recipe left from.
 	function restorePosition(position: VisitPosition) {
 		window.scrollTo({ top: position.scrollY, behavior: "instant" });
+		focusOpened(position);
+	}
+
+	function focusOpened(position: VisitPosition) {
 		if (!position.openedId) return;
 		const links = libraryElement?.querySelectorAll(".recipe-card a.title-button") ?? [];
 		focusElement([...links].find((link) => link.getAttribute("data-recipe-id") === position.openedId) ?? listHeading, { preventScroll: true });
@@ -290,10 +294,10 @@
 				if (!position) return;
 				await tick();
 				restorePosition(position);
-				// Results read afresh can drop the card that had focus.
-				if (!((await library.settled()) && position.openedId)) return;
+				// Results read afresh can move or drop the card that had focus.
+				if (!(await library.settled())) return;
 				await tick();
-				if (document.activeElement === document.body) focusElement(listHeading, { preventScroll: true });
+				if (document.activeElement === document.body) focusOpened(position);
 			});
 		const stopPrint = printSession.listen();
 		element.addEventListener("click", rememberVisit);

@@ -87,7 +87,7 @@ interface LibraryVisit extends VisitPosition, Omit<LibraryInputs, "settings"> {
 	readonly shownKey: string;
 	/** How many of the result's cards were showing. */
 	readonly limit: number;
-	/** Whether a full browse had checked the reader's filters against the usual kitchen. */
+	/** Whether the whole library had loaded, so these filters are the reader's own. */
 	readonly filtersChecked: boolean;
 	readonly result: BrowseResult;
 }
@@ -325,6 +325,14 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		job = null;
 	}
 
+	/** Resolves once no job is under way: to whether the last one's answer showed. */
+	async function settled(): Promise<boolean> {
+		if (!job) return false;
+		const shown = await job.shown.promise;
+		// Another job can have taken this one's place.
+		return job ? settled() : shown;
+	}
+
 	/** Aborts the job under way; whatever it still answers is ignored. */
 	function drop() {
 		job?.abort.abort();
@@ -453,14 +461,15 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		}
 		if (job !== mine) return;
 		const complete = mine.purpose === "complete";
-		if (!(listed || complete || filtersChecked)) {
+		if (!(listed || filtersChecked)) {
 			filtersChecked = true;
 			// Settings saved before the collection changed can rule out every recipe
 			// in the reader's usual kitchen; the first full browse then clears the filters.
-			if (!answer.filterChoices.matchesDefaultInventory) {
+			if (!(complete || answer.filterChoices.matchesDefaultInventory)) {
 				drop();
 				const settings = { ...inputs.settings, filters: DEFAULT_FILTERS };
 				setInputs({ ...inputs, settings });
+				if (job) job.limit = mine.limit;
 				render();
 				return;
 			}
@@ -542,7 +551,6 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			const returning =
 				isVisitOf(visit, release) && visit.saved === saved ? visit : null;
 			if (returning) {
-				// Filters chosen since that check are the reader's own, so they stay.
 				({ filtersChecked } = returning);
 				visibleLimit = Math.max(RECIPE_BATCH_SIZE, returning.limit);
 			}
@@ -585,9 +593,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			render();
 			return returned.promise;
 		},
-		/** Resolves once the job under way ends: to whether its answer replaced the results. */
-		settled: (): Promise<boolean> =>
-			job?.shown.promise ?? Promise.resolve(false),
+		settled,
 		update(change: LibraryChange) {
 			setInputs({ ...inputs, ...change });
 			render();
