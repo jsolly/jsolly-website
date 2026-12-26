@@ -130,15 +130,13 @@ interface ProductionPage {
  * https://www.jsolly.com, and each request there is answered by the local
  * deployment at `origin`. The error endpoint writes to CloudWatch, so it is
  * the one stand-in: it records the report the page posts and answers 204, as
- * the receiver does. `userAgent` names another browser than the suite's, and
- * paths matching `gone` answer 404, as they do once a newer deployment stops
- * serving them.
+ * the receiver does. `userAgent` names another browser than the suite's.
  */
 export async function openAsProduction(
 	browser: Browser,
 	origin: string,
 	path: string,
-	{ userAgent, gone }: { userAgent?: string; gone?: RegExp } = {},
+	{ userAgent }: { userAgent?: string } = {},
 ): Promise<ProductionPage> {
 	const reports: unknown[] = [];
 	const context = await browser.newContext({
@@ -156,7 +154,6 @@ export async function openAsProduction(
 					reports.push(request.postDataJSON());
 					return route.fulfill({ status: 204 });
 				}
-				if (gone?.test(url.pathname)) return route.fulfill({ status: 404 });
 				const response = await route.fetch({
 					url: `${origin}${url.pathname}${url.search}`,
 					maxRedirects: 0,

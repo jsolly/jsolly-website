@@ -254,8 +254,12 @@
 		return parseSavedSettings({}, settingsContext);
 	}
 
+	// Whether storage holds this page's settings; it holds older ones after a failed write.
+	let persisted = false;
+
 	function persistSettings(value: SavedSettings) {
-		if (!writeSavedSettings(value)) message = "Preferences apply to this visit but could not be saved.";
+		persisted = writeSavedSettings(value);
+		if (!persisted) message = "Preferences apply to this visit but could not be saved.";
 	}
 
 	onMount(() => {
@@ -281,7 +285,7 @@
 		const { servings, units, familyDiners, familyChoice } = link;
 		const savedCollection = url.searchParams.get("collection");
 		void library
-			.start({ ...stored, servings, units, familyDiners, familyChoice }, isRecipeType(savedCollection) ? savedCollection : null, history.state, () => readSavedSettings(settingsContext))
+			.start({ ...stored, servings, units, familyDiners, familyChoice }, isRecipeType(savedCollection) ? savedCollection : null, history.state, () => (persisted ? readSavedSettings(settingsContext) : null))
 			.then(async (position) => {
 				if (!position) return;
 				await tick();

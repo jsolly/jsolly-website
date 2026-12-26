@@ -41,6 +41,8 @@ OAI-SearchBot, matched by minute in Vercel's request metrics
 release, whose summary library answers 404 because the newer deployment no
 longer serves it. The library shows "This recipe library version is no longer
 available" with **Check for update**, and the app's own update notice follows.
+Production sanity loads more recipes on the live release, so a missing library
+of its own still fails that check.
 
 Recipe registration is classified in the browser before that boundary, and
 only after `register()` rejects, so the check is not part of recipe startup.

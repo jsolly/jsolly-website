@@ -209,7 +209,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 	};
 	/** The key of the inputs the results show, or that the job under way fetches. */
 	let resultsKey = page.saved ? "" : keyOf(inputs);
-	/** The key of the inputs the results answer: behind `resultsKey` until the job under way does. */
+	/** The key of the inputs the results answer, behind `resultsKey` until the job under way does; "" for none. */
 	let shownKey = resultsKey;
 	/** Every card loaded so far, in the order shown, with the controls' availability. */
 	let result: BrowseResult = page.initial;
@@ -224,7 +224,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 	let outdated = false;
 	/** Whether the first full browse has checked the reader's saved filters against the usual kitchen. */
 	let filtersChecked = false;
-	/** A returning reader's visit whose results are read afresh, restored once they answer. */
+	/** A returning reader's saved-collection visit, restored once the saved list answers. */
 	let pendingVisit: LibraryVisit | null = null;
 	/** The job the reader left the page during, which starts again if the page shows again. */
 	let interrupted: Job | null = null;
@@ -329,7 +329,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 		end(false);
 	}
 
-	/** Settles a returning reader's visit: at `position` once it shows, else null. */
+	/** Settles a returning reader's saved visit: at `position` once it shows, else null. */
 	function settleVisit(position: VisitPosition | null) {
 		if (!pendingVisit) return;
 		pendingVisit = null;
@@ -360,8 +360,10 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 	function networkChanged() {
 		if (phase !== "running") return;
 		const saved = page.saved || !navigator.onLine;
-		if (saved && !inputs.saved)
+		if (saved && !inputs.saved) {
 			result = { ...result, cards: [], total: 0, nextPage: null };
+			shownKey = "";
+		}
 		setInputs({ ...inputs, saved });
 		render();
 	}
@@ -495,7 +497,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			reason = error.code;
 			// An installed app opens on the release it has, whose downloads a newer
 			// deployment no longer serves; updating is that page's next step, not a
-			// failure.
+			// failure. The production sanity check covers the live release's own.
 			if (reason !== "RECIPE_RELEASE_RETIRED")
 				reportFailure("recipe-browse", "Recipe browse failed.", error);
 		} else {
@@ -537,6 +539,8 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			const visit = fieldsOf(history)[VISIT_KEY];
 			const returning =
 				isVisitOf(visit, release) && visit.saved === saved ? visit : null;
+			// A returning reader chose these filters while browsing, so they stay.
+			filtersChecked = returning !== null;
 			const next: LibraryInputs = {
 				saved,
 				collection:
@@ -550,6 +554,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 				// The saved collection shows once the saved list answers.
 				result = nothingSaved(returning?.result.seed ?? result.seed);
 				resultsKey = "";
+				shownKey = "";
 			} else if (returning) {
 				result = returning.result;
 				visibleLimit = Math.max(RECIPE_BATCH_SIZE, returning.limit);
@@ -557,11 +562,11 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 				shownKey = resultsKey;
 			}
 			setInputs(next);
-			// A visit's place waits for results read afresh; results still good show it now.
-			if (returning && job) {
-				job.limit = returning.limit;
-				pendingVisit = returning;
-			} else returned.resolve(returning && positionOf(returning));
+			// Results read afresh show as many cards as the reader had loaded.
+			if (returning && job) job.limit = returning.limit;
+			// A saved visit's place waits for its saved list; any other's is ready.
+			if (saved && returning) pendingVisit = returning;
+			else returned.resolve(returning && positionOf(returning));
 			const options = { signal: watching.signal };
 			document.addEventListener("visibilitychange", networkChanged, options);
 			window.addEventListener("online", networkChanged, options);
@@ -605,7 +610,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			const { retry } = failure;
 			failure = null;
 			const completes = retry.purpose === "complete";
-			const started = begin(retry.purpose, retry.seed, completes);
+			const started = begin(retry.purpose, retry.seed, completes, retry.limit);
 			render();
 			return (await started.shown.promise) && completes;
 		},
