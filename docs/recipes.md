@@ -654,8 +654,8 @@ or implicitly presented as saved recipes.
 
 Activating a release keeps its own shell cache and the previous release's, and
 deletes older ones with their saved-view tools. An older shell that an open tab
-or a rollback still installing uses stays until a later activation. Saved recipe bundles
-are never deleted with a shell.
+or a rollback still installing uses stays until an activation after that ends.
+Saved recipe bundles are never deleted with a shell.
 
 GET and HEAD requests negotiate cached HTML and Markdown with the shared Accept
 helper. Explicit `.md` paths keep Markdown semantics, and unsupported page

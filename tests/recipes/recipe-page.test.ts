@@ -72,22 +72,29 @@ it("A visitor reads a meal's own batch size and timing notes on its page, and an
 	const { id, capacity, timingNote } = findRecipe("keto-zuppa-toscana");
 	const notes = [capacity, timingNote].filter((note) => note !== undefined);
 	assert.equal(notes.length, 2);
-	const { page, errors, close } = await openRecipePage(
-		browser,
-		site.origin,
-		`/recipes/${id}/`,
-	);
-	try {
-		const section = page.getByRole("region", { name: "Batch size and timing" });
-		await section.waitFor({ state: "visible" });
-		assert.deepEqual(await section.locator("p").allTextContents(), notes);
-		assert.deepEqual(errors, []);
-	} finally {
-		await close();
+	for (const javaScriptEnabled of [true, false]) {
+		// biome-ignore lint/performance/noAwaitInLoops: one page at a time.
+		const { page, errors, close } = await openRecipePage(
+			browser,
+			site.origin,
+			`/recipes/${id}/`,
+			{ javaScriptEnabled },
+		);
+		try {
+			const section = page.getByRole("region", {
+				name: "Batch size and timing",
+			});
+			await section.waitFor({ state: "visible" });
+			assert.deepEqual(await section.locator("p").allTextContents(), notes);
+			assert.deepEqual(errors, []);
+		} finally {
+			await close();
+		}
 	}
 	const markdown = await fetch(`${site.origin}/recipes/${id}/`, {
 		headers: { accept: "text/markdown" },
 	});
+	assert.match(markdown.headers.get("content-type") ?? "", /^text\/markdown/u);
 	const text = await markdown.text();
 	for (const note of notes) assert.ok(text.includes(note), note);
 });

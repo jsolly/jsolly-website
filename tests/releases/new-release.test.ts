@@ -193,9 +193,7 @@ it("A visitor who keeps updating the recipe app stores only the current and prev
 			// biome-ignore lint/performance/noAwaitInLoops: each release replaces the one before it.
 			const { release } = await pwa.deploy(deployment);
 			await checkForUpdate(pwa, context);
-			const update = page
-				.locator("#recipe-offline-status")
-				.getByRole("button", { name: "Update and reload" });
+			const update = page.getByRole("button", { name: "Update and reload" });
 			await update.waitFor({ state: "visible" });
 			await Promise.all([page.waitForEvent("load"), update.click()]);
 			await waitForHydration(page);
