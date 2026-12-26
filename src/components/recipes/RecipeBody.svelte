@@ -40,7 +40,7 @@
 	const selectedSideId = $derived(
 		settings.familyChoice[recipe.id] ?? "",
 	);
-	const swapped = $derived(recipe.dressing?.swap.id === settings.dressing);
+	const swapped = $derived(recipe.dressing !== undefined && recipe.dressing.swap.id === settings.dressing);
 	const baseNutrition = $derived(displayNutrition(recipe, settings.servings));
 	const dailyValues = $derived(dailyNutrition(recipe, settings.servings).filter(isObserved));
 	// A smoothie's cooking table already states its batches.
