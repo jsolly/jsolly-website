@@ -594,8 +594,12 @@ export function startRecipeWorker(serialized: SerializedWorkerConfig): void {
 					owners.pending?.token === current.token ? null : owners.pending,
 			});
 			// This release and the one before it stay; an older shell goes unless
-			// a document still open loaded it.
-			const kept = new Set([fallback, ...Object.values(clients)]);
+			// a document still open loaded it or an installation is reusing it.
+			const kept = new Set([
+				fallback,
+				owners.pending?.cache,
+				...Object.values(clients),
+			]);
 			await Promise.all(
 				previous
 					.filter(({ name }) => !kept.has(name))

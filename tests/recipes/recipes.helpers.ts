@@ -175,6 +175,37 @@ export function openLibraryPage(
 	return openPage(browser, `${origin}${path}`, options, waitForLibraryReady);
 }
 
+/**
+ * Which of `choices` (label by id) the library's `filter` offers, by id. With
+ * JavaScript the choices are in a panel, which this opens and closes again.
+ */
+export async function offeredChoices(
+	page: Page,
+	filter: "Proteins" | "Carbs",
+	choices: Readonly<Record<string, string>>,
+	javaScriptEnabled: boolean,
+): Promise<string[]> {
+	const panel = page.getByRole("dialog", {
+		name: `${filter} choices`,
+		exact: true,
+	});
+	if (javaScriptEnabled) {
+		await page.getByRole("button", { name: `${filter}:` }).click();
+		await panel.getByRole("checkbox").first().waitFor({ state: "visible" });
+	}
+	const offered = await Promise.all(
+		Object.entries(choices).map(async ([id, name]) => {
+			const choice = page.getByRole("checkbox", { name, exact: true });
+			return (await choice.count()) > 0 ? [id] : [];
+		}),
+	);
+	if (javaScriptEnabled) {
+		await page.keyboard.press("Escape");
+		await panel.waitFor({ state: "detached" });
+	}
+	return offered.flat();
+}
+
 // Focus readers for the keyboard scenarios.
 
 /** Whether `locator`'s element holds keyboard focus. */

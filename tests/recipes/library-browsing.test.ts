@@ -14,6 +14,7 @@ import {
 	hasFocus,
 	matchCount,
 	matchingCardIds,
+	offeredChoices,
 	openLibraryPage,
 	recipes,
 	SERVINGS_LABEL,
@@ -425,23 +426,10 @@ for (const javaScriptEnabled of [true, false]) {
 			{ javaScriptEnabled },
 		);
 		const { page, errors } = session;
-		/** Which of `ids` the filter behind `trigger` offers, by each one's label. */
-		const offered = async (trigger: RegExp, ids: Record<string, string>) => {
-			if (javaScriptEnabled)
-				await page.getByRole("button", { name: trigger }).click();
-			const shown = await Promise.all(
-				Object.entries(ids).map(async ([id, name]) => {
-					const choice = page.getByRole("checkbox", { name, exact: true });
-					return (await choice.count()) > 0 ? [id] : [];
-				}),
-			);
-			if (javaScriptEnabled) await page.keyboard.press("Escape");
-			return shown.flat();
-		};
 		try {
 			const proteins = { chicken: "Chicken", fish: "Fish", eggs: "Eggs" };
 			assert.deepEqual(
-				await offered(PROTEINS, proteins),
+				await offeredChoices(page, "Proteins", proteins, javaScriptEnabled),
 				Object.keys(proteins).filter((id) =>
 					meals.some((meal) => meal.proteinType === id),
 				),
@@ -454,7 +442,7 @@ for (const javaScriptEnabled of [true, false]) {
 				fruit: "Fruit",
 			};
 			assert.deepEqual(
-				await offered(CARBS, carbs),
+				await offeredChoices(page, "Carbs", carbs, javaScriptEnabled),
 				Object.keys(carbs).filter((id) =>
 					meals.some((meal) => meal.starches.includes(id)),
 				),
