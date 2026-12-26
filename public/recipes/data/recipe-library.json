@@ -2853,11 +2853,13 @@
         "ingredients": [
           {
             "quantity": "1 tsp / 5 g / 4.9 mL",
+            "insteadOf": "1 ⅓ tbsp / 18 g / 20 mL",
             "name": "Olive oil",
-            "note": "Greases the dish."
+            "note": "Use it all to grease the dish; none goes on the salad."
           },
           {
             "quantity": "120 g / 4.23 oz",
+            "insteadOf": null,
             "name": "Plain strained Greek yogurt",
             "note": "At least 9 g protein and no more than 4 g total carbs per 100 g / 3.53 oz."
           }
@@ -7226,6 +7228,7 @@
         "ingredients": [
           {
             "quantity": "1 tbsp / 14 g / 15 mL",
+            "insteadOf": null,
             "name": "Olive oil",
             "note": "For the salad dressing."
           }
@@ -8891,6 +8894,7 @@
         "ingredients": [
           {
             "quantity": "1 tbsp / 14 g / 15 mL",
+            "insteadOf": null,
             "name": "Olive oil",
             "note": "For the salad dressing."
           }

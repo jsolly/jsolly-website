@@ -1,6 +1,6 @@
 {
 	"recipeCount": 140,
-	"ingredientCount": 1675,
+	"ingredientCount": 1679,
 	"alternativeCount": 109,
 	"rows": [
 		{
@@ -5129,6 +5129,253 @@
 					],
 					"status": "multiple",
 					"grams": 30,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				}
+			}
+		},
+		{
+			"recipe": "spinach-feta-and-hemp-frittata",
+			"family": false,
+			"ingredient": "olive_oil",
+			"name": "Olive oil",
+			"canonical": {
+				"amount": 4.5,
+				"unit": "g",
+				"state": "as purchased",
+				"grams": 4.5
+			},
+			"weight": {
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "liquid",
+				"referenceId": "usda-171413",
+				"gramsPerMl": 0.9129786129497609,
+				"referenceSource": "https://fdc.nal.usda.gov/food-details/171413/nutrients"
+			},
+			"provenance": {
+				"original": {
+					"amount": 4.5,
+					"unit": "g",
+					"name": "Olive oil",
+					"state": "as purchased"
+				},
+				"sourceIngredientId": "olive_oil",
+				"reviewedOn": "2026-12-26",
+				"massBasis": "edible",
+				"decision": "The quarter of this recipe's 18 g that greases the dish; the salad's share goes with its own dressing."
+			},
+			"alternatives": [],
+			"displays": {
+				"quantity": "1 tsp / 5 g / 4.9 mL",
+				"measurements": [
+					{
+						"quantity": "1 tsp",
+						"status": "volume"
+					},
+					{
+						"quantity": "5 g",
+						"status": "mass"
+					},
+					{
+						"quantity": "4.9 mL",
+						"status": "volume"
+					}
+				],
+				"status": "multiple",
+				"grams": 4.5,
+				"source": "https://www.nist.gov/pml/special-publication-811"
+			},
+			"scaling": {
+				"2": {
+					"quantity": "½ tsp / 2 g / 2.5 mL",
+					"measurements": [
+						{
+							"quantity": "½ tsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "2 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "2.5 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 2.25,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"4": {
+					"quantity": "1 tsp / 5 g / 4.9 mL",
+					"measurements": [
+						{
+							"quantity": "1 tsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "5 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "4.9 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 4.5,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"6": {
+					"quantity": "1 ½ tsp / 7 g / 7.4 mL",
+					"measurements": [
+						{
+							"quantity": "1 ½ tsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "7 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "7.4 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 6.75,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"8": {
+					"quantity": "2 tsp / 9 g / 9.9 mL",
+					"measurements": [
+						{
+							"quantity": "2 tsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "9 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "9.9 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 9,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				}
+			}
+		},
+		{
+			"recipe": "spinach-feta-and-hemp-frittata",
+			"family": false,
+			"ingredient": "strained_greek_yogurt",
+			"name": "Plain strained Greek yogurt",
+			"canonical": {
+				"amount": 120,
+				"unit": "g",
+				"state": "plain, strained",
+				"grams": 120
+			},
+			"weight": {
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "mass"
+			},
+			"provenance": {
+				"original": {
+					"amount": 120,
+					"unit": "g",
+					"name": "Plain strained Greek yogurt",
+					"state": "plain, strained"
+				},
+				"sourceIngredientId": "strained_greek_yogurt",
+				"reviewedOn": "2026-12-26",
+				"massBasis": "edible",
+				"decision": "The lemon yogurt measured for four plates of greek-turkey-patties."
+			},
+			"alternatives": [],
+			"displays": {
+				"quantity": "120 g / 4.23 oz",
+				"measurements": [
+					{
+						"quantity": "120 g",
+						"status": "mass"
+					},
+					{
+						"quantity": "4.23 oz",
+						"status": "mass"
+					}
+				],
+				"status": "multiple",
+				"grams": 120,
+				"source": "https://www.nist.gov/pml/special-publication-811"
+			},
+			"scaling": {
+				"2": {
+					"quantity": "60 g / 2.12 oz",
+					"measurements": [
+						{
+							"quantity": "60 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "2.12 oz",
+							"status": "mass"
+						}
+					],
+					"status": "multiple",
+					"grams": 60,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"4": {
+					"quantity": "120 g / 4.23 oz",
+					"measurements": [
+						{
+							"quantity": "120 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "4.23 oz",
+							"status": "mass"
+						}
+					],
+					"status": "multiple",
+					"grams": 120,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"6": {
+					"quantity": "180 g / 6.35 oz",
+					"measurements": [
+						{
+							"quantity": "180 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "6.35 oz",
+							"status": "mass"
+						}
+					],
+					"status": "multiple",
+					"grams": 180,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"8": {
+					"quantity": "240 g / 8.47 oz",
+					"measurements": [
+						{
+							"quantity": "240 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "8.47 oz",
+							"status": "mass"
+						}
+					],
+					"status": "multiple",
+					"grams": 240,
 					"source": "https://www.nist.gov/pml/special-publication-811"
 				}
 			}
@@ -14360,6 +14607,141 @@
 		},
 		{
 			"recipe": "greek-turkey-patties",
+			"family": false,
+			"ingredient": "dressing_oil",
+			"name": "Olive oil",
+			"canonical": {
+				"amount": 13.5,
+				"unit": "g",
+				"state": "as purchased",
+				"grams": 13.5
+			},
+			"weight": {
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "liquid",
+				"referenceId": "usda-171413",
+				"gramsPerMl": 0.9129786129497609,
+				"referenceSource": "https://fdc.nal.usda.gov/food-details/171413/nutrients"
+			},
+			"provenance": {
+				"original": {
+					"amount": 13.5,
+					"unit": "g",
+					"name": "Olive oil",
+					"state": "as purchased"
+				},
+				"sourceIngredientId": "olive_oil",
+				"reviewedOn": "2026-12-26",
+				"massBasis": "edible",
+				"decision": "The three quarters of 18 g that dress four salads in spinach-feta-and-hemp-frittata."
+			},
+			"alternatives": [],
+			"displays": {
+				"quantity": "1 tbsp / 14 g / 15 mL",
+				"measurements": [
+					{
+						"quantity": "1 tbsp",
+						"status": "volume"
+					},
+					{
+						"quantity": "14 g",
+						"status": "mass"
+					},
+					{
+						"quantity": "15 mL",
+						"status": "volume"
+					}
+				],
+				"status": "multiple",
+				"grams": 13.5,
+				"source": "https://www.nist.gov/pml/special-publication-811"
+			},
+			"scaling": {
+				"2": {
+					"quantity": "1 ½ tsp / 7 g / 7.4 mL",
+					"measurements": [
+						{
+							"quantity": "1 ½ tsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "7 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "7.4 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 6.75,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"4": {
+					"quantity": "1 tbsp / 14 g / 15 mL",
+					"measurements": [
+						{
+							"quantity": "1 tbsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "14 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "15 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 13.5,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"6": {
+					"quantity": "1 ½ tbsp / 20 g / 22 mL",
+					"measurements": [
+						{
+							"quantity": "1 ½ tbsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "20 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "22 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 20.25,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"8": {
+					"quantity": "2 tbsp / 27 g / 30 mL",
+					"measurements": [
+						{
+							"quantity": "2 tbsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "27 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "30 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 27,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				}
+			}
+		},
+		{
+			"recipe": "greek-turkey-patties",
 			"family": true,
 			"ingredient": "pita_one",
 			"name": "Pita",
@@ -18033,6 +18415,141 @@
 					],
 					"status": "multiple",
 					"grams": 9,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				}
+			}
+		},
+		{
+			"recipe": "pan-fried-greek-turkey-patties",
+			"family": false,
+			"ingredient": "dressing_oil",
+			"name": "Olive oil",
+			"canonical": {
+				"amount": 13.5,
+				"unit": "g",
+				"state": "as purchased",
+				"grams": 13.5
+			},
+			"weight": {
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "liquid",
+				"referenceId": "usda-171413",
+				"gramsPerMl": 0.9129786129497609,
+				"referenceSource": "https://fdc.nal.usda.gov/food-details/171413/nutrients"
+			},
+			"provenance": {
+				"original": {
+					"amount": 13.5,
+					"unit": "g",
+					"name": "Olive oil",
+					"state": "as purchased"
+				},
+				"sourceIngredientId": "olive_oil",
+				"reviewedOn": "2026-12-26",
+				"massBasis": "edible",
+				"decision": "The three quarters of 18 g that dress four salads in spinach-feta-and-hemp-frittata."
+			},
+			"alternatives": [],
+			"displays": {
+				"quantity": "1 tbsp / 14 g / 15 mL",
+				"measurements": [
+					{
+						"quantity": "1 tbsp",
+						"status": "volume"
+					},
+					{
+						"quantity": "14 g",
+						"status": "mass"
+					},
+					{
+						"quantity": "15 mL",
+						"status": "volume"
+					}
+				],
+				"status": "multiple",
+				"grams": 13.5,
+				"source": "https://www.nist.gov/pml/special-publication-811"
+			},
+			"scaling": {
+				"2": {
+					"quantity": "1 ½ tsp / 7 g / 7.4 mL",
+					"measurements": [
+						{
+							"quantity": "1 ½ tsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "7 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "7.4 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 6.75,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"4": {
+					"quantity": "1 tbsp / 14 g / 15 mL",
+					"measurements": [
+						{
+							"quantity": "1 tbsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "14 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "15 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 13.5,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"6": {
+					"quantity": "1 ½ tbsp / 20 g / 22 mL",
+					"measurements": [
+						{
+							"quantity": "1 ½ tbsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "20 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "22 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 20.25,
+					"source": "https://www.nist.gov/pml/special-publication-811"
+				},
+				"8": {
+					"quantity": "2 tbsp / 27 g / 30 mL",
+					"measurements": [
+						{
+							"quantity": "2 tbsp",
+							"status": "volume"
+						},
+						{
+							"quantity": "27 g",
+							"status": "mass"
+						},
+						{
+							"quantity": "30 mL",
+							"status": "volume"
+						}
+					],
+					"status": "multiple",
+					"grams": 27,
 					"source": "https://www.nist.gov/pml/special-publication-811"
 				}
 			}

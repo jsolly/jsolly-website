@@ -388,7 +388,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Lemon yogurt in place of olive oil and lemon
 
-- 1 tsp / 5 g / 4.9 mL Olive oil. Greases the dish.
+- 1 tsp / 5 g / 4.9 mL Olive oil in all, instead of 1 ⅓ tbsp / 18 g / 20 mL. Use it all to grease the dish; none goes on the salad.
 
 - 120 g / 4.23 oz Plain strained Greek yogurt. At least 9 g protein and no more than 4 g total carbs per 100 g / 3.53 oz.
 

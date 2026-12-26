@@ -1901,7 +1901,7 @@
 							"amount": 4.5,
 							"unit": "g",
 							"category": "pantry",
-							"note": "Greases the dish.",
+							"note": "Use it all to grease the dish; none goes on the salad.",
 							"scale": "linear",
 							"weightRef": "usda-171413",
 							"measurementProvenance": {

@@ -128,7 +128,7 @@ A meal whose `sharedTable` names rice, pita, tortillas, a bun or roll, or
 potatoes offers each of those as a measured `familyOptions` side, at the portion
 first reviewed for the household recipes; potatoes differ only in how they are
 cooked. Its `starches` list those sides for the library's Carbs filter. Pasta,
-noodles, loaf and garlic bread, toast, fries and chips have no measured portion,
+noodles, naan, loaf and garlic bread, toast, fries and chips have no measured portion,
 so a meal naming only those offers no side.
 
 Measured `familyOptions` retain separate per-diner nutrition. Their selected

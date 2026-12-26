@@ -25,6 +25,7 @@ import {
 import { formatNutrition } from "./recipe-settings.js";
 import { type FlowCell, flowGrid, gridHtml } from "./trn-logic.js";
 import type {
+	Ingredient,
 	Recipe,
 	RecipeImage,
 	RecipeSettings,
@@ -55,6 +56,8 @@ interface DocumentDressingSwap {
 	readonly inPlaceOf: string;
 	readonly ingredients: readonly {
 		readonly quantity: string;
+		/** The recipe's own quantity, where this one takes its place. */
+		readonly insteadOf: string | null;
 		readonly name: string;
 		readonly note: string;
 	}[];
@@ -173,15 +176,21 @@ function dressingSwap(
 ): DocumentDressingSwap | null {
 	if (!recipe.dressing) return null;
 	const { label, swap } = recipe.dressing;
+	const quantityOf = (ingredient: Ingredient) =>
+		ingredientMeasure(
+			ingredient,
+			ingredientAmount(ingredient, SETTINGS.servings),
+		).quantity;
 	return {
 		choiceId: swap.id,
 		label: swap.label,
 		inPlaceOf: label,
 		ingredients: swap.ingredients.map((ingredient) => ({
-			quantity: ingredientMeasure(
-				ingredient,
-				ingredientAmount(ingredient, SETTINGS.servings),
-			).quantity,
+			quantity: quantityOf(ingredient),
+			insteadOf:
+				recipe.ingredients
+					.filter(({ id }) => id === ingredient.id)
+					.map(quantityOf)[0] ?? null,
 			name: ingredientText(ingredient.name),
 			note: ingredientText(text(ingredient.note)),
 		})),
@@ -358,7 +367,8 @@ export function documentMarkdown(
 		lines.push(
 			`## ${swap.label} in place of ${swap.inPlaceOf.toLowerCase()}`,
 			...swap.ingredients.map(
-				({ quantity, name, note }) => `- ${quantity} ${name}. ${note}`,
+				({ quantity, insteadOf, name, note }) =>
+					`- ${quantity} ${name}${insteadOf ? ` in all, instead of ${insteadOf}` : ""}. ${note}`,
 			),
 			swap.leavesOut.length > 0
 				? `- Leave out: ${swap.leavesOut.join(", ")}`

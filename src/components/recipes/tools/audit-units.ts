@@ -114,7 +114,11 @@ function auditRow(
 }
 
 function recipeRows(recipe: Recipe): UnitAuditRow[] {
-	const ingredients = recipe.ingredients.map((input) => {
+	const cooked = [
+		...recipe.ingredients,
+		...(recipe.dressing?.swap.ingredients ?? []),
+	];
+	const ingredients = cooked.map((input) => {
 		const ingredient = { ...input, recipeId: recipe.id };
 		const scaling = Object.fromEntries(
 			SERVING_CHOICES.map((servings) => [
@@ -155,7 +159,7 @@ function recipeRows(recipe: Recipe): UnitAuditRow[] {
 	return [...ingredients, ...options];
 }
 
-/** Complete canonical rows, alternatives, serving scaling and every family-diner count. */
+/** Complete canonical rows, a swapped dressing's after its recipe's own, alternatives, serving scaling and every family-diner count. */
 function unitAudit(library: RecipeLibrary): UnitAudit {
 	const rows = library.recipes.flatMap(recipeRows);
 	return {

@@ -336,6 +336,9 @@ for (const { recipe, own, swap, gone, added, step, nutrition } of [
 				name: DRESSING_LABEL,
 			});
 			const table = detail.locator(".trn-table");
+			const stepCell = table
+				.locator(".trn-operation")
+				.filter({ hasText: step });
 			const calories = detail.locator(".nutrition > dl dd").first();
 			const chosen = () =>
 				dressing.evaluate((select) =>
@@ -345,7 +348,7 @@ for (const { recipe, own, swap, gone, added, step, nutrition } of [
 				);
 			assert.equal(await chosen(), own);
 			assert.equal(await calories.textContent(), nutrition.before);
-			assert.equal(await table.getByText(step, { exact: true }).count(), 0);
+			assert.equal(await stepCell.count(), 0);
 
 			// A check ticked for one dressing's steps does not carry to the other's.
 			const firstCheck = table.getByRole("checkbox").first();
@@ -356,7 +359,7 @@ for (const { recipe, own, swap, gone, added, step, nutrition } of [
 			const showsSwap = async () => {
 				assert.equal(await chosen(), swap.label);
 				assert.equal(await calories.textContent(), nutrition.after);
-				assert.equal(await table.getByText(step, { exact: true }).count(), 1);
+				assert.equal(await stepCell.count(), 1);
 				const names = await table
 					.getByRole("rowheader")
 					.locator(".ingredient-name")
@@ -377,6 +380,12 @@ for (const { recipe, own, swap, gone, added, step, nutrition } of [
 				);
 			};
 			await showsSwap();
+			// Later choices keep the checks ticked for this dressing.
+			await firstCheck.click();
+			const servings = detail.getByRole("combobox", { name: SERVINGS_LABEL });
+			await servings.selectOption("8");
+			assert.equal(await firstCheck.isChecked(), true);
+			await servings.selectOption("4");
 			assert.equal(new URL(page.url()).searchParams.get("dressing"), swap.id);
 			await page.reload();
 			await waitForRecipeReady(page);

@@ -40,6 +40,7 @@
 	const selectedSideId = $derived(
 		settings.familyChoice[recipe.id] ?? "",
 	);
+	const swapped = $derived(recipe.dressing?.swap.id === settings.dressing);
 	const baseNutrition = $derived(displayNutrition(recipe, settings.servings));
 	const dailyValues = $derived(dailyNutrition(recipe, settings.servings).filter(isObserved));
 	// A smoothie's cooking table already states its batches.
@@ -72,7 +73,7 @@
 			{#if recipe.dressing}
 				{@const { swap, id, label } = recipe.dressing}
 				<label for={dressingId}
-					>Salad dressing<NativeSelect id={dressingId} value={settings.dressing === swap.id ? swap.id : id} disabled={!interactive} onchange={(event) => onDressingChange(event.currentTarget.value)}>
+					>Salad dressing<NativeSelect id={dressingId} value={swapped ? swap.id : id} disabled={!interactive} onchange={(event) => onDressingChange(event.currentTarget.value)}>
 						{#each [{ id, label }, swap] as option (option.id)}<option value={option.id}>{option.label}</option>{/each}
 					</NativeSelect></label
 				>
@@ -95,7 +96,7 @@
 		</div>
 	{/if}
 	<!-- Cooking checks belong to one dressing's steps, so a swap clears them. -->
-	{#key recipe.flow}<RecipeFlow {recipe} {settings} {interactive} />{/key}
+	{#key swapped}<RecipeFlow {recipe} {settings} {interactive} />{/key}
 	{#if batchNotes.length}<section class="batch-notes" aria-label="Batch size and timing"><h2>Batch size and timing</h2>{#each batchNotes as note (note)}<p>{note}</p>{/each}</section>{/if}
 	<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>
 	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
