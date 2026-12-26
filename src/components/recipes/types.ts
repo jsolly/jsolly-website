@@ -223,6 +223,37 @@ export interface CanonicalFamilyOption {
 	readonly measurementProvenance: MeasurementProvenance;
 }
 
+/** The dressing a cook can have on a recipe's green salad in place of its own. */
+export interface CanonicalDressingSwap {
+	readonly id: string;
+	readonly label: string;
+	/** The recipe's summary with this dressing, where its own names the other. */
+	readonly summary?: string;
+	/** Ingredients only the recipe's own dressing needs. */
+	readonly without: readonly string[];
+	/** Ingredients this dressing adds, or measures in place of the recipe's. */
+	readonly ingredients: readonly CanonicalIngredient[];
+	/**
+	 * For each of those by id, the ingredient whose nutrition row it takes its
+	 * composition from: one in the same unit that a recipe already measures.
+	 */
+	readonly measuredAs: Readonly<
+		Record<string, { readonly recipeId: string; readonly ingredientId: string }>
+	>;
+	/** The cooking steps this dressing changes, each named by the action it replaces. */
+	readonly operations: readonly {
+		readonly replaces: string;
+		readonly action: string;
+		readonly children?: readonly FlowNode[];
+	}[];
+}
+/** The two dressings a recipe's green salad can have: its own and the swap. */
+export interface CanonicalDressing {
+	readonly id: string;
+	readonly label: string;
+	readonly swap: CanonicalDressingSwap;
+}
+
 /** A Tabular Recipe Notation leaf: one allocation of one ingredient. */
 export interface FlowLeaf {
 	readonly ingredientId: string;
@@ -309,6 +340,7 @@ export interface CanonicalRecipe {
 	readonly yieldEstimateNote?: string;
 	readonly ingredients: readonly CanonicalIngredient[];
 	readonly familyOptions: readonly CanonicalFamilyOption[];
+	readonly dressing?: CanonicalDressing;
 	readonly flow: RecipeFlow;
 	readonly steps: readonly { readonly title: string; readonly text: string }[];
 	readonly timeline: readonly {
@@ -471,10 +503,20 @@ export interface Calculation {
 	readonly rows: readonly NutritionRow[];
 	readonly familyRows: readonly NutritionRow[];
 }
+/** A swap with the rows of the ingredients it changes and the nutrition it gives the recipe. */
+interface DressingSwap extends Omit<CanonicalDressingSwap, "ingredients"> {
+	readonly ingredients: readonly Ingredient[];
+	readonly rows: readonly NutritionRow[];
+	readonly nutrition: RecipeNutrition;
+}
+interface Dressing extends Omit<CanonicalDressing, "swap"> {
+	readonly swap: DressingSwap;
+}
 export interface Recipe
-	extends Omit<CanonicalRecipe, "ingredients" | "familyOptions"> {
+	extends Omit<CanonicalRecipe, "ingredients" | "familyOptions" | "dressing"> {
 	readonly ingredients: readonly Ingredient[];
 	readonly familyOptions: readonly FamilyOption[];
+	readonly dressing?: Dressing;
 	readonly calculation: Calculation;
 }
 export interface RecipeLibrary extends Omit<CanonicalLibrary, "recipes"> {
@@ -514,6 +556,8 @@ export interface RecipeSettings {
  */
 export interface CookingSettings extends RecipeSettings {
 	readonly familyChoice: Readonly<Record<string, string>>;
+	/** The dressing a recipe's own link names, "" for none; the page alone reads it. */
+	readonly dressing?: string;
 }
 
 /** An appliance a recipe can need and a reader can have on hand. */

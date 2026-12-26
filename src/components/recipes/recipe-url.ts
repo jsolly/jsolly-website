@@ -15,9 +15,12 @@ import type { CookingSettings, RecipeIndexEntry, RecipeType } from "./types.js";
 /** What a recipe link carries: its target recipe (or "") and the reader's settings. */
 export interface RecipeLink extends CookingSettings {
 	readonly recipeId: string;
+	readonly dressing: string;
 }
 /** What a recipe page link reads of its recipe. */
-type LinkedRecipe = Pick<RecipeIndexEntry, "id" | "familyOptions">;
+type LinkedRecipe = Pick<RecipeIndexEntry, "id" | "familyOptions"> & {
+	readonly dressing?: { readonly swap: { readonly id: string } };
+};
 
 /** The query parameters a recipe link carries the reader's settings in. */
 export const SETTINGS_PARAMS = [
@@ -25,6 +28,7 @@ export const SETTINGS_PARAMS = [
 	"units",
 	"starch",
 	"sideDiners",
+	"dressing",
 ] as const;
 
 const collectionAt = (pathname: string): RecipeType | undefined =>
@@ -98,7 +102,9 @@ export function readRecipeURL(
 				? servings
 				: defaults.familyDiners,
 	);
-	return { servings, units, familyDiners, familyChoice, recipeId };
+	// A recipe page checks the dressing against its recipe's own.
+	const dressing = params.get("dressing") ?? "";
+	return { servings, units, familyDiners, familyChoice, dressing, recipeId };
 }
 
 /**
@@ -122,12 +128,16 @@ function settingsParams(
 	return params;
 }
 
-/** The shareable link to a recipe page with the reader's servings and optional side. */
+/** The shareable link to a recipe page with the reader's servings, optional side and swapped dressing. */
 export function recipeHref(
 	recipe: LinkedRecipe,
 	settings: CookingSettings,
 ): string {
-	return `/recipes/${recipe.id}/?${settingsParams([recipe], settings)}`;
+	const params = settingsParams([recipe], settings);
+	const swap = recipe.dressing?.swap.id;
+	if (swap !== undefined && settings.dressing === swap)
+		params.set("dressing", swap);
+	return `/recipes/${recipe.id}/?${params}`;
 }
 
 /**

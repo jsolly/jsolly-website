@@ -4,12 +4,14 @@
 	import { nutrientFilters, nutritionPills } from "./nutrient-filters.js";
 	import RecipeAttribution from "./RecipeAttribution.svelte";
 	import RecipeBody from "./RecipeBody.svelte";
+	import { withDressing } from "./recipe-dressing.js";
 	import type { CookingSettings, Recipe } from "./types.js";
 
 	interface Props {
 		recipe: Recipe;
 		settings: CookingSettings;
 		interactive: boolean;
+		onDressingChange: (dressing: string) => void;
 		onSideChange: (side: string) => void;
 		onSideDinersChange: (diners: string) => void;
 		/** The page's own controls, between the attribution and the recipe body. */
@@ -17,7 +19,9 @@
 	}
 
 	// A recipe page's cooking document; printing the page shows only its table.
-	let { recipe, settings, interactive, onSideChange, onSideDinersChange, controls }: Props = $props();
+	let { recipe: published, settings, interactive, onDressingChange, onSideChange, onSideDinersChange, controls }: Props = $props();
+	// Every part of the document reads the recipe as the chosen dressing makes it.
+	const recipe = $derived(withDressing(published, settings.dressing));
 </script>
 
 <div class="recipe-content">
@@ -27,7 +31,7 @@
 	<p class="detail-summary">{recipe.summary}</p>
 	<RecipeAttribution {recipe} />
 	{@render controls()}
-	<RecipeBody {recipe} {settings} {interactive} {onSideChange} {onSideDinersChange} />
+	<RecipeBody {recipe} {settings} {interactive} {onDressingChange} {onSideChange} {onSideDinersChange} />
 </div>
 
 <style>

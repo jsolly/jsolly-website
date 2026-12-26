@@ -609,7 +609,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -1327,7 +1346,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_baked_potato",
+          "label": "Plain baked potato",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baking potato",
+          "state": "raw, washed, whole; pierced with a fork",
+          "note": "One small potato of about 142 g / 5.01 oz per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -1988,6 +2026,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -2807,6 +2846,37 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": {
+        "choiceId": "lemon_yogurt",
+        "label": "Lemon yogurt",
+        "inPlaceOf": "Olive oil and lemon",
+        "ingredients": [
+          {
+            "quantity": "1 tsp / 5 g / 4.9 mL",
+            "insteadOf": "1 ⅓ tbsp / 18 g / 20 mL",
+            "name": "Olive oil",
+            "note": "Use it all to grease the dish; none goes on the salad."
+          },
+          {
+            "quantity": "120 g / 4.23 oz",
+            "insteadOf": null,
+            "name": "Plain strained Greek yogurt",
+            "note": "At least 9 g protein and no more than 4 g total carbs per 100 g / 3.53 oz."
+          }
+        ],
+        "leavesOut": [],
+        "steps": [
+          "During baking, mix yogurt and lemon juice, then toss with the greens."
+        ],
+        "nutrition": {
+          "kcal": 400.25093749999996,
+          "protein_g": 33.294266875,
+          "carbs_g": 11.185306875,
+          "fiber_g": 5.0194937500000005,
+          "net_carbs_g": 6.165813125,
+          "fat_g": 25.64034
+        }
+      },
       "steps": [
         {
           "title": "Prepare",
@@ -3627,7 +3697,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_boiled_potatoes",
+          "label": "Plain boiled potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water in a separate pan until fork-tender, about 10–15 minutes, then drain. Add the pieces only to bowls already served. No added butter or oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -4643,6 +4732,7 @@
           ]
         }
       ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -5490,6 +5580,7 @@
           "allergens": []
         }
       ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -6248,6 +6339,7 @@
           "allergens": []
         }
       ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -6820,7 +6912,7 @@
         ]
       },
       "summary": "Air-fryer turkey and feta patties with cucumber salad and a lemon Greek yogurt sauce.",
-      "sharedTable": "Keep both turkey patties, salad and yogurt sauce on each plate. Offer the existing pita or bun option separately, using a double-patty bun or serving the second patty alongside.",
+      "sharedTable": "Keep both turkey patties, salad and dressing on each plate. Offer the existing pita or bun option separately, using a double-patty bun or serving the second patty alongside.",
       "activeMinutes": 15,
       "portionLabel": "adult servings",
       "timeBasis": "active per base batch",
@@ -7129,6 +7221,34 @@
           ]
         }
       ],
+      "dressingSwap": {
+        "choiceId": "olive_oil_and_lemon",
+        "label": "Olive oil and lemon",
+        "inPlaceOf": "Lemon yogurt",
+        "ingredients": [
+          {
+            "quantity": "1 tbsp / 14 g / 15 mL",
+            "insteadOf": null,
+            "name": "Olive oil",
+            "note": "For the salad dressing."
+          }
+        ],
+        "leavesOut": [
+          "Plain strained Greek yogurt"
+        ],
+        "steps": [
+          "Whisk olive oil and lemon juice.",
+          "Plate two cooked turkey patties per serving with cold cucumber and greens, then spoon the olive oil and lemon dressing over the salad."
+        ],
+        "nutrition": {
+          "kcal": 386.1685625,
+          "protein_g": 36.93037312499999,
+          "carbs_g": 6.562885625000001,
+          "fiber_g": 2.2996187499999996,
+          "net_carbs_g": 4.263266875000001,
+          "fat_g": 24.24764375
+        }
+      },
       "steps": [
         {
           "title": "Prepare",
@@ -7903,6 +8023,7 @@
           "allergens": []
         }
       ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -8457,7 +8578,7 @@
         ]
       },
       "summary": "Pan-fried turkey and feta patties served with cucumber salad and a lemon Greek yogurt sauce.",
-      "sharedTable": "Serve two pan-fried patties per person with cucumber, greens and lemon yogurt. Offer the existing pita or bun option only to non-keto diners, retaining both patties in their portion.",
+      "sharedTable": "Serve two pan-fried patties per person with cucumber, greens and the dressing. Offer the existing pita or bun option only to non-keto diners, retaining both patties in their portion.",
       "activeMinutes": 30,
       "portionLabel": "adult servings",
       "timeBasis": "active per base batch",
@@ -8766,6 +8887,34 @@
           ]
         }
       ],
+      "dressingSwap": {
+        "choiceId": "olive_oil_and_lemon",
+        "label": "Olive oil and lemon",
+        "inPlaceOf": "Lemon yogurt",
+        "ingredients": [
+          {
+            "quantity": "1 tbsp / 14 g / 15 mL",
+            "insteadOf": null,
+            "name": "Olive oil",
+            "note": "For the salad dressing."
+          }
+        ],
+        "leavesOut": [
+          "Plain strained Greek yogurt"
+        ],
+        "steps": [
+          "Whisk olive oil and lemon juice.",
+          "Plate two cooked turkey patties per serving with cold cucumber and greens, then spoon the olive oil and lemon dressing over the salad."
+        ],
+        "nutrition": {
+          "kcal": 386.1685625,
+          "protein_g": 36.93037312499999,
+          "carbs_g": 6.562885625000001,
+          "fiber_g": 2.2996187499999996,
+          "net_carbs_g": 4.263266875000001,
+          "fat_g": 24.24764375
+        }
+      },
       "steps": [
         {
           "title": "Prepare",
@@ -9357,6 +9506,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -9889,6 +10039,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -10382,6 +10533,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -10963,6 +11115,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -12053,7 +12206,43 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Start the sauce",
@@ -13010,7 +13199,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Arrange",
@@ -14295,7 +14503,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Season",
@@ -15527,7 +15754,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Season",
@@ -16683,7 +16929,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_baked_potato",
+          "label": "Plain baked potato",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baking potato",
+          "state": "raw, washed, whole; pierced with a fork",
+          "note": "One small potato of about 142 g / 5.01 oz per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Chicken",
@@ -17839,7 +18104,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Sauce",
@@ -18841,6 +19125,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Sear",
@@ -19564,7 +19849,45 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Slow cook",
@@ -20608,7 +20931,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Chicken",
@@ -21304,6 +21646,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Mix",
@@ -22484,7 +22827,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Marinate",
@@ -23475,7 +23837,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "pita_one",
+          "label": "Pita",
+          "quantityPerPerson": "60 g / 2.12 oz",
+          "name": "Pita",
+          "state": "ready to eat; warm briefly",
+          "note": "One ready-to-eat 60 g / 2.12 oz pita per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 165,
+            "protein_g": 5.46,
+            "carbs_g": 33.42,
+            "fiber_g": 1.32,
+            "net_carbs_g": 32.1,
+            "fat_g": 0.72
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Marinate",
@@ -24481,7 +24864,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_mashed_potatoes",
+          "label": "Plain mashed potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Chicken",
@@ -25566,7 +25968,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Chicken",
@@ -26453,6 +26874,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Boats",
@@ -27407,7 +27829,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Fill",
@@ -28189,7 +28630,45 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Cook",
@@ -29219,7 +29698,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Aromatics",
@@ -30211,7 +30709,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Wrap",
@@ -30950,7 +31467,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_mashed_potatoes",
+          "label": "Plain mashed potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Filling",
@@ -32159,7 +32695,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Rub",
@@ -33203,7 +33758,45 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Aromatics",
@@ -34040,7 +34633,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Meat",
@@ -34987,6 +35599,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Filling",
@@ -35666,7 +36279,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_baked_potato",
+          "label": "Plain baked potato",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baking potato",
+          "state": "raw, washed, whole; pierced with a fork",
+          "note": "One small potato of about 142 g / 5.01 oz per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Filling",
@@ -36718,7 +37350,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Chicken",
@@ -38155,7 +38808,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Chicken",
@@ -39091,7 +39763,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Brown",
@@ -40179,7 +40870,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "bun_one",
+          "label": "Bun",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Bun",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Bacon",
@@ -40876,7 +41588,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Marinate",
@@ -41577,7 +42308,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -42611,6 +43361,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Brown",
@@ -43722,7 +44473,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Brown",
@@ -44521,6 +45291,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Mix",
@@ -45409,7 +46180,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Brown",
@@ -46484,7 +47274,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Vegetables",
@@ -47216,7 +48027,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Pack",
@@ -48203,7 +49033,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_boiled_potatoes",
+          "label": "Plain boiled potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water in a separate pan until fork-tender, about 10–15 minutes, then drain. Add the pieces only to bowls already served. No added butter or oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Bacon",
@@ -48843,7 +49692,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare",
@@ -49886,7 +50754,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_mashed_potatoes",
+          "label": "Plain mashed potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Chops",
@@ -50565,7 +51452,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Arrange",
@@ -51577,6 +52483,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Brown",
@@ -52191,7 +53098,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Roast",
@@ -52881,7 +53807,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_mashed_potatoes",
+          "label": "Plain mashed potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Bacon",
@@ -53923,6 +54868,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Sausage",
@@ -54645,7 +55591,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Arrange",
@@ -55723,7 +56690,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Pork",
@@ -56662,7 +57648,45 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "pita_one",
+          "label": "Pita",
+          "quantityPerPerson": "60 g / 2.12 oz",
+          "name": "Pita",
+          "state": "ready to eat; warm briefly",
+          "note": "One ready-to-eat 60 g / 2.12 oz pita per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 165,
+            "protein_g": 5.46,
+            "carbs_g": 33.42,
+            "fiber_g": 1.32,
+            "net_carbs_g": 32.1,
+            "fat_g": 0.72
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Marinate",
@@ -57553,6 +58577,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Coat shrimp",
@@ -58858,7 +59883,45 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "pita_one",
+          "label": "Pita",
+          "quantityPerPerson": "60 g / 2.12 oz",
+          "name": "Pita",
+          "state": "ready to eat; warm briefly",
+          "note": "One ready-to-eat 60 g / 2.12 oz pita per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 165,
+            "protein_g": 5.46,
+            "carbs_g": 33.42,
+            "fiber_g": 1.32,
+            "net_carbs_g": 32.1,
+            "fat_g": 0.72
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Marinate",
@@ -59723,7 +60786,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Roast",
@@ -61157,7 +62239,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Rice aromatics",
@@ -62367,6 +63468,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Soup base",
@@ -63247,7 +64349,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Butter",
@@ -64295,7 +65416,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Sauce",
@@ -65251,7 +66391,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "First bake",
@@ -66181,7 +67340,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Sauté",
@@ -67329,6 +68507,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -68481,7 +69660,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -69733,7 +70931,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -70919,7 +72136,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -72167,6 +73403,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -73361,6 +74598,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -74647,7 +75885,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -76000,6 +77257,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -77263,6 +78521,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -78471,7 +79730,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -79647,7 +80925,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -80783,7 +82080,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -81882,7 +83198,43 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -83216,6 +84568,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -84280,7 +85633,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -85493,6 +86865,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -86760,7 +88133,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -88119,7 +89511,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -89271,7 +90682,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "bun_one",
+          "label": "Bun",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Bun",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -90597,7 +92029,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -91767,7 +93218,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -92758,7 +94228,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_mashed_potatoes",
+          "label": "Plain mashed potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -93857,7 +95346,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -94786,6 +96294,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -96180,7 +97689,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -97459,6 +98987,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -98559,6 +100088,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -99673,7 +101203,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -100746,7 +102295,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -101924,7 +103492,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -102999,7 +104586,43 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -104287,7 +105910,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -105502,7 +107144,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -106606,6 +108269,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -107853,7 +109517,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -109080,7 +110763,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -110471,7 +112175,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -111764,6 +113487,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -112800,7 +114524,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -114078,6 +115821,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -115300,7 +117044,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_mashed_potatoes",
+          "label": "Plain mashed potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -116397,6 +118160,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -117592,6 +119356,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -118570,6 +120335,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -119836,7 +121602,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -121035,7 +122820,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -122261,6 +124065,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -123267,6 +125072,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -124643,7 +126449,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -125842,7 +127667,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -127182,7 +129028,43 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -128530,7 +130412,43 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -129930,7 +131848,45 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        },
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -131245,7 +133201,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -132291,7 +134266,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "corn_tortillas_two",
+          "label": "Corn tortillas",
+          "quantityPerPerson": "50 g / 1.76 oz",
+          "name": "Corn tortillas",
+          "state": "ready to eat; warm according to package",
+          "note": "Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109,
+            "protein_g": 2.85,
+            "carbs_g": 22.32,
+            "fiber_g": 3.15,
+            "net_carbs_g": 19.17,
+            "fat_g": 1.425
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -133178,7 +135172,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_mashed_potatoes",
+          "label": "Plain mashed potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -134261,7 +136274,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -135748,7 +137780,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -137390,7 +139443,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -138555,6 +140627,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -139829,7 +141902,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -141028,6 +143120,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -141973,7 +144066,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "plain_roasted_potatoes",
+          "label": "Plain roasted potatoes",
+          "quantityPerPerson": "142 g / 5 oz",
+          "name": "Baby potatoes",
+          "state": "raw, washed; cut into pieces no larger than ¾ inch",
+          "note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+          "nutritionAddedPerPerson": {
+            "kcal": 109.1475,
+            "protein_g": 2.905875,
+            "carbs_g": 24.792075,
+            "fiber_g": 2.97675,
+            "net_carbs_g": 21.815325,
+            "fat_g": 0.127575
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -143027,6 +145139,7 @@
           "allergens": []
         }
       ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 2",
@@ -143979,7 +146092,26 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "rice_half_cup",
+          "label": "Cooked rice",
+          "quantityPerPerson": "about ½ cup / 80 g / 2.82 oz",
+          "name": "Cooked rice",
+          "state": "fully cooked, ready to heat",
+          "note": "Heat ready-cooked rice.",
+          "nutritionAddedPerPerson": {
+            "kcal": 104,
+            "protein_g": 2.1519999999999997,
+            "carbs_g": 22.536000000000005,
+            "fiber_g": 0.32,
+            "net_carbs_g": 22.216000000000005,
+            "fat_g": 0.22400000000000003
+          },
+          "allergens": []
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -144605,6 +146737,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Step 1",
@@ -145679,7 +147812,28 @@
         }
       ],
       "sideIngredient": null,
-      "sideOptions": [],
+      "sideOptions": [
+        {
+          "choiceId": "roll_one",
+          "label": "Roll",
+          "quantityPerPerson": "45 g / 1.59 oz",
+          "name": "Roll",
+          "state": "ready to eat; warm briefly",
+          "note": "One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+          "nutritionAddedPerPerson": {
+            "kcal": 125.55,
+            "protein_g": 4.3965,
+            "carbs_g": 22.554000000000002,
+            "fiber_g": 0.81,
+            "net_carbs_g": 21.744000000000003,
+            "fat_g": 1.7595
+          },
+          "allergens": [
+            "wheat"
+          ]
+        }
+      ],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Load the slow cooker",
@@ -146413,6 +148567,7 @@
       ],
       "sideIngredient": null,
       "sideOptions": [],
+      "dressingSwap": null,
       "steps": [
         {
           "title": "Prepare the squid and coating",

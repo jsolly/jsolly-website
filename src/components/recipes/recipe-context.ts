@@ -1,21 +1,27 @@
 // The published library from the three canonical registries. Pure: callers
 // parse the registries and bind the result at their entry point; a broken
 // link or an unbalanced cooking flow throws a RecipeLibraryError.
+import { BASE_SERVINGS } from "./constants.js";
 import { requireOperationEquipment } from "./flow-equipment.js";
+import { withDressing } from "./recipe-dressing.js";
 import { RecipeLibraryError } from "./recipe-library-error.js";
 import { requireDerivedNutrition } from "./recipe-nutrition-integrity.js";
 import { requirePublishedRecipe } from "./recipe-publication.js";
 import { validateFlow } from "./trn-logic.js";
 import type {
 	Calculation,
+	CanonicalDressing,
+	CanonicalDressingSwap,
 	CanonicalIngredient,
 	CanonicalLibrary,
 	CanonicalRecipe,
+	FlowNode,
 	Ingredient,
 	NutritionRegistry,
 	NutritionRow,
 	Recipe,
 	RecipeLibrary,
+	RecipeNutrition,
 	WeightReference,
 	WeightRegistry,
 } from "./types.js";
@@ -152,6 +158,104 @@ function weighIngredient(
 	};
 }
 
+/** A swapped dressing's ingredient, measured by the row it names at its own amount. */
+function dressingRow(
+	library: CanonicalLibrary,
+	nutrition: NutritionRegistry,
+	{ measuredAs }: CanonicalDressingSwap,
+	{ id, amount, unit, state }: CanonicalIngredient,
+): NutritionRow {
+	const source = measuredAs[id];
+	const measured = library.recipes
+		.find((recipe) => recipe.id === source?.recipeId)
+		?.ingredients.find((ingredient) => ingredient.id === source?.ingredientId);
+	const row = rowsFor(nutrition.recipes, source?.recipeId ?? "")?.find(
+		(candidate) => candidate.ingredientId === source?.ingredientId,
+	);
+	if (measured?.unit !== unit || !row)
+		throw new RecipeLibraryError(
+			`Dressing ingredient ${id} names no measured ingredient in its own unit`,
+		);
+	const { measurementBaseline, measurementReconciliation, ...composition } =
+		row;
+	return {
+		...composition,
+		ingredientId: id,
+		grams: (row.grams * amount) / measured.amount,
+		ingredientSnapshot: { amount, unit, state },
+	};
+}
+
+/** Per-serving macros as the total of measured rows. */
+function rowNutrition(rows: readonly NutritionRow[]): RecipeNutrition {
+	const perServing = (key: "kcal" | "protein_g" | "carbs_g" | "fiber_g") =>
+		rows.reduce((total, { ingredientId, grams, macros }) => {
+			const per100g = macros[key];
+			if (per100g === null)
+				throw new RecipeLibraryError(
+					`Dressing nutrition needs an observed ${key} for ${ingredientId}`,
+				);
+			return total + (per100g * grams) / 100;
+		}, 0) / BASE_SERVINGS;
+	const carbs_g = perServing("carbs_g");
+	const fiber_g = perServing("fiber_g");
+	return {
+		kcal: perServing("kcal"),
+		protein_g: perServing("protein_g"),
+		carbs_g,
+		fiber_g,
+		net_carbs_g: Math.max(0, carbs_g - fiber_g),
+	};
+}
+
+const actionsOf = (node: FlowNode): readonly string[] =>
+	"children" in node ? [node.action, ...node.children.flatMap(actionsOf)] : [];
+
+/**
+ * The recipe with the dressing it can swap to. The swapped recipe passes the
+ * checks the recipe itself did: every change names something the recipe has,
+ * its flow allocates each ingredient in full, and it stays keto.
+ */
+function publishDressing(
+	recipe: Recipe,
+	{ swap, ...own }: CanonicalDressing,
+	library: CanonicalLibrary,
+	references: References,
+	nutrition: NutritionRegistry,
+): Recipe {
+	const actions = actionsOf(recipe.flow.root);
+	const ids = new Set(recipe.ingredients.map(({ id }) => id));
+	if (
+		!swap.without.every((id) => ids.has(id)) ||
+		!swap.operations.every(
+			({ replaces }) =>
+				actions.filter((action) => action === replaces).length === 1,
+		)
+	)
+		throw new RecipeLibraryError(
+			`Recipe ${recipe.id} has a dressing that changes an ingredient or cooking step it does not have`,
+		);
+	const measured = {
+		...swap,
+		ingredients: swap.ingredients.map((ingredient) =>
+			weighIngredient(references, recipe.id, ingredient),
+		),
+		rows: swap.ingredients.map((ingredient) =>
+			dressingRow(library, nutrition, swap, ingredient),
+		),
+	};
+	const dress = (perServing: RecipeNutrition): Recipe => ({
+		...recipe,
+		dressing: { ...own, swap: { ...measured, nutrition: perServing } },
+	});
+	const { rows } = withDressing(dress(recipe.nutrition), swap.id).calculation;
+	const dressed = dress(rowNutrition(rows));
+	const swapped = withDressing(dressed, swap.id);
+	validateFlow(requireOperationEquipment(swapped));
+	requirePublishedRecipe(swapped);
+	return dressed;
+}
+
 /**
  * One published recipe: its cooking flow and operation equipment checked, its own nutrition
  * rows attached once its recorded nutrition follows from them, every weightRef
@@ -160,14 +264,15 @@ function weighIngredient(
  */
 function publish(
 	canonical: CanonicalRecipe,
+	library: CanonicalLibrary,
 	references: References,
 	nutrition: NutritionRegistry,
 ): Recipe {
-	const recipe = requireOperationEquipment(canonical);
+	const { dressing, ...recipe } = requireOperationEquipment(canonical);
 	validateFlow(recipe);
 	const calculation = calculationFor(recipe, nutrition);
 	requireDerivedNutrition(recipe, calculation);
-	return requirePublishedRecipe({
+	const published: Recipe = requirePublishedRecipe({
 		...recipe,
 		ingredients: recipe.ingredients.map((ingredient) =>
 			weighIngredient(references, recipe.id, ingredient),
@@ -177,6 +282,9 @@ function publish(
 		),
 		calculation,
 	});
+	return dressing
+		? publishDressing(published, dressing, library, references, nutrition)
+		: published;
 }
 
 /**
@@ -195,7 +303,7 @@ export function contextualizeRecipes(
 	return {
 		...library,
 		recipes: library.recipes.map((recipe) =>
-			publish(recipe, references, nutrition),
+			publish(recipe, library, references, nutrition),
 		),
 	};
 }

@@ -83,6 +83,12 @@
 		persistPreferences();
 	}
 
+	// The page's own link keeps the dressing; it is not a saved preference.
+	function setDressing(dressing: string) {
+		settings = { ...settings, dressing };
+		replacePageURL();
+	}
+
 	function setMade(made: boolean, confirm = false) {
 		today = madeDate(new Date());
 		madeOn = made ? today : "";
@@ -131,6 +137,7 @@
 			units: parsed.units,
 			familyDiners: parsed.familyDiners,
 			familyChoice: parsed.familyChoice,
+			dressing: parsed.dressing,
 		};
 		refreshMade();
 		interactive = true;
@@ -146,7 +153,7 @@
 			<a href={returnUrl || `/recipes/${collection}/`} onclick={(event) => { if (returnUrl && history.length > 1 && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); history.back(); } }}>← Back to {returnUrl.startsWith("/recipes/saved/") ? "saved recipes" : returnUrl.startsWith("/recipes/?") || returnUrl === "/recipes/" ? "recipes" : collection}</a>
 			<RecipePrintButton href={recipeHref(recipe, settings)} class="recipe-enhanced" disabled={!interactive} onPrint={print} />
 		</div>
-		<RecipeContent {recipe} {settings} {interactive} onSideChange={setSide} onSideDinersChange={setSideDiners}>
+		<RecipeContent {recipe} {settings} {interactive} onDressingChange={setDressing} onSideChange={setSide} onSideDinersChange={setSideDiners}>
 			{#snippet controls()}
 			<label class="servings recipe-enhanced" for={servingsId}
 				>Servings<NativeSelect id={servingsId} value={settings.servings} disabled={!interactive} onchange={(event) => setServings(event.currentTarget.value)}>

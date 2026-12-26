@@ -61,7 +61,13 @@ export function buildRecipeSearchIndex(
 				recipe.tips,
 				recipe.fallback,
 				recipe.limitations,
-				recipe.familyOptions,
+				// A side's measurement notes name the recipe it was measured for.
+				recipe.familyOptions.map(({ label, ingredientName, state, note }) => [
+					label,
+					ingredientName,
+					state,
+					note,
+				]),
 				recipe.attentionSummary,
 				recipe.flavorRationale,
 				recipe.flow,

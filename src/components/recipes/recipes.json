@@ -5,7 +5,7 @@
 		{
 			"id": "lemon-salmon-and-asparagus",
 			"starches": [
-				"none"
+				"rice"
 			],
 			"key": "salmon",
 			"title": "Lemon salmon and asparagus",
@@ -289,7 +289,41 @@
 				"fiber_g": 2.76511875,
 				"net_carbs_g": 3.3252668750000005
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "No mid-cook action; remove fish and asparagus separately at their endpoints.",
 			"flavorRationale": "Lemon brightens the salmon; hemp adds a mild nutty finish without another cooking step.",
 			"midCookActions": 0,
@@ -483,7 +517,7 @@
 		{
 			"id": "smoky-chicken-thighs-and-broccoli",
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"key": "smoky_chicken",
 			"title": "Smoky chicken thighs and broccoli",
@@ -799,7 +833,40 @@
 				"fiber_g": 3.82216875,
 				"net_carbs_g": 5.775159374999999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_baked_potato",
+					"label": "Plain baked potato",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baking_potato",
+					"ingredientName": "Baking potato",
+					"category": "produce",
+					"state": "raw, washed, whole; pierced with a fork",
+					"note": "One small potato of about {{mass:142}} per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baking_potato",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baking potato",
+							"state": "raw, washed, whole; pierced with a fork"
+						},
+						"sourceIngredientId": "baking_potato",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Start broccoli five minutes after chicken; shake broccoli once.",
 			"flavorRationale": "Smoked paprika and oregano season the thighs while lemon and yeast sharpen the broccoli after cooking.",
 			"midCookActions": 2,
@@ -1819,6 +1886,104 @@
 				"net_carbs_g": 4.983813124999999
 			},
 			"familyOptions": [],
+			"dressing": {
+				"id": "olive_oil_and_lemon",
+				"label": "Olive oil and lemon",
+				"swap": {
+					"id": "lemon_yogurt",
+					"label": "Lemon yogurt",
+					"without": [],
+					"ingredients": [
+						{
+							"id": "olive_oil",
+							"name": "Olive oil",
+							"state": "as purchased",
+							"amount": 4.5,
+							"unit": "g",
+							"category": "pantry",
+							"note": "Use it all to grease the dish; none goes on the salad.",
+							"scale": "linear",
+							"weightRef": "usda-171413",
+							"measurementProvenance": {
+								"original": {
+									"amount": 4.5,
+									"unit": "g",
+									"name": "Olive oil",
+									"state": "as purchased"
+								},
+								"sourceIngredientId": "olive_oil",
+								"reviewedOn": "2026-12-26",
+								"massBasis": "edible",
+								"decision": "The quarter of this recipe's 18 g that greases the dish; the salad's share goes with its own dressing."
+							},
+							"sourceIngredientId": "olive_oil"
+						},
+						{
+							"id": "strained_greek_yogurt",
+							"name": "Plain strained Greek yogurt",
+							"state": "plain, strained",
+							"amount": 120,
+							"unit": "g",
+							"category": "dairy",
+							"note": "At least 9 g protein and no more than 4 g total carbs per {{mass:100}}.",
+							"scale": "linear",
+							"measurementProvenance": {
+								"original": {
+									"amount": 120,
+									"unit": "g",
+									"name": "Plain strained Greek yogurt",
+									"state": "plain, strained"
+								},
+								"sourceIngredientId": "strained_greek_yogurt",
+								"reviewedOn": "2026-12-26",
+								"massBasis": "edible",
+								"decision": "The lemon yogurt measured for four plates of greek-turkey-patties."
+							},
+							"sourceIngredientId": "strained_greek_yogurt"
+						}
+					],
+					"measuredAs": {
+						"olive_oil": {
+							"recipeId": "spinach-feta-and-hemp-frittata",
+							"ingredientId": "olive_oil"
+						},
+						"strained_greek_yogurt": {
+							"recipeId": "greek-turkey-patties",
+							"ingredientId": "strained_greek_yogurt"
+						}
+					},
+					"operations": [
+						{
+							"replaces": "Grease selected metal baking dishes with oil.",
+							"action": "Grease selected metal baking dishes with oil.",
+							"children": [
+								{
+									"ingredientId": "olive_oil",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"replaces": "During baking, toss greens with oil and lemon juice.",
+							"action": "During baking, mix yogurt and lemon juice, then toss with the greens.",
+							"children": [
+								{
+									"ingredientId": "salad_greens",
+									"fraction": 1
+								},
+								{
+									"ingredientId": "strained_greek_yogurt",
+									"fraction": 1
+								},
+								{
+									"ingredientId": "lemon_juice",
+									"fraction": 1
+								}
+							]
+						}
+					]
+				}
+			},
 			"attentionSummary": "No mid-cook action; toss salad while the frittata bakes.",
 			"flavorRationale": "Dry spinach prevents a watery center; feta, hemp, and yeast add savory depth.",
 			"midCookActions": 0,
@@ -2074,7 +2239,7 @@
 		{
 			"id": "keto-zuppa-toscana",
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"key": "zuppa",
 			"title": "Keto zuppa toscana",
@@ -2451,7 +2616,40 @@
 				"fiber_g": 1.8401,
 				"net_carbs_g": 6.1485269370691835
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_boiled_potatoes",
+					"label": "Plain boiled potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water in a separate pan until fork-tender, about 10–15 minutes, then drain. Add the pieces only to bowls already served. No added butter or oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Sauté first, then quick release after 5 minutes; stir in cream and kale.",
 			"flavorRationale": "Chicken sausage and turkey bacon replace pork, and cauliflower stands in for potatoes to keep the soup keto.",
 			"midCookActions": 0,
@@ -5093,6 +5291,70 @@
 					"sourceIngredientId": "bun_one"
 				}
 			],
+			"dressing": {
+				"id": "lemon_yogurt",
+				"label": "Lemon yogurt",
+				"swap": {
+					"id": "olive_oil_and_lemon",
+					"label": "Olive oil and lemon",
+					"summary": "Air-fryer turkey and feta patties with cucumber salad and an olive oil and lemon dressing.",
+					"without": [
+						"strained_greek_yogurt"
+					],
+					"ingredients": [
+						{
+							"id": "dressing_oil",
+							"name": "Olive oil",
+							"state": "as purchased",
+							"amount": 13.5,
+							"unit": "g",
+							"category": "pantry",
+							"note": "For the salad dressing.",
+							"scale": "linear",
+							"weightRef": "usda-171413",
+							"measurementProvenance": {
+								"original": {
+									"amount": 13.5,
+									"unit": "g",
+									"name": "Olive oil",
+									"state": "as purchased"
+								},
+								"sourceIngredientId": "olive_oil",
+								"reviewedOn": "2026-12-26",
+								"massBasis": "edible",
+								"decision": "The three quarters of 18 g that dress four salads in spinach-feta-and-hemp-frittata."
+							},
+							"sourceIngredientId": "olive_oil"
+						}
+					],
+					"measuredAs": {
+						"dressing_oil": {
+							"recipeId": "spinach-feta-and-hemp-frittata",
+							"ingredientId": "olive_oil"
+						}
+					},
+					"operations": [
+						{
+							"replaces": "Mix yogurt and lemon.",
+							"action": "Whisk olive oil and lemon juice.",
+							"children": [
+								{
+									"ingredientId": "dressing_oil",
+									"fraction": 1
+								},
+								{
+									"ingredientId": "lemon_juice",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"replaces": "Plate two cooked turkey patties per serving with cold cucumber, greens and lemon-yogurt sauce.",
+							"action": "Plate two cooked turkey patties per serving with cold cucumber and greens, then spoon the olive oil and lemon dressing over the salad."
+						}
+					]
+				}
+			},
 			"attentionSummary": "Flip patties once; heat one family bread choice during cooking.",
 			"flavorRationale": "Ground flax binds the turkey; feta and lemon yogurt keep a lean patty from tasting flat.",
 			"midCookActions": 1,
@@ -5326,7 +5588,7 @@
 					}
 				]
 			},
-			"sharedTable": "Keep both turkey patties, salad and yogurt sauce on each plate. Offer the existing pita or bun option separately, using a double-patty bun or serving the second patty alongside."
+			"sharedTable": "Keep both turkey patties, salad and dressing on each plate. Offer the existing pita or bun option separately, using a double-patty bun or serving the second patty alongside."
 		},
 		{
 			"id": "lemon-chicken-potatoes-and-green-beans",
@@ -6353,6 +6615,70 @@
 					"sourceIngredientId": "bun_one"
 				}
 			],
+			"dressing": {
+				"id": "lemon_yogurt",
+				"label": "Lemon yogurt",
+				"swap": {
+					"id": "olive_oil_and_lemon",
+					"label": "Olive oil and lemon",
+					"summary": "Pan-fried turkey and feta patties served with cucumber salad and an olive oil and lemon dressing.",
+					"without": [
+						"strained_greek_yogurt"
+					],
+					"ingredients": [
+						{
+							"id": "dressing_oil",
+							"name": "Olive oil",
+							"state": "as purchased",
+							"amount": 13.5,
+							"unit": "g",
+							"category": "pantry",
+							"note": "For the salad dressing.",
+							"scale": "linear",
+							"weightRef": "usda-171413",
+							"measurementProvenance": {
+								"original": {
+									"amount": 13.5,
+									"unit": "g",
+									"name": "Olive oil",
+									"state": "as purchased"
+								},
+								"sourceIngredientId": "olive_oil",
+								"reviewedOn": "2026-12-26",
+								"massBasis": "edible",
+								"decision": "The three quarters of 18 g that dress four salads in spinach-feta-and-hemp-frittata."
+							},
+							"sourceIngredientId": "olive_oil"
+						}
+					],
+					"measuredAs": {
+						"dressing_oil": {
+							"recipeId": "spinach-feta-and-hemp-frittata",
+							"ingredientId": "olive_oil"
+						}
+					},
+					"operations": [
+						{
+							"replaces": "Mix yogurt and lemon.",
+							"action": "Whisk olive oil and lemon juice.",
+							"children": [
+								{
+									"ingredientId": "dressing_oil",
+									"fraction": 1
+								},
+								{
+									"ingredientId": "lemon_juice",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"replaces": "Plate two cooked turkey patties per serving with cold cucumber, greens and lemon-yogurt sauce.",
+							"action": "Plate two cooked turkey patties per serving with cold cucumber and greens, then spoon the olive oil and lemon dressing over the salad."
+						}
+					]
+				}
+			},
 			"attentionSummary": "Turn each batch once; cook every patty to 165°F.",
 			"flavorRationale": "Ground flax binds the turkey; feta and lemon yogurt keep a lean patty from tasting flat.",
 			"midCookActions": 1,
@@ -6588,7 +6914,7 @@
 					}
 				]
 			},
-			"sharedTable": "Serve two pan-fried patties per person with cucumber, greens and lemon yogurt. Offer the existing pita or bun option only to non-keto diners, retaining both patties in their portion."
+			"sharedTable": "Serve two pan-fried patties per person with cucumber, greens and the dressing. Offer the existing pita or bun option only to non-keto diners, retaining both patties in their portion."
 		},
 		{
 			"id": "avocado-lime-smoothie",
@@ -8298,7 +8624,73 @@
 				"fiber_g": 0.6515125337499998,
 				"net_carbs_g": 4.053166424083333
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Stir the sauce until smooth, then cover and reheat cooked chicken to 165°F.",
 			"flavorRationale": "Green chilis, cumin and jalapeño season the creamy cheddar sauce.",
 			"midCookActions": 2,
@@ -8644,7 +9036,8 @@
 				}
 			},
 			"starches": [
-				"none"
+				"rice",
+				"tortillas"
 			],
 			"image": {
 				"src": "/recipes/media/one-pan-keto-green-chili-chicken-960.webp",
@@ -8984,12 +9377,45 @@
 				"fiber_g": 2.8108161924999995,
 				"net_carbs_g": 5.510690421500003
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 0,
@@ -9889,12 +10315,45 @@
 				"fiber_g": 1.7614875,
 				"net_carbs_g": 6.328819338250001
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 1,
@@ -10824,12 +11283,46 @@
 				"fiber_g": 0.8308875000000001,
 				"net_carbs_g": 4.83956683825
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 2,
@@ -11728,12 +12221,45 @@
 				"fiber_g": 3.4008562500000004,
 				"net_carbs_g": 9.555558382374999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_baked_potato",
+					"label": "Plain baked potato",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baking_potato",
+					"ingredientName": "Baking potato",
+					"category": "produce",
+					"state": "raw, washed, whole; pierced with a fork",
+					"note": "One small potato of about {{mass:142}} per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baking_potato",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baking potato",
+							"state": "raw, washed, whole; pierced with a fork"
+						},
+						"sourceIngredientId": "baking_potato",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 3,
@@ -12543,12 +13069,46 @@
 				"net_carbs_g": 3.4288224080819223,
 				"erythritol_g": 6
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 4,
@@ -13896,12 +14456,81 @@
 				"fiber_g": 0.48533333333333334,
 				"net_carbs_g": 3.7730093780833327
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 6,
@@ -14559,12 +15188,46 @@
 				"fiber_g": 2.45780625,
 				"net_carbs_g": 5.044864375
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 7,
@@ -15856,12 +16519,46 @@
 				"fiber_g": 1.7358821291666664,
 				"net_carbs_g": 6.8228238303055555
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 9,
@@ -16617,12 +17314,47 @@
 				"fiber_g": 3.155105925,
 				"net_carbs_g": 7.1259472517499995
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "pita_one",
+					"label": "Pita",
+					"amount": 60,
+					"unit": "g",
+					"ingredientId": "pita",
+					"ingredientName": "Pita",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 165,
+						"protein_g": 5.46,
+						"carbs_g": 33.42,
+						"fiber_g": 1.32,
+						"net_carbs_g": 32.1
+					},
+					"note": "One ready-to-eat {{mass:60}} pita per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 60,
+							"unit": "g",
+							"name": "Pita",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "pita_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (pita_one)."
+					},
+					"sourceIngredientId": "pita_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 10,
@@ -17353,12 +18085,45 @@
 				"fiber_g": 0.5831187499999999,
 				"net_carbs_g": 6.754176875
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_mashed_potatoes",
+					"label": "Plain mashed potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 11,
@@ -18131,12 +18896,45 @@
 				"fiber_g": 0.15864499999999998,
 				"net_carbs_g": 6.183019302575002
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 12,
@@ -19487,12 +20285,45 @@
 				"fiber_g": 1.5586437500000003,
 				"net_carbs_g": 2.9764521323749995
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 14,
@@ -20086,12 +20917,80 @@
 				"fiber_g": 0.33049166666666663,
 				"net_carbs_g": 1.1953508333333331
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				},
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas",
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 15,
@@ -20773,12 +21672,46 @@
 				"fiber_g": 1.042125,
 				"net_carbs_g": 7.417081614156249
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 16,
@@ -21497,12 +22430,46 @@
 				"fiber_g": 3.491335416666667,
 				"net_carbs_g": 3.0086635416666665
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 17,
@@ -22063,12 +23030,45 @@
 				"fiber_g": 0.33645,
 				"net_carbs_g": 2.517284007375
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_mashed_potatoes",
+					"label": "Plain mashed potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 18,
@@ -22797,12 +23797,45 @@
 				"fiber_g": 2.129795833333333,
 				"net_carbs_g": 5.1997833333333325
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 19,
@@ -23634,12 +24667,80 @@
 				"fiber_g": 0.5504833333333332,
 				"net_carbs_g": 3.526145171583334
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				},
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas",
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 20,
@@ -24294,12 +25395,46 @@
 				"fiber_g": 2.47181875,
 				"net_carbs_g": 6.929616155749999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 21,
@@ -25483,12 +26618,45 @@
 				"fiber_g": 0.6225750000000001,
 				"net_carbs_g": 2.2545043382499994
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_baked_potato",
+					"label": "Plain baked potato",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baking_potato",
+					"ingredientName": "Baking potato",
+					"category": "produce",
+					"state": "raw, washed, whole; pierced with a fork",
+					"note": "One small potato of about {{mass:142}} per non-keto diner. Bake on a separate tray at 425°F until a fork slides into the center, about 40–50 minutes. No added butter or oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baking_potato",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baking potato",
+							"state": "raw, washed, whole; pierced with a fork"
+						},
+						"sourceIngredientId": "baking_potato",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 23,
@@ -26094,12 +27262,47 @@
 				"fiber_g": 2.2077279625,
 				"net_carbs_g": 6.148315945249999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 24,
@@ -26974,12 +28177,46 @@
 				"net_carbs_g": 4.697927316163837,
 				"erythritol_g": 3
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 25,
@@ -27850,12 +29087,46 @@
 				"fiber_g": 1.5230354166666666,
 				"net_carbs_g": 7.008548507458333
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 26,
@@ -28555,12 +29826,47 @@
 				"fiber_g": 0.8348437499999999,
 				"net_carbs_g": 5.101369963249999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "bun_one",
+					"label": "Bun",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "bun",
+					"ingredientName": "Bun",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Bun",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "bun_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one)."
+					},
+					"sourceIngredientId": "bun_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 27,
@@ -29124,12 +30430,45 @@
 				"fiber_g": 0.03636875,
 				"net_carbs_g": 8.064599375
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 28,
@@ -29567,12 +30906,46 @@
 				"fiber_g": 1.5515416666666666,
 				"net_carbs_g": 5.022504166666666
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 29,
@@ -31017,12 +32390,46 @@
 				"fiber_g": 2.65041875,
 				"net_carbs_g": 8.815666412609376
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 31,
@@ -32164,12 +33571,45 @@
 				"fiber_g": 4.29398569375,
 				"net_carbs_g": 7.672783662125
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 33,
@@ -32932,12 +34372,47 @@
 				"fiber_g": 1.1923093208333333,
 				"net_carbs_g": 4.633028623916666
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 34,
@@ -33555,12 +35030,45 @@
 				"fiber_g": 2.6718250000000006,
 				"net_carbs_g": 8.6612373458125
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 35,
@@ -34176,12 +35684,45 @@
 				"fiber_g": 1.2598329770312502,
 				"net_carbs_g": 4.281629437125001
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_boiled_potatoes",
+					"label": "Plain boiled potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water in a separate pan until fork-tender, about 10–15 minutes, then drain. Add the pieces only to bowls already served. No added butter or oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 36,
@@ -34699,12 +36240,45 @@
 				"fiber_g": 4.309127515,
 				"net_carbs_g": 9.0038085445
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 37,
@@ -35329,12 +36903,45 @@
 				"fiber_g": 3.2832047474999997,
 				"net_carbs_g": 6.312756674750004
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_mashed_potatoes",
+					"label": "Plain mashed potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 38,
@@ -35907,12 +37514,46 @@
 				"fiber_g": 2.7357,
 				"net_carbs_g": 8.746354041
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 39,
@@ -36981,12 +38622,46 @@
 				"fiber_g": 4.7683687500000005,
 				"net_carbs_g": 12.051492285875
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 41,
@@ -37384,12 +39059,45 @@
 				"fiber_g": 2.5468250000000006,
 				"net_carbs_g": 3.771502499999998
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_mashed_potatoes",
+					"label": "Plain mashed potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 42,
@@ -38643,12 +40351,47 @@
 				"fiber_g": 3.7339869470000004,
 				"net_carbs_g": 9.045272312500003
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 44,
@@ -39240,12 +40983,46 @@
 				"net_carbs_g": 4.883409908081918,
 				"erythritol_g": 3
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 45,
@@ -39962,12 +41739,81 @@
 				"fiber_g": 0.37263125,
 				"net_carbs_g": 2.4193957667499997
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "pita_one",
+					"label": "Pita",
+					"amount": 60,
+					"unit": "g",
+					"ingredientId": "pita",
+					"ingredientName": "Pita",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 165,
+						"protein_g": 5.46,
+						"carbs_g": 33.42,
+						"fiber_g": 1.32,
+						"net_carbs_g": 32.1
+					},
+					"note": "One ready-to-eat {{mass:60}} pita per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 60,
+							"unit": "g",
+							"name": "Pita",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "pita_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (pita_one)."
+					},
+					"sourceIngredientId": "pita_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 46,
@@ -41415,12 +43261,81 @@
 				"net_carbs_g": 5.515025208333332,
 				"erythritol_g": 3
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "pita_one",
+					"label": "Pita",
+					"amount": 60,
+					"unit": "g",
+					"ingredientId": "pita",
+					"ingredientName": "Pita",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 165,
+						"protein_g": 5.46,
+						"carbs_g": 33.42,
+						"fiber_g": 1.32,
+						"net_carbs_g": 32.1
+					},
+					"note": "One ready-to-eat {{mass:60}} pita per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 60,
+							"unit": "g",
+							"name": "Pita",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "pita_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (pita_one)."
+					},
+					"sourceIngredientId": "pita_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 48,
@@ -42287,12 +44202,45 @@
 				"fiber_g": 2.4704786925,
 				"net_carbs_g": 2.5661054215
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 49,
@@ -43249,12 +45197,46 @@
 				"fiber_g": 2.2831511562499998,
 				"net_carbs_g": 7.50970473378125
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 50,
@@ -45013,12 +46995,46 @@
 				"fiber_g": 0.299975,
 				"net_carbs_g": 0.5792825000000003
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 52,
@@ -45687,12 +47703,46 @@
 				"net_carbs_g": 5.365757549831919,
 				"erythritol_g": 6
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 53,
@@ -46480,12 +48530,45 @@
 				"fiber_g": 3.2538236853124998,
 				"net_carbs_g": 5.028206177312501
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 54,
@@ -47162,12 +49245,46 @@
 				"fiber_g": 0.5168562499999999,
 				"net_carbs_g": 2.3034982667499997
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 55,
@@ -48822,12 +50939,46 @@
 				"fiber_g": 4.1976586637499995,
 				"net_carbs_g": 8.076617407374998
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 57,
@@ -49736,12 +51887,46 @@
 				"fiber_g": 4.644296163749999,
 				"net_carbs_g": 6.5529848364999985
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 58,
@@ -50636,12 +52821,45 @@
 				"fiber_g": 5.109461885555555,
 				"net_carbs_g": 10.545606121888888
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 59,
@@ -53365,12 +55583,46 @@
 				"fiber_g": 4.49771875,
 				"net_carbs_g": 9.511268125
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 62,
@@ -56142,12 +58394,46 @@
 				"fiber_g": 5.2488193575,
 				"net_carbs_g": 12.030580243124998
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 66,
@@ -57025,12 +59311,45 @@
 				"fiber_g": 1.2153055555555556,
 				"net_carbs_g": 4.248489030638888
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 67,
@@ -57834,12 +60153,46 @@
 				"fiber_g": 2.9991,
 				"net_carbs_g": 4.96402125
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 68,
@@ -58626,12 +60979,79 @@
 				"fiber_g": 2.2280687499999994,
 				"net_carbs_g": 6.092119375000002
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 69,
@@ -60446,12 +62866,46 @@
 				"fiber_g": 0.37257291666666664,
 				"net_carbs_g": 2.0025797916666668
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 71,
@@ -62071,12 +64525,46 @@
 				"fiber_g": 1.8407416666666667,
 				"net_carbs_g": 12.131289719291667
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 73,
@@ -63081,12 +65569,46 @@
 				"fiber_g": 3.69046875,
 				"net_carbs_g": 12.04215454596875
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 74,
@@ -64110,12 +66632,47 @@
 				"fiber_g": 2.85314375,
 				"net_carbs_g": 8.247593124999998
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "bun_one",
+					"label": "Bun",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "bun",
+					"ingredientName": "Bun",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat bun per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Bun",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "bun_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one)."
+					},
+					"sourceIngredientId": "bun_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 75,
@@ -65019,12 +67576,46 @@
 				"fiber_g": 2.632,
 				"net_carbs_g": 7.253657499999999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 76,
@@ -65898,12 +68489,46 @@
 				"fiber_g": 3.8766437499999995,
 				"net_carbs_g": 9.80430875
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 77,
@@ -66690,12 +69315,45 @@
 				"fiber_g": 3.9277734975,
 				"net_carbs_g": 7.83565604975
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_mashed_potatoes",
+					"label": "Plain mashed potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 78,
@@ -67430,12 +70088,46 @@
 				"fiber_g": 5.547599999999999,
 				"net_carbs_g": 8.91693375
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 79,
@@ -68888,12 +71580,46 @@
 				"fiber_g": 7.1499638375000005,
 				"net_carbs_g": 9.058573681875
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 81,
@@ -71699,12 +74425,45 @@
 				"fiber_g": 3.1160182758333335,
 				"net_carbs_g": 4.440636879833333
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 84,
@@ -72477,12 +75236,45 @@
 				"fiber_g": 3.1806687499999997,
 				"net_carbs_g": 7.137978125000001
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 85,
@@ -73252,12 +76044,46 @@
 				"fiber_g": 4.638425000000001,
 				"net_carbs_g": 11.553627500000001
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 86,
@@ -74094,12 +76920,79 @@
 				"fiber_g": 3.01025,
 				"net_carbs_g": 11.895412353000001
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 87,
@@ -74941,12 +77834,46 @@
 				"fiber_g": 2.36835,
 				"net_carbs_g": 10.886751103000002
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 88,
@@ -75793,12 +78720,47 @@
 				"fiber_g": 7.39321602265625,
 				"net_carbs_g": 11.859011444484377
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 89,
@@ -77587,12 +80549,45 @@
 				"fiber_g": 2.7020191176470587,
 				"net_carbs_g": 6.359256470588235
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 91,
@@ -78465,12 +81460,47 @@
 				"fiber_g": 3.6570691550000007,
 				"net_carbs_g": 10.91252065925
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 92,
@@ -79414,12 +82444,46 @@
 				"fiber_g": 3.8625499999999997,
 				"net_carbs_g": 6.211238749999999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 93,
@@ -81179,12 +84243,45 @@
 				"fiber_g": 2.1888937499999996,
 				"net_carbs_g": 7.4080256250000005
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 95,
@@ -82793,12 +85890,45 @@
 				"fiber_g": 3.8563422475,
 				"net_carbs_g": 7.9462441747499994
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_mashed_potatoes",
+					"label": "Plain mashed potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 97,
@@ -86111,12 +89241,46 @@
 				"fiber_g": 4.88431875,
 				"net_carbs_g": 8.124136112
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 101,
@@ -86916,12 +90080,46 @@
 				"fiber_g": 3.4763687500000002,
 				"net_carbs_g": 11.799594374999998
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 102,
@@ -89358,12 +92556,46 @@
 				"fiber_g": 3.7909375,
 				"net_carbs_g": 8.897425487
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 105,
@@ -90225,12 +93457,47 @@
 				"fiber_g": 3.7704672475,
 				"net_carbs_g": 11.173336272
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 106,
@@ -91193,12 +94460,79 @@
 				"fiber_g": 4.882175000000001,
 				"net_carbs_g": 9.571602499999997
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 107,
@@ -92134,12 +95468,79 @@
 				"fiber_g": 4.6389061275,
 				"net_carbs_g": 12.026726603916664
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 108,
@@ -93253,12 +96654,81 @@
 				"fiber_g": 2.195491079166667,
 				"net_carbs_g": 6.612418619229166
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				},
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice",
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 109,
@@ -94303,12 +97773,45 @@
 				"fiber_g": 5.190085496666667,
 				"net_carbs_g": 11.31707056633333
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 110,
@@ -95134,12 +98637,45 @@
 				"fiber_g": 3.135775,
 				"net_carbs_g": 8.38373875
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "corn_tortillas_two",
+					"label": "Corn tortillas",
+					"amount": 50,
+					"unit": "g",
+					"ingredientId": "corn_tortilla",
+					"ingredientName": "Corn tortillas",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 109,
+						"protein_g": 2.85,
+						"carbs_g": 22.32,
+						"fiber_g": 3.15,
+						"net_carbs_g": 19.17
+					},
+					"note": "Two 6-inch tortillas totaling about {{mass:50}} per non-keto diner; check the package for wheat or gluten cross-contact.",
+					"state": "ready to eat; warm according to package",
+					"allergens": [],
+					"measurementProvenance": {
+						"original": {
+							"amount": 50,
+							"unit": "g",
+							"name": "Corn tortillas",
+							"state": "ready to eat; warm according to package"
+						},
+						"sourceIngredientId": "corn_tortillas_two",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for sheet-pan-chicken-fajitas (corn_tortillas_two)."
+					},
+					"sourceIngredientId": "corn_tortillas_two"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"tortillas"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 111,
@@ -95780,12 +99316,45 @@
 				"fiber_g": 2.0161687500000003,
 				"net_carbs_g": 5.465012708333333
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_mashed_potatoes",
+					"label": "Plain mashed potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes). The record is raw potato with skin, so only the cooking directions differ."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 112,
@@ -96443,12 +100012,46 @@
 				"fiber_g": 5.6003116071428565,
 				"net_carbs_g": 7.905463660714286
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 113,
@@ -97450,12 +101053,47 @@
 				"fiber_g": 3.5141687500000005,
 				"net_carbs_g": 11.540582722249997
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 114,
@@ -98761,12 +102399,46 @@
 				"fiber_g": 9.614318749999999,
 				"net_carbs_g": 12.102545625000001
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 115,
@@ -100712,12 +104384,46 @@
 				"fiber_g": 3.47705625,
 				"net_carbs_g": 9.069019460562503
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 117,
@@ -102368,12 +106074,45 @@
 				"fiber_g": 1.91055625,
 				"net_carbs_g": 8.281609374999999
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "plain_roasted_potatoes",
+					"label": "Plain roasted potatoes",
+					"amount": 141.75,
+					"unit": "g",
+					"ingredientId": "baby_potatoes",
+					"ingredientName": "Baby potatoes",
+					"category": "produce",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch",
+					"note": "Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.",
+					"allergens": [],
+					"sourceIngredientId": "baby_potatoes",
+					"measurementProvenance": {
+						"original": {
+							"amount": 141.75,
+							"unit": "g",
+							"name": "Baby potatoes",
+							"state": "raw, washed; cut into pieces no larger than ¾ inch"
+						},
+						"sourceIngredientId": "baby_potatoes",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for lemon-chicken-potatoes-and-green-beans (plain_roasted_potatoes)."
+					},
+					"nutrition": {
+						"kcal": 109.1475,
+						"protein_g": 2.905875,
+						"carbs_g": 24.792075,
+						"fiber_g": 2.97675,
+						"net_carbs_g": 21.815325
+					}
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"potatoes"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 119,
@@ -103843,12 +107582,46 @@
 				"fiber_g": 3.2968672475,
 				"net_carbs_g": 6.838582924750002
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "rice_half_cup",
+					"label": "Cooked rice",
+					"amount": 80,
+					"unit": "g",
+					"ingredientId": "cooked_rice",
+					"ingredientName": "Cooked rice",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 104,
+						"protein_g": 2.1519999999999997,
+						"carbs_g": 22.536000000000005,
+						"fiber_g": 0.32,
+						"net_carbs_g": 22.216000000000005
+					},
+					"note": "Heat ready-cooked rice.",
+					"state": "fully cooked, ready to heat",
+					"allergens": [],
+					"weightRef": "usda-168878",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Cooked rice",
+							"state": "fully cooked, ready to heat"
+						},
+						"sourceIngredientId": "rice_half_cup",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for shawarma-chicken-bowls (rice_half_cup)."
+					},
+					"sourceIngredientId": "rice_half_cup"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"rice"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 121,
@@ -104993,12 +108766,47 @@
 				"fiber_g": 0.272396875,
 				"net_carbs_g": 4.306514897828125
 			},
-			"familyOptions": [],
+			"familyOptions": [
+				{
+					"id": "roll_one",
+					"label": "Roll",
+					"amount": 45,
+					"unit": "g",
+					"ingredientId": "roll",
+					"ingredientName": "Roll",
+					"category": "pantry",
+					"nutrition": {
+						"kcal": 125.55,
+						"protein_g": 4.3965,
+						"carbs_g": 22.554000000000002,
+						"fiber_g": 0.81,
+						"net_carbs_g": 21.744000000000003
+					},
+					"note": "One {{mass:45}} ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.",
+					"state": "ready to eat; warm briefly",
+					"allergens": [
+						"wheat"
+					],
+					"measurementProvenance": {
+						"original": {
+							"amount": 45,
+							"unit": "g",
+							"name": "Roll",
+							"state": "ready to eat; warm briefly"
+						},
+						"sourceIngredientId": "roll_one",
+						"reviewedOn": "2026-12-26",
+						"massBasis": "edible",
+						"decision": "Offer the starch this recipe's shared-table guidance already names, at the portion measured for greek-turkey-patties (bun_one). The bun's record covers plain hamburger and hotdog rolls."
+					},
+					"sourceIngredientId": "roll_one"
+				}
+			],
 			"attentionSummary": "Follow the cooking flow and check each component at the stated endpoint.",
 			"flavorRationale": "",
 			"midCookActions": 0,
 			"starches": [
-				"none"
+				"bread"
 			],
 			"sourceRecipe": {
 				"sourceIndex": 124,

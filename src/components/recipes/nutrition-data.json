@@ -102771,6 +102771,5622 @@
 					"state": "unreduced mixture, 10 parts balsamic vinegar to 1 part sugar by weight"
 				}
 			}
+		],
+		"lemon-salmon-and-asparagus": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"smoky-chicken-thighs-and-broccoli": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_baked_potato",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed, whole; pierced with a fork"
+				}
+			}
+		],
+		"keto-zuppa-toscana": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_boiled_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"one-pan-keto-green-chili-chicken": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-honey-mustard-chicken-sheet-pan-dinner-keto-low-carb": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-one-pan-cheesy-fajita-chicken-keto-low-carb": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-keto-jalapen-o-chicken": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-keto-broccoli-cheddar-chicken": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_baked_potato",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed, whole; pierced with a fork"
+				}
+			}
+		],
+		"source-sesame-chicken-keto-stir-fry": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-keto-slow-cooker-zesty-ranch-chicken": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-skillet-creamy-lemon-chicken-with-cauliflower": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-keto-butter-chicken-family-favorite": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-greek-chicken-marinade-sheet-pan-dinner": [
+			{
+				"fdcId": 174915,
+				"description": "Bread, pita, white, enriched",
+				"source": "https://fdc.nal.usda.gov/food-details/174915/nutrients",
+				"nutrients": {
+					"fat": 1.2,
+					"saturated_fat": 0.166,
+					"cholesterol": 0,
+					"sodium": 536,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.3,
+					"vitamin_k": 0.2,
+					"thiamin": 0.599,
+					"riboflavin": 0.327,
+					"niacin": 4.632,
+					"vitamin_b6": 0.034,
+					"folate": 165,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.397,
+					"choline": 14.6,
+					"calcium": 86,
+					"iron": 2.62,
+					"magnesium": 26,
+					"phosphorus": 97,
+					"potassium": 120,
+					"zinc": 0.84,
+					"copper": 0.168,
+					"manganese": 0.481,
+					"selenium": 27.1
+				},
+				"macros": {
+					"kcal": 275,
+					"protein_g": 9.1,
+					"carbs_g": 55.7,
+					"fiber_g": 2.2
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "pita_one",
+				"grams": 60,
+				"ingredientSnapshot": {
+					"amount": 60,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-easy-creamy-chicken-marsala-recipe": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_mashed_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-chicken-taco-casserole": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-asparagus-stuffed-chicken-low-carb-keto": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-crockpot-shredded-chicken": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			},
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-cheesy-chicken-enchilada-soup": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-bacon-wrapped-chicken-with-avocado-salsa": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-jalapen-o-popper-stuffed-chicken-breast": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_mashed_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-perfect-roast-chicken": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-jalapeno-popper-chicken-skillet-keto-low-carb": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			},
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-cajun-chicken-sausage-and-cabbage-skillet": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-broccoli-and-cheese-stuffed-chicken-breasts": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_baked_potato",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed, whole; pierced with a fork"
+				}
+			}
+		],
+		"source-chicken-cheesesteak-skillet": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-keto-asian-chicken-lettuce-wraps": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-cabbage-casserole-with-ground-beef": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-keto-cheeseburger-casserole-skillet": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "bun_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-steak-and-eggs-keto-low-carb": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-steak-rolls": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-the-best-keto-chili-recipe": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-low-carb-taco-casserole": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-one-pan-keto-philly-cheesesteak": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-cabbage-with-sausage-foil-packs": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-zuppa-toscana": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_boiled_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-roasted-brussel-sprouts-and-kielbasa": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-pan-seared-pork-chops-with-creamy-pan-gravy-and-garlicky-green-beans": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_mashed_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-keto-sausage-veggie-sheet-pan-dinner": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-sausage-broccoli-cheddar-sheet-pan": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-fried-cabbage-with-bacon-keto-low-carb": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_mashed_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-sausage-sheet-pan-dinner": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-keto-sesame-pork-and-green-beans": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-grilled-shrimp-skewers": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 174915,
+				"description": "Bread, pita, white, enriched",
+				"source": "https://fdc.nal.usda.gov/food-details/174915/nutrients",
+				"nutrients": {
+					"fat": 1.2,
+					"saturated_fat": 0.166,
+					"cholesterol": 0,
+					"sodium": 536,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.3,
+					"vitamin_k": 0.2,
+					"thiamin": 0.599,
+					"riboflavin": 0.327,
+					"niacin": 4.632,
+					"vitamin_b6": 0.034,
+					"folate": 165,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.397,
+					"choline": 14.6,
+					"calcium": 86,
+					"iron": 2.62,
+					"magnesium": 26,
+					"phosphorus": 97,
+					"potassium": 120,
+					"zinc": 0.84,
+					"copper": 0.168,
+					"manganese": 0.481,
+					"selenium": 27.1
+				},
+				"macros": {
+					"kcal": 275,
+					"protein_g": 9.1,
+					"carbs_g": 55.7,
+					"fiber_g": 2.2
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "pita_one",
+				"grams": 60,
+				"ingredientSnapshot": {
+					"amount": 60,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-grilled-salmon-kabobs-with-greek-marinade": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 174915,
+				"description": "Bread, pita, white, enriched",
+				"source": "https://fdc.nal.usda.gov/food-details/174915/nutrients",
+				"nutrients": {
+					"fat": 1.2,
+					"saturated_fat": 0.166,
+					"cholesterol": 0,
+					"sodium": 536,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.3,
+					"vitamin_k": 0.2,
+					"thiamin": 0.599,
+					"riboflavin": 0.327,
+					"niacin": 4.632,
+					"vitamin_b6": 0.034,
+					"folate": 165,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.397,
+					"choline": 14.6,
+					"calcium": 86,
+					"iron": 2.62,
+					"magnesium": 26,
+					"phosphorus": 97,
+					"potassium": 120,
+					"zinc": 0.84,
+					"copper": 0.168,
+					"manganese": 0.481,
+					"selenium": 27.1
+				},
+				"macros": {
+					"kcal": 275,
+					"protein_g": 9.1,
+					"carbs_g": 55.7,
+					"fiber_g": 2.2
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "pita_one",
+				"grams": 60,
+				"ingredientSnapshot": {
+					"amount": 60,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-sheet-pan-butter-dill-salmon-with-asparagus": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-cilantro-lime-shrimp-and-cauliflower-rice-keto-low-carb": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-salmon-with-jalapen-o-lime-butter-keto-low-carb": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-keto-shrimp-and-broccoli-recipe": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-keto-parmesan-tilapia-and-asparagus-for-one": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-keto-cajun-shrimp": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-one-pan-shrimp-and-asparagus": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-blackened-shrimp-and-asparagus-skillet-20-minutes": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-lemon-garlic-butter-chicken-and-green-beans-skillet": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-lemon-garlic-steak-and-broccoli-skillet": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-garlic-butter-shrimp-and-broccoli-skillet": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-sheet-pan-shrimp-fajitas": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-garlic-butter-cod-with-lemon-asparagus-skillet": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-asado-chicken-breast-with-sauteed-lemon-zucchini": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-lemon-garlic-butter-baked-cod-fillets": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-creamy-cajun-shrimp-with-sausage": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-garlic-butter-shrimp-with-lemon-parmesan-cauliflower-rice": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-cheesy-garlic-burgers-with-lemon-butter-zucchini-noodles": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "bun_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-garlic-butter-ground-turkey-with-cauliflower": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-garlic-butter-chicken-with-cauliflower-rice": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-garlic-butter-pork-bites-with-lemon-green-beans": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_mashed_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-garlic-butter-salmon-with-lemon-asparagus": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-lemon-garlic-butter-steak-with-spinach": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-garlic-herb-butter-chicken-thighs-with-asparagus": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-easy-chicken-fajitas": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-easy-cajun-pork-chops-with-lemon-garlic-zucchini": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-creamy-fajita-chicken-breasts-skillet": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-cheesy-turkey-meatballs-with-cauliflower-rice": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-fried-cabbage-with-sausage": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-paprika-chicken-thighs-with-lemon-zucchini-skillet": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-garlic-butter-sausages-and-broccoli-skillet": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-garlic-butter-pork-with-lemon-asparagus": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-10-minute-sheet-pan-steak-with-lemon-zucchini": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-lemon-garlic-butter-chicken-tenders-recipe": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_mashed_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-chicken-burrito-bowls-with-cauliflower": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-italian-sausage-with-cilantro-lime-cauliflower-rice": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-egg-roll-bowls-with-chicken-and-cabbage": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-garlic-butter-sausages-with-lemon-green-beans": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-mexican-cauliflower-rice-with-cheesy-steak-roll-ups": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-sausage-taco-cauliflower-rice-skillet": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-buttery-garlic-herb-chicken-and-lemon-parmesan-cauliflower-rice": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			},
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-garlic-butter-steak-and-green-beans": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-taco-chicken-tenders-with-lemon-garlic-butter-zucchini-noodles": [
+			{
+				"fdcId": 175036,
+				"description": "Tortillas, ready-to-bake or -fry, corn",
+				"source": "https://fdc.nal.usda.gov/food-details/175036/nutrients",
+				"nutrients": {
+					"fat": 2.85,
+					"saturated_fat": 0.453,
+					"cholesterol": 0,
+					"sodium": 45,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.28,
+					"vitamin_k": 0,
+					"thiamin": 0.094,
+					"riboflavin": 0.065,
+					"niacin": 1.498,
+					"vitamin_b6": 0.219,
+					"folate": 5,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.109,
+					"choline": 13.3,
+					"calcium": 81,
+					"iron": 1.23,
+					"magnesium": 72,
+					"phosphorus": 314,
+					"potassium": 186,
+					"zinc": 1.31,
+					"copper": 0.154,
+					"manganese": 0.326,
+					"selenium": 6.1
+				},
+				"macros": {
+					"kcal": 218,
+					"protein_g": 5.7,
+					"carbs_g": 44.64,
+					"fiber_g": 6.3
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "corn_tortillas_two",
+				"grams": 50,
+				"ingredientSnapshot": {
+					"amount": 50,
+					"unit": "g",
+					"state": "ready to eat; warm according to package"
+				}
+			}
+		],
+		"source-garlic-butter-herb-pork-chops-with-zucchini": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_mashed_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-one-pan-lemon-butter-chicken-with-asparagus": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-italian-sausage-and-peppers-skillet": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
+		],
+		"source-beef-and-cauliflower-rice-burrito-bowl": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-sausage-pepper-and-cauliflower-fried-rice": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-sheet-pan-garlic-butter-chicken-and-asparagus": [
+			{
+				"food": "potato",
+				"grams": 141.75,
+				"source": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"nutrients": {
+					"choline": 12.1,
+					"fat": 0.09,
+					"vitamin_e": 0.01,
+					"calcium": 12,
+					"riboflavin": 0.032,
+					"magnesium": 23,
+					"phosphorus": 57,
+					"manganese": 0.153,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_a": 0,
+					"vitamin_c": 19.7,
+					"sodium": 6,
+					"saturated_fat": 0.025,
+					"vitamin_k": 2,
+					"copper": 0.11,
+					"iron": 0.81,
+					"thiamin": 0.081,
+					"folate": 15,
+					"niacin": 1.061,
+					"pantothenic_acid": 0.295,
+					"vitamin_b6": 0.298,
+					"potassium": 425,
+					"zinc": 0.3,
+					"selenium": 0.4,
+					"vitamin_d": 0
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"ingredientId": "plain_roasted_potatoes",
+				"macroSource": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+				"macros": {
+					"kcal": 77,
+					"protein_g": 2.05,
+					"carbs_g": 17.49,
+					"fiber_g": 2.1
+				},
+				"measurementBaseline": {
+					"grams": 567,
+					"macros": {
+						"kcal": 77,
+						"protein_g": 2.05,
+						"carbs_g": 17.49,
+						"fiber_g": 2.1
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 141.75
+				},
+				"ingredientSnapshot": {
+					"amount": 141.75,
+					"unit": "g",
+					"state": "raw, washed; cut into pieces no larger than ¾ inch"
+				}
+			}
+		],
+		"source-garlic-lemon-chicken-breasts-with-green-beans": [
+			{
+				"fdcId": 168878,
+				"description": "Rice, white, long-grain, regular, enriched, cooked",
+				"source": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+				"nutrients": {
+					"fat": 0.28,
+					"saturated_fat": 0.077,
+					"cholesterol": 0,
+					"sodium": 1,
+					"vitamin_a": 0,
+					"vitamin_c": 0,
+					"vitamin_d": 0,
+					"vitamin_e": 0.04,
+					"vitamin_k": 0,
+					"thiamin": 0.163,
+					"riboflavin": 0.013,
+					"niacin": 1.476,
+					"vitamin_b6": 0.093,
+					"folate": 97,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.39,
+					"choline": 2.1,
+					"calcium": 10,
+					"iron": 1.2,
+					"magnesium": 12,
+					"phosphorus": 43,
+					"potassium": 35,
+					"zinc": 0.49,
+					"copper": 0.069,
+					"manganese": 0.472,
+					"selenium": 7.5
+				},
+				"macros": {
+					"kcal": 130,
+					"protein_g": 2.69,
+					"carbs_g": 28.17,
+					"fiber_g": 0.4
+				},
+				"omega3RecordedGramsPer100g": 0,
+				"assumedMacroFields": [],
+				"ingredientId": "rice_half_cup",
+				"grams": 80,
+				"ingredientSnapshot": {
+					"amount": 80,
+					"unit": "g",
+					"state": "fully cooked, ready to heat"
+				}
+			}
+		],
+		"source-keto-crack-chicken-slow-cooker": [
+			{
+				"fdcId": 172796,
+				"description": "Rolls, hamburger or hotdog, plain",
+				"source": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+				"nutrients": {
+					"fat": 3.91,
+					"saturated_fat": 0.842,
+					"cholesterol": 0,
+					"sodium": 494,
+					"vitamin_a": 29,
+					"vitamin_c": 1.3,
+					"vitamin_d": 0,
+					"vitamin_e": 0.27,
+					"vitamin_k": 4.8,
+					"thiamin": 0.543,
+					"riboflavin": 0.297,
+					"niacin": 4.18,
+					"vitamin_b6": 0.063,
+					"folate": 131,
+					"vitamin_b12": 0.2,
+					"pantothenic_acid": 0.555,
+					"choline": 14.6,
+					"calcium": 144,
+					"iron": 3.43,
+					"magnesium": 23,
+					"phosphorus": 101,
+					"potassium": 122,
+					"zinc": 0.73,
+					"copper": 0.109,
+					"manganese": 0.512,
+					"selenium": 27.2
+				},
+				"macros": {
+					"kcal": 279,
+					"protein_g": 9.77,
+					"carbs_g": 50.12,
+					"fiber_g": 1.8
+				},
+				"omega3RecordedGramsPer100g": 0.176,
+				"assumedMacroFields": [],
+				"ingredientId": "roll_one",
+				"grams": 45,
+				"ingredientSnapshot": {
+					"amount": 45,
+					"unit": "g",
+					"state": "ready to eat; warm briefly"
+				}
+			}
 		]
 	},
 	"measurementMethod": "Every row links to a cooking ingredientId; grams are edible weights. Scaling follows that ingredient's actual unrounded amount. Missing observations remain missing. measurementBaseline retains the pre-migration contribution for publisher-baseline corrections."

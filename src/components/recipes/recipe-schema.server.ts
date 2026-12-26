@@ -7,6 +7,7 @@ import { z } from "zod";
 import { APPLIANCE_KEYS } from "./recipe-settings.js";
 import type {
 	CanonicalAlternative,
+	CanonicalDressing,
 	CanonicalFamilyOption,
 	CanonicalIngredient,
 	CanonicalLibrary,
@@ -280,6 +281,30 @@ const estimateFields = {
 	estimatedMacroFields: z.array(macroKey),
 	ingredientSnapshot: z.array(ingredientSnapshot),
 };
+const dressing: Check<CanonicalDressing> = z.strictObject({
+	id: z.string(),
+	label: z.string(),
+	swap: z.strictObject({
+		id: z.string(),
+		label: z.string(),
+		summary: stated.exactOptional(),
+		without: z.array(z.string()),
+		ingredients: z.array(ingredient).min(1),
+		measuredAs: z.record(
+			z.string(),
+			z.strictObject({ recipeId: z.string(), ingredientId: z.string() }),
+		),
+		operations: z
+			.array(
+				z.strictObject({
+					replaces: z.string(),
+					action: z.string(),
+					children: z.array(flowNode).exactOptional(),
+				}),
+			)
+			.min(1),
+	}),
+});
 const nutritionEstimate: Check<NutritionEstimate> = z.strictObject({
 	...estimateFields,
 	publisherBaselineFields: z.array(macroKey).exactOptional(),
@@ -348,6 +373,7 @@ const recipe: Check<CanonicalRecipe> = z.strictObject({
 	yieldEstimateNote: z.string().exactOptional(),
 	ingredients: z.array(ingredient).min(1),
 	familyOptions: z.array(familyOption),
+	dressing: dressing.exactOptional(),
 	flow: z.strictObject({ prep: z.array(z.string()), root: flowOperation }),
 	steps: z
 		.array(z.strictObject({ title: z.string(), text: z.string() }))
