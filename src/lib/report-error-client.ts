@@ -25,6 +25,10 @@ const MAX_PATH_LENGTH = 256;
 const SEND_DEADLINE_MS = 5000;
 const REGISTRATION = "recipe-update-registration";
 const UPDATE_FAMILY = "recipe-update";
+// A crawler reads the server-rendered page, so a script that fails for one is
+// not a failure any reader met.
+const CRAWLER =
+	/(?:googlebot|adsbot-google|mediapartners-google|feedfetcher-google|storebot-google|google-inspectiontool|bingbot|duckduckbot|baiduspider|yandexbot|applebot|facebookexternalhit|meta-externalagent|meta-webindexer|twitterbot|linkedinbot|slackbot|discordbot|petalbot|ahrefsbot|semrushbot|bytespider|gptbot|oai-searchbot|chatgpt-user|claudebot|amazonbot|ia_archiver|chrome-lighthouse)/iu;
 const REPORTING_FAILED =
 	"Client error reporting failed; reports may not reach monitoring.";
 
@@ -43,6 +47,7 @@ function reportBody(
 	category: ErrorCategory,
 	cause: unknown,
 ): ReportBody | null {
+	if (CRAWLER.test(navigator.userAgent)) return null;
 	const { origin, pathname } = location;
 	if (origin !== SITE_ORIGIN || pathname.length > MAX_PATH_LENGTH) {
 		return null;
@@ -56,9 +61,8 @@ function reportBody(
 	// Classified here, after the failure; only a name and a code leave the device.
 	const outcome = classifyRegistrationFailure(cause, {
 		online: navigator.onLine,
-		userAgent: navigator.userAgent,
 	});
-	// An offline, denied or crawler refusal is the browser's, not the site's.
+	// An offline or denied refusal is the browser's, not the site's.
 	if (outcome === null) return null;
 	sent.add(slot);
 	return {
@@ -71,10 +75,10 @@ function reportBody(
 
 /**
  * The page's reporter: at most three attempts per page load, one for all
- * recipe-update phases, never retried. Only production pages send, and only
- * the category, the pathname and, for a registration failure, its classified
- * cause name and code. A failed send writes one fixed line to the console
- * per page and is otherwise contained.
+ * recipe-update phases, never retried. Only production pages send, never for a
+ * known crawler, and only the category, the pathname and, for a registration
+ * failure, its classified cause name and code. A failed send writes one fixed
+ * line to the console per page and is otherwise contained.
  */
 export const sendErrorReport: ReportError = async (category, cause) => {
 	try {

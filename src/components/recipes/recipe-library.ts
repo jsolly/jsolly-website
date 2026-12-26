@@ -493,7 +493,11 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			);
 		} else if (error instanceof BrowseDownloadError) {
 			reason = error.code;
-			reportFailure("recipe-browse", "Recipe browse failed.", error);
+			// An installed app opens on the release it has, whose downloads a newer
+			// deployment no longer serves; updating is that page's next step, not a
+			// failure.
+			if (reason !== "RECIPE_RELEASE_RETIRED")
+				reportFailure("recipe-browse", "Recipe browse failed.", error);
 		} else {
 			// Downloads fail only as BrowseDownloadErrors, so anything else is a
 			// fault in the page's own code: it is raised as one, while the reader

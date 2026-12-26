@@ -31,12 +31,22 @@ only from the build's route manifest, so error messages, stacks, query strings,
 user input, IP addresses and identifiers never reach CloudWatch. Never widen this
 boundary to carry an `Error`, its message or anything a visitor typed.
 
+A known crawler sends nothing, whatever fails. Between December 8 and 26, 2026
+all ten `client-runtime` reports came from Applebot, Googlebot and
+OAI-SearchBot, matched by minute in Vercel's request metrics
+(`vercel.cdn_request.count` for `/api/client-error/`, grouped by
+`clientUserAgent`), which is also how to find who sent a later report.
+
+`recipe-browse` leaves out one case: an installed app that opens on an older
+release, whose summary library answers 404 because the newer deployment no
+longer serves it. The library shows "This recipe library version is no longer
+available" with **Check for update**, and the app's own update notice follows.
+
 Recipe registration is classified in the browser before that boundary, and
 only after `register()` rejects, so the check is not part of recipe startup.
 `classifyRegistrationFailure` does not report a refusal the browser raises
 because the device is offline, service workers are denied or unsupported, the
-document is prerendered or unloading, storage is full, or the visitor is a
-known crawler. The page still shows the offline status. Registration waits
+document is prerendered or unloading, or storage is full. The page still shows the offline status. Registration waits
 until a prerendered document is activated, so that case does not call
 `register()` at all. A failure that means the worker itself is broken (an HTTP
 status, a redirect, a MIME type, evaluation, TLS, or a scope other than
