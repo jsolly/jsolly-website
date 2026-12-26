@@ -3,9 +3,9 @@
 	import Input from "../../lib/components/ui/input.svelte";
 	import NativeSelect from "../../lib/components/ui/native-select.svelte";
 	import { nutritionChecks } from "./active-filters.js";
-	import { applianceChoices, applianceLimits, DEFAULT_FILTERS, defaultAppliances, proteins, starchOptions } from "./constants.js";
+	import { applianceChoices, applianceLimits, DEFAULT_FILTERS, defaultAppliances } from "./constants.js";
 	import type { FilterChoices } from "./recipe-summary.js";
-	import type { ChoiceFilter, RecipeType } from "./types.js";
+	import type { ChoiceFilter, MealFilterOptions, RecipeType } from "./types.js";
 
 	// The library's no-JavaScript form: a GET to the collection's browse
 	// function, starting from the default filters and kitchen. The browse
@@ -15,14 +15,16 @@
 		pathname: string;
 		/** Which filters and appliances the collection offers. */
 		metadata: FilterChoices;
+		/** The protein and carb choices the library offers. */
+		mealOptions: MealFilterOptions;
 	}
 
-	let { collection, pathname, metadata }: Props = $props();
+	let { collection, pathname, metadata, mealOptions }: Props = $props();
 	const choiceGroups = $derived<readonly { readonly name: ChoiceFilter; readonly label: string; readonly options: Readonly<Record<string, string>> }[]>(
 		collection === "meal"
 			? [
-					{ name: "proteinChoice", label: "Proteins", options: proteins },
-					{ name: "starchChoice", label: "Carbs", options: starchOptions },
+					{ name: "proteinChoice", label: "Proteins", options: mealOptions.proteins },
+					{ name: "starchChoice", label: "Carbs", options: mealOptions.starches },
 				]
 			: [{ name: "ingredientChoice", label: "Ingredients", options: metadata.smoothieIngredients }],
 	);

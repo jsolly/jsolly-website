@@ -14,6 +14,7 @@ import {
 	normalizedLocatorText,
 	normalizeText,
 	openRecipePage,
+	recipes,
 	SERVINGS_LABEL,
 	SMOOTHIE_ID,
 	waitForRecipeReady,
@@ -64,6 +65,27 @@ for (const { kind, id, familySelects } of [
 		assert.deepEqual(result.errors, []);
 	});
 }
+
+it("A visitor reads a meal's own batch size and timing notes on its page, and an agent in its Markdown", async ({
+	site,
+}) => {
+	const noted = recipes.flatMap(({ id, type, capacity, timingNote }) =>
+		type === "meal" && capacity && timingNote
+			? [{ id, notes: [capacity, timingNote] }]
+			: [],
+	);
+	assert.ok(noted.length > 0);
+	for (const { id, notes } of noted)
+		for (const accept of ["text/html", "text/markdown"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: two small pages, read in turn.
+			const response = await fetch(`${site.origin}/recipes/${id}/`, {
+				headers: { accept },
+			});
+			const text = await response.text();
+			for (const note of notes)
+				assert.ok(text.includes(note), `${id} as ${accept}: ${note}`);
+		}
+});
 
 it("A visitor can change servings and add an optional side without changing base nutrition, and the choice stays in the link and after reload", async ({
 	site,

@@ -147,6 +147,10 @@ const SMOOTHIE_SAFETY =
 const MEAL_SAFETY =
 	"Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.";
 
+/** A meal's own batch note, where it has one, ahead of the note every meal carries. */
+const batchNote = (own: string | undefined, shared: string) =>
+	own === undefined ? shared : `${own} ${shared}`;
+
 /** One cooking document drives Markdown and JSON assistant exports. Model weights stay in recipes.json. */
 export function recipeDocument(recipe: Recipe): RecipeDocument {
 	const smoothie = recipe.type === "smoothie";
@@ -208,8 +212,14 @@ export function recipeDocument(recipe: Recipe): RecipeDocument {
 		sourceRecipe: recipe.sourceRecipe ?? null,
 		totalTime: totalTimeLabel(recipe, servings),
 		attentionSummary: recipe.attentionSummary,
-		capacity: text(smoothie ? (recipe.capacity ?? "") : MEAL_CAPACITY),
-		timingNote: smoothie ? recipe.timingNote : MEAL_TIMING,
+		capacity: text(
+			smoothie
+				? (recipe.capacity ?? "")
+				: batchNote(recipe.capacity, MEAL_CAPACITY),
+		),
+		timingNote: smoothie
+			? recipe.timingNote
+			: batchNote(recipe.timingNote, MEAL_TIMING),
 		equipment: recipe.equipment.map(text),
 		ingredients,
 		sideIngredient: null,

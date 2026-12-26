@@ -2,6 +2,7 @@
 import { readBuildEnv } from "../../lib/build-env.js";
 import { releaseSha } from "../../lib/build-release.js";
 import noScriptStyles from "../../styles/recipes/recipes-no-script.css?url";
+import { mealFilterOptions } from "./nutrient-filters.js";
 import RecipeCard from "./RecipeCard.svelte";
 import RecipeLibrary from "./RecipeLibrary.svelte";
 import { parseBrowseParams } from "./recipe-browse.js";
@@ -24,7 +25,7 @@ const summaryURL = browseLibraryPath(release) + (deployment ? `?${new URLSearchP
 const firstPage = createBrowsePage(saved ? [] : recipes, collection, state, release);
 // Saved pages still offer collection-wide control labels before their local records load.
 const filterChoices = saved ? createBrowsePage(recipes, collection, state, release).filterChoices : firstPage.filterChoices;
-const initial: InitialBrowse = { ...firstPage, filterChoices, summaryURL };
+const initial: InitialBrowse = { ...firstPage, filterChoices, summaryURL, mealOptions: mealFilterOptions(recipes) };
 const recipeIndex: readonly RecipeIndexEntry[] = recipes.map(({ id, type, familyOptions }) => ({ id, type, familyOptions: familyOptions.map((side) => ({ id: side.id })) }));
 if (import.meta.env.PROD && !maintenance && writesFragments) await writeBrowseFragments(RecipeCard, recipes, collection, release);
 ---

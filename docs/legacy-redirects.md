@@ -25,12 +25,13 @@ The intended website project is `jsolly-website`
 (`prj_9irfTPLYZwwuC7YK0oB3bkc1QXtW`). Its Production sanity check selects the Vercel bot,
 Production environment and `https://jsolly-website-` deployment URL prefix.
 
-`.github/workflows/legacy-redirects.yml` runs daily, on manual dispatch and after
-each successful `blogthedata` deployment from `main`. It verifies public redirects
-with `monitoring/verify-blogthedata-cutover.ts`; the job log lists every failure.
-`url-map.json` is the frozen redirect contract, `url-union.json` the frozen
-inventory of old paths it was built from, which nothing reads, and
-`fragment-ids.json` preserves headings.
+`.github/workflows/legacy-redirects.yml` runs daily and on manual dispatch from
+`main`. It verifies the production domains' public redirects with
+`monitoring/verify-blogthedata-cutover.ts`; the job log lists every failure. A
+staged deployment never reaches those domains, so dispatch the workflow after a
+promotion. `url-map.json` is the frozen redirect contract and `fragment-ids.json`
+preserves headings; the inventory of old paths the map was built from
+(`url-union.json`) is in Git history.
 Their source freeze SHA is `6545bc279bb906ac6fdb53cb0e0d7946d0f5b4c9`. Keep legacy feed
 IDs, case-sensitive paths and both retiring service workers unchanged.
 

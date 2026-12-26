@@ -4,6 +4,7 @@
 import { RECIPE_BATCH_SIZE } from "./constants.js";
 import {
 	matchesRecipe,
+	mealFilterOptions,
 	nutrientFilters,
 	type RecipeCriteria,
 	smoothieIngredientChoices,
@@ -103,7 +104,11 @@ export function parseBrowseParams(
 				]),
 			),
 		},
-		{ recipes, ingredients: smoothieIngredientChoices(recipes) },
+		{
+			recipes,
+			...mealFilterOptions(recipes),
+			ingredients: smoothieIngredientChoices(recipes),
+		},
 	);
 	const seed = params.get("seed") ?? "";
 	const page = params.get("page") ?? "";

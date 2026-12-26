@@ -19,6 +19,10 @@ import type {
 } from "playwright";
 import { vi } from "vitest";
 import { buildRecipePwa } from "../../build/recipes/pwa-build.ts";
+import {
+	OWNERSHIP_CACHE,
+	SHELL_PREFIX,
+} from "../../build/recipes/worker/snapshots.ts";
 import { fieldsOf } from "../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import { waitForHydration } from "../helpers/browser.ts";
@@ -30,8 +34,9 @@ import { SETTINGS_KEY } from "./recipes.helpers.ts";
 // The deployments the recipe app's offline browser suite switches between,
 // served from one origin with a browser that can reach nothing else.
 //
-// A and B are copies of the built recipe app as if built at releases
-// "aaaa…" and "bbbb…", each with its own worker. Two marker files that the
+// A, B and C are copies of the built recipe app as if built at releases
+// "aaaa…", "bbbb…" and "cccc…", each with its own worker. C is built when a
+// test first deploys it. Two marker files that the
 // landing page links, so the shell installs them, carry each copy's release,
 // letting a page tell which deployment served a subresource.
 
@@ -41,7 +46,7 @@ function releaseId(text: string): ReleaseId {
 	return text;
 }
 
-type Deployment = "A" | "B";
+type Deployment = "A" | "B" | "C";
 
 /** A copy of the built recipe app at its own release, with the worker the build wrote for it. */
 interface BuiltRelease {
@@ -55,8 +60,8 @@ export interface RecipePwaFixture {
 	/** Every request the origin answered so far, in arrival order. */
 	readonly requests: VercelSite["requests"];
 	readonly releases: { readonly A: BuiltRelease; readonly B: BuiltRelease };
-	/** Switches what the origin serves to `deployment`, atomically. */
-	deploy(deployment: Deployment): Promise<void>;
+	/** Switches what the origin serves to `deployment`, atomically, and resolves to its release. */
+	deploy(deployment: Deployment): Promise<BuiltRelease>;
 	close(): Promise<void>;
 }
 
@@ -159,15 +164,23 @@ async function openRecipePwaFixture(
 			copyAtRelease(join(root, "A"), releaseId("a".repeat(40))),
 			copyAtRelease(join(root, "B"), releaseId("b".repeat(40))),
 		]);
-		const directories: Readonly<Record<Deployment, string>> = {
-			A: A.directory,
-			B: B.directory,
-		};
+		const built = new Map<Deployment, BuiltRelease>([
+			["A", A],
+			["B", B],
+		]);
 		const served = join(root, "served");
 		const deploy = async (deployment: Deployment) => {
+			const deployed =
+				built.get(deployment) ??
+				(await copyAtRelease(
+					join(root, deployment),
+					releaseId(deployment.toLowerCase().repeat(40)),
+				));
+			built.set(deployment, deployed);
 			const next = `${served}.next`;
-			await symlink(directories[deployment], next, "dir");
+			await symlink(deployed.directory, next, "dir");
 			await rename(next, served);
+			return deployed;
 		};
 		await deploy("A");
 		const site = await serveSite(served);
@@ -341,6 +354,16 @@ export async function reopenedReleases(
 		await tab.close();
 	}
 }
+
+/** The app-file caches of installed releases the browser still stores, by name. */
+export const storedReleases = (page: Page) =>
+	page.evaluate(
+		async ([prefix, ownership]) =>
+			(await caches.keys()).filter(
+				(name) => name.startsWith(prefix) && name !== ownership,
+			),
+		[SHELL_PREFIX, OWNERSHIP_CACHE] as const,
+	);
 
 /** Runs `scenario` in a fresh browser context, which it then closes. */
 export async function inContext(

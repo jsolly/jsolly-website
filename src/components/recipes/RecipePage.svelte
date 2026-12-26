@@ -122,7 +122,7 @@
 		}
 		const url = new URL(window.location.href);
 		// Only this recipe's side is read; a record that cannot be read restores the defaults.
-		const context = { recipes: [recipe], ingredients: {} };
+		const context = { recipes: [recipe], proteins: {}, starches: {}, ingredients: {} };
 		const saved = readSavedSettings(context) ?? parseSavedSettings({}, context);
 		const parsed = readRecipeURL(url, [recipe], saved);
 		settings = {

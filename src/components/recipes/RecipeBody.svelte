@@ -79,6 +79,8 @@
 		</div>
 	{/if}
 	<RecipeFlow {recipe} {settings} {interactive} />
+	<!-- A smoothie's cooking table already states its batches. -->
+	{#if recipe.type === "meal" && recipe.capacity && recipe.timingNote}<section class="batch-notes" aria-label="Batch size and timing"><h2>Batch size and timing</h2><p>{recipe.capacity}</p><p>{recipe.timingNote}</p></section>{/if}
 	<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>
 	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
 		<h2>Nutrition</h2><p class="nutrition-portion">{nutritionPortionLabel(recipe, settings.servings)}</p>
@@ -148,9 +150,11 @@
 			gap: 4px;
 			margin-top: 12px;
 		}
+		.batch-notes,
 		.shared-table {
 			margin-top: 20px;
 		}
+		.batch-notes p,
 		.shared-table p {
 			margin: 8px 0;
 		}

@@ -28,14 +28,11 @@ review. Passing axe does not certify accessibility. Rebuild after source changes
   `monitoring/constants.ts`, at both widths. Violations fail required
   `ci`, and the `accessibility-results` artifact keeps the report on failure.
 - **The Accessibility workflow** (`.github/workflows/a11y.yml`) builds `main`
-  and runs the same `npm run check:a11y` after pushes to `main`, daily at
-  04:17 UTC, and on manual dispatch from `main`, so production keeps a daily
-  record. It does not block merges. Pages outside the sample, such as other
+  and runs the same `npm run check:a11y` daily at 04:17 UTC and on manual
+  dispatch from `main`, so production keeps a daily record. It does not block merges. Pages outside the sample, such as other
   posts and recipes and the vendored notebook renders under
   `public/notebooks/`, are not audited: a new template or variant joins
-  `SAMPLE`. One run audits at a time; GitHub
-  keeps at most one pending run and replaces it with a newer one, so after a
-  burst of pushes the newest commit is audited, not every push.
+  `SAMPLE`. One run audits at a time.
 
 ## Alerting
 
@@ -67,7 +64,7 @@ messages come from a fixed set in the script; the audit's own error text stays i
 the run's artifact, because GitHub's secret masking does not apply to these lines
 and they are quoted into alert email. Every string is cut to at most 500
 characters.
-Only the two scheduled-check `report` jobs hold `id-token: write`: this workflow's, on push, schedule and dispatch
+Only the two scheduled-check `report` jobs hold `id-token: write`: this workflow's, on schedule and dispatch
 runs of `main`, and Production sanity's ([shared-infra fields](shared-infra.md)). shared-infra owns
 the log group, role, metric filters and alarms. Error lines raise
 `shared-infra-scheduled-check-errors` when the report reaches CloudWatch; about

@@ -1,7 +1,8 @@
-// App-shell snapshots: each release installs into its own cache, and complete
-// earlier shells stay read-only while a document that loaded them is still
-// open. Installed workers in the wild read and write these names and record
-// shapes, so they are a contract across releases: never rename them.
+// App-shell snapshots: each release installs into its own cache. The release
+// before the current one stays, read-only, as does any earlier shell a
+// document still open loaded; activation deletes the rest. Installed workers in
+// the wild read and write these names and record shapes, so they are a contract
+// across releases: never rename them.
 //
 // The worker runtime reads and writes these records under the ownership Web
 // Lock.
