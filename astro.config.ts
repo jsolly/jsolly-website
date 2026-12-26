@@ -125,6 +125,15 @@ function vercelStaticAssets(
 				if (!deploymentId) return;
 				updateConfig({
 					vite: {
+						// A chunk's pinned imports differ in every deployment, so its
+						// name must too: the recipe worker keeps files by path, and one
+						// kept from an earlier release would load a second Svelte.
+						plugins: [
+							{
+								name: "deployment-chunk-names",
+								augmentChunkHash: () => deploymentId,
+							},
+						],
 						experimental: {
 							// Cover Vite preload tables and CSS font/image references too.
 							renderBuiltUrl,
