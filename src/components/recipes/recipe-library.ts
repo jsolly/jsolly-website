@@ -87,6 +87,8 @@ interface LibraryVisit extends VisitPosition, Omit<LibraryInputs, "settings"> {
 	readonly shownKey: string;
 	/** How many of the result's cards were showing. */
 	readonly limit: number;
+	/** Whether a full browse had checked the reader's filters against the usual kitchen. */
+	readonly filtersChecked: boolean;
 	readonly result: BrowseResult;
 }
 
@@ -539,8 +541,11 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			const visit = fieldsOf(history)[VISIT_KEY];
 			const returning =
 				isVisitOf(visit, release) && visit.saved === saved ? visit : null;
-			// A returning reader chose these filters while browsing, so they stay.
-			filtersChecked = returning !== null;
+			if (returning) {
+				// Filters chosen since that check are the reader's own, so they stay.
+				({ filtersChecked } = returning);
+				visibleLimit = Math.max(RECIPE_BATCH_SIZE, returning.limit);
+			}
 			const next: LibraryInputs = {
 				saved,
 				collection:
@@ -557,7 +562,6 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 				shownKey = "";
 			} else if (returning) {
 				result = returning.result;
-				visibleLimit = Math.max(RECIPE_BATCH_SIZE, returning.limit);
 				resultsKey = returning.shownKey;
 				shownKey = resultsKey;
 			}
@@ -581,6 +585,9 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 			render();
 			return returned.promise;
 		},
+		/** Resolves once the job under way ends: to whether its answer replaced the results. */
+		settled: (): Promise<boolean> =>
+			job?.shown.promise ?? Promise.resolve(false),
 		update(change: LibraryChange) {
 			setInputs({ ...inputs, ...change });
 			render();
@@ -660,6 +667,7 @@ export function createRecipeLibrary(page: LibraryPage, onChange: () => void) {
 				query,
 				shownKey,
 				limit: visibleLimit,
+				filtersChecked,
 				result,
 			};
 			return { ...(isRecord(state) ? state : {}), [VISIT_KEY]: visit };

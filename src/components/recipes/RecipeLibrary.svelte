@@ -290,6 +290,10 @@
 				if (!position) return;
 				await tick();
 				restorePosition(position);
+				// Results read afresh can drop the card that had focus.
+				if (!((await library.settled()) && position.openedId)) return;
+				await tick();
+				if (document.activeElement === document.body) focusElement(listHeading, { preventScroll: true });
 			});
 		const stopPrint = printSession.listen();
 		element.addEventListener("click", rememberVisit);

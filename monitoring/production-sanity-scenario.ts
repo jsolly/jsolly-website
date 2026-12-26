@@ -380,9 +380,10 @@ export function productionScenario(origin: string): SanityScenario {
 		);
 		const cards = library.locator(".recipe-card");
 		const nextCard = cards.nth(await cards.count());
+		// The library loads its next batch as this button scrolls into view.
 		await library
 			.getByRole("button", { name: "Load more recipes", exact: true })
-			.click();
+			.scrollIntoViewIfNeeded();
 		await nextCard.waitFor();
 		await verifyHttp(page.url());
 	}
