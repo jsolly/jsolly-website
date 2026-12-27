@@ -19,7 +19,6 @@ const SEARCH_CRAWLER =
 const CLAUDE_AGENT =
 	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; Claude-Agent/1.0";
 const REPORTER_MODULE = /\/report-error-client\.[^/]+\.js$/u;
-const SOURCE_PATH = /^\//u;
 const REPORT_KEYS = new Set([
 	"category",
 	"page",
@@ -52,6 +51,8 @@ it("A visitor's browser reports an uncaught page error to monitoring with its ki
 			causeName,
 			causeMessage,
 			source,
+			line,
+			column,
 			release,
 		} = body;
 		assert.deepEqual(
@@ -63,9 +64,9 @@ it("A visitor's browser reports an uncaught page error to monitoring with its ki
 		assert.equal(causeName, "Error");
 		assert.equal(typeof causeMessage, "string");
 		assert.equal(String(causeMessage).includes(UNCAUGHT_MESSAGE), true);
-		assert.equal(typeof source, "string");
-		assert.match(String(source), SOURCE_PATH);
-		assert.equal(String(source).includes("?"), false);
+		assert.equal(source, PAGE);
+		assert.equal(line, 12);
+		assert.equal(column, 3);
 		assert.equal(release, await builtRelease());
 	} finally {
 		await close();
