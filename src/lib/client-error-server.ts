@@ -12,6 +12,13 @@ import {
 	FORWARDING_PROBE,
 	isErrorCategory,
 } from "./error-categories.js";
+import {
+	clientClassOf,
+	type ErrorDiagnostics,
+	readErrorDiagnostics,
+	releaseOf,
+	storedUserAgent,
+} from "./error-diagnostics.js";
 
 /**
  * A validated report: a fixed category with its fixed text and a published
@@ -25,6 +32,10 @@ export type ClientErrorReport =
 			readonly page: string;
 			readonly message: string;
 			readonly cause?: RegistrationCause;
+			readonly diagnostics?: ErrorDiagnostics;
+			readonly userAgent?: string;
+			readonly client?: "automated" | "browser";
+			readonly deployment?: string;
 	  }
 	| {
 			readonly level: "info";
@@ -36,7 +47,8 @@ export type ClientErrorReport =
 /** What admission decides for a validated report. */
 export type Admission = "allow" | "limited" | "duplicate" | "unavailable";
 
-const MAX_BYTES = 512;
+const MAX_BYTES = 2048;
+const DEPLOYMENT_ID = /^[A-Za-z0-9_-]{1,64}$/u;
 const JSON_TYPE = /^application\/json(?:;\s*charset=utf-8)?$/iu;
 const BYTE_LENGTH = /^\d+$/u;
 const HEADERS = Object.freeze({
@@ -109,19 +121,63 @@ function reportFields(body: unknown) {
 		: null;
 }
 
+function receiverContext(request: Request): {
+	readonly userAgent?: string;
+	readonly client?: "automated" | "browser";
+	readonly deployment?: string;
+} {
+	const userAgent = storedUserAgent(request.headers.get("user-agent"));
+	const client = clientClassOf(userAgent);
+	const deployment = process.env.VERCEL_DEPLOYMENT_ID;
+	return {
+		...(userAgent !== undefined ? { userAgent } : {}),
+		...(client !== undefined ? { client } : {}),
+		...(deployment !== undefined && DEPLOYMENT_ID.test(deployment)
+			? { deployment }
+			: {}),
+	};
+}
+
+function onlyKeys(body: object, allowed: ReadonlySet<string>): boolean {
+	return Object.keys(body).every((key) => allowed.has(key));
+}
+
+function registrationRelease(body: object): ErrorDiagnostics | "invalid" {
+	if (
+		!onlyKeys(
+			body,
+			new Set(["category", "page", "causeName", "causeCode", "release"]),
+		)
+	)
+		return "invalid";
+	if (!("release" in body)) return {};
+	const release = releaseOf(body.release);
+	return release === undefined ? "invalid" : { release };
+}
+
+function probeFields(body: object): ErrorDiagnostics | "invalid" {
+	return onlyKeys(body, new Set(["category", "page"])) ? {} : "invalid";
+}
+
 function acceptedReport(
 	category: string,
 	page: string,
 	cause: RegistrationCause | null,
+	diagnostics: ErrorDiagnostics,
+	context: ReturnType<typeof receiverContext>,
 ): ClientErrorReport | null {
 	if (category === FORWARDING_PROBE.category) {
 		return { level: "info", category, page, message: FORWARDING_PROBE.message };
 	}
 	if (!isErrorCategory(category)) return null;
 	const message = ERROR_CATEGORIES[category];
+	const extras = {
+		...(Object.keys(diagnostics).length > 0 ? { diagnostics } : {}),
+		...context,
+	};
 	return cause === null
-		? { level: "error", category, page, message }
-		: { level: "error", category, page, message, cause };
+		? { level: "error", category, page, message, ...extras }
+		: { level: "error", category, page, message, cause, ...extras };
 }
 
 // The fields of a failed forward that identify it without its message, which
@@ -183,7 +239,20 @@ export async function handleClientError(request: Request): Promise<Response> {
 	const cause = readRegistrationCause(fields.body);
 	if (cause === "invalid") return respond(400);
 	if (cause === "legacy") return respond(204);
-	const report = acceptedReport(fields.category, fields.page, cause);
+	const diagnostics =
+		fields.category === "recipe-update-registration"
+			? registrationRelease(fields.body)
+			: fields.category === FORWARDING_PROBE.category
+				? probeFields(fields.body)
+				: readErrorDiagnostics(fields.body);
+	if (diagnostics === "invalid") return respond(400);
+	const report = acceptedReport(
+		fields.category,
+		fields.page,
+		cause,
+		diagnostics,
+		receiverContext(request),
+	);
 	if (report === null) return respond(400);
 
 	const admission = await admitClientError(report);
@@ -205,6 +274,15 @@ export async function handleClientError(request: Request): Promise<Response> {
 							causeName: report.cause.name,
 							causeMessage: report.cause.message,
 						}
+					: {}),
+				...(report.level === "error" && report.diagnostics
+					? report.diagnostics
+					: {}),
+				...(report.level === "error" && report.userAgent
+					? { userAgent: report.userAgent, client: report.client }
+					: {}),
+				...(report.level === "error" && report.deployment
+					? { deployment: report.deployment }
 					: {}),
 				...failureFields(error),
 			}),

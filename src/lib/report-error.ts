@@ -34,14 +34,15 @@ export const reportError: ReportError = async (category, cause) => {
 
 /**
  * Reports this page's uncaught errors, Astro hydration errors and unhandled
- * rejections through `reportError` by category alone; the event's details
- * never reach it.
+ * rejections through `reportError`. The reporter keeps a sanitized name,
+ * short message and source location; query strings and form contents stay
+ * on the device.
  */
 export function installErrorReporting(): void {
-	const runtime = () => void reportError("client-runtime");
+	const runtime = (event: Event) => void reportError("client-runtime", event);
 	window.addEventListener("error", runtime);
 	window.addEventListener("astro:hydration-error", runtime);
-	window.addEventListener("unhandledrejection", () => {
-		void reportError("client-async");
+	window.addEventListener("unhandledrejection", (event) => {
+		void reportError("client-async", event.reason);
 	});
 }

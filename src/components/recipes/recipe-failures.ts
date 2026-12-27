@@ -21,24 +21,22 @@ export type RecipeFailureCategory = Extract<
 	| "recipe-update-library"
 >;
 
-const REGISTRATION = "recipe-update-registration";
-
 /**
  * Records a failure its caller recovers from: sends the category to the
  * site's client-error monitoring and logs `message` with the cause's error
  * name, when there is a cause, to the console. The cause's own message stays
- * out of the console, since it can quote the reader's stored data; only a
- * registration failure hands monitoring its cause, which the reporter
- * classifies on the device (src/lib/report-error-client.ts). The reporter
- * never rejects, and this never throws: the caller has already chosen how the
- * page carries on.
+ * out of the console, since it can quote the reader's stored data. Monitoring
+ * receives a sanitized name and short message from the reporter
+ * (src/lib/report-error-client.ts); a registration failure is classified on
+ * the device first. The reporter never rejects, and this never throws: the
+ * caller has already chosen how the page carries on.
  */
 export function reportFailure(
 	category: RecipeFailureCategory,
 	message: string,
 	cause?: unknown,
 ): void {
-	void reportError(category, category === REGISTRATION ? cause : undefined);
+	void reportError(category, cause);
 	if (cause === undefined) console.error(message);
 	else
 		console.error(

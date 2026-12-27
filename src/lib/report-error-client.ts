@@ -1,11 +1,18 @@
 import { classifyRegistrationFailure } from "../components/recipes/recipe-registration-report.js";
 import { SITE_ORIGIN } from "../content/constants.js";
 import type { ErrorCategory } from "./error-categories.js";
+import {
+	causeNameOf,
+	type ErrorDiagnostics,
+	sanitizeCauseMessage,
+	sourcePathOf,
+} from "./error-diagnostics.js";
+import { isReleaseId } from "./release-id.js";
 
 /**
  * Reports one failure by its category. It never rejects, so a caller can
- * discard the promise. Only `recipe-update-registration` takes a cause, the
- * value `register()` rejected with, which is classified on the device.
+ * discard the promise. `cause` is the value that failed: `register()`'s
+ * rejection, an Error, an ErrorEvent, or a recipe storage failure.
  */
 export type ReportError = (
 	category: ErrorCategory,
@@ -17,6 +24,11 @@ interface ReportBody {
 	readonly page: string;
 	readonly causeName?: string;
 	readonly causeCode?: string;
+	readonly causeMessage?: string;
+	readonly source?: string;
+	readonly line?: number;
+	readonly column?: number;
+	readonly release?: string;
 }
 
 const ENDPOINT = "/api/client-error/";
@@ -31,6 +43,12 @@ const CRAWLER =
 	/(?:googlebot|adsbot-google|mediapartners-google|feedfetcher-google|storebot-google|google-inspectiontool|bingbot|duckduckbot|baiduspider|yandexbot|applebot|facebookexternalhit|meta-externalagent|meta-webindexer|twitterbot|linkedinbot|slackbot|discordbot|petalbot|ahrefsbot|semrushbot|bytespider|gptbot|oai-searchbot|chatgpt-user|claudebot|amazonbot|ia_archiver|chrome-lighthouse)/iu;
 const REPORTING_FAILED =
 	"Client error reporting failed; reports may not reach monitoring.";
+const STACK_FRAME =
+	/(?:https?:\/\/[^\s)]+|\/[^\s)]+):(?<line>\d+):(?<column>\d+)/u;
+const STACK_TAIL = /:\d+:\d+$/u;
+
+const stackGroup = (match: RegExpExecArray, name: string): string | undefined =>
+	match.groups?.[name];
 
 // Every recipe-update phase shares the generic category's one attempt.
 function attemptSlot(category: ErrorCategory) {
@@ -41,6 +59,97 @@ function attemptSlot(category: ErrorCategory) {
 // recipe-update phases), and whether a failed send was logged.
 const sent = new Set<string>();
 let failureLogged = false;
+
+/** The release this document was built as, when the update notice names one. */
+function pageRelease(): string | undefined {
+	const value = document
+		.querySelector("#site-update-notice")
+		?.getAttribute("data-release");
+	return isReleaseId(value) ? value : undefined;
+}
+
+function locationOf(
+	filename: unknown,
+	line: unknown,
+	column: unknown,
+): Pick<ErrorDiagnostics, "source" | "line" | "column"> {
+	const source = sourcePathOf(filename, SITE_ORIGIN);
+	return {
+		...(source !== undefined ? { source } : {}),
+		...(typeof line === "number" && Number.isInteger(line) && line >= 0
+			? { line }
+			: {}),
+		...(typeof column === "number" && Number.isInteger(column) && column >= 0
+			? { column }
+			: {}),
+	};
+}
+
+function locationFromStack(
+	stack: string | undefined,
+): Pick<ErrorDiagnostics, "source" | "line" | "column"> {
+	if (stack === undefined) return {};
+	for (const frame of stack.split("\n")) {
+		const match = STACK_FRAME.exec(frame);
+		if (match === null) continue;
+		const filename = match[0]?.replace(STACK_TAIL, "");
+		const line = Number(stackGroup(match, "line"));
+		const column = Number(stackGroup(match, "column"));
+		const location = locationOf(filename, line, column);
+		if (location.source !== undefined) return location;
+	}
+	return {};
+}
+
+function fromError(error: Error): ErrorDiagnostics {
+	const name = causeNameOf(error.name) ?? "Error";
+	const message = sanitizeCauseMessage(error.message);
+	return {
+		causeName: name,
+		...(message !== undefined ? { causeMessage: message } : {}),
+		...locationFromStack(error.stack),
+	};
+}
+
+function fromErrorEvent(event: ErrorEvent): ErrorDiagnostics {
+	const nested = event.error instanceof Error ? fromError(event.error) : {};
+	const message = sanitizeCauseMessage(event.message) ?? nested.causeMessage;
+	const location = locationOf(event.filename, event.lineno, event.colno);
+	return {
+		causeName: nested.causeName ?? "Error",
+		...(message !== undefined ? { causeMessage: message } : {}),
+		...(location.source !== undefined ? location : nested),
+	};
+}
+
+/** Sanitized diagnostics for `cause`, or an empty object when none can be read. */
+function diagnosticsOf(cause: unknown): ErrorDiagnostics {
+	if (cause instanceof ErrorEvent) return fromErrorEvent(cause);
+	if (cause instanceof Error) return fromError(cause);
+	if (
+		typeof PromiseRejectionEvent !== "undefined" &&
+		cause instanceof PromiseRejectionEvent
+	)
+		return diagnosticsOf(cause.reason);
+	if (cause instanceof CustomEvent) {
+		const detail = cause.detail;
+		if (detail instanceof Error) return fromError(detail);
+		if (
+			typeof detail === "object" &&
+			detail !== null &&
+			"error" in detail &&
+			detail.error instanceof Error
+		)
+			return fromError(detail.error);
+	}
+	if (typeof cause === "string") {
+		const message = sanitizeCauseMessage(cause);
+		return message === undefined
+			? {}
+			: { causeName: "Error", causeMessage: message };
+	}
+	return {};
+}
 
 /** The body to post for this failure, or null when this page sends nothing. */
 function reportBody(
@@ -54,9 +163,15 @@ function reportBody(
 	}
 	const slot = attemptSlot(category);
 	if (sent.has(slot) || sent.size >= REPORTS_PER_PAGE) return null;
+	const release = pageRelease();
 	if (category !== REGISTRATION) {
 		sent.add(slot);
-		return { category, page: pathname };
+		return {
+			category,
+			page: pathname,
+			...diagnosticsOf(cause),
+			...(release !== undefined ? { release } : {}),
+		};
 	}
 	// Classified here, after the failure; only a name and a code leave the device.
 	const outcome = classifyRegistrationFailure(cause, {
@@ -70,15 +185,18 @@ function reportBody(
 		page: pathname,
 		causeName: outcome.name,
 		causeCode: outcome.code,
+		...(release !== undefined ? { release } : {}),
 	};
 }
 
 /**
  * The page's reporter: at most three attempts per page load, one for all
  * recipe-update phases, never retried. Only production pages send, never for a
- * known crawler, and only the category, the pathname and, for a registration
- * failure, its classified cause name and code. A failed send writes one fixed
- * line to the console per page and is otherwise contained.
+ * known crawler. A report names the category and pathname, the page release
+ * when the document has one, and a sanitized cause when the failure carried
+ * one. A registration failure still sends only its classified name and code.
+ * A failed send writes one fixed line to the console per page and is otherwise
+ * contained.
  */
 export const sendErrorReport: ReportError = async (category, cause) => {
 	try {

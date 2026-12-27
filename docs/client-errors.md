@@ -19,23 +19,29 @@ browser reportError(category)
 
 ## What leaves the browser
 
-Only a fixed category from `src/lib/error-categories.ts` and the page's
-pathname. At most three attempts per page load are sent, with no retry. Recipe
-update failures share one attempt across their registration, download, worker
-version, network check, activation and library-update categories. The first
-failure keeps its specific category; later failures in that family do not add
-reports. Older installed documents can still send the generic `recipe-update`
-category. The receiver accepts a category only from that vocabulary, plus the
-production sanity check's fixed `forwarding-probe` (see Forwarding liveness), and a page
-only from the build's route manifest, so error messages, stacks, query strings,
-user input, IP addresses and identifiers never reach CloudWatch. Never widen this
-boundary to carry an `Error`, its message or anything a visitor typed.
+A report names a fixed category from `src/lib/error-categories.ts` and the
+page's pathname. When the failure carried a cause, the browser also sends a
+sanitized `causeName`, a `causeMessage` of at most 180 characters with URL
+query strings and emails removed, a same-origin `source` path, `line` and
+`column` when the browser reported them, and the page `release` from
+`#site-update-notice` when that notice is present. At most three attempts per
+page load are sent, with no retry. Recipe update failures share one attempt
+across their registration, download, worker version, network check, activation
+and library-update categories. The first failure keeps its specific category;
+later failures in that family do not add reports. Older installed documents
+can still send the generic `recipe-update` category, or a category and page
+alone. The receiver accepts a category only from that vocabulary, plus the
+production sanity check's fixed `forwarding-probe` (see Forwarding liveness),
+and a page only from the build's route manifest. Query strings, fragments,
+cookies, saved settings, form contents, full stack traces, IP addresses and
+visitor identifiers never reach CloudWatch.
 
 A known crawler sends nothing, whatever fails. Between December 8 and 26, 2026
 all ten `client-runtime` reports came from Applebot, Googlebot and
-OAI-SearchBot, matched by minute in Vercel's request metrics
-(`vercel.cdn_request.count` for `/api/client-error/`, grouped by
-`clientUserAgent`), which is also how to find who sent a later report.
+OAI-SearchBot. `Claude-Agent` is not treated as a crawler: a failure it meets
+is a real report. The receiver stores a truncated User-Agent and a coarse
+`client` class (`browser` or `automated`) from that header, so a later report
+shows whether a normal reader or an automated browser sent it.
 
 `recipe-browse` leaves out one case: an installed app that opens on an older
 release, whose summary library answers 404 because the newer deployment no
@@ -53,7 +59,8 @@ until a prerendered document is activated, so that case does not call
 `register()` at all. A failure that means the worker itself is broken (an HTTP
 status, a redirect, a MIME type, evaluation, TLS, or a scope other than
 `/recipes/`) is posted as `causeName` (the DOMException name) and `causeCode`
-(a short code this repository owns). The receiver expands that code to
+(a short code this repository owns), plus the page `release` when the
+document names one. The receiver expands that code to
 `causeMessage`, including the HTTP status or MIME type when the browser
 reported one, and rejects any other extra field or sentence. An unrecognized
 failure is reported with its name and the fixed sentence "Unrecognized service
@@ -70,10 +77,12 @@ like this:
 
 `api/client-error.ts` validates the report, then writes one structured line. An
 error report takes this shape; the forwarding probe writes the `info` line shown
-under Forwarding liveness instead:
+under Forwarding liveness instead. Older pages that still send only a category
+and page are accepted; the receiver still adds User-Agent, client class and
+deployment when those are available:
 
 ```json
-{"level":"error","message":"Client error reported on /recipes/","context":{"category":"recipe-update","page":"/recipes/"},"error":{"name":"recipe-update","message":"A recipe app update failed."}}
+{"level":"error","message":"Client error reported on /recipes/lemon-salmon-and-asparagus/","context":{"category":"client-runtime","page":"/recipes/lemon-salmon-and-asparagus/","causeName":"TypeError","causeMessage":"Cannot read properties of undefined (reading 'servings')","source":"/_astro/RecipePage.abcd1234.js","line":120,"column":18,"release":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","userAgent":"Mozilla/5.0 ... Claude-Agent/1.0","client":"automated","deployment":"dpl_example"},"error":{"name":"client-runtime","message":"A client script failed. TypeError: Cannot read properties of undefined (reading 'servings')"}}
 ```
 
 shared-infra's enricher reads `message` and `error` into the email's `error:`
@@ -99,7 +108,8 @@ never count it, and the browser reporter cannot send it.
 The probe starts at the receiver, so the browser half has its own check:
 `tests/site/error-reporting.test.ts` serves the built site under
 `https://www.jsolly.com`, raises an uncaught error on a page and requires the
-browser to post exactly its category and pathname to `/api/client-error/`.
+browser to post its category, pathname and sanitized cause to
+`/api/client-error/`. A Claude-Agent user agent still sends that report.
 
 A broken path (Vercel OIDC disabled or switched to the Global issuer, role trust
 drift, a deleted stream, an SDK regression) therefore fails that run and shows as
@@ -244,7 +254,7 @@ After the stack exists, send one deliberate report from a browser on
 `https://www.jsolly.com/`:
 
 ```js
-fetch("/api/client-error/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category: "client-runtime", page: "/" }) }).then((r) => r.status)
+fetch("/api/client-error/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category: "client-runtime", page: "/", causeName: "Error", causeMessage: "deliberate report" }) }).then((r) => r.status)
 ```
 
 Expect `204`, then a line in `/jsolly-website/client-errors`. Five such reports,

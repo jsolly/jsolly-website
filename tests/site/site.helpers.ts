@@ -177,6 +177,28 @@ export async function openAsProduction(
 	}
 }
 
+/** The message an uncaught-error scenario throws, which the report must name. */
+export const UNCAUGHT_MESSAGE = "recipe island missed a required node";
+
+/**
+ * Raises a page error the reporter hears, as a broken script would. The
+ * filename carries a query so the scenario can require the report to drop it.
+ */
+export function raiseUncaught(page: Page): Promise<unknown> {
+	return page.evaluate((message) => {
+		const error = new Error(message);
+		window.dispatchEvent(
+			new ErrorEvent("error", {
+				message,
+				filename: `${location.href}?visitor=1`,
+				lineno: 12,
+				colno: 3,
+				error,
+			}),
+		);
+	}, UNCAUGHT_MESSAGE);
+}
+
 interface Answer {
 	readonly status: number;
 	readonly contentType: string;

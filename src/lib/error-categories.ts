@@ -1,7 +1,9 @@
-// A fixed vocabulary shared by the browser and receiver. Never pass an Error,
-// its message, a query string, or user-entered text to this reporting boundary.
-// recipe-update-registration may also carry a classified cause name and a
-// canonical cause message from recipe-registration-report.ts.
+// A fixed vocabulary shared by the browser and receiver. Query strings,
+// cookies, form contents and visitor identifiers never enter this boundary.
+// A report may also carry a sanitized cause name, a short cause message, a
+// same-origin source path and the page release. recipe-update-registration
+// carries a classified cause name and a canonical cause message from
+// recipe-registration-report.ts instead of the browser's own sentence.
 export const ERROR_CATEGORIES = Object.freeze({
 	"client-runtime": "A client script failed.",
 	"client-async": "A client operation failed asynchronously.",
