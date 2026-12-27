@@ -1,3 +1,5 @@
+import { isReleaseId } from "../../lib/release-id.js";
+
 // Classifies navigator.serviceWorker.register() rejections. The page loads this
 // module only after register() rejects, so the recipe startup budget does not
 // include it. Reported causes are a DOMException name plus a code. The log
@@ -138,25 +140,41 @@ export function classifyRegistrationFailure(
 		: { name, code: "unrecognized" };
 }
 
+const REGISTRATION_KEYS = new Set([
+	"category",
+	"page",
+	"causeName",
+	"causeCode",
+	"release",
+]);
+
 /**
  * Reads the registration cause of a client-error `body`. A registration report
  * carries both `causeName` and `causeCode`, naming a canonical message, or
- * neither; every other category carries only `category` and `page`. Returns
- * the cause; `legacy` for an older client's registration report without one,
- * which is acknowledged and not logged; `invalid` for a body to refuse; and
- * `null` for any other accepted report.
+ * neither; it may also name the page `release`. Every other category is left
+ * to the receiver's diagnostic reader. Returns the cause; `legacy` for an
+ * older client's registration report without one, which is acknowledged and
+ * not logged; `invalid` for a body to refuse; and `null` for any other
+ * accepted report.
  */
 export function readRegistrationCause(
 	body: object,
 ): RegistrationCause | "legacy" | "invalid" | null {
 	const fields = new Map(Object.entries(body));
-	if (fields.get("category") !== "recipe-update-registration")
-		return fields.size === 2 ? null : "invalid";
+	if (fields.get("category") !== "recipe-update-registration") return null;
 	if (fields.size === 2) return "legacy";
+	for (const key of fields.keys()) {
+		if (!REGISTRATION_KEYS.has(key)) return "invalid";
+	}
 	const name = fields.get("causeName");
 	const message = registrationCauseMessage(name, fields.get("causeCode"));
-	// A canonical message implies a string name; the check narrows it.
-	if (fields.size !== 4 || message === null || typeof name !== "string")
+	const release = fields.get("release");
+	if (
+		message === null ||
+		typeof name !== "string" ||
+		(release !== undefined && !isReleaseId(release))
+	)
 		return "invalid";
+	if (fields.size !== (release === undefined ? 4 : 5)) return "invalid";
 	return { name, message };
 }

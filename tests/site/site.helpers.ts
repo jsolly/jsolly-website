@@ -177,6 +177,18 @@ export async function openAsProduction(
 	}
 }
 
+/** The message an uncaught-error scenario throws, which the report must name. */
+export const UNCAUGHT_MESSAGE = "recipe island missed a required node";
+
+/** Throws an uncaught error on `page` after the current turn, as a broken script would. */
+export function raiseUncaught(page: Page): Promise<unknown> {
+	return page.evaluate((message) => {
+		setTimeout(() => {
+			throw new Error(message);
+		});
+	}, UNCAUGHT_MESSAGE);
+}
+
 interface Answer {
 	readonly status: number;
 	readonly contentType: string;

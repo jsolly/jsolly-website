@@ -49,24 +49,47 @@ class ClientErrorEventRejected extends Error {
  * reads, `message` plus top-level `error: { name, message }`; the forwarding
  * probe is an info line the `{ $.level = "error" }` metric pattern never counts.
  * Only validated fields reach it: a fixed category, its fixed text, a published
- * route, and, for a classified recipe registration failure, that failure's
- * cause name and canonical cause message.
+ * route, a sanitized cause when the browser sent one, a truncated User-Agent,
+ * and the deployment that received the report.
  */
 function logLine(report: ClientErrorReport): string {
 	const { level, category, page, message } = report;
 	if (level === "info") {
 		return JSON.stringify({ level, message, context: { category, page } });
 	}
-	const { cause } = report;
+	const { cause, diagnostics, userAgent, client, deployment } = report;
+	const causeName = cause?.name ?? diagnostics?.causeName;
+	const causeMessage = cause?.message ?? diagnostics?.causeMessage;
+	const context = {
+		category,
+		page,
+		...(causeName !== undefined ? { causeName } : {}),
+		...(causeMessage !== undefined ? { causeMessage } : {}),
+		...(diagnostics?.source !== undefined
+			? { source: diagnostics.source }
+			: {}),
+		...(diagnostics?.line !== undefined ? { line: diagnostics.line } : {}),
+		...(diagnostics?.column !== undefined
+			? { column: diagnostics.column }
+			: {}),
+		...(diagnostics?.release !== undefined
+			? { release: diagnostics.release }
+			: {}),
+		...(userAgent !== undefined ? { userAgent } : {}),
+		...(client !== undefined ? { client } : {}),
+		...(deployment !== undefined ? { deployment } : {}),
+	};
+	const detail =
+		causeName !== undefined && causeMessage !== undefined
+			? `${causeName}: ${causeMessage}`
+			: (causeMessage ?? causeName);
 	return JSON.stringify({
 		level,
 		message: `Client error reported on ${page}`,
-		context: cause
-			? { category, page, causeName: cause.name, causeMessage: cause.message }
-			: { category, page },
+		context,
 		error: {
 			name: category,
-			message: cause ? `${message} ${cause.name}: ${cause.message}` : message,
+			message: detail === undefined ? message : `${message} ${detail}`,
 		},
 	});
 }
