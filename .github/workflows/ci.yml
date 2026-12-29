@@ -65,7 +65,14 @@ jobs:
           npm run recipes:audit
           npm run check:md
           npm run check:ts
+      # Vercel's production settings, so a change that breaks only the hosted
+      # build (its ?dpl= asset pins) fails here, before it can merge.
       - name: Build
+        env:
+          VERCEL: "1"
+          VERCEL_ENV: production
+          VERCEL_SKEW_PROTECTION_ENABLED: "1"
+          VERCEL_DEPLOYMENT_ID: dpl_ci
         run: npm run build
       - name: Browser end-to-end tests
         run: npm test

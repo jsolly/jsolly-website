@@ -15,6 +15,10 @@ declare global {
 	}
 }
 
+/** A request as the page's HTML names it: its path and any `?dpl=` pin. */
+const asNamed = ({ pathname, search }: URL) => `${pathname}${search}`;
+
+/** Every island module `path`'s HTML names, as written there. */
 async function islandModules(path: string): Promise<Set<string>> {
 	const html = await readFile(join(DIST, path, "index.html"), "utf8");
 	return new Set(
@@ -49,9 +53,9 @@ export async function nodeReuse(
 	try {
 		await stubOffOrigin(context, origin);
 		await context.route(
-			(url) => held.has(url.pathname),
+			(url) => held.has(asNamed(url)),
 			async (route) => {
-				intercepted.add(new URL(route.request().url()).pathname);
+				intercepted.add(asNamed(new URL(route.request().url())));
 				await released;
 				await route.continue();
 			},

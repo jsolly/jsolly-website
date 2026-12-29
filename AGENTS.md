@@ -190,7 +190,7 @@ If a green merge creates no Vercel deployment, verify that the project's Git con
 ## CI and local checks
 
 - `.git-hooks/pre-commit` runs fast local checks: Markdown lint when Markdown is staged, Biome and `check:ts`. Docs-only commits stop after Markdown lint. The browser suite needs a build, so it runs in CI.
-- GitHub Actions (`.github/workflows/ci.yml`) runs one `ci` job covering path-scoped `check:actions` and `cfn-lint`, Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, `check:ts`, `npm run build`, the browser suite (`npm test`), and `npm run check:a11y` ([development and release](docs/development.md)).
+- GitHub Actions (`.github/workflows/ci.yml`) runs one `ci` job covering path-scoped `check:actions` and `cfn-lint`, Biome, YAML lint, Knip, `redirects:check`, `recipes:check`, `recipes:audit`, Markdown lint, `check:ts`, `npm run build` with Vercel's production settings, the browser suite (`npm test`), and `npm run check:a11y` ([development and release](docs/development.md)).
 - The same template-sample axe audit runs in `.github/workflows/a11y.yml` daily and on dispatch, outside required `ci`; it reports to shared-infra's `/shared-infra/scheduled-checks` log group through OIDC ([accessibility](docs/accessibility.md), [shared-infra fields → Coverage](docs/shared-infra.md#coverage)).
 
 ## Conventions

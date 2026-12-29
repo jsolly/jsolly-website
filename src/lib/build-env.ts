@@ -5,12 +5,12 @@ export type VercelEnv = "production" | "preview" | "development";
 export interface BuildEnv {
 	/** `MAINTENANCE_MODE=true`: every page renders only the maintenance notice. */
 	readonly maintenance: boolean;
-	/** Vercel's deployment target; `undefined` for local and CI builds. */
+	/** Vercel's deployment target; `undefined` for local builds. */
 	readonly vercelEnv: VercelEnv | undefined;
 	/**
 	 * The deployment ID build assets carry as `?dpl=` so Vercel Skew Protection
-	 * serves each page the assets it was built with; `undefined` for local and
-	 * CI builds, which stay portable.
+	 * serves each page the assets it was built with; `undefined` for local
+	 * builds, which stay portable. CI builds carry a made-up one.
 	 */
 	readonly assetPin: string | undefined;
 }

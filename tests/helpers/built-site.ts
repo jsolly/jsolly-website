@@ -11,6 +11,15 @@ export const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 /** The repository's built site, as `npm run build` writes it. */
 export const DIST = join(ROOT, "dist");
 
+const PINNED_ASSET = /\/_astro\/[^"?]+\?dpl=(?<pin>[\w-]+)/u;
+
+/** The `?dpl=` pin the build's assets carry; undefined for an unpinned build. */
+export async function builtAssetPin(): Promise<string | undefined> {
+	const html = await readFile(join(DIST, "index.html"), "utf8");
+	const { pin } = PINNED_ASSET.exec(html)?.groups ?? {};
+	return pin;
+}
+
 /** The release the build records in dist/release.json. */
 export async function builtRelease(): Promise<ReleaseId> {
 	const { sha } = fieldsOf(
