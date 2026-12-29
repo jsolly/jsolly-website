@@ -26,7 +26,7 @@ import {
 import { fieldsOf } from "../../src/lib/guards.ts";
 import { isReleaseId, type ReleaseId } from "../../src/lib/release-id.ts";
 import { waitForHydration } from "../helpers/browser.ts";
-import { builtRelease, DIST } from "../helpers/built-site.ts";
+import { builtAssetPin, builtRelease, DIST } from "../helpers/built-site.ts";
 import { serveSite, type VercelSite } from "../helpers/deployment.ts";
 import { it as suiteIt } from "../helpers/fixtures.ts";
 import { SETTINGS_KEY } from "./recipes.helpers.ts";
@@ -131,7 +131,7 @@ async function copyAtRelease(
 		writeFile(join(directory, MARKERS.json), JSON.stringify({ release })),
 		writeFile(join(directory, MARKERS.markdown), `# Release ${release}\n`),
 	]);
-	await buildRecipePwa(directory, { assetPin: undefined });
+	await buildRecipePwa(directory, { assetPin: await builtAssetPin() });
 	return { release, directory };
 }
 
