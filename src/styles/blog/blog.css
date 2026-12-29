@@ -5,7 +5,7 @@
    motion.css, in that order, plus theme.css's dark social-icon and print code
    rules. A few rules moved so that rules ending in the same element run from
    lower to higher specificity; none moved past a rule of equal specificity
-   setting the same property, so the cascade is unchanged. */
+   setting the same property on the same element, so the cascade is unchanged. */
 @layer blog {
 	:where(.reading-section) * {
 		box-sizing: border-box;
