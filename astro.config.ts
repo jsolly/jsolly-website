@@ -116,9 +116,7 @@ function vercelStaticAssets(
 		if (!deploymentId || type !== "asset" || !filename.startsWith("_astro/")) {
 			return;
 		}
-		const pin = `?${new URLSearchParams({ dpl: deploymentId })}`;
-		// Astro has already pinned the scripts in Vite's preload tables.
-		return filename.endsWith(pin) ? undefined : `/${filename}${pin}`;
+		return `/${filename}?${new URLSearchParams({ dpl: deploymentId })}`;
 	};
 	return {
 		name: "vercel-static-assets",
@@ -137,8 +135,7 @@ function vercelStaticAssets(
 							},
 						],
 						experimental: {
-							// Cover the stylesheets in Vite preload tables and CSS
-							// font/image references too.
+							// Cover Vite preload tables and CSS font/image references too.
 							renderBuiltUrl,
 						},
 					},
