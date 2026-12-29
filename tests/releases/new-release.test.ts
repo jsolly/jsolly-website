@@ -177,10 +177,9 @@ it("A visitor with the recipe app open in two tabs gets the new recipes offline 
 	});
 });
 
-it("A visitor who opens a recipe right after a new release is told to update before it saves offline, and it saves once they do", {
-	// Builds both releases, installs one, then waits for the browser to install the other: past 30 s is possible on CI.
-	timeout: 60_000,
-}, async ({ pwa }) => {
+it("A visitor who opens a recipe right after a new release is told to update before it saves offline, and it saves once they do", async ({
+	pwa,
+}) => {
 	await pwa.deploy("A");
 	await inContext(pwa, {}, async (context) => {
 		const page = await context.newPage();
