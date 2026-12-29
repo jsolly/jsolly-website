@@ -29,6 +29,8 @@ import {
 const UPDATE_READY = "The updated app is ready";
 const CHECK_FAILED = "Could not check the update.";
 const RELOAD_CHECK_FAILED = "Site update reload check failed.";
+const WORKER_REFUSED =
+	"Recipe save failed in service worker. Error: Reload this recipe before saving its updated version.";
 
 it("A visitor with the site open is told about a new release, can dismiss and reopen the notice, and can reload into it", async ({
 	site,
@@ -209,7 +211,11 @@ it("A visitor who opens a recipe right after a new release is told to update bef
 			.getByRole("status")
 			.filter({ hasText: "Available offline" })
 			.waitFor({ state: "visible", timeout: 30_000 });
-		assert.deepEqual(errors, []);
+		// The earlier worker logs its refusal; the page reports no failure.
+		assert.deepEqual(
+			errors.filter((error) => !error.startsWith(WORKER_REFUSED)),
+			[],
+		);
 	});
 });
 
