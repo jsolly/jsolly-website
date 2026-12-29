@@ -58,20 +58,6 @@ interface FoundUpdate {
 	readonly waiting: boolean;
 }
 
-/**
- * The update a worker this page verified offers, if any. A waiting worker
- * offers its release unless that is the loaded one and nothing controls the
- * page; the controller offers its release only when another tab activated it.
- */
-function offeredUpdate(
-	loaded: ReleaseId,
-	worker: FoundUpdate,
-	controlled: boolean,
-): FoundUpdate | null {
-	const offers = worker.release !== loaded || (worker.waiting && controlled);
-	return offers ? worker : null;
-}
-
 /** What the status says for `state`; `instructions` is the install guidance the page renders. */
 function statusText(state: RecipePwaState, instructions: string): string {
 	if (state.applying) return "Applying recipe update…";
@@ -130,6 +116,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 	const script = new URL(PWA_WORKER_PATH, location.origin).href;
 	// The release a previous reload of this tab tried and failed to reach.
 	const staleTarget = staleUpdateAttempt("recipes", loaded);
+	const controllerAtLoad = workers?.controller ?? null;
 	const state: RecipePwaState = {
 		online: navigator.onLine,
 		active: false,
@@ -176,6 +163,26 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 	const activated = (current: ServiceWorkerRegistration) =>
 		current.active?.state === "activated";
 
+	/**
+	 * The update `worker`, which serves `found.release`, offers, if any. A
+	 * waiting worker offers its release unless that is the loaded one and
+	 * nothing controls the page. The controller offers its release only when
+	 * another tab activated it after this page loaded, or when a reload into it
+	 * got an older page. Otherwise a page is as new as the site, so a different
+	 * controller is an older release, as right after a deployment.
+	 */
+	function offeredUpdate(
+		worker: ServiceWorker,
+		found: FoundUpdate,
+	): FoundUpdate | null {
+		const { release, waiting } = found;
+		const offers = waiting
+			? release !== loaded || workers?.controller !== null
+			: release !== loaded &&
+				(worker !== controllerAtLoad || release === staleTarget);
+		return offers ? found : null;
+	}
+
 	/** The release `worker` serves; throws when it is not the recipe worker at `script`. */
 	function recipeRelease(worker: ServiceWorker): Promise<ReleaseId> {
 		if (worker.scriptURL !== script)
@@ -219,19 +226,13 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			if (waiting !== null) {
 				const release = await recipeRelease(waiting);
 				if (waiting !== current.waiting) return true;
-				found = offeredUpdate(
-					loaded,
-					{ release, waiting: true },
-					controller !== null,
-				);
-			} else if (controller !== null && current.installing === null) {
-				// While a worker installs, the page can be newer than its controller,
-				// as right after a release, so the controller has no update to offer.
+				found = offeredUpdate(waiting, { release, waiting: true });
+			} else if (controller !== null) {
 				// A legacy worker without the handshake stays usable but cannot
 				// name an update; a failure here keeps any confirmed target.
 				const release = await recipeRelease(controller);
 				if (controller !== container.controller) return true;
-				found = offeredUpdate(loaded, { release, waiting: false }, true);
+				found = offeredUpdate(controller, { release, waiting: false });
 			}
 		} catch (error) {
 			if (
@@ -364,11 +365,10 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		const worker = current.waiting ?? workers.controller;
 		if (worker === null) throw new Error("Unexpected recipe worker");
 		const waiting = current.waiting === worker;
-		const offer = offeredUpdate(
-			loaded,
-			{ release: await recipeRelease(worker), waiting },
-			workers.controller !== null,
-		);
+		const offer = offeredUpdate(worker, {
+			release: await recipeRelease(worker),
+			waiting,
+		});
 		// Proceed only with the release the visitor was offered. Any other offer
 		// needs a second choice; no offer needs none, so it clears every
 		// outstanding problem and the status returns to what the workers serve.
@@ -430,11 +430,9 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		state.active = activated(current);
 		announceReady();
 		observeDownload(container, current);
-		current.addEventListener("updatefound", () => {
-			observeDownload(container, current);
-			// The controller's release is no longer the one to offer.
-			refreshInBackground(container, current);
-		});
+		current.addEventListener("updatefound", () =>
+			observeDownload(container, current),
+		);
 		render();
 		// Discover already-downloaded workers even when this document starts offline.
 		refreshInBackground(container, current);

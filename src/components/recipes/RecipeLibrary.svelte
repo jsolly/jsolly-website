@@ -154,7 +154,7 @@
 			if (!(await navigator.serviceWorker.getRegistration("/recipes/"))) return "";
 			const { saveRecipeOffline } = await import("./recipe-offline.js");
 			return (await saveRecipeOffline(initial.release, recipe.id)) === "update-first"
-				? "This recipe was prepared for printing. Choose Update and reload to save it offline."
+				? "This recipe was prepared for printing. To save it offline, choose Update and reload when it is offered, then print or open it again."
 				: "";
 		} catch (error) {
 			reportFailure("recipe-offline", "Recipe offline save failed.", error);

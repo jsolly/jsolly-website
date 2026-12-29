@@ -659,7 +659,7 @@ byte count. Downloads have bounded concurrency, body size and duration.
 Offline snapshot requests omit browser credentials so personalized HTML, such as a Vercel Toolbar injection, cannot replace the public build bytes. Normal online navigation still uses browser credentials.
 A page loads from the network, so right after a release it is newer than the
 installed worker, which saves only its own release. The page then says to choose
-**Update and reload** and saves once the updated worker controls it; nothing
+**Update and reload** when it is offered, and saves once the updated worker controls it; nothing
 failed, so nothing is reported.
 Only after every file validates does one registry write expose the recipe as
 saved. A failed or interrupted save preserves the previous saved version and

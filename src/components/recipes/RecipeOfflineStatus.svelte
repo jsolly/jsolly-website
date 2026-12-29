@@ -16,7 +16,7 @@
 		try {
 			updateFirst = (await saveRecipeOffline(pageRelease(), recipe.id)) === "update-first";
 			status = updateFirst
-				? "Choose Update and reload to save this version offline. Any previously saved version remains available."
+				? "This version can be saved offline after an app update. Choose Update and reload when it is offered. Any previously saved version remains available."
 				: "Available offline";
 		} catch (error) {
 			reportFailure("recipe-offline", "Recipe offline save failed.", error);

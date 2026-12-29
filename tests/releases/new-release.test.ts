@@ -191,7 +191,9 @@ it("A visitor who opens a recipe right after a new release is told to update bef
 		const save = page.locator(".recipe-offline-feedback");
 		await save
 			.getByRole("status")
-			.filter({ hasText: "Choose Update and reload to save this version" })
+			.filter({
+				hasText: "This version can be saved offline after an app update",
+			})
 			.waitFor({ state: "visible" });
 		assert.equal(await save.getByRole("button").count(), 0);
 

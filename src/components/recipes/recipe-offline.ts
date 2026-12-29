@@ -72,8 +72,13 @@ export async function saveRecipeOffline(
 		id,
 		release,
 	});
-	if (isRefused(reply) && (await askRelease(worker)) !== release)
-		return "update-first";
+	if (isRefused(reply) && (await askRelease(worker)) !== release) {
+		// Another tab can apply the update while the earlier worker answers.
+		const { controller } = navigator.serviceWorker;
+		return controller === null || controller === worker
+			? "update-first"
+			: saveRecipeOffline(release, id);
+	}
 	requireSaved(reply, id, release);
 	return "saved";
 }
