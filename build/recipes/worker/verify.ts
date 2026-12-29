@@ -40,7 +40,7 @@ export async function verifyResponse(
 	let size = 0;
 	try {
 		signal.throwIfAborted();
-		for (;;) {
+		while (true) {
 			// biome-ignore lint/performance/noAwaitInLoops: stream reads must be sequential to bound buffered bytes.
 			const chunk = await reader.read();
 			signal.throwIfAborted();

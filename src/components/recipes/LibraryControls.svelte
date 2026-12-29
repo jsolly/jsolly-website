@@ -306,6 +306,12 @@
 			font-size: 0.86rem;
 			font-weight: 600;
 		}
+		.nutrient-options label {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			min-height: 44px;
+		}
 		.inventory-count > label:first-child {
 			display: flex;
 			align-items: center;
@@ -357,12 +363,6 @@
 			align-items: center;
 			gap: 8px 20px;
 			flex-wrap: wrap;
-		}
-		.nutrient-options label {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			min-height: 44px;
 		}
 		@media (max-width: 600px) {
 			.library-controls {

@@ -10,17 +10,6 @@
 	:where(.reading-section) * {
 		box-sizing: border-box;
 	}
-	:where(.reading-section) a:not([data-slot]) {
-		color: var(--blue);
-		text-underline-offset: 0.18em;
-	}
-	:where(.reading-section) a:hover {
-		text-decoration-thickness: 2px;
-	}
-	:where(.reading-section) img {
-		max-width: 100%;
-		height: auto;
-	}
 	:where(.reading-section) input:not([data-slot]),
 	:where(.reading-section) select,
 	:where(.reading-section) a,
@@ -37,6 +26,17 @@
 	:where(.reading-section) td a,
 	:where(.reading-section) dd a {
 		font-weight: 600;
+	}
+	:where(.reading-section) a:not([data-slot]) {
+		color: var(--blue);
+		text-underline-offset: 0.18em;
+	}
+	:where(.reading-section) a:hover {
+		text-decoration-thickness: 2px;
+	}
+	:where(.reading-section) img {
+		max-width: 100%;
+		height: auto;
 	}
 	:where(.reading-section) input:not([data-slot]) {
 		font: inherit;
@@ -81,6 +81,10 @@
 		width: 100%;
 		aspect-ratio: 1.1;
 		object-fit: cover;
+	}
+	:where(.reading-section) .load-more p {
+		color: var(--muted);
+		font-size: 0.85rem;
 	}
 	:where(.reading-section) .card-copy > p:last-child {
 		font-size: 0.93rem;
@@ -262,10 +266,6 @@
 		margin: 1.8rem 0;
 		min-height: 100px;
 	}
-	:where(.reading-section) .load-more p {
-		color: var(--muted);
-		font-size: 0.85rem;
-	}
 
 	:where(.reading-section) .about-card {
 		background: var(--paper);
@@ -318,6 +318,9 @@
 			opacity 300ms cubic-bezier(0.4, 0, 0.2, 1),
 			transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
+	:where(.reading-section) .post-card :is(h2, h3) a {
+		color: var(--heading);
+	}
 	:where(.reading-section) .social-links a:is(:hover, :focus-visible) {
 		opacity: 1;
 		transform: scale(1.1);
@@ -365,9 +368,6 @@
 		font-size: 0.8rem;
 		color: var(--muted);
 		margin-right: 0.2rem;
-	}
-	:where(.reading-section) .post-card :is(h2, h3) a {
-		color: var(--heading);
 	}
 
 	:where(.reading-section) .share-actions img {
