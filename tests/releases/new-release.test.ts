@@ -3,7 +3,7 @@
 // its open tabs close.
 import assert from "node:assert/strict";
 import { vi } from "vitest";
-import { waitForHydration } from "../helpers/browser.ts";
+import { collectErrors, waitForHydration } from "../helpers/browser.ts";
 import {
 	checkForUpdate,
 	controlled,
@@ -29,6 +29,8 @@ import {
 const UPDATE_READY = "The updated app is ready";
 const CHECK_FAILED = "Could not check the update.";
 const RELOAD_CHECK_FAILED = "Site update reload check failed.";
+const WORKER_REFUSED =
+	"Recipe save failed in service worker. Error: Reload this recipe before saving its updated version.";
 
 it("A visitor with the site open is told about a new release, can dismiss and reopen the notice, and can reload into it", async ({
 	site,
@@ -172,6 +174,47 @@ it("A visitor with the recipe app open in two tabs gets the new recipes offline 
 			.getByRole("combobox", { name: SERVINGS_LABEL })
 			.selectOption("6");
 		await servingsSaved(reopened, 6);
+	});
+});
+
+it("A visitor who opens a recipe right after a new release is told to update before it saves offline, and it saves once they do", async ({
+	pwa,
+}) => {
+	await pwa.deploy("A");
+	await inContext(pwa, {}, async (context) => {
+		const page = await context.newPage();
+		await installApp(pwa, page);
+
+		const { release } = await pwa.deploy("B");
+		const errors = collectErrors(page);
+		await navigate(pwa, page, "/recipes/lemon-salmon-and-asparagus/");
+		assert.equal(await servedRelease(page), release);
+		const save = page.locator(".recipe-offline-feedback");
+		await save
+			.getByRole("status")
+			.filter({
+				hasText: "This version can be saved offline after an app update",
+			})
+			.waitFor({ state: "visible" });
+		assert.equal(await save.getByRole("button").count(), 0);
+
+		await page
+			.locator("#recipe-offline-status")
+			.filter({ hasText: UPDATE_READY })
+			.waitFor({ state: "visible" });
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("button", { name: "Update and reload" }).click(),
+		]);
+		await save
+			.getByRole("status")
+			.filter({ hasText: "Available offline" })
+			.waitFor({ state: "visible", timeout: 30_000 });
+		// The earlier worker logs its refusal; the page reports no failure.
+		assert.deepEqual(
+			errors.filter((error) => !error.startsWith(WORKER_REFUSED)),
+			[],
+		);
 	});
 });
 

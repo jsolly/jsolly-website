@@ -4,10 +4,10 @@
 // Development, Preview and maintenance builds omit both the aside and this
 // controller, so no cache-first worker registers there.
 
-import { fieldsOf } from "../../lib/guards.js";
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import type { ReleaseId } from "../../lib/release-id.js";
 import {
 	confirmUpdateReload,
+	readRelease,
 	reloadForUpdate,
 	requireElement,
 	staleUpdateAttempt,
@@ -17,7 +17,7 @@ import {
 import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.js";
 import { withRecipeActivation } from "./recipe-browse-coordination.js";
 import { reportFailure } from "./recipe-failures.js";
-import { askWorker, pageRelease, within } from "./recipe-worker-client.js";
+import { askRelease, pageRelease, within } from "./recipe-worker-client.js";
 import type { WorkerMessage } from "./recipe-worker-messages.js";
 
 /** Why the status shows a retry message instead of the plain announcement. */
@@ -110,7 +110,6 @@ interface RecipePwaElements {
 	readonly show: HTMLButtonElement;
 }
 
-const HANDSHAKE_MS = 5_000;
 const ACTIVATION_MS = 15_000;
 const UPDATE_CHECK_MS = 8_000;
 
@@ -178,22 +177,23 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 	const activated = (current: ServiceWorkerRegistration) =>
 		current.active?.state === "activated";
 
-	/** The release `worker` serves, as the recipe worker at `script` answers. */
-	async function askRelease(worker: ServiceWorker): Promise<ReleaseId> {
+	/** The release `worker` serves; throws when it is not the recipe worker at `script`. */
+	function recipeRelease(worker: ServiceWorker): Promise<ReleaseId> {
 		if (worker.scriptURL !== script)
 			throw new Error("Unexpected recipe worker");
-		const { release } = fieldsOf(
-			await askWorker(
-				worker,
-				{ type: "RECIPE_VERSION" },
-				HANDSHAKE_MS,
-				"Recipe version handshake timed out",
-			),
-		);
-		if (!isReleaseId(release))
-			throw new Error("Invalid recipe worker identity");
-		return release;
+		return askRelease(worker);
 	}
+
+	/**
+	 * Whether the site still serves the loaded release, so any other release a
+	 * worker holds is an older one. False when the site cannot be asked, as
+	 * offline, where the workers are all there is to go by.
+	 */
+	const loadedIsDeployed = () =>
+		readRelease().then(
+			(deployed) => deployed === loaded,
+			() => false,
+		);
 
 	// Readiness belongs to the loaded document, including an offline reload, so
 	// the controlling worker can release this client's previous snapshot.
@@ -229,7 +229,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		let found: FoundUpdate | null = null;
 		try {
 			if (waiting !== null) {
-				const release = await askRelease(waiting);
+				const release = await recipeRelease(waiting);
 				if (waiting !== current.waiting) return true;
 				found = offeredUpdate(
 					loaded,
@@ -239,10 +239,18 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 			} else if (controller !== null) {
 				// A legacy worker without the handshake stays usable but cannot
 				// name an update; a failure here keeps any confirmed target.
-				const release = await askRelease(controller);
+				const release = await recipeRelease(controller);
 				if (controller !== container.controller) return true;
 				found = offeredUpdate(loaded, { release, waiting: false }, true);
 			}
+			// A page loads from the network, so right after a release it is newer
+			// than the workers until its own finishes downloading.
+			if (
+				found !== null &&
+				found.release !== loaded &&
+				(await loadedIsDeployed())
+			)
+				found = null;
 		} catch (error) {
 			if (
 				superseded() ||
@@ -336,7 +344,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 				}
 				if (verifying || settled || worker.state !== "activated") return;
 				verifying = true;
-				if ((await askRelease(worker)) !== release)
+				if ((await recipeRelease(worker)) !== release)
 					throw new Error("Recipe controller identity changed");
 				finish(resolve);
 			}
@@ -376,7 +384,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		const waiting = current.waiting === worker;
 		const offer = offeredUpdate(
 			loaded,
-			{ release: await askRelease(worker), waiting },
+			{ release: await recipeRelease(worker), waiting },
 			workers.controller !== null,
 		);
 		// Proceed only with the release the visitor was offered. Any other offer
