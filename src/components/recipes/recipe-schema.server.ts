@@ -560,9 +560,7 @@ const nutritionRegistry: Check<NutritionRegistry> = z.strictObject({
 
 /** The canonical registry files, as a shape failure names them. */
 type RegistryFile =
-	| "recipes.json"
-	| "ingredient-weights.json"
-	| "nutrition-data.json";
+	"recipes.json" | "ingredient-weights.json" | "nutrition-data.json";
 
 /**
  * Narrows a registry value to its schema's input type, which is exactly what a

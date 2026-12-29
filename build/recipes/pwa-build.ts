@@ -158,8 +158,7 @@ const byCodeUnit = (left: string, right: string) =>
  * file at site path `path` names it.
  */
 type Referrer =
-	| { readonly kind: "app" }
-	| { readonly kind: "file"; readonly path: string };
+	{ readonly kind: "app" } | { readonly kind: "file"; readonly path: string };
 
 const APP: Referrer = { kind: "app" };
 

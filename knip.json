@@ -1,7 +1,6 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
-		"middleware.ts",
 		"build/recipes/service-worker.ts",
 		"tests/**/*.test.ts",
 		"src/components/recipes/tools/order-ingredients.ts",

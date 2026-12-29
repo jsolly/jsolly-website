@@ -37,12 +37,7 @@ type MassBasis = "edible" | "drained" | "as-purchased";
 
 /** The per-serving macros recipes.json records and the four-serving model reconciles. */
 type MacroKey =
-	| "kcal"
-	| "protein_g"
-	| "carbs_g"
-	| "fiber_g"
-	| "net_carbs_g"
-	| "erythritol_g";
+	"kcal" | "protein_g" | "carbs_g" | "fiber_g" | "net_carbs_g" | "erythritol_g";
 export interface MacroProfile {
 	readonly kcal: number;
 	readonly protein_g: number;
@@ -525,9 +520,7 @@ export interface RecipeLibrary extends Omit<CanonicalLibrary, "recipes"> {
 
 /** The filters that choose ids from a category, any of which a recipe may match. */
 export type ChoiceFilter =
-	| "proteinChoice"
-	| "starchChoice"
-	| "ingredientChoice";
+	"proteinChoice" | "starchChoice" | "ingredientChoice";
 /** The on/off filters a recipe must each satisfy. */
 export type CheckFilter = Exclude<keyof RecipeFilters, ChoiceFilter>;
 

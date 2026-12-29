@@ -383,7 +383,7 @@ export async function runSanity({
 		const urls = workerUrls(scenario.serviceWorker, origin);
 		const home = `${origin}/`;
 		const ready = Date.now() + READINESS_MS;
-		for (;;) {
+		while (true) {
 			try {
 				// biome-ignore lint/performance/noAwaitInLoops: readiness retries must wait for the preceding request.
 				await verifyHttp(home);
