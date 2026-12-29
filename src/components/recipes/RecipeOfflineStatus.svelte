@@ -8,25 +8,28 @@
 	let { recipe }: { recipe: { readonly id: string } } = $props();
 	let enabled = $state(false);
 	let failed = $state(false);
+	let updateFirst = false;
 	let status = $state("");
 
 	async function save() {
 		failed = false; status = "Saving recipe for offline use…";
 		try {
-			await saveRecipeOffline(pageRelease(), recipe.id);
-			status = "Available offline";
+			updateFirst = (await saveRecipeOffline(pageRelease(), recipe.id)) === "update-first";
+			status = updateFirst
+				? "Choose Update and reload to save this version offline. Any previously saved version remains available."
+				: "Available offline";
 		} catch (error) {
 			reportFailure("recipe-offline", "Recipe offline save failed.", error);
 			failed = true; status = "This version could not be saved offline. Any previously saved version remains available.";
 		}
 	}
-	// Saving starts once, when the island has mounted and a worker controls the page.
+	// Saving starts once, when the island has mounted and a worker controls the
+	// page, and again when an updated worker replaces one of another release.
 	onMount(() => {
 		if (!("serviceWorker" in navigator) || !document.querySelector("#recipe-offline-status")) return;
 		const container = navigator.serviceWorker;
 		const controlled = () => {
-			if (enabled || container.controller === null) return;
-			container.removeEventListener("controllerchange", controlled);
+			if (container.controller === null || (enabled && !updateFirst)) return;
 			enabled = true;
 			void save();
 		};

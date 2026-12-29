@@ -50,6 +50,11 @@ available" with **Check for update**, and the app's own update notice follows.
 Production sanity loads more recipes on the live release, so a missing library
 of its own still fails that check.
 
+`recipe-offline` leaves out one case too: a page opened right after a release,
+before the reader updates the recipe app. The installed worker serves the
+release before it and refuses to save the newer recipe, so the page asks the
+reader to choose **Update and reload** instead of reporting a failure.
+
 Recipe registration is classified in the browser before that boundary, and
 only after `register()` rejects, so the check is not part of recipe startup.
 `classifyRegistrationFailure` does not report a refusal the browser raises

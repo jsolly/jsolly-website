@@ -4,25 +4,23 @@
 import type { ReleaseId } from "../../lib/release-id.js";
 import { reportFailure } from "./recipe-failures.js";
 import {
+	isRefused,
 	parseListReply,
 	type RecipeStorageRequest,
 	requireSaved,
 	type SavedRecipes,
 	sortSavedRecipes,
 } from "./recipe-offline-protocol.js";
-import { askWorker, within } from "./recipe-worker-client.js";
+import { askRelease, askWorker, within } from "./recipe-worker-client.js";
 
 const READY_MS = 20_000;
 const REPLY_MS = 60_000;
 
 /**
- * Sends `message` to the worker that controls the page, or else the active
- * one, and resolves to its one reply, unread. Rejects when the browser has no
- * service workers, none is ready within 20 seconds, or none replies within 60.
+ * The worker that controls the page, or else the active one. Rejects when the
+ * browser has no service workers or none is ready within 20 seconds.
  */
-async function requestRecipeStorage(
-	message: RecipeStorageRequest,
-): Promise<unknown> {
+async function storageWorker(): Promise<ServiceWorker> {
 	// Browsers without service workers, or pages outside a secure context,
 	// have no `navigator.serviceWorker`.
 	if (!("serviceWorker" in navigator))
@@ -35,34 +33,57 @@ async function requestRecipeStorage(
 	);
 	const worker = container.controller ?? registration.active;
 	if (!worker) throw new Error("Offline storage is not ready.");
-	return askWorker(
+	return worker;
+}
+
+/** Sends `message` to `worker` and resolves to its one reply, unread; rejects when none comes within a minute. */
+const requestRecipeStorage = (
+	worker: ServiceWorker,
+	message: RecipeStorageRequest,
+): Promise<unknown> =>
+	askWorker(
 		worker,
 		message,
 		REPLY_MS,
 		`The recipe worker did not answer ${message.type} within a minute.`,
 	);
-}
 
 /**
- * Saves `release`'s copy of recipe `id`. Resolves once the worker has stored
- * it; rejects with its refusal or any failure to reach it.
+ * What became of a save: the worker stored the recipe, or it still serves
+ * another release and saves none of this page's recipes until the reader
+ * applies the app's update.
+ */
+type SaveOutcome = "saved" | "update-first";
+
+/**
+ * Saves `release`'s copy of recipe `id`; rejects with the worker's refusal or
+ * any failure to reach it. A page loads from the network, so right after a
+ * release it is newer than the installed worker, which refuses it. The worker
+ * is asked its release only once it refuses, because it still answers for a
+ * recipe an earlier release saved.
  */
 export async function saveRecipeOffline(
 	release: ReleaseId,
 	id: string,
-): Promise<void> {
-	const reply = await requestRecipeStorage({
+): Promise<SaveOutcome> {
+	const worker = await storageWorker();
+	const reply = await requestRecipeStorage(worker, {
 		type: "SAVE_RECIPE",
 		id,
 		release,
 	});
+	if (isRefused(reply) && (await askRelease(worker)) !== release)
+		return "update-first";
 	requireSaved(reply, id, release);
+	return "saved";
 }
 
 /** The recipes saved on this device that the keto library may show. */
 export async function listSavedRecipes(): Promise<SavedRecipes> {
 	const records = parseListReply(
-		await requestRecipeStorage({ type: "LIST_SAVED_RECIPES" }),
+		await requestRecipeStorage(await storageWorker(), {
+			type: "LIST_SAVED_RECIPES",
+		}),
 	);
 	if (!records.length) return { current: [], older: [] };
 	// The keto check loads only once there are records to check.

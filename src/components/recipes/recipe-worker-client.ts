@@ -1,7 +1,11 @@
 // What a recipe page needs to talk to its worker: the release the page was
-// built from, and one request with one answer and a deadline.
+// built from, one request with one answer and a deadline, and the release a
+// worker serves.
+import { fieldsOf } from "../../lib/guards.js";
 import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
 import type { WorkerMessage } from "./recipe-worker-messages.js";
+
+const HANDSHAKE_MS = 5_000;
 
 /**
  * The release the page was built from, which the site update notice carries
@@ -58,4 +62,18 @@ export async function askWorker(
 		port1.close();
 		port2.close();
 	}
+}
+
+/** The release `worker` serves; rejects when it names none within five seconds. */
+export async function askRelease(worker: ServiceWorker): Promise<ReleaseId> {
+	const { release } = fieldsOf(
+		await askWorker(
+			worker,
+			{ type: "RECIPE_VERSION" },
+			HANDSHAKE_MS,
+			"Recipe version handshake timed out",
+		),
+	);
+	if (!isReleaseId(release)) throw new Error("Invalid recipe worker identity");
+	return release;
 }

@@ -4,8 +4,7 @@
 // Development, Preview and maintenance builds omit both the aside and this
 // controller, so no cache-first worker registers there.
 
-import { fieldsOf } from "../../lib/guards.js";
-import { isReleaseId, type ReleaseId } from "../../lib/release-id.js";
+import type { ReleaseId } from "../../lib/release-id.js";
 import {
 	confirmUpdateReload,
 	reloadForUpdate,
@@ -17,7 +16,7 @@ import {
 import { PWA_WORKER_PATH, RECIPES_PATH } from "./constants.js";
 import { withRecipeActivation } from "./recipe-browse-coordination.js";
 import { reportFailure } from "./recipe-failures.js";
-import { askWorker, pageRelease, within } from "./recipe-worker-client.js";
+import { askRelease, pageRelease, within } from "./recipe-worker-client.js";
 import type { WorkerMessage } from "./recipe-worker-messages.js";
 
 /** Why the status shows a retry message instead of the plain announcement. */
@@ -110,7 +109,6 @@ interface RecipePwaElements {
 	readonly show: HTMLButtonElement;
 }
 
-const HANDSHAKE_MS = 5_000;
 const ACTIVATION_MS = 15_000;
 const UPDATE_CHECK_MS = 8_000;
 
@@ -178,21 +176,11 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 	const activated = (current: ServiceWorkerRegistration) =>
 		current.active?.state === "activated";
 
-	/** The release `worker` serves, as the recipe worker at `script` answers. */
-	async function askRelease(worker: ServiceWorker): Promise<ReleaseId> {
+	/** The release `worker` serves; throws when it is not the recipe worker at `script`. */
+	function recipeRelease(worker: ServiceWorker): Promise<ReleaseId> {
 		if (worker.scriptURL !== script)
 			throw new Error("Unexpected recipe worker");
-		const { release } = fieldsOf(
-			await askWorker(
-				worker,
-				{ type: "RECIPE_VERSION" },
-				HANDSHAKE_MS,
-				"Recipe version handshake timed out",
-			),
-		);
-		if (!isReleaseId(release))
-			throw new Error("Invalid recipe worker identity");
-		return release;
+		return askRelease(worker);
 	}
 
 	// Readiness belongs to the loaded document, including an offline reload, so
@@ -229,17 +217,19 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		let found: FoundUpdate | null = null;
 		try {
 			if (waiting !== null) {
-				const release = await askRelease(waiting);
+				const release = await recipeRelease(waiting);
 				if (waiting !== current.waiting) return true;
 				found = offeredUpdate(
 					loaded,
 					{ release, waiting: true },
 					controller !== null,
 				);
-			} else if (controller !== null) {
+			} else if (controller !== null && current.installing === null) {
+				// While a worker installs, the page can be newer than its controller,
+				// as right after a release, so the controller has no update to offer.
 				// A legacy worker without the handshake stays usable but cannot
 				// name an update; a failure here keeps any confirmed target.
-				const release = await askRelease(controller);
+				const release = await recipeRelease(controller);
 				if (controller !== container.controller) return true;
 				found = offeredUpdate(loaded, { release, waiting: false }, true);
 			}
@@ -336,7 +326,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 				}
 				if (verifying || settled || worker.state !== "activated") return;
 				verifying = true;
-				if ((await askRelease(worker)) !== release)
+				if ((await recipeRelease(worker)) !== release)
 					throw new Error("Recipe controller identity changed");
 				finish(resolve);
 			}
@@ -376,7 +366,7 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		const waiting = current.waiting === worker;
 		const offer = offeredUpdate(
 			loaded,
-			{ release: await askRelease(worker), waiting },
+			{ release: await recipeRelease(worker), waiting },
 			workers.controller !== null,
 		);
 		// Proceed only with the release the visitor was offered. Any other offer
@@ -440,9 +430,11 @@ function mountRecipePwa(elements: RecipePwaElements, loaded: ReleaseId): void {
 		state.active = activated(current);
 		announceReady();
 		observeDownload(container, current);
-		current.addEventListener("updatefound", () =>
-			observeDownload(container, current),
-		);
+		current.addEventListener("updatefound", () => {
+			observeDownload(container, current);
+			// The controller's release is no longer the one to offer.
+			refreshInBackground(container, current);
+		});
 		render();
 		// Discover already-downloaded workers even when this document starts offline.
 		refreshInBackground(container, current);

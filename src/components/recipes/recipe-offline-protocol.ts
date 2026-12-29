@@ -22,6 +22,12 @@ class RecipeStorageError extends Error {
 const unreadable = (type: RecipeStorageRequest["type"]) =>
 	new RecipeStorageError(`The recipe worker's ${type} reply is unreadable.`);
 
+/** Whether `reply` says the worker did not save the recipe. */
+export function isRefused(reply: unknown): boolean {
+	const { saved } = fieldsOf(reply);
+	return saved === false;
+}
+
 /** Returns when `reply` says the worker saved `id` at `release`; throws its refusal or an unreadable reply. */
 export function requireSaved(
 	reply: unknown,

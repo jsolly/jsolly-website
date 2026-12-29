@@ -3,7 +3,7 @@
 // its open tabs close.
 import assert from "node:assert/strict";
 import { vi } from "vitest";
-import { waitForHydration } from "../helpers/browser.ts";
+import { collectErrors, waitForHydration } from "../helpers/browser.ts";
 import {
 	checkForUpdate,
 	controlled,
@@ -172,6 +172,42 @@ it("A visitor with the recipe app open in two tabs gets the new recipes offline 
 			.getByRole("combobox", { name: SERVINGS_LABEL })
 			.selectOption("6");
 		await servingsSaved(reopened, 6);
+	});
+});
+
+it("A visitor who opens a recipe right after a new release is told to update before it saves offline, and it saves once they do", {
+	// Builds both releases, installs one, then waits for the browser to install the other: past 30 s is possible on CI.
+	timeout: 60_000,
+}, async ({ pwa }) => {
+	await pwa.deploy("A");
+	await inContext(pwa, {}, async (context) => {
+		const page = await context.newPage();
+		await installApp(pwa, page);
+
+		const { release } = await pwa.deploy("B");
+		const errors = collectErrors(page);
+		await navigate(pwa, page, "/recipes/lemon-salmon-and-asparagus/");
+		assert.equal(await servedRelease(page), release);
+		const save = page.locator(".recipe-offline-feedback");
+		await save
+			.getByRole("status")
+			.filter({ hasText: "Choose Update and reload to save this version" })
+			.waitFor({ state: "visible" });
+		assert.equal(await save.getByRole("button").count(), 0);
+
+		await page
+			.locator("#recipe-offline-status")
+			.filter({ hasText: UPDATE_READY })
+			.waitFor({ state: "visible" });
+		await Promise.all([
+			page.waitForEvent("load"),
+			page.getByRole("button", { name: "Update and reload" }).click(),
+		]);
+		await save
+			.getByRole("status")
+			.filter({ hasText: "Available offline" })
+			.waitFor({ state: "visible", timeout: 30_000 });
+		assert.deepEqual(errors, []);
 	});
 });
 
