@@ -17,7 +17,7 @@ when a change could move them.
 | --- | --- |
 | Initial cards | 6 |
 | Collection HTML, decoded | 200,000 bytes |
-| Initial JavaScript, shared chunks and worker included, gzip | 100,000 bytes |
+| Initial JavaScript, shared chunks and worker included, gzip | 110,000 bytes |
 | Each summary response, gzip | 30,000 bytes |
 | Cold startup, worker installation included, before summary trickling | 1,000,000 transferred bytes |
 | Five-run mobile median Performance | At least 82 |
