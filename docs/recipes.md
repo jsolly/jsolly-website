@@ -552,10 +552,8 @@ There is no generated article: the pages render straight from `recipes.json`
 The times live in `src/components/recipes/cooking-times.json`: one food per
 row, with size or prep variants, a `listed` / `try` / `prep` status, optional
 water ratio, and the dark-pot and pan tare weights. Edit that file to change a
-time. `try` marks a time still being tested. The page labels the sheet as
-Instant Pot high-pressure minutes because this kitchen uses Instant Pots and
-the grain times match pressure cooking; the handwritten sheet itself does not
-name the cooker.
+time. `try` marks a time still being tested. The page labels the times as
+Instant Pot high-pressure minutes. Notes on the page are cooking notes only.
 
 ## Pages and settings
 

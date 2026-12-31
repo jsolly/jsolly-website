@@ -83,7 +83,12 @@ describe("cooking times", () => {
 			);
 			assert.match(
 				(await live.page.locator('[data-food="salmon"]').textContent()) ?? "",
-				/18 mins, try 16 mins/u,
+				/Earlier tries: 18 and 16 min/u,
+			);
+			const pageText = (await live.page.locator("main").textContent()) ?? "";
+			assert.doesNotMatch(
+				pageText,
+				/kitchen sheet|cooking sheet|Handwritten|crossed out|Boxed on the sheet|Soup/u,
 			);
 
 			await live.page.getByRole("searchbox", { name: "Search foods" }).fill("");
@@ -171,6 +176,10 @@ describe("cooking times", () => {
 			assert.match(
 				(await page.locator('[data-food="short-ribs"]').textContent()) ?? "",
 				/Try cutting first/u,
+			);
+			assert.doesNotMatch(
+				(await page.locator("main").textContent()) ?? "",
+				/kitchen sheet|cooking sheet|Handwritten|crossed out|Soup/u,
 			);
 			assert.equal(
 				await page.getByRole("searchbox", { name: "Search foods" }).count(),

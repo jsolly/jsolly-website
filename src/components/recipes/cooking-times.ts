@@ -1,5 +1,5 @@
-// Kitchen cooking-times sheet: types, fail-closed parsing, search and tare
-// math. The JSON is the editable source; this module never invents a time.
+// Kitchen cooking times: types, fail-closed parsing, search and tare math.
+// The JSON is the editable source; this module never invents a time.
 import { isArrayOf, isInteger, isRecord, isString } from "../../lib/guards.js";
 import cookingTimesFile from "./cooking-times.json" with { type: "json" };
 
@@ -37,7 +37,6 @@ interface CookingTimesFood {
 interface CookingTimesSheet {
 	readonly appliance: string;
 	readonly pressure: string;
-	readonly applianceNote: string;
 	readonly timeNote: string;
 	readonly tryNote: string;
 	readonly tareWeights: readonly CookingTimesTare[];
@@ -125,13 +124,12 @@ function parseFood(
 	};
 }
 
-/** Parse the kitchen sheet; throws when a field is missing or malformed. */
+/** Parse the kitchen times; throws when a field is missing or malformed. */
 function parseCookingTimes(value: unknown): CookingTimesSheet {
 	if (!isRecord(value)) fail("root must be an object");
 	const {
 		appliance,
 		pressure,
-		applianceNote,
 		timeNote,
 		tryNote,
 		tareWeights,
@@ -140,7 +138,6 @@ function parseCookingTimes(value: unknown): CookingTimesSheet {
 	} = value;
 	if (!isString(appliance) || appliance === "") fail("appliance");
 	if (!isString(pressure) || pressure === "") fail("pressure");
-	if (!isString(applianceNote) || applianceNote === "") fail("applianceNote");
 	if (!isString(timeNote) || timeNote === "") fail("timeNote");
 	if (!isString(tryNote) || tryNote === "") fail("tryNote");
 	if (!Array.isArray(tareWeights) || tareWeights.length === 0) {
@@ -159,7 +156,6 @@ function parseCookingTimes(value: unknown): CookingTimesSheet {
 	return {
 		appliance,
 		pressure,
-		applianceNote,
 		timeNote,
 		tryNote,
 		tareWeights: tareWeights.map(parseTare),

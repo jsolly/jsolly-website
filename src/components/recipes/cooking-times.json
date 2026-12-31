@@ -1,8 +1,7 @@
 {
 	"appliance": "Instant Pot",
 	"pressure": "High pressure",
-	"applianceNote": "The kitchen sheet does not name the cooker. These times are labeled Instant Pot because this kitchen uses Instant Pots, and quinoa at 1 minute with equal water is a pressure-cook time.",
-	"timeNote": "Minutes are the times written on the sheet. They do not include coming to pressure or pressure release. Use a thermometer for poultry.",
+	"timeNote": "Minutes are high-pressure cook times. They do not include coming to pressure or pressure release. Use a thermometer for poultry.",
 	"tryNote": "Try marks a time still being tested.",
 	"tareWeights": [
 		{ "id": "dark-pot", "name": "Dark pot", "grams": 800 },
@@ -36,16 +35,14 @@
 					"label": "Large",
 					"minutes": 25,
 					"status": "listed",
-					"notes": ["Handwritten beside the printed 20-minute row."]
+					"notes": []
 				},
 				{
 					"id": "thin-room-temp",
 					"label": "Thin, room temp",
 					"minutes": 10,
 					"status": "try",
-					"notes": [
-						"An earlier time on the sheet is crossed out and unreadable."
-					]
+					"notes": []
 				}
 			]
 		},
@@ -109,16 +106,14 @@
 					"label": "Thick, room temp",
 					"minutes": 15,
 					"status": "try",
-					"notes": [
-						"The sheet writes this twice: thick-ish steak, try 15 min, room temp, and thick room-temp steak, try 15 mins."
-					]
+					"notes": []
 				},
 				{
 					"id": "portions-room-temp",
 					"label": "Portions, room temp",
 					"minutes": 12,
 					"status": "listed",
-					"notes": ["Boxed on the sheet."]
+					"notes": []
 				}
 			]
 		},
@@ -134,7 +129,7 @@
 					"label": "Short ribs",
 					"minutes": null,
 					"status": "prep",
-					"notes": ["Try cutting first. No cook time is written."]
+					"notes": ["Try cutting first."]
 				}
 			]
 		},
@@ -143,16 +138,14 @@
 			"name": "Ground chicken/beef",
 			"category": "other",
 			"waterRatio": null,
-			"aliases": ["ground", "mince", "beef", "chicken", "soup"],
+			"aliases": ["ground", "mince", "beef", "chicken"],
 			"variants": [
 				{
 					"id": "default",
 					"label": "Ground chicken or beef",
 					"minutes": 20,
 					"status": "listed",
-					"notes": [
-						"The sheet writes Soup after 20 min. The meaning is unclear."
-					]
+					"notes": []
 				}
 			]
 		},
@@ -168,23 +161,21 @@
 					"label": "Salmon",
 					"minutes": 20,
 					"status": "listed",
-					"notes": ["Printed table time."]
+					"notes": []
 				},
 				{
 					"id": "thick",
 					"label": "Thick",
 					"minutes": 22,
 					"status": "listed",
-					"notes": ["Handwritten beside the printed 20-minute row."]
+					"notes": []
 				},
 				{
 					"id": "portions",
 					"label": "Portions",
 					"minutes": 13,
 					"status": "listed",
-					"notes": [
-						"Boxed 13 minutes is treated as the current portions time. Earlier notes say 18 mins, try 16 mins."
-					]
+					"notes": ["Earlier tries: 18 and 16 min."]
 				}
 			]
 		},
@@ -216,9 +207,7 @@
 					"label": "Raw shrimp",
 					"minutes": 11,
 					"status": "try",
-					"notes": [
-						"An earlier time on the sheet is crossed out and unreadable."
-					]
+					"notes": []
 				}
 			]
 		},

@@ -52,7 +52,6 @@
 
 <div class="cooking-times">
 	<p class="cooking-times-lead">{sheet.appliance} · {sheet.pressure}. {sheet.timeNote} {sheet.tryNote}</p>
-	<p class="cooking-times-note">{sheet.applianceNote}</p>
 
 	<div class="cooking-times-controls recipe-enhanced">
 		<div class="cooking-times-search">
@@ -127,7 +126,7 @@
 
 	<section class="cooking-times-tare" aria-labelledby={`${uid}-tare`}>
 		<h2 id={`${uid}-tare`}>Vessel weights</h2>
-		<p>Empty weights from the kitchen sheet, for subtracting a pot or pan on the scale.</p>
+		<p>Empty pot and pan weights, for subtracting from a scale reading.</p>
 		<ul class="cooking-times-vessels">
 			{#each sheet.tareWeights as vessel (vessel.id)}
 				<li>{vessel.name}: {vessel.grams} g</li>
@@ -159,13 +158,11 @@
 			gap: 1.25rem;
 		}
 		.cooking-times-lead,
-		.cooking-times-note,
 		.cooking-times-count,
 		.cooking-times-empty,
 		.cooking-times-variant-note {
 			margin: 0;
 		}
-		.cooking-times-note,
 		.cooking-times-variant-note,
 		.cooking-times-water,
 		.cooking-times-try {
