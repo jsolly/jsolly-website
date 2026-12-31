@@ -32,6 +32,7 @@ export const SAMPLE = [
 	"/recipes/meals/",
 	"/recipes/smoothies/",
 	"/recipes/saved/",
+	"/recipes/cooking-times/",
 	// Recipe pages: an original recipe, an imported `source-` recipe and a
 	// retirement notice, which renders without the recipe island.
 	"/recipes/greek-turkey-patties/",

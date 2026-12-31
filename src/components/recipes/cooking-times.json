@@ -1,0 +1,322 @@
+{
+	"appliance": "Instant Pot",
+	"pressure": "High pressure",
+	"applianceNote": "The kitchen sheet does not name the cooker. These times are labeled Instant Pot because this kitchen uses Instant Pots, and quinoa at 1 minute with equal water is a pressure-cook time.",
+	"timeNote": "Minutes are the times written on the sheet. They do not include coming to pressure or pressure release. Use a thermometer for poultry.",
+	"tryNote": "Try marks a time still being tested.",
+	"tareWeights": [
+		{ "id": "dark-pot", "name": "Dark pot", "grams": 800 },
+		{ "id": "pan", "name": "Pan", "grams": 1150 }
+	],
+	"categories": [
+		{ "id": "poultry", "name": "Poultry" },
+		{ "id": "beef", "name": "Beef" },
+		{ "id": "seafood", "name": "Seafood" },
+		{ "id": "grains", "name": "Grains" },
+		{ "id": "vegetables", "name": "Vegetables" },
+		{ "id": "other", "name": "Other" }
+	],
+	"foods": [
+		{
+			"id": "chicken-breast-thighs",
+			"name": "Chicken breast/thighs",
+			"category": "poultry",
+			"waterRatio": null,
+			"aliases": ["chicken", "breast", "thighs", "thigh"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Breast or thighs",
+					"minutes": 20,
+					"status": "listed",
+					"notes": []
+				},
+				{
+					"id": "large",
+					"label": "Large",
+					"minutes": 25,
+					"status": "listed",
+					"notes": ["Handwritten beside the printed 20-minute row."]
+				},
+				{
+					"id": "thin-room-temp",
+					"label": "Thin, room temp",
+					"minutes": 10,
+					"status": "try",
+					"notes": [
+						"An earlier time on the sheet is crossed out and unreadable."
+					]
+				}
+			]
+		},
+		{
+			"id": "chicken-wings",
+			"name": "Chicken wings",
+			"category": "poultry",
+			"waterRatio": null,
+			"aliases": ["wings", "chicken"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Wings",
+					"minutes": 15,
+					"status": "listed",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "chicken-sausages",
+			"name": "Chicken sausages",
+			"category": "poultry",
+			"waterRatio": null,
+			"aliases": ["sausage", "sausages", "chicken"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Sausages",
+					"minutes": 12,
+					"status": "try",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "ribeye",
+			"name": "Ribeye",
+			"category": "beef",
+			"waterRatio": null,
+			"aliases": ["steak", "rib eye"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Ribeye",
+					"minutes": 18,
+					"status": "listed",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "steak",
+			"name": "Steak",
+			"category": "beef",
+			"waterRatio": null,
+			"aliases": ["beef"],
+			"variants": [
+				{
+					"id": "thick-room-temp",
+					"label": "Thick, room temp",
+					"minutes": 15,
+					"status": "try",
+					"notes": [
+						"The sheet writes this twice: thick-ish steak, try 15 min, room temp, and thick room-temp steak, try 15 mins."
+					]
+				},
+				{
+					"id": "portions-room-temp",
+					"label": "Portions, room temp",
+					"minutes": 12,
+					"status": "listed",
+					"notes": ["Boxed on the sheet."]
+				}
+			]
+		},
+		{
+			"id": "short-ribs",
+			"name": "Short ribs",
+			"category": "beef",
+			"waterRatio": null,
+			"aliases": ["ribs"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Short ribs",
+					"minutes": null,
+					"status": "prep",
+					"notes": ["Try cutting first. No cook time is written."]
+				}
+			]
+		},
+		{
+			"id": "ground-chicken-beef",
+			"name": "Ground chicken/beef",
+			"category": "other",
+			"waterRatio": null,
+			"aliases": ["ground", "mince", "beef", "chicken", "soup"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Ground chicken or beef",
+					"minutes": 20,
+					"status": "listed",
+					"notes": [
+						"The sheet writes Soup after 20 min. The meaning is unclear."
+					]
+				}
+			]
+		},
+		{
+			"id": "salmon",
+			"name": "Salmon",
+			"category": "seafood",
+			"waterRatio": null,
+			"aliases": ["fish"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Salmon",
+					"minutes": 20,
+					"status": "listed",
+					"notes": ["Printed table time."]
+				},
+				{
+					"id": "thick",
+					"label": "Thick",
+					"minutes": 22,
+					"status": "listed",
+					"notes": ["Handwritten beside the printed 20-minute row."]
+				},
+				{
+					"id": "portions",
+					"label": "Portions",
+					"minutes": 13,
+					"status": "listed",
+					"notes": [
+						"Boxed 13 minutes is treated as the current portions time. Earlier notes say 18 mins, try 16 mins."
+					]
+				}
+			]
+		},
+		{
+			"id": "tilapia",
+			"name": "Tilapia",
+			"category": "seafood",
+			"waterRatio": null,
+			"aliases": ["fish"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Tilapia",
+					"minutes": 12,
+					"status": "try",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "raw-shrimp",
+			"name": "Raw shrimp",
+			"category": "seafood",
+			"waterRatio": null,
+			"aliases": ["shrimp", "prawns"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Raw shrimp",
+					"minutes": 11,
+					"status": "try",
+					"notes": [
+						"An earlier time on the sheet is crossed out and unreadable."
+					]
+				}
+			]
+		},
+		{
+			"id": "cooked-shrimp",
+			"name": "Cooked shrimp",
+			"category": "seafood",
+			"waterRatio": null,
+			"aliases": ["shrimp", "prawns"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Cooked shrimp",
+					"minutes": 7,
+					"status": "listed",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "quinoa",
+			"name": "Quinoa",
+			"category": "grains",
+			"waterRatio": "1-to-1",
+			"aliases": ["grain"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Quinoa",
+					"minutes": 1,
+					"status": "listed",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "white-basmati",
+			"name": "White basmati",
+			"category": "grains",
+			"waterRatio": "1-to-1",
+			"aliases": ["rice", "basmati"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "White basmati",
+					"minutes": 5,
+					"status": "listed",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "asparagus",
+			"name": "Asparagus",
+			"category": "vegetables",
+			"waterRatio": null,
+			"aliases": [],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Asparagus",
+					"minutes": 10,
+					"status": "try",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "carrots",
+			"name": "Carrots",
+			"category": "vegetables",
+			"waterRatio": null,
+			"aliases": ["carrot"],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Carrots",
+					"minutes": 20,
+					"status": "listed",
+					"notes": []
+				}
+			]
+		},
+		{
+			"id": "bacon",
+			"name": "Bacon",
+			"category": "other",
+			"waterRatio": null,
+			"aliases": [],
+			"variants": [
+				{
+					"id": "default",
+					"label": "Bacon",
+					"minutes": 8,
+					"status": "listed",
+					"notes": []
+				}
+			]
+		}
+	]
+}

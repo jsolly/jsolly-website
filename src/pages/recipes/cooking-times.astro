@@ -1,0 +1,35 @@
+---
+import Breadcrumbs from "../../components/blog/Breadcrumbs.astro";
+import CookingTimes from "../../components/recipes/CookingTimes.svelte";
+import RecipeLayout from "../../layouts/RecipeLayout.astro";
+import { breadcrumbList, jsonLd } from "../../lib/blog/structured-data.js";
+
+const TITLE = "Cooking times";
+const DESCRIPTION =
+	"Kitchen Instant Pot high-pressure times for chicken, steak, salmon, grains and vegetables, with vessel tare weights.";
+const crumbs = [
+	{ name: "Home", href: "/" },
+	{ name: "Recipes", href: "/recipes/" },
+	{ name: TITLE, href: "/recipes/cooking-times/" },
+];
+if (!Astro.site) {
+	throw new Error("astro.config.ts must set site for the cooking-times breadcrumb.");
+}
+const breadcrumb = jsonLd(breadcrumbList(crumbs, Astro.site));
+---
+
+<RecipeLayout title={TITLE} description={DESCRIPTION}>
+	<Fragment slot="head">
+		<!-- biome-ignore lint/nursery/noAstroSetHtmlDirective: jsonLd escapes authored text for script embedding. -->
+		<script type="application/ld+json" set:html={breadcrumb} />
+	</Fragment>
+	<Breadcrumbs {crumbs} />
+	<article>
+		<h1 id="cooking-times">{TITLE}</h1>
+		<p>Personal kitchen times from the cooking sheet. Search, filter by category, or subtract a pot or pan from a scale reading.</p>
+		<noscript>
+			<p>Search, category filters and the scale helper need JavaScript. The full list of times is below.</p>
+		</noscript>
+		<CookingTimes client:load />
+	</article>
+</RecipeLayout>

@@ -24,7 +24,7 @@ const collections = recipeCatalog(recipes);
 	<article>
 		<h1 id={TITLE_ID}>{TITLE}<a class="heading-link" href={`#${TITLE_ID}`} aria-label={headingLinkLabel(TITLE)}>#</a></h1>
 		<p>Find a meal for a shared table or a smoothie by the glass. Browse a collection to filter by ingredients and kitchen equipment, or open the complete recipe index.</p>
-		<p><a href="/recipes/all/">Browse all {recipes.length} recipes</a></p>
+		<p><a href="/recipes/all/">Browse all {recipes.length} recipes</a> · <a href="/recipes/cooking-times/">Cooking times</a></p>
 		<div class="collection-overview">
 			{collections.map((collection) => (
 				<section aria-labelledby={`collection-${collection.type}`}>
@@ -36,6 +36,11 @@ const collections = recipeCatalog(recipes);
 		</div>
 		<h2 id="browse-meals">Browse keto meals</h2>
 		<RecipeExperience />
+		<section class="cooking-times-section" aria-labelledby="cooking-times">
+			<h2 id="cooking-times">Cooking times</h2>
+			<p>Kitchen Instant Pot times for chicken, steak, salmon, grains and vegetables, including sizes still being tested and the dark pot and pan tare weights.</p>
+			<p><a href="/recipes/cooking-times/">Open cooking times</a></p>
+		</section>
 	</article>
 	<AuthorCard />
 </RecipeLayout>
@@ -53,6 +58,9 @@ const collections = recipeCatalog(recipes);
 			display: grid;
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 			gap: 1.5rem;
+		}
+		.cooking-times-section {
+			margin-top: 2rem;
 		}
 	}
 </style>

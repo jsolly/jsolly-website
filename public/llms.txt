@@ -49,6 +49,7 @@ How to fetch:
 - [Terms](https://www.jsolly.com/terms/): short, permissive terms for this personal site
 - [Blog](https://www.jsolly.com/blog/): latest posts, the full archive at [/blog/all-posts/](https://www.jsolly.com/blog/all-posts/), and search at [/blog/search/](https://www.jsolly.com/blog/search/) (HTML or Markdown)
 - [Recipes](https://www.jsolly.com/recipes/): the recipe library, one page per recipe (HTML or Markdown)
+- [Cooking times](https://www.jsolly.com/recipes/cooking-times/): kitchen Instant Pot times and vessel tare weights (HTML or Markdown)
 - [Resume (PDF)](https://www.jsolly.com/John-Solly-Resume.pdf)
 - [Sitemap](https://www.jsolly.com/sitemap-index.xml)
 
