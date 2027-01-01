@@ -100,5 +100,11 @@
 		"title": "Fried Cabbage with Bacon (keto + low carb)",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-keto-lasagna-recipe-low-carb-one-pan",
+		"title": "Keto Lasagna Recipe (low carb + one pan)",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
