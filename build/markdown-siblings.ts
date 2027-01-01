@@ -60,7 +60,7 @@ function retirementMarkdown({
 	return [
 		`# ${title}`,
 		"",
-		"This recipe is no longer in the keto collection because its original version exceeds the collection's carbohydrate limit.",
+		"This recipe is no longer in the keto collection.",
 		"",
 		"Choose a keto recipe from the links below.",
 		"",

@@ -95,6 +95,7 @@ export const proteins = {
 	fish: "Fish",
 	turkey: "Turkey",
 	beef: "Beef",
+	lamb: "Lamb",
 	pork: "Pork",
 	shrimp: "Shrimp",
 	seafood: "Other seafood",

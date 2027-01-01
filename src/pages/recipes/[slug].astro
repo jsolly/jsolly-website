@@ -62,7 +62,7 @@ const structured = recipe ? jsonLd(recipeStructuredData(recipe, site)) : "";
 	<RecipeLayout title={retired.title} description="This original recipe is outside the keto collection. Browse keto alternatives." noindex>
 		<article id={retired.id}>
 			<h1>{retired.title}</h1>
-			<p>This recipe is no longer in the keto collection because its original version exceeds the collection's carbohydrate limit.</p>
+			<p>This recipe is no longer in the keto collection.</p>
 			<p>Choose a keto recipe from the links below.</p>
 			{replacement && <p>Try a keto alternative: <a href={`/recipes/${replacement.id}/`}>{replacement.title}</a>.</p>}
 			<p><a href={`/recipes/${collection}/`}>Browse keto {collection}</a></p>
