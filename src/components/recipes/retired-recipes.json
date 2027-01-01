@@ -94,5 +94,11 @@
 		"title": "Sausage Broccoli Cheddar Sheet Pan",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-fried-cabbage-with-bacon-keto-low-carb",
+		"title": "Fried Cabbage with Bacon (keto + low carb)",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
