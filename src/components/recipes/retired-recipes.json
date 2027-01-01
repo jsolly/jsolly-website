@@ -178,5 +178,11 @@
 		"title": "Garlic Butter Herb Pork Chops with Zucchini",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-italian-sausage-and-peppers-skillet",
+		"title": "Italian Sausage and Peppers Skillet",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
