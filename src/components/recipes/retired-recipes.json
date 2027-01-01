@@ -196,5 +196,11 @@
 		"title": "Basic Keto Chaffle Recipe",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-grilled-salmon-kabobs-with-greek-marinade",
+		"title": "Grilled Salmon Kabobs with Greek Marinade",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
