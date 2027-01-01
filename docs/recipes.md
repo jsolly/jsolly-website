@@ -1,7 +1,8 @@
 # Recipes
 
 The Keto meals & smoothies library lives under `/recipes/`: the landing page
-`/recipes/`, the collection pages `/recipes/meals/` and `/recipes/smoothies/`, and
+`/recipes/`, the collection pages `/recipes/meals/` and `/recipes/smoothies/`,
+the kitchen cooking-times page `/recipes/cooking-times/`, and
 one canonical page per recipe at `/recipes/<recipe-id>/`. It comes from
 blogthedata.com's Easy Meals & Smoothies post, which redirects to `/recipes/`
 through the legacy host.
@@ -544,6 +545,15 @@ These files use one `recipeDocument` from `recipe-export.ts`. The files are comm
 
 There is no generated article: the pages render straight from `recipes.json`
 (`src/pages/recipes/`), so nothing else needs regenerating.
+
+## Cooking times
+
+`/recipes/` links a **Cooking times** section to `/recipes/cooking-times/`.
+The times live in `src/components/recipes/cooking-times.json`: one food per
+row, with size or prep variants, a `listed` / `try` / `prep` status, optional
+water ratio, and the dark-pot and pan tare weights. Edit that file to change a
+time. `try` marks a time still being tested. The page labels the times as
+Instant Pot high-pressure minutes. Notes on the page are cooking notes only.
 
 ## Pages and settings
 

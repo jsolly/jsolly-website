@@ -130,6 +130,7 @@ const LIBRARY_IDS: ReadonlySet<string> = new Set([
 	"meals",
 	"smoothies",
 	"saved",
+	"cooking-times",
 ]);
 const RELEASE_FILE = "/release.json";
 const RECIPE_MEDIA = `${RECIPES_PATH}media/`;

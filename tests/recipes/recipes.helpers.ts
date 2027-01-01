@@ -175,6 +175,24 @@ export function openLibraryPage(
 	return openPage(browser, `${origin}${path}`, options, waitForLibraryReady);
 }
 
+async function waitForCookingTimesReady(page: Page): Promise<void> {
+	await waitForHydration(page);
+	await page.getByRole("searchbox", { name: "Search foods" }).waitFor();
+}
+
+export function openCookingTimesPage(
+	browser: Browser,
+	origin: string,
+	options: OpenPageOptions = {},
+): Promise<OpenedPage> {
+	return openPage(
+		browser,
+		`${origin}/recipes/cooking-times/`,
+		options,
+		waitForCookingTimesReady,
+	);
+}
+
 /**
  * Which of `choices` (label by id) the library's `filter` offers, by id. With
  * JavaScript the choices are in a panel, which this opens and closes again.
