@@ -2,8 +2,8 @@
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
-import { SAMPLE } from "../monitoring/constants.js";
-import { launchLoopbackBrowser } from "../monitoring/loopback-browser.js";
+import { SAMPLE } from "./constants.ts";
+import { launchLoopbackBrowser } from "./loopback-browser.ts";
 
 const types = {
 	".html": "text/html",
