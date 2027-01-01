@@ -142,5 +142,11 @@
 		"title": "Garlic Butter Sausages and Broccoli Skillet",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-garlic-butter-pork-with-lemon-asparagus",
+		"title": "Garlic Butter Pork with Lemon Asparagus",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
