@@ -130,5 +130,11 @@
 		"title": "Easy Cajun Pork Chops with Lemon Garlic Zucchini",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-fried-cabbage-with-sausage",
+		"title": "Fried Cabbage with Sausage",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
