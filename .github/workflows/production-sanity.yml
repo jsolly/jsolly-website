@@ -77,7 +77,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      # No --with-deps: the runner image already has Chromium's libraries (ci.yml says why).
+      - name: Install Chromium
+        run: npm run browser:install
+        timeout-minutes: 3
       - run: npm run sanity:production
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

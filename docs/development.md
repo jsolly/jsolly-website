@@ -41,7 +41,7 @@ Browser scenarios launch Chromium via `monitoring/loopback-browser.ts` with `--h
 
 The recipe browser suites check what a visitor sees: filtered totals against expectations from `recipes.json`, the first batch, scrolling and button pagination, and focus. The offline, install and update suites exercise the real recipe worker.
 
-CI installs the pinned Chromium headless shell used by every browser test and its OS dependencies, omitting the unused headed Chromium download.
+CI installs the pinned Chromium headless shell used by every browser test with `npm run browser:install`, which omits the unused headed Chromium and installs no system packages: GitHub's runner image already has the libraries Chromium loads. On a bare Linux machine, where Playwright stops at launch and names the missing ones, run `npx --no-install playwright install-deps chromium` once.
 
 The CSP suite (`tests/security/content-security-policy.test.ts`) opens each page AGENTS.md lists in Chromium under the served header policy and fails on any `securitypolicyviolation`. The offline-app suite builds isolated release snapshots with `openRecipePwaFixture`.
 
