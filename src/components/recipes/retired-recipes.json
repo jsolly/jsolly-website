@@ -220,5 +220,11 @@
 		"title": "Garlic Butter Salmon with Lemon Asparagus",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-lemon-garlic-butter-salmon-with-zucchini-noodles",
+		"title": "Lemon Garlic Butter Salmon with Zucchini Noodles",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
