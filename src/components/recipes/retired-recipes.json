@@ -58,5 +58,11 @@
 		"title": "Cabbage with Sausage Foil Packs",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-zuppa-toscana",
+		"title": "Zuppa Toscana",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
