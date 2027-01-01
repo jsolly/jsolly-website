@@ -154,5 +154,11 @@
 		"title": "Italian Sausage with Cilantro Lime Cauliflower Rice",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-10-minute-pizza-zucchini-noodles-with-marinara-sauce-pepperoni",
+		"title": "10-Minute Pizza Zucchini Noodles with Marinara Sauce & Pepperoni",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
