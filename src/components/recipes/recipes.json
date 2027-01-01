@@ -24731,8 +24731,8 @@
 					"id": "ingredient-2",
 					"name": "Turkey bacon",
 					"state": "raw",
-					"amount": 8,
-					"unit": "slice",
+					"amount": 224,
+					"unit": "g",
 					"category": "pantry",
 					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
@@ -24740,7 +24740,6 @@
 					"sourceAmount": 8,
 					"sourceUnit": "slice",
 					"optional": false,
-					"weightRef": "usda-168277",
 					"measurementProvenance": {
 						"original": {
 							"amount": 8,
@@ -25191,8 +25190,8 @@
 						{
 							"id": "ingredient-2",
 							"name": "Turkey bacon",
-							"amount": 8,
-							"unit": "slice",
+							"amount": 224,
+							"unit": "g",
 							"state": "raw"
 						},
 						{
@@ -32800,8 +32799,8 @@
 					"id": "ingredient-1",
 					"name": "Turkey bacon",
 					"state": "chopped into small pieces",
-					"amount": 4,
-					"unit": "slice",
+					"amount": 112,
+					"unit": "g",
 					"category": "pantry",
 					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
@@ -32810,7 +32809,6 @@
 					"sourceUnit": "slice",
 					"sourceRawIngredientIndex": 0,
 					"optional": false,
-					"weightRef": "usda-168277",
 					"measurementProvenance": {
 						"original": {
 							"amount": 4,
@@ -33390,8 +33388,8 @@
 						{
 							"id": "ingredient-1",
 							"name": "Turkey bacon",
-							"amount": 4,
-							"unit": "slice",
+							"amount": 112,
+							"unit": "g",
 							"state": "chopped into small pieces"
 						},
 						{
@@ -59902,7 +59900,7 @@
 					"category": "pantry",
 					"note": "No pork; check the label for allergens and fillers.",
 					"scale": "linear",
-					"sourceLine": "14-ounce pork or chicken sausage, sliced",
+					"sourceLine": "14-ounce chicken sausage, sliced",
 					"sourceAmount": 14,
 					"sourceUnit": "oz",
 					"optional": false,
@@ -60296,7 +60294,7 @@
 			"tips": [],
 			"fallback": null,
 			"limitations": [
-				"Choose fully cooked smoked pork or chicken sausage for the five-minute source method; source does not state sausage cooking state.",
+				"Choose fully cooked chicken sausage for the five-minute source method; source does not state sausage cooking state.",
 				"Source first coats with all listed oil then instructs “heat the oil” without a second amount; this adaptation uses coated ingredients in skillet and introduces no extra oil.",
 				"The source does not specify a separate pepper quantity.",
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
@@ -60820,7 +60818,7 @@
 			},
 			"flow": {
 				"prep": [
-					"Use fully cooked smoked pork or chicken sausage; the publisher leaves its cooking state unspecified.",
+					"Use fully cooked chicken sausage; the publisher leaves its cooking state unspecified.",
 					"Cook shrimp until pearly white and opaque. Heat fully cooked sausage thoroughly according to its package instructions.",
 					"For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional."
 				],
@@ -81496,7 +81494,7 @@
 					"For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional."
 				],
 				"root": {
-					"action": "Mix turkey, optional pork, cheese, grated meatball garlic, Italian seasoning, optional bouillon, some cilantro, optional chili and seasoning; form medium meatballs. Brown in two-thirds of the butter over medium-low for 8–10 min, basting, until 165°F; reserve. In the same skillet use remaining butter with minced zucchini garlic, lemon, hot sauce and optional chili. Toss zucchini 3–4 min, return meatballs 1–2 min, finish with remaining cilantro. The listed cilantro and chili amounts are totals across their stages; source specifies no numeric split.",
+					"action": "Mix turkey, cheese, grated meatball garlic, Italian seasoning, optional bouillon, some cilantro, optional chili and seasoning; form medium meatballs. Brown in two-thirds of the butter over medium-low for 8–10 min, basting, until 165°F; reserve. In the same skillet use remaining butter with minced zucchini garlic, lemon, hot sauce and optional chili. Toss zucchini 3–4 min, return meatballs 1–2 min, finish with remaining cilantro. The listed cilantro and chili amounts are totals across their stages; source specifies no numeric split.",
 					"children": [
 						{
 							"ingredientId": "ingredient-1",
@@ -81631,13 +81629,13 @@
 				{
 					"id": "ingredient-1",
 					"name": "Ground chicken",
-					"state": "pork, turkey…)",
+					"state": "raw",
 					"amount": 1,
 					"unit": "lb",
 					"category": "pantry",
 					"note": "Ground turkey or beef may replace the chicken. No pork.",
 					"scale": "linear",
-					"sourceLine": "1 lb (450g) ground chicken or any other meat you would like (beef, pork, turkey…)",
+					"sourceLine": "1 lb (450g) ground chicken, or ground turkey or beef",
 					"sourceAmount": 1,
 					"sourceUnit": "lb",
 					"optional": false,
@@ -81657,8 +81655,8 @@
 						"original": {
 							"amount": 1,
 							"unit": "lb",
-							"name": "ground chicken or any other meat you would like",
-							"state": "pork, turkey…)",
+							"name": "Ground chicken",
+							"state": "raw",
 							"note": "(450g) is the source parenthetical; original US quantity controls. (beef"
 						},
 						"sourceIngredientId": "ingredient-1",
@@ -82198,7 +82196,7 @@
 							"name": "Ground chicken",
 							"amount": 1,
 							"unit": "lb",
-							"state": "pork, turkey…)"
+							"state": "raw"
 						},
 						{
 							"id": "ingredient-4",
@@ -90239,8 +90237,8 @@
 					"id": "ingredient-4",
 					"name": "Turkey bacon",
 					"state": "chopped",
-					"amount": 5.333333333333333,
-					"unit": "strip",
+					"amount": 149.33333333333331,
+					"unit": "g",
 					"category": "pantry",
 					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
@@ -90248,7 +90246,6 @@
 					"sourceAmount": 4,
 					"sourceUnit": "strip",
 					"optional": false,
-					"weightRef": "usda-168277",
 					"measurementProvenance": {
 						"original": {
 							"amount": 5.333333333333333,
@@ -90643,8 +90640,8 @@
 						{
 							"id": "ingredient-4",
 							"name": "Turkey bacon",
-							"amount": 5.333333333333333,
-							"unit": "strip",
+							"amount": 149.33333333333331,
+							"unit": "g",
 							"state": "chopped"
 						},
 						{
@@ -92886,8 +92883,8 @@
 					"id": "ingredient-3",
 					"name": "Turkey bacon",
 					"state": "coarsely chopped",
-					"amount": 3,
-					"unit": "count",
+					"amount": 84,
+					"unit": "g",
 					"category": "pantry",
 					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
@@ -92895,7 +92892,6 @@
 					"sourceAmount": 3,
 					"sourceUnit": "count",
 					"optional": false,
-					"weightRef": "usda-168277",
 					"measurementProvenance": {
 						"original": {
 							"amount": 3,
@@ -93211,8 +93207,8 @@
 						{
 							"id": "ingredient-3",
 							"name": "Turkey bacon",
-							"amount": 3,
-							"unit": "count",
+							"amount": 84,
+							"unit": "g",
 							"state": "coarsely chopped"
 						},
 						{
@@ -93826,8 +93822,8 @@
 					"id": "ingredient-1",
 					"name": "Turkey bacon",
 					"state": "chopped",
-					"amount": 1,
-					"unit": "count",
+					"amount": 28,
+					"unit": "g",
 					"category": "pantry",
 					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
@@ -93835,7 +93831,6 @@
 					"sourceAmount": 2,
 					"sourceUnit": "count",
 					"optional": false,
-					"weightRef": "usda-168277",
 					"measurementProvenance": {
 						"original": {
 							"amount": 1,
@@ -94211,8 +94206,8 @@
 						{
 							"id": "ingredient-1",
 							"name": "Turkey bacon",
-							"amount": 1,
-							"unit": "count",
+							"amount": 28,
+							"unit": "g",
 							"state": "chopped"
 						},
 						{

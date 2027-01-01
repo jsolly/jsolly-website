@@ -56978,17 +56978,15 @@
 			"ingredient": "ingredient-2",
 			"name": "Turkey bacon",
 			"canonical": {
-				"amount": 8,
-				"unit": "slice",
+				"amount": 224,
+				"unit": "g",
 				"state": "raw",
 				"grams": 224
 			},
 			"weight": {
-				"gramsPerUnit": 28,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
-				"description": "Pork, cured, bacon, unprepared",
-				"kind": "mass",
-				"referenceId": "usda-168277"
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "mass"
 			},
 			"provenance": {
 				"original": {
@@ -57005,12 +57003,8 @@
 			},
 			"alternatives": [],
 			"displays": {
-				"quantity": "8 slices / 224 g / 7.9 oz",
+				"quantity": "224 g / 7.9 oz",
 				"measurements": [
-					{
-						"quantity": "8 slices",
-						"status": "portion"
-					},
 					{
 						"quantity": "224 g",
 						"status": "mass"
@@ -57022,16 +57016,12 @@
 				],
 				"status": "multiple",
 				"grams": 224,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+				"source": "https://www.nist.gov/pml/special-publication-811"
 			},
 			"scaling": {
 				"2": {
-					"quantity": "4 slices / 112 g / 3.95 oz",
+					"quantity": "112 g / 3.95 oz",
 					"measurements": [
-						{
-							"quantity": "4 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "112 g",
 							"status": "mass"
@@ -57043,15 +57033,11 @@
 					],
 					"status": "multiple",
 					"grams": 112,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"4": {
-					"quantity": "8 slices / 224 g / 7.9 oz",
+					"quantity": "224 g / 7.9 oz",
 					"measurements": [
-						{
-							"quantity": "8 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "224 g",
 							"status": "mass"
@@ -57063,15 +57049,11 @@
 					],
 					"status": "multiple",
 					"grams": 224,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"6": {
-					"quantity": "12 slices / 336 g / 11.85 oz",
+					"quantity": "336 g / 11.85 oz",
 					"measurements": [
-						{
-							"quantity": "12 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "336 g",
 							"status": "mass"
@@ -57083,15 +57065,11 @@
 					],
 					"status": "multiple",
 					"grams": 336,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"8": {
-					"quantity": "16 slices / 448 g / 15.8 oz",
+					"quantity": "448 g / 15.8 oz",
 					"measurements": [
-						{
-							"quantity": "16 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "448 g",
 							"status": "mass"
@@ -57103,7 +57081,7 @@
 					],
 					"status": "multiple",
 					"grams": 448,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				}
 			}
 		},
@@ -74888,17 +74866,15 @@
 			"ingredient": "ingredient-1",
 			"name": "Turkey bacon",
 			"canonical": {
-				"amount": 4,
-				"unit": "slice",
+				"amount": 112,
+				"unit": "g",
 				"state": "chopped into small pieces",
 				"grams": 112
 			},
 			"weight": {
-				"gramsPerUnit": 28,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
-				"description": "Pork, cured, bacon, unprepared",
-				"kind": "mass",
-				"referenceId": "usda-168277"
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "mass"
 			},
 			"provenance": {
 				"original": {
@@ -74915,12 +74891,8 @@
 			},
 			"alternatives": [],
 			"displays": {
-				"quantity": "4 slices / 112 g / 3.95 oz",
+				"quantity": "112 g / 3.95 oz",
 				"measurements": [
-					{
-						"quantity": "4 slices",
-						"status": "portion"
-					},
 					{
 						"quantity": "112 g",
 						"status": "mass"
@@ -74932,16 +74904,12 @@
 				],
 				"status": "multiple",
 				"grams": 112,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+				"source": "https://www.nist.gov/pml/special-publication-811"
 			},
 			"scaling": {
 				"2": {
-					"quantity": "2 slices / 56 g / 1.98 oz",
+					"quantity": "56 g / 1.98 oz",
 					"measurements": [
-						{
-							"quantity": "2 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "56 g",
 							"status": "mass"
@@ -74953,15 +74921,11 @@
 					],
 					"status": "multiple",
 					"grams": 56,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"4": {
-					"quantity": "4 slices / 112 g / 3.95 oz",
+					"quantity": "112 g / 3.95 oz",
 					"measurements": [
-						{
-							"quantity": "4 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "112 g",
 							"status": "mass"
@@ -74973,15 +74937,11 @@
 					],
 					"status": "multiple",
 					"grams": 112,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"6": {
-					"quantity": "6 slices / 168 g / 5.93 oz",
+					"quantity": "168 g / 5.93 oz",
 					"measurements": [
-						{
-							"quantity": "6 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "168 g",
 							"status": "mass"
@@ -74993,15 +74953,11 @@
 					],
 					"status": "multiple",
 					"grams": 168,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"8": {
-					"quantity": "8 slices / 224 g / 7.9 oz",
+					"quantity": "224 g / 7.9 oz",
 					"measurements": [
-						{
-							"quantity": "8 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "224 g",
 							"status": "mass"
@@ -75013,7 +74969,7 @@
 					],
 					"status": "multiple",
 					"grams": 224,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				}
 			}
 		},
@@ -181929,7 +181885,7 @@
 			"canonical": {
 				"amount": 1,
 				"unit": "lb",
-				"state": "pork, turkey…)",
+				"state": "raw",
 				"grams": 453.59237
 			},
 			"weight": {
@@ -181941,8 +181897,8 @@
 				"original": {
 					"amount": 1,
 					"unit": "lb",
-					"name": "ground chicken or any other meat you would like",
-					"state": "pork, turkey…)",
+					"name": "Ground chicken",
+					"state": "raw",
 					"note": "(450g) is the source parenthetical; original US quantity controls. (beef"
 				},
 				"sourceIngredientId": "ingredient-1",
@@ -203263,17 +203219,15 @@
 			"ingredient": "ingredient-4",
 			"name": "Turkey bacon",
 			"canonical": {
-				"amount": 5.333333333333333,
-				"unit": "strip",
+				"amount": 149.33333333333331,
+				"unit": "g",
 				"state": "chopped",
 				"grams": 149.33333333333331
 			},
 			"weight": {
-				"gramsPerUnit": 28,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
-				"description": "Pork, cured, bacon, unprepared",
-				"kind": "mass",
-				"referenceId": "usda-168277"
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "mass"
 			},
 			"provenance": {
 				"original": {
@@ -203290,12 +203244,8 @@
 			},
 			"alternatives": [],
 			"displays": {
-				"quantity": "about 5 slices / 149 g / 5.27 oz",
+				"quantity": "149 g / 5.27 oz",
 				"measurements": [
-					{
-						"quantity": "about 5 slices",
-						"status": "portion"
-					},
 					{
 						"quantity": "149 g",
 						"status": "mass"
@@ -203307,16 +203257,12 @@
 				],
 				"status": "multiple",
 				"grams": 149.33333333333331,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+				"source": "https://www.nist.gov/pml/special-publication-811"
 			},
 			"scaling": {
 				"2": {
-					"quantity": "about 2 ⅔ slices / 75 g / 2.63 oz",
+					"quantity": "75 g / 2.63 oz",
 					"measurements": [
-						{
-							"quantity": "about 2 ⅔ slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "75 g",
 							"status": "mass"
@@ -203328,15 +203274,11 @@
 					],
 					"status": "multiple",
 					"grams": 74.66666666666666,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"4": {
-					"quantity": "about 5 slices / 149 g / 5.27 oz",
+					"quantity": "149 g / 5.27 oz",
 					"measurements": [
-						{
-							"quantity": "about 5 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "149 g",
 							"status": "mass"
@@ -203348,15 +203290,11 @@
 					],
 					"status": "multiple",
 					"grams": 149.33333333333331,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"6": {
-					"quantity": "about 8 slices / 224 g / 7.9 oz",
+					"quantity": "224 g / 7.9 oz",
 					"measurements": [
-						{
-							"quantity": "about 8 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "224 g",
 							"status": "mass"
@@ -203367,16 +203305,12 @@
 						}
 					],
 					"status": "multiple",
-					"grams": 224,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"grams": 223.99999999999997,
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"8": {
-					"quantity": "about 11 slices / 299 g / 10.54 oz",
+					"quantity": "299 g / 10.54 oz",
 					"measurements": [
-						{
-							"quantity": "about 11 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "299 g",
 							"status": "mass"
@@ -203388,7 +203322,7 @@
 					],
 					"status": "multiple",
 					"grams": 298.66666666666663,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				}
 			}
 		},
@@ -208531,17 +208465,15 @@
 			"ingredient": "ingredient-3",
 			"name": "Turkey bacon",
 			"canonical": {
-				"amount": 3,
-				"unit": "count",
+				"amount": 84,
+				"unit": "g",
 				"state": "coarsely chopped",
 				"grams": 84
 			},
 			"weight": {
-				"gramsPerUnit": 28,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
-				"description": "Pork, cured, bacon, unprepared",
-				"kind": "mass",
-				"referenceId": "usda-168277"
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "mass"
 			},
 			"provenance": {
 				"original": {
@@ -208558,12 +208490,8 @@
 			},
 			"alternatives": [],
 			"displays": {
-				"quantity": "about 3 slices / 84 g / 2.96 oz",
+				"quantity": "84 g / 2.96 oz",
 				"measurements": [
-					{
-						"quantity": "about 3 slices",
-						"status": "portion"
-					},
 					{
 						"quantity": "84 g",
 						"status": "mass"
@@ -208575,16 +208503,12 @@
 				],
 				"status": "multiple",
 				"grams": 84,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+				"source": "https://www.nist.gov/pml/special-publication-811"
 			},
 			"scaling": {
 				"2": {
-					"quantity": "about 1 ½ slices / 42 g / 1.48 oz",
+					"quantity": "42 g / 1.48 oz",
 					"measurements": [
-						{
-							"quantity": "about 1 ½ slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "42 g",
 							"status": "mass"
@@ -208596,15 +208520,11 @@
 					],
 					"status": "multiple",
 					"grams": 42,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"4": {
-					"quantity": "about 3 slices / 84 g / 2.96 oz",
+					"quantity": "84 g / 2.96 oz",
 					"measurements": [
-						{
-							"quantity": "about 3 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "84 g",
 							"status": "mass"
@@ -208616,15 +208536,11 @@
 					],
 					"status": "multiple",
 					"grams": 84,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"6": {
-					"quantity": "about 4 ½ slices / 126 g / 4.44 oz",
+					"quantity": "126 g / 4.44 oz",
 					"measurements": [
-						{
-							"quantity": "about 4 ½ slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "126 g",
 							"status": "mass"
@@ -208636,15 +208552,11 @@
 					],
 					"status": "multiple",
 					"grams": 126,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"8": {
-					"quantity": "about 6 slices / 168 g / 5.93 oz",
+					"quantity": "168 g / 5.93 oz",
 					"measurements": [
-						{
-							"quantity": "about 6 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "168 g",
 							"status": "mass"
@@ -208656,7 +208568,7 @@
 					],
 					"status": "multiple",
 					"grams": 168,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				}
 			}
 		},
@@ -210688,17 +210600,15 @@
 			"ingredient": "ingredient-1",
 			"name": "Turkey bacon",
 			"canonical": {
-				"amount": 1,
-				"unit": "count",
+				"amount": 28,
+				"unit": "g",
 				"state": "chopped",
 				"grams": 28
 			},
 			"weight": {
-				"gramsPerUnit": 28,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
-				"description": "Pork, cured, bacon, unprepared",
-				"kind": "mass",
-				"referenceId": "usda-168277"
+				"gramsPerUnit": 1,
+				"source": "https://www.nist.gov/pml/special-publication-811",
+				"kind": "mass"
 			},
 			"provenance": {
 				"original": {
@@ -210715,12 +210625,8 @@
 			},
 			"alternatives": [],
 			"displays": {
-				"quantity": "about 1 slice / 28 g / 0.99 oz",
+				"quantity": "28 g / 0.99 oz",
 				"measurements": [
-					{
-						"quantity": "about 1 slice",
-						"status": "portion"
-					},
 					{
 						"quantity": "28 g",
 						"status": "mass"
@@ -210732,16 +210638,12 @@
 				],
 				"status": "multiple",
 				"grams": 28,
-				"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+				"source": "https://www.nist.gov/pml/special-publication-811"
 			},
 			"scaling": {
 				"2": {
-					"quantity": "about ½ slice / 14 g / 0.49 oz",
+					"quantity": "14 g / 0.49 oz",
 					"measurements": [
-						{
-							"quantity": "about ½ slice",
-							"status": "portion"
-						},
 						{
 							"quantity": "14 g",
 							"status": "mass"
@@ -210753,15 +210655,11 @@
 					],
 					"status": "multiple",
 					"grams": 14,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"4": {
-					"quantity": "about 1 slice / 28 g / 0.99 oz",
+					"quantity": "28 g / 0.99 oz",
 					"measurements": [
-						{
-							"quantity": "about 1 slice",
-							"status": "portion"
-						},
 						{
 							"quantity": "28 g",
 							"status": "mass"
@@ -210773,15 +210671,11 @@
 					],
 					"status": "multiple",
 					"grams": 28,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"6": {
-					"quantity": "about 1 ½ slices / 42 g / 1.48 oz",
+					"quantity": "42 g / 1.48 oz",
 					"measurements": [
-						{
-							"quantity": "about 1 ½ slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "42 g",
 							"status": "mass"
@@ -210793,15 +210687,11 @@
 					],
 					"status": "multiple",
 					"grams": 42,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				},
 				"8": {
-					"quantity": "about 2 slices / 56 g / 1.98 oz",
+					"quantity": "56 g / 1.98 oz",
 					"measurements": [
-						{
-							"quantity": "about 2 slices",
-							"status": "portion"
-						},
 						{
 							"quantity": "56 g",
 							"status": "mass"
@@ -210813,7 +210703,7 @@
 					],
 					"status": "multiple",
 					"grams": 56,
-					"source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+					"source": "https://www.nist.gov/pml/special-publication-811"
 				}
 			}
 		},

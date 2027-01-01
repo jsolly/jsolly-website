@@ -32317,7 +32317,7 @@
               "col": 0,
               "colspan": 1,
               "rowspan": 1,
-              "text": "8 slices / 224 g / 7.9 oz",
+              "text": "224 g / 7.9 oz",
               "name": "Turkey bacon",
               "state": "raw · No pork; cook until browned. Check the label.",
               "essentialState": true
@@ -32536,8 +32536,8 @@
             {
               "id": "ingredient-2",
               "name": "Turkey bacon",
-              "amount": 8,
-              "unit": "slice",
+              "amount": 224,
+              "unit": "g",
               "state": "raw"
             },
             {
@@ -32795,12 +32795,8 @@
           "note": ""
         },
         {
-          "quantity": "8 slices / 224 g / 7.9 oz",
+          "quantity": "224 g / 7.9 oz",
           "measurements": [
-            {
-              "quantity": "8 slices",
-              "status": "portion"
-            },
             {
               "quantity": "224 g",
               "status": "mass"
@@ -32812,7 +32808,7 @@
           ],
           "status": "multiple",
           "grams": 224,
-          "source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
+          "source": "https://www.nist.gov/pml/special-publication-811",
           "name": "Turkey bacon",
           "state": "raw",
           "note": "No pork; cook until browned. Check the label."
@@ -43041,7 +43037,7 @@
               "col": 0,
               "colspan": 1,
               "rowspan": 1,
-              "text": "4 slices / 112 g / 3.95 oz",
+              "text": "112 g / 3.95 oz",
               "name": "Turkey bacon",
               "state": "chopped into small pieces · No pork; cook until browned. Check the label.",
               "essentialState": false
@@ -43331,8 +43327,8 @@
             {
               "id": "ingredient-1",
               "name": "Turkey bacon",
-              "amount": 4,
-              "unit": "slice",
+              "amount": 112,
+              "unit": "g",
               "state": "chopped into small pieces"
             },
             {
@@ -43560,12 +43556,8 @@
       ],
       "ingredients": [
         {
-          "quantity": "4 slices / 112 g / 3.95 oz",
+          "quantity": "112 g / 3.95 oz",
           "measurements": [
-            {
-              "quantity": "4 slices",
-              "status": "portion"
-            },
             {
               "quantity": "112 g",
               "status": "mass"
@@ -43577,7 +43569,7 @@
           ],
           "status": "multiple",
           "grams": 112,
-          "source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
+          "source": "https://www.nist.gov/pml/special-publication-811",
           "name": "Turkey bacon",
           "state": "chopped into small pieces",
           "note": "No pork; cook until browned. Check the label."
@@ -78389,7 +78381,7 @@
       "cookingFlow": {
         "notation": "Tabular Recipe Notation (TRN)",
         "prep": [
-          "Use fully cooked smoked pork or chicken sausage; the publisher leaves its cooking state unspecified.",
+          "Use fully cooked chicken sausage; the publisher leaves its cooking state unspecified.",
           "Cook shrimp until pearly white and opaque. Heat fully cooked sausage thoroughly according to its package instructions.",
           "For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional."
         ],
@@ -79414,7 +79406,7 @@
       "tips": [],
       "fallback": "",
       "limitations": [
-        "Choose fully cooked smoked pork or chicken sausage for the five-minute source method; source does not state sausage cooking state.",
+        "Choose fully cooked chicken sausage for the five-minute source method; source does not state sausage cooking state.",
         "Source first coats with all listed oil then instructs “heat the oil” without a second amount; this adaptation uses coated ingredients in skillet and introduces no extra oil.",
         "The source does not specify a separate pepper quantity.",
         "Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
@@ -105881,7 +105873,7 @@
               "col": 1,
               "colspan": 1,
               "rowspan": 13,
-              "text": "Mix turkey, optional pork, cheese, grated meatball garlic, Italian seasoning, optional bouillon, some cilantro, optional chili and seasoning; form medium meatballs. Brown in two-thirds of the butter over medium-low for 8–10 min, basting, until 165°F; reserve. In the same skillet use remaining butter with minced zucchini garlic, lemon, hot sauce and optional chili. Toss zucchini 3–4 min, return meatballs 1–2 min, finish with remaining cilantro. The listed cilantro and chili amounts are totals across their stages; source specifies no numeric split.",
+              "text": "Mix turkey, cheese, grated meatball garlic, Italian seasoning, optional bouillon, some cilantro, optional chili and seasoning; form medium meatballs. Brown in two-thirds of the butter over medium-low for 8–10 min, basting, until 165°F; reserve. In the same skillet use remaining butter with minced zucchini garlic, lemon, hot sauce and optional chili. Toss zucchini 3–4 min, return meatballs 1–2 min, finish with remaining cilantro. The listed cilantro and chili amounts are totals across their stages; source specifies no numeric split.",
               "equipment": [
                 "Pans"
               ]
@@ -107136,7 +107128,7 @@
               "rowspan": 1,
               "text": "454 g / 1 lb",
               "name": "Ground chicken",
-              "state": "pork, turkey…) · Ground turkey or beef may replace the chicken. No pork.",
+              "state": "raw · Ground turkey or beef may replace the chicken. No pork.",
               "alternatives": [
                 {
                   "name": "Ground turkey",
@@ -107173,7 +107165,7 @@
                   "source": "https://www.nist.gov/pml/special-publication-811"
                 }
               ],
-              "essentialState": false
+              "essentialState": true
             }
           ],
           [
@@ -107453,7 +107445,7 @@
               "name": "Ground chicken",
               "amount": 1,
               "unit": "lb",
-              "state": "pork, turkey…)"
+              "state": "raw"
             },
             {
               "id": "ingredient-4",
@@ -107772,7 +107764,7 @@
             }
           ],
           "name": "Ground chicken",
-          "state": "pork, turkey…)",
+          "state": "raw",
           "note": "Ground turkey or beef may replace the chicken. No pork."
         },
         {
@@ -118142,7 +118134,7 @@
               "col": 0,
               "colspan": 1,
               "rowspan": 1,
-              "text": "about 5 slices / 149 g / 5.27 oz",
+              "text": "149 g / 5.27 oz",
               "name": "Turkey bacon",
               "state": "chopped · No pork; cook until browned. Check the label.",
               "essentialState": false
@@ -118347,8 +118339,8 @@
             {
               "id": "ingredient-4",
               "name": "Turkey bacon",
-              "amount": 5.333333333333333,
-              "unit": "strip",
+              "amount": 149.33333333333331,
+              "unit": "g",
               "state": "chopped"
             },
             {
@@ -118741,12 +118733,8 @@
           "note": ""
         },
         {
-          "quantity": "about 5 slices / 149 g / 5.27 oz",
+          "quantity": "149 g / 5.27 oz",
           "measurements": [
-            {
-              "quantity": "about 5 slices",
-              "status": "portion"
-            },
             {
               "quantity": "149 g",
               "status": "mass"
@@ -118758,7 +118746,7 @@
           ],
           "status": "multiple",
           "grams": 149.33333333333331,
-          "source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
+          "source": "https://www.nist.gov/pml/special-publication-811",
           "name": "Turkey bacon",
           "state": "chopped",
           "note": "No pork; cook until browned. Check the label."
@@ -121543,7 +121531,7 @@
               "col": 0,
               "colspan": 1,
               "rowspan": 1,
-              "text": "about 3 slices / 84 g / 2.96 oz",
+              "text": "84 g / 2.96 oz",
               "name": "Turkey bacon",
               "state": "coarsely chopped · No pork; cook until browned. Check the label.",
               "essentialState": false
@@ -121702,8 +121690,8 @@
             {
               "id": "ingredient-3",
               "name": "Turkey bacon",
-              "amount": 3,
-              "unit": "count",
+              "amount": 84,
+              "unit": "g",
               "state": "coarsely chopped"
             },
             {
@@ -122035,12 +122023,8 @@
           "note": ""
         },
         {
-          "quantity": "about 3 slices / 84 g / 2.96 oz",
+          "quantity": "84 g / 2.96 oz",
           "measurements": [
-            {
-              "quantity": "about 3 slices",
-              "status": "portion"
-            },
             {
               "quantity": "84 g",
               "status": "mass"
@@ -122052,7 +122036,7 @@
           ],
           "status": "multiple",
           "grams": 84,
-          "source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
+          "source": "https://www.nist.gov/pml/special-publication-811",
           "name": "Turkey bacon",
           "state": "coarsely chopped",
           "note": "No pork; cook until browned. Check the label."
@@ -122684,7 +122668,7 @@
               "col": 0,
               "colspan": 2,
               "rowspan": 1,
-              "text": "about 1 slice / 28 g / 0.99 oz",
+              "text": "28 g / 0.99 oz",
               "name": "Turkey bacon",
               "state": "chopped · No pork; cook until browned. Check the label.",
               "essentialState": false
@@ -122873,8 +122857,8 @@
             {
               "id": "ingredient-1",
               "name": "Turkey bacon",
-              "amount": 1,
-              "unit": "count",
+              "amount": 28,
+              "unit": "g",
               "state": "chopped"
             },
             {
@@ -123270,12 +123254,8 @@
           "note": ""
         },
         {
-          "quantity": "about 1 slice / 28 g / 0.99 oz",
+          "quantity": "28 g / 0.99 oz",
           "measurements": [
-            {
-              "quantity": "about 1 slice",
-              "status": "portion"
-            },
             {
               "quantity": "28 g",
               "status": "mass"
@@ -123287,7 +123267,7 @@
           ],
           "status": "multiple",
           "grams": 28,
-          "source": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
+          "source": "https://www.nist.gov/pml/special-publication-811",
           "name": "Turkey bacon",
           "state": "chopped",
           "note": "No pork; cook until browned. Check the label."

@@ -19453,8 +19453,6 @@
 					"unit": "g",
 					"state": "cooked and chopped"
 				},
-				"fdcId": 168322,
-				"description": "Pork, cured, bacon, pre-sliced, cooked, pan-fried",
 				"nutrients": {
 					"fat": 16.93,
 					"saturated_fat": 4.52,
@@ -21959,12 +21957,10 @@
 				"grams": 224,
 				"ingredientSnapshot": {
 					"name": "Turkey bacon",
-					"amount": 8,
-					"unit": "slice",
+					"amount": 224,
+					"unit": "g",
 					"state": "raw"
 				},
-				"fdcId": 168277,
-				"description": "Pork, cured, bacon, unprepared",
 				"nutrients": {
 					"fat": 16.93,
 					"saturated_fat": 4.52,
@@ -22954,8 +22950,6 @@
 					"unit": "g",
 					"state": "cooked and chopped"
 				},
-				"fdcId": 168322,
-				"description": "Pork, cured, bacon, pre-sliced, cooked, pan-fried",
 				"nutrients": {
 					"fat": 16.93,
 					"saturated_fat": 4.52,
@@ -25162,8 +25156,6 @@
 					"unit": "oz",
 					"state": "sliced"
 				},
-				"fdcId": 173879,
-				"description": "Kielbasa, fully cooked, unheated",
 				"nutrients": {
 					"fat": 8.75,
 					"saturated_fat": 3.401,
@@ -28738,12 +28730,10 @@
 				"grams": 112,
 				"ingredientSnapshot": {
 					"name": "Turkey bacon",
-					"amount": 4,
-					"unit": "slice",
+					"amount": 112,
+					"unit": "g",
 					"state": "chopped into small pieces"
 				},
-				"fdcId": 168277,
-				"description": "Pork, cured, bacon, unprepared",
 				"nutrients": {
 					"fat": 16.93,
 					"saturated_fat": 4.52,
@@ -53015,8 +53005,6 @@
 					"unit": "oz",
 					"state": "fully cooked smoked sausage, sliced"
 				},
-				"fdcId": 173879,
-				"description": "Kielbasa, fully cooked, unheated",
 				"nutrients": {
 					"fat": 8.75,
 					"saturated_fat": 3.401,
@@ -72674,7 +72662,7 @@
 					"name": "Ground chicken",
 					"amount": 1,
 					"unit": "lb",
-					"state": "pork, turkey…)"
+					"state": "raw"
 				},
 				"fdcId": 171116,
 				"description": "Chicken, ground, raw",
@@ -80377,12 +80365,10 @@
 				"grams": 149.33333333333331,
 				"ingredientSnapshot": {
 					"name": "Turkey bacon",
-					"amount": 5.333333333333333,
-					"unit": "strip",
+					"amount": 149.33333333333331,
+					"unit": "g",
 					"state": "chopped"
 				},
-				"fdcId": 168277,
-				"description": "Pork, cured, bacon, unprepared",
 				"nutrients": {
 					"fat": 16.93,
 					"saturated_fat": 4.52,
@@ -82524,12 +82510,10 @@
 				"grams": 84,
 				"ingredientSnapshot": {
 					"name": "Turkey bacon",
-					"amount": 3,
-					"unit": "count",
+					"amount": 84,
+					"unit": "g",
 					"state": "coarsely chopped"
 				},
-				"fdcId": 168277,
-				"description": "Pork, cured, bacon, unprepared",
 				"nutrients": {
 					"fat": 16.93,
 					"saturated_fat": 4.52,
@@ -83157,12 +83141,10 @@
 				"grams": 28,
 				"ingredientSnapshot": {
 					"name": "Turkey bacon",
-					"amount": 1,
-					"unit": "count",
+					"amount": 28,
+					"unit": "g",
 					"state": "chopped"
 				},
-				"fdcId": 168277,
-				"description": "Pork, cured, bacon, unprepared",
 				"nutrients": {
 					"fat": 16.93,
 					"saturated_fat": 4.52,
