@@ -124,5 +124,11 @@
 		"title": "Garlic Butter Pork Bites with Lemon Green Beans",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-easy-cajun-pork-chops-with-lemon-garlic-zucchini",
+		"title": "Easy Cajun Pork Chops with Lemon Garlic Zucchini",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
