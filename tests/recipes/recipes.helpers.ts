@@ -624,6 +624,9 @@ async function readRecipeBodySnapshot(body: Locator) {
 		sharedTable: (await body.locator(".shared-table p").allTextContents()).map(
 			normalizeText,
 		),
+		sides: (await body.locator(".recipe-sides li").allInnerTexts()).map(
+			normalizeText,
+		),
 	};
 }
 

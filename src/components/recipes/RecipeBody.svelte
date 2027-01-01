@@ -98,6 +98,21 @@
 	<!-- Cooking checks belong to one dressing's steps, so a swap clears them. -->
 	{#key swapped}<RecipeFlow {recipe} {settings} {interactive} />{/key}
 	{#if batchNotes.length}<section class="batch-notes" aria-label="Batch size and timing"><h2>Batch size and timing</h2>{#each batchNotes as note (note)}<p>{note}</p>{/each}</section>{/if}
+	{#if recipe.sides?.length}
+		<section class="recipe-sides" data-recipe-sides aria-label="Sides">
+			<h2>Sides</h2>
+			<p class="sides-note">Each side is one person's portion. The carb count is net carbs, total carbohydrate minus fiber. Side nutrition stays outside the base meal.</p>
+			<ul>
+				{#each recipe.sides as ketoSide (ketoSide.id)}
+					<li data-side-id={ketoSide.id} data-side-name={ketoSide.name} data-side-net-carbs={ketoSide.nutrition.net_carbs_g} data-side-notes={ketoSide.notes}>
+						<strong>{ketoSide.name}</strong>
+						<span>{formatNutrition(ketoSide.nutrition.net_carbs_g, "g", 1)} net carbs · {ketoSide.portion}</span>
+						<p>{ketoSide.notes}</p>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 	<section class="shared-table" aria-label="For a shared table"><h2>For a shared table</h2><p>{recipe.sharedTable}</p></section>
 	<section class="nutrition" aria-label={nutritionHeading(recipe)}>
 		<h2>Nutrition</h2><p class="nutrition-portion">{nutritionPortionLabel(recipe, settings.servings)}</p>
@@ -172,12 +187,43 @@
 			margin-top: 12px;
 		}
 		.batch-notes,
+		.recipe-sides,
 		.shared-table {
 			margin-top: 20px;
 		}
 		.batch-notes p,
 		.shared-table p {
 			margin: 8px 0;
+		}
+		.sides-note {
+			margin: 8px 0 12px;
+			font-size: 0.85rem;
+			color: var(--recipe-muted);
+		}
+		.recipe-sides ul {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			display: grid;
+			gap: 10px;
+		}
+		.recipe-sides li {
+			padding: 10px 12px;
+			background: var(--recipe-soft);
+			border-radius: 6px;
+		}
+		.recipe-sides strong {
+			display: block;
+		}
+		.recipe-sides span {
+			display: block;
+			margin-top: 2px;
+			font-size: 0.8rem;
+			color: var(--recipe-muted);
+		}
+		.recipe-sides li p {
+			margin: 6px 0 0;
+			font-size: 0.9rem;
 		}
 		.family-box :global(select) {
 			/* Muted ink keeps the control's boundary at 3:1 or more. */

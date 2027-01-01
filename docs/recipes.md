@@ -125,6 +125,34 @@ serving dishes or individual portions. Smoothies pour the keto glasses before
 higher-carbohydrate additions are blended into the remaining mixture. Optional
 extras are outside the recorded base nutrition.
 
+### Keto sides
+
+Each published recipe carries a `sides` array in `recipes.json`. That file is
+the edit place: each side has a `name`, `notes`, a household `portion` with its
+gram `amount`, the USDA `fdcId` and `source`, and `nutrition` computed from that
+record. The carb count is **net carbs** (`nutrition.net_carbs_g`: total
+carbohydrate minus fiber), the same convention as the recipe. Side nutrition
+stays outside the base meal and the 12.5 g net-carb publication limit.
+
+These sides are not `familyOptions`. `familyOptions` remain the optional
+measured starches a shared table offers other diners. Sides are the keto
+accompaniments the recipe page lists. A published recipe must list at least
+one; a non-keto recipe would treat sides as optional, and the publication
+boundary currently refuses every non-keto recipe. Defaults use low-carb
+vegetables already in the nutrition registry, including the asparagus and
+carrots in `cooking-times.json` where they fit. No side is pork.
+
+The recipe page shows the sides in a **Sides** section. The stable
+machine-readable copy is the recipe Markdown sibling and the JSON export from
+`recipeDocument`: a `## Sides` section, and a `sides` array whose `carbCountG`
+is net carbs and whose `carbBasis` is `net`. The same values sit on the page as
+`data-recipe-sides` and, on each item, `data-side-name`, `data-side-net-carbs`
+and `data-side-notes`. Edit a side in that recipe's `sides` array, keep the
+gram amount tied to a reviewed household portion, and recompute `nutrition`
+from the USDA per-100 g macros already stored in `nutrition-data.json`
+(`macros × amount / 100`). The build fails when a side's recorded nutrition
+no longer follows from that row.
+
 A meal whose `sharedTable` names rice, pita, tortillas, a bun or roll, or
 potatoes offers each of those as a measured `familyOptions` side, at the portion
 first reviewed for the household recipes; potatoes differ only in how they are
@@ -600,7 +628,7 @@ Collection pages server-render six summaries and hydrate the same six. Additiona
 Per-recipe packs under `/recipes/data/packs/<id>.json` carry the selected recipe, calculation references and release identity. Browser calculation modules import no complete nutrition or ingredient-weight registry. Standalone pages embed only their own calculation context. Full assistant downloads remain deliberate links and are excluded from automatic offline caching.
 
 Each recipe page server-renders one recipe body at four servings with
-no optional side. While JavaScript resolves saved and URL settings, the enhanced recipe body remains hidden; then JavaScript enables
+no optional family side, and lists that recipe's keto sides. While JavaScript resolves saved and URL settings, the enhanced recipe body remains hidden; then JavaScript enables
 scaling, the side choice and diner count, the salad dressing, the cooking checks and share links
 (`?servings=`, `?units=`, `?starch=<id>:<side>`, `?sideDiners=` and `?dressing=<id>`). Native fallbacks live in `<noscript>`,
 so hydration never replaces a disclosure or cooking check in use. Without

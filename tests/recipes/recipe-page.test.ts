@@ -145,6 +145,71 @@ it("A visitor reads a meal's own batch size and timing notes on its page, and an
 	for (const note of notes) assert.ok(text.includes(note), note);
 });
 
+it("A visitor sees a keto recipe's sides, each with its name, net carb count and notes", async ({
+	site,
+	browser,
+}) => {
+	const recipe = findRecipe(MEAL_ID);
+	assert.ok(recipe.sides.length > 0, "canonical meal lists keto sides");
+	const session = await openRecipePage(browser, site.origin, MEAL_PATH);
+	try {
+		const items = session.page.locator("[data-recipe-sides] [data-side-id]");
+		assert.equal(await items.count(), recipe.sides.length);
+		const shown = await items.evaluateAll((nodes) =>
+			nodes.map((node) => ({
+				name: node.getAttribute("data-side-name"),
+				netCarbs: node.getAttribute("data-side-net-carbs"),
+				notes: node.getAttribute("data-side-notes"),
+				text: node.textContent ?? "",
+			})),
+		);
+		assert.deepEqual(
+			shown.map(({ name, netCarbs, notes }) => ({ name, netCarbs, notes })),
+			recipe.sides.map((side) => ({
+				name: side.name,
+				netCarbs: String(side.nutrition.net_carbs_g),
+				notes: side.notes,
+			})),
+		);
+		for (const [index, side] of recipe.sides.entries()) {
+			const text = normalizeText(shown[index]?.text);
+			assert.ok(text.includes(side.name), side.name);
+			assert.ok(text.includes(side.notes), side.notes);
+			assert.ok(
+				text.includes("net carbs"),
+				"the carb count is labeled net carbs",
+			);
+		}
+		assert.deepEqual(session.errors, []);
+	} finally {
+		await session.close();
+	}
+});
+
+it("An agent reading a keto recipe's Markdown finds each side's name, net carb count and notes", async ({
+	site,
+}) => {
+	const recipe = findRecipe(MEAL_ID);
+	const markdown = await fetch(`${site.origin}/recipes/${MEAL_ID}/`, {
+		headers: { accept: "text/markdown" },
+	});
+	assert.match(markdown.headers.get("content-type") ?? "", /^text\/markdown/u);
+	const text = await markdown.text();
+	assert.ok(text.includes("## Sides"), "Markdown lists the sides section");
+	assert.ok(
+		text.includes("The carb count is net carbs"),
+		"Markdown states that the carb count is net carbs",
+	);
+	for (const side of recipe.sides) {
+		assert.ok(text.includes(side.name), side.name);
+		assert.ok(text.includes(side.notes), side.notes);
+		assert.ok(
+			text.includes(`${side.nutrition.net_carbs_g.toFixed(1)} g net carbs`),
+			`${side.name} net carbs`,
+		);
+	}
+});
+
 it("A visitor can change servings and add an optional side without changing base nutrition, and the choice stays in the link and after reload", async ({
 	site,
 	browser,

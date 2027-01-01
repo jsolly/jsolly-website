@@ -68,6 +68,7 @@ export function buildRecipeSearchIndex(
 					state,
 					note,
 				]),
+				recipe.sides.map(({ name, notes, portion }) => [name, notes, portion]),
 				recipe.attentionSummary,
 				recipe.flavorRationale,
 				recipe.flow,
