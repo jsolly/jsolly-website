@@ -184,5 +184,11 @@
 		"title": "Italian Sausage and Peppers Skillet",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-sausage-pepper-and-cauliflower-fried-rice",
+		"title": "Sausage, Pepper and Cauliflower Fried Rice",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
