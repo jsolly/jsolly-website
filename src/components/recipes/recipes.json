@@ -2462,7 +2462,7 @@
 			"totalMin": 35,
 			"totalMax": 45,
 			"timeVariable": true,
-			"summary": "Creamy Instant Pot soup with chicken Italian sausage, turkey bacon, cauliflower and kale.",
+			"summary": "Creamy Instant Pot soup with chicken sausage, turkey bacon, cauliflower, kale, and wilted spinach.",
 			"allergens": [
 				"milk"
 			],
@@ -2472,7 +2472,7 @@
 					"id": "chicken_italian_sausage",
 					"name": "Chicken Italian sausage",
 					"state": "raw, casings removed",
-					"amount": 182,
+					"amount": 280,
 					"unit": "g",
 					"category": "protein",
 					"note": "No pork; check the label for allergens and fillers.",
@@ -2488,7 +2488,7 @@
 						"sourceIngredientId": "chicken_italian_sausage",
 						"reviewedOn": "2026-10-15",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Increase chicken sausage so the four-serving soup supplies more protein."
 					},
 					"sourceIngredientId": "chicken_italian_sausage"
 				},
@@ -2747,6 +2747,56 @@
 						"decision": "Ten grams grated Parmesan garnish for four portions; optional status retained."
 					},
 					"sourceIngredientId": "parmesan"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
 				}
 			],
 			"steps": [
@@ -2765,6 +2815,14 @@
 				{
 					"title": "Finish",
 					"text": "Quick release according to your manual, keeping clear of steam; vent in short bursts if the soup sputters. Open only after the float valve drops. Check the sausage reaches 165°F. Stir in the cream and kale until the kale wilts. Sprinkle in xanthan while stirring if you want a thicker soup. Serve with Parmesan if using."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
 				}
 			],
 			"equipment": [
@@ -2805,7 +2863,8 @@
 				"35–45 min is a planning estimate; pressure build time varies with liquid volume and starting temperature.",
 				"Follow your exact model’s liquid minimum, PC MAX, venting and float-valve instructions. Do not leave the operating cooker unattended.",
 				"Nutrition uses USDA smoked Italian turkey sausage as the closest poultry Italian sausage profile, excluding its outlier iron value; check your sausage, bacon and broth labels.",
-				"Household version scaled from a 10-serving batch; not kitchen-tested at other serving counts."
+				"Household version scaled from a 10-serving batch; not kitchen-tested at other serving counts.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -2822,11 +2881,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 232.18617982367067,
-				"protein_g": 13.46434376452487,
-				"carbs_g": 7.988626937069183,
-				"fiber_g": 1.8401,
-				"net_carbs_g": 6.1485269370691835
+				"kcal": 315.7511798236707,
+				"protein_g": 21.837693764524868,
+				"carbs_g": 16.97542693706918,
+				"fiber_g": 5.8371,
+				"net_carbs_g": 11.13832693706918
 			},
 			"familyOptions": [
 				{
@@ -3012,6 +3071,30 @@
 						{
 							"ingredientId": "parmesan",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Serving dishes"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Serving dishes"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -3048,7 +3131,7 @@
 					{
 						"id": "chicken_italian_sausage",
 						"name": "Chicken Italian sausage",
-						"amount": 182,
+						"amount": 280,
 						"unit": "g",
 						"state": "raw, casings removed"
 					},
@@ -3121,10 +3204,24 @@
 						"amount": 10,
 						"unit": "g",
 						"state": "grated"
+					},
+					{
+						"id": "added_spinach",
+						"name": "Baby spinach",
+						"amount": 454,
+						"unit": "g",
+						"state": "fresh, washed"
+					},
+					{
+						"id": "added_cauliflower",
+						"name": "Cauliflower florets",
+						"amount": 300,
+						"unit": "g",
+						"state": "bite-size"
 					}
 				]
 			},
-			"sharedTable": "Keep cauliflower in the shared soup. Offer cooked potato pieces in a separate bowl to add only after each keto bowl has been served."
+			"sharedTable": "Keep cauliflower in the shared soup. Offer cooked potato pieces in a separate bowl to add only after each keto bowl has been served. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "shawarma-chicken-bowls",
@@ -9039,7 +9136,7 @@
 			"totalMin": 25,
 			"totalMax": 25,
 			"timeVariable": false,
-			"summary": "Shredded chicken in a creamy green-chili cheese sauce with garlic and jalapeno, cooked in one pan.",
+			"summary": "Green chili chicken with cauliflower and spinach folded into the sauce.",
 			"allergens": [
 				"milk",
 				"tree nuts"
@@ -9367,6 +9464,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "cheddar_topping"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
 				}
 			],
 			"steps": [
@@ -9381,6 +9528,14 @@
 				{
 					"title": "Heat the chicken",
 					"text": "Fold in the fully cooked chicken. Scatter the topping cheddar over it, cover, and turn the heat to low. Simmer for about 10 minutes; confirm the chicken reaches 165°F in several places before serving."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
 				}
 			],
 			"equipment": [
@@ -9396,7 +9551,8 @@
 			"limitations": [
 				"Adapted from Annie Holmes at The Best Keto Recipes. Ingredient amounts are two-thirds of the original six-serving batch, giving four portions.",
 				"Nutrition is the publisher’s estimate per original portion, retained after proportional scaling. Optional garnishes are excluded. This adaptation has not been kitchen-tested.",
-				"Use fully cooked shredded chicken; the short covered simmer is a reheating step. Larger batches may need a larger skillet or separate batches."
+				"Use fully cooked shredded chicken; the short covered simmer is a reheating step. Larger batches may need a larger skillet or separate batches.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -9413,11 +9569,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 423.1899320395833,
-				"protein_g": 44.423034974843745,
-				"carbs_g": 4.704678957833333,
-				"fiber_g": 0.6515125337499998,
-				"net_carbs_g": 4.053166424083333
+				"kcal": 468.04493203958333,
+				"protein_g": 49.10913497484374,
+				"carbs_g": 12.552228957833332,
+				"fiber_g": 4.64851253375,
+				"net_carbs_g": 7.903716424083332
 			},
 			"familyOptions": [
 				{
@@ -9650,6 +9806,20 @@
 							"amount": 0.3333333333333333,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -9876,6 +10046,30 @@
 							"equipment": [
 								"Kitchen utensils"
 							]
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -9905,7 +10099,7 @@
 				"fiber_g": 0.5,
 				"net_carbs_g": 3.6
 			},
-			"sharedTable": "Serve the green chili chicken as written, with cooked rice or warmed tortillas in separate dishes. Spoon the chicken onto each plate before adding that diner's starch."
+			"sharedTable": "Serve the green chili chicken as written, with cooked rice or warmed tortillas in separate dishes. Spoon the chicken onto each plate before adding that diner's starch. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-honey-mustard-chicken-sheet-pan-dinner-keto-low-carb",
@@ -15424,7 +15618,7 @@
 			"totalMin": 485,
 			"totalMax": 485,
 			"timeVariable": false,
-			"summary": "Keto Slow Cooker Zesty Ranch Chicken. Original recipe adapted with source quantities and workflow.",
+			"summary": "Slow-cooker ranch chicken with pepperoncini, wilted spinach, and lemon.",
 			"allergens": [
 				"milk"
 			],
@@ -15577,6 +15771,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-5"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -15587,6 +15831,14 @@
 				{
 					"title": "Shred",
 					"text": "Shred the chicken and peppers and stir them into the creamy cooking liquid before serving."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -15599,7 +15851,8 @@
 			"limitations": [
 				"Ingredient quantities are scaled from 6 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -15616,11 +15869,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 235.11456626041664,
-				"protein_g": 26.846351260625003,
-				"carbs_g": 4.258342711416666,
-				"fiber_g": 0.48533333333333334,
-				"net_carbs_g": 3.7730093780833327
+				"kcal": 262.8695662604166,
+				"protein_g": 30.118701260625006,
+				"carbs_g": 8.895892711416666,
+				"fiber_g": 3.0048333333333335,
+				"net_carbs_g": 5.891059378083332
 			},
 			"familyOptions": [
 				{
@@ -15820,6 +16073,20 @@
 							"amount": 5.333333333333333,
 							"unit": "count",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -15971,6 +16238,32 @@
 						{
 							"ingredientId": "ingredient-5",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Slow cooker",
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Slow cooker",
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -15998,7 +16291,7 @@
 				"fiber_g": 0.48533333333333334,
 				"net_carbs_g": 0.5146666666666666
 			},
-			"sharedTable": "Serve the ranch chicken and pepperoncini as written. Offer rolls for individual non-keto sandwiches, or cooked rice in a separate bowl."
+			"sharedTable": "Serve the ranch chicken and pepperoncini as written. Offer rolls for individual non-keto sandwiches, or cooked rice in a separate bowl. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-skillet-creamy-lemon-chicken-with-cauliflower",
@@ -17337,7 +17630,7 @@
 			"totalMin": 90,
 			"totalMax": 90,
 			"timeVariable": false,
-			"summary": "Keto Butter Chicken (Family Favorite). Original recipe adapted with source quantities and workflow.",
+			"summary": "Butter chicken with cauliflower and spinach wilted into the sauce.",
 			"allergens": [
 				"milk"
 			],
@@ -17788,6 +18081,56 @@
 						"decision": "Eight grams fresh herb garnish for four portions; leaves and tender stems."
 					},
 					"sourceIngredientId": "ingredient-17"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
 				}
 			],
 			"steps": [
@@ -17806,6 +18149,14 @@
 				{
 					"title": "Serve",
 					"text": "Add the optional cilantro garnish. Cauliflower rice is a serving suggestion rather than a measured part of this recipe."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
 				}
 			],
 			"equipment": [
@@ -17821,7 +18172,8 @@
 				"The publisher lists 30 minutes of cooking. Its timed steps cover approximately 8 minutes for chicken and 1 minute for spices; sauce thickening has no stated duration.",
 				"Ingredient quantities are scaled from 6 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Jennifer Banz. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -17838,11 +18190,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 409.1169644111111,
-				"protein_g": 35.05831651733334,
-				"carbs_g": 8.558705959472222,
-				"fiber_g": 1.7358821291666664,
-				"net_carbs_g": 6.8228238303055555
+				"kcal": 453.9719644111111,
+				"protein_g": 39.744416517333335,
+				"carbs_g": 16.406255959472222,
+				"fiber_g": 5.732882129166667,
+				"net_carbs_g": 10.673373830305556
 			},
 			"familyOptions": [
 				{
@@ -18077,6 +18429,20 @@
 							"amount": 8,
 							"unit": "g",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -18325,6 +18691,30 @@
 						{
 							"ingredientId": "ingredient-17",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -18350,7 +18740,7 @@
 				"fiber_g": 2,
 				"net_carbs_g": 7
 			},
-			"sharedTable": "Serve the butter chicken sauce as written. Offer cooked basmati rice and naan separately for non-keto diners; any cauliflower-rice accompaniment also needs its own measured serving if included in the keto meal."
+			"sharedTable": "Serve the butter chicken sauce as written. Offer cooked basmati rice and naan separately for non-keto diners; any cauliflower-rice accompaniment also needs its own measured serving if included in the keto meal. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-greek-chicken-marinade-sheet-pan-dinner",
@@ -19126,7 +19516,7 @@
 			"totalMin": 27,
 			"totalMax": 32,
 			"timeVariable": false,
-			"summary": "Easy Creamy Chicken Marsala Recipe. Original recipe adapted with source quantities and workflow.",
+			"summary": "Creamy chicken Marsala with extra mushrooms and spinach wilted into the sauce.",
 			"allergens": [
 				"milk"
 			],
@@ -19461,6 +19851,56 @@
 						"decision": "Eight grams fresh herb garnish for four portions; leaves and tender stems."
 					},
 					"sourceIngredientId": "ingredient-11"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_mushroom",
+					"name": "Sliced mushrooms",
+					"state": "sliced",
+					"amount": 210,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169251",
+					"measurementProvenance": {
+						"original": {
+							"amount": 210,
+							"unit": "g",
+							"name": "Sliced mushrooms",
+							"state": "sliced",
+							"note": ""
+						},
+						"sourceIngredientId": "added_mushroom",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_mushroom"
 				}
 			],
 			"steps": [
@@ -19479,6 +19919,14 @@
 				{
 					"title": "Finish",
 					"text": "Return chicken for 1–2 minutes to warm it in the sauce. Serve with optional parsley."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Sliced mushrooms",
+					"text": "Cook the mushrooms in the same skillet until they release and then reabsorb their liquid, and fold them through the dish."
 				}
 			],
 			"equipment": [
@@ -19493,7 +19941,8 @@
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Ioana Diaconu from LowCarbSpark.com. This adaptation has not been kitchen-tested.",
 				"The total here, 27–32 minutes, is the publisher’s 5-minute preparation plus the method’s 6–8 minutes of frying, 2–3 of sautéing, 3–4 of reducing, about 10 of simmering and 1–2 of warming.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -19510,11 +19959,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 509.54827350000005,
-				"protein_g": 28.937418937500006,
-				"carbs_g": 7.337295624999999,
-				"fiber_g": 0.5831187499999999,
-				"net_carbs_g": 6.754176875
+				"kcal": 547.2032735,
+				"protein_g": 33.805768937500005,
+				"carbs_g": 13.168845624999998,
+				"fiber_g": 3.6051187500000004,
+				"net_carbs_g": 9.563726874999997
 			},
 			"familyOptions": [
 				{
@@ -19725,6 +20174,20 @@
 							"amount": 8,
 							"unit": "g",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_mushroom",
+							"name": "Sliced mushrooms",
+							"amount": 210,
+							"unit": "g",
+							"state": "sliced"
 						}
 					],
 					"assumptions": [
@@ -19917,6 +20380,30 @@
 						{
 							"ingredientId": "ingredient-11",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the mushrooms in the same skillet until they release and then reabsorb their liquid, and fold them through the dish.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_mushroom",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -19942,7 +20429,7 @@
 				"fiber_g": 0.3,
 				"net_carbs_g": 7.7
 			},
-			"sharedTable": "Serve the chicken and mushroom Marsala sauce as written. Offer separately cooked pasta or mashed potatoes for non-keto plates, keeping the starch out of the shared sauce."
+			"sharedTable": "Serve the chicken and mushroom Marsala sauce as written. Offer separately cooked pasta or mashed potatoes for non-keto plates, keeping the starch out of the shared sauce. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-chicken-taco-casserole",
@@ -19961,7 +20448,7 @@
 			"totalMin": 30,
 			"totalMax": 30,
 			"timeVariable": false,
-			"summary": "Chicken Taco Casserole. Original recipe adapted with source quantities and workflow.",
+			"summary": "Chicken taco casserole with cauliflower and spinach folded into the filling.",
 			"allergens": [
 				"milk"
 			],
@@ -20323,6 +20810,56 @@
 						"decision": "King Arthur sliced scallion observation64g/cup governs sliced state; chopped USDA100g/cup not applied."
 					},
 					"sourceIngredientId": "ingredient-12"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
 				}
 			],
 			"steps": [
@@ -20341,6 +20878,14 @@
 				{
 					"title": "Bake",
 					"text": "Mix browned chicken and its juices into the filling. Spread in a shallow casserole dish, cover with remaining cheese and bake around 20 minutes, until bubbling and chicken reaches 165°F."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
 				}
 			],
 			"equipment": [
@@ -20357,7 +20902,8 @@
 				"Source states a 14-ounce Rotel can. Retained verbatim as package measure, not replaced with typical 10-ounce can.",
 				"Ingredient quantities are scaled from 10 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from ketocookingwins.com. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -20374,11 +20920,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 402.11174323125,
-				"protein_g": 34.82735247476249,
-				"carbs_g": 6.341664302575002,
-				"fiber_g": 0.15864499999999998,
-				"net_carbs_g": 6.183019302575002
+				"kcal": 446.96674323125,
+				"protein_g": 39.51345247476249,
+				"carbs_g": 14.189214302575003,
+				"fiber_g": 4.155645000000001,
+				"net_carbs_g": 10.033569302575003
 			},
 			"familyOptions": [
 				{
@@ -20598,6 +21144,20 @@
 							"amount": 6.4,
 							"unit": "g",
 							"state": "sliced"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -20810,6 +21370,34 @@
 						{
 							"ingredientId": "ingredient-6",
 							"fraction": 0.5
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Oven",
+								"Baking dish",
+								"Large bowl"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Oven",
+								"Baking dish",
+								"Large bowl"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -20837,7 +21425,7 @@
 				"fiber_g": 0.2,
 				"net_carbs_g": 2.8
 			},
-			"sharedTable": "Bake the taco chicken casserole as written. Offer tortilla chips or warmed tortillas at the table so non-keto diners can assemble their own portions."
+			"sharedTable": "Bake the taco chicken casserole as written. Offer tortilla chips or warmed tortillas at the table so non-keto diners can assemble their own portions. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-cheesy-chicken-zucchini-boats-recipe",
@@ -20854,7 +21442,7 @@
 			"totalMin": 30,
 			"totalMax": 30,
 			"timeVariable": false,
-			"summary": "Cheesy Chicken Zucchini Boats Recipe. Original recipe adapted with source quantities and workflow.",
+			"summary": "Cheesy chicken zucchini boats with turkey bacon and spinach in the filling.",
 			"allergens": [
 				"milk"
 			],
@@ -21010,12 +21598,12 @@
 				},
 				{
 					"id": "ingredient-3",
-					"name": "bacon",
+					"name": "Turkey bacon",
 					"state": "cooked and chopped",
 					"amount": 24,
 					"unit": "g",
 					"category": "pantry",
-					"note": "",
+					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
 					"sourceLine": "1/3 cup bacon (cooked and chopped (about 5 slices))",
 					"sourceAmount": 0.3333333333333333,
@@ -21024,16 +21612,16 @@
 					"optional": false,
 					"measurementProvenance": {
 						"original": {
-							"amount": 0.2222222222222222,
-							"unit": "cup",
-							"name": "bacon",
-							"state": "cooked and chopped about 5 slices",
-							"note": ""
+							"amount": 24,
+							"unit": "g",
+							"name": "Turkey bacon",
+							"state": "cooked and chopped",
+							"note": "No pork; cook until browned. Check the label."
 						},
 						"sourceIngredientId": "ingredient-3",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Editorial chopped cooked bacon target; do not apply raw slice weight to cooked crumbles."
+						"decision": "Replace pork bacon with turkey bacon at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-3"
 				},
@@ -21066,6 +21654,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-6"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
 				}
 			],
 			"steps": [
@@ -21080,6 +21693,10 @@
 				{
 					"title": "Bake",
 					"text": "Bake 20–25 minutes until zucchini yields to a fork. Add the reserved bacon before serving."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
 				}
 			],
 			"equipment": [
@@ -21095,7 +21712,9 @@
 				"Original yield 6 corresponds to 6 zucchini boats. Each serving is one half-zucchini boat.",
 				"Ingredient quantities are scaled from 6 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie Holmes. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -21112,11 +21731,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 329.4579166666667,
-				"protein_g": 35.676320833333335,
-				"carbs_g": 7.0169541666666655,
-				"fiber_g": 1.0883333333333334,
-				"net_carbs_g": 5.928620833333332
+				"kcal": 341.04291666666666,
+				"protein_g": 37.84362083333333,
+				"carbs_g": 11.148404166666666,
+				"fiber_g": 3.5853333333333337,
+				"net_carbs_g": 7.563070833333332
 			},
 			"familyOptions": [],
 			"sides": [
@@ -21213,7 +21832,9 @@
 						"fiber_g",
 						"net_carbs_g"
 					],
-					"publisherBaselineFields": [],
+					"publisherBaselineFields": [
+						"fiber_g"
+					],
 					"ingredientSnapshot": [
 						{
 							"id": "ingredient-1",
@@ -21252,7 +21873,7 @@
 						},
 						{
 							"id": "ingredient-3",
-							"name": "bacon",
+							"name": "Turkey bacon",
 							"amount": 24,
 							"unit": "g",
 							"state": "cooked and chopped"
@@ -21263,6 +21884,13 @@
 							"amount": 1.1666666666666665,
 							"unit": "cup",
 							"state": "divided"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -21474,6 +22102,19 @@
 						{
 							"ingredientId": "ingredient-3",
 							"fraction": 0.5
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Oven",
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -21500,7 +22141,7 @@
 				"fiber_g": 0.1,
 				"net_carbs_g": 2.8
 			},
-			"sharedTable": "Keep the measured chicken filling in the zucchini boats. Offer garlic bread alongside individual non-keto plates rather than replacing the zucchini in the shared bake."
+			"sharedTable": "Keep the measured chicken filling in the zucchini boats. Offer garlic bread alongside individual non-keto plates rather than replacing the zucchini in the shared bake. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-asparagus-stuffed-chicken-low-carb-keto",
@@ -22301,7 +22942,7 @@
 			"totalMin": 485,
 			"totalMax": 485,
 			"timeVariable": false,
-			"summary": "Crockpot Shredded Chicken. Original recipe adapted with source quantities and workflow.",
+			"summary": "Slow-cooker shredded chicken with wilted spinach, cauliflower, and lemon.",
 			"allergens": [],
 			"boosters": [],
 			"ingredients": [
@@ -22309,8 +22950,8 @@
 					"id": "ingredient-1",
 					"name": "boneless skinless chicken breast",
 					"state": "",
-					"amount": 0.6666666666666666,
-					"unit": "lb",
+					"amount": 680,
+					"unit": "g",
 					"category": "pantry",
 					"note": "",
 					"scale": "linear",
@@ -22321,16 +22962,16 @@
 					"optional": false,
 					"measurementProvenance": {
 						"original": {
-							"amount": 0.6666666666666666,
-							"unit": "lb",
+							"amount": 680,
+							"unit": "g",
 							"name": "boneless skinless chicken breast",
 							"state": "",
-							"note": "Source gives a range; amount is its lower endpoint, amountMax its upper endpoint. Source range: 2–3 lb; use the lower stated amount as the scaled starting point."
+							"note": ""
 						},
 						"sourceIngredientId": "ingredient-1",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Increase chicken so the four-serving base supplies ample protein."
 					},
 					"sourceIngredientId": "ingredient-1"
 				},
@@ -22513,6 +23154,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-7"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -22523,6 +23239,18 @@
 				{
 					"title": "Shred",
 					"text": "Lift chicken from the cooking liquid and shred it. The source does not instruct serving the celery or broth."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -22537,7 +23265,8 @@
 				"Cooked broth and celery are not served by source method.",
 				"Ingredient quantities are scaled from 12 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie Holmes. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -22554,11 +23283,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 99.206724,
-				"protein_g": 17.535896374999997,
-				"carbs_g": 1.5258424999999998,
-				"fiber_g": 0.33049166666666663,
-				"net_carbs_g": 1.1953508333333331
+				"kcal": 258.99325,
+				"protein_g": 43.4885325,
+				"carbs_g": 9.8908925,
+				"fiber_g": 4.349991666666667,
+				"net_carbs_g": 5.540900833333333
 			},
 			"familyOptions": [
 				{
@@ -22727,8 +23456,8 @@
 						{
 							"id": "ingredient-1",
 							"name": "boneless skinless chicken breast",
-							"amount": 0.6666666666666666,
-							"unit": "lb",
+							"amount": 680,
+							"unit": "g",
 							"state": ""
 						},
 						{
@@ -22772,6 +23501,27 @@
 							"amount": 0.3333333333333333,
 							"unit": "tsp",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -22905,6 +23655,45 @@
 						{
 							"ingredientId": "ingredient-7",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Slow cooker",
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Slow cooker",
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Slow cooker",
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -22932,7 +23721,7 @@
 				"fiber_g": 0.33066666666666666,
 				"net_carbs_g": 0.6693333333333333
 			},
-			"sharedTable": "Serve the shredded chicken as written. Put rolls, tortillas and any additional sauces in separate dishes so each diner can assemble a sandwich or wrap after the chicken has been portioned."
+			"sharedTable": "Serve the shredded chicken as written. Put rolls, tortillas and any additional sauces in separate dishes so each diner can assemble a sandwich or wrap after the chicken has been portioned. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-cheesy-chicken-enchilada-soup",
@@ -23820,7 +24609,7 @@
 			"totalMin": 34,
 			"totalMax": 36,
 			"timeVariable": false,
-			"summary": "Bacon Wrapped Chicken with Avocado Salsa. Original recipe adapted with source quantities and workflow.",
+			"summary": "Turkey-bacon-wrapped chicken with avocado salsa, wilted spinach, and lemon.",
 			"allergens": [],
 			"boosters": [],
 			"ingredients": [
@@ -23940,12 +24729,12 @@
 				},
 				{
 					"id": "ingredient-2",
-					"name": "Bacon",
+					"name": "Turkey bacon",
 					"state": "raw",
 					"amount": 8,
 					"unit": "slice",
 					"category": "pantry",
-					"note": "Use fewer bacon slices for small breasts.",
+					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
 					"sourceLine": "8 slices bacon*",
 					"sourceAmount": 8,
@@ -23956,14 +24745,14 @@
 						"original": {
 							"amount": 8,
 							"unit": "slice",
-							"name": "Bacon",
+							"name": "Turkey bacon",
 							"state": "raw",
-							"note": "Original archived recipe has 8 slices. Method allows fewer for small breasts."
+							"note": "No pork; cook until browned. Check the label."
 						},
 						"sourceIngredientId": "ingredient-2",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Replace pork bacon with turkey bacon at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-2"
 				},
@@ -24120,6 +24909,56 @@
 					},
 					"sourceIngredientId": "ingredient-10",
 					"pinchGrams": 0.05
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -24134,6 +24973,14 @@
 				{
 					"title": "Salsa",
 					"text": "Rest chicken at least 5 minutes. Meanwhile mix tomatoes, avocado, green onions or cilantro, lime juice and pepper. Serve salsa with the chicken."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -24152,7 +24999,9 @@
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie Holmes. This adaptation has not been kitchen-tested.",
 				"The total here, 34–36 minutes, is the publisher’s 5-minute preparation plus the method’s 4–6 minutes of searing, about 20 minutes of baking and a 5-minute rest, during which the salsa is mixed.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -24173,11 +25022,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 535.9330416666667,
-				"protein_g": 54.148580625,
-				"carbs_g": 6.499998958333333,
-				"fiber_g": 3.491335416666667,
-				"net_carbs_g": 3.0086635416666665
+				"kcal": 470.16804166666674,
+				"protein_g": 58.697730625,
+				"carbs_g": 12.195948958333332,
+				"fiber_g": 6.0108354166666675,
+				"net_carbs_g": 6.185113541666665
 			},
 			"familyOptions": [
 				{
@@ -24307,7 +25156,9 @@
 						"fiber_g",
 						"net_carbs_g"
 					],
-					"publisherBaselineFields": [],
+					"publisherBaselineFields": [
+						"fiber_g"
+					],
 					"ingredientSnapshot": [
 						{
 							"id": "ingredient-3",
@@ -24339,7 +25190,7 @@
 						},
 						{
 							"id": "ingredient-2",
-							"name": "Bacon",
+							"name": "Turkey bacon",
 							"amount": 8,
 							"unit": "slice",
 							"state": "raw"
@@ -24378,6 +25229,20 @@
 							"amount": 0.25,
 							"unit": "tsp",
 							"state": "ground"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -24555,6 +25420,30 @@
 							"equipment": [
 								"Small bowl"
 							]
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Serving dishes"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Serving dishes"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -24580,7 +25469,7 @@
 				"fiber_g": 3.8,
 				"net_carbs_g": 3.1000000000000005
 			},
-			"sharedTable": "Serve the bacon-wrapped chicken with its measured avocado salsa. Offer cooked rice separately, keeping salsa and chicken portions intact on every plate."
+			"sharedTable": "Serve the bacon-wrapped chicken with its measured avocado salsa. Offer cooked rice separately, keeping salsa and chicken portions intact on every plate. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-jalapen-o-popper-stuffed-chicken-breast",
@@ -24597,7 +25486,7 @@
 			"totalMin": 30,
 			"totalMax": 30,
 			"timeVariable": false,
-			"summary": "Jalapeño Popper Stuffed Chicken Breast. Original recipe adapted with source quantities and workflow.",
+			"summary": "Jalapeño popper stuffed chicken with turkey bacon and spinach in the filling.",
 			"allergens": [
 				"milk"
 			],
@@ -24725,12 +25614,12 @@
 				},
 				{
 					"id": "ingredient-5",
-					"name": "Bacon",
+					"name": "Turkey bacon",
 					"state": "cooked and chopped",
 					"amount": 27,
 					"unit": "g",
 					"category": "pantry",
-					"note": "",
+					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
 					"sourceLine": "1/4 cup chopped (cooked bacon)",
 					"sourceAmount": 0.25,
@@ -24739,16 +25628,16 @@
 					"optional": false,
 					"measurementProvenance": {
 						"original": {
-							"amount": 0.25,
-							"unit": "cup",
-							"name": "Bacon",
+							"amount": 27,
+							"unit": "g",
+							"name": "Turkey bacon",
 							"state": "cooked and chopped",
-							"note": ""
+							"note": "No pork; cook until browned. Check the label."
 						},
 						"sourceIngredientId": "ingredient-5",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Editorial chopped cooked bacon target; do not apply raw slice weight to cooked crumbles."
+						"decision": "Replace pork bacon with turkey bacon at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-5"
 				},
@@ -24780,6 +25669,31 @@
 						"decision": "Editorial weighed cajun seasoning amount; original measure or a different herb/brand observation does not establish a reliable density. Retain blend identity and cooking role; not kitchen-tested."
 					},
 					"sourceIngredientId": "ingredient-6"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
 				}
 			],
 			"steps": [
@@ -24794,6 +25708,10 @@
 				{
 					"title": "Bake",
 					"text": "Place in a greased baking dish and bake 25–30 minutes, until the chicken is cooked through."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
 				}
 			],
 			"equipment": [
@@ -24809,7 +25727,9 @@
 			"limitations": [
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -24826,11 +25746,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 399.254873203125,
-				"protein_g": 46.842435504140624,
-				"carbs_g": 2.853734007375,
-				"fiber_g": 0.33645,
-				"net_carbs_g": 2.517284007375
+				"kcal": 409.024873203125,
+				"protein_g": 48.87488550414062,
+				"carbs_g": 6.986609007375,
+				"fiber_g": 2.8334500000000005,
+				"net_carbs_g": 4.153159007374999
 			},
 			"familyOptions": [
 				{
@@ -24960,7 +25880,9 @@
 						"fiber_g",
 						"net_carbs_g"
 					],
-					"publisherBaselineFields": [],
+					"publisherBaselineFields": [
+						"fiber_g"
+					],
 					"ingredientSnapshot": [
 						{
 							"id": "ingredient-1",
@@ -24992,7 +25914,7 @@
 						},
 						{
 							"id": "ingredient-5",
-							"name": "Bacon",
+							"name": "Turkey bacon",
 							"amount": 27,
 							"unit": "g",
 							"state": "cooked and chopped"
@@ -25003,6 +25925,13 @@
 							"amount": 6,
 							"unit": "g",
 							"state": "or your favorite all purpose seasoning"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -25116,6 +26045,19 @@
 						{
 							"ingredientId": "ingredient-6",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Oven",
+								"Baking dish"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -25142,7 +26084,7 @@
 				"fiber_g": 0.2,
 				"net_carbs_g": 1.8
 			},
-			"sharedTable": "Keep the jalapeno, bacon and cheese filling inside the chicken. Offer mashed potatoes separately for non-keto plates."
+			"sharedTable": "Keep the jalapeno, bacon and cheese filling inside the chicken. Offer mashed potatoes separately for non-keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-perfect-roast-chicken",
@@ -26160,7 +27102,7 @@
 			"totalMin": 25,
 			"totalMax": 25,
 			"timeVariable": false,
-			"summary": "Jalapeno Popper Chicken Skillet (keto + low carb). Original recipe adapted with source quantities and workflow.",
+			"summary": "Jalapeño popper chicken skillet with cauliflower and spinach folded into the sauce.",
 			"allergens": [
 				"milk",
 				"tree nuts"
@@ -26524,6 +27466,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-12"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
 				}
 			],
 			"steps": [
@@ -26538,6 +27530,14 @@
 				{
 					"title": "Finish",
 					"text": "Stir chicken into the sauce. Scatter the topping cheddar on the surface, cover and simmer over low heat for 10 minutes."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
 				}
 			],
 			"equipment": [
@@ -26552,7 +27552,8 @@
 				"Shredded chicken is already cooked; source total excludes cooking that chicken.",
 				"Ingredient quantities are scaled from 6 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -26569,11 +27570,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 420.71933213541666,
-				"protein_g": 44.29995450276041,
-				"carbs_g": 4.076628504916667,
-				"fiber_g": 0.5504833333333332,
-				"net_carbs_g": 3.526145171583334
+				"kcal": 465.5743321354167,
+				"protein_g": 48.9860545027604,
+				"carbs_g": 11.924178504916668,
+				"fiber_g": 4.547483333333334,
+				"net_carbs_g": 7.376695171583334
 			},
 			"familyOptions": [
 				{
@@ -26822,6 +27823,20 @@
 							"amount": 0.3333333333333333,
 							"unit": "cup",
 							"state": "for topping"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -27017,6 +28032,30 @@
 						{
 							"ingredientId": "ingredient-12",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -27042,13 +28081,13 @@
 				"fiber_g": 0.2,
 				"net_carbs_g": 2.9
 			},
-			"sharedTable": "Serve the creamy jalapeno chicken as written. Offer warmed tortillas or rolls separately so non-keto diners can assemble their own wraps or sandwiches."
+			"sharedTable": "Serve the creamy jalapeno chicken as written. Offer warmed tortillas or rolls separately so non-keto diners can assemble their own wraps or sandwiches. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-cajun-chicken-sausage-and-cabbage-skillet",
 			"key": "source_cajun_chicken_sausage_and_cabbage_skillet",
 			"title": "Cajun Chicken Sausage and Cabbage Skillet",
-			"proteinType": "mixed",
+			"proteinType": "chicken",
 			"vegetarian": false,
 			"appliance": "stovetop",
 			"appliancesNeeded": [
@@ -27060,7 +28099,7 @@
 			"totalMin": 20,
 			"totalMax": 20,
 			"timeVariable": false,
-			"summary": "Cajun Chicken Sausage and Cabbage Skillet. Original recipe adapted with source quantities and workflow.",
+			"summary": "Cajun chicken and chicken sausage skillet with cabbage and wilted spinach.",
 			"allergens": [
 				"milk"
 			],
@@ -27157,12 +28196,12 @@
 				},
 				{
 					"id": "ingredient-4",
-					"name": "smoked sausage",
+					"name": "Chicken Italian sausage",
 					"state": "sliced",
 					"amount": 12,
 					"unit": "oz",
 					"category": "pantry",
-					"note": "",
+					"note": "No pork; check the label for allergens and fillers.",
 					"scale": "linear",
 					"sourceLine": "12 ounces smoked sausage (sliced (about 2 cups))",
 					"sourceAmount": 12,
@@ -27173,14 +28212,14 @@
 						"original": {
 							"amount": 12,
 							"unit": "oz",
-							"name": "smoked sausage",
-							"state": "sliced about 2 cups",
-							"note": ""
+							"name": "Chicken Italian sausage",
+							"state": "sliced",
+							"note": "No pork; check the label for allergens and fillers."
 						},
 						"sourceIngredientId": "ingredient-4",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Replace pork or unspecified smoked sausage with chicken sausage at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-4"
 				},
@@ -27304,6 +28343,31 @@
 					},
 					"sourceIngredientId": "ingredient-8",
 					"pinchGrams": 0.05
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
 				}
 			],
 			"steps": [
@@ -27318,6 +28382,10 @@
 				{
 					"title": "Finish",
 					"text": "Return chicken and sausage, mix, and adjust pepper to taste."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
 				}
 			],
 			"equipment": [
@@ -27333,7 +28401,9 @@
 				"Smoked sausage protein species is not specified; recipe combines chicken and sausage.",
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Sausage is chicken sausage. Nutrition uses the library's reviewed Italian turkey-sausage profile already used for chicken Italian sausage, excluding that profile's outlier iron.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -27350,11 +28420,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 478.77266296875007,
-				"protein_g": 33.09742054525,
-				"carbs_g": 9.40143490575,
-				"fiber_g": 2.47181875,
-				"net_carbs_g": 6.929616155749999
+				"kcal": 362.8465521125001,
+				"protein_g": 39.924065315937504,
+				"carbs_g": 14.312436600937499,
+				"fiber_g": 5.734255874375,
+				"net_carbs_g": 8.578180726562499
 			},
 			"familyOptions": [
 				{
@@ -27510,7 +28580,7 @@
 						},
 						{
 							"id": "ingredient-4",
-							"name": "smoked sausage",
+							"name": "Chicken Italian sausage",
 							"amount": 12,
 							"unit": "oz",
 							"state": "sliced"
@@ -27542,6 +28612,13 @@
 							"amount": 0.25,
 							"unit": "tsp",
 							"state": "ground"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -27690,6 +28767,18 @@
 						{
 							"ingredientId": "ingredient-8-pepper",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Large bowl"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -27715,7 +28804,7 @@
 				"fiber_g": 1.9,
 				"net_carbs_g": 6.699999999999999
 			},
-			"sharedTable": "Keep the Cajun chicken, sausage and cabbage together in the skillet. Offer cooked rice separately and add it only after individual portions have been served."
+			"sharedTable": "Keep the Cajun chicken, sausage and cabbage together in the skillet. Offer cooked rice separately and add it only after individual portions have been served. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-spinach-artichoke-stuffed-chicken-low-carb-keto",
@@ -31701,7 +32790,7 @@
 			"totalMin": 20,
 			"totalMax": 20,
 			"timeVariable": false,
-			"summary": "Keto Cheeseburger Casserole Skillet. Original recipe adapted with source quantities and workflow.",
+			"summary": "Cheeseburger skillet with turkey bacon, cauliflower, and wilted spinach.",
 			"allergens": [
 				"milk"
 			],
@@ -31709,12 +32798,12 @@
 			"ingredients": [
 				{
 					"id": "ingredient-1",
-					"name": "bacon",
+					"name": "Turkey bacon",
 					"state": "chopped into small pieces",
 					"amount": 4,
 					"unit": "slice",
 					"category": "pantry",
-					"note": "",
+					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
 					"sourceLine": "4 slices of bacon (chopped into small pieces)",
 					"sourceAmount": 4,
@@ -31726,14 +32815,14 @@
 						"original": {
 							"amount": 4,
 							"unit": "slice",
-							"name": "bacon",
+							"name": "Turkey bacon",
 							"state": "chopped into small pieces",
-							"note": ""
+							"note": "No pork; cook until browned. Check the label."
 						},
 						"sourceIngredientId": "ingredient-1",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Replace pork bacon with turkey bacon at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-1"
 				},
@@ -32050,6 +33139,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-12"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
 				}
 			],
 			"steps": [
@@ -32068,6 +33207,14 @@
 				{
 					"title": "Finish",
 					"text": "Turn heat to low. Add the cooked bacon and cheddar on top, cover and cook for 5–7 minutes until cheese melts."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
 				}
 			],
 			"equipment": [
@@ -32082,7 +33229,9 @@
 				"Source retains 1 tbsp bacon fat; scalable method uses retained rendered fat proportional to batch.",
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -32099,11 +33248,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 492.9237457687501,
-				"protein_g": 34.75878821109375,
-				"carbs_g": 5.936213713249999,
-				"fiber_g": 0.8348437499999999,
-				"net_carbs_g": 5.101369963249999
+				"kcal": 491.01874576875014,
+				"protein_g": 40.083288211093745,
+				"carbs_g": 14.31296371325,
+				"fiber_g": 4.83184375,
+				"net_carbs_g": 9.481119963249999
 			},
 			"familyOptions": [
 				{
@@ -32234,11 +33383,13 @@
 						"fiber_g",
 						"net_carbs_g"
 					],
-					"publisherBaselineFields": [],
+					"publisherBaselineFields": [
+						"fiber_g"
+					],
 					"ingredientSnapshot": [
 						{
 							"id": "ingredient-1",
-							"name": "bacon",
+							"name": "Turkey bacon",
 							"amount": 4,
 							"unit": "slice",
 							"state": "chopped into small pieces"
@@ -32312,6 +33463,20 @@
 							"amount": 1,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -32511,6 +33676,30 @@
 						{
 							"ingredientId": "ingredient-12",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Kitchen utensils"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Kitchen utensils"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -32536,7 +33725,7 @@
 				"fiber_g": 0.5,
 				"net_carbs_g": 4.8
 			},
-			"sharedTable": "Serve the cheeseburger skillet as written. Offer buns and fries separately so non-keto diners can assemble their own plates without mixing bread into the shared skillet."
+			"sharedTable": "Serve the cheeseburger skillet as written. Offer buns and fries separately so non-keto diners can assemble their own plates without mixing bread into the shared skillet. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-steak-and-eggs-keto-low-carb",
@@ -32554,7 +33743,7 @@
 			"totalMin": 25,
 			"totalMax": 75,
 			"timeVariable": false,
-			"summary": "Steak and Eggs (keto + low carb). Original recipe adapted with source quantities and workflow.",
+			"summary": "Steak and eggs with spinach wilted in lemon butter.",
 			"allergens": [
 				"egg",
 				"milk"
@@ -32709,6 +33898,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-3"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -32723,6 +33962,14 @@
 				{
 					"title": "Eggs",
 					"text": "Wipe out the skillet and melt the remaining butter. Crack in the eggs and cook until whites are set with yolks still runny. Serve with steak."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -32739,7 +33986,8 @@
 				"Ingredient quantities are scaled from 1 original portion to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie Holmes. This adaptation has not been kitchen-tested.",
 				"The total here, 25–75 minutes, adds that 10–60-minute marination to the publisher’s 15-minute total.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -32756,11 +34004,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 815.8743475124999,
-				"protein_g": 46.91166623625,
-				"carbs_g": 8.100968125,
-				"fiber_g": 0.03636875,
-				"net_carbs_g": 8.064599375
+				"kcal": 843.6293475124999,
+				"protein_g": 50.184016236249995,
+				"carbs_g": 12.738518125,
+				"fiber_g": 2.55586875,
+				"net_carbs_g": 10.182649375
 			},
 			"familyOptions": [
 				{
@@ -32924,6 +34172,20 @@
 							"amount": 8,
 							"unit": "count",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -33037,6 +34299,30 @@
 							"equipment": [
 								"Pans"
 							]
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Serving dishes"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Serving dishes"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -33062,7 +34348,7 @@
 				"fiber_g": 0,
 				"net_carbs_g": 0.8
 			},
-			"sharedTable": "Serve the steak and eggs as written; put toast or breakfast potatoes in a separate dish for diners who want them."
+			"sharedTable": "Serve the steak and eggs as written; put toast or breakfast potatoes in a separate dish for diners who want them. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-steak-rolls",
@@ -36960,7 +38246,7 @@
 			"totalMin": 20,
 			"totalMax": 20,
 			"timeVariable": false,
-			"summary": "Grilled Shrimp Skewers. Original recipe adapted with source quantities and workflow.",
+			"summary": "Grilled shrimp with broccoli cooked alongside and finished with lemon.",
 			"allergens": [
 				"crustacean shellfish"
 			],
@@ -37179,8 +38465,8 @@
 					"id": "ingredient-1",
 					"name": "shrimp",
 					"state": "shells removed",
-					"amount": 1,
-					"unit": "lb",
+					"amount": 680,
+					"unit": "g",
 					"category": "pantry",
 					"note": "",
 					"scale": "linear",
@@ -37191,18 +38477,68 @@
 					"optional": false,
 					"measurementProvenance": {
 						"original": {
-							"amount": 1,
-							"unit": "lb",
+							"amount": 680,
+							"unit": "g",
 							"name": "shrimp",
 							"state": "shells removed",
 							"note": ""
 						},
 						"sourceIngredientId": "ingredient-1",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Increase chicken so the four-serving base supplies ample protein."
 					},
 					"sourceIngredientId": "ingredient-1"
+				},
+				{
+					"id": "added_broccoli",
+					"name": "Broccoli florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-170379",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Broccoli florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_broccoli",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_broccoli"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -37213,6 +38549,14 @@
 				{
 					"title": "Grill",
 					"text": "Thread shrimp onto skewers and discard liquid left in their bag. Grill for 2–3 minutes per side until cooked. Brush with the reserved clean marinade during the final minute."
+				},
+				{
+					"title": "Broccoli florets",
+					"text": "Cook the broccoli in the same skillet until tender, then fold it through the finished dish."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -37228,7 +38572,8 @@
 				"Used shrimp marinade is discarded; clean quarter marinade is held separately for last-minute brushing.",
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Annie Holmes. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -37245,11 +38590,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 177.342208175,
-				"protein_g": 15.72824601425,
-				"carbs_g": 2.7920270167499996,
-				"fiber_g": 0.37263125,
-				"net_carbs_g": 2.4193957667499997
+				"kcal": 244.6795625,
+				"protein_g": 25.573015625,
+				"carbs_g": 8.804604375,
+				"fiber_g": 2.34513125,
+				"net_carbs_g": 6.459473125000001
 			},
 			"familyOptions": [
 				{
@@ -37468,9 +38813,23 @@
 						{
 							"id": "ingredient-1",
 							"name": "shrimp",
-							"amount": 1,
-							"unit": "lb",
+							"amount": 680,
+							"unit": "g",
 							"state": "shells removed"
+						},
+						{
+							"id": "added_broccoli",
+							"name": "Broccoli florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -37658,6 +39017,30 @@
 							"equipment": [
 								"Large bowl"
 							]
+						},
+						{
+							"action": "Cook the broccoli in the same skillet until tender, then fold it through the finished dish.",
+							"equipment": [
+								"Grill"
+							],
+							"children": [
+								{
+									"ingredientId": "added_broccoli",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Grill"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -37683,7 +39066,7 @@
 				"fiber_g": 0.2,
 				"net_carbs_g": 0.7
 			},
-			"sharedTable": "Serve the shrimp skewers as written. Offer cooked rice or pita separately for diners who want a starch."
+			"sharedTable": "Serve the shrimp skewers as written. Offer cooked rice or pita separately for diners who want a starch. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-lemon-garlic-shrimp-and-broccolini-sheet-pan-meal",
@@ -56646,7 +58029,7 @@
 			"totalMin": 20,
 			"totalMax": 20,
 			"timeVariable": false,
-			"summary": "Lemon Garlic Butter Baked Cod Fillets, adapted from Christina Cherrier.",
+			"summary": "Baked cod in lemon-garlic butter with spinach and cauliflower cooked in the same skillet.",
 			"allergens": [
 				"milk",
 				"fish"
@@ -56998,6 +58381,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-11"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "added_cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_cauliflower"
 				}
 			],
 			"steps": [
@@ -57016,6 +58449,14 @@
 				{
 					"title": "Step 4",
 					"text": "Bake about 10 minutes, checking earlier, until fish flakes readily. Use oven mitts to remove skillet; finish with parsley and lemon slices."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Cauliflower florets",
+					"text": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish."
 				}
 			],
 			"equipment": [
@@ -57033,7 +58474,8 @@
 				"The publisher gives a 4–6 range for Cod fillets; this adaptation uses the lower value when scaling.",
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -57050,11 +58492,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 285.8221746083333,
-				"protein_g": 30.77729770304167,
-				"carbs_g": 2.3751527083333333,
-				"fiber_g": 0.37257291666666664,
-				"net_carbs_g": 2.0025797916666668
+				"kcal": 330.6771746083333,
+				"protein_g": 35.463397703041664,
+				"carbs_g": 10.222702708333333,
+				"fiber_g": 4.369572916666667,
+				"net_carbs_g": 5.8531297916666665
 			},
 			"familyOptions": [
 				{
@@ -57259,6 +58701,20 @@
 							"amount": 2,
 							"unit": "tbsp",
 							"state": "chopped"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -57472,6 +58928,32 @@
 						{
 							"ingredientId": "ingredient-11",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Oven",
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.",
+							"equipment": [
+								"Oven",
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_cauliflower",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -57498,7 +58980,7 @@
 				"fiber_g": 0.45044999999999996,
 				"net_carbs_g": 1.9817162500000003
 			},
-			"sharedTable": "Serve the baked cod with its measured lemon-butter sauce. Offer bread or rice separately for diners who want it."
+			"sharedTable": "Serve the baked cod with its measured lemon-butter sauce. Offer bread or rice separately for diners who want it. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-lemon-garlic-butter-shrimp-with-zucchini-noodles",
@@ -58376,7 +59858,7 @@
 			"totalMin": 25,
 			"totalMax": 25,
 			"timeVariable": false,
-			"summary": "Cajun-seasoned shrimp and sausage with bell peppers, garlic, and a creamy sauce, adapted from Christina Cherrier.",
+			"summary": "Creamy Cajun shrimp with chicken sausage, peppers, and spinach wilted into the sauce.",
 			"allergens": [
 				"milk",
 				"shellfish"
@@ -58413,36 +59895,29 @@
 				},
 				{
 					"id": "ingredient-2",
-					"name": "Fully cooked pork sausage",
+					"name": "Chicken Italian sausage",
 					"state": "fully cooked smoked sausage, sliced",
 					"amount": 14,
 					"unit": "oz",
 					"category": "pantry",
-					"note": "Choose fully cooked pork or chicken sausage.",
+					"note": "No pork; check the label for allergens and fillers.",
 					"scale": "linear",
 					"sourceLine": "14-ounce pork or chicken sausage, sliced",
 					"sourceAmount": 14,
 					"sourceUnit": "oz",
 					"optional": false,
-					"alternatives": [
-						{
-							"name": "Fully cooked chicken sausage",
-							"amount": 14,
-							"unit": "oz"
-						}
-					],
 					"measurementProvenance": {
 						"original": {
 							"amount": 14,
 							"unit": "oz",
-							"name": "Pork or chicken sausage",
+							"name": "Chicken Italian sausage",
 							"state": "fully cooked smoked sausage, sliced",
-							"note": "Explicit safety adaptation: choose fully cooked pork or chicken sausage. The source leaves its cooking state unspecified."
+							"note": "No pork; check the label for allergens and fillers."
 						},
 						"sourceIngredientId": "ingredient-2",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis. Named alternatives retain their own portion reference; mass alternatives use the same weighed cooking target."
+						"decision": "Replace pork or unspecified smoked sausage with chicken sausage at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-2"
 				},
@@ -58764,6 +60239,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-13"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 80,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 80,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
 				}
 			],
 			"steps": [
@@ -58782,6 +60282,10 @@
 				{
 					"title": "Step 4",
 					"text": "Return shrimp and sausage, coat with sauce and sprinkle with parsley; serve."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
 				}
 			],
 			"equipment": [
@@ -58798,7 +60302,9 @@
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.",
 				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
-				"Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ."
+				"Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ.",
+				"Sausage is chicken sausage. Nutrition uses the library's reviewed Italian turkey-sausage profile already used for chicken Italian sausage, excluding that profile's outlier iron.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -58815,11 +60321,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 719.8643878885417,
-				"protein_g": 32.12943362954167,
-				"carbs_g": 13.972031385958333,
-				"fiber_g": 1.8407416666666667,
-				"net_carbs_g": 12.131289719291667
+				"kcal": 558.7614252229168,
+				"protein_g": 36.87873586201042,
+				"carbs_g": 15.620808363677085,
+				"fiber_g": 3.173751645104167,
+				"net_carbs_g": 12.447056718572918
 			},
 			"familyOptions": [
 				{
@@ -58950,7 +60456,7 @@
 						},
 						{
 							"id": "ingredient-2",
-							"name": "Fully cooked pork sausage",
+							"name": "Chicken Italian sausage",
 							"amount": 14,
 							"unit": "oz",
 							"state": "fully cooked smoked sausage, sliced"
@@ -59031,6 +60537,13 @@
 							"amount": 1,
 							"unit": "tbsp",
 							"state": "chopped"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 80,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -59389,6 +60902,18 @@
 						{
 							"ingredientId": "ingredient-13",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Pans"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -59414,7 +60939,7 @@
 				"fiber_g": 2.5222,
 				"net_carbs_g": 15.981830552625
 			},
-			"sharedTable": "Serve the creamy shrimp and sausage as written. Offer cooked rice separately for non-keto diners to add to their own bowls.",
+			"sharedTable": "Serve the creamy shrimp and sausage as written. Offer cooked rice separately for non-keto diners to add to their own bowls. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.",
 			"ketoAdaptation": {
 				"reviewedOn": "2026-10-23",
 				"archive": "docs/recipes-archive/keto-2026-10-23/recipes.json",
@@ -79186,10 +80711,10 @@
 					"id": "ingredient-1",
 					"name": "ground turkey meat",
 					"state": "",
-					"amount": 0.5,
+					"amount": 1,
 					"unit": "lb",
 					"category": "pantry",
-					"note": "",
+					"note": "No pork.",
 					"scale": "linear",
 					"sourceLine": "1/2 lb (220g) ground turkey meat",
 					"sourceAmount": 0.5,
@@ -79209,34 +80734,6 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-1"
-				},
-				{
-					"id": "ingredient-2",
-					"name": "ground pork meat",
-					"state": "see recipe notes)",
-					"amount": 0.5,
-					"unit": "lb",
-					"category": "pantry",
-					"note": "(optional",
-					"scale": "linear",
-					"sourceLine": "1/2 lb (220g) ground pork meat (optional, see recipe notes)",
-					"sourceAmount": 0.5,
-					"sourceUnit": "lb",
-					"optional": true,
-					"measurementProvenance": {
-						"original": {
-							"amount": 0.5,
-							"unit": "lb",
-							"name": "ground pork meat",
-							"state": "see recipe notes)",
-							"note": "(220g) is the source parenthetical; original US quantity controls. (optional Optional; excluded or included as stated in the publisher nutrition."
-						},
-						"sourceIngredientId": "ingredient-2",
-						"reviewedOn": "2026-10-15",
-						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
-					},
-					"sourceIngredientId": "ingredient-2"
 				},
 				{
 					"id": "ingredient-3",
@@ -79608,7 +81105,7 @@
 			"steps": [
 				{
 					"title": "Step 1",
-					"text": "Combine turkey, optional pork, cheese, grated garlic, seasoning, optional bouillon and chili flakes, some of the cilantro and pepper. Form medium meatballs."
+					"text": "Combine turkey, cheese, grated garlic, seasoning, optional bouillon and chili flakes, some of the cilantro and pepper. Form medium meatballs."
 				},
 				{
 					"title": "Step 2",
@@ -79636,7 +81133,8 @@
 				"The publisher lists 367 calories without a serving size or complete nutrition breakdown; per-portion nutrition remains unreported.",
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Optional ground pork is removed; the meatballs use turkey only."
 			],
 			"sources": [
 				{
@@ -79653,11 +81151,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 377.7055527,
-				"protein_g": 27.115222908000003,
-				"carbs_g": 10.3280689285,
+				"kcal": 339.15020125,
+				"protein_g": 27.534795850250003,
+				"carbs_g": 10.078593125,
 				"fiber_g": 2.5126687499999996,
-				"net_carbs_g": 7.815400178500001
+				"net_carbs_g": 7.565924375
 			},
 			"familyOptions": [],
 			"sides": [
@@ -79748,16 +81246,9 @@
 						{
 							"id": "ingredient-1",
 							"name": "ground turkey meat",
-							"amount": 0.5,
+							"amount": 1,
 							"unit": "lb",
 							"state": ""
-						},
-						{
-							"id": "ingredient-2",
-							"name": "ground pork meat",
-							"amount": 0.5,
-							"unit": "lb",
-							"state": "see recipe notes)"
 						},
 						{
 							"id": "ingredient-3",
@@ -80012,10 +81503,6 @@
 							"fraction": 1
 						},
 						{
-							"ingredientId": "ingredient-2",
-							"fraction": 1
-						},
-						{
 							"ingredientId": "ingredient-3",
 							"fraction": 1
 						},
@@ -80148,18 +81635,13 @@
 					"amount": 1,
 					"unit": "lb",
 					"category": "pantry",
-					"note": "(beef",
+					"note": "Ground turkey or beef may replace the chicken. No pork.",
 					"scale": "linear",
 					"sourceLine": "1 lb (450g) ground chicken or any other meat you would like (beef, pork, turkey…)",
 					"sourceAmount": 1,
 					"sourceUnit": "lb",
 					"optional": false,
 					"alternatives": [
-						{
-							"name": "Ground pork",
-							"amount": 1,
-							"unit": "lb"
-						},
 						{
 							"name": "Ground turkey",
 							"amount": 1,
@@ -88508,7 +89990,7 @@
 			"totalMin": 36,
 			"totalMax": 46,
 			"timeVariable": false,
-			"summary": "Creamy Chicken with Bacon and Spinach, adapted from Christina Cherrier.",
+			"summary": "Creamy chicken with turkey bacon, a full box of spinach, and lemon.",
 			"allergens": [
 				"milk"
 			],
@@ -88755,12 +90237,12 @@
 				},
 				{
 					"id": "ingredient-4",
-					"name": "bacon",
-					"state": "",
+					"name": "Turkey bacon",
+					"state": "chopped",
 					"amount": 5.333333333333333,
 					"unit": "strip",
 					"category": "pantry",
-					"note": "",
+					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
 					"sourceLine": "4 strips of bacon",
 					"sourceAmount": 4,
@@ -88771,14 +90253,14 @@
 						"original": {
 							"amount": 5.333333333333333,
 							"unit": "strip",
-							"name": "bacon",
-							"state": "",
-							"note": ""
+							"name": "Turkey bacon",
+							"state": "chopped",
+							"note": "No pork; cook until browned. Check the label."
 						},
 						"sourceIngredientId": "ingredient-4",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Replace pork bacon with turkey bacon at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-4"
 				},
@@ -88896,6 +90378,56 @@
 						"decision": "Explicit weighed dried pepper-flake seasoning; preserve flake preparation and optional status without applying ground cayenne or chili-powder density."
 					},
 					"sourceIngredientId": "ingredient-9"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -88914,6 +90446,14 @@
 				{
 					"title": "Step 4",
 					"text": "Stir cream, cheese, spinach and chili flakes into the main pan; simmer for 2–3 minutes. Add bacon and chicken and simmer for 10–15 minutes, continuing until chicken reaches 165°F."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -88931,7 +90471,9 @@
 				"Source published cooking time says 20 minutes, but sequential main-pan stages sum 26–36 minutes. With 10 minutes prep, The total here is 36–46 minutes; bacon can cook in parallel.",
 				"Ingredient quantities are scaled from 3 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -88948,11 +90490,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 647.5304271666665,
-				"protein_g": 52.049896708333335,
-				"carbs_g": 10.915844791666666,
-				"fiber_g": 2.0384687499999994,
-				"net_carbs_g": 8.877376041666666
+				"kcal": 612.9387605,
+				"protein_g": 56.17344670833333,
+				"carbs_g": 16.258994791666662,
+				"fiber_g": 4.55796875,
+				"net_carbs_g": 11.701026041666662
 			},
 			"familyOptions": [],
 			"sides": [
@@ -89038,7 +90580,9 @@
 						"fiber_g",
 						"net_carbs_g"
 					],
-					"publisherBaselineFields": [],
+					"publisherBaselineFields": [
+						"fiber_g"
+					],
 					"ingredientSnapshot": [
 						{
 							"id": "ingredient-1",
@@ -89098,10 +90642,10 @@
 						},
 						{
 							"id": "ingredient-4",
-							"name": "bacon",
+							"name": "Turkey bacon",
 							"amount": 5.333333333333333,
 							"unit": "strip",
-							"state": ""
+							"state": "chopped"
 						},
 						{
 							"id": "ingredient-11",
@@ -89130,6 +90674,20 @@
 							"amount": 2.4,
 							"unit": "g",
 							"state": ""
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -89370,6 +90928,32 @@
 						{
 							"ingredientId": "ingredient-9",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Pans",
+								"Kitchen utensils"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Pans",
+								"Kitchen utensils"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -89396,7 +90980,7 @@
 				"fiber_g": 2.0477,
 				"net_carbs_g": 8.729436666666665
 			},
-			"sharedTable": "Offer pasta or bread separately for non-keto diners. Serve chicken with the same creamy spinach sauce to everyone and spoon pasta into individual plates only."
+			"sharedTable": "Offer pasta or bread separately for non-keto diners. Serve chicken with the same creamy spinach sauce to everyone and spoon pasta into individual plates only. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-sheet-pan-garlic-butter-chicken-and-asparagus",
@@ -91034,7 +92618,7 @@
 			"totalMin": 30,
 			"totalMax": 30,
 			"timeVariable": false,
-			"summary": "Garlic Lemon Chicken Breasts with Green Beans, adapted from Christina Cherrier.",
+			"summary": "Garlic lemon chicken with green beans, turkey bacon, wilted spinach, and lemon.",
 			"allergens": [],
 			"boosters": [],
 			"ingredients": [
@@ -91300,12 +92884,12 @@
 				},
 				{
 					"id": "ingredient-3",
-					"name": "bacon",
+					"name": "Turkey bacon",
 					"state": "coarsely chopped",
 					"amount": 3,
 					"unit": "count",
 					"category": "pantry",
-					"note": "",
+					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
 					"sourceLine": "3 slices bacon, coarsely chopped",
 					"sourceAmount": 3,
@@ -91316,16 +92900,66 @@
 						"original": {
 							"amount": 3,
 							"unit": "count",
-							"name": "bacon",
+							"name": "Turkey bacon",
 							"state": "coarsely chopped",
-							"note": ""
+							"note": "No pork; cook until browned. Check the label."
 						},
 						"sourceIngredientId": "ingredient-3",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Replace pork bacon with turkey bacon at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-3"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -91344,6 +92978,14 @@
 				{
 					"title": "Step 4",
 					"text": "Combine beans and chicken, add lemon sauce and cook for another 3 minutes. Adjust seasoning and scatter bacon over the top."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -91360,7 +93002,9 @@
 				"Source distributes oregano and oil across three preparations without measured splits. This adaptation keeps the listed totals and uses small portions for the beans and chicken, with most oregano in the sauce.",
 				"Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -91377,11 +93021,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 449.8053710083334,
-				"protein_g": 43.51924360316667,
-				"carbs_g": 10.135450172250001,
-				"fiber_g": 3.2968672475,
-				"net_carbs_g": 6.838582924750002
+				"kcal": 442.49037100833334,
+				"protein_g": 47.27039360316667,
+				"carbs_g": 15.169900172250001,
+				"fiber_g": 5.816367247500001,
+				"net_carbs_g": 9.35353292475
 			},
 			"familyOptions": [
 				{
@@ -91497,7 +93141,9 @@
 						"fiber_g",
 						"net_carbs_g"
 					],
-					"publisherBaselineFields": [],
+					"publisherBaselineFields": [
+						"fiber_g"
+					],
 					"ingredientSnapshot": [
 						{
 							"id": "ingredient-6",
@@ -91564,10 +93210,24 @@
 						},
 						{
 							"id": "ingredient-3",
-							"name": "bacon",
+							"name": "Turkey bacon",
 							"amount": 3,
 							"unit": "count",
 							"state": "coarsely chopped"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -91769,6 +93429,32 @@
 							"equipment": [
 								"Pans"
 							]
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Pans",
+								"Large bowl"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Pans",
+								"Large bowl"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -91795,7 +93481,7 @@
 				"fiber_g": 3.2604984975,
 				"net_carbs_g": 6.7805485497500015
 			},
-			"sharedTable": "Serve cooked rice separately for non-keto diners to catch the lemon pan sauce. Plate chicken and beans first, then add rice only to those plates."
+			"sharedTable": "Serve cooked rice separately for non-keto diners to catch the lemon pan sauce. Plate chicken and beans first, then add rice only to those plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-keto-crack-chicken-slow-cooker",
@@ -91814,7 +93500,7 @@
 			"totalMin": 495,
 			"totalMax": 495,
 			"timeVariable": false,
-			"summary": "Slow-cooker chicken with cream cheese, chives, garlic, and onion, adapted from theketoqueens.com.",
+			"summary": "Slow-cooker chicken with cream cheese, a full box of wilted spinach, turkey bacon, and lemon.",
 			"allergens": [
 				"milk"
 			],
@@ -92138,12 +93824,12 @@
 				},
 				{
 					"id": "ingredient-1",
-					"name": "bacon",
-					"state": "",
+					"name": "Turkey bacon",
+					"state": "chopped",
 					"amount": 1,
 					"unit": "count",
 					"category": "pantry",
-					"note": "(chopped)",
+					"note": "No pork; cook until browned. Check the label.",
 					"scale": "linear",
 					"sourceLine": "2 slices bacon (chopped)",
 					"sourceAmount": 2,
@@ -92154,14 +93840,14 @@
 						"original": {
 							"amount": 1,
 							"unit": "count",
-							"name": "bacon",
-							"state": "",
-							"note": "(chopped)"
+							"name": "Turkey bacon",
+							"state": "chopped",
+							"note": "No pork; cook until browned. Check the label."
 						},
 						"sourceIngredientId": "ingredient-1",
-						"reviewedOn": "2026-10-15",
+						"reviewedOn": "2027-01-01",
 						"massBasis": "edible",
-						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
+						"decision": "Replace pork bacon with turkey bacon at the same edible gram weight."
 					},
 					"sourceIngredientId": "ingredient-1"
 				},
@@ -92193,6 +93879,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-14"
+				},
+				{
+					"id": "added_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "added_spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_spinach"
+				},
+				{
+					"id": "added_lemon",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "added_lemon",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Household vegetable or protein addition reviewed for the 2027-01-01 nutrient-density revision; weigh the stated cooking quantity."
+					},
+					"sourceIngredientId": "added_lemon"
 				}
 			],
 			"steps": [
@@ -92207,6 +93943,14 @@
 				{
 					"title": "Finish",
 					"text": "Cook bacon in a stovetop skillet until crisp, drain and crumble. Scatter it and sliced scallion over the chicken. Allow preparation and finishing time in addition to the 8-hour slow cook."
+				},
+				{
+					"title": "Baby spinach",
+					"text": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices."
+				},
+				{
+					"title": "Lemon juice",
+					"text": "Finish the iron-rich vegetables with lemon juice."
 				}
 			],
 			"equipment": [
@@ -92227,7 +93971,9 @@
 				"Nutrition retains the publisher’s estimate per original portion; proportional scaling preserves that portion. The publisher does not provide separate laboratory validation of the slow-cooker variation.",
 				"Ingredient quantities are scaled from 8 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.",
 				"Adapted from theketoqueens.com. This adaptation has not been kitchen-tested.",
-				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness."
+				"Safe doneness checks are added to the publisher method; timers alone do not establish doneness.",
+				"Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.",
+				"Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested."
 			],
 			"sources": [
 				{
@@ -92244,11 +93990,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 396.7271111734375,
-				"protein_g": 31.820740829046873,
-				"carbs_g": 4.578911772828125,
-				"fiber_g": 0.272396875,
-				"net_carbs_g": 4.306514897828125
+				"kcal": 412.7921111734375,
+				"protein_g": 35.25269082904687,
+				"carbs_g": 9.348761772828125,
+				"fiber_g": 2.7918968750000004,
+				"net_carbs_g": 6.556864897828124
 			},
 			"familyOptions": [
 				{
@@ -92381,7 +94127,9 @@
 						"fiber_g",
 						"net_carbs_g"
 					],
-					"publisherBaselineFields": [],
+					"publisherBaselineFields": [
+						"fiber_g"
+					],
 					"ingredientSnapshot": [
 						{
 							"id": "ingredient-2",
@@ -92462,10 +94210,10 @@
 						},
 						{
 							"id": "ingredient-1",
-							"name": "bacon",
+							"name": "Turkey bacon",
 							"amount": 1,
 							"unit": "count",
-							"state": ""
+							"state": "chopped"
 						},
 						{
 							"id": "ingredient-14",
@@ -92473,6 +94221,20 @@
 							"amount": 0.5,
 							"unit": "count",
 							"state": "thinly sliced)"
+						},
+						{
+							"id": "added_spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "added_lemon",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -92699,6 +94461,30 @@
 						{
 							"ingredientId": "ingredient-14",
 							"fraction": 1
+						},
+						{
+							"action": "Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.",
+							"equipment": [
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_spinach",
+									"fraction": 1
+								}
+							]
+						},
+						{
+							"action": "Finish the iron-rich vegetables with lemon juice.",
+							"equipment": [
+								"Chopping board"
+							],
+							"children": [
+								{
+									"ingredientId": "added_lemon",
+									"fraction": 1
+								}
+							]
 						}
 					],
 					"equipment": [
@@ -92724,7 +94510,7 @@
 				"fiber_g": 1,
 				"net_carbs_g": 3
 			},
-			"sharedTable": "Serve the chicken with its recorded bacon and scallion portions. Offer sandwich rolls separately so non-keto diners can assemble their own sandwiches."
+			"sharedTable": "Serve the chicken with its recorded bacon and scallion portions. Offer sandwich rolls separately so non-keto diners can assemble their own sandwiches. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "keto-fried-calamari",
@@ -93306,6 +95092,1159 @@
 					"Regular USDA mayonnaise proxies the selected no-added-sugar product; actual label values and allergens may differ."
 				]
 			}
+		},
+		{
+			"id": "lamb-spinach-cauliflower-skillet",
+			"starches": [
+				"legumes"
+			],
+			"key": "lamb_spinach_cauliflower_skillet",
+			"title": "Lamb, spinach, and cauliflower skillet",
+			"proteinType": "lamb",
+			"vegetarian": false,
+			"appliance": "stovetop",
+			"appliancesNeeded": [
+				"Stovetop",
+				"Pans"
+			],
+			"type": "meal",
+			"activeMinutes": 15,
+			"totalMin": 25,
+			"totalMax": 35,
+			"timeVariable": false,
+			"summary": "Ground lamb browned with cauliflower, then finished with a full box of spinach, lemon, and nutritional yeast.",
+			"allergens": [],
+			"boosters": [
+				"yeast"
+			],
+			"ingredients": [
+				{
+					"id": "lamb",
+					"name": "Ground lamb",
+					"state": "raw",
+					"amount": 680,
+					"unit": "g",
+					"category": "protein",
+					"note": "",
+					"scale": "linear",
+					"sourceIngredientId": "lamb",
+					"measurementProvenance": {
+						"original": {
+							"amount": 680,
+							"unit": "g",
+							"name": "Ground lamb",
+							"state": "raw",
+							"note": ""
+						},
+						"sourceIngredientId": "lamb",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "olive_oil",
+					"name": "Olive oil",
+					"state": "as purchased",
+					"amount": 27,
+					"unit": "g",
+					"category": "pantry",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-171413",
+					"sourceIngredientId": "olive_oil",
+					"measurementProvenance": {
+						"original": {
+							"amount": 27,
+							"unit": "g",
+							"name": "Olive oil",
+							"state": "as purchased",
+							"note": ""
+						},
+						"sourceIngredientId": "olive_oil",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "nutritional_yeast",
+					"name": "Nutritional yeast",
+					"state": "flakes",
+					"amount": 16,
+					"unit": "g",
+					"category": "pantry",
+					"note": "",
+					"scale": "linear",
+					"sourceIngredientId": "nutritional_yeast",
+					"measurementProvenance": {
+						"original": {
+							"amount": 16,
+							"unit": "g",
+							"name": "Nutritional yeast",
+							"state": "flakes",
+							"note": ""
+						},
+						"sourceIngredientId": "nutritional_yeast",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				}
+			],
+			"familyOptions": [],
+			"sides": [
+				{
+					"id": "spinach",
+					"name": "Spinach",
+					"notes": "Wilt until the leaves collapse.",
+					"portion": "1 cup raw",
+					"amount": 30,
+					"unit": "g",
+					"fdcId": 168462,
+					"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+					"nutrition": {
+						"kcal": 6.9,
+						"protein_g": 0.858,
+						"carbs_g": 1.089,
+						"fiber_g": 0.66,
+						"net_carbs_g": 0.42899999999999994
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower",
+					"notes": "Cook until tender.",
+					"portion": "1 cup chopped",
+					"amount": 107,
+					"unit": "g",
+					"fdcId": 169986,
+					"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+					"nutrition": {
+						"kcal": 26.75,
+						"protein_g": 2.0544,
+						"carbs_g": 5.3179,
+						"fiber_g": 2.14,
+						"net_carbs_g": 3.1778999999999997
+					}
+				}
+			],
+			"flow": {
+				"prep": [
+					"Wash and chop the vegetables before the protein goes into the pan.",
+					"Check the protein reaches its safe endpoint; a timer is not a doneness test.",
+					"For larger servings, use a second skillet or separate batches."
+				],
+				"root": {
+					"action": "Finish the skillet, wilt the greens through the hot food, and serve.",
+					"equipment": [
+						"Pans"
+					],
+					"children": [
+						{
+							"ingredientId": "lamb",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "olive_oil",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "nutritional_yeast",
+							"fraction": 1
+						}
+					]
+				}
+			},
+			"steps": [
+				{
+					"title": "Brown the lamb",
+					"text": "Heat the olive oil in a wide skillet. Brown the lamb, breaking it up, until it reaches 160°F."
+				},
+				{
+					"title": "Cook the cauliflower",
+					"text": "Add the cauliflower and cook until the florets are tender and the lamb is cooked through."
+				},
+				{
+					"title": "Wilt the spinach",
+					"text": "Fold in the spinach until it collapses into the lamb. Finish with lemon juice and nutritional yeast."
+				}
+			],
+			"timeline": [],
+			"tips": [
+				"The greens are meant to collapse into the pan juices rather than sit as a separate side."
+			],
+			"fallback": "If the skillet is crowded, cook the vegetables in two batches and combine at the end.",
+			"limitations": [
+				"This household recipe has not been kitchen-tested.",
+				"Nutrition uses USDA SR Legacy April 2018 records on the stated edible weights, with no cooking-retention factors.",
+				"For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
+			],
+			"flavorRationale": "Browned protein, wilted greens, and a lemon finish give the skillet a savory base without a separate vegetable side.",
+			"sharedTable": "Serve the skillet as written. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.",
+			"sources": [
+				{
+					"title": "USDA SR Legacy nutrient records (April 2018 release)",
+					"url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+				},
+				{
+					"title": "FoodSafety.gov: safe minimum internal temperatures",
+					"url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures"
+				}
+			],
+			"nutrition": {
+				"kcal": 610.1999999999999,
+				"protein_g": 35.60354999999999,
+				"carbs_g": 11.7785,
+				"fiber_g": 5.7895,
+				"net_carbs_g": 5.988999999999999
+			},
+			"nutritionEstimate": {
+				"method": "Measured cooking grams, reduced by explicit edible yield where applicable, times observed nutrients per 100 g. All listed measured ingredients, including optional defaults, are included. No cooking-retention factors.",
+				"estimatedMacroFields": [
+					"kcal",
+					"protein_g",
+					"carbs_g",
+					"fiber_g",
+					"net_carbs_g"
+				],
+				"publisherBaselineFields": [],
+				"ingredientSnapshot": [
+					{
+						"id": "lamb",
+						"name": "Ground lamb",
+						"amount": 680,
+						"unit": "g",
+						"state": "raw"
+					},
+					{
+						"id": "olive_oil",
+						"name": "Olive oil",
+						"amount": 27,
+						"unit": "g",
+						"state": "as purchased"
+					},
+					{
+						"id": "cauliflower",
+						"name": "Cauliflower florets",
+						"amount": 454,
+						"unit": "g",
+						"state": "bite-size"
+					},
+					{
+						"id": "spinach",
+						"name": "Baby spinach",
+						"amount": 454,
+						"unit": "g",
+						"state": "fresh, washed"
+					},
+					{
+						"id": "lemon_juice",
+						"name": "Lemon juice",
+						"amount": 30,
+						"unit": "g",
+						"state": "unsweetened"
+					},
+					{
+						"id": "nutritional_yeast",
+						"name": "Nutritional yeast",
+						"amount": 16,
+						"unit": "g",
+						"state": "flakes"
+					}
+				]
+			},
+			"image": {
+				"src": "/recipes/media/lamb-spinach-cauliflower-skillet-960.webp",
+				"width": 960,
+				"height": 720,
+				"cardSrc": "/recipes/media/lamb-spinach-cauliflower-skillet-480.webp",
+				"cardSrcset": "/recipes/media/lamb-spinach-cauliflower-skillet-480.webp 480w, /recipes/media/lamb-spinach-cauliflower-skillet-960.webp 960w",
+				"detailSrcset": "/recipes/media/lamb-spinach-cauliflower-skillet-480.webp 480w, /recipes/media/lamb-spinach-cauliflower-skillet-960.webp 960w, /recipes/media/lamb-spinach-cauliflower-skillet-1440.webp 1440w",
+				"alt": "Illustration of ground lamb with cauliflower and wilted spinach, finished with lemon and nutritional yeast.",
+				"caption": "AI-generated illustration; appearance and portions are approximate.",
+				"styleVersion": "warm-overhead-v1"
+			},
+			"equipment": [
+				"12-inch skillet",
+				"Instant-read thermometer"
+			],
+			"attentionSummary": "One mid-cook stir when the greens go in.",
+			"midCookActions": 1
+		},
+		{
+			"id": "beef-mushroom-broccoli-spinach-skillet",
+			"starches": [
+				"legumes"
+			],
+			"key": "beef_mushroom_broccoli_spinach_skillet",
+			"title": "Beef, mushroom, broccoli, and spinach skillet",
+			"proteinType": "beef",
+			"vegetarian": false,
+			"appliance": "stovetop",
+			"appliancesNeeded": [
+				"Stovetop",
+				"Pans"
+			],
+			"type": "meal",
+			"activeMinutes": 15,
+			"totalMin": 25,
+			"totalMax": 35,
+			"timeVariable": false,
+			"summary": "Ground beef cooked with mushrooms and broccoli, then finished with wilted spinach, lemon, and nutritional yeast.",
+			"allergens": [],
+			"boosters": [
+				"yeast"
+			],
+			"ingredients": [
+				{
+					"id": "beef",
+					"name": "Ground beef",
+					"state": "raw, 90% lean",
+					"amount": 680,
+					"unit": "g",
+					"category": "protein",
+					"note": "",
+					"scale": "linear",
+					"sourceIngredientId": "beef",
+					"measurementProvenance": {
+						"original": {
+							"amount": 680,
+							"unit": "g",
+							"name": "Ground beef",
+							"state": "raw, 90% lean",
+							"note": ""
+						},
+						"sourceIngredientId": "beef",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "olive_oil",
+					"name": "Olive oil",
+					"state": "as purchased",
+					"amount": 27,
+					"unit": "g",
+					"category": "pantry",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-171413",
+					"sourceIngredientId": "olive_oil",
+					"measurementProvenance": {
+						"original": {
+							"amount": 27,
+							"unit": "g",
+							"name": "Olive oil",
+							"state": "as purchased",
+							"note": ""
+						},
+						"sourceIngredientId": "olive_oil",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "mushrooms",
+					"name": "Sliced mushrooms",
+					"state": "sliced",
+					"amount": 280,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169251",
+					"sourceIngredientId": "mushrooms",
+					"measurementProvenance": {
+						"original": {
+							"amount": 280,
+							"unit": "g",
+							"name": "Sliced mushrooms",
+							"state": "sliced",
+							"note": ""
+						},
+						"sourceIngredientId": "mushrooms",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "broccoli",
+					"name": "Broccoli florets",
+					"state": "bite-size",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-170379",
+					"sourceIngredientId": "broccoli",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Broccoli florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "broccoli",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "nutritional_yeast",
+					"name": "Nutritional yeast",
+					"state": "flakes",
+					"amount": 16,
+					"unit": "g",
+					"category": "pantry",
+					"note": "",
+					"scale": "linear",
+					"sourceIngredientId": "nutritional_yeast",
+					"measurementProvenance": {
+						"original": {
+							"amount": 16,
+							"unit": "g",
+							"name": "Nutritional yeast",
+							"state": "flakes",
+							"note": ""
+						},
+						"sourceIngredientId": "nutritional_yeast",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				}
+			],
+			"familyOptions": [],
+			"sides": [
+				{
+					"id": "broccoli",
+					"name": "Broccoli",
+					"notes": "Steam or roast until tender-crisp.",
+					"portion": "1 cup chopped",
+					"amount": 91,
+					"unit": "g",
+					"fdcId": 170379,
+					"source": "https://fdc.nal.usda.gov/food-details/170379/nutrients",
+					"nutrition": {
+						"kcal": 30.94,
+						"protein_g": 2.5662000000000003,
+						"carbs_g": 6.0424,
+						"fiber_g": 2.366,
+						"net_carbs_g": 3.6763999999999997
+					}
+				},
+				{
+					"id": "spinach",
+					"name": "Spinach",
+					"notes": "Wilt until the leaves collapse.",
+					"portion": "1 cup raw",
+					"amount": 30,
+					"unit": "g",
+					"fdcId": 168462,
+					"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+					"nutrition": {
+						"kcal": 6.9,
+						"protein_g": 0.858,
+						"carbs_g": 1.089,
+						"fiber_g": 0.66,
+						"net_carbs_g": 0.42899999999999994
+					}
+				},
+				{
+					"id": "mushrooms",
+					"name": "Mushrooms",
+					"notes": "Sauté until browned.",
+					"portion": "1 cup sliced",
+					"amount": 70,
+					"unit": "g",
+					"fdcId": 169251,
+					"source": "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+					"nutrition": {
+						"kcal": 15.4,
+						"protein_g": 2.163,
+						"carbs_g": 2.282,
+						"fiber_g": 0.7,
+						"net_carbs_g": 1.582
+					}
+				}
+			],
+			"flow": {
+				"prep": [
+					"Wash and chop the vegetables before the protein goes into the pan.",
+					"Check the protein reaches its safe endpoint; a timer is not a doneness test.",
+					"For larger servings, use a second skillet or separate batches."
+				],
+				"root": {
+					"action": "Finish the skillet, wilt the greens through the hot food, and serve.",
+					"equipment": [
+						"Pans"
+					],
+					"children": [
+						{
+							"ingredientId": "beef",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "olive_oil",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "mushrooms",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "broccoli",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "nutritional_yeast",
+							"fraction": 1
+						}
+					]
+				}
+			},
+			"steps": [
+				{
+					"title": "Brown the beef",
+					"text": "Heat the olive oil and brown the beef until it reaches 160°F."
+				},
+				{
+					"title": "Add mushrooms and broccoli",
+					"text": "Cook the mushrooms and broccoli in the same skillet until the broccoli is tender."
+				},
+				{
+					"title": "Wilt the spinach",
+					"text": "Fold in the spinach until it collapses. Finish with lemon juice and nutritional yeast."
+				}
+			],
+			"timeline": [],
+			"tips": [
+				"The greens are meant to collapse into the pan juices rather than sit as a separate side."
+			],
+			"fallback": "If the skillet is crowded, cook the vegetables in two batches and combine at the end.",
+			"limitations": [
+				"This household recipe has not been kitchen-tested.",
+				"Nutrition uses USDA SR Legacy April 2018 records on the stated edible weights, with no cooking-retention factors.",
+				"For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
+			],
+			"flavorRationale": "Browned protein, wilted greens, and a lemon finish give the skillet a savory base without a separate vegetable side.",
+			"sharedTable": "Serve the skillet as written. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.",
+			"sources": [
+				{
+					"title": "USDA SR Legacy nutrient records (April 2018 release)",
+					"url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+				},
+				{
+					"title": "FoodSafety.gov: safe minimum internal temperatures",
+					"url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures"
+				}
+			],
+			"nutrition": {
+				"kcal": 455.615,
+				"protein_g": 44.63604999999999,
+				"carbs_g": 15.95595,
+				"fiber_g": 7.1705,
+				"net_carbs_g": 8.78545
+			},
+			"nutritionEstimate": {
+				"method": "Measured cooking grams, reduced by explicit edible yield where applicable, times observed nutrients per 100 g. All listed measured ingredients, including optional defaults, are included. No cooking-retention factors.",
+				"estimatedMacroFields": [
+					"kcal",
+					"protein_g",
+					"carbs_g",
+					"fiber_g",
+					"net_carbs_g"
+				],
+				"publisherBaselineFields": [],
+				"ingredientSnapshot": [
+					{
+						"id": "beef",
+						"name": "Ground beef",
+						"amount": 680,
+						"unit": "g",
+						"state": "raw, 90% lean"
+					},
+					{
+						"id": "olive_oil",
+						"name": "Olive oil",
+						"amount": 27,
+						"unit": "g",
+						"state": "as purchased"
+					},
+					{
+						"id": "mushrooms",
+						"name": "Sliced mushrooms",
+						"amount": 280,
+						"unit": "g",
+						"state": "sliced"
+					},
+					{
+						"id": "broccoli",
+						"name": "Broccoli florets",
+						"amount": 454,
+						"unit": "g",
+						"state": "bite-size"
+					},
+					{
+						"id": "spinach",
+						"name": "Baby spinach",
+						"amount": 454,
+						"unit": "g",
+						"state": "fresh, washed"
+					},
+					{
+						"id": "lemon_juice",
+						"name": "Lemon juice",
+						"amount": 30,
+						"unit": "g",
+						"state": "unsweetened"
+					},
+					{
+						"id": "nutritional_yeast",
+						"name": "Nutritional yeast",
+						"amount": 16,
+						"unit": "g",
+						"state": "flakes"
+					}
+				]
+			},
+			"image": {
+				"src": "/recipes/media/beef-mushroom-broccoli-spinach-skillet-960.webp",
+				"width": 960,
+				"height": 720,
+				"cardSrc": "/recipes/media/beef-mushroom-broccoli-spinach-skillet-480.webp",
+				"cardSrcset": "/recipes/media/beef-mushroom-broccoli-spinach-skillet-480.webp 480w, /recipes/media/beef-mushroom-broccoli-spinach-skillet-960.webp 960w",
+				"detailSrcset": "/recipes/media/beef-mushroom-broccoli-spinach-skillet-480.webp 480w, /recipes/media/beef-mushroom-broccoli-spinach-skillet-960.webp 960w, /recipes/media/beef-mushroom-broccoli-spinach-skillet-1440.webp 1440w",
+				"alt": "Illustration of ground beef with mushrooms, broccoli, and wilted spinach, finished with lemon.",
+				"caption": "AI-generated illustration; appearance and portions are approximate.",
+				"styleVersion": "warm-overhead-v1"
+			},
+			"equipment": [
+				"12-inch skillet",
+				"Instant-read thermometer"
+			],
+			"attentionSummary": "One mid-cook stir when the greens go in.",
+			"midCookActions": 1
+		},
+		{
+			"id": "cod-spinach-cauliflower-skillet",
+			"starches": [
+				"legumes"
+			],
+			"key": "cod_spinach_cauliflower_skillet",
+			"title": "Cod, spinach, and cauliflower skillet",
+			"proteinType": "fish",
+			"vegetarian": false,
+			"appliance": "stovetop",
+			"appliancesNeeded": [
+				"Stovetop",
+				"Pans"
+			],
+			"type": "meal",
+			"activeMinutes": 15,
+			"totalMin": 25,
+			"totalMax": 35,
+			"timeVariable": false,
+			"summary": "Cod cooked with cauliflower, then finished with wilted spinach, lemon, and nutritional yeast.",
+			"allergens": [
+				"fish"
+			],
+			"boosters": [
+				"yeast"
+			],
+			"ingredients": [
+				{
+					"id": "cod",
+					"name": "Cod fillets",
+					"state": "raw",
+					"amount": 680,
+					"unit": "g",
+					"category": "protein",
+					"note": "",
+					"scale": "linear",
+					"sourceIngredientId": "cod",
+					"measurementProvenance": {
+						"original": {
+							"amount": 680,
+							"unit": "g",
+							"name": "Cod fillets",
+							"state": "raw",
+							"note": ""
+						},
+						"sourceIngredientId": "cod",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "olive_oil",
+					"name": "Olive oil",
+					"state": "as purchased",
+					"amount": 27,
+					"unit": "g",
+					"category": "pantry",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-171413",
+					"sourceIngredientId": "olive_oil",
+					"measurementProvenance": {
+						"original": {
+							"amount": 27,
+							"unit": "g",
+							"name": "Olive oil",
+							"state": "as purchased",
+							"note": ""
+						},
+						"sourceIngredientId": "olive_oil",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": ""
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": ""
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				},
+				{
+					"id": "nutritional_yeast",
+					"name": "Nutritional yeast",
+					"state": "flakes",
+					"amount": 16,
+					"unit": "g",
+					"category": "pantry",
+					"note": "",
+					"scale": "linear",
+					"sourceIngredientId": "nutritional_yeast",
+					"measurementProvenance": {
+						"original": {
+							"amount": 16,
+							"unit": "g",
+							"name": "Nutritional yeast",
+							"state": "flakes",
+							"note": ""
+						},
+						"sourceIngredientId": "nutritional_yeast",
+						"reviewedOn": "2027-01-01",
+						"massBasis": "edible",
+						"decision": "Measured household quantity for the 2027-01-01 nutrient-density recipes."
+					}
+				}
+			],
+			"familyOptions": [],
+			"sides": [
+				{
+					"id": "spinach",
+					"name": "Spinach",
+					"notes": "Wilt until the leaves collapse.",
+					"portion": "1 cup raw",
+					"amount": 30,
+					"unit": "g",
+					"fdcId": 168462,
+					"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+					"nutrition": {
+						"kcal": 6.9,
+						"protein_g": 0.858,
+						"carbs_g": 1.089,
+						"fiber_g": 0.66,
+						"net_carbs_g": 0.42899999999999994
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower",
+					"notes": "Cook until tender.",
+					"portion": "1 cup chopped",
+					"amount": 107,
+					"unit": "g",
+					"fdcId": 169986,
+					"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+					"nutrition": {
+						"kcal": 26.75,
+						"protein_g": 2.0544,
+						"carbs_g": 5.3179,
+						"fiber_g": 2.14,
+						"net_carbs_g": 3.1778999999999997
+					}
+				}
+			],
+			"flow": {
+				"prep": [
+					"Wash and chop the vegetables before the protein goes into the pan.",
+					"Check the protein reaches its safe endpoint; a timer is not a doneness test.",
+					"For larger servings, use a second skillet or separate batches."
+				],
+				"root": {
+					"action": "Finish the skillet, wilt the greens through the hot food, and serve.",
+					"equipment": [
+						"Pans"
+					],
+					"children": [
+						{
+							"ingredientId": "cod",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "olive_oil",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "nutritional_yeast",
+							"fraction": 1
+						}
+					]
+				}
+			},
+			"steps": [
+				{
+					"title": "Cook the cod",
+					"text": "Heat the olive oil and cook the cod until it flakes and reaches 145°F. Lift it out."
+				},
+				{
+					"title": "Cook the cauliflower",
+					"text": "Cook the cauliflower in the same skillet until tender."
+				},
+				{
+					"title": "Wilt the spinach",
+					"text": "Return the cod, fold in the spinach until it collapses, and finish with lemon juice and nutritional yeast."
+				}
+			],
+			"timeline": [],
+			"tips": [
+				"The greens are meant to collapse into the pan juices rather than sit as a separate side."
+			],
+			"fallback": "If the skillet is crowded, cook the vegetables in two batches and combine at the end.",
+			"limitations": [
+				"This household recipe has not been kitchen-tested.",
+				"Nutrition uses USDA SR Legacy April 2018 records on the stated edible weights, with no cooking-retention factors.",
+				"For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
+			],
+			"flavorRationale": "Browned protein, wilted greens, and a lemon finish give the skillet a savory base without a separate vegetable side.",
+			"sharedTable": "Serve the skillet as written. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.",
+			"sources": [
+				{
+					"title": "USDA SR Legacy nutrient records (April 2018 release)",
+					"url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+				},
+				{
+					"title": "FoodSafety.gov: safe minimum internal temperatures",
+					"url": "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures"
+				}
+			],
+			"nutrition": {
+				"kcal": 270.2,
+				"protein_g": 37.72854999999999,
+				"carbs_g": 11.7785,
+				"fiber_g": 5.7895,
+				"net_carbs_g": 5.988999999999999
+			},
+			"nutritionEstimate": {
+				"method": "Measured cooking grams, reduced by explicit edible yield where applicable, times observed nutrients per 100 g. All listed measured ingredients, including optional defaults, are included. No cooking-retention factors.",
+				"estimatedMacroFields": [
+					"kcal",
+					"protein_g",
+					"carbs_g",
+					"fiber_g",
+					"net_carbs_g"
+				],
+				"publisherBaselineFields": [],
+				"ingredientSnapshot": [
+					{
+						"id": "cod",
+						"name": "Cod fillets",
+						"amount": 680,
+						"unit": "g",
+						"state": "raw"
+					},
+					{
+						"id": "olive_oil",
+						"name": "Olive oil",
+						"amount": 27,
+						"unit": "g",
+						"state": "as purchased"
+					},
+					{
+						"id": "cauliflower",
+						"name": "Cauliflower florets",
+						"amount": 454,
+						"unit": "g",
+						"state": "bite-size"
+					},
+					{
+						"id": "spinach",
+						"name": "Baby spinach",
+						"amount": 454,
+						"unit": "g",
+						"state": "fresh, washed"
+					},
+					{
+						"id": "lemon_juice",
+						"name": "Lemon juice",
+						"amount": 30,
+						"unit": "g",
+						"state": "unsweetened"
+					},
+					{
+						"id": "nutritional_yeast",
+						"name": "Nutritional yeast",
+						"amount": 16,
+						"unit": "g",
+						"state": "flakes"
+					}
+				]
+			},
+			"image": {
+				"src": "/recipes/media/cod-spinach-cauliflower-skillet-960.webp",
+				"width": 960,
+				"height": 720,
+				"cardSrc": "/recipes/media/cod-spinach-cauliflower-skillet-480.webp",
+				"cardSrcset": "/recipes/media/cod-spinach-cauliflower-skillet-480.webp 480w, /recipes/media/cod-spinach-cauliflower-skillet-960.webp 960w",
+				"detailSrcset": "/recipes/media/cod-spinach-cauliflower-skillet-480.webp 480w, /recipes/media/cod-spinach-cauliflower-skillet-960.webp 960w, /recipes/media/cod-spinach-cauliflower-skillet-1440.webp 1440w",
+				"alt": "Illustration of cod fillets with cauliflower and wilted spinach, finished with lemon.",
+				"caption": "AI-generated illustration; appearance and portions are approximate.",
+				"styleVersion": "warm-overhead-v1"
+			},
+			"equipment": [
+				"12-inch skillet",
+				"Instant-read thermometer"
+			],
+			"attentionSummary": "One mid-cook stir when the greens go in.",
+			"midCookActions": 1
 		}
 	],
 	"measurementMigration": "reviewed-measurements-2026-10-15",

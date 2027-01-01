@@ -1,6 +1,6 @@
 # Keto meals & smoothies recipe library
 
-110 keto recipes, including household recipes and adaptations from linked publishers. Ingredient quantities use four portions; whole-bird recipes round up to complete batches. Every base meal serving or estimated 8 fl oz smoothie glass has no more than 12.5 g net carbs. Each recipe includes shared-table serving ideas. Optional measured per-person sides default to none and their nutrition is separate. Adaptations have not been kitchen-tested.
+113 keto recipes, including household recipes and adaptations from linked publishers. Ingredient quantities use four portions; whole-bird recipes round up to complete batches. Every base meal serving or estimated 8 fl oz smoothie glass has no more than 12.5 g net carbs. Each recipe includes shared-table serving ideas. Optional measured per-person sides default to none and their nutrition is separate. Adaptations have not been kitchen-tested.
 
 ## Lemon salmon and asparagus
 
@@ -522,7 +522,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 adult servings · US imperial measures · keto · 20 min active per base batch · 45 min
 
-Creamy Instant Pot soup with chicken Italian sausage, turkey bacon, cauliflower and kale.
+Creamy Instant Pot soup with chicken sausage, turkey bacon, cauliflower, kale, and wilted spinach.
 
 Sauté first, then quick release after 5 minutes; stir in cream and kale.
 
@@ -532,11 +532,11 @@ Pressure build time grows with liquid volume; larger batches take longer to come
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto zuppa toscana cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="5" class="trn-prep">Remove sausage casings; chop bacon, onion and kale; mince garlic.</td></tr><tr><td colspan="5" class="trn-prep">Follow your exact cooker model’s liquid minimum, PC MAX, venting and float-valve instructions. Do not leave it operating unattended. Keep raw sausage and its utensils away from kale and cream.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>182 g / 6.42 oz</strong> Chicken Italian sausage<small class="trn-state-essential">raw, casings removed · No pork; check the label for allergens and fillers.</small></th><td rowspan="4" colspan="1" class="trn-operation">Set Instant Pot to Sauté. Brown sausage and turkey bacon, breaking sausage apart; add onion/red pepper and cook until onion softens.</td><td rowspan="5" colspan="1" class="trn-operation">Add garlic about 30 sec, then turn Sauté off.</td><td rowspan="7" colspan="1" class="trn-operation">Add broth, scrape the bottom, then add cauliflower. Then: Seal; high pressure 5 min, Keep Warm off. Stay under PC MAX. Quick release per manual, clear of steam; vent in short bursts if soup sputters. Open only after float valve drops; sausage must reach 165°F.</td><td rowspan="11" colspan="1" class="trn-operation">Stir in cream and kale until kale wilts; sprinkle xanthan while stirring if thickening. Serve with optional Parmesan.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>67 g / 2.36 oz</strong> Turkey bacon<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 0.2 medium onion / 22 g / 0.78 oz</strong> Onion<small class="trn-state-detail">diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Crushed red pepper<small class="trn-state-detail">flakes · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 ⅓ cloves / 4 g / 0.14 oz</strong> Garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about 3 ¼ cup / 810 g / 770 mL</strong> Chicken broth or <strong>about 3 ¼ cup / 770 g / 770 mL</strong> Water<small class="trn-state-detail">thin, water-based</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about ¼ head / 171 g / 6.03 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>about ⅜ cup / 95 g / 94 mL</strong> heavy cream<small class="trn-state-detail">added after pressure cooking</small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>42 g / 1.48 oz</strong> Kale<small class="trn-state-detail">stems removed, chopped · Kale, not spinach.</small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>A pinch</strong> Xanthan gum<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>2 tbsp / 10 g / 0.35 oz</strong> Parmesan<small class="trn-state-detail">grated</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto zuppa toscana cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="5" class="trn-prep">Remove sausage casings; chop bacon, onion and kale; mince garlic.</td></tr><tr><td colspan="5" class="trn-prep">Follow your exact cooker model’s liquid minimum, PC MAX, venting and float-valve instructions. Do not leave it operating unattended. Keep raw sausage and its utensils away from kale and cream.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>280 g / 9.88 oz</strong> Chicken Italian sausage<small class="trn-state-essential">raw, casings removed · No pork; check the label for allergens and fillers.</small></th><td rowspan="4" colspan="1" class="trn-operation">Set Instant Pot to Sauté. Brown sausage and turkey bacon, breaking sausage apart; add onion/red pepper and cook until onion softens.</td><td rowspan="5" colspan="1" class="trn-operation">Add garlic about 30 sec, then turn Sauté off.</td><td rowspan="7" colspan="1" class="trn-operation">Add broth, scrape the bottom, then add cauliflower. Then: Seal; high pressure 5 min, Keep Warm off. Stay under PC MAX. Quick release per manual, clear of steam; vent in short bursts if soup sputters. Open only after float valve drops; sausage must reach 165°F.</td><td rowspan="13" colspan="1" class="trn-operation">Stir in cream and kale until kale wilts; sprinkle xanthan while stirring if thickening. Serve with optional Parmesan.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>67 g / 2.36 oz</strong> Turkey bacon<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 0.2 medium onion / 22 g / 0.78 oz</strong> Onion<small class="trn-state-detail">diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Crushed red pepper<small class="trn-state-detail">flakes · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 ⅓ cloves / 4 g / 0.14 oz</strong> Garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about 3 ¼ cup / 810 g / 770 mL</strong> Chicken broth or <strong>about 3 ¼ cup / 770 g / 770 mL</strong> Water<small class="trn-state-detail">thin, water-based</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about ¼ head / 171 g / 6.03 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>about ⅜ cup / 95 g / 94 mL</strong> heavy cream<small class="trn-state-detail">added after pressure cooking</small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>42 g / 1.48 oz</strong> Kale<small class="trn-state-detail">stems removed, chopped · Kale, not spinach.</small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>A pinch</strong> Xanthan gum<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="4" class="trn-ingredient"><strong>2 tbsp / 10 g / 0.35 oz</strong> Parmesan<small class="trn-state-detail">grated</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="3" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="3" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
-- 182 g / 6.42 oz Chicken Italian sausage — raw, casings removed. No pork; check the label for allergens and fillers.
+- 280 g / 9.88 oz Chicken Italian sausage — raw, casings removed. No pork; check the label for allergens and fillers.
 
 - 67 g / 2.36 oz Turkey bacon — chopped
 
@@ -557,6 +557,10 @@ Pressure build time grows with liquid volume; larger batches take longer to come
 - A pinch Xanthan gum
 
 - 2 tbsp / 10 g / 0.35 oz Parmesan — grated
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
 
 ### Sides
 
@@ -592,9 +596,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Finish.** Quick release according to your manual, keeping clear of steam; vent in short bursts if the soup sputters. Open only after the float valve drops. Check the sausage reaches 165°F. Stir in the cream and kale until the kale wilts. Sprinkle in xanthan while stirring if you want a thicker soup. Serve with Parmesan if using.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
 ### For a shared table
 
-Keep cauliflower in the shared soup. Offer cooked potato pieces in a separate bowl to add only after each keto bowl has been served.
+Keep cauliflower in the shared soup. Offer cooked potato pieces in a separate bowl to add only after each keto bowl has been served. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -624,7 +632,7 @@ Chicken sausage and turkey bacon replace pork, and cauliflower stands in for pot
 
 per serving (1/4 of prepared batch)
 
-Calories: 232 kcal; protein: 13.5 g; fat: 16.8 g; total carbs: 8.0 g; fiber: 1.8 g; net carbs: 6.1 g
+Calories: 316 kcal; protein: 21.8 g; fat: 19.6 g; total carbs: 17.0 g; fiber: 5.8 g; net carbs: 11.1 g
 
 Per adult: base includes measured sauces, seeds and sides. Optional side nutrition is separate from the base meal. US net carbs = total carbohydrate − fiber − documented erythritol. Labels and food variation matter; no guarantee of ketosis.
 
@@ -641,6 +649,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Nutrition uses USDA smoked Italian turkey sausage as the closest poultry Italian sausage profile, excluding its outlier iron value; check your sausage, bacon and broth labels.
 
 - Household version scaled from a 10-serving batch; not kitchen-tested at other serving counts.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -1920,7 +1930,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min estimated preparation · 25 min
 
-Shredded chicken in a creamy green-chili cheese sauce with garlic and jalapeno, cooked in one pan.
+Green chili chicken with cauliflower and spinach folded into the sauce.
 
 Stir the sauce until smooth, then cover and reheat cooked chicken to 165°F.
 
@@ -1930,7 +1940,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="One-pan keto green chili chicken cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="4" class="trn-prep">Use fully cooked shredded chicken. Keep the sauce cheddar and topping cheddar separate.</td></tr><tr><td colspan="4" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><td colspan="4" class="trn-prep">For larger batches, choose a larger skillet or cook separate batches.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 9 g / 0.33 oz</strong> Butter<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Melt butter over medium heat; stir garlic and jalapeño for 30 sec.</td><td rowspan="11" colspan="1" class="trn-operation">Whisk in liquids, cream cheese, chilis, spices and sauce cheddar until smooth.</td><td rowspan="13" colspan="1" class="trn-operation">Fold chicken into the smooth sauce and scatter topping cheddar over it. Then: Cover on low; simmer about 10 min and confirm chicken reaches 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅞ cloves / 6 g / 0.2 oz</strong> Minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ jalapeño / 9 g / 0.33 oz</strong> Jalapeño<small class="trn-state-detail">seeded and chopped · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ cup / 175 g / 158 mL</strong> Unsweetened almond milk<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅝ tbsp / 40 g / 39 mL</strong> Heavy cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 ⅞ tbsp / 57 g / 2 oz</strong> Cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>76 g / 2.67 oz</strong> Canned green chilis<small class="trn-state-essential">undrained · Choose a mild version for less heat or a hot version for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.06 oz</strong> Chili powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Ground cumin<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅔ slices / 75 g / 2.66 oz</strong> Shredded cheddar for the sauce<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>467 g / 1.03 lb</strong> Shredded chicken<small class="trn-state-essential">fully cooked</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about 1 ⅓ slices / 38 g / 1.33 oz</strong> Shredded cheddar for topping<small class="trn-state-detail"></small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="One-pan keto green chili chicken cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="5" class="trn-prep">Use fully cooked shredded chicken. Keep the sauce cheddar and topping cheddar separate.</td></tr><tr><td colspan="5" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><td colspan="5" class="trn-prep">For larger batches, choose a larger skillet or cook separate batches.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 9 g / 0.33 oz</strong> Butter<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Melt butter over medium heat; stir garlic and jalapeño for 30 sec.</td><td rowspan="11" colspan="1" class="trn-operation">Whisk in liquids, cream cheese, chilis, spices and sauce cheddar until smooth.</td><td rowspan="13" colspan="1" class="trn-operation">Fold chicken into the smooth sauce and scatter topping cheddar over it.</td><td rowspan="15" colspan="1" class="trn-operation">Cover on low; simmer about 10 min and confirm chicken reaches 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅞ cloves / 6 g / 0.2 oz</strong> Minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ jalapeño / 9 g / 0.33 oz</strong> Jalapeño<small class="trn-state-detail">seeded and chopped · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ cup / 175 g / 158 mL</strong> Unsweetened almond milk<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅝ tbsp / 40 g / 39 mL</strong> Heavy cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 ⅞ tbsp / 57 g / 2 oz</strong> Cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>76 g / 2.67 oz</strong> Canned green chilis<small class="trn-state-essential">undrained · Choose a mild version for less heat or a hot version for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.06 oz</strong> Chili powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Ground cumin<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅔ slices / 75 g / 2.66 oz</strong> Shredded cheddar for the sauce<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>467 g / 1.03 lb</strong> Shredded chicken<small class="trn-state-essential">fully cooked</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about 1 ⅓ slices / 38 g / 1.33 oz</strong> Shredded cheddar for topping<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="3" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="3" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -1959,6 +1969,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 467 g / 1.03 lb Shredded chicken — fully cooked
 
 - about 1 ⅓ slices / 38 g / 1.33 oz Shredded cheddar for topping
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
 
 ### Sides
 
@@ -1994,9 +2008,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Heat the chicken.** Fold in the fully cooked chicken. Scatter the topping cheddar over it, cover, and turn the heat to low. Simmer for about 10 minutes; confirm the chicken reaches 165°F in several places before serving.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+5. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
 ### For a shared table
 
-Serve the green chili chicken as written, with cooked rice or warmed tortillas in separate dishes. Spoon the chicken onto each plate before adding that diner's starch.
+Serve the green chili chicken as written, with cooked rice or warmed tortillas in separate dishes. Spoon the chicken onto each plate before adding that diner's starch. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -2012,7 +2030,7 @@ Green chilis, cumin and jalapeño season the creamy cheddar sauce.
 
 per serving (1/4 of prepared batch)
 
-Calories: 423 kcal; protein: 44.4 g; fat: 24.6 g; total carbs: 4.7 g; fiber: 0.7 g; net carbs: 4.1 g
+Calories: 468 kcal; protein: 49.1 g; fat: 25.2 g; total carbs: 12.6 g; fiber: 4.6 g; net carbs: 7.9 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -2055,6 +2073,8 @@ Known allergens for these plates: milk, tree nuts. Check product labels and cros
 - Nutrition is the publisher’s estimate per original portion, retained after proportional scaling. Optional garnishes are excluded. This adaptation has not been kitchen-tested.
 
 - Use fully cooked shredded chicken; the short covered simmer is a reheating step. Larger batches may need a larger skillet or separate batches.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -2970,7 +2990,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 485 min
 
-Keto Slow Cooker Zesty Ranch Chicken. Original recipe adapted with source quantities and workflow.
+Slow-cooker ranch chicken with pepperoncini, wilted spinach, and lemon.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -2980,7 +3000,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Slow Cooker Zesty Ranch Chicken cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Use a small slow cooker; source uses 2 quarts.</td></tr><tr><td colspan="2" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> chicken breast<small class="trn-state-detail"></small></th><td rowspan="5" colspan="1" class="trn-operation">Slow-cook all ingredients on low 8 h; shred chicken and peppers, then stir.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 9 g / 0.33 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅓ cup / 76 g / 2.67 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>19 g / 0.67 oz</strong> Hidden Valley Ranch seasoning mix<small class="trn-state-detail">dry mix</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>5 ⅓ peppers / 75 g / 2.63 oz</strong> jarred pepperoncini peppers<small class="trn-state-detail">Choose a mild version for less heat or a hot version for more heat; keep the measured amount.</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Slow Cooker Zesty Ranch Chicken cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Use a small slow cooker; source uses 2 quarts.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>454 g / 1 lb</strong> chicken breast<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Slow-cook all ingredients on low 8 h; shred chicken and peppers, then stir.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tsp / 9 g / 0.33 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅓ cup / 76 g / 2.67 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>19 g / 0.67 oz</strong> Hidden Valley Ranch seasoning mix<small class="trn-state-detail">dry mix</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>5 ⅓ peppers / 75 g / 2.63 oz</strong> jarred pepperoncini peppers<small class="trn-state-detail">Choose a mild version for less heat or a hot version for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -2993,6 +3013,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 19 g / 0.67 oz Hidden Valley Ranch seasoning mix — dry mix
 
 - 5 ⅓ peppers / 75 g / 2.63 oz jarred pepperoncini peppers. Choose a mild version for less heat or a hot version for more heat; keep the measured amount.
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -3024,9 +3048,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 2. **Shred.** Shred the chicken and peppers and stir them into the creamy cooking liquid before serving.
 
+3. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+4. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Serve the ranch chicken and pepperoncini as written. Offer rolls for individual non-keto sandwiches, or cooked rice in a separate bowl.
+Serve the ranch chicken and pepperoncini as written. Offer rolls for individual non-keto sandwiches, or cooked rice in a separate bowl. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -3038,7 +3066,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 235 kcal; protein: 26.8 g; fat: 11.5 g; total carbs: 4.3 g; fiber: 0.5 g; net carbs: 3.8 g
+Calories: 263 kcal; protein: 30.1 g; fat: 11.9 g; total carbs: 8.9 g; fiber: 3.0 g; net carbs: 5.9 g
 
 Complete ingredient-based estimates using measured edible weights and reviewed USDA/manufacturer profiles. Brand proxies and rounded-label limitations are recorded in the ingredient assumptions. Original publisher nutrition is preserved separately.
 
@@ -3067,6 +3095,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Adapted from Annie. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -3348,7 +3378,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 60 min publisher preparation · 90 min
 
-Keto Butter Chicken (Family Favorite). Original recipe adapted with source quantities and workflow.
+Butter chicken with cauliflower and spinach wilted into the sauce.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -3358,7 +3388,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Butter Chicken (Family Favorite) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Cut chicken into bite-sized pieces. Allow 1 hour for refrigerated marination.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ cup / 151 g / 5.33 oz</strong> Plain whole-milk Greek yogurt<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">Marinate chicken in yogurt mixture chilled 1 h; sear in avocado oil medium-high about 8 min to 165°F and pour off liquid.</td><td rowspan="15" colspan="1" class="trn-operation">Add remaining garlic, ginger and spices 1 min; add tomato products, cream and butter, thicken; garnish cilantro.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>10 g / 0.35 oz</strong> Ginger paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> Garlic, minced<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>605 g / 1.33 lb</strong> Boneless skinless chicken thighs cut into bite size chunks<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ tbsp / 19 g / 20 mL</strong> avocado oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 ⅔ cloves / 8 g / 0.28 oz</strong> Garlic, minced<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>20 g / 0.71 oz</strong> Ginger paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>3 g / 0.09 oz</strong> Garam Masala<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ tsp / 3 g / 0.11 oz</strong> Smoked paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅝ cup / 151 g / 5.33 oz</strong> Tomato sauce<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ tbsp / 21 g / 0.75 oz</strong> Tomato paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅓ cup / 79 g / 79 mL</strong> Heavy cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> Butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 8 g / 0.28 oz</strong> Fresh cilantro for garnish<small class="trn-state-detail"></small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Butter Chicken (Family Favorite) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Cut chicken into bite-sized pieces. Allow 1 hour for refrigerated marination.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ cup / 151 g / 5.33 oz</strong> Plain whole-milk Greek yogurt<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">Marinate chicken in yogurt mixture chilled 1 h; sear in avocado oil medium-high about 8 min to 165°F and pour off liquid.</td><td rowspan="17" colspan="1" class="trn-operation">Add remaining garlic, ginger and spices 1 min; add tomato products, cream and butter, thicken; garnish cilantro.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>10 g / 0.35 oz</strong> Ginger paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> Garlic, minced<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>605 g / 1.33 lb</strong> Boneless skinless chicken thighs cut into bite size chunks<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ tbsp / 19 g / 20 mL</strong> avocado oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 ⅔ cloves / 8 g / 0.28 oz</strong> Garlic, minced<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>20 g / 0.71 oz</strong> Ginger paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>3 g / 0.09 oz</strong> Garam Masala<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ tsp / 3 g / 0.11 oz</strong> Smoked paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅝ cup / 151 g / 5.33 oz</strong> Tomato sauce<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ tbsp / 21 g / 0.75 oz</strong> Tomato paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅓ cup / 79 g / 79 mL</strong> Heavy cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> Butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 8 g / 0.28 oz</strong> Fresh cilantro for garnish<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -3391,6 +3421,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about ¼ stick / 28 g / 1 oz Butter
 
 - ½ cup / 8 g / 0.28 oz Fresh cilantro for garnish
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
 
 ### Sides
 
@@ -3426,9 +3460,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Serve.** Add the optional cilantro garnish. Cauliflower rice is a serving suggestion rather than a measured part of this recipe.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
 ### For a shared table
 
-Serve the butter chicken sauce as written. Offer cooked basmati rice and naan separately for non-keto diners; any cauliflower-rice accompaniment also needs its own measured serving if included in the keto meal.
+Serve the butter chicken sauce as written. Offer cooked basmati rice and naan separately for non-keto diners; any cauliflower-rice accompaniment also needs its own measured serving if included in the keto meal. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -3440,7 +3478,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 409 kcal; protein: 35.1 g; fat: 26.1 g; total carbs: 8.6 g; fiber: 1.7 g; net carbs: 6.8 g
+Calories: 454 kcal; protein: 39.7 g; fat: 26.8 g; total carbs: 16.4 g; fiber: 5.7 g; net carbs: 10.7 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -3487,6 +3525,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Adapted from Jennifer Banz. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -3650,7 +3690,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 32 min
 
-Easy Creamy Chicken Marsala Recipe. Original recipe adapted with source quantities and workflow.
+Creamy chicken Marsala with extra mushrooms and spinach wilted into the sauce.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -3660,7 +3700,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Easy Creamy Chicken Marsala Recipe cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Slice each breast horizontally into thinner fillets.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Boneless skinless chicken breasts<small class="trn-state-essential">raw; slice horizontally into thin fillets</small></th><td rowspan="4" colspan="1" class="trn-operation">Season chicken; fry over medium in half oil and butter 3–4 min each side to 165°F; tent on plate.</td><td rowspan="12" colspan="1" class="trn-operation">Return cooked chicken to thickened sauce 1–2 min; add optional parsley.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Sauté mushrooms in remaining oil 2–3 min; bring Marsala to boil and reduce 3–4 min; add broth/cream/spices, bring to boil, lower heat and cover; simmer about 10 min, stirring occasionally until thickened.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cup / 140 g / 4.94 oz</strong> sliced mushrooms<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 118 g / 118 mL</strong> Marsala wine<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 125 g / 118 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 cup / 238 g / 237 mL</strong> heavy whipping cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 2 g / 0.07 oz</strong> ground mustard<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 3 g / 0.11 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅛ tbsp / 8 g / 0.28 oz</strong> Chopped Parsley for garnish<small class="trn-state-detail"></small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Easy Creamy Chicken Marsala Recipe cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Slice each breast horizontally into thinner fillets.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Boneless skinless chicken breasts<small class="trn-state-essential">raw; slice horizontally into thin fillets</small></th><td rowspan="4" colspan="1" class="trn-operation">Season chicken; fry over medium in half oil and butter 3–4 min each side to 165°F; tent on plate.</td><td rowspan="14" colspan="1" class="trn-operation">Return cooked chicken to thickened sauce 1–2 min; add optional parsley.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Sauté mushrooms in remaining oil 2–3 min; bring Marsala to boil and reduce 3–4 min; add broth/cream/spices, bring to boil, lower heat and cover; simmer about 10 min, stirring occasionally until thickened.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cup / 140 g / 4.94 oz</strong> sliced mushrooms<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 118 g / 118 mL</strong> Marsala wine<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 125 g / 118 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 cup / 238 g / 237 mL</strong> heavy whipping cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 2 g / 0.07 oz</strong> ground mustard<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 3 g / 0.11 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅛ tbsp / 8 g / 0.28 oz</strong> Chopped Parsley for garnish<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 cup / 210 g / 7.41 oz</strong> Sliced mushrooms<small class="trn-state-detail">sliced</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the mushrooms in the same skillet until they release and then reabsorb their liquid, and fold them through the dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -3685,6 +3725,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 tsp / 3 g / 0.11 oz garlic powder
 
 - about 2 ⅛ tbsp / 8 g / 0.28 oz Chopped Parsley for garnish
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- 3 cup / 210 g / 7.41 oz Sliced mushrooms — sliced
 
 ### Sides
 
@@ -3720,9 +3764,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Finish.** Return chicken for 1–2 minutes to warm it in the sauce. Serve with optional parsley.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Sliced mushrooms.** Cook the mushrooms in the same skillet until they release and then reabsorb their liquid, and fold them through the dish.
+
 ### For a shared table
 
-Serve the chicken and mushroom Marsala sauce as written. Offer separately cooked pasta or mashed potatoes for non-keto plates, keeping the starch out of the shared sauce.
+Serve the chicken and mushroom Marsala sauce as written. Offer separately cooked pasta or mashed potatoes for non-keto plates, keeping the starch out of the shared sauce. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -3734,7 +3782,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 510 kcal; protein: 28.9 g; fat: 37.3 g; total carbs: 7.3 g; fiber: 0.6 g; net carbs: 6.8 g
+Calories: 547 kcal; protein: 33.8 g; fat: 38.0 g; total carbs: 13.2 g; fiber: 3.6 g; net carbs: 9.6 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -3772,6 +3820,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
+
 ### Leftovers
 
 Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
@@ -3792,7 +3842,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
 
-Chicken Taco Casserole. Original recipe adapted with source quantities and workflow.
+Chicken taco casserole with cauliflower and spinach folded into the filling.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -3802,7 +3852,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Chicken Taco Casserole cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 375°F. Measure the scaled undrained tomato amount, then drain. Soften cream cheese.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> boneless chicken breast<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Toss chicken with taco spice and half oil; brown over medium-high in uncrowded batches with remaining oil.</td><td rowspan="14" colspan="1" class="trn-operation">Combine browned chicken and juices with filling; spread in shallow casserole dish, top remaining cheese; bake 375°F about 20 min until bubbling and chicken reaches 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅙ tbsp / 10 g / 0.36 oz</strong> taco spice<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅜ tsp / 11 g / 12 mL</strong> olive oil<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅜ tsp / 11 g / 12 mL</strong> olive oil<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ⅛ tbsp / 45 g / 1.6 oz</strong> cream cheese<small class="trn-state-detail">softened</small></th><td rowspan="9" colspan="1" class="trn-operation">Mix cream cheese, sour cream, drained tomatoes, half cheese and remaining aromatics.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 ⅚ tbsp / 46 g / 1.62 oz</strong> sour cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ of a 14 oz can / 159 g / 5.6 oz</strong> Rotel tomatoes with chilies<small class="trn-state-essential">canned; measure undrained contents before draining · Choose a mild version for less heat or a hot version for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅜ slices / 68 g / 2.39 oz</strong> Mexican blend cheese<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅚ tsp / 3 g / 0.11 oz</strong> dried onion flakes<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ tsp / 1 g / 0.04 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> chipotle powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅝ tbsp / 2 g / 0.06 oz</strong> cilantro<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 g / 0.23 oz</strong> green onions<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅜ slices / 68 g / 2.39 oz</strong> Mexican blend cheese<small class="trn-state-detail">divided</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Chicken Taco Casserole cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 375°F. Measure the scaled undrained tomato amount, then drain. Soften cream cheese.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> boneless chicken breast<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Toss chicken with taco spice and half oil; brown over medium-high in uncrowded batches with remaining oil.</td><td rowspan="16" colspan="1" class="trn-operation">Combine browned chicken and juices with filling; spread in shallow casserole dish, top remaining cheese; bake 375°F about 20 min until bubbling and chicken reaches 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅙ tbsp / 10 g / 0.36 oz</strong> taco spice<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅜ tsp / 11 g / 12 mL</strong> olive oil<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅜ tsp / 11 g / 12 mL</strong> olive oil<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ⅛ tbsp / 45 g / 1.6 oz</strong> cream cheese<small class="trn-state-detail">softened</small></th><td rowspan="9" colspan="1" class="trn-operation">Mix cream cheese, sour cream, drained tomatoes, half cheese and remaining aromatics.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 ⅚ tbsp / 46 g / 1.62 oz</strong> sour cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ of a 14 oz can / 159 g / 5.6 oz</strong> Rotel tomatoes with chilies<small class="trn-state-essential">canned; measure undrained contents before draining · Choose a mild version for less heat or a hot version for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅜ slices / 68 g / 2.39 oz</strong> Mexican blend cheese<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅚ tsp / 3 g / 0.11 oz</strong> dried onion flakes<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ tsp / 1 g / 0.04 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> chipotle powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅝ tbsp / 2 g / 0.06 oz</strong> cilantro<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 g / 0.23 oz</strong> green onions<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅜ slices / 68 g / 2.39 oz</strong> Mexican blend cheese<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -3829,6 +3879,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 1 ⅝ tbsp / 2 g / 0.06 oz cilantro — chopped
 
 - 6 g / 0.23 oz green onions — sliced
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
 
 ### Sides
 
@@ -3868,9 +3922,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Bake.** Mix browned chicken and its juices into the filling. Spread in a shallow casserole dish, cover with remaining cheese and bake around 20 minutes, until bubbling and chicken reaches 165°F.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
 ### For a shared table
 
-Bake the taco chicken casserole as written. Offer tortilla chips or warmed tortillas at the table so non-keto diners can assemble their own portions.
+Bake the taco chicken casserole as written. Offer tortilla chips or warmed tortillas at the table so non-keto diners can assemble their own portions. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -3882,7 +3940,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 402 kcal; protein: 34.8 g; fat: 25.9 g; total carbs: 6.3 g; fiber: 0.2 g; net carbs: 6.2 g
+Calories: 447 kcal; protein: 39.5 g; fat: 26.5 g; total carbs: 14.2 g; fiber: 4.2 g; net carbs: 10.0 g
 
 Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately.
 
@@ -3926,6 +3984,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
+
 ### Leftovers
 
 Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
@@ -3946,7 +4006,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
 
-Cheesy Chicken Zucchini Boats Recipe. Original recipe adapted with source quantities and workflow.
+Cheesy chicken zucchini boats with turkey bacon and spinach in the filling.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -3956,7 +4016,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Cheesy Chicken Zucchini Boats Recipe cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 350°F. Chicken and bacon must be cooked. Blend the cottage cheese.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 medium zucchini / 392 g / 13.83 oz</strong> medium zucchini<small class="trn-state-detail"></small></th><td rowspan="9" colspan="1" class="trn-operation">Halve zucchini lengthwise and scoop centers; arrange hollows in 9×13-inch dish. Fill, top four sevenths cheddar; bake 350°F 20–25 min until zucchini fork-tender; top reserved bacon.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>280 g / 9.88 oz</strong> chicken<small class="trn-state-essential">fully cooked; shredded</small></th><td rowspan="6" colspan="1" class="trn-operation">Mix chicken, cottage cheese, ranch and onions with half bacon and three sevenths cheddar.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 113 g / 3.97 oz</strong> cottage cheese<small class="trn-state-detail">blended</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> dry ranch seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅛ scallions / 17 g / 0.59 oz</strong> green onions<small class="trn-state-detail">finely chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> bacon<small class="trn-state-detail">cooked and chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 slices / 56 g / 1.99 oz</strong> shredded cheddar<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅔ slices / 75 g / 2.66 oz</strong> shredded cheddar<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> bacon<small class="trn-state-detail">cooked and chopped</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Cheesy Chicken Zucchini Boats Recipe cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 350°F. Chicken and bacon must be cooked. Blend the cottage cheese.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 medium zucchini / 392 g / 13.83 oz</strong> medium zucchini<small class="trn-state-detail"></small></th><td rowspan="10" colspan="1" class="trn-operation">Halve zucchini lengthwise and scoop centers; arrange hollows in 9×13-inch dish. Fill, top four sevenths cheddar; bake 350°F 20–25 min until zucchini fork-tender; top reserved bacon.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>280 g / 9.88 oz</strong> chicken<small class="trn-state-essential">fully cooked; shredded</small></th><td rowspan="6" colspan="1" class="trn-operation">Mix chicken, cottage cheese, ranch and onions with half bacon and three sevenths cheddar.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 113 g / 3.97 oz</strong> cottage cheese<small class="trn-state-detail">blended</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> dry ranch seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅛ scallions / 17 g / 0.59 oz</strong> green onions<small class="trn-state-detail">finely chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> Turkey bacon<small class="trn-state-detail">cooked and chopped · No pork; cook until browned. Check the label.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 slices / 56 g / 1.99 oz</strong> shredded cheddar<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅔ slices / 75 g / 2.66 oz</strong> shredded cheddar<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> Turkey bacon<small class="trn-state-detail">cooked and chopped · No pork; cook until browned. Check the label.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -3970,9 +4030,11 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 ⅛ scallions / 17 g / 0.59 oz green onions — finely chopped
 
-- 24 g / 0.85 oz bacon — cooked and chopped
+- 24 g / 0.85 oz Turkey bacon — cooked and chopped. No pork; cook until browned. Check the label.
 
 - about 4 ⅔ slices / 132 g / 4.65 oz shredded cheddar — divided
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
 
 ### Sides
 
@@ -4004,9 +4066,11 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Bake.** Bake 20–25 minutes until zucchini yields to a fork. Add the reserved bacon before serving.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
 ### For a shared table
 
-Keep the measured chicken filling in the zucchini boats. Offer garlic bread alongside individual non-keto plates rather than replacing the zucchini in the shared bake.
+Keep the measured chicken filling in the zucchini boats. Offer garlic bread alongside individual non-keto plates rather than replacing the zucchini in the shared bake. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -4018,7 +4082,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 329 kcal; protein: 35.7 g; fat: 17.1 g; total carbs: 7.0 g; fiber: 1.1 g; net carbs: 5.9 g
+Calories: 341 kcal; protein: 37.8 g; fat: 16.5 g; total carbs: 11.1 g; fiber: 3.6 g; net carbs: 7.6 g
 
 Complete ingredient-based estimates using measured edible weights and reviewed USDA/manufacturer profiles. Brand proxies and rounded-label limitations are recorded in the ingredient assumptions. Original publisher nutrition is preserved separately.
 
@@ -4053,6 +4117,10 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -4218,7 +4286,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 485 min
 
-Crockpot Shredded Chicken. Original recipe adapted with source quantities and workflow.
+Slow-cooker shredded chicken with wilted spinach, cauliflower, and lemon.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -4228,11 +4296,11 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Crockpot Shredded Chicken cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Use a 4–6-quart slow cooker.</td></tr><tr><td colspan="2" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>302 g / 10.67 oz</strong> boneless skinless chicken breast<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Slow-cook low 8 h or high 4 h; remove chicken and shred; broth/celery remain in cooker.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ cup / 166 g / 158 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅞ clove / 3 g / 0.1 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 stalk / 40 g / 1.41 oz</strong> celery<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.06 oz</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.07 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Crockpot Shredded Chicken cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Use a 4–6-quart slow cooker.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> boneless skinless chicken breast<small class="trn-state-detail"></small></th><td rowspan="10" colspan="1" class="trn-operation">Slow-cook low 8 h or high 4 h; remove chicken and shred; broth/celery remain in cooker.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ cup / 166 g / 158 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅞ clove / 3 g / 0.1 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 stalk / 40 g / 1.41 oz</strong> celery<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.06 oz</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.07 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
-- 302 g / 10.67 oz boneless skinless chicken breast
+- 680 g / 1.5 lb boneless skinless chicken breast
 
 - ⅔ cup / 166 g / 158 mL chicken broth
 
@@ -4245,6 +4313,12 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ⅔ tsp / 2 g / 0.07 oz garlic powder
 
 - A pinch pepper
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -4276,9 +4350,15 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 2. **Shred.** Lift chicken from the cooking liquid and shred it. The source does not instruct serving the celery or broth.
 
+3. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+4. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
+5. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Serve the shredded chicken as written. Put rolls, tortillas and any additional sauces in separate dishes so each diner can assemble a sandwich or wrap after the chicken has been portioned.
+Serve the shredded chicken as written. Put rolls, tortillas and any additional sauces in separate dishes so each diner can assemble a sandwich or wrap after the chicken has been portioned. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -4290,7 +4370,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 99 kcal; protein: 17.5 g; fat: 2.1 g; total carbs: 1.5 g; fiber: 0.3 g; net carbs: 1.2 g
+Calories: 259 kcal; protein: 43.5 g; fat: 5.2 g; total carbs: 9.9 g; fiber: 4.3 g; net carbs: 5.5 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -4327,6 +4407,8 @@ Known allergens for these plates: none listed; check every product label. Check 
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -4496,7 +4578,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 36 min
 
-Bacon Wrapped Chicken with Avocado Salsa. Original recipe adapted with source quantities and workflow.
+Turkey-bacon-wrapped chicken with avocado salsa, wilted spinach, and lemon.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -4506,7 +4588,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Bacon Wrapped Chicken with Avocado Salsa cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 350°F. Use an oven-safe skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>9 g / 0.32 oz</strong> Cajun seasoning<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th><td rowspan="5" colspan="1" class="trn-operation">Season chicken, gently stretch and wrap bacon without tearing; sear over medium 2–3 min per side, bake 350°F about 20 min to 165°F.</td><td rowspan="10" colspan="1" class="trn-operation">Rest cooked chicken 5 min; serve with freshly mixed avocado salsa.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 g / 0.07 oz</strong> Cumin<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 2 g / 0.05 oz</strong> Garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 breasts / 800 g / 1.76 lb</strong> Chicken breasts<small class="trn-state-essential">raw</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>8 slices / 224 g / 7.9 oz</strong> Bacon<small class="trn-state-essential">raw · Use fewer bacon slices for small breasts.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ½ medium tomatoes / 180 g / 6.35 oz</strong> Tomatoes<small class="trn-state-detail">chopped</small></th><td rowspan="5" colspan="1" class="trn-operation">Mix salsa while chicken rests.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¾ avocado / 150 g / 5.29 oz</strong> Avocado<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ scallion / 6 g / 0.21 oz</strong> Green onions or <strong>1 tbsp / 1 g / 0.04 oz</strong> Cilantro<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 5 g / 4.9 mL</strong> Lime juice<small class="trn-state-detail">Add more to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Bacon Wrapped Chicken with Avocado Salsa cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 350°F. Use an oven-safe skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>9 g / 0.32 oz</strong> Cajun seasoning<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th><td rowspan="5" colspan="1" class="trn-operation">Season chicken, gently stretch and wrap bacon without tearing; sear over medium 2–3 min per side, bake 350°F about 20 min to 165°F.</td><td rowspan="12" colspan="1" class="trn-operation">Rest cooked chicken 5 min; serve with freshly mixed avocado salsa.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 g / 0.07 oz</strong> Cumin<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 2 g / 0.05 oz</strong> Garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 breasts / 800 g / 1.76 lb</strong> Chicken breasts<small class="trn-state-essential">raw</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>8 slices / 224 g / 7.9 oz</strong> Turkey bacon<small class="trn-state-essential">raw · No pork; cook until browned. Check the label.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ½ medium tomatoes / 180 g / 6.35 oz</strong> Tomatoes<small class="trn-state-detail">chopped</small></th><td rowspan="5" colspan="1" class="trn-operation">Mix salsa while chicken rests.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¾ avocado / 150 g / 5.29 oz</strong> Avocado<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ scallion / 6 g / 0.21 oz</strong> Green onions or <strong>1 tbsp / 1 g / 0.04 oz</strong> Cilantro<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 5 g / 4.9 mL</strong> Lime juice<small class="trn-state-detail">Add more to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -4518,7 +4600,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 4 breasts / 800 g / 1.76 lb Chicken breasts — raw
 
-- 8 slices / 224 g / 7.9 oz Bacon — raw. Use fewer bacon slices for small breasts.
+- 8 slices / 224 g / 7.9 oz Turkey bacon — raw. No pork; cook until browned. Check the label.
 
 - about 1 ½ medium tomatoes / 180 g / 6.35 oz Tomatoes — chopped
 
@@ -4529,6 +4611,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 tsp / 5 g / 4.9 mL Lime juice. Add more to taste.
 
 - A pinch Black pepper — ground
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -4562,9 +4648,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Salsa.** Rest chicken at least 5 minutes. Meanwhile mix tomatoes, avocado, green onions or cilantro, lime juice and pepper. Serve salsa with the chicken.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+5. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Serve the bacon-wrapped chicken with its measured avocado salsa. Offer cooked rice separately, keeping salsa and chicken portions intact on every plate.
+Serve the bacon-wrapped chicken with its measured avocado salsa. Offer cooked rice separately, keeping salsa and chicken portions intact on every plate. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -4578,7 +4668,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 536 kcal; protein: 54.1 g; fat: 31.8 g; total carbs: 6.5 g; fiber: 3.5 g; net carbs: 3.0 g
+Calories: 470 kcal; protein: 58.7 g; fat: 21.0 g; total carbs: 12.2 g; fiber: 6.0 g; net carbs: 6.2 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -4620,6 +4710,10 @@ Known allergens for these plates: none listed; check every product label. Check 
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
+- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
+
 ### Leftovers
 
 Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
@@ -4642,7 +4736,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
 
-Jalapeño Popper Stuffed Chicken Breast. Original recipe adapted with source quantities and workflow.
+Jalapeño popper stuffed chicken with turkey bacon and spinach in the filling.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -4652,7 +4746,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Jalapeño Popper Stuffed Chicken Breast cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 400°F. Use cooked chopped bacon and softened cream cheese.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>4 small breasts / 680 g / 1.5 lb</strong> small chicken breast<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">Fill butterflied chicken, secure; season exterior; bake greased dish 400°F 25–30 min until cooked.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 slices / 85 g / 2.99 oz</strong> shredded cheddar cheese<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Combine popper filling.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ cup / 85 g / 3 oz</strong> cream cheese<small class="trn-state-detail">softened</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅝ jalapeños / 23 g / 0.79 oz</strong> Fresh jalapeño<small class="trn-state-detail">seeded and chopped · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>27 g / 0.95 oz</strong> Bacon<small class="trn-state-detail">cooked and chopped</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> cajun seasoning<small class="trn-state-detail">or your favorite all purpose seasoning · Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Jalapeño Popper Stuffed Chicken Breast cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 400°F. Use cooked chopped bacon and softened cream cheese.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>4 small breasts / 680 g / 1.5 lb</strong> small chicken breast<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Fill butterflied chicken, secure; season exterior; bake greased dish 400°F 25–30 min until cooked.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 slices / 85 g / 2.99 oz</strong> shredded cheddar cheese<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Combine popper filling.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ cup / 85 g / 3 oz</strong> cream cheese<small class="trn-state-detail">softened</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅝ jalapeños / 23 g / 0.79 oz</strong> Fresh jalapeño<small class="trn-state-detail">seeded and chopped · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>27 g / 0.95 oz</strong> Turkey bacon<small class="trn-state-detail">cooked and chopped · No pork; cook until browned. Check the label.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> cajun seasoning<small class="trn-state-detail">or your favorite all purpose seasoning · Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -4664,9 +4758,11 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - about 1 ⅝ jalapeños / 23 g / 0.79 oz Fresh jalapeño — seeded and chopped. For less heat, use less; for more heat, add gradually to taste.
 
-- 27 g / 0.95 oz Bacon — cooked and chopped
+- 27 g / 0.95 oz Turkey bacon — cooked and chopped. No pork; cook until browned. Check the label.
 
 - 6 g / 0.21 oz cajun seasoning — or your favorite all purpose seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
 
 ### Sides
 
@@ -4704,9 +4800,11 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Bake.** Place in a greased baking dish and bake 25–30 minutes, until the chicken is cooked through.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
 ### For a shared table
 
-Keep the jalapeno, bacon and cheese filling inside the chicken. Offer mashed potatoes separately for non-keto plates.
+Keep the jalapeno, bacon and cheese filling inside the chicken. Offer mashed potatoes separately for non-keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -4718,7 +4816,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 399 kcal; protein: 46.8 g; fat: 21.3 g; total carbs: 2.9 g; fiber: 0.3 g; net carbs: 2.5 g
+Calories: 409 kcal; protein: 48.9 g; fat: 20.5 g; total carbs: 7.0 g; fiber: 2.8 g; net carbs: 4.2 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -4747,6 +4845,10 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Adapted from Annie. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -4932,7 +5034,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 25 min
 
-Jalapeno Popper Chicken Skillet (keto + low carb). Original recipe adapted with source quantities and workflow.
+Jalapeño popper chicken skillet with cauliflower and spinach folded into the sauce.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -4942,7 +5044,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Jalapeno Popper Chicken Skillet (keto + low carb) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Chicken must already be cooked and shredded.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 9 g / 0.33 oz</strong> butter<small class="trn-state-detail"></small></th><td rowspan="10" colspan="1" class="trn-operation">Sauté garlic/jalapeño in butter over medium at least 1 min; whisk in milks, cream cheese, spices and sauce cheddar until smooth and melted.</td><td rowspan="12" colspan="1" class="trn-operation">Stir in cooked chicken; top with topping cheddar; cover and simmer low 10 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅞ cloves / 6 g / 0.2 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅛ jalapeños / 30 g / 1.06 oz</strong> jalapeño<small class="trn-state-detail">seeded and chopped · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ cup / 175 g / 158 mL</strong> unsweetened almond milk<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅝ tbsp / 40 g / 39 mL</strong> heavy cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ⅞ tbsp / 57 g / 2 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.06 oz</strong> chili powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> cumin<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅔ slices / 75 g / 2.66 oz</strong> shredded cheddar cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>467 g / 1.03 lb</strong> shredded chicken<small class="trn-state-essential">fully cooked; shredded</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 ⅓ slices / 38 g / 1.33 oz</strong> shredded cheddar cheese<small class="trn-state-detail">for topping</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Jalapeno Popper Chicken Skillet (keto + low carb) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Chicken must already be cooked and shredded.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 9 g / 0.33 oz</strong> butter<small class="trn-state-detail"></small></th><td rowspan="10" colspan="1" class="trn-operation">Sauté garlic/jalapeño in butter over medium at least 1 min; whisk in milks, cream cheese, spices and sauce cheddar until smooth and melted.</td><td rowspan="14" colspan="1" class="trn-operation">Stir in cooked chicken; top with topping cheddar; cover and simmer low 10 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅞ cloves / 6 g / 0.2 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅛ jalapeños / 30 g / 1.06 oz</strong> jalapeño<small class="trn-state-detail">seeded and chopped · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ cup / 175 g / 158 mL</strong> unsweetened almond milk<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅝ tbsp / 40 g / 39 mL</strong> heavy cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ⅞ tbsp / 57 g / 2 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ tsp / 2 g / 0.06 oz</strong> chili powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> cumin<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅔ slices / 75 g / 2.66 oz</strong> shredded cheddar cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>467 g / 1.03 lb</strong> shredded chicken<small class="trn-state-essential">fully cooked; shredded</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 ⅓ slices / 38 g / 1.33 oz</strong> shredded cheddar cheese<small class="trn-state-detail">for topping</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -4969,6 +5071,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 467 g / 1.03 lb shredded chicken — fully cooked; shredded
 
 - about 1 ⅓ slices / 38 g / 1.33 oz shredded cheddar cheese — for topping
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
 
 ### Sides
 
@@ -5004,9 +5110,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Finish.** Stir chicken into the sauce. Scatter the topping cheddar on the surface, cover and simmer over low heat for 10 minutes.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+5. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
 ### For a shared table
 
-Serve the creamy jalapeno chicken as written. Offer warmed tortillas or rolls separately so non-keto diners can assemble their own wraps or sandwiches.
+Serve the creamy jalapeno chicken as written. Offer warmed tortillas or rolls separately so non-keto diners can assemble their own wraps or sandwiches. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -5018,7 +5128,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 421 kcal; protein: 44.3 g; fat: 24.6 g; total carbs: 4.1 g; fiber: 0.6 g; net carbs: 3.5 g
+Calories: 466 kcal; protein: 49.0 g; fat: 25.2 g; total carbs: 11.9 g; fiber: 4.5 g; net carbs: 7.4 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -5060,6 +5170,8 @@ Known allergens for these plates: milk, tree nuts. Check product labels and cros
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
+
 ### Leftovers
 
 Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
@@ -5080,7 +5192,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
 
-Cajun Chicken Sausage and Cabbage Skillet. Original recipe adapted with source quantities and workflow.
+Cajun chicken and chicken sausage skillet with cabbage and wilted spinach.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -5090,7 +5202,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Cajun Chicken Sausage and Cabbage Skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Cut chicken into small bites and slice smoked sausage.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 breasts / 400 g / 14.11 oz</strong> chicken breast<small class="trn-state-detail">chopped into bite sized pieces</small></th><td rowspan="4" colspan="1" class="trn-operation">Season chicken with Cajun mix; brown in olive oil over medium, add sausage until browned with crisp edges; reserve.</td><td rowspan="8" colspan="1" class="trn-operation">Return chicken and sausage to cabbage; toss and season to taste.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> cajun seasoning<small class="trn-state-detail">or your favorite all purpose seasoning · Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>340 g / 12 oz</strong> smoked sausage<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> butter<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Without washing pan, fry cabbage and garlic in butter over medium to preferred tenderness.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ medium head / 356 g / 12.56 oz</strong> chopped cabbage<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Cajun Chicken Sausage and Cabbage Skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Cut chicken into small bites and slice smoked sausage.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 breasts / 400 g / 14.11 oz</strong> chicken breast<small class="trn-state-detail">chopped into bite sized pieces</small></th><td rowspan="4" colspan="1" class="trn-operation">Season chicken with Cajun mix; brown in olive oil over medium, add sausage until browned with crisp edges; reserve.</td><td rowspan="9" colspan="1" class="trn-operation">Return chicken and sausage to cabbage; toss and season to taste.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> cajun seasoning<small class="trn-state-detail">or your favorite all purpose seasoning · Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>340 g / 12 oz</strong> Chicken Italian sausage<small class="trn-state-detail">sliced · No pork; check the label for allergens and fillers.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> butter<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Without washing pan, fry cabbage and garlic in butter over medium to preferred tenderness.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ medium head / 356 g / 12.56 oz</strong> chopped cabbage<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -5100,7 +5212,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 1 tbsp / 14 g / 15 mL olive oil
 
-- 340 g / 12 oz smoked sausage — sliced
+- 340 g / 12 oz Chicken Italian sausage — sliced. No pork; check the label for allergens and fillers.
 
 - about ⅛ stick / 14 g / 0.5 oz butter
 
@@ -5109,6 +5221,8 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about ⅜ medium head / 356 g / 12.56 oz chopped cabbage
 
 - A pinch Black pepper — ground
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
 
 ### Sides
 
@@ -5142,9 +5256,11 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Finish.** Return chicken and sausage, mix, and adjust pepper to taste.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
 ### For a shared table
 
-Keep the Cajun chicken, sausage and cabbage together in the skillet. Offer cooked rice separately and add it only after individual portions have been served.
+Keep the Cajun chicken, sausage and cabbage together in the skillet. Offer cooked rice separately and add it only after individual portions have been served. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -5156,7 +5272,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 479 kcal; protein: 33.1 g; fat: 34.2 g; total carbs: 9.4 g; fiber: 2.5 g; net carbs: 6.9 g
+Calories: 363 kcal; protein: 39.9 g; fat: 16.9 g; total carbs: 14.3 g; fiber: 5.7 g; net carbs: 8.6 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -5191,6 +5307,10 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Adapted from Annie. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Sausage is chicken sausage. Nutrition uses the library's reviewed Italian turkey-sausage profile already used for chicken Italian sausage, excluding that profile's outlier iron.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -5914,7 +6034,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
 
-Keto Cheeseburger Casserole Skillet. Original recipe adapted with source quantities and workflow.
+Cheeseburger skillet with turkey bacon, cauliflower, and wilted spinach.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -5924,11 +6044,11 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Cheeseburger Casserole Skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Chop bacon and onion. Use a large lidded skillet.</td></tr><tr><td colspan="3" class="trn-prep">Cook ground beef to 160°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 slices / 112 g / 3.95 oz</strong> bacon<small class="trn-state-detail">chopped into small pieces</small></th><td rowspan="1" colspan="1" class="trn-operation">Lightly grease skillet; cook bacon over medium until crisp and reserve it. Retain rendered fat for browning meat and onions; use one tablespoon per original batch, proportional to selected servings.</td><td rowspan="11" colspan="1" class="trn-operation">Top meat sauce with reserved cooked bacon and cheddar; cover low 5–7 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Ground beef or <strong>454 g / 1 lb</strong> Ground turkey<small class="trn-state-detail"></small></th><td rowspan="9" colspan="1" class="trn-operation">Brown ground meat/onion in retained grease; drain excess; stir in sauce ingredients until cream cheese melts.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¾ medium onion / 80 g / 2.82 oz</strong> chopped onion<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 32 g / 1.13 oz</strong> tomato paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 5 g / 0.18 oz</strong> mustard<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ⅞ tbsp / 57 g / 2 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 125 g / 118 mL</strong> Chicken broth or <strong>½ cup / 120 g / 118 mL</strong> Beef broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 2 g / 0.05 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 4 slices / 113 g / 3.99 oz</strong> shredded cheddar cheese<small class="trn-state-detail"></small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Cheeseburger Casserole Skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Chop bacon and onion. Use a large lidded skillet.</td></tr><tr><td colspan="3" class="trn-prep">Cook ground beef to 160°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 slices / 112 g / 3.95 oz</strong> Turkey bacon<small class="trn-state-detail">chopped into small pieces · No pork; cook until browned. Check the label.</small></th><td rowspan="1" colspan="1" class="trn-operation">Lightly grease skillet; cook bacon over medium until crisp and reserve it. Retain rendered fat for browning meat and onions; use one tablespoon per original batch, proportional to selected servings.</td><td rowspan="13" colspan="1" class="trn-operation">Top meat sauce with reserved cooked bacon and cheddar; cover low 5–7 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Ground beef or <strong>454 g / 1 lb</strong> Ground turkey<small class="trn-state-detail"></small></th><td rowspan="9" colspan="1" class="trn-operation">Brown ground meat/onion in retained grease; drain excess; stir in sauce ingredients until cream cheese melts.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¾ medium onion / 80 g / 2.82 oz</strong> chopped onion<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 32 g / 1.13 oz</strong> tomato paste<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 5 g / 0.18 oz</strong> mustard<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ⅞ tbsp / 57 g / 2 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 125 g / 118 mL</strong> Chicken broth or <strong>½ cup / 120 g / 118 mL</strong> Beef broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 2 g / 0.05 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 4 slices / 113 g / 3.99 oz</strong> shredded cheddar cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
-- 4 slices / 112 g / 3.95 oz bacon — chopped into small pieces
+- 4 slices / 112 g / 3.95 oz Turkey bacon — chopped into small pieces. No pork; cook until browned. Check the label.
 
 - 454 g / 1 lb Ground beef or 454 g / 1 lb Ground turkey
 
@@ -5949,6 +6069,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - A pinch pepper
 
 - about 4 slices / 113 g / 3.99 oz shredded cheddar cheese
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
 
 ### Sides
 
@@ -5984,9 +6108,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Finish.** Turn heat to low. Add the cooked bacon and cheddar on top, cover and cook for 5–7 minutes until cheese melts.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
 ### For a shared table
 
-Serve the cheeseburger skillet as written. Offer buns and fries separately so non-keto diners can assemble their own plates without mixing bread into the shared skillet.
+Serve the cheeseburger skillet as written. Offer buns and fries separately so non-keto diners can assemble their own plates without mixing bread into the shared skillet. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -5998,7 +6126,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 493 kcal; protein: 34.8 g; fat: 36.2 g; total carbs: 5.9 g; fiber: 0.8 g; net carbs: 5.1 g
+Calories: 491 kcal; protein: 40.1 g; fat: 31.2 g; total carbs: 14.3 g; fiber: 4.8 g; net carbs: 9.5 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -6040,6 +6168,10 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
+- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
+
 ### Leftovers
 
 Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
@@ -6060,7 +6192,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 75 min
 
-Steak and Eggs (keto + low carb). Original recipe adapted with source quantities and workflow.
+Steak and eggs with spinach wilted in lemon butter.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -6070,7 +6202,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Steak and Eggs (keto + low carb) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Allow 10–60 minutes to marinate steak; the weight follows the publisher’s 170 g / 6 oz steak portion.</td></tr><tr><td colspan="3" class="trn-prep">Check whole-cut beef or pork reaches 145°F, then rest it at least 3 minutes.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Steak<small class="trn-state-detail">sirloin, ribeye or preferred cut</small></th><td rowspan="4" colspan="1" class="trn-operation">Marinate steak 10–60 min; sear in half butter medium 1–2 min each side to preferred doneness.</td><td rowspan="6" colspan="1" class="trn-operation">Serve steak with eggs.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>240 g / 8.47 oz</strong> Steak marinade<small class="trn-state-detail">prepared</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> butter<small class="trn-state-detail">sliced in half</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>8 large eggs / 400 g / 14.11 oz</strong> large eggs<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">After steak is removed, wipe skillet; melt remaining butter, fry eggs until whites set and yolks runny.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> butter<small class="trn-state-detail">sliced in half</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Steak and Eggs (keto + low carb) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Allow 10–60 minutes to marinate steak; the weight follows the publisher’s 170 g / 6 oz steak portion.</td></tr><tr><td colspan="3" class="trn-prep">Check whole-cut beef or pork reaches 145°F, then rest it at least 3 minutes.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Steak<small class="trn-state-detail">sirloin, ribeye or preferred cut</small></th><td rowspan="4" colspan="1" class="trn-operation">Marinate steak 10–60 min; sear in half butter medium 1–2 min each side to preferred doneness.</td><td rowspan="8" colspan="1" class="trn-operation">Serve steak with eggs.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>240 g / 8.47 oz</strong> Steak marinade<small class="trn-state-detail">prepared</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> butter<small class="trn-state-detail">sliced in half</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>8 large eggs / 400 g / 14.11 oz</strong> large eggs<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">After steak is removed, wipe skillet; melt remaining butter, fry eggs until whites set and yolks runny.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> butter<small class="trn-state-detail">sliced in half</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -6083,6 +6215,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - about 1 stick / 114 g / 4.01 oz butter — sliced in half
 
 - 8 large eggs / 400 g / 14.11 oz large eggs
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -6116,9 +6252,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Eggs.** Wipe out the skillet and melt the remaining butter. Crack in the eggs and cook until whites are set with yolks still runny. Serve with steak.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+5. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Serve the steak and eggs as written; put toast or breakfast potatoes in a separate dish for diners who want them.
+Serve the steak and eggs as written; put toast or breakfast potatoes in a separate dish for diners who want them. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -6130,7 +6270,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 816 kcal; protein: 46.9 g; fat: 66.3 g; total carbs: 8.1 g; fiber: 0.0 g; net carbs: 8.1 g
+Calories: 844 kcal; protein: 50.2 g; fat: 66.8 g; total carbs: 12.7 g; fiber: 2.6 g; net carbs: 10.2 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -6161,6 +6301,8 @@ Known allergens for these plates: egg, milk. Check product labels and cross-cont
 - The total here, 25–75 minutes, adds that 10–60-minute marination to the publisher’s 15-minute total.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -6888,7 +7030,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 10 min publisher preparation · 20 min
 
-Grilled Shrimp Skewers. Original recipe adapted with source quantities and workflow.
+Grilled shrimp with broccoli cooked alongside and finished with lemon.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -6898,7 +7040,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Grilled Shrimp Skewers cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Peel shrimp. Have skewers ready and preheat grill to medium, about 350°F.</td></tr><tr><td colspan="3" class="trn-prep">Cook shellfish until the flesh is pearly white and opaque.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ¼ tbsp / 30 g / 33 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="8" colspan="1" class="trn-operation">Marinate shrimp in three quarters of marinade while grill heats.</td><td rowspan="15" colspan="1" class="trn-operation">Skewer shrimp, discard used marinade; grill 350°F 2–3 min each side; brush reserved quarter in last minute.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ½ lemon / 23 g / 22 mL</strong> lemon juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ½ tbsp / 6 g / 0.2 oz</strong> minced parsley<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅛ cloves / 6 g / 0.22 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> shrimp<small class="trn-state-detail">shells removed</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ¼ tsp / 10 g / 11 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Keep clean quarter marinade separate for finishing.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅙ lemon / 8 g / 7.4 mL</strong> lemon juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ½ tsp / 2 g / 0.07 oz</strong> minced parsley<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅔ clove / 2 g / 0.07 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Grilled Shrimp Skewers cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Peel shrimp. Have skewers ready and preheat grill to medium, about 350°F.</td></tr><tr><td colspan="3" class="trn-prep">Cook shellfish until the flesh is pearly white and opaque.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ¼ tbsp / 30 g / 33 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="8" colspan="1" class="trn-operation">Marinate shrimp in three quarters of marinade while grill heats.</td><td rowspan="17" colspan="1" class="trn-operation">Skewer shrimp, discard used marinade; grill 350°F 2–3 min each side; brush reserved quarter in last minute.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ½ lemon / 23 g / 22 mL</strong> lemon juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ½ tbsp / 6 g / 0.2 oz</strong> minced parsley<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅛ cloves / 6 g / 0.22 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> shrimp<small class="trn-state-detail">shells removed</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ¼ tsp / 10 g / 11 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Keep clean quarter marinade separate for finishing.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅙ lemon / 8 g / 7.4 mL</strong> lemon juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ½ tsp / 2 g / 0.07 oz</strong> minced parsley<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅔ clove / 2 g / 0.07 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ⅓ cup / 300 g / 10.58 oz</strong> Broccoli florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the broccoli in the same skillet until tender, then fold it through the finished dish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -6916,7 +7058,11 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - A pinch pepper
 
-- 454 g / 1 lb shrimp — shells removed
+- 680 g / 1.5 lb shrimp — shells removed
+
+- about 3 ⅓ cup / 300 g / 10.58 oz Broccoli florets — bite-size
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -6952,9 +7098,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 2. **Grill.** Thread shrimp onto skewers and discard liquid left in their bag. Grill for 2–3 minutes per side until cooked. Brush with the reserved clean marinade during the final minute.
 
+3. **Broccoli florets.** Cook the broccoli in the same skillet until tender, then fold it through the finished dish.
+
+4. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Serve the shrimp skewers as written. Offer cooked rice or pita separately for diners who want a starch.
+Serve the shrimp skewers as written. Offer cooked rice or pita separately for diners who want a starch. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -6966,7 +7116,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 177 kcal; protein: 15.7 g; fat: 11.4 g; total carbs: 2.8 g; fiber: 0.4 g; net carbs: 2.4 g
+Calories: 245 kcal; protein: 25.6 g; fat: 12.2 g; total carbs: 8.8 g; fiber: 2.3 g; net carbs: 6.5 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -7001,6 +7151,8 @@ Known allergens for these plates: crustacean shellfish. Check product labels and
 - Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -10120,7 +10272,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
 
-Lemon Garlic Butter Baked Cod Fillets, adapted from Christina Cherrier.
+Baked cod in lemon-garlic butter with spinach and cauliflower cooked in the same skillet.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -10130,7 +10282,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Lemon Garlic Butter Baked Cod Fillets cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Preheat oven to 400°F; use an oven-safe skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check fish reaches 145°F at its thickest point.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅙ lemon / 8 g / 7.4 mL</strong> Lemon juice<small class="trn-state-detail"></small></th><td rowspan="10" colspan="1" class="trn-operation">Pat cod dry; mix lemon juice/melted butter and keep half separate. Brush fish with half lemon butter and coat in mixed seasonings; sear in oil over medium 1 min per side; deglaze with broth and pour reserved lemon butter over fish.</td><td rowspan="14" colspan="1" class="trn-operation">Bake in oven-safe skillet at 400°F about 10 min, checking earlier, until fish readily flakes and reaches 145°F; remove with oven mitts and garnish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅙ stick / 21 g / 0.75 oz</strong> Butter<small class="trn-state-detail">melted</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 3 g / 0.11 oz</strong> Dried garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Red chili powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Red chili pepper flakes<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Cumin powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 fillets / 680 g / 1.5 lb</strong> Cod fillets<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail">for searing</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 55 g / 59 mL</strong> Vegetable broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅙ lemon / 8 g / 7.4 mL</strong> Lemon juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅙ stick / 21 g / 0.75 oz</strong> Butter<small class="trn-state-detail">melted</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 lemon / 75 g / 2.65 oz</strong> Lemon<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tbsp / 8 g / 0.27 oz</strong> Fresh parsley<small class="trn-state-detail">chopped</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Lemon Garlic Butter Baked Cod Fillets cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Preheat oven to 400°F; use an oven-safe skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check fish reaches 145°F at its thickest point.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅙ lemon / 8 g / 7.4 mL</strong> Lemon juice<small class="trn-state-detail"></small></th><td rowspan="10" colspan="1" class="trn-operation">Pat cod dry; mix lemon juice/melted butter and keep half separate. Brush fish with half lemon butter and coat in mixed seasonings; sear in oil over medium 1 min per side; deglaze with broth and pour reserved lemon butter over fish.</td><td rowspan="16" colspan="1" class="trn-operation">Bake in oven-safe skillet at 400°F about 10 min, checking earlier, until fish readily flakes and reaches 145°F; remove with oven mitts and garnish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅙ stick / 21 g / 0.75 oz</strong> Butter<small class="trn-state-detail">melted</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 3 g / 0.11 oz</strong> Dried garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Red chili powder<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Red chili pepper flakes<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Cumin powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 fillets / 680 g / 1.5 lb</strong> Cod fillets<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail">for searing</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 55 g / 59 mL</strong> Vegetable broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅙ lemon / 8 g / 7.4 mL</strong> Lemon juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅙ stick / 21 g / 0.75 oz</strong> Butter<small class="trn-state-detail">melted</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 lemon / 75 g / 2.65 oz</strong> Lemon<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tbsp / 8 g / 0.27 oz</strong> Fresh parsley<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th><td rowspan="1" colspan="1" class="trn-operation">Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -10157,6 +10309,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 lemon / 75 g / 2.65 oz Lemon — sliced
 
 - 2 tbsp / 8 g / 0.27 oz Fresh parsley — chopped
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
 
 ### Sides
 
@@ -10192,9 +10348,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Step 4.** Bake about 10 minutes, checking earlier, until fish flakes readily. Use oven mitts to remove skillet; finish with parsley and lemon slices.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Cauliflower florets.** Cook the cauliflower florets in the same pot or skillet until tender, then fold them through the finished dish.
+
 ### For a shared table
 
-Serve the baked cod with its measured lemon-butter sauce. Offer bread or rice separately for diners who want it.
+Serve the baked cod with its measured lemon-butter sauce. Offer bread or rice separately for diners who want it. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -10206,7 +10366,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 286 kcal; protein: 30.8 g; fat: 16.8 g; total carbs: 2.4 g; fiber: 0.4 g; net carbs: 2.0 g
+Calories: 331 kcal; protein: 35.5 g; fat: 17.4 g; total carbs: 10.2 g; fiber: 4.4 g; net carbs: 5.9 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -10253,6 +10413,8 @@ Known allergens for these plates: milk, fish. Check product labels and cross-con
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -10418,7 +10580,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 10 min publisher preparation · 25 min
 
-Cajun-seasoned shrimp and sausage with bell peppers, garlic, and a creamy sauce, adapted from Christina Cherrier.
+Creamy Cajun shrimp with chicken sausage, peppers, and spinach wilted into the sauce.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -10428,13 +10590,13 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Creamy Cajun Shrimp with Sausage cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="4" class="trn-prep">Use fully cooked smoked pork or chicken sausage; the publisher leaves its cooking state unspecified.</td></tr><tr><td colspan="4" class="trn-prep">Cook shrimp until pearly white and opaque. Heat fully cooked sausage thoroughly according to its package instructions.</td></tr><tr><td colspan="4" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Large shrimp<small class="trn-state-detail">peeled and deveined</small></th><td rowspan="4" colspan="2" class="trn-operation">Cook Cajun-seasoned shrimp and fully cooked sliced sausage in olive oil about 5 min over medium-high, until shrimp are cooked and sausage is hot</td><td rowspan="13" colspan="1" class="trn-operation">Return cooked shrimp/sausage to cream sauce; finish with parsley</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>397 g / 14 oz</strong> Fully cooked pork sausage or <strong>397 g / 14 oz</strong> Fully cooked chicken sausage<small class="trn-state-essential">fully cooked smoked sausage, sliced · Choose fully cooked pork or chicken sausage.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> Cajun seasoning<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> Unsalted butter<small class="trn-state-detail"></small></th><td rowspan="5" colspan="1" class="trn-operation">Soften onion in butter; cook peppers 2–3 min, garlic 1 min; reduce broth</td><td rowspan="8" colspan="1" class="trn-operation">Gently simmer cream and seasoning; melt measured Parmesan 1 min</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ small onion / 25 g / 0.88 oz</strong> Yellow onion<small class="trn-state-detail">small, diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 medium peppers / 238 g / 8.4 oz</strong> Red bell peppers<small class="trn-state-detail">chopped into chunks</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 cloves / 9 g / 0.32 oz</strong> Garlic<small class="trn-state-detail">finely diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅓ cup / 74 g / 79 mL</strong> Low-sodium vegetable broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>¾ cup / 179 g / 177 mL</strong> Heavy cream<small class="trn-state-detail">or less</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 50 g / 1.76 oz</strong> Grated Parmesan<small class="trn-state-detail">optional</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>1 tbsp / 4 g / 0.13 oz</strong> Fresh parsley<small class="trn-state-detail">chopped</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Creamy Cajun Shrimp with Sausage cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="4" class="trn-prep">Use fully cooked smoked pork or chicken sausage; the publisher leaves its cooking state unspecified.</td></tr><tr><td colspan="4" class="trn-prep">Cook shrimp until pearly white and opaque. Heat fully cooked sausage thoroughly according to its package instructions.</td></tr><tr><td colspan="4" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Large shrimp<small class="trn-state-detail">peeled and deveined</small></th><td rowspan="4" colspan="2" class="trn-operation">Cook Cajun-seasoned shrimp and fully cooked sliced sausage in olive oil about 5 min over medium-high, until shrimp are cooked and sausage is hot</td><td rowspan="14" colspan="1" class="trn-operation">Return cooked shrimp/sausage to cream sauce; finish with parsley</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>397 g / 14 oz</strong> Chicken Italian sausage<small class="trn-state-essential">fully cooked smoked sausage, sliced · No pork; check the label for allergens and fillers.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> Cajun seasoning<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> Unsalted butter<small class="trn-state-detail"></small></th><td rowspan="5" colspan="1" class="trn-operation">Soften onion in butter; cook peppers 2–3 min, garlic 1 min; reduce broth</td><td rowspan="8" colspan="1" class="trn-operation">Gently simmer cream and seasoning; melt measured Parmesan 1 min</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ small onion / 25 g / 0.88 oz</strong> Yellow onion<small class="trn-state-detail">small, diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 medium peppers / 238 g / 8.4 oz</strong> Red bell peppers<small class="trn-state-detail">chopped into chunks</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 cloves / 9 g / 0.32 oz</strong> Garlic<small class="trn-state-detail">finely diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅓ cup / 74 g / 79 mL</strong> Low-sodium vegetable broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>¾ cup / 179 g / 177 mL</strong> Heavy cream<small class="trn-state-detail">or less</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 50 g / 1.76 oz</strong> Grated Parmesan<small class="trn-state-detail">optional</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>1 tbsp / 4 g / 0.13 oz</strong> Fresh parsley<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ⅔ cup / 80 g / 2.82 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="2" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr></tbody></table></div>
 
 ### Ingredients
 
 - 454 g / 1 lb Large shrimp — peeled and deveined
 
-- 397 g / 14 oz Fully cooked pork sausage or 397 g / 14 oz Fully cooked chicken sausage — fully cooked smoked sausage, sliced. Choose fully cooked pork or chicken sausage.
+- 397 g / 14 oz Chicken Italian sausage — fully cooked smoked sausage, sliced. No pork; check the label for allergens and fillers.
 
 - 12 g / 0.42 oz Cajun seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
 
@@ -10457,6 +10619,8 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - ½ cup / 50 g / 1.76 oz Grated Parmesan — optional
 
 - 1 tbsp / 4 g / 0.13 oz Fresh parsley — chopped
+
+- 2 ⅔ cup / 80 g / 2.82 oz Baby spinach — fresh, washed
 
 ### Sides
 
@@ -10490,9 +10654,11 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Step 4.** Return shrimp and sausage, coat with sauce and sprinkle with parsley; serve.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
 ### For a shared table
 
-Serve the creamy shrimp and sausage as written. Offer cooked rice separately for non-keto diners to add to their own bowls.
+Serve the creamy shrimp and sausage as written. Offer cooked rice separately for non-keto diners to add to their own bowls. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -10504,7 +10670,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 720 kcal; protein: 32.1 g; fat: 60.1 g; total carbs: 14.0 g; fiber: 1.8 g; net carbs: 12.1 g
+Calories: 559 kcal; protein: 36.9 g; fat: 39.4 g; total carbs: 15.6 g; fiber: 3.2 g; net carbs: 12.4 g
 
 Ingredient-based estimates for this keto adaptation, using its measured ingredients and retained reviewed food profiles. Original publisher nutrition is preserved separately.
 
@@ -10555,6 +10721,10 @@ Known allergens for these plates: milk, shellfish. Check product labels and cros
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
 - Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ.
+
+- Sausage is chicken sausage. Nutrition uses the library's reviewed Italian turkey-sausage profile already used for chicken Italian sausage, excluding that profile's outlier iron.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -13844,13 +14014,11 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Turkey Meatballs with Zucchini Noodles cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Before forming meatballs, divide the listed cilantro between mixture and garnish to preference; source gives no fixed split. Chili flakes are optional in the mixture and at the zucchini stage.</td></tr><tr><td colspan="2" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>227 g / 8 oz</strong> ground turkey meat<small class="trn-state-detail"></small></th><td rowspan="14" colspan="1" class="trn-operation">Mix turkey, optional pork, cheese, grated meatball garlic, Italian seasoning, optional bouillon, some cilantro, optional chili and seasoning; form medium meatballs. Brown in two-thirds of the butter over medium-low for 8–10 min, basting, until 165°F; reserve. In the same skillet use remaining butter with minced zucchini garlic, lemon, hot sauce and optional chili. Toss zucchini 3–4 min, return meatballs 1–2 min, finish with remaining cilantro. The listed cilantro and chili amounts are totals across their stages; source specifies no numeric split.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>227 g / 8 oz</strong> ground pork meat<small class="trn-state-detail">see recipe notes) · (optional</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>56 g / 1.98 oz</strong> shredded mozzarella or <strong>56 g / 1.98 oz</strong> Shredded cheddar or <strong>56 g / 1.98 oz</strong> Shredded provolone<small class="trn-state-detail">provolone…) · (or cheddar</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 cloves / 12 g / 0.42 oz</strong> Garlic for meatballs<small class="trn-state-detail">grated</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 cube / 5 g / 0.17 oz</strong> crumbled bouillon cube<small class="trn-state-detail">optional</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 cup / 16 g / 0.56 oz</strong> fresh chopped cilantro or <strong>1 cup / 60 g / 2.12 oz</strong> Fresh parsley<small class="trn-state-detail">divided · (or parsley)</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> red crushed chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ stick / 43 g / 1.5 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> Garlic for zucchini<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> lemon<small class="trn-state-detail">juice</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">(we used Sriracha) For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 medium zucchini / 784 g / 1.73 lb</strong> medium zucchini<small class="trn-state-detail">spiralized</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Turkey Meatballs with Zucchini Noodles cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Before forming meatballs, divide the listed cilantro between mixture and garnish to preference; source gives no fixed split. Chili flakes are optional in the mixture and at the zucchini stage.</td></tr><tr><td colspan="2" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> ground turkey meat<small class="trn-state-detail">No pork.</small></th><td rowspan="13" colspan="1" class="trn-operation">Mix turkey, optional pork, cheese, grated meatball garlic, Italian seasoning, optional bouillon, some cilantro, optional chili and seasoning; form medium meatballs. Brown in two-thirds of the butter over medium-low for 8–10 min, basting, until 165°F; reserve. In the same skillet use remaining butter with minced zucchini garlic, lemon, hot sauce and optional chili. Toss zucchini 3–4 min, return meatballs 1–2 min, finish with remaining cilantro. The listed cilantro and chili amounts are totals across their stages; source specifies no numeric split.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>56 g / 1.98 oz</strong> shredded mozzarella or <strong>56 g / 1.98 oz</strong> Shredded cheddar or <strong>56 g / 1.98 oz</strong> Shredded provolone<small class="trn-state-detail">provolone…) · (or cheddar</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 cloves / 12 g / 0.42 oz</strong> Garlic for meatballs<small class="trn-state-detail">grated</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 cube / 5 g / 0.17 oz</strong> crumbled bouillon cube<small class="trn-state-detail">optional</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 cup / 16 g / 0.56 oz</strong> fresh chopped cilantro or <strong>1 cup / 60 g / 2.12 oz</strong> Fresh parsley<small class="trn-state-detail">divided · (or parsley)</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> red crushed chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ stick / 43 g / 1.5 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> Garlic for zucchini<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> lemon<small class="trn-state-detail">juice</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">(we used Sriracha) For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 medium zucchini / 784 g / 1.73 lb</strong> medium zucchini<small class="trn-state-detail">spiralized</small></th></tr></tbody></table></div>
 
 ### Ingredients
 
-- 227 g / 8 oz ground turkey meat
-
-- 227 g / 8 oz ground pork meat — see recipe notes). (optional
+- 454 g / 1 lb ground turkey meat. No pork.
 
 - 56 g / 1.98 oz shredded mozzarella or 56 g / 1.98 oz Shredded cheddar or 56 g / 1.98 oz Shredded provolone — provolone…). (or cheddar
 
@@ -13900,7 +14068,7 @@ Each side is one person's portion. The carb count is net carbs: total carbohydra
 
 Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
 
-1. **Step 1.** Combine turkey, optional pork, cheese, grated garlic, seasoning, optional bouillon and chili flakes, some of the cilantro and pepper. Form medium meatballs.
+1. **Step 1.** Combine turkey, cheese, grated garlic, seasoning, optional bouillon and chili flakes, some of the cilantro and pepper. Form medium meatballs.
 
 2. **Step 2.** Heat two-thirds of the butter over medium-low heat. Brown meatballs on all sides for 8–10 minutes, basting with pan juices; continue until poultry mixture reaches 165°F. Reserve.
 
@@ -13922,7 +14090,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 378 kcal; protein: 27.1 g; fat: 26.4 g; total carbs: 10.3 g; fiber: 2.5 g; net carbs: 7.8 g
+Calories: 339 kcal; protein: 27.5 g; fat: 22.0 g; total carbs: 10.1 g; fiber: 2.5 g; net carbs: 7.6 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -13968,6 +14136,8 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
+- Optional ground pork is removed; the meatballs use turkey only.
+
 ### Leftovers
 
 Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
@@ -13998,13 +14168,13 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Egg Roll Bowls with Chicken and Cabbage cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Brown ground chicken first, then onion; add dry seasonings and ginger, followed by broth, cabbage and green onions. Finish with soy sauce and Sriracha once cabbage is tender.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 28 g / 30 mL</strong> Canola oil<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Brown chicken in oil over medium-high to 165°F; add onion until lightly browned.</td><td rowspan="13" colspan="1" class="trn-operation">Add soy sauce/Sriracha, adjust seasoning and finish with chives.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Ground chicken or <strong>454 g / 1 lb</strong> Ground pork or <strong>454 g / 1 lb</strong> Ground turkey or <strong>454 g / 1 lb</strong> Ground beef<small class="trn-state-detail">pork, turkey…) · (beef</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 medium onion / 110 g / 3.88 oz</strong> medium onion<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 10 g / 0.34 oz</strong> garlic powder<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Stir dry seasonings and ginger into meat, then stock, coleslaw and green onion; cook until cabbage tender.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 g / 0.06 oz</strong> crushed red pepper<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 6 g / 0.21 oz</strong> fresh ginger or <strong>1 tsp / 2 g / 0.06 oz</strong> Ground ginger<small class="trn-state-detail">(or ginger powder)</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> Black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 120 g / 118 mL</strong> Beef broth or <strong>½ cup / 125 g / 118 mL</strong> Chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>397 g / 14 oz</strong> pre-shredded coleslaw mix<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 scallions / 30 g / 1.06 oz</strong> green onions<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> low-sodium soy sauce or <strong>1 tbsp / 18 g / 15 mL</strong> Big Tree Farms Coconut Aminos or <strong>1 tbsp / 18 g / 15 mL</strong> Tamari<small class="trn-state-detail">(or coconut amino or tamari)</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">(or any hot sauce of your choice) For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tbsp / 6 g / 0.21 oz</strong> Fresh chopped chives<small class="trn-state-detail">for garnish</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Egg Roll Bowls with Chicken and Cabbage cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Brown ground chicken first, then onion; add dry seasonings and ginger, followed by broth, cabbage and green onions. Finish with soy sauce and Sriracha once cabbage is tender.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 28 g / 30 mL</strong> Canola oil<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Brown chicken in oil over medium-high to 165°F; add onion until lightly browned.</td><td rowspan="13" colspan="1" class="trn-operation">Add soy sauce/Sriracha, adjust seasoning and finish with chives.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Ground chicken or <strong>454 g / 1 lb</strong> Ground turkey or <strong>454 g / 1 lb</strong> Ground beef<small class="trn-state-detail">pork, turkey…) · Ground turkey or beef may replace the chicken. No pork.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 medium onion / 110 g / 3.88 oz</strong> medium onion<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 10 g / 0.34 oz</strong> garlic powder<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Stir dry seasonings and ginger into meat, then stock, coleslaw and green onion; cook until cabbage tender.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 g / 0.06 oz</strong> crushed red pepper<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 6 g / 0.21 oz</strong> fresh ginger or <strong>1 tsp / 2 g / 0.06 oz</strong> Ground ginger<small class="trn-state-detail">(or ginger powder)</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> Black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 120 g / 118 mL</strong> Beef broth or <strong>½ cup / 125 g / 118 mL</strong> Chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>397 g / 14 oz</strong> pre-shredded coleslaw mix<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 scallions / 30 g / 1.06 oz</strong> green onions<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> low-sodium soy sauce or <strong>1 tbsp / 18 g / 15 mL</strong> Big Tree Farms Coconut Aminos or <strong>1 tbsp / 18 g / 15 mL</strong> Tamari<small class="trn-state-detail">(or coconut amino or tamari)</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">(or any hot sauce of your choice) For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tbsp / 6 g / 0.21 oz</strong> Fresh chopped chives<small class="trn-state-detail">for garnish</small></th></tr></tbody></table></div>
 
 ### Ingredients
 
 - 2 tbsp / 28 g / 30 mL Canola oil
 
-- 454 g / 1 lb Ground chicken or 454 g / 1 lb Ground pork or 454 g / 1 lb Ground turkey or 454 g / 1 lb Ground beef — pork, turkey…). (beef
+- 454 g / 1 lb Ground chicken or 454 g / 1 lb Ground turkey or 454 g / 1 lb Ground beef — pork, turkey…). Ground turkey or beef may replace the chicken. No pork.
 
 - 1 medium onion / 110 g / 3.88 oz medium onion — minced
 
@@ -15284,7 +15454,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 10 min publisher preparation · 46 min
 
-Creamy Chicken with Bacon and Spinach, adapted from Christina Cherrier.
+Creamy chicken with turkey bacon, a full box of spinach, and lemon.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -15294,7 +15464,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Creamy Chicken with Bacon and Spinach cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Bacon uses a separate skillet while sauce cooks.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>605 g / 1.33 lb</strong> chicken breasts<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Season chicken with half Italian seasoning and pepper; brown over medium-high in half butter 4–5 min/side and reserve.</td><td rowspan="15" colspan="1" class="trn-operation">Add cream, cheese, spinach and flakes to the sauce and simmer for 2–3 min. Add the crisp bacon and chicken and cook for 10–15 min, continuing until the chicken reaches 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Italian seasoning<small class="trn-state-detail">oregano, basil - combined) · (thyme</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅙ stick / 19 g / 0.67 oz</strong> Butter or <strong>1 ⅓ tbsp / 18 g / 20 mL</strong> Olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅙ stick / 19 g / 0.67 oz</strong> Butter or <strong>1 ⅓ tbsp / 18 g / 20 mL</strong> Olive oil<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">After reserving the chicken, cook garlic, paprika and remaining herbs in the remaining butter for 2–3 min. Add tomatoes and stock and cook for 4–5 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>5 ⅓ cloves / 16 g / 0.56 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ tsp / 3 g / 0.11 oz</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Italian seasoning<small class="trn-state-detail">oregano, basil - combined) · (thyme</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ⅔ medium tomatoes / 328 g / 11.57 oz</strong> medium tomatoes<small class="trn-state-detail">diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ cup / 332 g / 315 mL</strong> chicken stock<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 5 slices / 149 g / 5.27 oz</strong> bacon<small class="trn-state-detail"></small></th><td rowspan="1" colspan="1" class="trn-operation">While the tomatoes and stock cook, crisp the bacon in a separate skillet, then drain and chop.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ cup / 323 g / 315 mL</strong> half and half<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ cup / 149 g / 5.27 oz</strong> mozzarella<small class="trn-state-detail">shredded</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ cup / 40 g / 1.41 oz</strong> fresh spinach<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 g / 0.08 oz</strong> crushed red pepper flakes<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Creamy Chicken with Bacon and Spinach cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Bacon uses a separate skillet while sauce cooks.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>605 g / 1.33 lb</strong> chicken breasts<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Season chicken with half Italian seasoning and pepper; brown over medium-high in half butter 4–5 min/side and reserve.</td><td rowspan="17" colspan="1" class="trn-operation">Add cream, cheese, spinach and flakes to the sauce and simmer for 2–3 min. Add the crisp bacon and chicken and cook for 10–15 min, continuing until the chicken reaches 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Italian seasoning<small class="trn-state-detail">oregano, basil - combined) · (thyme</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅙ stick / 19 g / 0.67 oz</strong> Butter or <strong>1 ⅓ tbsp / 18 g / 20 mL</strong> Olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅙ stick / 19 g / 0.67 oz</strong> Butter or <strong>1 ⅓ tbsp / 18 g / 20 mL</strong> Olive oil<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">After reserving the chicken, cook garlic, paprika and remaining herbs in the remaining butter for 2–3 min. Add tomatoes and stock and cook for 4–5 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>5 ⅓ cloves / 16 g / 0.56 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ tsp / 3 g / 0.11 oz</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.05 oz</strong> Italian seasoning<small class="trn-state-detail">oregano, basil - combined) · (thyme</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ⅔ medium tomatoes / 328 g / 11.57 oz</strong> medium tomatoes<small class="trn-state-detail">diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ cup / 332 g / 315 mL</strong> chicken stock<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 5 slices / 149 g / 5.27 oz</strong> Turkey bacon<small class="trn-state-detail">chopped · No pork; cook until browned. Check the label.</small></th><td rowspan="1" colspan="1" class="trn-operation">While the tomatoes and stock cook, crisp the bacon in a separate skillet, then drain and chop.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ cup / 323 g / 315 mL</strong> half and half<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ cup / 149 g / 5.27 oz</strong> mozzarella<small class="trn-state-detail">shredded</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 ⅓ cup / 40 g / 1.41 oz</strong> fresh spinach<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 g / 0.08 oz</strong> crushed red pepper flakes<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -15314,7 +15484,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 1 ⅓ cup / 332 g / 315 mL chicken stock
 
-- about 5 slices / 149 g / 5.27 oz bacon
+- about 5 slices / 149 g / 5.27 oz Turkey bacon — chopped. No pork; cook until browned. Check the label.
 
 - 1 ⅓ cup / 323 g / 315 mL half and half
 
@@ -15323,6 +15493,10 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 - 1 ⅓ cup / 40 g / 1.41 oz fresh spinach
 
 - 2 g / 0.08 oz crushed red pepper flakes. For less heat, use less; for more heat, add gradually to taste.
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -15354,9 +15528,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Step 4.** Stir cream, cheese, spinach and chili flakes into the main pan; simmer for 2–3 minutes. Add bacon and chicken and simmer for 10–15 minutes, continuing until chicken reaches 165°F.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Offer pasta or bread separately for non-keto diners. Serve chicken with the same creamy spinach sauce to everyone and spoon pasta into individual plates only.
+Offer pasta or bread separately for non-keto diners. Serve chicken with the same creamy spinach sauce to everyone and spoon pasta into individual plates only. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -15370,7 +15548,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 648 kcal; protein: 52.0 g; fat: 43.7 g; total carbs: 10.9 g; fiber: 2.0 g; net carbs: 8.9 g
+Calories: 613 kcal; protein: 56.2 g; fat: 36.6 g; total carbs: 16.3 g; fiber: 4.6 g; net carbs: 11.7 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -15415,6 +15593,10 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -15718,7 +15900,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
 
-Garlic Lemon Chicken Breasts with Green Beans, adapted from Christina Cherrier.
+Garlic lemon chicken with green beans, turkey bacon, wilted spinach, and lemon.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -15728,7 +15910,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Lemon Chicken Breasts with Green Beans cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Before cooking, divide total listed oil between beans and chicken, and oregano and pepper among beans, chicken and sauce. The preparation branch shows the totals; no measured split is specified. Keep mixed lemon sauce separate from chicken browning.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 54 g / 59 mL</strong> olive oil<small class="trn-state-detail">divided</small></th><td rowspan="3" colspan="1" class="trn-operation">Before starting any cooking branch, divide the listed total oil between beans and chicken. Divide oregano and pepper among beans, chicken and lemon sauce, using a little oregano for beans and most for the sauce. Keep portions separate; no measured split is specified.</td><td rowspan="10" colspan="1" class="trn-operation">Combine cooked beans and chicken; pour on mixed lemon sauce and cook 3 min. Top with crisp bacon. Use only the seasoning portions set aside before cooking.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 1 g / 0.04 oz</strong> dried oregano<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> green beans<small class="trn-state-detail">trimmed</small></th><td rowspan="2" colspan="1" class="trn-operation">Microwave beans with cooking water and small portions of total oil, oregano and seasoning, covered 3–5 min, stirring once.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 30 g / 30 mL</strong> Water for vegetable microwave<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about 1 ⅔ lemons / 81 g / 79 mL</strong> fresh lemon juice<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Whisk lemon juice, garlic, chicken broth and a portion of oregano with seasoning; reserve sauce.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 62 g / 59 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> boneless skinless chicken breasts<small class="trn-state-detail"></small></th><td rowspan="1" colspan="1" class="trn-operation">Season chicken with a portion of oregano and seasoning; cook in remaining oil in a 12-inch skillet, turning about 6–8 min and continuing to 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 slices / 84 g / 2.96 oz</strong> bacon<small class="trn-state-detail">coarsely chopped</small></th><td rowspan="1" colspan="1" class="trn-operation">Separately fry chopped bacon over medium-high until crisp; drain.</td></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Lemon Chicken Breasts with Green Beans cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Before cooking, divide total listed oil between beans and chicken, and oregano and pepper among beans, chicken and sauce. The preparation branch shows the totals; no measured split is specified. Keep mixed lemon sauce separate from chicken browning.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 54 g / 59 mL</strong> olive oil<small class="trn-state-detail">divided</small></th><td rowspan="3" colspan="1" class="trn-operation">Before starting any cooking branch, divide the listed total oil between beans and chicken. Divide oregano and pepper among beans, chicken and lemon sauce, using a little oregano for beans and most for the sauce. Keep portions separate; no measured split is specified.</td><td rowspan="12" colspan="1" class="trn-operation">Combine cooked beans and chicken; pour on mixed lemon sauce and cook 3 min. Top with crisp bacon. Use only the seasoning portions set aside before cooking.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 1 g / 0.04 oz</strong> dried oregano<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> green beans<small class="trn-state-detail">trimmed</small></th><td rowspan="2" colspan="1" class="trn-operation">Microwave beans with cooking water and small portions of total oil, oregano and seasoning, covered 3–5 min, stirring once.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 30 g / 30 mL</strong> Water for vegetable microwave<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about 1 ⅔ lemons / 81 g / 79 mL</strong> fresh lemon juice<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Whisk lemon juice, garlic, chicken broth and a portion of oregano with seasoning; reserve sauce.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 62 g / 59 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> boneless skinless chicken breasts<small class="trn-state-detail"></small></th><td rowspan="1" colspan="1" class="trn-operation">Season chicken with a portion of oregano and seasoning; cook in remaining oil in a 12-inch skillet, turning about 6–8 min and continuing to 165°F.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 slices / 84 g / 2.96 oz</strong> Turkey bacon<small class="trn-state-detail">coarsely chopped · No pork; cook until browned. Check the label.</small></th><td rowspan="1" colspan="1" class="trn-operation">Separately fry chopped bacon over medium-high until crisp; drain.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -15750,7 +15932,11 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 680 g / 1.5 lb boneless skinless chicken breasts
 
-- about 3 slices / 84 g / 2.96 oz bacon — coarsely chopped
+- about 3 slices / 84 g / 2.96 oz Turkey bacon — coarsely chopped. No pork; cook until browned. Check the label.
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -15788,9 +15974,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 4. **Step 4.** Combine beans and chicken, add lemon sauce and cook for another 3 minutes. Adjust seasoning and scatter bacon over the top.
 
+5. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+6. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Serve cooked rice separately for non-keto diners to catch the lemon pan sauce. Plate chicken and beans first, then add rice only to those plates.
+Serve cooked rice separately for non-keto diners to catch the lemon pan sauce. Plate chicken and beans first, then add rice only to those plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -15802,7 +15992,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 450 kcal; protein: 43.5 g; fat: 26.1 g; total carbs: 10.1 g; fiber: 3.3 g; net carbs: 6.8 g
+Calories: 442 kcal; protein: 47.3 g; fat: 22.3 g; total carbs: 15.2 g; fiber: 5.8 g; net carbs: 9.4 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -15840,6 +16030,10 @@ Known allergens for these plates: none listed; check every product label. Check 
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
+- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
+
 ### Leftovers
 
 Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
@@ -15860,7 +16054,7 @@ These recipes include household adaptations and recipes adapted from the linked 
 
 4 portions · US imperial measures · keto · 5 min publisher preparation · 495 min
 
-Slow-cooker chicken with cream cheese, chives, garlic, and onion, adapted from theketoqueens.com.
+Slow-cooker chicken with cream cheese, a full box of wilted spinach, turkey bacon, and lemon.
 
 Follow the cooking flow and check each component at the stated endpoint.
 
@@ -15870,7 +16064,7 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 ### Cooking flow (Tabular Recipe Notation)
 
-<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto crack chicken (slow cooker) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Use the publisher slow-cooker variation, not the insufficient-liquid pressure method.</td></tr><tr><td colspan="3" class="trn-prep">Reserve cheddar, scallion and bacon for the finish; crisp bacon separately in a skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><td colspan="3" class="trn-prep">Follow your exact slow-cooker capacity and operating instructions; allow preparation and bacon-finishing time in addition to the 8-hour slow cook.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> boneless skinless chicken breasts<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">Fully thaw chicken. Put chicken and cream cheese in slow cooker.</td><td rowspan="13" colspan="1" class="trn-operation"> Cover and cook LOW about 8 hours to 165°F; shred/return chicken, stir cheddar; top with stovetop-crisped bacon and scallion.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 cup / 227 g / 8 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 59 g / 59 mL</strong> water<small class="trn-state-detail"></small></th><td rowspan="8" colspan="1" class="trn-operation">Whisk water, vinegar and all listed seasonings; pour over chicken.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 15 g / 15 mL</strong> apple cider vinegar<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> dried chives<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¾ tsp / 2 g / 0.08 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¾ tsp / 2 g / 0.06 oz</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> crushed red pepper flakes<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> dried dill<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>28 g / 1 oz</strong> shredded cheddar<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 slice / 28 g / 0.99 oz</strong> bacon<small class="trn-state-detail">(chopped)</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ scallion / 8 g / 0.26 oz</strong> scallion<small class="trn-state-detail">thinly sliced) · (green and white parts</small></th></tr></tbody></table></div>
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto crack chicken (slow cooker) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Use the publisher slow-cooker variation, not the insufficient-liquid pressure method.</td></tr><tr><td colspan="3" class="trn-prep">Reserve cheddar, scallion and bacon for the finish; crisp bacon separately in a skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check poultry or reheated cooked chicken reaches 165°F at the thickest center.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><td colspan="3" class="trn-prep">Follow your exact slow-cooker capacity and operating instructions; allow preparation and bacon-finishing time in addition to the 8-hour slow cook.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> boneless skinless chicken breasts<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">Fully thaw chicken. Put chicken and cream cheese in slow cooker.</td><td rowspan="15" colspan="1" class="trn-operation"> Cover and cook LOW about 8 hours to 165°F; shred/return chicken, stir cheddar; top with stovetop-crisped bacon and scallion.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 cup / 227 g / 8 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 59 g / 59 mL</strong> water<small class="trn-state-detail"></small></th><td rowspan="8" colspan="1" class="trn-operation">Whisk water, vinegar and all listed seasonings; pour over chicken.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 15 g / 15 mL</strong> apple cider vinegar<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> dried chives<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¾ tsp / 2 g / 0.08 oz</strong> garlic powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¾ tsp / 2 g / 0.06 oz</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> crushed red pepper flakes<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> dried dill<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>28 g / 1 oz</strong> shredded cheddar<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 slice / 28 g / 0.99 oz</strong> Turkey bacon<small class="trn-state-detail">chopped · No pork; cook until browned. Check the label.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ scallion / 8 g / 0.26 oz</strong> scallion<small class="trn-state-detail">thinly sliced) · (green and white parts</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th><td rowspan="1" colspan="1" class="trn-operation">Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th><td rowspan="1" colspan="1" class="trn-operation">Finish the iron-rich vegetables with lemon juice.</td></tr></tbody></table></div>
 
 ### Ingredients
 
@@ -15896,9 +16090,13 @@ Ingredients are scaled; keep food thickness, spacing, settings and safe endpoint
 
 - 28 g / 1 oz shredded cheddar
 
-- about 1 slice / 28 g / 0.99 oz bacon. (chopped)
+- about 1 slice / 28 g / 0.99 oz Turkey bacon — chopped. No pork; cook until browned. Check the label.
 
 - ½ scallion / 8 g / 0.26 oz scallion — thinly sliced). (green and white parts
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
 
 ### Sides
 
@@ -15934,9 +16132,13 @@ Prepare cold sides first. Keep raw-poultry tools separate; use clean serving ute
 
 3. **Finish.** Cook bacon in a stovetop skillet until crisp, drain and crumble. Scatter it and sliced scallion over the chicken. Allow preparation and finishing time in addition to the 8-hour slow cook.
 
+4. **Baby spinach.** Wilt the spinach into the hot dish until the leaves collapse and disappear under the sauce or juices.
+
+5. **Lemon juice.** Finish the iron-rich vegetables with lemon juice.
+
 ### For a shared table
 
-Serve the chicken with its recorded bacon and scallion portions. Offer sandwich rolls separately so non-keto diners can assemble their own sandwiches.
+Serve the chicken with its recorded bacon and scallion portions. Offer sandwich rolls separately so non-keto diners can assemble their own sandwiches. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
 
 ### Attention timeline
 
@@ -15950,7 +16152,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 per serving (1/4 of prepared batch)
 
-Calories: 397 kcal; protein: 31.8 g; fat: 27.5 g; total carbs: 4.6 g; fiber: 0.3 g; net carbs: 4.3 g
+Calories: 413 kcal; protein: 35.3 g; fat: 26.6 g; total carbs: 9.3 g; fiber: 2.8 g; net carbs: 6.6 g
 
 Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
 
@@ -15999,6 +16201,10 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 - Adapted from theketoqueens.com. This adaptation has not been kitchen-tested.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+
+- Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
 ### Leftovers
 
@@ -16147,5 +16353,321 @@ Refrigerate in shallow containers within two hours, or one hour above 90°F. Use
 - [King Arthur ingredient weight chart](https://www.kingarthurbaking.com/learn/ingredient-weight-chart)
 
 - [FDA Food Code 2022, section 3-401.11 cooking endpoint](https://www.fda.gov/media/184685/download)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Lamb, spinach, and cauliflower skillet
+
+4 adult servings · US imperial measures · keto · 15 min active per base batch · 35 min
+
+Ground lamb browned with cauliflower, then finished with a full box of spinach, lemon, and nutritional yeast.
+
+One mid-cook stir when the greens go in.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Lamb, spinach, and cauliflower skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Wash and chop the vegetables before the protein goes into the pan.</td></tr><tr><td colspan="2" class="trn-prep">Check the protein reaches its safe endpoint; a timer is not a doneness test.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use a second skillet or separate batches.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Ground lamb<small class="trn-state-essential">raw</small></th><td rowspan="6" colspan="1" class="trn-operation">Finish the skillet, wilt the greens through the hot food, and serve.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail">as purchased</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¾ head / 454 g / 1 lb</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>16 g / 0.56 oz</strong> Nutritional yeast<small class="trn-state-detail">flakes</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 680 g / 1.5 lb Ground lamb — raw
+
+- 2 tbsp / 27 g / 30 mL Olive oil — as purchased
+
+- about ¾ head / 454 g / 1 lb Cauliflower florets — bite-size
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+- 16 g / 0.56 oz Nutritional yeast — flakes
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Spinach: 0.4 g net carbs (1.1 g total carbs, 0.7 g fiber) for 1 cup raw (30 g). Wilt until the leaves collapse.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Cook until tender.
+
+### Equipment
+
+- 12-inch skillet
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Brown the lamb.** Heat the olive oil in a wide skillet. Brown the lamb, breaking it up, until it reaches 160°F.
+
+2. **Cook the cauliflower.** Add the cauliflower and cook until the florets are tender and the lamb is cooked through.
+
+3. **Wilt the spinach.** Fold in the spinach until it collapses into the lamb. Finish with lemon juice and nutritional yeast.
+
+### For a shared table
+
+Serve the skillet as written. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+Browned protein, wilted greens, and a lemon finish give the skillet a savory base without a separate vegetable side.
+
+- The greens are meant to collapse into the pan juices rather than sit as a separate side.
+
+If the skillet is crowded, cook the vegetables in two batches and combine at the end.
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 610 kcal; protein: 35.6 g; fat: 47.3 g; total carbs: 11.8 g; fiber: 5.8 g; net carbs: 6.0 g
+
+Per adult: base includes measured sauces, seeds and sides. Optional side nutrition is separate from the base meal. US net carbs = total carbohydrate − fiber − documented erythritol. Labels and food variation matter; no guarantee of ketosis.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Known allergens for these plates: none listed; check every product label. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- This household recipe has not been kitchen-tested.
+
+- Nutrition uses USDA SR Legacy April 2018 records on the stated edible weights, with no cooking-retention factors.
+
+- For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Beef, mushroom, broccoli, and spinach skillet
+
+4 adult servings · US imperial measures · keto · 15 min active per base batch · 35 min
+
+Ground beef cooked with mushrooms and broccoli, then finished with wilted spinach, lemon, and nutritional yeast.
+
+One mid-cook stir when the greens go in.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Beef, mushroom, broccoli, and spinach skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Wash and chop the vegetables before the protein goes into the pan.</td></tr><tr><td colspan="2" class="trn-prep">Check the protein reaches its safe endpoint; a timer is not a doneness test.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use a second skillet or separate batches.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Ground beef<small class="trn-state-essential">raw, 90% lean</small></th><td rowspan="7" colspan="1" class="trn-operation">Finish the skillet, wilt the greens through the hot food, and serve.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail">as purchased</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 cup / 280 g / 9.88 oz</strong> Sliced mushrooms<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 5 cup / 454 g / 1 lb</strong> Broccoli florets<small class="trn-state-detail">bite-size</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>16 g / 0.56 oz</strong> Nutritional yeast<small class="trn-state-detail">flakes</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 680 g / 1.5 lb Ground beef — raw, 90% lean
+
+- 2 tbsp / 27 g / 30 mL Olive oil — as purchased
+
+- 4 cup / 280 g / 9.88 oz Sliced mushrooms — sliced
+
+- about 5 cup / 454 g / 1 lb Broccoli florets — bite-size
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+- 16 g / 0.56 oz Nutritional yeast — flakes
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+- Spinach: 0.4 g net carbs (1.1 g total carbs, 0.7 g fiber) for 1 cup raw (30 g). Wilt until the leaves collapse.
+
+- Mushrooms: 1.6 g net carbs (2.3 g total carbs, 0.7 g fiber) for 1 cup sliced (70 g). Sauté until browned.
+
+### Equipment
+
+- 12-inch skillet
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Brown the beef.** Heat the olive oil and brown the beef until it reaches 160°F.
+
+2. **Add mushrooms and broccoli.** Cook the mushrooms and broccoli in the same skillet until the broccoli is tender.
+
+3. **Wilt the spinach.** Fold in the spinach until it collapses. Finish with lemon juice and nutritional yeast.
+
+### For a shared table
+
+Serve the skillet as written. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+Browned protein, wilted greens, and a lemon finish give the skillet a savory base without a separate vegetable side.
+
+- The greens are meant to collapse into the pan juices rather than sit as a separate side.
+
+If the skillet is crowded, cook the vegetables in two batches and combine at the end.
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 456 kcal; protein: 44.6 g; fat: 24.9 g; total carbs: 16.0 g; fiber: 7.2 g; net carbs: 8.8 g
+
+Per adult: base includes measured sauces, seeds and sides. Optional side nutrition is separate from the base meal. US net carbs = total carbohydrate − fiber − documented erythritol. Labels and food variation matter; no guarantee of ketosis.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Known allergens for these plates: none listed; check every product label. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- This household recipe has not been kitchen-tested.
+
+- Nutrition uses USDA SR Legacy April 2018 records on the stated edible weights, with no cooking-retention factors.
+
+- For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Cod, spinach, and cauliflower skillet
+
+4 adult servings · US imperial measures · keto · 15 min active per base batch · 35 min
+
+Cod cooked with cauliflower, then finished with wilted spinach, lemon, and nutritional yeast.
+
+One mid-cook stir when the greens go in.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Cod, spinach, and cauliflower skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Wash and chop the vegetables before the protein goes into the pan.</td></tr><tr><td colspan="2" class="trn-prep">Check the protein reaches its safe endpoint; a timer is not a doneness test.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use a second skillet or separate batches.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Cod fillets<small class="trn-state-essential">raw</small></th><td rowspan="6" colspan="1" class="trn-operation">Finish the skillet, wilt the greens through the hot food, and serve.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail">as purchased</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¾ head / 454 g / 1 lb</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>16 g / 0.56 oz</strong> Nutritional yeast<small class="trn-state-detail">flakes</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 680 g / 1.5 lb Cod fillets — raw
+
+- 2 tbsp / 27 g / 30 mL Olive oil — as purchased
+
+- about ¾ head / 454 g / 1 lb Cauliflower florets — bite-size
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+- 16 g / 0.56 oz Nutritional yeast — flakes
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Spinach: 0.4 g net carbs (1.1 g total carbs, 0.7 g fiber) for 1 cup raw (30 g). Wilt until the leaves collapse.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Cook until tender.
+
+### Equipment
+
+- 12-inch skillet
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Cook the cod.** Heat the olive oil and cook the cod until it flakes and reaches 145°F. Lift it out.
+
+2. **Cook the cauliflower.** Cook the cauliflower in the same skillet until tender.
+
+3. **Wilt the spinach.** Return the cod, fold in the spinach until it collapses, and finish with lemon juice and nutritional yeast.
+
+### For a shared table
+
+Serve the skillet as written. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+Browned protein, wilted greens, and a lemon finish give the skillet a savory base without a separate vegetable side.
+
+- The greens are meant to collapse into the pan juices rather than sit as a separate side.
+
+If the skillet is crowded, cook the vegetables in two batches and combine at the end.
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 270 kcal; protein: 37.7 g; fat: 8.7 g; total carbs: 11.8 g; fiber: 5.8 g; net carbs: 6.0 g
+
+Per adult: base includes measured sauces, seeds and sides. Optional side nutrition is separate from the base meal. US net carbs = total carbohydrate − fiber − documented erythritol. Labels and food variation matter; no guarantee of ketosis.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Known allergens for these plates: fish. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- This household recipe has not been kitchen-tested.
+
+- Nutrition uses USDA SR Legacy April 2018 records on the stated edible weights, with no cooking-retention factors.
+
+- For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
 
 These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.

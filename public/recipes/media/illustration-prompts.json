@@ -507,6 +507,21 @@
 			"id": "lemon-chicken-potatoes-and-green-beans",
 			"prompt": "Edit this recipe illustration to show the keto base meal only. Completely remove all roasted potatoes from the plate. Keep the lemon-oregano chicken thighs and roasted green beans, including the measured nutritional yeast finish. Arrange the chicken and green beans naturally to fill the space formerly occupied by potatoes. Preserve the warm soft daylight, pale limestone tabletop, matte off-white ceramic plate, close overhead composition, photorealistic food illustration style and natural texture. No new foods or extra garnishes. Horizontal4:3 image with source at least1440pixels wide, preferably2048by1536. Keep vessel and food fully inside the crop. No text, logos, watermark or hands.",
 			"alt": "Illustration of lemon-oregano chicken thighs and roasted green beans with nutritional yeast."
+		},
+		{
+			"id": "lamb-spinach-cauliflower-skillet",
+			"prompt": "Photorealistic overhead illustration of Lamb, spinach, and cauliflower skillet.",
+			"alt": "Illustration of ground lamb with cauliflower and wilted spinach, finished with lemon and nutritional yeast."
+		},
+		{
+			"id": "beef-mushroom-broccoli-spinach-skillet",
+			"prompt": "Photorealistic overhead illustration of Beef, mushroom, broccoli, and spinach skillet.",
+			"alt": "Illustration of ground beef with mushrooms, broccoli, and wilted spinach, finished with lemon."
+		},
+		{
+			"id": "cod-spinach-cauliflower-skillet",
+			"prompt": "Photorealistic overhead illustration of Cod, spinach, and cauliflower skillet.",
+			"alt": "Illustration of cod fillets with cauliflower and wilted spinach, finished with lemon."
 		}
 	]
 }
