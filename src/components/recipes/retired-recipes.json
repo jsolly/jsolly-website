@@ -190,5 +190,11 @@
 		"title": "Sausage, Pepper and Cauliflower Fried Rice",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-basic-keto-chaffle-recipe",
+		"title": "Basic Keto Chaffle Recipe",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
