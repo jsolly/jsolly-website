@@ -54,7 +54,14 @@ jobs:
       - name: CloudFormation lint
         if: ${{ github.event_name != 'pull_request' || steps.changed.outputs.aws == 'true' }}
         run: uvx cfn-lint@1.58.0 config/aws/*/template.json
-      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      # Never with --with-deps: the runner image already has every library Chromium
+      # loads, and that flag runs apt, which fails the job when Ubuntu's package
+      # server is out of reach. If a later image drops a library, the launch fails
+      # and names it. A missing font gives no error: here, characters the site's own
+      # fonts lack use the image's fonts, or an empty box when it has none either.
+      - name: Install Chromium
+        run: npm run browser:install
+        timeout-minutes: 3
       - name: Static checks and types
         run: |
           npx --no-install biome ci . --error-on-warnings
