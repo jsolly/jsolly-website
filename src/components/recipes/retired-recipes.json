@@ -52,5 +52,11 @@
 		"title": "Keto Italian Meatballs",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-cabbage-with-sausage-foil-packs",
+		"title": "Cabbage with Sausage Foil Packs",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
