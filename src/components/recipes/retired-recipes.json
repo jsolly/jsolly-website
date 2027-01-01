@@ -118,5 +118,11 @@
 		"title": "Keto Sesame Pork and Green Beans",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-garlic-butter-pork-bites-with-lemon-green-beans",
+		"title": "Garlic Butter Pork Bites with Lemon Green Beans",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
