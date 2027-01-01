@@ -82,5 +82,11 @@
 		"title": "Keto Sausage Veggie Sheet Pan Dinner",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-cheesy-sausage-soup",
+		"title": "Cheesy Sausage Soup",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
