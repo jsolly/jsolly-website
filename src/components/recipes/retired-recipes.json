@@ -88,5 +88,11 @@
 		"title": "Cheesy Sausage Soup",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-sausage-broccoli-cheddar-sheet-pan",
+		"title": "Sausage Broccoli Cheddar Sheet Pan",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
