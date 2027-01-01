@@ -172,5 +172,11 @@
 		"title": "Sausage Taco Cauliflower Rice Skillet",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-garlic-butter-herb-pork-chops-with-zucchini",
+		"title": "Garlic Butter Herb Pork Chops with Zucchini",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
