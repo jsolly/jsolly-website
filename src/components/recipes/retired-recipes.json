@@ -64,5 +64,11 @@
 		"title": "Zuppa Toscana",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-roasted-brussel-sprouts-and-kielbasa",
+		"title": "Roasted Brussel Sprouts and Kielbasa",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
