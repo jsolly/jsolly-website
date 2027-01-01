@@ -160,5 +160,11 @@
 		"title": "10-Minute Pizza Zucchini Noodles with Marinara Sauce & Pepperoni",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-garlic-butter-sausages-with-lemon-green-beans",
+		"title": "Garlic Butter Sausages with Lemon Green Beans",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
