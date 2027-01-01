@@ -166,5 +166,11 @@
 		"title": "Garlic Butter Sausages with Lemon Green Beans",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-sausage-taco-cauliflower-rice-skillet",
+		"title": "Sausage Taco Cauliflower Rice Skillet",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
