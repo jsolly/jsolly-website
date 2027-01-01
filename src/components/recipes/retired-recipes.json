@@ -70,5 +70,11 @@
 		"title": "Roasted Brussel Sprouts and Kielbasa",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-pan-seared-pork-chops-with-creamy-pan-gravy-and-garlicky-green-beans",
+		"title": "Pan Seared Pork Chops with Creamy Pan Gravy and Garlicky Green Beans",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
