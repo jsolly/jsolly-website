@@ -76,5 +76,11 @@
 		"title": "Pan Seared Pork Chops with Creamy Pan Gravy and Garlicky Green Beans",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-keto-sausage-veggie-sheet-pan-dinner",
+		"title": "Keto Sausage Veggie Sheet Pan Dinner",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
