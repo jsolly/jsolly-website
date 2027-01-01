@@ -61,6 +61,7 @@ export function isPackedRecipe(value: unknown, id: string): value is Recipe {
 		nutrition,
 		ingredients,
 		familyOptions,
+		sides,
 		calculation,
 	} = fieldsOf(value);
 	const { rows, nutrients, familyRows } = fieldsOf(calculation);
@@ -71,6 +72,7 @@ export function isPackedRecipe(value: unknown, id: string): value is Recipe {
 		isRecord(nutrition) &&
 		isArrayOf(ingredients, isIdentified) &&
 		isArrayOf(familyOptions, isIdentified) &&
+		(sides === undefined || isArrayOf(sides, isIdentified)) &&
 		isArrayOf(rows, isRecord) &&
 		isArrayOf(nutrients, isRecord) &&
 		isArrayOf(familyRows, isRecord)

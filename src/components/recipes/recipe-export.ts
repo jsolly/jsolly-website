@@ -49,6 +49,19 @@ interface DocumentSideOption {
 	readonly nutritionAddedPerPerson: SideNutrition | null;
 	readonly allergens: readonly string[];
 }
+/** A keto side listed with the recipe: one person's portion and its carb count. */
+interface DocumentSide {
+	readonly id: string;
+	readonly name: string;
+	readonly notes: string;
+	readonly portion: string;
+	readonly amountGrams: number;
+	readonly carbCountG: number;
+	readonly carbBasis: "net";
+	readonly totalCarbsG: number;
+	readonly fiberG: number;
+	readonly source: string;
+}
 /** The other dressing a green salad can have: the ingredients it changes and the serving it gives. */
 interface DocumentDressingSwap {
 	readonly choiceId: string;
@@ -101,6 +114,7 @@ interface RecipeDocument {
 	readonly ingredients: readonly DocumentIngredient[];
 	readonly sideIngredient: null;
 	readonly sideOptions: readonly DocumentSideOption[];
+	readonly sides: readonly DocumentSide[];
 	readonly dressingSwap: DocumentDressingSwap | null;
 	readonly steps: readonly { readonly title: string; readonly text: string }[];
 	readonly timeline: readonly {
@@ -289,6 +303,18 @@ export function recipeDocument(recipe: Recipe): RecipeDocument {
 			nutritionAddedPerPerson: sideNutrition(recipe, side.id),
 			allergens: side.allergens,
 		})),
+		sides: recipe.sides.map((side) => ({
+			id: side.id,
+			name: side.name,
+			notes: side.notes,
+			portion: side.portion,
+			amountGrams: side.amount,
+			carbCountG: side.nutrition.net_carbs_g,
+			carbBasis: "net",
+			totalCarbsG: side.nutrition.carbs_g,
+			fiberG: side.nutrition.fiber_g,
+			source: side.source,
+		})),
 		dressingSwap: dressingSwap(recipe, text),
 		steps: recipe.steps.map((step) => ({
 			title: step.title,
@@ -353,6 +379,16 @@ export function documentMarkdown(
 				`- ${ingredient.quantity} ${ingredient.name}${(ingredient.alternatives ?? []).map((choice) => ` or ${choice.quantity} ${choice.name}`).join("")}${ingredient.state ? ` — ${ingredient.state}` : ""}${ingredient.note ? `. ${ingredient.note}` : ""}`,
 		),
 	];
+	if (document.sides.length > 0) {
+		lines.push(
+			"## Sides",
+			"Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.",
+			...document.sides.map(
+				(side) =>
+					`- ${side.name}: ${formatNutrition(side.carbCountG, "g", 1)} net carbs (${formatNutrition(side.totalCarbsG, "g", 1)} total carbs, ${formatNutrition(side.fiberG, "g", 1)} fiber) for ${side.portion} (${side.amountGrams} g). ${side.notes}`,
+			),
+		);
+	}
 	if (document.sideOptions.length > 0) {
 		lines.push(
 			"## Optional side choices (per diner)",

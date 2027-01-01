@@ -7,6 +7,7 @@ import { withDressing } from "./recipe-dressing.js";
 import { RecipeLibraryError } from "./recipe-library-error.js";
 import { requireDerivedNutrition } from "./recipe-nutrition-integrity.js";
 import { requirePublishedRecipe } from "./recipe-publication.js";
+import { requireRecipeSides } from "./recipe-sides.js";
 import { validateFlow } from "./trn-logic.js";
 import type {
 	Calculation,
@@ -272,6 +273,7 @@ function publish(
 	validateFlow(recipe);
 	const calculation = calculationFor(recipe, nutrition);
 	requireDerivedNutrition(recipe, calculation);
+	requireRecipeSides(recipe, nutrition);
 	const published: Recipe = requirePublishedRecipe({
 		...recipe,
 		ingredients: recipe.ingredients.map((ingredient) =>

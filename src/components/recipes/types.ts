@@ -218,6 +218,24 @@ export interface CanonicalFamilyOption {
 	readonly measurementProvenance: MeasurementProvenance;
 }
 
+/**
+ * A keto accompaniment listed on the recipe, separate from `familyOptions`.
+ * `familyOptions` stay the optional shared-table starches for other diners.
+ * Each side is one person's portion; `nutrition.net_carbs_g` is the carb count.
+ */
+export interface CanonicalSide {
+	readonly id: string;
+	readonly name: string;
+	readonly notes: string;
+	/** Household portion the gram amount comes from. */
+	readonly portion: string;
+	readonly amount: number;
+	readonly unit: "g";
+	readonly fdcId: number;
+	readonly source: string;
+	readonly nutrition: MacroProfile;
+}
+
 /** The dressing a cook can have on a recipe's green salad in place of its own. */
 export interface CanonicalDressingSwap {
 	readonly id: string;
@@ -335,6 +353,7 @@ export interface CanonicalRecipe {
 	readonly yieldEstimateNote?: string;
 	readonly ingredients: readonly CanonicalIngredient[];
 	readonly familyOptions: readonly CanonicalFamilyOption[];
+	readonly sides: readonly CanonicalSide[];
 	readonly dressing?: CanonicalDressing;
 	readonly flow: RecipeFlow;
 	readonly steps: readonly { readonly title: string; readonly text: string }[];

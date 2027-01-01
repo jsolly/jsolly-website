@@ -12,6 +12,7 @@ import type {
 	CanonicalIngredient,
 	CanonicalLibrary,
 	CanonicalRecipe,
+	CanonicalSide,
 	FlowNode,
 	FlowOperation,
 	MacroProfile,
@@ -265,6 +266,17 @@ const familyOption: Check<CanonicalFamilyOption> = z.strictObject({
 	weightRef: z.string().exactOptional(),
 	measurementProvenance,
 });
+const side: Check<CanonicalSide> = z.strictObject({
+	id: z.string(),
+	name: z.string(),
+	notes: z.string(),
+	portion: z.string(),
+	amount: z.number().positive(),
+	unit: z.literal("g"),
+	fdcId: z.number().int().positive(),
+	source: z.string(),
+	nutrition: macroProfile,
+});
 const flowLeaf = z.strictObject({
 	ingredientId: z.string(),
 	fraction: z.number().exactOptional(),
@@ -373,6 +385,7 @@ const recipe: Check<CanonicalRecipe> = z.strictObject({
 	yieldEstimateNote: z.string().exactOptional(),
 	ingredients: z.array(ingredient).min(1),
 	familyOptions: z.array(familyOption),
+	sides: z.array(side),
 	dressing: dressing.exactOptional(),
 	flow: z.strictObject({ prep: z.array(z.string()), root: flowOperation }),
 	steps: z
