@@ -214,5 +214,11 @@
 		"title": "Salmon with Jalapeño Lime Butter (keto + low carb)",
 		"type": "meal",
 		"replacementId": null
+	},
+	{
+		"id": "source-garlic-butter-salmon-with-lemon-asparagus",
+		"title": "Garlic Butter Salmon with Lemon Asparagus",
+		"type": "meal",
+		"replacementId": null
 	}
 ]
