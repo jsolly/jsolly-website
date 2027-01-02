@@ -26,7 +26,7 @@ The 2027-01-01 vegetable, protein, and iron review is in [recipe-vegetable-audit
 
 ## Data contract
 
-The canonical data is `src/components/recipes/recipes.json` (109 keto meals and 4
+The canonical data is `src/components/recipes/recipes.json` (139 keto meals and 4
 keto smoothies) and `src/components/recipes/nutrition-data.json` (the
 Daily Value nutrients and each recipe's per-ingredient nutrient rows). Recipe
 ids are stable: each is a page slug (`/recipes/<id>/`) and a legacy fragment id.
@@ -109,9 +109,9 @@ stopwatch testing is claimed.
 
 ### Keto collection and shared tables
 
-The collection contains 113 recipes, including keto fried calamari and 15 reviewed
-adaptations. The eight excluded original recipes have noindex HTML and Markdown
-retirement notices at their existing URLs. Their IDs are in
+The collection contains 143 recipes, including keto fried calamari and 15 reviewed
+adaptations. Excluded recipes, and old pork-named slugs that now point at a converted
+recipe, have noindex HTML and Markdown retirement notices at their existing URLs. Their IDs are in
 `src/components/recipes/retired-recipes.json`; original recipe, nutrient and weight
 registries are frozen under `docs/recipes-archive/keto-2026-10-23/`. Retired IDs
 are excluded from collection results, exports, packs, sitemap and new offline
@@ -284,7 +284,7 @@ reviewing the method and the nutrition.
 
 ### Nutrition estimates
 
-All 113 published recipes have calories, protein, total fat, total carbohydrate, fiber and net carbohydrate.
+All 143 published recipes have calories, protein, total fat, total carbohydrate, fiber and net carbohydrate.
 Total fat appears with the main macros and in Markdown and JSON downloads. Meals
 identify a serving as one fraction of the selected prepared batch; smoothies
 identify an estimated 8 fl oz (237 mL) glass. A meal fraction is not a measured
@@ -350,7 +350,7 @@ Recipes with missing observations do not gain a pill from those observations.
 
 ### Fat and calorie audit
 
-`node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts` reads all 113 published recipes and every supported
+`node --import ./build/ts-sources.ts src/components/recipes/tools/audit-nutrition.ts` reads all 143 published recipes and every supported
 serving count and fails on any review trigger; `--report` prints the JSON report instead. The report includes ingredient coverage, fat sources, serving
 units, displayed macros and the difference from general Atwater energy,
 4 kcal/g protein + 4 kcal/g total carbohydrate + 9 kcal/g fat. A difference over
