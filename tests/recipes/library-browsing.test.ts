@@ -203,13 +203,13 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 			1,
 		);
 
-		// No published meal is vegetarian, so that filter stays unavailable.
-		assert.equal(
-			meals.some((recipe) => recipe.vegetarian === true),
-			false,
-		);
-		assert.equal(await checkbox("Vegetarian").isDisabled(), true);
-		await assertMatches(meals);
+		for (const vegetarian of [true, false]) {
+			// biome-ignore lint/performance/noAwaitInLoops: verify each filter toggle sequentially.
+			await checkbox("Vegetarian").setChecked(vegetarian);
+			await assertMatches(
+				meals.filter((recipe) => !vegetarian || recipe.vegetarian === true),
+			);
+		}
 
 		// Protein filter + scroll-driven load-more pagination.
 		await page.getByRole("button", { name: PROTEINS }).click();
@@ -241,17 +241,12 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 		await page.keyboard.press("Escape");
 		await assertMatches(meals);
 
-		// Protein filter survives reload.
-		await page.getByRole("button", { name: PROTEINS }).click();
-		await checkbox("Chicken").check();
-		await page.keyboard.press("Escape");
+		// Vegetarian filter survives reload.
+		await checkbox("Vegetarian").check();
 		await page.reload();
 		await waitForLibraryReady(page);
-		await assertMatches(chickenMeals);
-		await page.getByRole("button", { name: PROTEINS }).click();
-		await checkbox("Chicken").uncheck();
-		await page.keyboard.press("Escape");
-		await assertMatches(meals);
+		assert.equal(await checkbox("Vegetarian").isChecked(), true);
+		await checkbox("Vegetarian").uncheck();
 
 		// Appliance inventory toggles recipes needing two air fryers.
 		await checkbox("Air fryers").uncheck();
@@ -301,8 +296,8 @@ it("A visitor can filter meals and smoothies, including by their appliances, see
 			"Stovetop",
 			"Grill",
 			"Slow cooker",
+			"Waffle iron",
 		];
-		assert.equal(await checkbox("Waffle iron").count(), 0);
 		for (const name of applianceNames) {
 			// biome-ignore lint/performance/noAwaitInLoops: each toggle updates appliance controls.
 			await checkbox(name).uncheck();

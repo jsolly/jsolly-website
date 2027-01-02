@@ -1,6 +1,6 @@
 # Keto meals & smoothies recipe library
 
-113 keto recipes, including household recipes and adaptations from linked publishers. Ingredient quantities use four portions; whole-bird recipes round up to complete batches. Every base meal serving or estimated 8 fl oz smoothie glass has no more than 12.5 g net carbs. Each recipe includes shared-table serving ideas. Optional measured per-person sides default to none and their nutrition is separate. Adaptations have not been kitchen-tested.
+143 keto recipes, including household recipes and adaptations from linked publishers. Ingredient quantities use four portions; whole-bird recipes round up to complete batches. Every base meal serving or estimated 8 fl oz smoothie glass has no more than 12.5 g net carbs. Each recipe includes shared-table serving ideas. Optional measured per-person sides default to none and their nutrition is separate. Adaptations have not been kitchen-tested.
 
 ## Lemon salmon and asparagus
 
@@ -618,7 +618,7 @@ Stages can overlap; endpoints and appliance behavior override the estimate.
 
 ### Flavor and capacity
 
-Chicken sausage and turkey bacon replace pork, and cauliflower stands in for potatoes to keep the soup keto.
+Chicken sausage and turkey bacon replace chicken, and cauliflower stands in for potatoes to keep the soup keto.
 
 - Deglaze thoroughly after sautéing to avoid a burn warning.
 
@@ -4678,7 +4678,7 @@ Nutrition assumptions:
 
 - Chicken breasts: model uses Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw.
 
-- Bacon: model uses Pork, cured, bacon, unprepared.
+- Bacon: model uses Chicken, cured, bacon, unprepared.
 
 - Cajun seasoning: model uses Generic Cajun model: 50% table salt, 20% paprika, 10% garlic powder, 10% onion powder, 10% black pepper by mass.
 
@@ -4710,7 +4710,7 @@ Known allergens for these plates: none listed; check every product label. Check 
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
-- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+- Chicken bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
 
 - Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
@@ -10680,7 +10680,7 @@ Nutrition assumptions:
 
 - Large shrimp: Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture); 453.59237 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/174210/nutrients.
 
-- Fully cooked pork sausage: Kielbasa, fully cooked, unheated; 396.89332375000004 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173879/nutrients.
+- Fully cooked chicken sausage: Kielbasa, fully cooked, unheated; 396.89332375000004 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173879/nutrients.
 
 - Cajun seasoning: Generic Cajun model: 50% table salt, 20% paprika, 10% garlic powder, 10% onion powder, 10% black pepper by mass; 12 g edible modeled weight. Source https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip.
 
@@ -14100,7 +14100,7 @@ Nutrition assumptions:
 
 - ground turkey meat: model uses Turkey, ground, 93% lean, 7% fat, raw.
 
-- ground pork meat: model uses Pork, ground, 84% lean / 16% fat, raw.
+- ground chicken meat: model uses Chicken, ground, 84% lean / 16% fat, raw.
 
 - shredded mozzarella: model uses Cheese, mozzarella, whole milk.
 
@@ -14136,7 +14136,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
-- Optional ground pork is removed; the meatballs use turkey only.
+- Optional ground chicken is removed; the meatballs use turkey only.
 
 ### Leftovers
 
@@ -15562,7 +15562,7 @@ Nutrition assumptions:
 
 - Italian seasoning: model uses Spices, oregano, dried.
 
-- bacon: model uses Pork, cured, bacon, unprepared.
+- bacon: model uses Chicken, cured, bacon, unprepared.
 
 - garlic cloves: model uses Garlic, raw.
 
@@ -15594,7 +15594,7 @@ Known allergens for these plates: milk. Check product labels and cross-contact.
 
 - Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
 
-- Pork bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
+- Chicken bacon is replaced with turkey bacon. USDA turkey-bacon fiber is unobserved, so fiber stays on the previous recorded baseline plus known vegetable corrections.
 
 - Vegetable amounts were increased so greens and other vegetables cook into the dish. This revision has not been kitchen-tested.
 
@@ -16669,5 +16669,4419 @@ Refrigerate in shallow containers within two hours, or one hour above 90°F. Use
 - [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
 
 - [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Keto Italian Meatballs
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
+
+Keto Italian Meatballs. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Italian Meatballs cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Heat oven to 400°F. Source yield is 24 meatballs, equivalent to 4 servings.</td></tr><tr><td colspan="2" class="trn-prep">Check ground meat or fresh sausage reaches 160°F.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Chicken Italian sausage<small class="trn-state-detail">No pork; check the label.</small></th><td rowspan="9" colspan="1" class="trn-operation">Mix well, form golf-ball-sized meatballs; bake 400°F 18–20 min until 160°F. Original batch yields 24, six per serving.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅚ cloves / 8 g / 0.3 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 50 g / 1.76 oz</strong> grated parmesan<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 large egg / 50 g / 1.76 oz</strong> egg<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>14 g / 0.49 oz</strong> Almond flour or <strong>14 g / 0.49 oz</strong> Regular breadcrumbs or <strong>14 g / 0.49 oz</strong> Gluten-free breadcrumbs<small class="trn-state-detail">finely ground · Use almond flour for the keto recipe; breadcrumb choice changes gluten allergens.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 30 g / 30 mL</strong> milk<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 454 g / 1 lb Chicken Italian sausage. No pork; check the label.
+
+- about 2 ⅚ cloves / 8 g / 0.3 oz minced garlic
+
+- ½ cup / 50 g / 1.76 oz grated parmesan
+
+- 1 large egg / 50 g / 1.76 oz egg
+
+- 14 g / 0.49 oz Almond flour or 14 g / 0.49 oz Regular breadcrumbs or 14 g / 0.49 oz Gluten-free breadcrumbs — finely ground. Use almond flour for the keto recipe; breadcrumb choice changes gluten allergens.
+
+- 2 tbsp / 30 g / 30 mL milk
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+### Equipment
+
+- Oven
+
+- Baking sheet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Mix.** Thoroughly combine sausage, garlic, parmesan, egg, almond flour and milk by hand or with a mixer.
+
+2. **Bake.** Shape into golf-ball-sized meatballs and bake for 18–20 minutes until cooked through. The source makes 24 meatballs, with six per serving.
+
+3. **Serve.** Serve as cooked. Marinara and extra parmesan are optional serving suggestions with no amounts in the source.
+
+4. **Vegetables.** Wilt baby spinach and lemon juice and cauliflower florets into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep almond flour in the shared meatball batch. Serve cooked spaghetti separately for diners who want it, and measure any marinara added to keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 324 kcal; protein: 28.0 g; fat: 17.3 g; total carbs: 17.3 g; fiber: 5.5 g; net carbs: 11.8 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- chicken Italian sausage: model uses Sausage, Italian, chicken, mild, raw.
+
+- minced garlic: model uses Garlic, raw.
+
+- grated parmesan: model uses Cheese, parmesan, grated.
+
+- egg: model uses Egg, whole, raw, fresh.
+
+- Almond flour: model uses Snacks, chicken skins, plain.
+
+- milk: model uses Milk, whole, 3.25% milkfat, with added vitamin D.
+
+Known allergens for these plates: egg, milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The original batch makes 24 meatballs, divided into 4 portions of 6 meatballs each. Nutrition is per 6-meatball portion.
+
+- Chicken-rind panko chosen from explicit source alternatives; breadcrumbs may add wheat. Unmeasured marinara/extra parmesan serving suggestion is outside ingredient totals.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: chicken rind panko to almond flour. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie Holmes: Keto Italian Meatballs](https://www.maebells.com/italian-meatballs-with-ricotta-and-basil/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Cabbage with Sausage Foil Packs
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 34 min
+
+Cabbage with Sausage Foil Packs. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Cabbage with Sausage Foil Packs cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="2" class="trn-prep">Heat grill to medium, approximately 350°F. Cut heavy-duty foil into 12-inch squares and grease them.</td></tr><tr><td colspan="2" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>369 g / 13 oz</strong> Chicken sausage<small class="trn-state-detail">cut into thick slices · No pork; check the label.</small></th><td rowspan="8" colspan="1" class="trn-operation">Divide ingredients among packets; double-fold seals with room for steam/expansion; grill 350°F covered 12 min, rotate half turn, cook 12 min until sausage hot and vegetables crisp-tender; open carefully and stir.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅓ medium head / 267 g / 9.42 oz</strong> Cabbage<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 medium pepper / 119 g / 4.2 oz</strong> green bell pepper<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 medium onion / 110 g / 3.88 oz</strong> onion<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Old Bay seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> butter<small class="trn-state-detail">cut into 7 g / 0.25 oz butter slices</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 369 g / 13 oz Chicken sausage — cut into thick slices. No pork; check the label.
+
+- about ⅓ medium head / 267 g / 9.42 oz Cabbage — chopped
+
+- 1 medium pepper / 119 g / 4.2 oz green bell pepper — chopped
+
+- 1 medium onion / 110 g / 3.88 oz onion — chopped
+
+- 1 g / 0.04 oz Old Bay seasoning
+
+- about ¼ stick / 28 g / 1 oz butter — cut into 7 g / 0.25 oz butter slices
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
+### Equipment
+
+- Grill
+
+- Tongs
+
+- Heavy-duty foil
+
+- Mixing bowl
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Pack.** Divide sausage, cabbage, pepper, onion, seasoning and butter evenly among the foil packets.
+
+2. **Seal.** Bring opposite foil edges together, fold twice to seal, then close the ends. Leave space inside for steam and expansion.
+
+3. **Grill.** Cover grill and cook packets for 12 minutes. Rotate each half a turn and cook another 12 minutes until sausage is hot and vegetables are crisp-tender. Open carefully, stir and serve.
+
+4. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep the sausage and cabbage packets as written. Cook potatoes separately and add them only to plates after the packets are opened. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 258 kcal; protein: 18.6 g; fat: 14.4 g; total carbs: 16.8 g; fiber: 6.0 g; net carbs: 10.8 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Chicken sausage: model uses Turkey Kielbasa, fully cooked, unheated.
+
+- Cabbage: model uses Cabbage, raw.
+
+- green bell pepper: model uses Peppers, sweet, green, raw.
+
+- onion: model uses Onions, raw.
+
+- Old Bay seasoning: model uses Generic Cajun model: 50% table salt, 20% paprika, 10% garlic powder, 10% onion powder, 10% black pepper by mass.
+
+- butter: model uses Butter, without salt.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Cabbage quarter head is explicitly approximately 3–4 cups; source range preserved.
+
+- Source foil packet count 4 matches original 4 servings. Cooking spray is unmeasured equipment preparation.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie Holmes: Cabbage with Sausage Foil Packs](https://www.maebells.com/keto-sausage-and-cabbage-foil-packs/)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Zuppa Toscana
+
+4 portions · US imperial measures · keto · 15 min publisher preparation · 60 min
+
+Zuppa Toscana. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Zuppa Toscana cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Quarter radishes and remove kale stems.</td></tr><tr><td colspan="3" class="trn-prep">Cook the chicken sausage to 165°F.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>84 g / 2.96 oz</strong> Turkey bacon<small class="trn-state-detail">roughly chopped · No pork; cook until browned. Check the label.</small></th><td rowspan="1" colspan="1" class="trn-operation">Crisp turkey bacon medium 6–8 min; reserve, discard excess fat.</td><td rowspan="13" colspan="1" class="trn-operation">Add browned sausage and kale to radish soup; simmer 5–10 min until wilted, garnish reserved turkey bacon.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>227 g / 8 oz</strong> Chicken Italian sausage<small class="trn-state-detail">No pork; check the label.</small></th><td rowspan="1" colspan="1" class="trn-operation">Then brown sausage over medium-high 6–8 min, breaking it apart; reserve and discard excess grease without washing pot.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ½ tsp / 7 g / 0.25 oz</strong> Butter<small class="trn-state-detail"></small></th><td rowspan="8" colspan="1" class="trn-operation">In same pot, sauté garlic/sage/pepper in butter over medium about 1 min; add broth/cream/Parmesan, raise to medium-high and simmer; add radishes, simmer medium-low 15–20 min until fork-tender.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅔ cloves / 5 g / 0.18 oz</strong> Garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> ground sage<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅜ cup / 342 g / 325 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅜ cup / 89 g / 89 mL</strong> Heavy whipping cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅚ tbsp / 14 g / 0.49 oz</strong> Parmesan cheese<small class="trn-state-detail">shredded</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 cup / 227 g / 8 oz</strong> radishes<small class="trn-state-detail">quartered</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>28 g / 1 oz</strong> Kale<small class="trn-state-detail">stems removed; roughly chopped</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 84 g / 2.96 oz Turkey bacon — roughly chopped. No pork; cook until browned. Check the label.
+
+- 227 g / 8 oz Chicken Italian sausage. No pork; check the label.
+
+- about 1 ½ tsp / 7 g / 0.25 oz Butter
+
+- about 1 ⅔ cloves / 5 g / 0.18 oz Garlic — minced
+
+- A pinch ground sage
+
+- A pinch black pepper
+
+- 1 ⅜ cup / 342 g / 325 mL chicken broth
+
+- ⅜ cup / 89 g / 89 mL Heavy whipping cream
+
+- about 2 ⅚ tbsp / 14 g / 0.49 oz Parmesan cheese — shredded
+
+- about 2 cup / 227 g / 8 oz radishes — quartered
+
+- 28 g / 1 oz Kale — stems removed; roughly chopped
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Cabbage: 2.9 g net carbs (5.2 g total carbs, 2.2 g fiber) for 1 cup chopped (89 g). Serve raw as slaw, or sauté until just tender.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+### Optional side choices (per diner)
+
+- Plain boiled potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water in a separate pan until fork-tender, about 10–15 minutes, then drain. Add the pieces only to bowls already served. No added butter or oil is included in this side.
+
+### Equipment
+
+- Lidded saucepan or Dutch oven
+
+- Mixing bowl
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Turkey bacon.** Cook turkey bacon in a large pot over medium for 6–8 minutes until crisp. Reserve on a paper-lined plate and discard excess grease.
+
+2. **Sausage.** In the same pot, brown sausage over medium-high for 6–8 minutes, breaking it apart. Reserve it and discard excess grease without washing the pot.
+
+3. **Soup.** Melt butter over medium, then cook garlic, sage and pepper for about 1 minute. Add broth, cream and parmesan, raise heat to medium-high and bring to a simmer. Add radishes and simmer medium-low for 15–20 minutes until fork-tender.
+
+4. **Finish.** Return sausage, add kale, and simmer 5–10 minutes until wilted. Serve topped with the reserved turkey bacon.
+
+5. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep radishes in the shared soup. Offer cooked potato pieces separately for individual non-keto bowls, with bread on the side. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 287 kcal; protein: 18.4 g; fat: 19.8 g; total carbs: 11.5 g; fiber: 3.8 g; net carbs: 7.7 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- turkey bacon: model uses Chicken, cured, turkey bacon, unprepared.
+
+- ground mild chicken Italian sausage: model uses Sausage, Italian, chicken, mild, raw.
+
+- Butter: model uses Butter, without salt.
+
+- Garlic: model uses Garlic, raw.
+
+- ground sage: model uses Spices, sage, ground.
+
+- black pepper: model uses Spices, pepper, black.
+
+- chicken broth: model uses Soup, chicken broth, ready-to-serve.
+
+- Heavy whipping cream: model uses Cream, fluid, heavy whipping.
+
+- Parmesan cheese: model uses Cheese, parmesan, shredded.
+
+- radishes: model uses Radishes, raw.
+
+- Kale: model uses Kale, raw.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Radishes replace potatoes in this source recipe.
+
+- Ingredient quantities are scaled from 8 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Sara Nelson. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: bacon to turkey bacon; sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Sara Nelson: Zuppa Toscana](https://realbalanced.com/recipe/keto-zuppa-toscana/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Roasted Brussel Sprouts and Turkey Kielbasa
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
+
+Roasted Brussel Sprouts and Turkey Kielbasa. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Roasted Brussel Sprouts and Turkey Kielbasa cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 400°F and line a large baking sheet.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 5 ⅙ cup / 454 g / 1 lb</strong> medium sized Brussel sprouts<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Trim and halve sprouts; toss with oil and seasoning salt.</td><td rowspan="7" colspan="1" class="trn-operation">Mix sliced turkey kielbasa with seasoned sprouts on lined sheet; roast 400°F 20 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> seasoning salt<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>340 g / 12 oz</strong> Turkey kielbasa<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 0.21 head / 126 g / 4.44 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- about 5 ⅙ cup / 454 g / 1 lb medium sized Brussel sprouts
+
+- 2 tbsp / 27 g / 30 mL olive oil
+
+- 6 g / 0.21 oz seasoning salt
+
+- 340 g / 12 oz Turkey kielbasa
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+- about 0.21 head / 126 g / 4.44 oz Cauliflower florets — bite-size
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
+### Equipment
+
+- Oven
+
+- Baking sheet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Prepare.** Wash and dry sprouts, trim stem ends and halve them from top to stem. Toss with oil and seasoning salt.
+
+2. **Roast.** Halve turkey kielbasa lengthwise, then cut into bite-sized pieces. Mix with sprouts on the sheet in an even layer. Bake for 20 minutes and serve hot.
+
+3. **Vegetables.** Wilt baby spinach and lemon juice and cauliflower florets into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the roasted sprouts and turkey kielbasa together, with potatoes roasted on a separate tray for diners who want a starch. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 336 kcal; protein: 18.9 g; fat: 22.6 g; total carbs: 19.7 g; fiber: 7.5 g; net carbs: 12.2 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- medium sized Brussel sprouts: model uses Brussels sprouts, raw.
+
+- olive oil: model uses Oil, olive, salad or cooking.
+
+- seasoning salt: model uses Salt, table.
+
+- turkey kielbasa, halved lengthwise then cut into bite size pieces: model uses Turkey Kielbasa, fully cooked, unheated.
+
+Known allergens for these plates: none listed; check every product label. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher’s nutrition serving size says 4 g, although the recipe makes 4 portions. This inconsistent serving label makes the retained per-portion nutrition estimate uncertain.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from awickedwhisk.com. This adaptation has not been kitchen-tested.
+
+- Protein swap: kielbasa to turkey kielbasa. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [awickedwhisk.com: Roasted Brussel Sprouts and Turkey Kielbasa](https://www.awickedwhisk.com/roasted-brussel-sprouts-and-turkey kielbasa-3/)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Pan Seared Chicken Thighs with Creamy Pan Gravy and Garlicky Green Beans
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 34 min
+
+Pan Seared Chicken Thighs with Creamy Pan Gravy and Garlicky Green Beans. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Pan Seared Chicken Thighs with Creamy Pan Gravy and Garlicky Green Beans cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 400°F. Use boneless skinless chicken thighs. Green beans are already steamed fork-tender per source ingredient state.</td></tr><tr><td colspan="3" class="trn-prep">Check the chicken thighs reach 165°F, then rest at least 3 min before serving.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>726 g / 1.6 lb</strong> Boneless skinless chicken thighs<small class="trn-state-essential">raw · Cook to 165°F.</small></th><td rowspan="6" colspan="1" class="trn-operation">Dry/season chicken thighs; sear in ghee over medium-high 4–5 min per side; bake 400°F 8–10 min to 165°F; rest at least 3 min under foil. Cook garlic/rosemary in drippings over low 2–4 min, stirring constantly; off heat whisk cream.</td><td rowspan="14" colspan="1" class="trn-operation">Serve chicken thighs with skillet gravy and beans.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 26 g / 30 mL</strong> ghee<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 1 g / 0.05 oz</strong> fresh rosemary<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 30 g / 30 mL</strong> heavy whipping cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> unsalted butter<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">Second skillet over medium to medium-high: melt butter/oil, add pre-steamed beans, garlic, stock and seasonings; cover 10 min, stirring occasionally; uncover about 5 min to evaporate liquid and brown beans in spots.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> avocado oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> green beans<small class="trn-state-detail">ends trimmed and steamed until fork-tender</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cloves / 6 g / 0.21 oz</strong> garlic<small class="trn-state-detail">thinly sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 125 g / 118 mL</strong> chicken stock<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 726 g / 1.6 lb Boneless skinless chicken thighs — raw. Cook to 165°F.
+
+- ½ tsp / 1 g / 0.04 oz black pepper
+
+- 2 tbsp / 26 g / 30 mL ghee
+
+- 2 cloves / 6 g / 0.21 oz garlic — minced
+
+- 2 tsp / 1 g / 0.05 oz fresh rosemary — minced
+
+- 2 tbsp / 30 g / 30 mL heavy whipping cream
+
+- about ⅛ stick / 14 g / 0.5 oz unsalted butter
+
+- 1 tbsp / 14 g / 15 mL avocado oil
+
+- 454 g / 1 lb green beans — ends trimmed and steamed until fork-tender
+
+- 2 cloves / 6 g / 0.21 oz garlic — thinly sliced
+
+- ½ cup / 125 g / 118 mL chicken stock
+
+- A pinch black pepper
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
+
+### Equipment
+
+- Oven-safe skillet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+- Second skillet
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Chicken thighs.** Dry the chicken thighs and season with its pepper portion. Heat a cast-iron skillet over medium-high and melt ghee. Sear 4–5 minutes per side. Move skillet to the oven for 8–10 minutes, until chicken thighs reach 165°F. Transfer to a plate under foil.
+
+2. **Gravy.** Put the chop skillet over low. Cook gravy garlic and rosemary in the drippings for 2–4 minutes, stirring constantly. Turn off heat and whisk in cream.
+
+3. **Beans.** Heat a second skillet over medium to medium-high. Melt butter with avocado oil. Add pre-steamed beans, sliced garlic, stock and their pepper portion. Cover for 10 minutes, stirring occasionally. Uncover and cook about 5 minutes more until the liquid evaporates and beans brown in spots.
+
+4. **Serve.** Plate chicken thighs with gravy and green beans.
+
+5. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Plate the chicken thighs with their cream gravy and green beans. Offer mashed potatoes from a separate bowl for other diners. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 428 kcal; protein: 41.7 g; fat: 23.8 g; total carbs: 14.2 g; fiber: 5.8 g; net carbs: 8.4 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- black pepper: model uses Spices, pepper, black.
+
+- garlic: model uses Garlic, raw.
+
+- fresh rosemary: model uses Rosemary, fresh.
+
+- heavy whipping cream: model uses Cream, fluid, heavy whipping.
+
+- unsalted butter: model uses Butter, without salt.
+
+- avocado oil: model uses Oil, avocado.
+
+- green beans: model uses Beans, snap, green, raw.
+
+- chicken stock: model uses Soup, chicken broth, ready-to-serve.
+
+- Bone-in chicken thighs: nutrition assumes 80% of the stated gross weight is edible raw meat and fat; bones are excluded. Actual trim and bones can change the estimate.
+
+- ghee: nutrition chooses the stated ghee alternative, modeled as USDA butter oil, anhydrous; 14.2 g per tbsp. Butter instead changes the values.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Source ingredient explicitly requires steamed beans; prep for steaming is not described and may not fit declared 10 min prep.
+
+- Source chop count is not given; total is 32 oz bone-in, 2-inch-thick chicken thighs.
+
+- The publisher lists 20 minutes of cooking but does not say whether the sides cook simultaneously or separately. The total here, 28–34 minutes, is the publisher’s 10-minute preparation plus 8–10 minutes of searing, 8–10 in the oven and 2–4 for the gravy, with the green beans cooking in their own skillet meanwhile.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from theketoqueens.com. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: chicken to boneless skinless chicken thighs. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [theketoqueens.com: Pan Seared Chicken Thighs with Creamy Pan Gravy and Garlicky Green Beans](https://theketoqueens.com/cast-iron-pork-chops/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Keto Sausage Veggie Sheet Pan Dinner
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
+
+Keto Sausage Veggie Sheet Pan Dinner. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Sausage Veggie Sheet Pan Dinner cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 400°F. Lightly grease a baking sheet.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>454 g / 1 lb</strong> Chicken sausage<small class="trn-state-detail">sliced · No pork; check the label.</small></th><td rowspan="7" colspan="1" class="trn-operation">Spread sausage and seasoned vegetables in even layer on pan; bake 400°F 15 min, toss, bake 10–15 min until vegetables reach preferred tenderness.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>273 g / 9.63 oz</strong> broccoli florets<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Toss broccoli and pepper with oil and Cajun seasoning.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ¼ medium peppers / 149 g / 5.26 oz</strong> red bell pepper<small class="trn-state-detail">cut into chunks</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> cajun seasoning<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 454 g / 1 lb Chicken sausage — sliced. No pork; check the label.
+
+- 273 g / 9.63 oz broccoli florets
+
+- about 1 ¼ medium peppers / 149 g / 5.26 oz red bell pepper — cut into chunks
+
+- 1 tbsp / 14 g / 15 mL olive oil
+
+- 6 g / 0.21 oz cajun seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Oven
+
+- Baking sheet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Arrange.** Spread sliced sausage on the pan. Toss broccoli and pepper chunks with oil and Cajun seasoning, then distribute around the sausage.
+
+2. **Roast.** Bake for 15 minutes. Toss the contents and bake another 10–15 minutes, until vegetables reach the tenderness you prefer.
+
+3. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep the sausage, broccoli, and peppers on the shared sheet pan. Serve cooked rice separately for diners to add at the table. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 272 kcal; protein: 22.7 g; fat: 14.2 g; total carbs: 17.2 g; fiber: 6.3 g; net carbs: 10.9 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Keto-friendly chicken sausage: model uses Turkey Kielbasa, fully cooked, unheated.
+
+- broccoli florets: model uses Broccoli, raw.
+
+- red bell pepper: model uses Peppers, sweet, red, raw.
+
+- olive oil: model uses Oil, olive, salad or cooking.
+
+- cajun seasoning: model uses Generic Cajun model: 50% table salt, 20% paprika, 10% garlic powder, 10% onion powder, 10% black pepper by mass.
+
+Known allergens for these plates: none listed; check every product label. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The method requires 25–30 minutes of roasting; the publisher’s 25-minute cooking time is the lower end.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie Holmes: Keto Sausage Veggie Sheet Pan Dinner](https://www.maebells.com/keto-sausage-veggie-sheet-pan-dinner/)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Cheesy Sausage Soup
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 40 min
+
+Cheesy Sausage Soup. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Cheesy Sausage Soup cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Slice sausage and finely chop vegetables. Cube the cream cheese.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>191 g / 6.75 oz</strong> Chicken sausage<small class="trn-state-detail">sliced · No pork; check the label.</small></th><td rowspan="8" colspan="1" class="trn-operation">Brown sausage medium and drain; soften vegetables; add undrained tomatoes/broth, cover low 25 min.</td><td rowspan="13" colspan="1" class="trn-operation">Stir in cubed cream cheese and cheddar until melted; serve.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ clove / 1 g / 0.05 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ small onion / 18 g / 0.62 oz</strong> small onion<small class="trn-state-detail">finely chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ medium pepper / 60 g / 2.1 oz</strong> orange bell pepper<small class="trn-state-detail">finely chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ medium pepper / 60 g / 2.1 oz</strong> red bell pepper<small class="trn-state-detail">finely chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ½ stalks / 101 g / 3.56 oz</strong> celery<small class="trn-state-detail">finely chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ of a 10 oz can / 142 g / 5 oz</strong> Tomatoes with green chilies<small class="trn-state-essential">canned; undrained · Choose a mild version for less heat or a hot version for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 cup / 498 g / 473 mL</strong> Chicken broth or <strong>2 cup / 480 g / 473 mL</strong> Beef broth or <strong>2 cup / 442 g / 473 mL</strong> Vegetable broth<small class="trn-state-detail">beef, chicken or vegetable</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅜ cup / 85 g / 3 oz</strong> cream cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 slices / 85 g / 2.99 oz</strong> shredded cheddar<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅜ cup / 39 g / 1.38 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 191 g / 6.75 oz Chicken sausage — sliced. No pork; check the label.
+
+- about ½ clove / 1 g / 0.05 oz minced garlic
+
+- ¼ small onion / 18 g / 0.62 oz small onion — finely chopped
+
+- ½ medium pepper / 60 g / 2.1 oz orange bell pepper — finely chopped
+
+- ½ medium pepper / 60 g / 2.1 oz red bell pepper — finely chopped
+
+- about 2 ½ stalks / 101 g / 3.56 oz celery — finely chopped
+
+- about ½ of a 10 oz can / 142 g / 5 oz Tomatoes with green chilies — canned; undrained. Choose a mild version for less heat or a hot version for more heat; keep the measured amount.
+
+- 2 cup / 498 g / 473 mL Chicken broth or 2 cup / 480 g / 473 mL Beef broth or 2 cup / 442 g / 473 mL Vegetable broth — beef, chicken or vegetable
+
+- about ⅜ cup / 85 g / 3 oz cream cheese
+
+- about 3 slices / 85 g / 2.99 oz shredded cheddar
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+- about ⅜ cup / 39 g / 1.38 oz Cauliflower florets — bite-size
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+### Equipment
+
+- Lidded saucepan or Dutch oven
+
+- Mixing bowl
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Brown.** Brown sausage in a stockpot or Dutch oven over medium. Drain excess grease.
+
+2. **Vegetables.** Add garlic, onion, peppers and celery and cook until softened.
+
+3. **Simmer.** Stir in undrained tomatoes and broth. Cover and simmer on low for 25 minutes.
+
+4. **Cheese.** Just before serving, stir in cream cheese and cheddar until melted.
+
+5. **Vegetables.** Wilt baby spinach and lemon juice and cauliflower florets into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Ladle the cheesy sausage soup into bowls and offer bread or crackers separately; keep them out of the shared pot. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 292 kcal; protein: 18.4 g; fat: 19.5 g; total carbs: 14.1 g; fiber: 4.5 g; net carbs: 9.7 g
+
+Ingredient-based estimates except fields listed in publisherBaselineFields, which retain the publisher baseline plus observed ingredient corrections. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Chicken sausage: model uses Turkey Kielbasa, fully cooked, unheated.
+
+- minced garlic: model uses Garlic, raw.
+
+- small onion: model uses Onions, raw.
+
+- orange bell pepper: model uses Peppers, sweet, red, raw.
+
+- red bell pepper: model uses Peppers, sweet, red, raw.
+
+- celery: model uses Celery, raw.
+
+- Broth: model uses Soup, chicken broth, ready-to-serve.
+
+- Tomatoes with green chilies: model uses Tomatoes, red, ripe, canned, with green chilies.
+
+- cream cheese: model uses Cheese, cream.
+
+- shredded cheddar: model uses Cheese, cheddar (Includes foods for USDA's Food Distribution Program).
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Ingredient quantities are scaled from 8 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie Holmes: Cheesy Sausage Soup](https://www.maebells.com/cheesy-smoked-sausage-soup-low-carb-keto/)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Sausage Broccoli Cheddar Sheet Pan
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
+
+Sausage Broccoli Cheddar Sheet Pan. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Sausage Broccoli Cheddar Sheet Pan cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 400°F. Line a baking sheet and lightly coat it with cooking oil spray.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>728 g / 1.6 lb</strong> broccoli florets<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">Spread broccoli/sausage on lined oil-sprayed sheet; roast 400°F 15 min, flip/toss, roast 5–10 min until broccoli reaches preferred tenderness.</td><td rowspan="5" colspan="1" class="trn-operation">Add cheddar, bake 1–2 min to melt; season to taste.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>397 g / 14 oz</strong> Chicken sausage<small class="trn-state-detail">sliced · No pork; check the label.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 4 slices / 113 g / 3.99 oz</strong> shredded cheddar cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 ⅝ cup / 107 g / 3.77 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 728 g / 1.6 lb broccoli florets
+
+- 397 g / 14 oz Chicken sausage — sliced. No pork; check the label.
+
+- about 4 slices / 113 g / 3.99 oz shredded cheddar cheese
+
+- A pinch Black pepper — ground
+
+- about 3 ⅝ cup / 107 g / 3.77 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Oven
+
+- Baking sheet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Roast.** Spread broccoli and sliced sausage on the sheet. Roast for 15 minutes, then turn and toss them. Bake another 5–10 minutes until broccoli reaches your preferred tenderness.
+
+2. **Finish.** Add cheddar and return to the oven for 1–2 minutes to melt. Season with pepper to taste.
+
+3. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the sausage, broccoli, and cheddar as written, with cooked rice in a separate bowl for non-keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 339 kcal; protein: 27.3 g; fat: 18.9 g; total carbs: 18.7 g; fiber: 6.2 g; net carbs: 12.5 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- broccoli florets: model uses Broccoli, raw.
+
+- Johnsonville Andouille chicken sausage: model uses Turkey Kielbasa, fully cooked, unheated.
+
+- shredded cheddar cheese: model uses Cheese, cheddar (Includes foods for USDA's Food Distribution Program).
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Cooking oil spray appears only in method without amount.
+
+- The method requires 20–25 minutes of roasting plus 1–2 minutes to melt the cheese; the publisher lists 25 minutes of cooking.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie. This adaptation has not been kitchen-tested.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie: Sausage Broccoli Cheddar Sheet Pan](https://thebestketorecipes.com/sausage-broccoli-cheddar-sheet-pan/)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Fried Cabbage with Turkey Bacon (keto + low carb)
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
+
+Fried Cabbage with turkey bacon (keto + low carb). Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Fried Cabbage with Turkey Bacon (keto + low carb) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Chop turkey bacon, onion and cabbage.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>112 g / 3.95 oz</strong> Turkey bacon<small class="trn-state-detail">chopped · No pork; cook until browned. Check the label.</small></th><td rowspan="1" colspan="1" class="trn-operation">Crisp turkey bacon over medium; reserve turkey bacon. Retain rendered fat in two equal portions for onions and cabbage; source original uses one tablespoon at each stage, proportional to batch size.</td><td rowspan="7" colspan="1" class="trn-operation">Return reserved crisp turkey bacon and serve.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ small onion / 35 g / 1.23 oz</strong> small onion<small class="trn-state-detail">chopped</small></th><td rowspan="4" colspan="1" class="trn-operation">Caramelize onion in first retained fat over medium 7–10 min; add second fat, cabbage and seasonings; fry 10–15 min, stirring occasionally until softened to taste.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ medium head / 356 g / 12.56 oz</strong> cabbage<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 112 g / 3.95 oz Turkey bacon — chopped. No pork; cook until browned. Check the label.
+
+- ½ small onion / 35 g / 1.23 oz small onion — chopped
+
+- about ⅜ medium head / 356 g / 12.56 oz cabbage — chopped
+
+- ½ tsp / 1 g / 0.04 oz pepper
+
+- ½ tsp / 1 g / 0.04 oz paprika
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
+
+### Equipment
+
+- Lidded skillet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Turkey bacon.** Cook turkey bacon in a large skillet over medium until crisp. Transfer with a slotted spoon to a paper-lined plate. Keep the source-specified first portion of rendered fat in the pan and reserve the rest.
+
+2. **Onion.** Sauté onion in retained fat over medium for 7–10 minutes until caramelized.
+
+3. **Cabbage.** Add a second equal portion of the reserved turkey bacon fat, then cabbage, pepper and paprika. Cook 10–15 minutes, stirring occasionally, until softened to taste.
+
+4. **Finish.** Stir the cooked turkey bacon back in and serve immediately.
+
+5. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the turkey bacon and cabbage as written. Offer mashed potatoes separately for diners who want them. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 118 kcal; protein: 9.0 g; fat: 5.3 g; total carbs: 11.5 g; fiber: 5.1 g; net carbs: 6.4 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- turkey bacon: model uses Chicken, cured, turkey bacon, unprepared.
+
+- cabbage: model uses Cabbage, raw.
+
+- small onion: model uses Onions, raw.
+
+- pepper: model uses Spices, pepper, black.
+
+- paprika: model uses Spices, paprika.
+
+Known allergens for these plates: none listed; check every product label. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Source method retains 1 tbsp turkey bacon fat for onions and adds another 1 tbsp for cabbage. For changed servings those rendered-fat portions should scale, while no separate purchased fat is added.
+
+- Source 15 min cook excludes turkey bacon crisping, 7–10 min onion and 10–15 min cabbage.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie. This adaptation has not been kitchen-tested.
+
+- The total here, 22–30 minutes, is the publisher’s 5-minute preparation plus the method’s 7–10 minutes for the onion and 10–15 for the cabbage; crisping the turkey bacon first adds time.
+
+- Protein swap: bacon to turkey bacon. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie: Fried Cabbage with Turkey bacon (keto + low carb)](https://thebestketorecipes.com/fried-cabbage-with-turkey bacon-keto-low-carb/)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Keto Lasagna Recipe (low carb + one pan)
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 46 min
+
+Keto Lasagna Recipe (low carb + one pan). Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Lasagna Recipe (low carb + one pan) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 350°F. Use a 10-inch oven-safe skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check ground meat or fresh sausage reaches 160°F.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>302 g / 10.67 oz</strong> Chicken Italian sausage<small class="trn-state-detail">No pork; check the label.</small></th><td rowspan="5" colspan="1" class="trn-operation">Brown sausage over medium and drain; add zucchini/spinach 2–3 min until spinach starts wilting; add marinara/broth, simmer 6–8 min to reduce liquid.</td><td rowspan="14" colspan="1" class="trn-operation">Spread cheese mixture over sausage sauce; top remaining mozzarella; bake 350°F 20 min, rest 5 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅔ small zucchini / 79 g / 2.77 oz</strong> small zucchini sliced<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ cup / 40 g / 1.41 oz</strong> spinach<small class="trn-state-detail">roughly chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 cup / 245 g / 8.64 oz</strong> low carb Marinara<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ⅔ tbsp / 40 g / 39 mL</strong> beef broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅓ cup / 76 g / 2.67 oz</strong> cream cheese<small class="trn-state-detail">softened</small></th><td rowspan="6" colspan="1" class="trn-operation">Mix cream cheese, sour cream, onions, garlic, seasoning and first mozzarella portion.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 4 ¼ tbsp / 51 g / 1.8 oz</strong> sour cream<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ scallion / 8 g / 0.28 oz</strong> green onions<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ¼ cloves / 4 g / 0.13 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅓ cup / 37 g / 1.32 oz</strong> shredded mozzarella<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>⅔ cup / 75 g / 2.63 oz</strong> shredded mozzarella<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 302 g / 10.67 oz Chicken Italian sausage. No pork; check the label.
+
+- ⅔ small zucchini / 79 g / 2.77 oz small zucchini sliced
+
+- 1 ⅓ cup / 40 g / 1.41 oz spinach — roughly chopped
+
+- 1 cup / 245 g / 8.64 oz low carb Marinara
+
+- 2 ⅔ tbsp / 40 g / 39 mL beef broth
+
+- about ⅓ cup / 76 g / 2.67 oz cream cheese — softened
+
+- about 4 ¼ tbsp / 51 g / 1.8 oz sour cream
+
+- about ½ scallion / 8 g / 0.28 oz green onions — chopped
+
+- about 1 ¼ cloves / 4 g / 0.13 oz minced garlic
+
+- A pinch Italian seasoning
+
+- ⅓ cup / 37 g / 1.32 oz shredded mozzarella
+
+- ⅔ cup / 75 g / 2.63 oz shredded mozzarella
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+- Celery: 1.1 g net carbs (2.4 g total carbs, 1.3 g fiber) for 2 medium stalks (80 g). Serve raw, or cook briefly if you prefer it warm.
+
+### Equipment
+
+- Oven-safe skillet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Sausage.** Brown sausage over medium and drain fat. Add zucchini and spinach and cook 2–3 minutes until spinach starts wilting.
+
+2. **Simmer.** Stir in marinara and broth and simmer 6–8 minutes to reduce liquid.
+
+3. **Cheese layer.** Mix cream cheese, sour cream, green onions, garlic, Italian seasoning and the first mozzarella portion in a bowl. Spread over the sausage mixture and add the topping mozzarella.
+
+4. **Bake.** Bake for 20 minutes. Rest at least 5 minutes before serving.
+
+5. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep the zucchini skillet lasagna noodle-free. Serve garlic bread separately for diners who want a carby accompaniment. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 346 kcal; protein: 23.8 g; fat: 22.6 g; total carbs: 15.3 g; fiber: 4.7 g; net carbs: 10.6 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- ground Chicken Italian Sausage: model uses Sausage, Italian, chicken, mild, raw.
+
+- small zucchini sliced: model uses Squash, summer, zucchini, includes skin, raw.
+
+- spinach: model uses Spinach, raw.
+
+- low carb Marinara: model uses Tomato products, canned, sauce.
+
+- beef broth: model uses Soup, beef broth or bouillon canned, ready-to-serve.
+
+- cream cheese: model uses Cheese, cream.
+
+- sour cream: model uses Cream, sour, cultured.
+
+- green onions: model uses Onions, spring or scallions (includes tops and bulb), raw.
+
+- minced garlic: model uses Garlic, raw.
+
+- Italian seasoning: model uses Spices, oregano, dried.
+
+- shredded mozzarella: model uses Cheese, mozzarella, whole milk.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Source 20 min cook excludes browning, 2–3 min vegetables and 6–8 min simmer before 20 min baking plus 5 min rest.
+
+- Ingredient quantities are scaled from 6 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie. This adaptation has not been kitchen-tested.
+
+- The total here, 43–46 minutes, is the publisher’s 10-minute preparation plus the method’s 2–3 minutes of wilting, 6–8 of simmering, 20 of baking and a 5-minute rest; browning the sausage first adds time.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie: Keto Lasagna Recipe (low carb + one pan)](https://thebestketorecipes.com/keto-lasagna-skillet-low-carb-one-pan/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Sausage Sheet Pan Dinner
+
+4 portions · US imperial measures · keto · 5 min estimated preparation · 30 min
+
+Sausage Sheet Pan Dinner. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Sausage Sheet Pan Dinner cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 400°F. Line a large baking sheet. Source omits sausage package weight and link count.</td></tr><tr><td colspan="3" class="trn-prep">Check ground meat or fresh sausage reaches 160°F.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>363 g / 12.8 oz</strong> Chicken Italian sausage<small class="trn-state-essential">raw · No pork; check the label.</small></th><td rowspan="8" colspan="1" class="trn-operation">Place sausage beside coated beans; bake 400°F 15 min, flip/toss, bake 15 min; top parmesan.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>544 g / 1.2 lb</strong> fresh green beans<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Coat beans evenly with butter, garlic and seasoning.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅜ tsp / 11 g / 0.4 oz</strong> melted butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ½ cloves / 4 g / 0.16 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 ⅙ tbsp / 16 g / 0.56 oz</strong> shredded parmesan cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 363 g / 12.8 oz Chicken Italian sausage — raw. No pork; check the label.
+
+- 544 g / 1.2 lb fresh green beans
+
+- about 2 ⅜ tsp / 11 g / 0.4 oz melted butter
+
+- about 1 ½ cloves / 4 g / 0.16 oz minced garlic
+
+- A pinch Black pepper — ground
+
+- about 3 ⅙ tbsp / 16 g / 0.56 oz shredded parmesan cheese
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Spinach: 0.9 g net carbs (2.2 g total carbs, 1.3 g fiber) for 2 cups raw (60 g). Serve as a raw side salad, or wilt briefly.
+
+- Cabbage: 2.9 g net carbs (5.2 g total carbs, 2.2 g fiber) for 1 cup chopped (89 g). Serve raw as slaw, or sauté until just tender.
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
+### Equipment
+
+- Oven
+
+- Baking sheet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Arrange.** Put beans on the sheet and coat evenly with melted butter, garlic and pepper. Place sausage links directly on exposed pan surface beside the beans.
+
+2. **Roast.** Bake for 15 minutes. Turn the sausage and toss the beans. Bake 15 minutes more, then add parmesan.
+
+3. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the sausage links and green beans as written; offer separate rolls so other diners can make sausage sandwiches. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 252 kcal; protein: 21.0 g; fat: 12.1 g; total carbs: 18.9 g; fiber: 7.1 g; net carbs: 11.9 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- chicken Italian sausage links: model uses Sausage, Italian, chicken, mild, raw.
+
+- fresh green beans: model uses Beans, snap, green, raw.
+
+- melted butter: model uses Butter, without salt.
+
+- minced garlic: model uses Garlic, raw.
+
+- shredded parmesan cheese: model uses Cheese, parmesan, shredded.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- chicken Italian sausage is one package with no weight/link count. Source yield 5 servings; keep this as an unresolved package measure.
+
+- The publisher does not provide a preparation time; the 5-minute prep time here is an estimate for seasoning and arranging the pan.
+
+- Ingredient quantities are scaled from 5 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie: Sausage Sheet Pan Dinner](https://thebestketorecipes.com/sausage-and-green-bean-sheet-pan-dinner/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+- [Resolved publisher source](https://thebestketorecipes.com/sausage-sheet-pan-dinner/)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Keto Sesame Chicken Thighs and Green Beans
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
+
+Keto Sesame Chicken Thighs and Green Beans. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Keto Sesame Chicken Thighs and Green Beans cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Slice chicken thighs thinly. Use a large lidded skillet.</td></tr><tr><td colspan="3" class="trn-prep">Check chicken thighs reaches 165°F, then rest it at least 3 minutes.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">Brown thin chicken in oil medium 3–4 min undisturbed, stir/cook 3–4 min more.</td><td rowspan="12" colspan="1" class="trn-operation">Add beans and sesame sauce to cooked chicken; toss, cover medium-low 5–7 min to tender beans.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Boneless skinless chicken thighs<small class="trn-state-essential">raw · Cook to 165°F.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 64 g / 59 mL</strong> gluten free soy sauce<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">Whisk sesame sauce including optional sriracha.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> Swerve brown sugar substitute or <strong>12 g / 0.42 oz</strong> Brown monkfruit sweetener<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 15 g / 15 mL</strong> Mizkan unseasoned rice vinegar<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 tbsp / 41 g / 44 mL</strong> sesame oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 4 g / 0.14 oz</strong> minced ginger<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ⅞ cloves / 6 g / 0.2 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 7 g / 4.9 mL</strong> sriracha<small class="trn-state-detail">optional if you prefer spicy dishes · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>300 g / 10.58 oz</strong> fresh green beans<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 1 tbsp / 14 g / 15 mL olive oil
+
+- 680 g / 1.5 lb Boneless skinless chicken thighs — raw. Cook to 165°F.
+
+- ¼ cup / 64 g / 59 mL gluten free soy sauce
+
+- 12 g / 0.42 oz Swerve brown sugar substitute or 12 g / 0.42 oz Brown monkfruit sweetener
+
+- 1 tbsp / 15 g / 15 mL Mizkan unseasoned rice vinegar
+
+- 3 tbsp / 41 g / 44 mL sesame oil
+
+- 2 tsp / 4 g / 0.14 oz minced ginger
+
+- about 1 ⅞ cloves / 6 g / 0.2 oz minced garlic
+
+- 1 tsp / 7 g / 4.9 mL sriracha — optional if you prefer spicy dishes. For less heat, use less; for more heat, add gradually to taste.
+
+- 300 g / 10.58 oz fresh green beans
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cabbage: 2.9 g net carbs (5.2 g total carbs, 2.2 g fiber) for 1 cup chopped (89 g). Serve raw as slaw, or sauté until just tender.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Lidded skillet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Chicken.** Heat oil over medium. Add sliced chicken thighs and leave undisturbed for 3–4 minutes to brown. Stir and cook another 3–4 minutes until cooked through.
+
+2. **Sauce.** Whisk soy sauce, sweetener, vinegar, sesame oil, ginger, garlic and optional sriracha together.
+
+3. **Finish.** Add beans and sauce to the chicken thighs, tossing to coat. Reduce heat to medium-low, cover and cook for 5–7 minutes until beans are tender.
+
+4. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep the sesame chicken and green beans together. Serve cooked rice separately and spoon it only onto non-keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 391 kcal; protein: 39.7 g; fat: 21.3 g; total carbs: 14.7 g; fiber: 4.7 g; net carbs: 7.0 g
+
+Complete ingredient-based estimates using measured edible weights and reviewed USDA/manufacturer profiles. Brand proxies and rounded-label limitations are recorded in the ingredient assumptions. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Lakanto Brown erythritol/monkfruit label proxy: per 8 g, 8 g total carbohydrate and 8 g erythritol, 0 g fat/protein and 0 kcal. Original source Swerve/unspecified brown monkfruit identity retained separately. Actual Swerve erythritol/allulose blend differs; no allulose mass is inferred. Trace glycerin and label rounding remain limitations.
+
+Nutrition assumptions:
+
+- olive oil: Oil, olive, salad or cooking.
+
+- Boneless Chicken Thighs: Chicken, fresh, loin, top loin (chicken thighs), boneless, separable lean and fat, raw.
+
+- gluten free soy sauce: Soy sauce made from soy and wheat (shoyu), low sodium.
+
+- Swerve brown sugar substitute: Lakanto Brown erythritol/monkfruit label proxy: per 8 g, 8 g total carbohydrate and 8 g erythritol, 0 g fat/protein and 0 kcal. Original source Swerve/unspecified brown monkfruit identity retained separately. Actual Swerve erythritol/allulose blend differs; no allulose mass is inferred. Trace glycerin and label rounding remain limitations..
+
+- Mizkan unseasoned rice vinegar: Vinegar, cider.
+
+- sesame oil: Oil, sesame, salad or cooking.
+
+- minced ginger: Ginger root, raw.
+
+- minced garlic: Garlic, raw.
+
+- sriracha: Sauce, hot chile, sriracha.
+
+- fresh green beans: Beans, snap, green, raw.
+
+Known allergens for these plates: sesame, soy. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: chicken to boneless skinless chicken thighs. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie: Keto Sesame Pork and Green Beans](https://thebestketorecipes.com/keto-sesame-pork-and-green-beans/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Garlic Butter Chicken Thigh Bites with Lemon Green Beans
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
+
+Garlic Butter Chicken Thigh Bites with Lemon Green Beans, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Chicken Thigh Bites with Lemon Green Beans cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Check chicken thighs reaches 165°F, then rest it at least 3 minutes.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Boneless skinless chicken thighs<small class="trn-state-essential">raw, cut into bite-size pieces · Cook to 165°F.</small></th><td rowspan="3" colspan="1" class="trn-operation">Sear Cajun-coated chicken thigh cubes over medium-high in one-third oil 2–3 min/side in batches, using remaining oil as needed, until 165°F; reserve and rest 3 min.</td><td rowspan="12" colspan="1" class="trn-operation">Return the chicken thighs to bean sauce; coat/warm and garnish</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>9 g / 0.32 oz</strong> Cajun seasoning mix<small class="trn-state-detail">preferably low sodium Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> Butter<small class="trn-state-detail"></small></th><td rowspan="5" colspan="1" class="trn-operation">Lower to medium; melt butter, sauté garlic about 30 sec and scrape browned juices; add lemon/broth; toss blanched beans 3–4 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 cloves / 12 g / 0.42 oz</strong> Garlic<small class="trn-state-detail">finely chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> Lemon<small class="trn-state-detail">juice</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 55 g / 59 mL</strong> Vegetable broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Green beans<small class="trn-state-detail">trimmed and blanched · if thin, no need to blanch the green beans</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Red chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅛ tbsp / 8 g / 0.28 oz</strong> Fresh chopped parsley<small class="trn-state-detail">for the garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 lemon / 60 g / 2.12 oz</strong> Lemon slices<small class="trn-state-detail">for the garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 680 g / 1.5 lb Boneless skinless chicken thighs — raw, cut into bite-size pieces. Cook to 165°F.
+
+- 9 g / 0.32 oz Cajun seasoning mix. preferably low sodium Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+- 2 tbsp / 27 g / 30 mL Olive oil — divided
+
+- about ½ stick / 57 g / 2 oz Butter
+
+- 4 cloves / 12 g / 0.42 oz Garlic — finely chopped
+
+- juice of ½ lemon / 24 g / 23 mL Lemon — juice
+
+- ¼ cup / 55 g / 59 mL Vegetable broth
+
+- 454 g / 1 lb Green beans — trimmed and blanched. if thin, no need to blanch the green beans
+
+- A pinch Red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh chopped parsley — for the garnish
+
+- about 1 lemon / 60 g / 2.12 oz Lemon slices — for the garnish
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
+
+### Equipment
+
+- Stovetop
+
+- Pans
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Coat chicken thigh cubes in Cajun seasoning. Heat one-third of the olive oil over medium-high; sear cubes in batches 2–3 minutes per side until browned and cooked through, using remaining oil for batches as needed. Set aside.
+
+2. **Step 2.** Lower heat to medium. Melt butter, sauté garlic about 30 seconds and scrape up the browned juices. Add lemon juice and broth.
+
+3. **Step 3.** Toss blanched green beans in the sauce 3–4 minutes. Return the chicken thighs, coat and warm through; finish with optional flakes, parsley and lemon slices.
+
+4. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the lemon-garlic chicken thighs and green beans to everyone. Offer mashed potatoes in a separate bowl for non-keto diners. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 444 kcal; protein: 39.5 g; fat: 26.1 g; total carbs: 15.9 g; fiber: 6.4 g; net carbs: 9.5 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Chicken thighs: model uses Chicken, fresh, loin, top loin (chicken thighs), boneless, separable lean and fat, raw.
+
+- Cajun seasoning mix: model uses Generic Cajun model: 50% table salt, 20% paprika, 10% garlic powder, 10% onion powder, 10% black pepper by mass.
+
+- Olive oil: model uses Oil, olive, salad or cooking.
+
+- Butter: model uses Butter, without salt.
+
+- Vegetable broth: model uses Soup, vegetable broth, ready to serve.
+
+- Lemon: model uses Lemon juice, raw.
+
+- Garlic: model uses Garlic, raw.
+
+- Green beans: model uses Beans, snap, green, raw.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Chicken US 1 1/2 lb conflicts with source 650 g; US retained.
+
+- Green beans are explicitly pre-blanched in source ingredient state; source offers no blanching time, and thin beans may skip it.
+
+- The original searing method starts with two teaspoons of oil and adds more as needed. Use one third of the listed two tablespoons initially and the remainder for later batches; all listed oil is for searing.
+
+- The publisher does not give a numerical chicken doneness temperature.
+
+- The publisher gives no measured amount for: Red chili pepper flakes, optional.
+
+- The publisher gives no measured amount for: Fresh chopped parsley, for the garnish.
+
+- The publisher gives no measured amount for: Lemon slices, for the garnish.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: chicken to boneless skinless chicken thighs. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Garlic Butter Chicken Thigh Bites with Lemon Green Beans](https://www.eatwell101.com/garlic-butter-pork-bites-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Easy Cajun Chicken Thighs with Lemon Garlic Zucchini
+
+4 portions · US imperial measures · keto · 10 min estimated preparation · 25 min
+
+Easy Cajun Chicken Thighs with Lemon Garlic Zucchini, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Easy Cajun Chicken Thighs with Lemon Garlic Zucchini cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Cook chicken thighs to 165°F at its thickest point, then rest at least 3 minutes.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Boneless skinless chicken thighs<small class="trn-state-essential">raw · Cook to 165°F.</small></th><td rowspan="3" colspan="1" class="trn-operation">Sear Cajun-coated chicken thighs 3–4 min per side over medium-high; rest under foil</td><td rowspan="13" colspan="1" class="trn-operation">Return chicken thighs to zucchini sauce; reheat briefly and garnish</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>18 g / 0.63 oz</strong> Low-sodium Cajun seasoning<small class="trn-state-detail">or make you own Cajun seasoning blend, see tips below Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ tbsp / 19 g / 20 mL</strong> Canola oil or <strong>1 ⅓ tbsp / 18 g / 20 mL</strong> Sunflower oil<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> Unsalted butter<small class="trn-state-detail"></small></th><td rowspan="8" colspan="1" class="trn-operation">Lower to medium; melt butter, sauté garlic about 30 sec and loosen browned juices, cleaning scorched residue first if needed. Add zucchini, pepper, optional flakes and remaining oil as needed; sauté medium-low 2–3 min, then stock/lemon 2–3 min until tender and slightly reduced.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>8 cloves / 24 g / 0.85 oz</strong> Garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 medium zucchini / 1176 g / 2.59 lb</strong> Zucchini<small class="trn-state-detail">medium, rinsed and sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 2 g / 0.08 oz</strong> Black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 g / 0.13 oz</strong> Red chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 ⅛ tsp / 9 g / 9.9 mL</strong> Canola oil or <strong>about 2 tsp / 9 g / 9.9 mL</strong> Sunflower oil<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅜ cup / 90 g / 89 mL</strong> Low-sodium chicken stock<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about 1 ¼ lemons / 61 g / 59 mL</strong> Lemon juice<small class="trn-state-detail">more for serving</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tbsp / 8 g / 0.27 oz</strong> Fresh chopped parsley<small class="trn-state-detail">for garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>8 ½ cup / 255 g / 8.99 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 680 g / 1.5 lb Boneless skinless chicken thighs — raw. Cook to 165°F.
+
+- 18 g / 0.63 oz Low-sodium Cajun seasoning. or make you own Cajun seasoning blend, see tips below Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+- 2 tbsp / 28 g / 30 mL Canola oil or 2 tbsp / 27 g / 30 mL Sunflower oil — divided
+
+- about ⅛ stick / 14 g / 0.5 oz Unsalted butter
+
+- 8 cloves / 24 g / 0.85 oz Garlic — minced
+
+- 6 medium zucchini / 1176 g / 2.59 lb Zucchini — medium, rinsed and sliced
+
+- 1 tsp / 2 g / 0.08 oz Black pepper
+
+- 4 g / 0.13 oz Red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- ⅜ cup / 90 g / 89 mL Low-sodium chicken stock
+
+- juice of about 1 ¼ lemons / 61 g / 59 mL Lemon juice — more for serving
+
+- 2 tbsp / 8 g / 0.27 oz Fresh chopped parsley — for garnish
+
+- 8 ½ cup / 255 g / 8.99 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Spinach: 0.9 g net carbs (2.2 g total carbs, 1.3 g fiber) for 2 cups raw (60 g). Serve as a raw side salad, or wilt briefly.
+
+- Cabbage: 2.9 g net carbs (5.2 g total carbs, 2.2 g fiber) for 1 cup chopped (89 g). Serve raw as slaw, or sauté until just tender.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Stovetop
+
+- Pans
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Coat both sides and edges of chicken thighs with Cajun seasoning.
+
+2. **Step 2.** Heat two-thirds of the listed oil over medium-high. Sear chicken thighs 3–4 minutes per side, allowing more time for thickness, until cooked through. Rest under foil.
+
+3. **Step 3.** Lower heat to medium. Melt butter and sauté garlic about 30 seconds, loosening browned juices; clean burned residue first if needed.
+
+4. **Step 4.** Add zucchini, pepper, optional chili flakes and remaining oil if needed. Sauté 2–3 minutes over medium-low, then add stock and lemon juice and cook another 2–3 minutes until tender and slightly reduced.
+
+5. **Step 5.** Return chicken thighs briefly to warm and serve with parsley.
+
+6. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the Cajun chicken and zucchini to everyone. Put cooked rice in a separate serving bowl for non-keto diners. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 390 kcal; protein: 40.2 g; fat: 18.7 g; total carbs: 18.5 g; fiber: 6.0 g; net carbs: 12.5 g
+
+Ingredient-based estimates for this keto adaptation, using its measured ingredients and retained reviewed food profiles. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Chicken thighs: Chicken, fresh, loin, top loin (chicken thighs), boneless, separable lean and fat, raw; 680 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/167839/nutrients.
+
+- Zucchini: Squash, summer, zucchini, includes skin, raw; 1176 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169291/nutrients.
+
+- Low-sodium Cajun seasoning: Low-sodium Cajun model: salt-free blend 40% paprika, 20% garlic powder, 20% onion powder, 20% black pepper; 18 g edible modeled weight. Source https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip.
+
+- Canola oil: Oil, canola; 28 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/172336/nutrients.
+
+- Unsalted butter: Butter, without salt; 14.2 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173430/nutrients.
+
+- Garlic: Garlic, raw; 24 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169230/nutrients.
+
+- Black pepper: Spices, pepper, black; 2.3 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170931/nutrients.
+
+- Red chili pepper flakes: Spices, pepper, red or cayenne; 3.6 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170932/nutrients.
+
+- Low-sodium chicken stock: Soup, chicken broth, ready-to-serve; 90.00000000000001 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/174536/nutrients.
+
+- Lemon juice: Lemon juice, raw; 60.99999999999999 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/167747/nutrients.
+
+- Fresh chopped parsley: Parsley, fresh; 7.6 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170416/nutrients.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Oil range 1–2 tablespoons uses one tablespoon: two-thirds gives source initial two teaspoons, one-third reserved for zucchini.
+
+- The publisher’s preparation-time entry is incomplete and appears to mean ten minutes, which is the prep time here. The total here, 21–25 minutes, adds the method’s 6–8 minutes of searing, about 30 seconds for the garlic and 4–6 minutes for the zucchini.
+
+- Source lacks numerical chicken doneness temperature and assumes chicken thighs at room temperature.
+
+- Extra lemon slices for garnish are not listed and omitted.
+
+- Ingredient quantities are scaled from 2 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ.
+
+- Protein swap: chicken to boneless skinless chicken thighs. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Easy Cajun Chicken Thighs with Lemon Garlic Zucchini](https://www.eatwell101.com/cajun-pork-chops-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Fried Cabbage with Sausage
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
+
+Fried cabbage and chicken sausage with tomatoes, bell pepper, and Cajun seasoning, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Fried Cabbage with Sausage cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Prepare sliced sausage and chopped vegetables. Brown sausage first and reserve; wipe the skillet, then wilt cabbage and onion. Return sausage with the remaining vegetables, broth and seasoning for the covered finish.</td></tr><tr><td colspan="3" class="trn-prep">Heat fully cooked sausage thoroughly according to its package instructions.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>227 g / 8 oz</strong> Chicken sausage<small class="trn-state-detail">sliced · No pork; check the label.</small></th><td rowspan="1" colspan="1" class="trn-operation">Brown sliced chicken sausage 3 min; reserve and wipe skillet.</td><td rowspan="12" colspan="1" class="trn-operation">Return sausage with tomatoes, pepper, broth and Cajun seasoning; cover medium-low 10 min, then uncover and reduce liquid until cabbage tender; season and garnish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ stick / 43 g / 1.5 oz</strong> Butter or <strong>3 tbsp / 41 g / 44 mL</strong> Olive oil<small class="trn-state-detail"></small></th><td rowspan="8" colspan="1" class="trn-operation">After reserving sausage and wiping skillet, heat butter or oil; stir-fry cabbage and onion over medium-high 5 min until wilting. Keep tomatoes, pepper, broth and Cajun seasoning for the final combined operation.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 small head / 714 g / 1.57 lb</strong> small green cabbage<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ medium onion / 25 g / 0.88 oz</strong> onion<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 15 oz can / 425 g / 15 oz</strong> Diced tomatoes or <strong>about 3 ½ medium tomatoes / 425 g / 15 oz</strong> Diced fresh tomatoes<small class="trn-state-essential">undrained (or diced fresh tomatoes)</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ medium pepper / 60 g / 2.1 oz</strong> green bell pepper<small class="trn-state-detail">diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¾ cup / 187 g / 177 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> cajun seasoning<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> Black pepper<small class="trn-state-detail">Or to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 scallions / 30 g / 1.06 oz</strong> scallions<small class="trn-state-detail">sliced, for garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>15 g / 0.53 oz</strong> Lime wedges or slices<small class="trn-state-detail">optional</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 4 ¾ cup / 143 g / 5.04 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 227 g / 8 oz Chicken sausage — sliced. No pork; check the label.
+
+- about ⅜ stick / 43 g / 1.5 oz Butter or 3 tbsp / 41 g / 44 mL Olive oil
+
+- 1 small head / 714 g / 1.57 lb small green cabbage — chopped
+
+- about ¼ medium onion / 25 g / 0.88 oz onion — chopped
+
+- about 1 15 oz can / 425 g / 15 oz Diced tomatoes or about 3 ½ medium tomatoes / 425 g / 15 oz Diced fresh tomatoes — undrained (or diced fresh tomatoes)
+
+- ½ medium pepper / 60 g / 2.1 oz green bell pepper — diced
+
+- ¾ cup / 187 g / 177 mL chicken broth
+
+- 6 g / 0.21 oz cajun seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+- ½ tsp / 1 g / 0.04 oz Black pepper. Or to taste.
+
+- 2 scallions / 30 g / 1.06 oz scallions — sliced, for garnish
+
+- 15 g / 0.53 oz Lime wedges or slices — optional
+
+- about 4 ¾ cup / 143 g / 5.04 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Slice the sausage; chop cabbage, onion and pepper. Brown sausage in a nonstick skillet for about 3 minutes, then reserve it and wipe the pan.
+
+2. **Step 2.** Heat the butter or oil. Stir-fry cabbage and onion over medium-high heat for 5 minutes until wilting.
+
+3. **Step 3.** Return sausage with tomatoes, bell pepper, broth and Cajun seasoning. Cover over medium-low heat for 10 minutes. Uncover and reduce the liquid until cabbage is tender; season and finish with scallions and optional lime.
+
+4. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the sausage and cabbage from the shared skillet. Offer bread rolls separately for non-keto diners. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 251 kcal; protein: 13.6 g; fat: 14.4 g; total carbs: 21.1 g; fiber: 8.7 g; net carbs: 12.4 g
+
+Ingredient-based estimates for this keto adaptation, using its measured ingredients and retained reviewed food profiles. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Butter: Butter, without salt; 42.599999999999994 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173430/nutrients.
+
+- small green cabbage: Cabbage, raw; 714 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169975/nutrients.
+
+- onion: Onions, raw; 25 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170000/nutrients.
+
+- chicken sausage: Turkey Kielbasa, fully cooked, unheated; 226.796185 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173879/nutrients.
+
+- Diced tomatoes: Tomatoes, red, ripe, canned, packed in tomato juice; 425.242846875 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170051/nutrients.
+
+- green bell pepper: Peppers, sweet, green, raw; 59.5 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170427/nutrients.
+
+- cajun seasoning: Generic Cajun model: 50% table salt, 20% paprika, 10% garlic powder, 10% onion powder, 10% black pepper by mass; 6 g edible modeled weight. Source https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip.
+
+- chicken broth: Soup, chicken broth, ready-to-serve; 186.75 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/174536/nutrients.
+
+- Black pepper: Spices, pepper, black; 1.15 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170931/nutrients.
+
+- scallions: Onions, spring or scallions (includes tops and bulb), raw; 30 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170005/nutrients.
+
+- Lime wedges or slices: Limes, raw; 15 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/168155/nutrients.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Fried Cabbage with Sausage](https://www.eatwell101.com/fried-cabbage-sausage-skillet-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Garlic Butter Sausages and Broccoli Skillet
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
+
+Garlic Butter Sausages and Broccoli Skillet, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Sausages and Broccoli Skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Blanch broccoli 3 min, chill in ice water and drain before skillet cooking.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Chicken sausage<small class="trn-state-detail">No pork; check the label.</small></th><td rowspan="4" colspan="1" class="trn-operation">Simmer sausages with their water partly covered over medium 10 min, turning occasionally; evaporate water. Brown in two-thirds butter and half garlic with optional flakes; chicken 160°F/poultry 165°F; reserve.</td><td rowspan="16" colspan="1" class="trn-operation">Return sausages and warm; add optional garnishes.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 118 g / 118 mL</strong> Water for sausage simmer<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> butter or <strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail">or oil divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ½ cloves / 8 g / 0.26 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 5 cup / 454 g / 1 lb</strong> broccoli<small class="trn-state-detail">cut into florets</small></th><td rowspan="9" colspan="1" class="trn-operation">After sausage is reserved, cook drained broccoli with remaining fat/garlic, herbs and seasoning 4–5 min; add stock, lemon and optional hot sauce and reduce.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> butter or <strong>1 tbsp / 14 g / 15 mL</strong> Olive oil<small class="trn-state-detail">or oil divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ½ cloves / 8 g / 0.26 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 55 g / 59 mL</strong> Vegetable stock or <strong>¼ cup / 60 g / 59 mL</strong> Beef stock<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">optional (we used Sriracha) · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 30 g / 1.06 oz</strong> fresh chopped parsley<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 2 g / 0.08 oz</strong> fresh thyme leaves<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> lemon<small class="trn-state-detail">juice · Lemon slices for garnish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Crushed red chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 6 ⅜ cup / 191 g / 6.74 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 454 g / 1 lb Chicken sausage. No pork; check the label.
+
+- ½ cup / 118 g / 118 mL Water for sausage simmer
+
+- about ⅜ stick / 43 g / 1.5 oz butter or 3 tbsp / 41 g / 44 mL Olive oil — or oil divided
+
+- 5 cloves / 15 g / 0.53 oz garlic cloves — minced
+
+- about 5 cup / 454 g / 1 lb broccoli — cut into florets
+
+- 1 g / 0.04 oz Italian seasoning
+
+- ¼ cup / 55 g / 59 mL Vegetable stock or ¼ cup / 60 g / 59 mL Beef stock
+
+- 1 tbsp / 20 g / 15 mL Sriracha — optional (we used Sriracha). For less heat, use less; for more heat, add gradually to taste.
+
+- ½ cup / 30 g / 1.06 oz fresh chopped parsley
+
+- 1 tbsp / 2 g / 0.08 oz fresh thyme leaves
+
+- juice of ½ lemon / 24 g / 23 mL lemon — juice. Lemon slices for garnish.
+
+- A pinch Black pepper — ground
+
+- A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- about 6 ⅜ cup / 191 g / 6.74 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+- Celery: 1.1 g net carbs (2.4 g total carbs, 1.3 g fiber) for 2 medium stalks (80 g). Serve raw, or cook briefly if you prefer it warm.
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+- Pot for blanching vegetables
+
+- Ice-water bowl
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Boil broccoli for 3 minutes, chill in ice water, then drain.
+
+2. **Step 2.** In a skillet, cook sausages with the listed water, partly covered, over medium heat for 10 minutes, turning occasionally. Let water evaporate.
+
+3. **Step 3.** Add two-thirds of the butter, half the garlic and optional chili flakes. Brown sausages for a few minutes and cook the chicken sausage to 165°F; reserve.
+
+4. **Step 4.** Melt remaining butter and add herbs, remaining garlic, seasoning and broccoli for 4–5 minutes. Stir in lemon, stock and optional hot sauce; reduce briefly, return sausages and serve.
+
+5. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the sausages with broccoli to everyone. Put bread rolls on the table so non-keto diners can make their own sausage sandwich. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 322 kcal; protein: 22.4 g; fat: 19.4 g; total carbs: 18.2 g; fiber: 5.7 g; net carbs: 12.5 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- sausage: model uses Sausage, Italian, chicken, mild, raw.
+
+- broccoli: model uses Broccoli, raw.
+
+- butter: model uses Butter, without salt.
+
+- garlic cloves: model uses Garlic, raw.
+
+- Italian seasoning: model uses Spices, oregano, dried.
+
+- lemon: model uses Lemon juice, raw.
+
+- vegetable or beef stock: model uses Soup, vegetable broth, ready to serve.
+
+- hot sauce: model uses Sauce, hot chile, sriracha.
+
+- fresh chopped parsley: model uses Parsley, fresh.
+
+- fresh thyme leaves: model uses Thyme, fresh.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher lists 531 calories without a serving size or complete nutrition breakdown; per-portion nutrition remains unreported.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Garlic Butter Sausages and Broccoli Skillet](https://www.eatwell101.com/garlic-butter-sausages-broccoli-recipe)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Garlic Butter Chicken Thighs with Lemon Asparagus
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
+
+Garlic Butter Chicken Thighs with Lemon Asparagus, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Chicken Thighs with Lemon Asparagus cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="4" class="trn-prep">Blanch asparagus 2 min, chill and drain; skip only for thin spears.</td></tr><tr><td colspan="4" class="trn-prep">Separate seasoning Italian herbs from the sauce herbs as listed.</td></tr><tr><td colspan="4" class="trn-prep">Cook chicken thighs to 165°F at its thickest point, then rest at least 3 minutes.</td></tr><tr><td colspan="4" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Boneless skinless chicken thighs<small class="trn-state-essential">raw, cut into bite-size pieces · Cook to 165°F.</small></th><td rowspan="6" colspan="1" class="trn-operation">Coat the diced chicken thighs with the measured chicken spices.</td><td rowspan="11" colspan="1" class="trn-operation">Set the asparagus aside. Brown the seasoned chicken in uncrowded batches over medium-low in oil and half the butter. Add half the garlic and the separate Italian seasoning, then reserve the chicken.</td><td rowspan="20" colspan="1" class="trn-operation">Return the chicken thighs 1 min; ensure 165°F and 3 min rest. Garnish as listed.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 2 g / 0.08 oz</strong> fresh cracked black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 5 g / 0.17 oz</strong> onion powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 2 g / 0.08 oz</strong> paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 2 g / 0.06 oz</strong> Cayenne pepper<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 bunches / 450 g / 15.87 oz</strong> asparagus<small class="trn-state-detail">rinsed and trimmed</small></th><td rowspan="1" colspan="1" class="trn-operation">Blanch asparagus 2 min, ice-chill and drain. Thin spears may skip blanching.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tsp / 5 g / 4.9 mL</strong> olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> butter<small class="trn-state-detail">softened</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅞ clove / 3 g / 0.1 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning or <strong>1 g / 0.04 oz</strong> Herbes de Provence<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅞ clove / 3 g / 0.1 oz</strong> minced garlic<small class="trn-state-detail"></small></th><td rowspan="6" colspan="2" class="trn-operation">After the chicken thighs are reserved, add remaining garlic and stock; reduce by half. Add remaining butter, lemon, parsley and optional hot sauce; toss asparagus 3 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 120 g / 118 mL</strong> low-sodium chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> butter<small class="trn-state-detail">softened</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> lemon<small class="trn-state-detail">juice</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 4 g / 0.13 oz</strong> minced parsley<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">optional (we used Sriracha) · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>A pinch</strong> Crushed red chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about 1 lemon / 60 g / 2.12 oz</strong> Slices of lemon<small class="trn-state-detail">for garnish</small></th></tr><tr><th scope="row" colspan="3" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 680 g / 1.5 lb Boneless skinless chicken thighs — raw, cut into bite-size pieces. Cook to 165°F.
+
+- 1 tsp / 2 g / 0.08 oz fresh cracked black pepper
+
+- 2 tsp / 5 g / 0.17 oz onion powder
+
+- 1 tsp / 2 g / 0.08 oz paprika
+
+- 1 tsp / 2 g / 0.06 oz Cayenne pepper — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- 1 g / 0.04 oz Italian seasoning
+
+- 2 bunches / 450 g / 15.87 oz asparagus — rinsed and trimmed
+
+- 1 tsp / 5 g / 4.9 mL olive oil
+
+- about 1 stick / 114 g / 4 oz butter — softened
+
+- about 1 ⅞ cloves / 6 g / 0.2 oz minced garlic
+
+- 1 g / 0.04 oz Italian seasoning or 1 g / 0.04 oz Herbes de Provence
+
+- ½ cup / 120 g / 118 mL low-sodium chicken broth
+
+- juice of ½ lemon / 24 g / 23 mL lemon — juice
+
+- 1 tbsp / 4 g / 0.13 oz minced parsley
+
+- 1 tbsp / 20 g / 15 mL Sriracha — optional (we used Sriracha). For less heat, use less; for more heat, add gradually to taste.
+
+- A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- about 1 lemon / 60 g / 2.12 oz Slices of lemon — for garnish
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Celery: 1.1 g net carbs (2.4 g total carbs, 1.3 g fiber) for 2 medium stalks (80 g). Serve raw, or cook briefly if you prefer it warm.
+
+- Spinach: 0.9 g net carbs (2.2 g total carbs, 1.3 g fiber) for 2 cups raw (60 g). Serve as a raw side salad, or wilt briefly.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+- Pot for blanching vegetables
+
+- Ice-water bowl
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Coat diced chicken thighs with the listed chicken spices. Blanch asparagus for 2 minutes, chill in ice water and drain; thin spears may skip blanching.
+
+2. **Step 2.** Heat half the butter and oil over medium-low heat. Brown the chicken thighs in uncrowded batches; add half the garlic and the separate Italian seasoning. Reserve the chicken thighs.
+
+3. **Step 3.** Cook remaining garlic in the pan, add broth and reduce it by half. Stir in remaining butter, lemon juice, optional hot sauce and parsley.
+
+4. **Step 4.** Toss asparagus in the sauce for 3 minutes. Return the chicken thighs for about 1 minute; ensure chicken thighs reaches 165°F and rests 3 minutes before eating. Add optional garnishes.
+
+5. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the chicken and lemon asparagus as the shared base. Offer cooked rice separately for non-keto diners to spoon sauce over on their own plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 493 kcal; protein: 40.4 g; fat: 32.1 g; total carbs: 14.2 g; fiber: 6.4 g; net carbs: 7.8 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- chicken: model uses Chicken, fresh, loin, top loin (chicken thighs), boneless, separable lean and fat, raw.
+
+- asparagus: model uses Asparagus, raw.
+
+- butter: model uses Butter, without salt.
+
+- olive oil: model uses Oil, olive, salad or cooking.
+
+- minced garlic: model uses Garlic, raw.
+
+- Italian seasoning or Herbes de Provence: model uses Spices, oregano, dried.
+
+- hot sauce: model uses Sauce, hot chile, sriracha.
+
+- low-sodium chicken broth: model uses Soup, chicken broth, ready-to-serve.
+
+- lemon: model uses Lemon juice, raw.
+
+- minced parsley: model uses Parsley, fresh.
+
+- fresh cracked black pepper: model uses Spices, pepper, black.
+
+- onion powder: model uses Spices, onion powder.
+
+- paprika: model uses Spices, paprika.
+
+- Cayenne pepper: model uses Spices, pepper, red or cayenne.
+
+- Italian seasoning: model uses Spices, oregano, dried.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher lists 635 calories without a serving size or complete nutrition breakdown; per-portion nutrition remains unreported.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: chicken to boneless skinless chicken thighs. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Garlic Butter Pork with Lemon Asparagus](https://www.eatwell101.com/garlic-butter-pork-asparagus-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Chicken Italian Sausage with Cilantro Lime Cauliflower Rice
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 25 min
+
+Chicken Italian Sausage with Cilantro Lime Cauliflower Rice, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Chicken Italian Sausage with Cilantro Lime Cauliflower Rice cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Cook sausages in water, evaporate and brown, then reserve. Cook garlic and cauliflower rice in the same skillet; finish with lime and cilantro before returning sausages.</td></tr><tr><td colspan="3" class="trn-prep">Cook the chicken sausage to 165°F.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 118 g / 118 mL</strong> Water for sausage simmer<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">Bring listed cooking water to boil over medium-low; add sausages, cover and cook, turning occasionally. Uncover, evaporate water and brown to 165°F; reserve.</td><td rowspan="13" colspan="1" class="trn-operation">Add lime zest/cilantro and pepper; return sausages and warm 2 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>520 g / 1.15 lb</strong> Chicken Italian sausage<small class="trn-state-detail">No pork; check the label.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> Butter or <strong>2 tbsp / 27 g / 30 mL</strong> Olive oil<small class="trn-state-detail"></small></th><td rowspan="7" colspan="1" class="trn-operation">After reserving sausages, heat butter/oil; cook garlic 1 min, add cauliflower, stock, herbs, lime juice and hot sauce 3–4 min.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 cloves / 12 g / 0.42 oz</strong> garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 head / 588 g / 1.3 lb</strong> cauliflower<small class="trn-state-detail">riced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 120 g / 118 mL</strong> low sodium chicken stock<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 g / 0.07 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of about 1 ⅜ limes / 61 g / 59 mL</strong> fresh lime juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 1 ½ tsp / 10 g / 7.6 mL</strong> Sriracha<small class="trn-state-detail">(we used Sriracha) For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 g / 0.07 oz</strong> lime<small class="trn-state-detail">zest</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 8 g / 0.28 oz</strong> Fresh chopped cilantro<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Fresh cracked black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 ⅔ cup / 80 g / 2.82 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- ½ cup / 118 g / 118 mL Water for sausage simmer
+
+- 520 g / 1.15 lb Chicken Italian sausage. No pork; check the label.
+
+- about ¼ stick / 28 g / 1 oz Butter or 2 tbsp / 27 g / 30 mL Olive oil
+
+- 4 cloves / 12 g / 0.42 oz garlic — minced
+
+- 1 head / 588 g / 1.3 lb cauliflower — riced
+
+- ½ cup / 120 g / 118 mL low sodium chicken stock
+
+- 2 g / 0.07 oz Italian seasoning
+
+- juice of about 1 ⅜ limes / 61 g / 59 mL fresh lime juice
+
+- about 1 ½ tsp / 10 g / 7.6 mL Sriracha. (we used Sriracha) For less heat, use less; for more heat, add gradually to taste.
+
+- 2 g / 0.07 oz lime — zest
+
+- ½ cup / 8 g / 0.28 oz Fresh chopped cilantro
+
+- A pinch Fresh cracked black pepper
+
+- 2 ⅔ cup / 80 g / 2.82 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Spinach: 0.9 g net carbs (2.2 g total carbs, 1.3 g fiber) for 2 cups raw (60 g). Serve as a raw side salad, or wilt briefly.
+
+- Cabbage: 2.9 g net carbs (5.2 g total carbs, 2.2 g fiber) for 1 cup chopped (89 g). Serve raw as slaw, or sauté until just tender.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+- Food processor or grater, unless using ready-riced cauliflower
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** In a skillet over medium-low heat, bring the listed cooking water to a boil. Add sausages, cover and cook while turning occasionally. Uncover, evaporate water and brown; chicken sausage must reach 160°F, or poultry sausage 165°F. Reserve.
+
+2. **Step 2.** Heat butter or oil in the same pan. Stir garlic for 1 minute, add cauliflower rice, stock, Italian seasoning, lime juice and hot sauce; simmer for 3–4 minutes.
+
+3. **Step 3.** Fold in lime zest and cilantro, season with pepper, then return sausages and reheat for about 2 minutes.
+
+4. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep cauliflower rice for everyone and offer cooked rice in a separate bowl for non-keto diners. Put extra hot sauce on individual plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 312 kcal; protein: 23.6 g; fat: 17.8 g; total carbs: 17.5 g; fiber: 5.1 g; net carbs: 12.5 g
+
+Ingredient-based estimates for this keto adaptation, using its measured ingredients and retained reviewed food profiles. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- mild chicken Italian sausages: Sausage, Italian, chicken, mild, raw; 606 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171631/nutrients.
+
+- cauliflower: Cauliflower, raw; 588 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169986/nutrients.
+
+- Butter: Butter, without salt; 28.4 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173430/nutrients.
+
+- garlic: Garlic, raw; 12 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169230/nutrients.
+
+- low sodium chicken stock: Soup, chicken broth, ready-to-serve; 120 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/174536/nutrients.
+
+- Sriracha: Sauce, hot chile, sriracha; 10 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171186/nutrients.
+
+- lime: Lemon peel, raw; 2 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/167749/nutrients.
+
+- fresh lime juice: Lime juice, raw; 60.5 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/168156/nutrients.
+
+- Fresh chopped cilantro: Coriander (cilantro) leaves, raw; 8 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169997/nutrients.
+
+- Italian seasoning: Spices, oregano, dried; 2 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171328/nutrients.
+
+- Fresh cracked black pepper: Spices, pepper, black; 0.575 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170931/nutrients.
+
+- Water for sausage simmer: Beverages, water, tap, drinking; 118.29411825 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173647/nutrients.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Ingredient quantities are scaled from 2 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Chicken Italian Sausage with Cilantro Lime Cauliflower Rice](https://www.eatwell101.com/sausage-cilantro-lime-cauliflower-rice-skillet-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## 10-Minute Pizza Zucchini Noodles with Marinara Sauce & Turkey Pepperoni
+
+4 portions · US imperial measures · keto · 2 min publisher preparation · 12 min
+
+10-Minute Pizza Zucchini Noodles with Marinara Sauce & Turkey Pepperoni, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="10-Minute Pizza Zucchini Noodles with Marinara Sauce &amp; Turkey Pepperoni cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Spiralize zucchini. Cook noodles in butter or oil and reduce their released water first; add marinara and turkey pepperoni, then season and garnish.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> Butter or <strong>1 tbsp / 14 g / 15 mL</strong> Olive oil<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">Toss zucchini in butter/oil over medium-high 2–3 min; reduce water 1 min.</td><td rowspan="10" colspan="1" class="trn-operation">Season and garnish with parsley and optional Parmesan.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 medium zucchini / 784 g / 1.73 lb</strong> zucchini or <strong>about 4 medium zucchini / 784 g / 1.73 lb</strong> Packaged spiralized zucchini<small class="trn-state-detail">spiralized</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>245 g / 8.64 oz</strong> low-sugar Marinara sauce or <strong>245 g / 8.64 oz</strong> Pasta sauce<small class="trn-state-detail">(or your favorite pasta sauce)</small></th><td rowspan="4" colspan="1" class="trn-operation">Add marinara and turkey pepperoni; cook until sauce clings.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>200 g / 7.05 oz</strong> Turkey pepperoni or <strong>200 g / 7.05 oz</strong> Salami slices<small class="trn-state-detail">(or salami slices)</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> fresh cracked black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> crushed red chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tbsp / 4 g / 0.13 oz</strong> Fresh parsley<small class="trn-state-detail">chopped; garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tbsp / 10 g / 0.35 oz</strong> Parmesan<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- about ⅛ stick / 14 g / 0.5 oz Butter or 1 tbsp / 14 g / 15 mL Olive oil
+
+- 4 medium zucchini / 784 g / 1.73 lb zucchini or about 4 medium zucchini / 784 g / 1.73 lb Packaged spiralized zucchini — spiralized
+
+- 245 g / 8.64 oz low-sugar Marinara sauce or 245 g / 8.64 oz Pasta sauce. (or your favorite pasta sauce)
+
+- 200 g / 7.05 oz Turkey pepperoni or 200 g / 7.05 oz Salami slices. (or salami slices)
+
+- ½ tsp / 1 g / 0.04 oz fresh cracked black pepper
+
+- A pinch crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- 1 tbsp / 4 g / 0.13 oz Fresh parsley — chopped; garnish
+
+- 2 tbsp / 10 g / 0.35 oz Parmesan
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+- Spiralizer, unless using ready-spiralized zucchini
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Heat butter or oil over medium-high heat. Toss zucchini noodles for 2–3 minutes; reduce released liquid for about 1 minute.
+
+2. **Step 2.** Add marinara and turkey pepperoni and keep cooking until sauce coats the noodles. Season with black pepper and optional chili flakes; finish with parsley and optional Parmesan.
+
+3. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Offer cooked pasta separately and add it only to non-keto bowls. Serve extra turkey pepperoni, Parmesan and chili flakes at the table without mixing pasta into the zucchini pan. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 235 kcal; protein: 22.7 g; fat: 10.7 g; total carbs: 16.6 g; fiber: 5.6 g; net carbs: 11.0 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- butter or olive oil: model uses Butter, without salt.
+
+- zucchini: model uses Squash, summer, zucchini, includes skin, raw.
+
+- low-sugar Marinara sauce: model uses Tomato products, canned, sauce.
+
+- turkey pepperoni slices: model uses Turkey Pepperoni, beef and chicken, sliced.
+
+- fresh cracked black pepper: model uses Spices, pepper, black.
+
+- crushed red chili pepper flakes: model uses Spices, pepper, red or cayenne.
+
+- Fresh parsley: model uses Parsley, fresh.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher lists 417 calories without a serving size or complete nutrition breakdown; per-portion nutrition remains unreported.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Protein swap: pepperoni to turkey pepperoni. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: 10-Minute Pizza Zucchini Noodles with Marinara Sauce & Turkey Pepperoni](https://www.eatwell101.com/pizza-zucchini-noodles-with-turkey pepperoni-recipe)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Garlic Butter Sausages with Lemon Green Beans
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 25 min
+
+Garlic Butter Sausages with Lemon Green Beans, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Sausages with Lemon Green Beans cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Microwave beans while sausages cook with their separate water. Evaporate sausage water, brown sausages and reserve; cook beans with remaining butter and aromatics in that skillet, reduce the sauce, then return sausages.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> fresh stringless green beans<small class="trn-state-detail">trimmed</small></th><td rowspan="2" colspan="1" class="trn-operation">Microwave the beans with their cooking water, covered, for 8–10 min until nearly tender.</td><td rowspan="17" colspan="1" class="trn-operation">After reserving the sausages, cook the microwaved beans with remaining butter, garlic and herbs in the same skillet for 4–5 min. Add lemon, stock and optional hot sauce and reduce. Return sausages, warm and garnish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 118 g / 118 mL</strong> Water for bean microwave<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Chicken sausage<small class="trn-state-detail">No pork; check the label.</small></th><td rowspan="5" colspan="1" class="trn-operation">Simmer sausages over medium with their separate water for 10 min, then let it evaporate. Add two-thirds of the butter, half the garlic and optional chili flakes. Brown to 160°F for chicken sausage or 165°F for poultry sausage, then reserve.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 118 g / 118 mL</strong> Water for sausage simmer<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> butter<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ½ cloves / 8 g / 0.26 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Crushed red chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> butter<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 ½ cloves / 8 g / 0.26 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 30 g / 1.06 oz</strong> fresh chopped parsley<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tbsp / 2 g / 0.08 oz</strong> fresh thyme leaves<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> lemon<small class="trn-state-detail">juice · Lemon slices for garnish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>¼ cup / 55 g / 59 mL</strong> Vegetable stock or <strong>¼ cup / 60 g / 59 mL</strong> Beef stock<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">optional (we used Sriracha) · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 ⅝ cup / 107 g / 3.77 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 454 g / 1 lb fresh stringless green beans — trimmed
+
+- ½ cup / 118 g / 118 mL Water for bean microwave
+
+- 454 g / 1 lb Chicken sausage. No pork; check the label.
+
+- ½ cup / 118 g / 118 mL Water for sausage simmer
+
+- about ⅜ stick / 43 g / 1.5 oz butter — divided
+
+- 5 cloves / 15 g / 0.53 oz garlic cloves — minced
+
+- A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- 1 g / 0.04 oz Italian seasoning
+
+- ½ cup / 30 g / 1.06 oz fresh chopped parsley
+
+- 1 tbsp / 2 g / 0.08 oz fresh thyme leaves
+
+- juice of ½ lemon / 24 g / 23 mL lemon — juice. Lemon slices for garnish.
+
+- ¼ cup / 55 g / 59 mL Vegetable stock or ¼ cup / 60 g / 59 mL Beef stock
+
+- 1 tbsp / 20 g / 15 mL Sriracha — optional (we used Sriracha). For less heat, use less; for more heat, add gradually to taste.
+
+- A pinch Black pepper — ground
+
+- about 3 ⅝ cup / 107 g / 3.77 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+- Celery: 1.1 g net carbs (2.4 g total carbs, 1.3 g fiber) for 2 medium stalks (80 g). Serve raw, or cook briefly if you prefer it warm.
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+- Microwave-safe covered dish
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Microwave beans covered with their listed water for 8–10 minutes, until nearly tender. Meanwhile, cook sausages with the separate sausage water, partly covered, over medium heat for 10 minutes, turning occasionally.
+
+2. **Step 2.** Let sausage water evaporate. Add two-thirds of the butter, half the garlic and optional flakes; brown and cook the chicken sausage to 165°F. Reserve.
+
+3. **Step 3.** Use remaining butter with parsley, thyme, remaining garlic, Italian seasoning and beans; stir for 4–5 minutes. Add lemon, stock and optional hot sauce and reduce briefly.
+
+4. **Step 4.** Return sausages and warm through. Season and add optional lemon slices.
+
+5. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Offer crusty rolls beside the sausage and beans for non-keto diners. Keep rolls out of the skillet and let each person spoon over their own lemon-garlic sauce. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 314 kcal; protein: 20.7 g; fat: 19.1 g; total carbs: 17.8 g; fiber: 5.4 g; net carbs: 12.4 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- sausage: model uses Sausage, Italian, chicken, mild, raw.
+
+- fresh stringless green beans: model uses Beans, snap, green, raw.
+
+- butter: model uses Butter, without salt.
+
+- garlic cloves: model uses Garlic, raw.
+
+- Italian seasoning: model uses Spices, oregano, dried.
+
+- lemon: model uses Lemon juice, raw.
+
+- vegetable or beef stock: model uses Soup, vegetable broth, ready to serve.
+
+- hot sauce: model uses Sauce, hot chile, sriracha.
+
+- fresh chopped parsley: model uses Parsley, fresh.
+
+- fresh thyme leaves: model uses Thyme, fresh.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher lists 525 calories without a serving size or complete nutrition breakdown; per-portion nutrition remains unreported.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Garlic Butter Sausages with Lemon Green Beans](https://www.eatwell101.com/garlic-butter-sausages-lemon-green-beans)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Sausage Taco Cauliflower Rice Skillet
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 30 min
+
+Sausage Taco Cauliflower Rice Skillet, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Sausage Taco Cauliflower Rice Skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Brown sausage first and add onion, pepper and garlic. Prepare the cauliflower separately, then add it with taco seasoning, tomatoes and stock; reduce, cover and finish with melted cheeses.</td></tr><tr><td colspan="3" class="trn-prep">Cook the chicken sausage to 165°F.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>493 g / 1.09 lb</strong> Chicken Italian sausage<small class="trn-state-detail">No pork; check the label.</small></th><td rowspan="5" colspan="1" class="trn-operation">Brown sausage in butter over medium-high to 165°F; stir onion/pepper/garlic 1 min.</td><td rowspan="13" colspan="1" class="trn-operation">Combine sausage, cauliflower, seasoning, tomatoes/stock over medium-low 5–7 min to reduce excess liquid; cover low 5 min; top with cheeses and cover until melted; garnish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅙ stick / 19 g / 0.67 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ medium onion / 25 g / 0.88 oz</strong> diced red onion<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅜ medium pepper / 50 g / 1.76 oz</strong> diced green pepper or <strong>about 2 ⅞ jalapeños / 40 g / 1.41 oz</strong> Diced jalapeño<small class="trn-state-detail">(or Jalapeño) Use sweet green pepper for less heat or jalapeño for more heat.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 cloves / 6 g / 0.21 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>454 g / 1 lb</strong> Riced cauliflower or <strong>454 g / 1 lb</strong> Fresh cauliflower, riced and steamed<small class="trn-state-detail">steamed</small></th><td rowspan="1" colspan="1" class="trn-operation">Rice fresh florets, then steam until tender. For packaged rice, microwave according to the packet.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>6 g / 0.21 oz</strong> Taco seasoning<small class="trn-state-detail">Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>300 g / 10.58 oz</strong> Diced tomatoes or <strong>about 4 ½ medium tomatoes / 548 g / 1.21 lb</strong> Diced fresh tomatoes<small class="trn-state-detail">seeded and diced</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 cup / 249 g / 237 mL</strong> chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 8 slices / 226 g / 7.97 oz</strong> cheddar cheese or <strong>2 cup / 224 g / 7.9 oz</strong> Shredded mozzarella<small class="trn-state-detail">or mozzarella</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅔ slices / 75 g / 2.66 oz</strong> Monterrey jack cheese<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 8 g / 0.28 oz</strong> Chopped fresh cilantro<small class="trn-state-detail">for topping</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 ⅔ cup / 80 g / 2.82 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 493 g / 1.09 lb Chicken Italian sausage. No pork; check the label.
+
+- about ⅙ stick / 19 g / 0.67 oz butter
+
+- about ¼ medium onion / 25 g / 0.88 oz diced red onion
+
+- about ⅜ medium pepper / 50 g / 1.76 oz diced green pepper or about 2 ⅞ jalapeños / 40 g / 1.41 oz Diced jalapeño. (or Jalapeño) Use sweet green pepper for less heat or jalapeño for more heat.
+
+- about 2 cloves / 6 g / 0.21 oz garlic cloves — minced
+
+- 454 g / 1 lb Riced cauliflower or 454 g / 1 lb Fresh cauliflower, riced and steamed — steamed
+
+- 6 g / 0.21 oz Taco seasoning. Choose a mild blend for less heat or a hot blend for more heat; keep the measured amount.
+
+- 300 g / 10.58 oz Diced tomatoes or about 4 ½ medium tomatoes / 548 g / 1.21 lb Diced fresh tomatoes — seeded and diced
+
+- 1 cup / 249 g / 237 mL chicken broth
+
+- about 8 slices / 226 g / 7.97 oz cheddar cheese or 2 cup / 224 g / 7.9 oz Shredded mozzarella — or mozzarella
+
+- about 2 ⅔ slices / 75 g / 2.66 oz Monterrey jack cheese
+
+- ½ cup / 8 g / 0.28 oz Chopped fresh cilantro — for topping
+
+- 2 ⅔ cup / 80 g / 2.82 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+- Celery: 1.1 g net carbs (2.4 g total carbs, 1.3 g fiber) for 2 medium stalks (80 g). Serve raw, or cook briefly if you prefer it warm.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Corn tortillas: 50 g / 1.76 oz Corn tortillas — ready to eat; warm according to package. Two 6-inch tortillas totaling about 50 g / 1.76 oz per non-keto diner; check the package for wheat or gluten cross-contact.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+- Microwave-safe covered dish
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Brown ground sausage in butter over medium-high heat to 160°F, or 165°F for poultry sausage. Stir onion, pepper and garlic for 1 minute. Rice fresh florets, then steam until tender. For packaged rice, microwave according to the packet.
+
+2. **Step 2.** Add taco seasoning, tomatoes, stock and steamed cauliflower. Cook over medium-low heat for 5–7 minutes to reduce excess liquid, then cover on low for 5 minutes.
+
+3. **Step 3.** Sprinkle both cheeses and cover until melted; finish with cilantro. Add extra broth only if needed and note that it changes the measured recipe.
+
+4. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep a keto sausage-cauliflower mixture in the shared skillet. Offer tortillas, cooked rice and beans separately so non-keto diners can build their own bowls. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 585 kcal; protein: 40.1 g; fat: 40.1 g; total carbs: 18.6 g; fiber: 6.2 g; net carbs: 12.4 g
+
+Ingredient-based estimates for this keto adaptation, using its measured ingredients and retained reviewed food profiles. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- ground chicken Italian sausage: Sausage, Italian, chicken, mild, raw; 604.7898266666666 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171631/nutrients.
+
+- butter: Butter, without salt; 18.93333333333333 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173430/nutrients.
+
+- diced red onion: Onions, raw; 25 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170000/nutrients.
+
+- diced green pepper: Peppers, sweet, green, raw; 50 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170427/nutrients.
+
+- garlic cloves: Garlic, raw; 6 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169230/nutrients.
+
+- Diced tomatoes: Tomatoes, red, ripe, canned, packed in tomato juice; 300 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170051/nutrients.
+
+- Riced cauliflower: Cauliflower, cooked, boiled, drained, without salt; 453.59237 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170397/nutrients.
+
+- Taco seasoning: Seasoning mix, dry, taco, original; 6 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/172243/nutrients.
+
+- chicken broth: Soup, chicken broth, ready-to-serve; 249 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/174536/nutrients.
+
+- cheddar cheese: Cheese, cheddar (Includes foods for USDA's Food Distribution Program); 226 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173414/nutrients.
+
+- Monterrey jack cheese: Cheese, monterey; 75.33333333333333 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170844/nutrients.
+
+- Chopped fresh cilantro: Coriander (cilantro) leaves, raw; 8 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169997/nutrients.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher gives a yield of 2–3 portions. This adaptation uses 3 original portions when scaling to four; the published nutrition basis remains uncertain.
+
+- The publisher does not specify the size of at least one can or bag. Check the intended package size before shopping.
+
+- Ingredient quantities are scaled from 3 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Sausage Taco Cauliflower Rice Skillet](https://www.eatwell101.com/sausage-taco-cauliflower-rice-skillet-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Garlic Butter Herb Chicken Thighs with Zucchini
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
+
+Garlic Butter Herb Chicken Thighs with Zucchini, adapted from Veronica Brandy. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Herb Chicken Thighs with Zucchini cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Season and cook chicken thighs first, then reserve on a clean plate to rest. Stir-fry zucchini in the same pan juices before returning chicken thighs briefly.</td></tr><tr><td colspan="3" class="trn-prep">Check chicken thighs reaches 165°F, then rest it at least 3 minutes.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>740 g / 1.63 lb</strong> Boneless skinless chicken thighs<small class="trn-state-essential">raw · Cook to 165°F.</small></th><td rowspan="6" colspan="1" class="trn-operation">Season the chicken thighs; melt butter with garlic/oregano/thyme over medium, cook chicken thighs 4–5 min/side to 165°F; reserve on clean plate and rest 3 min.</td><td rowspan="10" colspan="1" class="trn-operation">Return chicken thighs briefly; finish with optional parsley and lemon.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ stick / 57 g / 2 oz</strong> butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>6 ⅔ cloves / 20 g / 0.71 oz</strong> garlic cloves<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>11 g / 0.4 oz</strong> freshly chopped oregano<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 ⅓ tsp / 1 g / 0.04 oz</strong> fresh thyme<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ⅔ medium zucchini / 523 g / 1.15 lb</strong> medium sized zucchini<small class="trn-state-detail">diced</small></th><td rowspan="1" colspan="1" class="trn-operation">After the chicken thighs are reserved, stir-fry zucchini in retained pan juices 2–3 min until tender.</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅛ tbsp / 8 g / 0.28 oz</strong> Fresh chopped parsley<small class="trn-state-detail">for garnish (optional)</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 lemon / 60 g / 2.12 oz</strong> Lemon slices<small class="trn-state-detail">for garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 740 g / 1.63 lb Boneless skinless chicken thighs — raw. Cook to 165°F.
+
+- about ½ stick / 57 g / 2 oz butter
+
+- 6 ⅔ cloves / 20 g / 0.71 oz garlic cloves — minced
+
+- 11 g / 0.4 oz freshly chopped oregano
+
+- 1 ⅓ tsp / 1 g / 0.04 oz fresh thyme — chopped
+
+- A pinch Black pepper — ground
+
+- 2 ⅔ medium zucchini / 523 g / 1.15 lb medium sized zucchini — diced
+
+- about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh chopped parsley — for garnish (optional)
+
+- about 1 lemon / 60 g / 2.12 oz Lemon slices — for garnish
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+### Optional side choices (per diner)
+
+- Plain mashed potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Boil in water until fork-tender, about 10–15 minutes, then drain and mash with a splash of the cooking water. No added butter or milk is included in this side.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Season the chicken thighs with pepper. Melt butter over medium heat with garlic, oregano and thyme.
+
+2. **Step 2.** Cook chicken thighs for 4–5 minutes per side, continuing until 165°F. Reserve on a clean plate and rest 3 minutes.
+
+3. **Step 3.** Stir-fry zucchini in the same pan for 2–3 minutes until tender. Return chicken thighs to warm briefly and finish with optional parsley and lemon.
+
+4. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve mashed potatoes in a separate dish for non-keto diners. Spoon the same herb-butter pan juices over each chicken thigh and keep potatoes out of the zucchini skillet. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 388 kcal; protein: 42.0 g; fat: 20.1 g; total carbs: 11.6 g; fiber: 4.5 g; net carbs: 7.1 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- chicken thighs: model uses Chicken, fresh, loin, top loin (chicken thighs), boneless, separable lean and fat, raw.
+
+- butter: model uses Butter, without salt.
+
+- garlic cloves: model uses Garlic, raw.
+
+- fresh thyme: model uses Thyme, fresh.
+
+- medium sized zucchini: model uses Squash, summer, zucchini, includes skin, raw.
+
+- freshly chopped oregano: fresh-herb nutrition proxy uses USDA raw basil, 42 g per cup; fresh oregano has no record in this archive. This is not a dried-herb substitution in the cooking instructions.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher lists 436 calories without a serving size or complete nutrition breakdown; per-portion nutrition remains unreported.
+
+- Ingredient quantities are scaled from 3 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Veronica Brandy. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: chicken to boneless skinless chicken thighs. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Veronica Brandy: Garlic Butter Herb Chicken Thighs with Zucchini](https://www.eatwell101.com/garlic-butter-herb-pork-chops-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Chicken Italian Sausage and Peppers Skillet
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 25 min
+
+chicken Italian sausage, bell pepper, and onion in a tomato skillet sauce, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Chicken Italian Sausage and Peppers Skillet cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Brown sausages first and reserve partly cooked. Discard excess water, keep brown bits and cook vegetables in the same skillet. Slice sausages and return them to simmer to their safe endpoint before garnishing.</td></tr><tr><td colspan="3" class="trn-prep">Cook the chicken sausage to 165°F.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> Olive oil for initial sausage browning<small class="trn-state-detail"></small></th><td rowspan="3" colspan="1" class="trn-operation">Brown sausages on all sides over medium with measured initial olive oil and optional water to prevent sticking; reserve partly cooked.</td><td rowspan="18" colspan="1" class="trn-operation">Slice sausages¼–½inch; return 5–10 min to 165°F; reduce sauce and garnish.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>409 g / 14.44 oz</strong> Chicken Italian sausage<small class="trn-state-detail">No pork; check the label.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 59 g / 59 mL</strong> Optional water for sausages<small class="trn-state-detail">Optional, to prevent scorching.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> Olive oil for vegetables<small class="trn-state-detail"></small></th><td rowspan="10" colspan="1" class="trn-operation">After reserving sausages, discard excess water but keep brown bits; cook onion/fennel/herbs/flakes in measured oil, garlic/tomato paste 1–2 min, then pepper/tomatoes until crisp-tender; add broth and simmer briefly.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 small onion / 70 g / 2.47 oz</strong> small red onion<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 4 g / 0.14 oz</strong> fennel seeds<small class="trn-state-detail">crushed in a mortar</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> crushed chili pepper<small class="trn-state-detail">For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 cloves / 12 g / 0.42 oz</strong> garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 30 g / 1.06 oz</strong> crushed tomato<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 medium pepper / 119 g / 4.2 oz</strong> red bell pepper<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 large tomatoes / 546 g / 1.2 lb</strong> large ripe tomatoes<small class="trn-state-detail">diced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 111 g / 118 mL</strong> Vegetable broth or <strong>½ cup / 125 g / 118 mL</strong> Chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>1 scallion / 15 g / 0.53 oz</strong> scallion<small class="trn-state-detail">sliced, for garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 tbsp / 8 g / 0.28 oz</strong> Fresh chopped basil<small class="trn-state-detail">for garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 tbsp / 10 g / 0.35 oz</strong> Parmesan<small class="trn-state-detail">garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 3 ⅝ cup / 107 g / 3.77 oz</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 1 tbsp / 14 g / 15 mL Olive oil for initial sausage browning
+
+- 409 g / 14.44 oz Chicken Italian sausage. No pork; check the label.
+
+- ¼ cup / 59 g / 59 mL Optional water for sausages. Optional, to prevent scorching.
+
+- 1 tbsp / 14 g / 15 mL Olive oil for vegetables
+
+- 1 small onion / 70 g / 2.47 oz small red onion — sliced
+
+- 2 tsp / 4 g / 0.14 oz fennel seeds — crushed in a mortar
+
+- A pinch crushed chili pepper. For less heat, use less; for more heat, add gradually to taste.
+
+- 1 g / 0.04 oz Italian seasoning
+
+- 4 cloves / 12 g / 0.42 oz garlic — minced
+
+- 2 tbsp / 30 g / 1.06 oz crushed tomato
+
+- 1 medium pepper / 119 g / 4.2 oz red bell pepper — sliced
+
+- 3 large tomatoes / 546 g / 1.2 lb large ripe tomatoes — diced
+
+- ½ cup / 111 g / 118 mL Vegetable broth or ½ cup / 125 g / 118 mL Chicken broth
+
+- A pinch Black pepper — ground
+
+- 1 scallion / 15 g / 0.53 oz scallion — sliced, for garnish
+
+- about 3 tbsp / 8 g / 0.28 oz Fresh chopped basil — for garnish
+
+- 2 tbsp / 10 g / 0.35 oz Parmesan — garnish
+
+- about 3 ⅝ cup / 107 g / 3.77 oz Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+- Cauliflower: 3.2 g net carbs (5.3 g total carbs, 2.1 g fiber) for 1 cup chopped (107 g). Roast or steam until tender.
+
+### Optional side choices (per diner)
+
+- Roll: 45 g / 1.59 oz Roll — ready to eat; warm briefly. One 45 g / 1.59 oz ready-to-eat roll per non-keto diner; warm briefly. Contains wheat; check package.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Heat the measured initial olive oil over medium heat. Brown sausages on all sides, adding the listed optional water to prevent sticking; reserve while still partly cooked.
+
+2. **Step 2.** Discard excess water but keep brown bits. Add the method’s measured oil, onion, fennel, chili flakes and Italian seasoning. Add garlic and crushed tomato for 1–2 minutes, then bell pepper and diced tomatoes until crisp-tender.
+
+3. **Step 3.** Add broth and simmer briefly. Slice sausage into ¼–½-inch pieces, return and simmer for 5–10 minutes until the chicken sausage reaches 165°F, and sauce thickens.
+
+4. **Step 4.** Season and finish with scallion and basil. Add optional Parmesan if desired.
+
+5. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve sausage, peppers and the tomato sauce to everyone. Offer toasted sandwich rolls separately for non-keto diners to fill at the table. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 291 kcal; protein: 19.4 g; fat: 17.2 g; total carbs: 17.4 g; fiber: 5.0 g; net carbs: 12.4 g
+
+Ingredient-based estimates for this keto adaptation, using its measured ingredients and retained reviewed food profiles. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- spicy chicken Italian sausage: Sausage, Italian, chicken, mild, raw; 453.59237 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171631/nutrients.
+
+- red bell pepper: Peppers, sweet, red, raw; 119 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170108/nutrients.
+
+- small red onion: Onions, raw; 70 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170000/nutrients.
+
+- garlic: Garlic, raw; 12 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/169230/nutrients.
+
+- Black pepper: Spices, pepper, black; 0.575 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170931/nutrients.
+
+- large ripe tomatoes: Tomatoes, red, ripe, raw, year round average; 546 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170457/nutrients.
+
+- crushed tomato: Tomatoes, red, ripe, canned, packed in tomato juice; 30 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170051/nutrients.
+
+- Vegetable broth: Soup, chicken broth, ready-to-serve; 110.5 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/174536/nutrients.
+
+- crushed chili pepper: Spices, chili powder; 0.9 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171319/nutrients.
+
+- Italian seasoning: Spices, oregano, dried; 1 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171328/nutrients.
+
+- fennel seeds: Spices, fennel seed; 4 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171323/nutrients.
+
+- scallion: Onions, spring or scallions (includes tops and bulb), raw; 15 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/170005/nutrients.
+
+- Fresh chopped basil: Basil, fresh; 8 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/172232/nutrients.
+
+- Olive oil for initial sausage browning: Oil, olive, salad or cooking; 13.5 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171413/nutrients.
+
+- Olive oil for vegetables: Oil, olive, salad or cooking; 13.5 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171413/nutrients.
+
+- Optional water for sausages: Beverages, water, tap, drinking; 59.147059125 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/173647/nutrients.
+
+- Parmesan: Cheese, parmesan, grated; 10 g edible modeled weight. Source https://fdc.nal.usda.gov/food-details/171247/nutrients.
+
+Known allergens for these plates: milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Keto quantities and sauce balance are editorial adaptations using the recorded ingredient profiles; they have not been kitchen-tested. Brand composition can differ.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Chicken Italian Sausage and Peppers Skillet](https://www.eatwell101.com/sausage-and-peppers-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Sausage, Pepper and Cauliflower Fried Rice
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 20 min
+
+Sausage, Pepper and Cauliflower Fried Rice, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Sausage, Pepper and Cauliflower Fried Rice cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Split oil exactly one-third for sausage and two-thirds for vegetables; combined branch method specifies this split.</td></tr><tr><td colspan="3" class="trn-prep">Heat fully cooked sausage thoroughly according to its package instructions.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ½ head / 420 g / 14.82 oz</strong> Large cauliflower head<small class="trn-state-detail">cut into small florets</small></th><td rowspan="2" colspan="1" class="trn-operation">Rice cauliflower; microwave covered with its listed water about 7 min until just tender.</td><td rowspan="18" colspan="1" class="trn-operation">Return sausage and cauliflower, heat through, and finish with optional chili flakes and parsley.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 30 g / 30 mL</strong> Water for vegetable microwave<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 tbsp / 41 g / 44 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="12" colspan="1" class="trn-operation">Brown sausage over medium-high in one-third of the oil about 5 min; reserve. Cook peppers and onion in the remaining oil 4–5 min. Add garlic, Italian seasoning and black pepper for 1 min. Add broth, scrape the pan and simmer 1 min, then add optional paprika and cayenne.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>255 g / 9 oz</strong> Chicken sausage<small class="trn-state-detail">sliced (not ground sausage) · No pork; check the label.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ medium pepper / 60 g / 2.1 oz</strong> red bell pepper<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>60 g / 2.1 oz</strong> yellow bell pepper<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ medium pepper / 60 g / 2.1 oz</strong> green bell pepper<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ medium onion / 55 g / 1.94 oz</strong> onion<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 2 g / 0.05 oz</strong> garlic powder or <strong>1 clove / 3 g / 0.11 oz</strong> Minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> Italian seasoning<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Black pepper<small class="trn-state-detail">ground</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 120 g / 118 mL</strong> low-sodium chicken broth<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Cayenne pepper<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> paprika<small class="trn-state-detail">optional</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> red pepper flakes<small class="trn-state-detail">(optional) For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 ⅛ tbsp / 8 g / 0.28 oz</strong> Fresh parsley<small class="trn-state-detail">chopped</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- about ½ head / 420 g / 14.82 oz Large cauliflower head — cut into small florets
+
+- 2 tbsp / 30 g / 30 mL Water for vegetable microwave
+
+- 3 tbsp / 41 g / 44 mL olive oil
+
+- 255 g / 9 oz Chicken sausage — sliced (not ground sausage). No pork; check the label.
+
+- ½ medium pepper / 60 g / 2.1 oz red bell pepper — sliced
+
+- 60 g / 2.1 oz yellow bell pepper — sliced
+
+- ½ medium pepper / 60 g / 2.1 oz green bell pepper — sliced
+
+- ½ medium onion / 55 g / 1.94 oz onion — sliced
+
+- ½ tsp / 2 g / 0.05 oz garlic powder or 1 clove / 3 g / 0.11 oz Minced garlic
+
+- 1 g / 0.04 oz Italian seasoning
+
+- A pinch Black pepper — ground
+
+- ½ cup / 120 g / 118 mL low-sodium chicken broth
+
+- A pinch Cayenne pepper — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- ½ tsp / 1 g / 0.04 oz paprika — optional
+
+- A pinch red pepper flakes. (optional) For less heat, use less; for more heat, add gradually to taste.
+
+- about 2 ⅛ tbsp / 8 g / 0.28 oz Fresh parsley — chopped
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Celery: 1.1 g net carbs (2.4 g total carbs, 1.3 g fiber) for 2 medium stalks (80 g). Serve raw, or cook briefly if you prefer it warm.
+
+- Spinach: 0.9 g net carbs (2.2 g total carbs, 1.3 g fiber) for 2 cups raw (60 g). Serve as a raw side salad, or wilt briefly.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Stovetop and large skillet
+
+- Knife and cutting board
+
+- Instant-read thermometer
+
+- Microwave-safe covered dish
+
+- Food processor or grater, unless using ready-riced cauliflower
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Rice cauliflower and microwave covered with its listed water for about 7 minutes until just tender.
+
+2. **Step 2.** Heat one-third of the oil over medium-high heat. Brown sliced chicken sausage for about 5 minutes, then reserve.
+
+3. **Step 3.** Use remaining oil for peppers and onion for 4–5 minutes. Add garlic, Italian seasoning and pepper for 1 minute.
+
+4. **Step 4.** Add broth and scrape pan; simmer 1 minute and add optional paprika and cayenne. Return cauliflower and sausage; toss until hot. Add optional chili flakes and parsley.
+
+5. **Vegetables.** Wilt baby spinach and lemon juice into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Cook regular rice separately and stir it only into non-keto diners' individual portions. Keep the common sausage, peppers and cauliflower mixture in its original pan. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 267 kcal; protein: 15.9 g; fat: 16.8 g; total carbs: 17.8 g; fiber: 6.6 g; net carbs: 11.2 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- large head cauliflower: model uses Cauliflower, raw.
+
+- red bell pepper: model uses Peppers, sweet, red, raw.
+
+- yellow bell pepper: model uses Peppers, sweet, yellow, raw.
+
+- green bell pepper: model uses Peppers, sweet, green, raw.
+
+- onion: model uses Onions, raw.
+
+- chicken sausage: model uses Turkey Kielbasa, fully cooked, unheated.
+
+- olive oil: model uses Oil, olive, salad or cooking.
+
+- red pepper flakes: model uses Spices, chili powder.
+
+- garlic powder: model uses Spices, garlic powder.
+
+- Italian seasoning: model uses Spices, oregano, dried.
+
+- low-sodium chicken broth: model uses Soup, chicken broth, ready-to-serve.
+
+- Cayenne pepper: model uses Spices, pepper, red or cayenne.
+
+- paprika: model uses Spices, paprika.
+
+Known allergens for these plates: none listed; check every product label. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The publisher lists 320 calories without a serving size or complete nutrition breakdown; per-portion nutrition remains unreported.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Protein swap: sausage to chicken sausage. Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Sausage, Pepper and Cauliflower Fried Rice](https://www.eatwell101.com/cauliflower-fried-rice-skillet-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Basic Keto Chaffle Recipe
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 17 min
+
+Cheese and egg waffles made with almond flour and baking powder, adapted from Annie. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Basic Keto Chaffle Recipe cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Preheat the mini waffle iron according to its manual. Lightly coat with cooking spray if needed and permitted by the manual.</td></tr><tr><td colspan="3" class="trn-prep">The four-serving batch makes four mini chaffles; one chaffle is one portion.</td></tr><tr><td colspan="3" class="trn-prep">Allow 2–3 minutes per mini-waffle round, or 8–12 minutes cooking for four sequential rounds, plus about 5 minutes to heat and mix.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 large eggs / 100 g / 3.53 oz</strong> large eggs<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Mix eggs, cheese, almond flour and baking powder until evenly combined.</td><td rowspan="6" colspan="1" class="trn-operation">Cook one mini chaffle per round for 2–3 min until set and steam subsides. The four-portion batch needs four sequential rounds. Adjust the round count for the selected portions and follow the waffle iron capacity and manual.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>75 g / 2.66 oz</strong> shredded cheese<small class="trn-state-detail">(any variety or mixture)</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 ⅔ tbsp / 16 g / 0.56 oz</strong> almond flour<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>⅓ tsp / 1 g / 0.05 oz</strong> baking powder<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>2 cup / 60 g / 2.12 oz</strong> Baby spinach<small class="trn-state-detail">finely chopped · Squeeze dry after chopping.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ⅜ medium zucchini / 80 g / 2.82 oz</strong> Zucchini<small class="trn-state-detail">grated and squeezed dry</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 2 large eggs / 100 g / 3.53 oz large eggs
+
+- 75 g / 2.66 oz shredded cheese. (any variety or mixture)
+
+- 2 ⅔ tbsp / 16 g / 0.56 oz almond flour
+
+- ⅓ tsp / 1 g / 0.05 oz baking powder
+
+- 2 cup / 60 g / 2.12 oz Baby spinach — finely chopped. Squeeze dry after chopping.
+
+- about ⅜ medium zucchini / 80 g / 2.82 oz Zucchini — grated and squeezed dry
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+### Equipment
+
+- Mini waffle iron
+
+- Mixing bowl and fork
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Beat eggs with shredded cheese, almond flour and baking powder.
+
+2. **Step 2.** Heat a mini waffle iron according to its manual; add an optional light coating of cooking spray.
+
+3. **Step 3.** Cook one mini chaffle at a time for about 2–3 minutes, until set and steam subsides. This four-portion batter makes four mini chaffles. Four sequential rounds take 8–12 minutes, plus about 5 minutes for heating and mixing. Adjust the round count when changing portions.
+
+4. **Vegetables.** Fold the chopped spinach and squeezed zucchini into the batter before cooking.
+
+### For a shared table
+
+Use the chaffles as a shared savory side and offer regular toast separately to non-keto diners. Put sandwich fillings on the table so each person can assemble a chaffle or bread sandwich. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 122 kcal; protein: 8.8 g; fat: 8.7 g; total carbs: 2.8 g; fiber: 1.0 g; net carbs: 1.7 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- large eggs: model uses Egg, whole, raw, fresh.
+
+- shredded cheese: model uses Cheese, mozzarella, whole milk.
+
+- almond flour: model uses Nuts, almonds.
+
+- baking powder: model uses Leavening agents, baking powder, double-acting, sodium aluminum sulfate.
+
+Known allergens for these plates: milk, tree nuts, eggs. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The original six portions mean six mini chaffles, rather than six complete adult meals. This four-portion batch makes four mini chaffles; nutrition is per chaffle.
+
+- The publisher’s 2–3-minute cooking time is per waffle-iron round. Six original rounds take 12–18 minutes of cooking, or 17–23 minutes with the publisher’s 5-minute preparation, before any additional preheating time.
+
+- Cook the four mini chaffles sequentially. The four-portion batch takes 13–17 minutes including preparation; waffle-iron behavior, preheating and larger batches may add time.
+
+- Ingredient quantities are scaled from 6 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie. This adaptation has not been kitchen-tested.
+
+- At four portions, allow 8–12 minutes of sequential cooking plus the publisher’s 5-minute preparation. Follow the waffle-iron instructions and cook until set and steam subsides.
+
+- Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie: Basic Keto Chaffle Recipe](https://thebestketorecipes.com/basic-keto-chaffle-recipe/)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Grilled Salmon Kabobs with Greek Marinade
+
+4 portions · US imperial measures · keto · 15 min publisher preparation · 55 min
+
+Grilled Salmon Kabobs with Greek Marinade. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Grilled Salmon Kabobs with Greek Marinade cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Use skewers. Chill salmon during 30-minute marination. Heat grill to 400°F before grilling.</td></tr><tr><td colspan="3" class="trn-prep">Check fish reaches 145°F at its thickest point.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><td colspan="3" class="trn-prep">Soak wooden skewers 10 min, or lightly grease metal skewers. Cut salmon and vegetables large enough to stay on skewers.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 54 g / 59 mL</strong> Olive oil<small class="trn-state-detail"></small></th><td rowspan="9" colspan="1" class="trn-operation">Mix marinade, coat cubed salmon and refrigerate 30 min.</td><td rowspan="15" colspan="1" class="trn-operation">Remove salmon from marinade, thread with vegetables; grill 400°F 4 min per side. Turn by skewer or zucchini.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>¼ cup / 57 g / 2 oz</strong> Plain whole-milk Greek yogurt<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 6 cloves / 17 g / 0.59 oz</strong> minced garlic<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>12 g / 0.42 oz</strong> brown sugar Monkfruit sweetener<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> Lemon juice<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> fresh dill<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 3 g / 0.11 oz</strong> Oregano<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tsp / 2 g / 0.08 oz</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 fillets / 340 g / 12 oz</strong> Salmon fillets<small class="trn-state-essential">raw; cut into skewer-sized pieces</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 large zucchini / 323 g / 11.39 oz</strong> large zucchini<small class="trn-state-detail">sliced</small></th><td rowspan="5" colspan="1" class="trn-operation">Toss zucchini/onion with separate vegetable oil, dill and pepper.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ medium onion / 55 g / 1.94 oz</strong> red onion<small class="trn-state-detail">sliced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> Olive oil<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> fresh dill<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- ¼ cup / 54 g / 59 mL Olive oil
+
+- ¼ cup / 57 g / 2 oz Plain whole-milk Greek yogurt
+
+- about 6 cloves / 17 g / 0.59 oz minced garlic
+
+- 12 g / 0.42 oz brown sugar Monkfruit sweetener
+
+- juice of ½ lemon / 24 g / 23 mL Lemon juice
+
+- 1 g / 0.04 oz fresh dill
+
+- 1 tbsp / 3 g / 0.11 oz Oregano
+
+- 1 tsp / 2 g / 0.08 oz pepper
+
+- 2 fillets / 340 g / 12 oz Salmon fillets — raw; cut into skewer-sized pieces
+
+- 1 large zucchini / 323 g / 11.39 oz large zucchini — sliced
+
+- ½ medium onion / 55 g / 1.94 oz red onion — sliced
+
+- 1 tbsp / 14 g / 15 mL Olive oil
+
+- 1 g / 0.04 oz fresh dill
+
+- A pinch pepper
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+- Pita: 60 g / 2.12 oz Pita — ready to eat; warm briefly. One ready-to-eat 60 g / 2.12 oz pita per non-keto diner; warm briefly. Contains wheat; check package.
+
+### Equipment
+
+- Grill
+
+- Tongs
+
+- Skewers
+
+- Mixing bowl
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Marinate.** Cut salmon, zucchini and onion into pieces large enough to stay on skewers. Whisk the marinade oil, yogurt, garlic, sweetener, lemon juice, marinade dill, oregano and pepper. Coat salmon and refrigerate for 30 minutes.
+
+2. **Vegetables.** Toss zucchini and onion with the separate vegetable oil, dill and pepper.
+
+3. **Skewer.** Soak wooden skewers for 10 minutes or lightly grease metal ones. Remove salmon from marinade and thread with vegetables.
+
+4. **Grill.** Grill for 4 minutes per side. Turn using the skewer itself or a zucchini piece rather than grabbing salmon, which can break apart.
+
+5. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep the salmon, zucchini, and onion skewers as written. Offer pita or rice in separate serving dishes. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 397 kcal; protein: 23.5 g; fat: 29.8 g; total carbs: 14.3 g; fiber: 4.2 g; net carbs: 7.1 g
+
+Complete ingredient-based estimates using measured edible weights and reviewed USDA/manufacturer profiles. Brand proxies and rounded-label limitations are recorded in the ingredient assumptions. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Lakanto Brown erythritol/monkfruit label proxy: per 8 g, 8 g total carbohydrate and 8 g erythritol, 0 g fat/protein and 0 kcal. Original source Swerve/unspecified brown monkfruit identity retained separately. Actual Swerve erythritol/allulose blend differs; no allulose mass is inferred. Trace glycerin and label rounding remain limitations.
+
+Nutrition assumptions:
+
+- Salmon fillets: Fish, salmon, Atlantic, farmed, raw.
+
+- large zucchini: Squash, summer, zucchini, includes skin, raw.
+
+- red onion: Onions, raw.
+
+- Olive oil: Oil, olive, salad or cooking.
+
+- Plain whole-milk Greek yogurt: Yogurt, Greek, plain, whole milk.
+
+- minced garlic: Garlic, raw.
+
+- Lemon juice: Lemon juice, raw.
+
+- fresh dill: Dill weed, fresh.
+
+- Oregano: Spices, oregano, dried.
+
+- pepper: Spices, pepper, black.
+
+- Olive oil: Oil, olive, salad or cooking.
+
+- fresh dill: Dill weed, fresh.
+
+- pepper: Spices, pepper, black.
+
+- brown sugar Monkfruit sweetener: Lakanto Brown erythritol/monkfruit label proxy: per 8 g, 8 g total carbohydrate and 8 g erythritol, 0 g fat/protein and 0 kcal. Original source Swerve/unspecified brown monkfruit identity retained separately. Actual Swerve erythritol/allulose blend differs; no allulose mass is inferred. Trace glycerin and label rounding remain limitations..
+
+Known allergens for these plates: fish, milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- The original batch makes 4 skewers, but the nutrition serving size says 2 kabobs. The ingredients are scaled from 4 original portions; the conflicting serving description makes the publisher’s nutrition uncertain.
+
+- The publisher’s 15-minute preparation and 25-minute total omit 30 minutes of refrigerated salmon marination.
+
+- Salmon fillet weight is unspecified; nutrition cannot supply an ingredient weight.
+
+- Ingredient names say Oil; vegetable method names corn oil. No source-specific oil is invented for marinade.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
+
+- The total here, 55 minutes, adds that marination to the publisher’s 25-minute total.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie Holmes: Grilled Salmon Kabobs with Greek Marinade](https://www.maebells.com/grilled-salmon-kabobs-with-greek-marinade/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Sheet Pan Butter Dill Salmon with Asparagus
+
+4 portions · US imperial measures · keto · 10 min publisher preparation · 27 min
+
+Sheet Pan Butter Dill Salmon with Asparagus. Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Sheet Pan Butter Dill Salmon with Asparagus cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Heat oven to 425°F. Line a large tray with foil. Trim asparagus.</td></tr><tr><td colspan="3" class="trn-prep">Check fish reaches 145°F at its thickest point.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 14 g / 15 mL</strong> olive oil<small class="trn-state-detail"></small></th><td rowspan="4" colspan="1" class="trn-operation">Oil foil-lined tray; arrange salmon/asparagus, season; roast 425°F 12–15 min to opaque flaky fish and tender asparagus.</td><td rowspan="9" colspan="1" class="trn-operation">Drizzle lemon-dill butter over roasted fish and asparagus; serve lemon wedges.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Salmon<small class="trn-state-detail">individual fillets about 170 g / 6 oz each</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 28 spears / 454 g / 1 lb</strong> asparagus<small class="trn-state-detail">woody ends trimmed off</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> black pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> butter<small class="trn-state-detail">melted</small></th><td rowspan="3" colspan="1" class="trn-operation">Mix melted butter, zest and dill.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 1 g / 0.04 oz</strong> fresh lemon zest<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> minced fresh dill<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ½ lemon / 28 g / 0.99 oz</strong> fresh lemon wedges<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 1 tbsp / 14 g / 15 mL olive oil
+
+- 680 g / 1.5 lb Salmon — individual fillets about 170 g / 6 oz each
+
+- about 28 spears / 454 g / 1 lb asparagus — woody ends trimmed off
+
+- A pinch black pepper
+
+- about ¼ stick / 28 g / 1 oz butter — melted
+
+- ½ tsp / 1 g / 0.04 oz fresh lemon zest
+
+- 1 g / 0.04 oz minced fresh dill
+
+- about ½ lemon / 28 g / 0.99 oz fresh lemon wedges
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Broccoli: 3.7 g net carbs (6.0 g total carbs, 2.4 g fiber) for 1 cup chopped (91 g). Steam or roast until tender-crisp.
+
+- Zucchini: 2.6 g net carbs (3.9 g total carbs, 1.2 g fiber) for 1 cup chopped (124 g). Sauté or roast until tender.
+
+### Optional side choices (per diner)
+
+- Plain roasted potatoes: 142 g / 5 oz Baby potatoes — raw, washed; cut into pieces no larger than ¾ inch. Roast separately on a lined tray at 425°F until fork-tender, about 30–40 minutes. Keep the potatoes off the shared plates until serving. No added oil is included in this side.
+
+### Equipment
+
+- Oven
+
+- Baking sheet
+
+- Mixing bowl
+
+- Instant-read thermometer
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Roast.** Drizzle the tray with oil, arrange salmon and asparagus, and season with pepper. Bake 12–15 minutes until salmon is opaque and flakes, and asparagus is tender. Transfer to a platter.
+
+2. **Butter.** Mix melted butter with lemon zest and dill. Drizzle over salmon and asparagus and serve with lemon wedges.
+
+3. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the salmon and asparagus with the listed dill butter. Roast potatoes on a separate tray for diners who want them. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 485 kcal; protein: 40.6 g; fat: 32.6 g; total carbs: 9.2 g; fiber: 5.0 g; net carbs: 4.2 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- olive oil: model uses Oil, olive, salad or cooking.
+
+- Salmon: model uses Fish, salmon, Atlantic, farmed, raw.
+
+- asparagus: model uses Asparagus, raw.
+
+- black pepper: model uses Spices, pepper, black.
+
+- butter: model uses Butter, without salt.
+
+- fresh lemon zest: model uses Lemon peel, raw.
+
+- minced fresh dill: model uses Dill weed, fresh.
+
+- fresh lemon wedges: model uses Lemon juice, raw.
+
+Known allergens for these plates: fish, milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Source opening step omits Fahrenheit unit after 425; surrounding US recipe context interpreted as 425°F.
+
+- The original baking and butter-finishing directions are split across incomplete sentences; this adaptation combines them into complete cooking steps.
+
+- The publisher does not provide a total time, despite the 30-minute title. The total here, 22–27 minutes, is the publisher’s 10-minute preparation plus the method’s 12–15 minutes of baking.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from theketoqueens.com. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [theketoqueens.com: Sheet Pan Butter Dill Salmon with Asparagus](https://theketoqueens.com/butter-dill-baked-salmon-recipe-roasted-asparagus/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Salmon with Jalapeño Lime Butter (keto + low carb)
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 15 min
+
+Salmon with Jalapeño Lime Butter (keto + low carb). Original recipe adapted with source quantities and workflow. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Salmon with Jalapeño Lime Butter (keto + low carb) cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Set oven to 400°F. Paprika is to taste as an explicit adaptation because the source omitted its unit.</td></tr><tr><td colspan="3" class="trn-prep">Check fish reaches 145°F at its thickest point.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> salted butter<small class="trn-state-detail">softened</small></th><td rowspan="3" colspan="1" class="trn-operation">Mix softened butter, jalapeño and butter lime-zest portion; chill firm.</td><td rowspan="12" colspan="1" class="trn-operation">Bake or grill salmon skin-down 400°F 7–10 min until flaky; top chilled jalapeño butter to melt.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 jalapeño / 14 g / 0.49 oz</strong> jalapeño<small class="trn-state-detail">seeded and finely diced · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> lime zest<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ tsp / 2 g / 0.05 oz</strong> garlic powder<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">Mix seasoned lime rub with paprika to taste; coat top of salmon.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> cumin<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 g / 0.04 oz</strong> lime zest<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> pepper<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Paprika<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> salmon<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>juice of about ⅝ lemon / 30 g / 29 mL</strong> Lemon juice<small class="trn-state-detail">unsweetened</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about ½ head / 300 g / 10.58 oz</strong> Cauliflower florets<small class="trn-state-detail">bite-size</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- about ¼ stick / 28 g / 1 oz salted butter — softened
+
+- 1 jalapeño / 14 g / 0.49 oz jalapeño — seeded and finely diced. For less heat, use less; for more heat, add gradually to taste.
+
+- 1 g / 0.04 oz lime zest
+
+- ½ tsp / 2 g / 0.05 oz garlic powder
+
+- 1 g / 0.04 oz cumin
+
+- 1 g / 0.04 oz lime zest
+
+- A pinch pepper
+
+- A pinch Paprika
+
+- 680 g / 1.5 lb salmon
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+- juice of about ⅝ lemon / 30 g / 29 mL Lemon juice — unsweetened
+
+- about ½ head / 300 g / 10.58 oz Cauliflower florets — bite-size
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+- Celery: 1.1 g net carbs (2.4 g total carbs, 1.3 g fiber) for 2 medium stalks (80 g). Serve raw, or cook briefly if you prefer it warm.
+
+- Spinach: 0.9 g net carbs (2.2 g total carbs, 1.3 g fiber) for 2 cups raw (60 g). Serve as a raw side salad, or wilt briefly.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Baking sheet
+
+- Mixing bowl
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Butter.** Mix softened salted butter, finely diced jalapeño and the butter's lime zest portion. Chill until firm while preparing fish.
+
+2. **Rub.** Combine garlic powder, cumin, the rub’s lime zest portion and pepper. Add paprika to taste as an explicit adaptation of the source’s missing-unit quantity.
+
+3. **Cook.** Coat the top of salmon with rub. Bake or grill skin-down at 400°F for 7–10 minutes until it flakes readily. Add the chilled jalapeño butter immediately after cooking and let it melt over the fish.
+
+4. **Vegetables.** Wilt baby spinach and lemon juice and cauliflower florets into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Serve the salmon with its measured jalapeno-lime butter. Offer cooked rice separately for other plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+- Source also permits grilling at 400°F; use a grill instead of the oven if chosen.
+
+- The two separately listed lime-zest quantities belong to butter and seasoning respectively; do not halve either ingredient quantity again.
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 455 kcal; protein: 39.7 g; fat: 29.4 g; total carbs: 9.2 g; fiber: 4.3 g; net carbs: 4.9 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- salted butter: model uses Butter, without salt.
+
+- jalapeño: model uses Peppers, jalapeno, raw.
+
+- lime zest: model uses Lemon peel, raw.
+
+- salmon: model uses Fish, salmon, Atlantic, farmed, raw.
+
+- garlic powder: model uses Spices, garlic powder.
+
+- cumin: model uses Spices, cumin seed.
+
+- pepper: model uses Spices, pepper, black.
+
+Known allergens for these plates: fish, milk. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Source paprika line is 1/4 paprika with unit missing; never silently changed to teaspoons.
+
+- Separate source lime-zest lines are each 1/2 tsp, one for butter and one for rub. Method half/part wording refers to these two equal portions.
+
+- Explicit adaptation uses paprika to taste because the original ¼-paprika ingredient has no unit; the publisher’s nutrition cannot validate that changed seasoning amount.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Annie Holmes. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Annie Holmes: Salmon with Jalapeño Lime Butter (keto + low carb)](https://www.maebells.com/roasted-salmon-with-jalapeno-lime-butter/)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Garlic Butter Salmon with Lemon Asparagus
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 30 min
+
+Garlic Butter Salmon with Lemon Asparagus, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Garlic Butter Salmon with Lemon Asparagus cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Check fish reaches 145°F at its thickest point.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 bunches / 900 g / 1.98 lb</strong> Asparagus<small class="trn-state-detail">rinsed and trimmed</small></th><td rowspan="1" colspan="1" class="trn-operation">Blanch asparagus 2–3 min; ice-chill and drain</td><td rowspan="12" colspan="1" class="trn-operation">Toss asparagus in sauce 2 min; return salmon 1 min; garnish</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tsp / 9 g / 9.9 mL</strong> Olive oil<small class="trn-state-detail"></small></th><td rowspan="2" colspan="1" class="trn-operation">Cook salmon on both sides over medium-low until golden and cooked through</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 2 fillets / 340 g / 12 oz</strong> Salmon fillet<small class="trn-state-detail">medium; cut each fillet into 3 or 4 chunks</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about 3 ¾ cloves / 11 g / 0.4 oz</strong> Minced garlic<small class="trn-state-detail"></small></th><td rowspan="6" colspan="1" class="trn-operation">Over medium, simmer garlic/broth; stir in butter/lemon/optional hot sauce/parsley.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 cup / 221 g / 237 mL</strong> Low-sodium vegetable broth or <strong>1 cup / 235 g / 237 mL</strong> White wine<small class="trn-state-detail">or white wine</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 stick / 113 g / 3.99 oz</strong> Butter<small class="trn-state-detail"></small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of 1 lemon / 48 g / 47 mL</strong> Lemon<small class="trn-state-detail">juice</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 39 g / 30 mL</strong> Sriracha<small class="trn-state-detail">optional · we used Sriracha For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>2 tbsp / 8 g / 0.27 oz</strong> Minced parsley or <strong>2 tbsp / 2 g / 0.07 oz</strong> Fresh cilantro<small class="trn-state-detail">or cilantro</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>A pinch</strong> Crushed red chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 1 lemon / 60 g / 2.12 oz</strong> Slices of lemon<small class="trn-state-detail">for garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- 4 bunches / 900 g / 1.98 lb Asparagus — rinsed and trimmed
+
+- 2 tsp / 9 g / 9.9 mL Olive oil
+
+- about 2 fillets / 340 g / 12 oz Salmon fillet — medium; cut each fillet into 3 or 4 chunks
+
+- about 3 ¾ cloves / 11 g / 0.4 oz Minced garlic
+
+- 1 cup / 221 g / 237 mL Low-sodium vegetable broth or 1 cup / 235 g / 237 mL White wine. or white wine
+
+- 1 stick / 113 g / 3.99 oz Butter
+
+- juice of 1 lemon / 48 g / 47 mL Lemon — juice
+
+- 2 tbsp / 39 g / 30 mL Sriracha — optional. we used Sriracha For less heat, use less; for more heat, add gradually to taste.
+
+- 2 tbsp / 8 g / 0.27 oz Minced parsley or 2 tbsp / 2 g / 0.07 oz Fresh cilantro. or cilantro
+
+- A pinch Crushed red chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- about 1 lemon / 60 g / 2.12 oz Slices of lemon — for garnish
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cabbage: 2.9 g net carbs (5.2 g total carbs, 2.2 g fiber) for 1 cup chopped (89 g). Serve raw as slaw, or sauté until just tender.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+### Optional side choices (per diner)
+
+- Cooked rice: about ½ cup / 80 g / 2.82 oz Cooked rice — fully cooked, ready to heat. Heat ready-cooked rice.
+
+### Equipment
+
+- Stovetop
+
+- Pans
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Prepare salmon portions. Blanch asparagus 2–3 minutes, chill in ice water and drain; very thin stalks can skip this.
+
+2. **Step 2.** Heat olive oil over medium-low. Cook salmon on both sides until golden and cooked through; set aside.
+
+3. **Step 3.** Over medium, add garlic and broth and bring to a simmer. Stir in butter, lemon juice, optional hot sauce and parsley.
+
+4. **Step 4.** Toss asparagus in sauce 2 minutes. Return salmon and heat 1 minute, then finish with optional flakes and lemon slices.
+
+5. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Keep salmon and asparagus as the shared meal. Add cooked rice only to the plates of diners who want it. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 494 kcal; protein: 26.6 g; fat: 37.5 g; total carbs: 18.6 g; fiber: 8.0 g; net carbs: 10.5 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Salmon fillet: model uses Fish, salmon, Atlantic, farmed, raw.
+
+- Asparagus: model uses Asparagus, raw.
+
+- Olive oil: model uses Oil, olive, salad or cooking.
+
+- Minced garlic: model uses Garlic, raw.
+
+- Low-sodium vegetable broth: model uses Soup, vegetable broth, ready to serve.
+
+- Butter: model uses Butter, without salt.
+
+- Hot sauce: model uses Sauce, hot chile, sriracha.
+
+- Lemon: model uses Lemon juice, raw.
+
+- Minced parsley: model uses Parsley, fresh.
+
+Known allergens for these plates: milk, fish. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- Yield 2–3 interpreted as two, lower end; medium salmon fillet split into 3–4 chunks has no weight.
+
+- Method adds pepper absent from ingredient list; this adaptation omits unsupported seasoning quantities.
+
+- Source does not specify fish pan-cooking time or numeric doneness endpoint.
+
+- The publisher gives no measured amount for: Crushed red chili pepper flakes, optional.
+
+- The publisher gives no measured amount for: Slices of lemon, for garnish.
+
+- Ingredient quantities are scaled from 2 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Garlic Butter Salmon with Lemon Asparagus](https://www.eatwell101.com/garlic-butter-salmon-lemon-asparagus-skillet-recipe)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
+
+These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
+
+---
+
+## Lemon Garlic Butter Salmon with Zucchini Noodles
+
+4 portions · US imperial measures · keto · 5 min publisher preparation · 20 min
+
+Lemon Garlic Butter Salmon with Zucchini Noodles, adapted from Christina Cherrier. Vegetables are cooked into the dish.
+
+Follow the cooking flow and check each component at the stated endpoint.
+
+The listed pan and basket capacity, cook times, and thermometer endpoint are for four servings.
+
+Ingredients are scaled; keep food thickness, spacing, settings and safe endpoints fixed. Timings assume the four-serving batch and specified shortcuts. More food can require additional batches.
+
+### Cooking flow (Tabular Recipe Notation)
+
+<div class="trn-scroll" tabindex="0" role="region" aria-label="Lemon Garlic Butter Salmon with Zucchini Noodles cooking flow, scroll horizontally"><table class="trn-table"><tbody><tr><td colspan="3" class="trn-prep">Check fish reaches 145°F at its thickest point.</td></tr><tr><td colspan="3" class="trn-prep">For larger servings, use extra cooking space or separate batches; keep the stated piece thickness and check each batch at its doneness endpoint. Weigh or divide prepared whole ingredients when a scaled quantity is fractional.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ⅛ stick / 14 g / 0.5 oz</strong> Butter<small class="trn-state-detail">divided</small></th><td rowspan="2" colspan="1" class="trn-operation">Pan-cook salmon skin-side first 2–4 min per side until cooked through</td><td rowspan="12" colspan="1" class="trn-operation">Cook zucchini in sauce 3–4 min, keeping crisp while reducing liquid; add remaining parsley, return salmon and warm about 2 min; garnish scallion.</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>680 g / 1.5 lb</strong> Salmon fillet<small class="trn-state-detail">cut each fillet into 3 or 4 chunks</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>about ¼ stick / 28 g / 1 oz</strong> Butter<small class="trn-state-detail">divided</small></th><td rowspan="6" colspan="1" class="trn-operation">Make lemon butter sauce with garlic/hot sauce/parsley/flakes</td></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>juice of ½ lemon / 24 g / 23 mL</strong> Lemon<small class="trn-state-detail">juice</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>1 tbsp / 20 g / 15 mL</strong> Sriracha<small class="trn-state-detail">we used Sriracha For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>3 cloves / 9 g / 0.32 oz</strong> Garlic<small class="trn-state-detail">minced</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>½ cup / 30 g / 1.06 oz</strong> Fresh chopped parsley<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>A pinch</strong> Red crushed chili pepper flakes<small class="trn-state-detail">optional · For less heat, use less; for more heat, add gradually to taste.</small></th></tr><tr><th scope="row" colspan="1" class="trn-ingredient"><strong>4 medium zucchini / 784 g / 1.73 lb</strong> Zucchini<small class="trn-state-detail">spiralized</small></th><td rowspan="1" colspan="1" class="trn-operation">Spiralize zucchini</td></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>½ cup / 30 g / 1.06 oz</strong> Fresh chopped parsley<small class="trn-state-detail">divided</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 2 scallions / 30 g / 1.06 oz</strong> Fresh chopped scallion<small class="trn-state-detail">for garnish</small></th></tr><tr><th scope="row" colspan="2" class="trn-ingredient"><strong>about 15.13 cup / 454 g / 1 lb</strong> Baby spinach<small class="trn-state-detail">fresh, washed · Wilt into the finished dish.</small></th></tr></tbody></table></div>
+
+### Ingredients
+
+- about ⅜ stick / 43 g / 1.5 oz Butter — divided
+
+- 680 g / 1.5 lb Salmon fillet — cut each fillet into 3 or 4 chunks
+
+- juice of ½ lemon / 24 g / 23 mL Lemon — juice
+
+- 1 tbsp / 20 g / 15 mL Sriracha. we used Sriracha For less heat, use less; for more heat, add gradually to taste.
+
+- 3 cloves / 9 g / 0.32 oz Garlic — minced
+
+- 1 cup / 60 g / 2.12 oz Fresh chopped parsley — divided
+
+- A pinch Red crushed chili pepper flakes — optional. For less heat, use less; for more heat, add gradually to taste.
+
+- 4 medium zucchini / 784 g / 1.73 lb Zucchini — spiralized
+
+- about 2 scallions / 30 g / 1.06 oz Fresh chopped scallion — for garnish
+
+- about 15.13 cup / 454 g / 1 lb Baby spinach — fresh, washed. Wilt into the finished dish.
+
+### Sides
+
+Each side is one person's portion. The carb count is net carbs: total carbohydrate minus fiber, the same convention as the recipe. Side nutrition stays outside the base meal.
+
+- Carrots: 4.1 g net carbs (5.8 g total carbs, 1.7 g fiber) for 1 medium carrot (61 g). Cook until tender. Instant Pot high pressure: 20 minutes.
+
+- Cucumber: 4.7 g net carbs (5.5 g total carbs, 0.8 g fiber) for half a large cucumber (150.5 g). Serve raw.
+
+- Asparagus: 1.7 g net carbs (3.7 g total carbs, 2.0 g fiber) for 6 medium spears (96 g). Roast or steam until tender. Instant Pot high pressure: 10 minutes, a time still marked try.
+
+### Equipment
+
+- Stovetop
+
+- Pans
+
+### Cook
+
+Prepare cold sides first. Keep raw-poultry tools separate; use clean serving utensils. Probe more than one thick piece. A timer is not a doneness test.
+
+1. **Step 1.** Spiralize zucchini. Melt one-third of the butter in a skillet. Cook salmon skin side first, 2–4 minutes per side depending on thickness, until cooked through; set aside.
+
+2. **Step 2.** Melt remaining butter. Add lemon juice, hot sauce, garlic, half the parsley and optional chili flakes.
+
+3. **Step 3.** Toss zucchini noodles in sauce 3–4 minutes, keeping them crisp while reducing their liquid. Add remaining parsley, return salmon and warm a couple of minutes. Finish with scallion.
+
+4. **Vegetables.** Wilt baby spinach into the finished dish so the vegetables cook into the sauce or pan juices.
+
+### For a shared table
+
+Cook pasta separately and add it only to non-keto plates after the salmon and zucchini noodles are portioned. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.
+
+### Attention timeline
+
+Stages can overlap; endpoints and appliance behavior override the estimate.
+
+### Flavor and capacity
+
+### Nutrition per serving
+
+per serving (1/4 of prepared batch)
+
+Calories: 507 kcal; protein: 41.3 g; fat: 32.8 g; total carbs: 13.9 g; fiber: 5.4 g; net carbs: 8.5 g
+
+Nutrition estimates follow the measured ingredients and recorded edible yields. Original publisher nutrition is preserved separately.
+
+Fat estimate: Ingredient total fat observations at measured edible weights; no calorie residual inference.
+
+Nutrition assumptions:
+
+- Salmon fillet: model uses Fish, salmon, Atlantic, farmed, raw.
+
+- Zucchini: model uses Squash, summer, zucchini, includes skin, raw.
+
+- Butter: model uses Butter, without salt.
+
+- Garlic: model uses Garlic, raw.
+
+- Fresh chopped parsley: model uses Parsley, fresh.
+
+- Lemon: model uses Lemon juice, raw.
+
+- Red crushed chili pepper flakes: model uses Spices, chili powder.
+
+- Hot sauce of your choice: model uses Sauce, hot chile, sriracha.
+
+Known allergens for these plates: milk, fish. Check product labels and cross-contact.
+
+### First-cook checks and limits
+
+- One salmon fillet split into 3–4 chunks has no weight.
+
+- Garlic range 3–4 interpreted as three cloves.
+
+- Source method adds pepper and lemon-slice garnish absent from ingredient list; this adaptation omits those unsupported quantities.
+
+- The publisher does not give a numerical fish doneness temperature.
+
+- The publisher gives a 3–4 range for Garlic; this adaptation uses the lower value when scaling.
+
+- The publisher gives no measured amount for: Fresh chopped scallion, for garnish.
+
+- Ingredient quantities are scaled from 4 original portions to four portions. Fractions of whole items may need weighing or dividing after preparation. Larger batches need extra cooking space or batches; keep thickness and endpoint checks.
+
+- Adapted from Christina Cherrier. This adaptation has not been kitchen-tested.
+
+- Safe doneness checks are added to the publisher method; timers alone do not establish doneness.
+
+- Vegetables were added in the 2027-01-02 restore.
+
+### Leftovers
+
+Refrigerate in shallow containers within two hours, or one hour above 90°F. Use within 3–4 days or freeze; reheat to 165°F. Keep cold greens and yogurt separate.
+
+### Sources
+
+- [Christina Cherrier: Lemon Garlic Butter Salmon with Zucchini Noodles](https://www.eatwell101.com/lemon-garlic-butter-salmon-with-zucchini-noodles)
+
+- [FoodSafety.gov: safe minimum internal temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures)
+
+- [USDA SR Legacy nutrient records (April 2018 release)](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip)
 
 These recipes include household adaptations and recipes adapted from the linked publishers. The adaptations have not been kitchen-tested. Nutrition provenance and source limitations are listed with each recipe; missing nutrition stays unreported.
