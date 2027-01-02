@@ -6888,6 +6888,68 @@
 					"unit": "ml",
 					"state": ""
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 120,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 120,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 120,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 120
+				}
 			}
 		],
 		"strawberry-avocado-smoothie": [
@@ -7200,6 +7262,68 @@
 					"unit": "ml",
 					"state": ""
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 120,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 120,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 120,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 120
+				}
 			}
 		],
 		"strawberry-hemp-smoothie": [
@@ -7443,6 +7567,68 @@
 					"amount": 600,
 					"unit": "ml",
 					"state": ""
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 120,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 120,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 120,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 120
 				}
 			}
 		],
@@ -7816,6 +8002,68 @@
 					"amount": 600,
 					"unit": "ml",
 					"state": ""
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "upgrade_spinach",
+				"grams": 120,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 120,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "upgrade_spinach",
+				"measurementBaseline": {
+					"grams": 120,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 120
 				}
 			}
 		],
@@ -11132,6 +11380,192 @@
 					"basis": "edible cooking mass",
 					"cookingGrams": 13.5
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
+				}
 			}
 		],
 		"source-keto-jalapen-o-chicken": [
@@ -12068,6 +12502,192 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 13.5
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
 				}
 			}
 		],
@@ -13729,6 +14349,130 @@
 					"unit": "tsp",
 					"state": "ground"
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
 			}
 		],
 		"source-one-pan-mushroom-chicken-keto-low-carb": [
@@ -14370,6 +15114,192 @@
 					"amount": 0.25,
 					"unit": "tsp",
 					"state": "ground"
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
 				}
 			}
 		],
@@ -15846,6 +16776,130 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 151.19745666666665
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
 				}
 			}
 		],
@@ -20437,6 +21491,130 @@
 					"basis": "edible cooking mass",
 					"cookingGrams": 14.2
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
 			}
 		],
 		"source-crockpot-shredded-chicken": [
@@ -21881,6 +23059,192 @@
 					"amount": 1,
 					"unit": "tbsp",
 					"state": ""
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 29,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 29,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 29,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 29
 				}
 			}
 		],
@@ -24016,6 +25380,130 @@
 					"amount": 1,
 					"unit": "tbsp",
 					"state": ""
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
 				}
 			}
 		],
@@ -26160,6 +27648,192 @@
 					"basis": "edible cooking mass",
 					"cookingGrams": 28
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
+				}
 			}
 		],
 		"source-broccoli-and-cheese-stuffed-chicken-breasts": [
@@ -26480,6 +28154,130 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 6
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
 				}
 			}
 		],
@@ -28140,6 +29938,192 @@
 					"amount": 80,
 					"unit": "g",
 					"state": ""
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
 				}
 			}
 		],
@@ -30310,6 +32294,130 @@
 					"basis": "edible cooking mass",
 					"cookingGrams": 53.33333333333333
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
 			}
 		],
 		"source-keto-beef-stroganoff": [
@@ -31112,6 +33220,192 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 1.8000000000000003
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
 				}
 			}
 		],
@@ -31985,6 +34279,130 @@
 					"amount": 0.25,
 					"unit": "tsp",
 					"state": "ground"
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 340,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 340,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 340,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 340
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
 				}
 			}
 		],
@@ -33284,6 +35702,192 @@
 					"basis": "edible cooking mass",
 					"cookingGrams": 18.93333333333333
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
+				}
 			}
 		],
 		"source-grilled-shrimp-skewers": [
@@ -34533,6 +37137,68 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 5.066666666666666
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
 				}
 			}
 		],
@@ -35855,6 +38521,130 @@
 					"unit": "tsp",
 					"state": "ground"
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
 			}
 		],
 		"source-lobster-bisque-low-carb-keto": [
@@ -36791,6 +39581,130 @@
 					"basis": "edible cooking mass",
 					"cookingGrams": 302.3949133333333
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
+				}
 			}
 		],
 		"source-keto-shrimp-and-broccoli-recipe": [
@@ -37464,6 +40378,68 @@
 				},
 				"macroSource": "https://www.lakanto.com/products/brown-sugar-replacement",
 				"assumedMacroFields": []
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 255,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 255,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 255,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 255
+				}
 			}
 		],
 		"source-keto-parmesan-tilapia-and-asparagus-for-one": [
@@ -38825,6 +41801,192 @@
 					"basis": "edible cooking mass",
 					"cookingGrams": 59.5
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
+				}
 			}
 		],
 		"source-creamy-chicken-breast-in-spinach-parmesan-sauce": [
@@ -39530,6 +42692,130 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 40
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 21,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 21,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 21,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 21
 				}
 			}
 		],
@@ -43927,6 +47213,192 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 5.066666666666666
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 39,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 39,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 39,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 39
 				}
 			}
 		],
@@ -48628,6 +52100,192 @@
 					"unit": "tsp",
 					"state": "ground"
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 300,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 300,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 300,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 300
+				}
 			}
 		],
 		"source-garlic-butter-cod-with-lemon-asparagus-skillet": [
@@ -50166,6 +53824,68 @@
 					"amount": 0.25,
 					"unit": "tsp",
 					"state": "ground"
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
 				}
 			}
 		],
@@ -56517,6 +60237,68 @@
 					"unit": "g",
 					"state": "for garnish"
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
 			}
 		],
 		"source-garlic-butter-chicken-with-cauliflower-rice": [
@@ -62403,6 +66185,68 @@
 					"unit": "g",
 					"state": "or parsley, for garnish"
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 143,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 143,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 143,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 143
+				}
 			}
 		],
 		"source-cheesy-turkey-meatballs-with-cauliflower-rice": [
@@ -63363,6 +67207,68 @@
 					"amount": 0.45,
 					"unit": "g",
 					"state": "optional"
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 340,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 340,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 340,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 340
 				}
 			}
 		],
@@ -67556,6 +71462,192 @@
 					"unit": "g",
 					"state": "optional"
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 168,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 168,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 168,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 168
+				}
 			}
 		],
 		"source-lemon-garlic-butter-chicken-tenders-recipe": [
@@ -69275,6 +73367,130 @@
 					}
 				},
 				"macroSource": "https://fdc.nal.usda.gov/food-details/172232/nutrients"
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
+				}
 			}
 		],
 		"source-creamy-ground-beef-and-cauliflower-rice-casserole": [
@@ -70980,6 +75196,130 @@
 					"amount": 0.25,
 					"unit": "tsp",
 					"state": "ground"
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.009,
+				"source": "https://fdc.nal.usda.gov/food-details/167747/nutrients",
+				"food": "lemon_juice",
+				"grams": 30,
+				"ingredientSnapshot": {
+					"name": "Lemon juice",
+					"amount": 30,
+					"unit": "g",
+					"state": "unsweetened"
+				},
+				"nutrients": {
+					"vitamin_k": 0,
+					"vitamin_e": 0.15,
+					"choline": 5.1,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_d": 0,
+					"vitamin_c": 38.7,
+					"thiamin": 0.024,
+					"riboflavin": 0.015,
+					"vitamin_a": 0,
+					"saturated_fat": 0.04,
+					"iron": 0.08,
+					"magnesium": 6,
+					"phosphorus": 8,
+					"sodium": 1,
+					"copper": 0.016,
+					"manganese": 0.012,
+					"folate": 20,
+					"niacin": 0.091,
+					"pantothenic_acid": 0.131,
+					"vitamin_b6": 0.046,
+					"calcium": 6,
+					"potassium": 103,
+					"zinc": 0.05,
+					"fat": 0.24,
+					"selenium": 0.1
+				},
+				"macros": {
+					"kcal": 22,
+					"protein_g": 0.35,
+					"carbs_g": 6.9,
+					"fiber_g": 0.3
+				},
+				"ingredientId": "lemon_juice",
+				"measurementBaseline": {
+					"grams": 30,
+					"macros": {
+						"kcal": 22,
+						"protein_g": 0.35,
+						"carbs_g": 6.9,
+						"fiber_g": 0.3
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 30
 				}
 			}
 		],
@@ -75828,6 +80168,68 @@
 					"edibleFraction": 1,
 					"basis": "edible cooking mass",
 					"cookingGrams": 0.5333333333333333
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
 				}
 			}
 		],
@@ -81793,6 +86195,68 @@
 					"unit": "g",
 					"state": "chopped"
 				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
 			}
 		],
 		"source-grilled-bruschetta-chicken": [
@@ -84678,6 +89142,130 @@
 					"archiveSha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
 					"recordType": "SR Legacy",
 					"decision": "Exact named raw or ready-to-eat food state matched to the measured ingredient."
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0,
+				"source": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+				"food": "spinach",
+				"grams": 454,
+				"ingredientSnapshot": {
+					"name": "Baby spinach",
+					"amount": 454,
+					"unit": "g",
+					"state": "fresh, washed"
+				},
+				"nutrients": {
+					"fat": 0.39,
+					"saturated_fat": 0.063,
+					"cholesterol": 0,
+					"sodium": 79,
+					"vitamin_a": 469,
+					"vitamin_c": 28.1,
+					"vitamin_d": 0,
+					"vitamin_e": 2.03,
+					"vitamin_k": 482.9,
+					"thiamin": 0.078,
+					"riboflavin": 0.189,
+					"niacin": 0.724,
+					"vitamin_b6": 0.195,
+					"folate": 194,
+					"vitamin_b12": 0,
+					"pantothenic_acid": 0.065,
+					"choline": 19.3,
+					"calcium": 99,
+					"iron": 2.71,
+					"magnesium": 79,
+					"phosphorus": 49,
+					"potassium": 558,
+					"zinc": 0.53,
+					"copper": 0.13,
+					"manganese": 0.897,
+					"selenium": 1
+				},
+				"macros": {
+					"kcal": 23,
+					"protein_g": 2.86,
+					"carbs_g": 3.63,
+					"fiber_g": 2.2
+				},
+				"ingredientId": "spinach",
+				"measurementBaseline": {
+					"grams": 454,
+					"macros": {
+						"kcal": 23,
+						"protein_g": 2.86,
+						"carbs_g": 3.63,
+						"fiber_g": 2.2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 454
+				}
+			},
+			{
+				"assumedMacroFields": [],
+				"omega3RecordedGramsPer100g": 0.015,
+				"source": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+				"food": "cauliflower",
+				"grams": 168,
+				"ingredientSnapshot": {
+					"name": "Cauliflower florets",
+					"amount": 168,
+					"unit": "g",
+					"state": "bite-size"
+				},
+				"nutrients": {
+					"vitamin_a": 0,
+					"folate": 57,
+					"saturated_fat": 0.13,
+					"cholesterol": 0,
+					"vitamin_b12": 0,
+					"vitamin_k": 15.5,
+					"vitamin_d": 0,
+					"selenium": 0.6,
+					"iron": 0.42,
+					"magnesium": 15,
+					"phosphorus": 44,
+					"sodium": 30,
+					"copper": 0.039,
+					"manganese": 0.155,
+					"vitamin_c": 48.2,
+					"thiamin": 0.05,
+					"riboflavin": 0.06,
+					"fat": 0.28,
+					"vitamin_e": 0.08,
+					"calcium": 22,
+					"potassium": 299,
+					"zinc": 0.27,
+					"niacin": 0.507,
+					"pantothenic_acid": 0.667,
+					"vitamin_b6": 0.184,
+					"choline": 44.3
+				},
+				"macros": {
+					"kcal": 25,
+					"protein_g": 1.92,
+					"carbs_g": 4.97,
+					"fiber_g": 2
+				},
+				"ingredientId": "cauliflower",
+				"measurementBaseline": {
+					"grams": 168,
+					"macros": {
+						"kcal": 25,
+						"protein_g": 1.92,
+						"carbs_g": 4.97,
+						"fiber_g": 2
+					}
+				},
+				"measurementReconciliation": {
+					"edibleFraction": 1,
+					"basis": "edible cooking mass",
+					"cookingGrams": 168
 				}
 			}
 		],
