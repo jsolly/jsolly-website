@@ -7758,6 +7758,31 @@
 					},
 					"sourceIngredientId": "cucumber",
 					"weightRef": "usda-168409-large"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 120,
+					"unit": "g",
+					"category": "produce",
+					"note": "Blend into the smoothie.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 120,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Blend into the smoothie."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -7772,6 +7797,10 @@
 				{
 					"title": "Serve",
 					"text": "Divide among serving glasses and serve chilled."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Blend the baby spinach into the smoothie until no leaves remain whole."
 				}
 			],
 			"equipment": [
@@ -7804,11 +7833,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 215.13,
-				"protein_g": 12.776299999999999,
-				"carbs_g": 13.315599999999998,
-				"fiber_g": 6.200999999999999,
-				"net_carbs_g": 7.114599999999999
+				"kcal": 222.03,
+				"protein_g": 13.6343,
+				"carbs_g": 14.404599999999999,
+				"fiber_g": 6.860999999999999,
+				"net_carbs_g": 7.5436
 			},
 			"familyOptions": [],
 			"sides": [
@@ -7917,6 +7946,10 @@
 							"equipment": [
 								"Blender"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -7991,6 +8024,13 @@
 						"amount": 200,
 						"unit": "g",
 						"state": "trimmed, chopped"
+					},
+					{
+						"id": "spinach",
+						"name": "Baby spinach",
+						"amount": 120,
+						"unit": "g",
+						"state": "fresh, washed"
 					}
 				]
 			},
@@ -8133,6 +8173,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "strawberry"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 120,
+					"unit": "g",
+					"category": "produce",
+					"note": "Blend into the smoothie.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 120,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Blend into the smoothie."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -8147,6 +8212,10 @@
 				{
 					"title": "Serve",
 					"text": "Divide among serving glasses and serve chilled."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Blend the baby spinach into the smoothie until no leaves remain whole."
 				}
 			],
 			"equipment": [
@@ -8179,11 +8248,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 206.38,
-				"protein_g": 12.5653,
-				"carbs_g": 14.0666,
-				"fiber_g": 6.260999999999999,
-				"net_carbs_g": 7.8056
+				"kcal": 213.28,
+				"protein_g": 13.423300000000001,
+				"carbs_g": 15.1556,
+				"fiber_g": 6.920999999999999,
+				"net_carbs_g": 8.2346
 			},
 			"familyOptions": [],
 			"sides": [
@@ -8288,6 +8357,10 @@
 							"equipment": [
 								"Blender"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -8355,6 +8428,13 @@
 						"amount": 200,
 						"unit": "g",
 						"state": "hulled"
+					},
+					{
+						"id": "spinach",
+						"name": "Baby spinach",
+						"amount": 120,
+						"unit": "g",
+						"state": "fresh, washed"
 					}
 				]
 			},
@@ -8472,6 +8552,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "strawberry"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 120,
+					"unit": "g",
+					"category": "produce",
+					"note": "Blend into the smoothie.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 120,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Blend into the smoothie."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -8486,6 +8591,10 @@
 				{
 					"title": "Serve",
 					"text": "Divide among serving glasses and serve chilled."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Blend the baby spinach into the smoothie until no leaves remain whole."
 				}
 			],
 			"equipment": [
@@ -8529,11 +8638,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 202.8,
-				"protein_g": 16.663999999999998,
-				"carbs_g": 10.282,
-				"fiber_g": 2,
-				"net_carbs_g": 8.282
+				"kcal": 209.70000000000002,
+				"protein_g": 17.522,
+				"carbs_g": 11.371,
+				"fiber_g": 2.66,
+				"net_carbs_g": 8.711
 			},
 			"familyOptions": [],
 			"sides": [
@@ -8635,6 +8744,10 @@
 							"equipment": [
 								"Blender"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -8695,6 +8808,13 @@
 						"amount": 240,
 						"unit": "g",
 						"state": "hulled"
+					},
+					{
+						"id": "spinach",
+						"name": "Baby spinach",
+						"amount": 120,
+						"unit": "g",
+						"state": "fresh, washed"
 					}
 				]
 			},
@@ -8862,6 +8982,31 @@
 					},
 					"sourceIngredientId": "cucumber",
 					"weightRef": "usda-168409-large"
+				},
+				{
+					"id": "upgrade_spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 120,
+					"unit": "g",
+					"category": "produce",
+					"note": "Blend into the smoothie.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "upgrade_spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 120,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Blend into the smoothie."
+						},
+						"sourceIngredientId": "upgrade_spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -8876,6 +9021,10 @@
 				{
 					"title": "Serve",
 					"text": "Divide among serving glasses and serve chilled."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Blend the baby spinach into the smoothie until no leaves remain whole."
 				}
 			],
 			"equipment": [
@@ -8927,11 +9076,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 133.12,
-				"protein_g": 12.6864,
-				"carbs_g": 10.0226,
-				"fiber_g": 3.168,
-				"net_carbs_g": 6.8546000000000005
+				"kcal": 140.02,
+				"protein_g": 13.544400000000001,
+				"carbs_g": 11.111600000000001,
+				"fiber_g": 3.8280000000000003,
+				"net_carbs_g": 7.283600000000001
 			},
 			"familyOptions": [],
 			"sides": [
@@ -9041,6 +9190,10 @@
 							"equipment": [
 								"Blender"
 							]
+						},
+						{
+							"ingredientId": "upgrade_spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -9115,6 +9268,13 @@
 						"amount": 240,
 						"unit": "g",
 						"state": "trimmed, chopped"
+					},
+					{
+						"id": "upgrade_spinach",
+						"name": "Baby spinach",
+						"amount": 120,
+						"unit": "g",
+						"state": "fresh, washed"
 					}
 				]
 			},
@@ -11355,6 +11515,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-15"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -11373,6 +11608,10 @@
 				{
 					"title": "Finish",
 					"text": "Return the chicken and vegetables, scatter the remaining cheddar on top and cover. Simmer on low for 6–8 minutes, checking the chicken reaches 165°F."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -11404,11 +11643,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 501.2987319687499,
-				"protein_g": 47.15186905484375,
-				"carbs_g": 8.090306838250001,
-				"fiber_g": 1.7614875,
-				"net_carbs_g": 6.328819338250001
+				"kcal": 547.8037319687498,
+				"protein_g": 51.864219054843744,
+				"carbs_g": 16.45535683825,
+				"fiber_g": 5.7809875,
+				"net_carbs_g": 10.674369338250001
 			},
 			"familyOptions": [
 				{
@@ -11643,6 +11882,27 @@
 							"amount": 1,
 							"unit": "cup",
 							"state": "divided"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -11902,6 +12162,18 @@
 						{
 							"ingredientId": "ingredient-15",
 							"fraction": 0.5
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -11927,7 +12199,7 @@
 				"fiber_g": 1.4,
 				"net_carbs_g": 4.699999999999999
 			},
-			"sharedTable": "Serve the cheesy chicken and peppers as a bowl. Offer warmed tortillas alongside, keeping them out of the shared skillet."
+			"sharedTable": "Serve the cheesy chicken and peppers as a bowl. Offer warmed tortillas alongside, keeping them out of the shared skillet. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-keto-jalapen-o-chicken",
@@ -12377,6 +12649,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-14"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -12395,6 +12742,10 @@
 				{
 					"title": "Finish",
 					"text": "Return chicken, cover it with the remaining cheddar, then put on the lid. Simmer gently for 6–8 minutes until the chicken is cooked."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -12425,11 +12776,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 490.68198196875,
-				"protein_g": 46.750956554843754,
-				"carbs_g": 5.67045433825,
-				"fiber_g": 0.8308875000000001,
-				"net_carbs_g": 4.83956683825
+				"kcal": 537.1869819687499,
+				"protein_g": 51.46330655484375,
+				"carbs_g": 14.03550433825,
+				"fiber_g": 4.8503875,
+				"net_carbs_g": 9.18511683825
 			},
 			"familyOptions": [
 				{
@@ -12655,6 +13006,27 @@
 							"amount": 1,
 							"unit": "cup",
 							"state": "divided"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -12901,6 +13273,18 @@
 						{
 							"ingredientId": "ingredient-14",
 							"fraction": 0.5
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -14270,6 +14654,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-11"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -14284,6 +14718,10 @@
 				{
 					"title": "Simmer",
 					"text": "Coat the contents with the prepared sauce. Cover and simmer over low heat for 10 minutes. Add the listed chopped cashews and green onions when serving."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -14316,11 +14754,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 335.1989636179788,
-				"protein_g": 41.10936934375001,
-				"carbs_g": 10.290684908081921,
-				"fiber_g": 0.8618624999999999,
-				"net_carbs_g": 3.4288224080819223,
+				"kcal": 362.9539636179788,
+				"protein_g": 44.38171934375001,
+				"carbs_g": 14.92823490808192,
+				"fiber_g": 3.3813625000000003,
+				"net_carbs_g": 5.546872408081921,
 				"erythritol_g": 6
 			},
 			"familyOptions": [
@@ -14529,6 +14967,20 @@
 							"amount": 2,
 							"unit": "tbsp",
 							"state": "chopped"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -14832,6 +15284,14 @@
 						},
 						{
 							"ingredientId": "ingredient-11",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
 							"fraction": 1
 						}
 					],
@@ -15189,6 +15649,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-10"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -15203,6 +15738,10 @@
 				{
 					"title": "Finish",
 					"text": "Stir in the rest of the divided butter and the cream. Return chicken and place halved Swiss slices over it. Cover and simmer for 6–8 minutes until the chicken is cooked."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -15233,11 +15772,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 356.681313675,
-				"protein_g": 31.656481966624998,
-				"carbs_g": 3.73887703275,
-				"fiber_g": 0.7243092125,
-				"net_carbs_g": 3.01456782025
+				"kcal": 403.186313675,
+				"protein_g": 36.368831966624995,
+				"carbs_g": 12.10392703275,
+				"fiber_g": 4.7438092125,
+				"net_carbs_g": 7.36011782025
 			},
 			"familyOptions": [],
 			"sides": [
@@ -15401,6 +15940,27 @@
 							"amount": 2,
 							"unit": "slice",
 							"state": "halved"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -15576,6 +16136,18 @@
 						{
 							"ingredientId": "ingredient-10",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -15601,7 +16173,7 @@
 				"fiber_g": 0.6,
 				"net_carbs_g": 2.3
 			},
-			"sharedTable": "Plate the mushroom chicken with its Swiss and cream sauce. Offer separately cooked egg noodles for other diners, keeping them out of the shared sauce pan."
+			"sharedTable": "Plate the mushroom chicken with its Swiss and cream sauce. Offer separately cooked egg noodles for other diners, keeping them out of the shared sauce pan. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-keto-slow-cooker-zesty-ranch-chicken",
@@ -17303,6 +17875,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-5"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -17313,6 +17935,10 @@
 				{
 					"title": "Bake",
 					"text": "Transfer to a casserole dish and scatter the remaining cheddar over it. Loosely cover with foil and bake for 25 minutes. Uncover and bake about 10 minutes more, until bubbling and melted."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -17346,11 +17972,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 512.3633197954166,
-				"protein_g": 48.23797652170417,
-				"carbs_g": 11.569472317199997,
-				"fiber_g": 2.217078433583333,
-				"net_carbs_g": 9.352393883616664
+				"kcal": 540.1183197954166,
+				"protein_g": 51.510326521704165,
+				"carbs_g": 16.207022317199996,
+				"fiber_g": 4.736578433583333,
+				"net_carbs_g": 11.470443883616664
 			},
 			"familyOptions": [],
 			"sides": [
@@ -17486,6 +18112,20 @@
 							"amount": 5.333333333333333,
 							"unit": "oz",
 							"state": "shredded"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -17587,6 +18227,14 @@
 						{
 							"ingredientId": "ingredient-5",
 							"fraction": 0.25
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -17612,7 +18260,7 @@
 				"fiber_g": 2,
 				"net_carbs_g": 5
 			},
-			"sharedTable": "Bake the chicken-and-cauliflower casserole as written. Serve tortilla chips separately for non-keto diners rather than baking a crumb topping over the whole dish."
+			"sharedTable": "Bake the chicken-and-cauliflower casserole as written. Serve tortilla chips separately for non-keto diners rather than baking a crumb topping over the whole dish. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-keto-butter-chicken-family-favorite",
@@ -22464,6 +23112,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-10"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -22478,6 +23176,10 @@
 				{
 					"title": "Cook",
 					"text": "Melt butter in an oven-safe skillet over medium. Sear chicken 2–3 minutes per side. Transfer to the oven for about 20 minutes, until cooked through. Rest at least 5 minutes before slicing."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -22510,11 +23212,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 449.699810703125,
-				"protein_g": 46.96419987914062,
-				"carbs_g": 4.535095882375,
-				"fiber_g": 1.5586437500000003,
-				"net_carbs_g": 2.9764521323749995
+				"kcal": 477.454810703125,
+				"protein_g": 50.23654987914062,
+				"carbs_g": 9.172645882374999,
+				"fiber_g": 4.078143750000001,
+				"net_carbs_g": 5.094502132374998
 			},
 			"familyOptions": [
 				{
@@ -22714,6 +23416,20 @@
 							"amount": 1,
 							"unit": "tbsp",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -22899,6 +23615,14 @@
 						{
 							"ingredientId": "ingredient-10",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -22925,7 +23649,7 @@
 				"fiber_g": 0.4,
 				"net_carbs_g": 2.2
 			},
-			"sharedTable": "Keep the cheese-and-asparagus filling inside every chicken breast. Offer roasted potatoes from a separate tray for non-keto plates."
+			"sharedTable": "Keep the cheese-and-asparagus filling inside every chicken breast. Offer roasted potatoes from a separate tray for non-keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-crockpot-shredded-chicken",
@@ -24102,6 +24826,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-11"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 29,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 29,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -24120,6 +24919,10 @@
 				{
 					"title": "Finish",
 					"text": "Return shredded chicken, stir and serve."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -24151,11 +24954,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 408.83958550937496,
-				"protein_g": 33.83495129328125,
-				"carbs_g": 8.45920661415625,
-				"fiber_g": 1.042125,
-				"net_carbs_g": 7.417081614156249
+				"kcal": 438.40708550937495,
+				"protein_g": 37.24650129328125,
+				"carbs_g": 13.45708161415625,
+				"fiber_g": 3.7066250000000003,
+				"net_carbs_g": 9.75045661415625
 			},
 			"familyOptions": [
 				{
@@ -24372,6 +25175,27 @@
 							"amount": 0.75,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 29,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -24562,6 +25386,18 @@
 						},
 						{
 							"ingredientId": "ingredient-11",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
 							"fraction": 1
 						}
 					],
@@ -26530,6 +27366,56 @@
 						"decision": "One tablespoon olive oil for coating/browning the four-serving batch."
 					},
 					"sourceIngredientId": "ingredient-12"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -26548,6 +27434,10 @@
 				{
 					"title": "Roast",
 					"text": "Roast 45 minutes at 425°F. Reduce to 400°F, tent loosely with foil if browning too quickly, and roast 20–30 minutes longer, until the thickest part reaches 165°F."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -26587,11 +27477,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 595.6911666666667,
-				"protein_g": 43.17353500000001,
-				"carbs_g": 7.329579166666666,
-				"fiber_g": 2.129795833333333,
-				"net_carbs_g": 5.1997833333333325
+				"kcal": 640.5461666666667,
+				"protein_g": 47.859635000000004,
+				"carbs_g": 15.177129166666667,
+				"fiber_g": 6.126795833333333,
+				"net_carbs_g": 9.050333333333334
 			},
 			"familyOptions": [
 				{
@@ -26819,6 +27709,20 @@
 							"amount": 1,
 							"unit": "tbsp",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -27057,6 +27961,14 @@
 							"equipment": [
 								"Kitchen utensils"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -27083,7 +27995,7 @@
 				"fiber_g": 0.44999999999999996,
 				"net_carbs_g": 1.2000000000000002
 			},
-			"sharedTable": "Carve and portion the roast chicken as written. Roast potatoes in a separate pan and serve them only on the plates that want them."
+			"sharedTable": "Carve and portion the roast chicken as written. Roast potatoes in a separate pan and serve them only on the plates that want them. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-jalapeno-popper-chicken-skillet-keto-low-carb",
@@ -29122,6 +30034,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-5"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -29136,6 +30123,10 @@
 				{
 					"title": "Bake",
 					"text": "Set chicken in a greased baking dish. Bake 25–30 minutes until cooked through."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -29168,11 +30159,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 340.416310703125,
-				"protein_g": 43.729474879140625,
-				"carbs_g": 5.479423382375,
-				"fiber_g": 1.5484187500000002,
-				"net_carbs_g": 3.9310046323749996
+				"kcal": 386.921310703125,
+				"protein_g": 48.44182487914062,
+				"carbs_g": 13.844473382375,
+				"fiber_g": 5.5679187500000005,
+				"net_carbs_g": 8.276554632375
 			},
 			"familyOptions": [],
 			"sides": [
@@ -29339,6 +30330,27 @@
 							"amount": 0.25,
 							"unit": "tsp",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -29525,6 +30537,18 @@
 							"equipment": [
 								"Small bowl"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -29551,7 +30575,7 @@
 				"fiber_g": 1.2,
 				"net_carbs_g": 2.4000000000000004
 			},
-			"sharedTable": "Keep the spinach, artichoke and measured cheese filling inside the chicken. Offer separately cooked pasta or garlic bread for non-keto plates."
+			"sharedTable": "Keep the spinach, artichoke and measured cheese filling inside the chicken. Offer separately cooked pasta or garlic bread for non-keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-broccoli-and-cheese-stuffed-chicken-breasts",
@@ -29721,6 +30745,56 @@
 						"decision": "Editorial weighed cajun seasoning amount; original measure or a different herb/brand observation does not establish a reliable density. Retain blend identity and cooking role; not kitchen-tested."
 					},
 					"sourceIngredientId": "ingredient-5"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -29735,6 +30809,10 @@
 				{
 					"title": "Bake",
 					"text": "Arrange in a greased baking dish and bake 25–30 minutes, until the chicken is cooked through."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -29767,11 +30845,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 318.56716546875003,
-				"protein_g": 42.93174283609375,
-				"carbs_g": 2.8770793382499997,
-				"fiber_g": 0.6225750000000001,
-				"net_carbs_g": 2.2545043382499994
+				"kcal": 346.32216546875003,
+				"protein_g": 46.20409283609374,
+				"carbs_g": 7.51462933825,
+				"fiber_g": 3.142075,
+				"net_carbs_g": 4.37255433825
 			},
 			"familyOptions": [
 				{
@@ -29936,6 +31014,20 @@
 							"amount": 6,
 							"unit": "g",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -30035,6 +31127,14 @@
 						{
 							"ingredientId": "ingredient-5",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -30062,7 +31162,7 @@
 				"fiber_g": 0.4,
 				"net_carbs_g": 2
 			},
-			"sharedTable": "Serve the broccoli-and-cheese stuffed chicken as written. Offer baked potatoes separately for diners who want them."
+			"sharedTable": "Serve the broccoli-and-cheese stuffed chicken as written. Offer baked potatoes separately for diners who want them. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-chicken-cheesesteak-skillet",
@@ -31381,6 +32481,81 @@
 						"decision": "Twenty-eight grams crushed unsalted nuts for four portions, common mass target for either nut. Named alternatives retain their own portion reference; mass alternatives use the same weighed cooking target."
 					},
 					"sourceIngredientId": "ingredient-13"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -31399,6 +32574,10 @@
 				{
 					"title": "Finish",
 					"text": "Stir sauce into chicken and peppers. Simmer over medium-low for 5–6 minutes until thickened. Spoon into lettuce and add optional onions and chopped almonds or peanuts."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -31431,11 +32610,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 335.42725523595755,
-				"protein_g": 30.3126808125,
-				"carbs_g": 10.027477316163838,
-				"fiber_g": 2.3295500000000002,
-				"net_carbs_g": 4.697927316163837,
+				"kcal": 381.93225523595754,
+				"protein_g": 35.02503081249999,
+				"carbs_g": 18.39252731616384,
+				"fiber_g": 6.349050000000001,
+				"net_carbs_g": 9.043477316163838,
 				"erythritol_g": 3
 			},
 			"familyOptions": [
@@ -31666,6 +32845,27 @@
 							"amount": 28,
 							"unit": "g",
 							"state": "crushed"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -32022,6 +33222,18 @@
 						},
 						{
 							"ingredientId": "ingredient-13",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
 							"fraction": 1
 						}
 					],
@@ -34522,6 +35734,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-5"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -34536,6 +35798,10 @@
 				{
 					"title": "Sear and bake",
 					"text": "Grease a skillet with spray or a little oil and heat over medium. Sear rolls about 1 minute, rotating to brown every side. Transfer to a baking sheet and bake 10–15 minutes."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -34569,11 +35835,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 310.2705700708333,
-				"protein_g": 37.986777703166666,
-				"carbs_g": 6.574045833333333,
-				"fiber_g": 1.5515416666666666,
-				"net_carbs_g": 5.022504166666666
+				"kcal": 338.0255700708333,
+				"protein_g": 41.25912770316666,
+				"carbs_g": 11.211595833333332,
+				"fiber_g": 4.071041666666667,
+				"net_carbs_g": 7.140554166666665
 			},
 			"familyOptions": [
 				{
@@ -34736,6 +36002,20 @@
 							"amount": 0.3333333333333333,
 							"unit": "cup",
 							"state": "cut into thin strips"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -34837,6 +36117,14 @@
 								"Chopping board",
 								"Large bowl"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -35245,6 +36533,81 @@
 						"decision": "Editorial weighed xanthan gum amount; original measure or a different herb/brand observation does not establish a reliable density. Retain blend identity and cooking role; not kitchen-tested."
 					},
 					"sourceIngredientId": "ingredient-13"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -35259,6 +36622,10 @@
 				{
 					"title": "Thicken",
 					"text": "Remove from heat and stir in sour cream and mayonnaise. Add xanthan in six equal small additions, mixing between each, until thickened. Cover and let stand for 10 minutes before serving."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -35287,11 +36654,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 358.81128841000015,
-				"protein_g": 30.6681386425,
-				"carbs_g": 4.605345892200001,
-				"fiber_g": 0.6922873700000001,
-				"net_carbs_g": 3.913058522200001
+				"kcal": 405.31628841000014,
+				"protein_g": 35.3804886425,
+				"carbs_g": 12.970395892200003,
+				"fiber_g": 4.711787370000001,
+				"net_carbs_g": 8.258608522200003
 			},
 			"familyOptions": [],
 			"sides": [
@@ -35473,6 +36840,27 @@
 							"amount": 1.8000000000000003,
 							"unit": "g",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -35676,6 +37064,18 @@
 						{
 							"ingredientId": "ingredient-13",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -35701,7 +37101,7 @@
 				"fiber_g": 1,
 				"net_carbs_g": 2.4
 			},
-			"sharedTable": "Serve the beef and mushroom sauce as written. Offer cooked egg noodles separately and add them only to individual non-keto plates."
+			"sharedTable": "Serve the beef and mushroom sauce as written. Offer cooked egg noodles separately and add them only to individual non-keto plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-the-best-keto-chili-recipe",
@@ -36118,6 +37518,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-13"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 340,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 340,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -36128,6 +37578,10 @@
 				{
 					"title": "Simmer",
 					"text": "Add vegetables, undrained tomatoes, sauce, broth, paste, all spices and pepper. Stir until the paste is fully blended. Simmer uncovered over low for about 25 minutes to reduce and thicken."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -36159,11 +37613,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 259.59330913437503,
-				"protein_g": 26.599427506390622,
-				"carbs_g": 11.466085162609376,
-				"fiber_g": 2.65041875,
-				"net_carbs_g": 8.815666412609376
+				"kcal": 280.793309134375,
+				"protein_g": 29.056677506390624,
+				"carbs_g": 15.069085162609376,
+				"fiber_g": 4.54291875,
+				"net_carbs_g": 10.526166412609376
 			},
 			"familyOptions": [
 				{
@@ -36387,6 +37841,20 @@
 							"amount": 0.5,
 							"unit": "tsp",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 340,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -36592,6 +38060,14 @@
 						},
 						{
 							"ingredientId": "ingredient-13",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
 							"fraction": 1
 						}
 					],
@@ -37705,6 +39181,81 @@
 					},
 					"sourceIngredientId": "ingredient-10",
 					"weightRef": "usda-173431"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -37723,6 +39274,10 @@
 				{
 					"title": "Melt",
 					"text": "Scatter mozzarella and parmesan on top. Cover the skillet until cheese melts. The publisher also permits 3–5 minutes under a broiler, which requires an oven-safe skillet and oven."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -37758,11 +39313,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 257.9421872541667,
-				"protein_g": 22.79320627777083,
-				"carbs_g": 5.825337944749999,
-				"fiber_g": 1.1923093208333333,
-				"net_carbs_g": 4.633028623916666
+				"kcal": 304.4471872541667,
+				"protein_g": 27.505556277770836,
+				"carbs_g": 14.19038794475,
+				"fiber_g": 5.211809320833334,
+				"net_carbs_g": 8.978578623916667
 			},
 			"familyOptions": [
 				{
@@ -37977,6 +39532,27 @@
 							"amount": 0.3333333333333333,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -38201,6 +39777,18 @@
 						{
 							"ingredientId": "ingredient-10",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -38227,7 +39815,7 @@
 				"fiber_g": 0.6,
 				"net_carbs_g": 3.3
 			},
-			"sharedTable": "Serve the cheesesteak mixture in bowls for keto diners and spoon it into separate toasted rolls for other diners."
+			"sharedTable": "Serve the cheesesteak mixture in bowls for keto diners and spoon it into separate toasted rolls for other diners. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-grilled-shrimp-skewers",
@@ -39354,6 +40942,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-10"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -39368,6 +40981,10 @@
 				{
 					"title": "Roast",
 					"text": "Bake for 6–10 minutes until shrimp are pink and opaque; broccolini will be crisp-tender. For softer broccolini, remove shrimp first and roast vegetables a few minutes longer. Scatter parsley and serve."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -39401,11 +41018,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 195.56997900833332,
-				"protein_g": 17.78928205591667,
-				"carbs_g": 7.837269308416667,
-				"fiber_g": 2.1959166666666663,
-				"net_carbs_g": 5.641352641750001
+				"kcal": 221.6749790083333,
+				"protein_g": 21.03538205591667,
+				"carbs_g": 11.957319308416668,
+				"fiber_g": 4.692916666666667,
+				"net_carbs_g": 7.264402641750001
 			},
 			"familyOptions": [],
 			"sides": [
@@ -39567,6 +41184,13 @@
 							"amount": 1.3333333333333333,
 							"unit": "tbsp",
 							"state": "chopped"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -39734,6 +41358,10 @@
 						{
 							"ingredientId": "ingredient-10",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -39759,7 +41387,7 @@
 				"fiber_g": 3,
 				"net_carbs_g": 6
 			},
-			"sharedTable": "Plate the shrimp and broccolini directly for keto diners. Offer cooked orzo separately for other diners."
+			"sharedTable": "Plate the shrimp and broccolini directly for keto diners. Offer cooked orzo separately for other diners. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-cilantro-lime-shrimp-and-cauliflower-rice-keto-low-carb",
@@ -40382,6 +42010,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-21"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -40400,6 +42078,10 @@
 				{
 					"title": "Finish",
 					"text": "Stir the shrimp lime zest and juice, finishing butter and shrimp cilantro into the skillet. Cook 1–2 minutes until butter melts and the sauce thickens. Serve shrimp over the cauliflower rice."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -40433,11 +42115,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 281.51766012812504,
-				"protein_g": 17.702968749249997,
-				"carbs_g": 9.79285589003125,
-				"fiber_g": 2.2831511562499998,
-				"net_carbs_g": 7.50970473378125
+				"kcal": 309.27266012812504,
+				"protein_g": 20.975318749249997,
+				"carbs_g": 14.43040589003125,
+				"fiber_g": 4.80265115625,
+				"net_carbs_g": 9.627754733781252
 			},
 			"familyOptions": [
 				{
@@ -40708,6 +42390,20 @@
 							"amount": 0.25,
 							"unit": "cup",
 							"state": "finely chopped"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -41018,6 +42714,14 @@
 							"equipment": [
 								"Pans"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -41494,6 +43198,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-14"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -41508,6 +43262,10 @@
 				{
 					"title": "Lobster",
 					"text": "In a separate skillet, sauté raw lobster in butter with the second garlic portion and lemon juice for 3–4 minutes. Stir lobster and its butter sauce into the soup. Blend again if you prefer a smoother texture."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -41542,11 +43300,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 296.19518748333337,
-				"protein_g": 17.82709908733333,
-				"carbs_g": 7.857401666666666,
-				"fiber_g": 1.3603249999999998,
-				"net_carbs_g": 6.497076666666667
+				"kcal": 341.0501874833334,
+				"protein_g": 22.51319908733333,
+				"carbs_g": 15.704951666666666,
+				"fiber_g": 5.357325,
+				"net_carbs_g": 10.347626666666667
 			},
 			"familyOptions": [],
 			"sides": [
@@ -41741,6 +43499,20 @@
 							"amount": 10.666666666666666,
 							"unit": "oz",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -41972,6 +43744,14 @@
 							"equipment": [
 								"Pans"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -41997,7 +43777,7 @@
 				"fiber_g": 1.4,
 				"net_carbs_g": 7.5
 			},
-			"sharedTable": "Serve the lobster bisque as written and offer crusty bread separately for dipping; keep croutons out of the shared pot."
+			"sharedTable": "Serve the lobster bisque as written and offer crusty bread separately for dipping; keep croutons out of the shared pot. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-keto-shrimp-and-broccoli-recipe",
@@ -42320,6 +44100,31 @@
 						"decision": "Adopt an explicit91g broccoli target per original cup; floret-size packing is not equated to the USDA chopped-cup observation."
 					},
 					"sourceIngredientId": "ingredient-3"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 255,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 255,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -42334,6 +44139,10 @@
 				{
 					"title": "Finish",
 					"text": "Add broccoli and prepared sauce. Cook 4–5 minutes, stirring occasionally, until broccoli is tender, then serve."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -42366,11 +44175,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 206.02141779297884,
-				"protein_g": 18.55158913925,
-				"carbs_g": 13.32447004983192,
-				"fiber_g": 1.9587125,
-				"net_carbs_g": 5.365757549831919,
+				"kcal": 220.68391779297883,
+				"protein_g": 20.37483913925,
+				"carbs_g": 15.63859504983192,
+				"fiber_g": 3.3612125,
+				"net_carbs_g": 6.27738254983192,
 				"erythritol_g": 6
 			},
 			"familyOptions": [
@@ -42573,6 +44382,13 @@
 							"amount": 182,
 							"unit": "g",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 255,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -42849,6 +44665,10 @@
 						},
 						{
 							"ingredientId": "ingredient-3",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
 							"fraction": 1
 						}
 					],
@@ -43974,6 +45794,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-11"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -43984,6 +45879,10 @@
 				{
 					"title": "Sauce",
 					"text": "Cook shrimp for 3–4 minutes until pink and tender. Stir in remaining butter and cream to make a creamy sauce."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -44015,11 +45914,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 188.31114567499998,
-				"protein_g": 16.19512226425,
-				"carbs_g": 2.8203545167499997,
-				"fiber_g": 0.5168562499999999,
-				"net_carbs_g": 2.3034982667499997
+				"kcal": 234.81614567499997,
+				"protein_g": 20.907472264250003,
+				"carbs_g": 11.185404516750001,
+				"fiber_g": 4.536356250000001,
+				"net_carbs_g": 6.64904826675
 			},
 			"familyOptions": [
 				{
@@ -44220,6 +46119,27 @@
 							"amount": 0.25,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -44401,6 +46321,18 @@
 						},
 						{
 							"ingredientId": "ingredient-11",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
 							"fraction": 1
 						}
 					],
@@ -44770,6 +46702,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-11"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 21,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 21,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -44788,6 +46770,10 @@
 				{
 					"title": "Step 4",
 					"text": "Wilt the spinach in the sauce. Return the chicken and heat for 2–3 minutes; serve immediately."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -44822,11 +46808,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 512.5680555555555,
-				"protein_g": 36.669620555555554,
-				"carbs_g": 12.950722777777775,
-				"fiber_g": 2.261327777777778,
-				"net_carbs_g": 10.689394999999998
+				"kcal": 539.9855555555555,
+				"protein_g": 40.01652055555555,
+				"carbs_g": 17.331697777777777,
+				"fiber_g": 4.863327777777778,
+				"net_carbs_g": 12.468369999999998
 			},
 			"familyOptions": [],
 			"sides": [
@@ -44990,6 +46976,20 @@
 							"amount": 1.3333333333333333,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 21,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -45317,6 +47317,14 @@
 							"equipment": [
 								"Pans"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -45342,7 +47350,7 @@
 				"fiber_g": 3.902166666666666,
 				"net_carbs_g": 15.501325555555553
 			},
-			"sharedTable": "Serve the spinach Parmesan chicken and sauce as written. Offer cooked pasta separately and add it only to individual non-keto portions.",
+			"sharedTable": "Serve the spinach Parmesan chicken and sauce as written. Offer cooked pasta separately and add it only to individual non-keto portions. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.",
 			"ketoAdaptation": {
 				"reviewedOn": "2026-10-23",
 				"archive": "docs/recipes-archive/keto-2026-10-23/recipes.json",
@@ -49616,6 +51624,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-12"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 39,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 39,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -49634,6 +51717,10 @@
 				{
 					"title": "Step 4",
 					"text": "Return salmon, scatter parsley over it and spoon sauce over the portions before serving."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -49667,11 +51754,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 774.8426388777776,
-				"protein_g": 43.45225802441666,
-				"carbs_g": 12.056788125,
-				"fiber_g": 1.96816875,
-				"net_carbs_g": 10.088619375
+				"kcal": 805.0351388777776,
+				"protein_g": 46.91180802441665,
+				"carbs_g": 17.178913124999998,
+				"fiber_g": 4.68266875,
+				"net_carbs_g": 12.496244374999996
 			},
 			"familyOptions": [],
 			"sides": [
@@ -49842,6 +51929,27 @@
 							"amount": 1.3333333333333333,
 							"unit": "tbsp",
 							"state": "chopped"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 39,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -50180,6 +52288,18 @@
 						{
 							"ingredientId": "ingredient-12",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -50205,7 +52325,7 @@
 				"fiber_g": 4.170587235416667,
 				"net_carbs_g": 19.614379006354163
 			},
-			"sharedTable": "Serve the Tuscan salmon and spinach directly on keto plates. Offer cooked pasta separately so other diners can spoon their fish and sauce over it.",
+			"sharedTable": "Serve the Tuscan salmon and spinach directly on keto plates. Offer cooked pasta separately so other diners can spoon their fish and sauce over it. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.",
 			"ketoAdaptation": {
 				"reviewedOn": "2026-10-23",
 				"archive": "docs/recipes-archive/keto-2026-10-23/recipes.json",
@@ -54614,6 +56734,81 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-14"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 300,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 300,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -54632,6 +56827,10 @@
 				{
 					"title": "Step 4",
 					"text": "Finish with citrus juice and cilantro. The source suggests warm tortillas and other toppings; these are optional accompaniments with no listed amounts."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -54664,11 +56863,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 160.69317345277778,
-				"protein_g": 16.215260944805554,
-				"carbs_g": 5.463794586194444,
-				"fiber_g": 1.2153055555555556,
-				"net_carbs_g": 4.248489030638888
+				"kcal": 207.19817345277778,
+				"protein_g": 20.927610944805558,
+				"carbs_g": 13.828844586194446,
+				"fiber_g": 5.234805555555556,
+				"net_carbs_g": 8.59403903063889
 			},
 			"familyOptions": [
 				{
@@ -54886,6 +57085,27 @@
 							"amount": 2,
 							"unit": "tbsp",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 300,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -55117,6 +57337,18 @@
 						{
 							"ingredientId": "ingredient-14",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -55143,7 +57375,7 @@
 				"fiber_g": 1.380875,
 				"net_carbs_g": 4.488925975083335
 			},
-			"sharedTable": "Serve the shrimp and peppers in bowls for keto diners. Set out warm tortillas separately so other diners can assemble fajitas."
+			"sharedTable": "Serve the shrimp and peppers in bowls for keto diners. Set out warm tortillas separately so other diners can assemble fajitas. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-garlic-butter-cod-with-lemon-asparagus-skillet",
@@ -56383,6 +58615,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-2"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -56401,6 +58658,10 @@
 				{
 					"title": "Step 4",
 					"text": "Slice chicken and serve over zucchini with its sauce."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -56438,11 +58699,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 599.3716955,
-				"protein_g": 78.81292306250002,
-				"carbs_g": 8.320188125000001,
-				"fiber_g": 2.2280687499999994,
-				"net_carbs_g": 6.092119375000002
+				"kcal": 625.4766955,
+				"protein_g": 82.05902306250002,
+				"carbs_g": 12.440238125,
+				"fiber_g": 4.72506875,
+				"net_carbs_g": 7.715169375
 			},
 			"familyOptions": [
 				{
@@ -56687,6 +58948,13 @@
 							"amount": 2,
 							"unit": "count",
 							"state": "medium-sized, diced"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -56917,6 +59185,10 @@
 							"equipment": [
 								"Pans"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -63498,6 +65770,31 @@
 						"decision": "Sixty grams lemon slices for four portions; keep peel for garnish."
 					},
 					"sourceIngredientId": "ingredient-14"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -63512,6 +65809,10 @@
 				{
 					"title": "Step 3",
 					"text": "Return cauliflower and coat in the sauce. Warm through, finish with sesame oil, remaining herbs, chili flakes and lemon garnish."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -63548,11 +65849,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 378.90126375,
-				"protein_g": 24.791653975249996,
-				"carbs_g": 9.885657499999999,
-				"fiber_g": 2.632,
-				"net_carbs_g": 7.253657499999999
+				"kcal": 405.00626375,
+				"protein_g": 28.03775397525,
+				"carbs_g": 14.0057075,
+				"fiber_g": 5.1290000000000004,
+				"net_carbs_g": 8.876707499999998
 			},
 			"familyOptions": [
 				{
@@ -63771,6 +66072,13 @@
 							"amount": 60,
 							"unit": "g",
 							"state": "for garnish"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -64007,6 +66315,10 @@
 						},
 						{
 							"ingredientId": "ingredient-14",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
 							"fraction": 1
 						}
 					],
@@ -70132,6 +72444,31 @@
 						"decision": "Eight grams fresh herb garnish for four portions; leaves and tender stems."
 					},
 					"sourceIngredientId": "ingredient-10"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 143,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 143,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -70154,6 +72491,10 @@
 				{
 					"title": "Step 5",
 					"text": "Finish with shredded mozzarella and cilantro or parsley."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -70188,11 +72529,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 561.456661875,
-				"protein_g": 46.43094134437499,
-				"carbs_g": 14.905662353,
-				"fiber_g": 3.01025,
-				"net_carbs_g": 11.895412353000001
+				"kcal": 569.679161875,
+				"protein_g": 47.45339134437499,
+				"carbs_g": 16.203387353,
+				"fiber_g": 3.7967500000000003,
+				"net_carbs_g": 12.406637353
 			},
 			"familyOptions": [
 				{
@@ -70416,6 +72757,13 @@
 							"amount": 8,
 							"unit": "g",
 							"state": "or parsley, for garnish"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 143,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -70612,6 +72960,10 @@
 						},
 						{
 							"ingredientId": "ingredient-10",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
 							"fraction": 1
 						}
 					],
@@ -71101,6 +73453,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-16"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 340,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 340,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -71123,6 +73500,10 @@
 				{
 					"title": "Step 5",
 					"text": "Stir in rice parsley and optional chili flakes. Return meatballs over cauliflower and warm through."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -71155,11 +73536,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 655.7073006250001,
-				"protein_g": 40.13934031962499,
-				"carbs_g": 13.255101103000001,
-				"fiber_g": 2.36835,
-				"net_carbs_g": 10.886751103000002
+				"kcal": 675.2573006250001,
+				"protein_g": 42.57034031962499,
+				"carbs_g": 16.340601103,
+				"fiber_g": 4.2383500000000005,
+				"net_carbs_g": 12.102251103
 			},
 			"familyOptions": [
 				{
@@ -71385,6 +73766,13 @@
 							"amount": 0.25,
 							"unit": "cup",
 							"state": "fresh, chopped"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 340,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -71667,6 +74055,10 @@
 						},
 						{
 							"ingredientId": "ingredient-16",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
 							"fraction": 1
 						}
 					],
@@ -75727,6 +78119,81 @@
 						"decision": "Explicit weighed dried pepper-flake seasoning; preserve flake preparation and optional status without applying ground cayenne or chili-powder density."
 					},
 					"sourceIngredientId": "ingredient-12"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 168,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 168,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -75745,6 +78212,10 @@
 				{
 					"title": "Step 4",
 					"text": "Return shrimp for about 1 minute without overcooking. Finish with parsley and optional chili flakes."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -75776,11 +78247,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 460.6830310125,
-				"protein_g": 26.947734958874996,
-				"carbs_g": 10.734235837625,
-				"fiber_g": 1.63816875,
-				"net_carbs_g": 9.096067087625
+				"kcal": 498.9380310125,
+				"protein_g": 31.026484958874995,
+				"carbs_g": 17.459185837625,
+				"fiber_g": 4.99766875,
+				"net_carbs_g": 12.461517087625001
 			},
 			"familyOptions": [],
 			"sides": [
@@ -75951,6 +78422,27 @@
 							"amount": 0.45,
 							"unit": "g",
 							"state": "optional"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
+						},
+						{
+							"id": "cauliflower",
+							"name": "Cauliflower florets",
+							"amount": 168,
+							"unit": "g",
+							"state": "bite-size"
 						}
 					],
 					"assumptions": [
@@ -76162,6 +78654,18 @@
 						{
 							"ingredientId": "ingredient-12",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -76187,7 +78691,7 @@
 				"fiber_g": 1.56295,
 				"net_carbs_g": 8.941323962624999
 			},
-			"sharedTable": "Portion the creamy shrimp and spinach first. Add separately cooked pasta only to non-keto plates so no pasta enters the shared sauce pan."
+			"sharedTable": "Portion the creamy shrimp and spinach first. Add separately cooked pasta only to non-keto plates so no pasta enters the shared sauce pan. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-lemon-garlic-butter-chicken-tenders-recipe",
@@ -77508,6 +80012,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis. Named alternatives retain their own portion reference; mass alternatives use the same weighed cooking target."
 					},
 					"sourceIngredientId": "ingredient-13"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -77526,6 +80080,10 @@
 				{
 					"title": "Step 4",
 					"text": "Bake for 35–40 minutes, continuing until chicken reaches 165°F. Finish with basil or parsley. This follows the instruction times rather than the inconsistent 30-minute metadata."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -77563,11 +80121,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 252.6011011666667,
-				"protein_g": 30.466681207395833,
-				"carbs_g": 8.598071825718748,
-				"fiber_g": 2.7005345135416663,
-				"net_carbs_g": 5.897537312177081
+				"kcal": 280.3561011666667,
+				"protein_g": 33.73903120739583,
+				"carbs_g": 13.235621825718747,
+				"fiber_g": 5.220034513541667,
+				"net_carbs_g": 8.015587312177079
 			},
 			"familyOptions": [],
 			"sides": [
@@ -77738,6 +80296,20 @@
 							"amount": 0.6666666666666666,
 							"unit": "tbsp",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -77956,6 +80528,14 @@
 						{
 							"ingredientId": "ingredient-13",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -77981,7 +80561,7 @@
 				"fiber_g": 2.693834513541667,
 				"net_carbs_g": 5.80414981217708
 			},
-			"sharedTable": "Serve the chicken and cauliflower casserole to everyone. Offer garlic bread separately instead of adding bread or crumbs to the shared casserole."
+			"sharedTable": "Serve the chicken and cauliflower casserole to everyone. Offer garlic bread separately instead of adding bread or crumbs to the shared casserole. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-creamy-ground-beef-and-cauliflower-rice-casserole",
@@ -79294,6 +81874,56 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-11"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "lemon_juice",
+					"name": "Lemon juice",
+					"state": "unsweetened",
+					"amount": 30,
+					"unit": "g",
+					"category": "produce",
+					"note": "",
+					"scale": "linear",
+					"weightRef": "usda-167747",
+					"sourceIngredientId": "lemon_juice",
+					"measurementProvenance": {
+						"original": {
+							"amount": 30,
+							"unit": "g",
+							"name": "Lemon juice",
+							"state": "unsweetened",
+							"note": ""
+						},
+						"sourceIngredientId": "lemon_juice",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -79312,6 +81942,10 @@
 				{
 					"title": "Step 4",
 					"text": "Stir in cream cheese and shredded cheese for about 3 minutes until melted; thin with the listed broth as needed."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and lemon juice into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -79343,11 +81977,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 375.98285443749995,
-				"protein_g": 32.94878210968751,
-				"carbs_g": 9.840884301500001,
-				"fiber_g": 2.24226875,
-				"net_carbs_g": 7.598615551500001
+				"kcal": 403.73785443749995,
+				"protein_g": 36.2211321096875,
+				"carbs_g": 14.4784343015,
+				"fiber_g": 4.761768750000001,
+				"net_carbs_g": 9.7166655515
 			},
 			"familyOptions": [],
 			"sides": [
@@ -79511,6 +82145,20 @@
 							"amount": 0.3333333333333333,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
+						},
+						{
+							"id": "lemon_juice",
+							"name": "Lemon juice",
+							"amount": 30,
+							"unit": "g",
+							"state": "unsweetened"
 						}
 					],
 					"assumptions": [
@@ -79705,6 +82353,14 @@
 						{
 							"ingredientId": "ingredient-11",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "lemon_juice",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -79730,7 +82386,7 @@
 				"fiber_g": 2.2059,
 				"net_carbs_g": 7.5430561765
 			},
-			"sharedTable": "Serve the chicken and broccoli from the shared skillet. Offer separately cooked pasta for diners to add to their own plates."
+			"sharedTable": "Serve the chicken and broccoli from the shared skillet. Offer separately cooked pasta for diners to add to their own plates. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-chicken-burrito-bowls-with-cauliflower",
@@ -84289,6 +86945,31 @@
 						"decision": "Retain original measured quantity; reviewed dimensional and preparation basis."
 					},
 					"sourceIngredientId": "ingredient-10"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -84307,6 +86988,10 @@
 				{
 					"title": "Step 4",
 					"text": "Stir in Parmesan, return chicken and warm through. Use boneless skinless chicken as listed; the source method’s skin-side-down wording does not apply."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -84343,11 +87028,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 281.93749708125006,
-				"protein_g": 26.693401121499996,
-				"carbs_g": 8.807909698395832,
-				"fiber_g": 2.195491079166667,
-				"net_carbs_g": 6.612418619229166
+				"kcal": 308.0424970812501,
+				"protein_g": 29.939501121499994,
+				"carbs_g": 12.927959698395831,
+				"fiber_g": 4.692491079166667,
+				"net_carbs_g": 8.235468619229163
 			},
 			"familyOptions": [
 				{
@@ -84636,6 +87321,13 @@
 							"amount": 0.3333333333333333,
 							"unit": "cup",
 							"state": ""
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -84943,6 +87635,10 @@
 							"equipment": [
 								"Pans"
 							]
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -91291,6 +93987,31 @@
 						"decision": "Eight grams fresh herb garnish for four portions; leaves and tender stems."
 					},
 					"sourceIngredientId": "ingredient-10"
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -91309,6 +94030,10 @@
 				{
 					"title": "Step 4",
 					"text": "Bake for about 20 minutes, continuing until chicken reaches 165°F. Finish with parsley; browning time is additional to the oven time."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -91344,11 +94069,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 574.6783125000001,
-				"protein_g": 26.788116875,
-				"carbs_g": 10.192165625,
-				"fiber_g": 1.91055625,
-				"net_carbs_g": 8.281609374999999
+				"kcal": 600.7833125000001,
+				"protein_g": 30.034216875,
+				"carbs_g": 14.312215625,
+				"fiber_g": 4.407556250000001,
+				"net_carbs_g": 9.904659375
 			},
 			"familyOptions": [
 				{
@@ -91538,6 +94263,13 @@
 							"amount": 8,
 							"unit": "g",
 							"state": "chopped"
+						},
+						{
+							"id": "spinach",
+							"name": "Baby spinach",
+							"amount": 454,
+							"unit": "g",
+							"state": "fresh, washed"
 						}
 					],
 					"assumptions": [
@@ -91716,6 +94448,10 @@
 						{
 							"ingredientId": "ingredient-10",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -91742,7 +94478,7 @@
 				"fiber_g": 2.59025,
 				"net_carbs_g": 8.202375
 			},
-			"sharedTable": "Serve roasted potatoes on a separate tray for non-keto diners, and plate them separately from the chicken and asparagus. Keep the measured butter mixture as written when using the current nutrition estimate."
+			"sharedTable": "Serve roasted potatoes on a separate tray for non-keto diners, and plate them separately from the chicken and asparagus. Keep the measured butter mixture as written when using the current nutrition estimate. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions."
 		},
 		{
 			"id": "source-grilled-bruschetta-chicken",
@@ -94759,6 +97495,56 @@
 						"massBasis": "edible",
 						"decision": "Measured original four-serving calamari formula. Raw squid is cleaned edible weight; all measured coating, egg wash, sauce and oil are included in the conservative nutrition model."
 					}
+				},
+				{
+					"id": "spinach",
+					"name": "Baby spinach",
+					"state": "fresh, washed",
+					"amount": 454,
+					"unit": "g",
+					"category": "produce",
+					"note": "Wilt into the finished dish.",
+					"scale": "linear",
+					"weightRef": "usda-168462",
+					"sourceIngredientId": "spinach",
+					"measurementProvenance": {
+						"original": {
+							"amount": 454,
+							"unit": "g",
+							"name": "Baby spinach",
+							"state": "fresh, washed",
+							"note": "Wilt into the finished dish."
+						},
+						"sourceIngredientId": "spinach",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
+				},
+				{
+					"id": "cauliflower",
+					"name": "Cauliflower florets",
+					"state": "bite-size",
+					"amount": 168,
+					"unit": "g",
+					"category": "produce",
+					"note": "Cook until tender.",
+					"scale": "linear",
+					"weightRef": "usda-169986",
+					"sourceIngredientId": "cauliflower",
+					"measurementProvenance": {
+						"original": {
+							"amount": 168,
+							"unit": "g",
+							"name": "Cauliflower florets",
+							"state": "bite-size",
+							"note": "Cook until tender."
+						},
+						"sourceIngredientId": "cauliflower",
+						"reviewedOn": "2027-01-02",
+						"massBasis": "edible",
+						"decision": "Added for the 2027-01-02 vegetable upgrade."
+					}
 				}
 			],
 			"steps": [
@@ -94781,6 +97567,10 @@
 				{
 					"title": "Drain and serve",
 					"text": "Use clean tongs to transfer cooked calamari to a rack over a tray. Skim loose browned crumbs between batches with a dry slotted utensil. Serve promptly with the chilled sauce and lemon wedges. Discard remaining raw egg wash and dredge. Allow used oil to cool fully before handling or disposal."
+				},
+				{
+					"title": "Vegetables",
+					"text": "Cook baby spinach and cauliflower florets into the dish so the vegetables wilt or soften in the sauce or pan juices."
 				}
 			],
 			"equipment": [
@@ -94840,11 +97630,11 @@
 				}
 			],
 			"nutrition": {
-				"kcal": 662.8410625,
-				"protein_g": 33.610448125,
-				"carbs_g": 13.154585625000001,
-				"fiber_g": 3.54861875,
-				"net_carbs_g": 9.605966875
+				"kcal": 699.4460624999999,
+				"protein_g": 37.662948124999986,
+				"carbs_g": 19.362035625,
+				"fiber_g": 6.88561875,
+				"net_carbs_g": 12.476416875000002
 			},
 			"familyOptions": [],
 			"sides": [
@@ -94903,7 +97693,7 @@
 			"attentionSummary": "Continuous frying attention; turn each batch once and check squid at 145°F. Larger quantities need additional batches.",
 			"flavorRationale": "A thin almond crust adds crunch; lemon and garlic balance the fried squid.",
 			"midCookActions": 7,
-			"sharedTable": "Serve the calamari for everyone. Offer fries, bread or pasta in separate dishes so each person can build their own plate. Keep dipping sauces on the side; base nutrition includes the measured lemon-garlic mayonnaise.",
+			"sharedTable": "Serve the calamari for everyone. Offer fries, bread or pasta in separate dishes so each person can build their own plate. Keep dipping sauces on the side; base nutrition includes the measured lemon-garlic mayonnaise. For non-keto bowls, simmer 400 g cooked lentils (USDA FDC 172421) in a separate small pot while the keto base cooks, then spoon lentils only into those bowls. Keep lentils out of the keto portions.",
 			"image": {
 				"src": "/recipes/media/keto-fried-calamari-960.webp",
 				"width": 960,
@@ -94996,6 +97786,14 @@
 						{
 							"ingredientId": "lemon_wedges",
 							"fraction": 1
+						},
+						{
+							"ingredientId": "spinach",
+							"fraction": 1
+						},
+						{
+							"ingredientId": "cauliflower",
+							"fraction": 1
 						}
 					],
 					"equipment": [
@@ -95076,6 +97874,20 @@
 						"amount": 60,
 						"unit": "g",
 						"state": "washed, cut for serving"
+					},
+					{
+						"id": "spinach",
+						"name": "Baby spinach",
+						"amount": 454,
+						"unit": "g",
+						"state": "fresh, washed"
+					},
+					{
+						"id": "cauliflower",
+						"name": "Cauliflower florets",
+						"amount": 168,
+						"unit": "g",
+						"state": "bite-size"
 					}
 				],
 				"assumptions": [
