@@ -5402,7 +5402,7 @@
 					"unit": "g",
 					"name": "Chicken Italian sausage",
 					"state": "raw, casings removed",
-					"note": "No chicken; check the label for allergens and fillers."
+					"note": "No pork; check the label for allergens and fillers."
 				},
 				"sourceIngredientId": "chicken_italian_sausage",
 				"reviewedOn": "2026-10-15",
@@ -56994,7 +56994,7 @@
 					"unit": "slice",
 					"name": "Turkey bacon",
 					"state": "raw",
-					"note": "No chicken; cook until browned. Check the label."
+					"note": "No pork; cook until browned. Check the label."
 				},
 				"sourceIngredientId": "ingredient-2",
 				"reviewedOn": "2027-01-01",
@@ -65090,7 +65090,7 @@
 					"unit": "oz",
 					"name": "Chicken Italian sausage",
 					"state": "sliced",
-					"note": "No chicken; check the label for allergens and fillers."
+					"note": "No pork; check the label for allergens and fillers."
 				},
 				"sourceIngredientId": "ingredient-4",
 				"reviewedOn": "2027-01-01",
@@ -134233,7 +134233,7 @@
 					"unit": "oz",
 					"name": "Chicken Italian sausage",
 					"state": "fully cooked smoked sausage, sliced",
-					"note": "No chicken; check the label for allergens and fillers."
+					"note": "No pork; check the label for allergens and fillers."
 				},
 				"sourceIngredientId": "ingredient-2",
 				"reviewedOn": "2027-01-01",
@@ -203235,7 +203235,7 @@
 					"unit": "strip",
 					"name": "Turkey bacon",
 					"state": "chopped",
-					"note": "No chicken; cook until browned. Check the label."
+					"note": "No pork; cook until browned. Check the label."
 				},
 				"sourceIngredientId": "ingredient-4",
 				"reviewedOn": "2027-01-01",
@@ -217874,7 +217874,7 @@
 			"recipe": "source-zuppa-toscana",
 			"family": false,
 			"ingredient": "ingredient-1",
-			"name": "Turkey turkey bacon",
+			"name": "Turkey bacon",
 			"canonical": {
 				"amount": 84,
 				"unit": "g",
@@ -227681,10 +227681,10 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": false,
 			"ingredient": "ingredient-1",
-			"name": "Turkey turkey bacon",
+			"name": "Turkey bacon",
 			"canonical": {
 				"amount": 112,
 				"unit": "g",
@@ -227794,7 +227794,7 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": false,
 			"ingredient": "ingredient-3",
 			"name": "small onion",
@@ -227929,7 +227929,7 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": false,
 			"ingredient": "ingredient-2",
 			"name": "cabbage",
@@ -228064,7 +228064,7 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": false,
 			"ingredient": "ingredient-5",
 			"name": "pepper",
@@ -228191,7 +228191,7 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": false,
 			"ingredient": "ingredient-6",
 			"name": "paprika",
@@ -228318,7 +228318,7 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": false,
 			"ingredient": "spinach",
 			"name": "Baby spinach",
@@ -228453,7 +228453,7 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": false,
 			"ingredient": "lemon_juice",
 			"name": "Lemon juice",
@@ -228589,7 +228589,7 @@
 			}
 		},
 		{
-			"recipe": "source-fried-cabbage-with-turkey bacon-keto-low-carb",
+			"recipe": "source-fried-cabbage-with-bacon-keto-low-carb",
 			"family": true,
 			"ingredient": "plain_mashed_potatoes",
 			"name": "Baby potatoes",
